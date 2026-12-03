@@ -46,3 +46,29 @@ fn coplanar_pieces_carry_a_sketch_across_the_gap_and_a_consumed_cap_refuses_it()
         .message
         .contains("gone"));
 }
+
+#[test]
+fn sketches_picked_after_a_split_keep_their_own_boundary_and_ask_again_when_it_disappears() {
+    let mut engine = MeshEngine::new();
+    let split = |width| Solid::Boolean {
+        mode: BoolMode::Difference, a: stock([width, 10., 40.]).into(),
+        tools: vec![Solid::Box {size:[6.,20.,60.]}.tagged(NodeTag::new(2,"Slot"))],
+    };
+    let before = engine.build(&split(60.)).unwrap();
+    let after = engine.build(&split(80.)).unwrap();
+    let whole = engine.build(&stock([80.,10.,40.])).unwrap();
+    let mut pieces = Vec::new();
+    for x in [-12., 12.] {
+        let i = before.face_at([x,5.,0.], [0.,1.,0.]).unwrap() as usize;
+        let (name, grid, plane) = before.sketch_support(i).unwrap();
+        let j = after.face_at([x,5.,0.], [0.,1.,0.]).unwrap();
+        assert_eq!(after.named_face_index(&name).unwrap() as u32, j);
+        let frame = after.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let border = after.project_edges(&name, frame).unwrap();
+        assert_eq!(border.iter().filter(|e| e.boundary).count(), 4);
+        assert!(border.iter().filter(|e|e.boundary).all(|e|e.faces.contains(&j)));
+        assert!(whole.resolve_sketch_plane(&name,&grid,plane).is_err());
+        pieces.push(name);
+    }
+    assert_ne!(pieces[0].ends, pieces[1].ends);
+}

@@ -249,3 +249,27 @@ mod tests {
     }
 
 }
+
+#[cfg(test)]
+#[test]
+fn the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-6/fins-v1.solid")).unwrap();
+    let mut engine = MeshEngine::new();
+    let before = s.doc.to_json();
+    s.selection = vec![8];
+    s.roll_back();
+    let mut top = |id| {
+        let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        let face = mesh.face_at([28.,5.,18.],[0.,1.,0.]).unwrap() as usize;
+        mesh.face_name(face).unwrap().clone()
+    };
+    let name = top(s.rollback_body().unwrap());
+    assert_eq!(name.description, "the top of Extrude 1");
+    let above = top(12);
+    s.roll_forward();
+    assert_eq!(s.selection, [12]);
+    assert_eq!(name.faces, above.faces);
+    assert_eq!(before,s.doc.to_json());
+}
