@@ -15,7 +15,9 @@ use std::f64::consts::PI;
 
 // The same exact CPU allowance as the display worker.
 const CPU: std::time::Duration = std::time::Duration::from_secs(120);
-const HUB: &str = include_str!("fixtures/by-hand-6/hub-tapped-utn-fail.solid");
+// The designer's file as kept with the session's notes (as `up_to_next_drills.rs` keeps the pillow), so
+// the table of volumes, which reads every `tests/fixtures` part, is not changed by it.
+const HUB: &str = include_str!("../../../docs/notes/2026-12-03/by-hand-6/hub-tapped-utn-fail.solid");
 const CHAMFERS: u64 = 9;
 const PLANE: u64 = 10;
 const HOLE: u64 = 12;
