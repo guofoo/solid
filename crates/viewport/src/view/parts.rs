@@ -192,26 +192,19 @@ pub(super) enum PartGeometry {
     Edge(Vec<[[f32; 3]; 2]>),
 }
 
-pub(super) fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
+pub(super) fn part_geometry(mesh: &MeshData, picking: &picking::Picking, part: Part) -> Option<PartGeometry> {
+    #[cfg(test)]
+    picking::counts::OVERLAY_MEMBERS.set(picking::counts::OVERLAY_MEMBERS.get() + picking.member_count(part));
+    let members = picking.members(part);
     match part {
-        Part::Face(face) => {
-            let tris: Vec<_> = mesh
-                .indices
-                .chunks_exact(3)
-                .zip(&mesh.face_of)
-                .filter(|(_, id)| **id == face)
-                .map(|(tri, _)| [tri[0], tri[1], tri[2]])
+        Part::Face(_) => {
+            let tris: Vec<_> = members
+                .map(|i| [mesh.indices[3 * i], mesh.indices[3 * i + 1], mesh.indices[3 * i + 2]])
                 .collect();
             (!tris.is_empty()).then_some(PartGeometry::Face(tris))
         }
-        Part::Edge(edge) => {
-            let lines: Vec<_> = mesh
-                .edges
-                .iter()
-                .zip(&mesh.edge_of)
-                .filter(|(_, id)| **id == edge)
-                .map(|(line, _)| *line)
-                .collect();
+        Part::Edge(_) => {
+            let lines: Vec<_> = members.map(|i| mesh.edges[i]).collect();
             (!lines.is_empty()).then_some(PartGeometry::Edge(lines))
         }
     }
@@ -262,6 +255,22 @@ pub(super) struct PartOverlay {
     pub(super) geometry: Option<Geometry>,
     /// A face's outline.
     pub(super) outline: Option<Geometry>,
+    pub(super) pending: bool,
+}
+
+pub(super) struct PreparedOverlay {
+    body: u64,
+    part: Part,
+    mesh: Arc<MeshData>,
+    buffers: Option<(Buffers, Option<Buffers>)>,
+}
+
+pub(super) type OverlayReply = std::sync::mpsc::Receiver<Vec<PreparedOverlay>>;
+
+fn upload_overlay(cx: &mut Cx, buffers: Option<(Buffers, Option<Buffers>)>) -> (Option<Geometry>, Option<Geometry>) {
+    buffers.map_or((None, None), |(fill, outline)| {
+        (Some(upload_buffers(cx, fill)), outline.map(|buffer| upload_buffers(cx, buffer)))
+    })
 }
 
 impl State {
@@ -306,16 +315,22 @@ impl State {
             .shown
             .iter()
             .enumerate()
-            .map(|(i, s)| (s.body.id, (i, &s.body.mesh)))
+            .map(|(i, s)| (s.body.id, (i, s)))
             .collect();
+        let mut inline = replacement::INLINE_PRIMITIVES / 4;
         for (body_id, part, picked) in requests {
-            let (body_index, mesh) = shown[&body_id];
-            let (geometry, outline) = match old.remove(&(body_id, part)) {
-                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline),
-                _ => match part_geometry(mesh, part).map(|data| data.buffers(mesh)) {
-                    Some((g, outline)) => (Some(upload_buffers(cx, g)), outline.map(|b| upload_buffers(cx, b))),
-                    None => (None, None),
-                },
+            let (body_index, shown) = shown[&body_id];
+            let mesh = &shown.body.mesh;
+            let members = shown.render.picking.member_count(part);
+            let (geometry, outline, pending) = match old.remove(&(body_id, part)) {
+                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline, old.pending),
+                _ if members > inline => (None, None, true),
+                _ => {
+                    inline -= members;
+                    let buffers = part_geometry(mesh, &shown.render.picking, part).map(|data| data.buffers(mesh));
+                    let (geometry, outline) = upload_overlay(cx, buffers);
+                    (geometry, outline, false)
+                }
             };
             self.overlays.push(PartOverlay {
                 body_index,
@@ -325,8 +340,55 @@ impl State {
                 picked,
                 geometry,
                 outline,
+                pending,
             });
         }
+        self.prepare_overlays();
+    }
+
+    fn prepare_overlays(&mut self) {
+        if self.overlay_reply.is_some() { return; }
+        let requests: Vec<_> = self.overlays.iter().filter(|overlay| overlay.pending)
+            .map(|overlay| (overlay.body_id, overlay.part, overlay.mesh.clone(),
+                self.shown[overlay.body_index].render.picking.clone()))
+            .collect();
+        if requests.is_empty() { return; }
+        let (send, reply) = std::sync::mpsc::channel();
+        self.overlay_reply = Some(reply);
+        self.section_worker.get_or_insert_with(section::SectionWorker::new).prepare(move || {
+            let ready = requests.into_iter().map(|(body, part, mesh, picking)| {
+                let buffers = part_geometry(&mesh, &picking, part).map(|data| data.buffers(&mesh));
+                PreparedOverlay { body, part, mesh, buffers }
+            }).collect();
+            if send.send(ready).is_ok() {
+                makepad_widgets::makepad_platform::thread::SignalToUI::set_ui_signal();
+            }
+        });
+    }
+
+    pub(super) fn receive_overlays(&mut self, cx: &mut Cx) -> bool {
+        let Some(reply) = &self.overlay_reply else { return false };
+        let ready = match reply.try_recv() {
+            Ok(ready) => ready,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return false,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.overlay_reply = None;
+                return false;
+            }
+        };
+        self.overlay_reply = None;
+        let mut changed = false;
+        for ready in ready {
+            if let Some(overlay) = self.overlays.iter_mut().find(|o| o.pending && o.body_id == ready.body
+                && o.part == ready.part && Arc::ptr_eq(&o.mesh, &ready.mesh))
+            {
+                (overlay.geometry, overlay.outline) = upload_overlay(cx, ready.buffers);
+                overlay.pending = false;
+                changed = true;
+            }
+        }
+        if !self.overlays_dirty { self.prepare_overlays(); }
+        changed
     }
 }
 

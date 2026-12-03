@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "scan_tests.rs"]
+mod scan_tests;
+
 fn cube() -> MeshData {
     let positions = vec![
         [-10., -10., 10.],
@@ -49,6 +52,29 @@ fn cube() -> MeshData {
     }
 }
 
+fn cube_grid(columns: u32, rows: u32) -> MeshData {
+    let unit = cube();
+    let mut mesh = MeshData {
+        min: unit.min,
+        max: [40. * (columns - 1) as f32 + 10., 40. * (rows - 1) as f32 + 10., 10.],
+        ..Default::default()
+    };
+    for y in 0..rows {
+        for x in 0..columns {
+            let at = |[u, v, w]: [f32; 3]| [u + 40. * x as f32, v + 40. * y as f32, w];
+            let point = mesh.positions.len() as u32;
+            let copy = y * columns + x;
+            mesh.positions.extend(unit.positions.iter().copied().map(at));
+            mesh.normals.extend(&unit.normals);
+            mesh.indices.extend(unit.indices.iter().map(|&i| point + i));
+            mesh.edges.extend(unit.edges.iter().map(|line| line.map(at)));
+            mesh.face_of.extend(unit.face_of.iter().map(|&i| copy * 6 + i));
+            mesh.edge_of.extend(unit.edge_of.iter().map(|&i| copy * 12 + i));
+        }
+    }
+    mesh
+}
+
 fn scene() -> State {
     let mut s = State::default();
     s.rect.pos = dvec2(71., 13.);
@@ -63,6 +89,7 @@ fn scene() -> State {
 
 fn show(s: &mut State, id: u64, mesh: MeshData, matrix: M34) {
     let mut cx = Cx::new(Box::new(|_, _| {}));
+    let render = Arc::new(replacement::PreparedMesh::new(&mesh).upload(&mut cx));
     s.shown.push(Shown {
         body: SceneBody {
             id,
@@ -70,9 +97,13 @@ fn show(s: &mut State, id: u64, mesh: MeshData, matrix: M34) {
             mesh: Arc::new(mesh),
             color: [0; 3],
         },
-        faces: Geometry::new(&mut cx),
-        edges: Geometry::new(&mut cx),
+        render,
     });
+}
+
+fn repack(shown: &mut Shown) {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    shown.render = Arc::new(replacement::PreparedMesh::new(&shown.body.mesh).upload(&mut cx));
 }
 
 fn window(s: &State, p: V3) -> Vec2d {
@@ -188,6 +219,7 @@ fn the_nearer_body_wins_and_a_body_without_parts_still_occludes_the_one_behind_i
     let mesh = Arc::make_mut(&mut s.shown[1].body.mesh);
     mesh.face_of.clear();
     mesh.edge_of.clear();
+    repack(&mut s.shown[1]);
     s.update_hover(back_edge);
     assert_eq!(s.hover, Some(2));
     assert_eq!(hit(&s, back_edge), None);
@@ -252,16 +284,17 @@ fn hover_and_picked_geometry_use_every_mapped_triangle_or_segment_and_skip_missi
     let body = &mut s.shown[0].body;
     let mesh = Arc::make_mut(&mut body.mesh);
     mesh.edge_of[2] = 1;
+    let parts = picking::Picking::new(mesh);
     assert_eq!(
-        part_geometry(mesh, Part::Face(0)),
+        part_geometry(mesh, &parts, Part::Face(0)),
         Some(PartGeometry::Face(vec![[0, 1, 2], [0, 2, 3]]))
     );
     assert_eq!(
-        part_geometry(mesh, Part::Edge(1)),
+        part_geometry(mesh, &parts, Part::Edge(1)),
         Some(PartGeometry::Edge(vec![mesh.edges[1], mesh.edges[2]]))
     );
-    assert_eq!(part_geometry(mesh, Part::Edge(70)), None);
-    assert_eq!(part_geometry(mesh, Part::Face(70)), None);
+    assert_eq!(part_geometry(mesh, &parts, Part::Edge(70)), None);
+    assert_eq!(part_geometry(mesh, &parts, Part::Face(70)), None);
     s.picked_parts = vec![(1, Part::Edge(1)), (1, Part::Edge(1)), (2, Part::Face(0))];
     s.update_hover(window(&s, [1., 2., 10.]));
     assert_eq!(s.hover, None);
@@ -324,6 +357,7 @@ fn a_legacy_mesh_keeps_body_hover_and_sends_only_the_original_pick() {
     let mesh = Arc::make_mut(&mut s.shown[0].body.mesh);
     mesh.face_of.clear();
     mesh.edge_of.clear();
+    repack(&mut s.shown[0]);
     s.update_hover(at);
     assert_eq!((s.hover, s.hover_part), (Some(1), None));
     assert!(matches!(
@@ -626,4 +660,122 @@ fn a_point_sketch_pick_takes_priority_over_its_support_at_the_visible_point() {
     assert!(matches!(s.pointer_target(away), (Some(1), Some(hit)) if hit.part == Part::Face(0)));
     s.sketches[0].sketch.matrix[2][3] = -2.;
     assert!(matches!(s.pointer_target(at_point), (Some(1), Some(hit)) if hit.part == Part::Face(0)));
+}
+
+#[test]
+fn picking_a_half_million_triangles_tests_only_local_candidates() {
+    use picking::counts::{EDGES, TRIANGLES};
+    let mut s = scene();
+    s.shown.clear();
+    s.part_picking = true;
+    let mesh = cube_grid(210, 215);
+    assert!(mesh.indices.len() / 3 > 500_000);
+    show(&mut s, 1, mesh, IDENTITY);
+    let bounded = |s: &mut State, at, operation: fn(&mut State, Vec2d) -> Option<Part>| {
+        TRIANGLES.set(0);
+        EDGES.set(0);
+        let hit = operation(s, at);
+        assert!(TRIANGLES.get() < 128, "tested {} triangles", TRIANGLES.get());
+        assert!(EDGES.get() < 128, "tested {} edges", EDGES.get());
+        hit
+    };
+    let face = window(&s, [1., 2., 10.]);
+    assert_eq!(bounded(&mut s, face, |s, at| {
+        s.update_hover(at);
+        s.hover_part.map(|(_, part)| part)
+    }), Some(Part::Face(0)));
+    let edge = window(&s, [10., 2., 10.]);
+    for (at, expected) in [(face, Part::Face(0)), (edge, Part::Edge(1))] {
+        assert_eq!(bounded(&mut s, at, |s, at| {
+            click(s, at).into_iter().find_map(|action| match action {
+                ViewportAction::PickPart { part, .. } => Some(part),
+                _ => None,
+            })
+        }), Some(expected));
+    }
+    assert_eq!(bounded(&mut s, face, |s, at| {
+        let parts: Vec<_> = s.other_parts(at).into_iter().map(|h| h.part).collect();
+        assert_eq!(parts, [Part::Face(0), Part::Face(1)]);
+        parts.last().copied()
+    }), Some(Part::Face(1)));
+
+    s.camera.set_standard(StandardView::Isometric);
+    let hidden = window(&s, [-10., 0., -10.]);
+    assert!(matches!(bounded(&mut s, hidden, |s, at| hit(s, at)), Some(Part::Face(_))));
+    s.display = Display::Wireframe;
+    assert_eq!(bounded(&mut s, hidden, |s, at| hit(s, at)), Some(Part::Edge(7)));
+}
+
+#[test]
+fn the_first_large_scene_packs_on_the_worker_and_rejects_an_old_mesh() {
+    use picking::counts::PREPARATIONS;
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let mut view = cx.with_vm(|vm| {
+        makepad_widgets::script_mod(vm);
+        crate::script_mod(vm);
+        let value = script_eval!(vm, { use mod.widgets.* SolidViewport{} });
+        SolidViewport::script_from_value(vm, value)
+    });
+    let mesh = Arc::new(cube_grid(64, 16));
+    let large = SceneBody { id: 7, mesh: mesh.clone(), matrix: IDENTITY, color: [0; 3] };
+    let before = PREPARATIONS.get();
+    view.set_scene(&mut cx, vec![large.clone()]);
+    assert!(view.state.shown.is_empty());
+    view.state.prepare_scene_buffers(&mut cx);
+    assert_eq!(PREPARATIONS.get(), before);
+    let publish = |cx: &mut Cx, view: &mut SolidViewport| {
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+        while !view.state.take_scene_buffers(cx) {
+            assert!(std::time::Instant::now() < deadline, "waiting for packed display geometry");
+            std::thread::yield_now();
+        }
+        view.publish_scene(cx);
+    };
+    publish(&mut cx, &mut view);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    assert_eq!(PREPARATIONS.get(), before, "the window packed the large scene");
+    let obsolete = SceneBody { mesh: Arc::new(cube_grid(64, 16)), ..large.clone() };
+    view.set_scene(&mut cx, vec![obsolete]);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    view.fit(&mut cx);
+    assert!(view.state.shown[0].body.wholly_inside(&view.state.camera, view.state.aspect()));
+    // A newer edit can supply the same body's new generation during preparation.
+    view.set_scene(&mut cx, vec![large]);
+    publish(&mut cx, &mut view);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    assert_eq!(PREPARATIONS.get(), before);
+
+    let replacement = Arc::new(cube_grid(64, 16));
+    view.set_scene(&mut cx, vec![SceneBody { id: 7, mesh: replacement.clone(), matrix: IDENTITY, color: [1; 3] }]);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    publish(&mut cx, &mut view);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &replacement));
+    view.set_scene(&mut cx, Vec::new());
+    assert!(view.state.shown.is_empty());
+    assert_eq!(PREPARATIONS.get(), before);
+}
+
+#[test]
+fn highlighting_a_large_face_finishes_without_walking_its_triangles_in_draw() {
+    use picking::counts::OVERLAY_MEMBERS;
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let mut s = scene();
+    s.shown.clear();
+    s.part_picking = true;
+    let mut mesh = cube_grid(64, 16);
+    mesh.face_of.fill(0);
+    show(&mut s, 1, mesh, IDENTITY);
+    s.hover_part = Some((1, Part::Face(0)));
+    s.overlays_dirty = true;
+    let count = OVERLAY_MEMBERS.get();
+    s.sync_overlays(&mut cx);
+    assert!(s.overlays[0].pending);
+    assert_eq!(OVERLAY_MEMBERS.get(), count);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    while !s.receive_overlays(&mut cx) {
+        assert!(std::time::Instant::now() < deadline, "waiting for the highlighted face");
+        std::thread::yield_now();
+    }
+    assert!(s.overlays[0].geometry.is_some());
+    assert_eq!(OVERLAY_MEMBERS.get(), count);
 }

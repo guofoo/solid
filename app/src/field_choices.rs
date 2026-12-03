@@ -102,7 +102,9 @@ impl App {
 
     pub(super) fn open_field_choice(&mut self, cx: &mut Cx, key: LiveId) {
         self.commit_fields(cx, None);
+        if self.hold_input(deferred_input::After::FieldChoice(key)) { return; }
         let Some((id, choices, _, shown)) = self.field_choice(key) else {
+            if self.replaying_input() { self.status(cx, "The field is no longer available"); }
             return;
         };
         let labels = choices.labels(&self.s.doc, shown);
@@ -138,7 +140,8 @@ impl App {
         }
     }
 
-    fn open_section_planes(&mut self, cx: &mut Cx) {
+    pub(super) fn open_section_planes(&mut self, cx: &mut Cx) {
+        if self.hold_input(deferred_input::After::SectionPlanes) { return; }
         let shown = self.ui.text_input(cx, ids!(section_plane)).text();
         let labels = Choices::Plane.labels(&self.s.doc, &shown);
         let rect = self.ui.widget(cx, ids!(section_plane)).area().rect(cx);
@@ -152,7 +155,8 @@ impl App {
     }
 
     /// Sketch Row's Direction is chosen here and applied with the other fields by Apply Row.
-    fn open_copy_directions(&mut self, cx: &mut Cx) {
+    pub(super) fn open_copy_directions(&mut self, cx: &mut Cx) {
+        if self.hold_input(deferred_input::After::CopyDirections) { return; }
         let shown = self.ui.text_input(cx, ids!(copy_direction)).text();
         let rect = self.ui.widget(cx, ids!(copy_direction)).area().rect(cx);
         let labels = ["X", "Y", "Line"].map(str::to_owned).to_vec();
@@ -230,7 +234,8 @@ impl App {
             if self.field_choice(key).is_some()
                 && self.ui.widget(cx, &[key]).area().rect(cx).contains(m.abs)
             {
-                if self.s.begin_interaction(Interaction::Command) {
+                if !self.hold_input(deferred_input::After::Interaction(Interaction::Command))
+                    && self.s.begin_interaction(Interaction::Command) {
                     self.sync_section(cx);
                 }
                 self.open_field_choice(cx, key);

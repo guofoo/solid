@@ -47,7 +47,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(
                 view.widget_uid(),
-                ViewportAction::SketchClick { point, reach: 0.5, snap: Snap::Free, additive: false, double: false },
+                ViewportAction::SketchClick { point, raw: point, reach: 0.5, snap: Snap::Free, additive: false, double: false },
             )
         });
         app.handle_actions(cx, &actions);

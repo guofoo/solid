@@ -490,12 +490,19 @@ impl State {
         }
     }
     pub fn sketch_panel(&self, id: ItemId) -> Panel {
-        let Some(g) = self.display_geometry(id) else {
+        let Some(sk) = features::sketch(&self.doc, id) else {
             return Panel::default();
         };
-        let n = self.doc.sketch_state(id).unwrap().freedom;
+        #[cfg(test)]
+        if self.doc.cached_sketch_state(id).is_none() {
+            sketch_presentation::INSPECTION_ROWS.set(sketch_presentation::INSPECTION_ROWS.get() + sk.constraints.len());
+        }
+        let Some(solved) = self.doc.sketch_state(id) else {
+            return Panel { state: "Sketch constraints could not be inspected".into(), ..Default::default() };
+        };
+        let n = solved.freedom;
         let mut panel = Panel {
-            state: if g.points.is_empty() {
+            state: if sk.points.is_empty() {
                 "Empty sketch".into()
             } else if n == 0 {
                 "Fully constrained".into()
@@ -504,13 +511,13 @@ impl State {
             },
             ..Default::default()
         };
-        if let Some(note) = features::sketch(&self.doc, id).and_then(|sk| sk.outline_warning()) {
+        if let Some(note) = sk.outline_warning() {
             panel.state.push_str(&format!(". {note}"));
         }
         let Some(e) = self.editor.as_ref().filter(|e| e.id == id) else {
             return panel;
         };
-        let sk = features::sketch(&self.doc, id).unwrap();
+        let g = self.display_geometry(id).unwrap();
         let mut names = std::collections::HashSet::new();
         panel.rows = g
             .constraints

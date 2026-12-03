@@ -52,7 +52,7 @@ pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engi
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Field {
     Name,
     PartName,
@@ -138,6 +138,8 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             dimensions::move_point(doc, id, p, target)
         }
         Field::Dimension(k) => {
+            #[cfg(test)]
+            dimension_edit::EDITS.set(dimension_edit::EDITS.get() + 1);
             sketch_timing::dimension();
             let message = match doc.sketch_set_dimension(id, k, value) {
                 Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),

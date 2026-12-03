@@ -299,6 +299,8 @@ pub struct FileSnapshot {
     next_id: ItemId,
     next_outline_id: OutlineId,
     sketch_ids: HashMap<ItemId, SketchIds>,
+    revision: u64,
+    original_hole_rows: HashMap<ItemId, String>,
 }
 
 impl FileSnapshot {
@@ -307,8 +309,35 @@ impl FileSnapshot {
         doc.part_numbers = self.part_numbers;
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids = self.sketch_ids;
+        doc.original_hole_rows = self.original_hole_rows;
         doc
     }
+
+    /// Run an edit that changes one sketch on a worker. Its result can be
+    /// committed against the original revision as one ordinary undo step.
+    pub fn edit_sketch<T>(self, id: ItemId, edit: impl FnOnce(&mut Document) -> T) -> (T, Option<SketchEditResult>) {
+        let revision = self.revision;
+        let mut candidate = self.into_document();
+        let before = candidate.revision();
+        let answer = edit(&mut candidate);
+        let solved = (before != candidate.revision()).then(|| {
+            let item = candidate.items.swap_remove(candidate.index.locations[&id]);
+            SketchEditResult {
+                revision, item, name: candidate.undo.pop_back().and_then(|step| step.name),
+                ids: candidate.sketch_ids.remove(&id), next_outline: candidate.next_outline_id,
+            }
+        });
+        (answer, solved)
+    }
+}
+
+/// A worker's proposed edit, tied to the document it read.
+pub struct SketchEditResult {
+    revision: u64,
+    item: Item,
+    name: Option<String>,
+    ids: Option<SketchIds>,
+    next_outline: OutlineId,
 }
 
 #[derive(Default)]
@@ -510,7 +539,27 @@ impl Document {
     /// Native file inputs for a background writer. Excludes undo history and build state.
     pub fn file_snapshot(&self) -> FileSnapshot {
         FileSnapshot { items: self.items.clone(), part_numbers: self.part_numbers.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
-            sketch_ids: self.sketch_ids.clone() }
+            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new() }
+    }
+
+    /// Native Save can preserve the authored offsets of an untouched v13
+    /// document. Recovery snapshots always carry the current representation.
+    pub fn save_snapshot(&self) -> FileSnapshot {
+        let mut snapshot = self.file_snapshot();
+        if !self.original_hole_rows.is_empty() && !self.is_modified() {
+            snapshot.original_hole_rows = self.original_hole_rows.clone();
+        }
+        snapshot
+    }
+
+    pub fn commit_sketch_edit(&mut self, edit: SketchEditResult) -> bool {
+        if self.revision != edit.revision { return false; }
+        let id = edit.item.id;
+        if !self.change(id, |item| *item = edit.item) { return false; }
+        if let Some(name) = edit.name { self.name_last_edit(&name); }
+        if let Some(ids) = edit.ids { self.sketch_ids.insert(id, ids); }
+        self.next_outline_id = edit.next_outline;
+        true
     }
 
     /// A restored document still needs saving, including a recovered deletion of every item.

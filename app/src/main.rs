@@ -13,6 +13,7 @@ mod combine;
 mod field_choices;
 mod history;
 mod dimensions;
+mod sketch_presentation;
 mod disk;
 mod recent;
 mod recovery;
@@ -50,6 +51,8 @@ mod worker_failures;
 mod layout;
 mod state;
 mod fields;
+mod dimension_edit;
+mod deferred_input;
 mod refresh;
 mod replies;
 mod picks;
@@ -118,6 +121,19 @@ pub struct App {
     #[rust]
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust]
+    pending_hole_points: Option<finish::PendingHolePoints>,
+    #[rust]
+    dimension_edit: Option<dimension_edit::Pending>,
+    #[rust]
+    deferred_input: deferred_input::DeferredInput,
+    #[rust]
+    sketch_presentation: sketch_presentation::Presentation,
+    #[cfg(test)]
+    #[rust]
+    dimension_gate: Option<std::sync::mpsc::Receiver<()>>,
+    #[rust]
+    prepared_dimension_display: Option<dimension_edit::PreparedDisplay>,
+    #[rust]
     pending_plane: Option<planes::PendingPlane>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
@@ -130,7 +146,6 @@ pub struct App {
     edit_status: Option<EditStatus>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
-    #[rust]
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -148,13 +163,14 @@ impl MatchEvent for App {
     }
 
     fn handle_signal(&mut self, cx: &mut Cx) {
-        self.finish_file(cx);
-        // Keep the original document stable until the pending open is answered.
-        if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
-            self.take_built(cx);
-            self.show_export_dialog_when_ready(cx);
+        let held = self.input_is_held();
+        self.finish_dimension_edit(cx);
+        if held && self.input_is_held() {
+            self.hold_reply_signal(cx);
+        } else {
+            self.service_model_replies(cx);
         }
-        self.file_notifications(cx);
+        self.wake_deferred_input(cx);
     }
 
     fn handle_shutdown(&mut self, cx: &mut Cx) {
@@ -185,6 +201,14 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if self.hold_window_event(cx, event) { return; }
+        self.replay_deferred_frame(cx, event);
+        self.dispatch_window_event(cx, event);
+    }
+}
+
+impl App {
+    fn dispatch_window_event(&mut self, cx: &mut Cx, event: &Event) {
         self.working_timer(cx, event);
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
         let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
@@ -193,10 +217,7 @@ impl AppMain for App {
         if let Event::MouseDown(m)=event {
             if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
                 && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
-                self.commit_fields(cx,None);
-                self.inspector=None;
-                self.refresh_sketches(cx);
-                self.refresh_panels(cx);
+                self.dismiss_dimension_inspector(cx);
             }
         }
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.inspector.take().is_some() {
@@ -207,7 +228,7 @@ impl AppMain for App {
         }
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
-                if self.s.begin_interaction(input) {
+                if !self.hold_input(deferred_input::After::Interaction(input)) && self.s.begin_interaction(input) {
                     self.sync_section(cx);
                     if input == Interaction::Escape && !cx.key_focus_takes_text() {
                         self.status(cx, "Section face pick cancelled");
@@ -331,5 +352,14 @@ impl AppMain for App {
             || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
             SignalToUI::set_ui_signal();
         }
+    }
+
+    fn dismiss_dimension_inspector(&mut self, cx: &mut Cx) {
+        if self.inspector.is_none() { return; }
+        self.commit_fields(cx, None);
+        if self.hold_input(deferred_input::After::DismissInspector) { return; }
+        self.inspector = None;
+        self.refresh_sketches(cx);
+        self.refresh_panels(cx);
     }
 }

@@ -4,6 +4,8 @@ use std::sync::mpsc;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 
 mod worker;
+#[cfg(test)]
+thread_local! { pub(in crate::view) static CUTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 pub(super) use worker::SectionWorker;
 pub(super) use worker::PreparedCut;
 
@@ -189,12 +191,13 @@ pub(super) fn cut_segments(mesh: &MeshData, plane: Plane) -> Vec<[V3; 2]> {
 }
 
 pub(super) struct BodySection {
-    mesh: Arc<MeshData>,
+    pub(super) mesh: Arc<MeshData>,
     matrix: M34,
     bounds: [V3; 2],
     pub section: Section,
     pub plane: Plane,
     pub triangles: Vec<[V3; 3]>,
+    pub picking: picking::Tree,
     pub geometry: Option<Geometry>,
     /// The cap's outline (`cut_segments`), or None when the plane misses the body.
     pub outline: Option<Geometry>,
@@ -259,11 +262,27 @@ impl State {
         };
         // Changing scene or section directly also invalidates outstanding drag results.
         self.section_scene = self.shown.iter().map(|s| s.body.clone()).collect();
+        let mesh_matches = |cut: &BodySection, body: &SceneBody| {
+            cut.matrix == body.matrix && Arc::ptr_eq(&cut.mesh, &body.mesh)
+        };
+        let triangles: usize = self.section_scene.iter().map(|body| body.mesh.indices.len() / 3).sum();
+        if triangles > replacement::INLINE_PRIMITIVES {
+            let matching_scene = self.sections.len() == self.section_scene.len()
+                && self.section_scene.iter().all(|body| {
+                    self.sections.get(&body.id).is_some_and(|cut|
+                        mesh_matches(cut, body) && cut.section.normal == section.normal)
+                });
+            if !matching_scene { self.sections.clear(); }
+            self.center_section(section);
+            if !matching_scene || self.sections.values().any(|cut| cut.section != section) {
+                self.queue_section_offset(section);
+            }
+            return;
+        }
         let mut old = std::mem::take(&mut self.sections);
         for body in self.section_scene.iter() {
             let plane = section.local(&body.matrix);
-            let cached = old.remove(&body.id).filter(|s| s.plane == plane && s.matrix == body.matrix
-                && Arc::ptr_eq(&s.mesh, &body.mesh));
+            let cached = old.remove(&body.id).filter(|s| s.plane == plane && mesh_matches(s, body));
             self.sections.insert(body.id, cached.unwrap_or_else(|| PreparedCut::new(body, section).install(cx, body)));
         }
         self.center_section(section);
