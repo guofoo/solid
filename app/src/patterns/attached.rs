@@ -28,7 +28,7 @@ impl State {
     }
 
     pub(super) fn can_repeat(&self, body: ItemId) -> bool {
-        self.command_body(body) || (self.rollback.is_none() && self.doc.is_attached_repeat(body))
+        self.command_body(body) || (self.rollback.is_none() && self.doc.repeats_in_place(body))
     }
 
     pub(super) fn check_repeat_insertion(&self, body: ItemId) -> Result<(), String> {
