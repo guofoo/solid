@@ -40,6 +40,121 @@ One entry per version: what a user can now do, and what is known not to work yet
   turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
   the part in two pieces (it is made and nothing is said, as before).
 
+- **Delete with what is built on it.** Select a feature that others are built on and press
+  Delete: a bar names everything that will go, in the tree's order, and asks, as in
+  "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them", with
+  **Delete 3** (how many rows go) and **Cancel**. While it asks, the tree marks every row
+  that would go; a long list names the first four and says how many more. Yes removes them
+  all in one step: one Undo brings back every row with its name, place and values, and Redo
+  removes them again. Cancel, Escape, or any other command while the bar asks deletes
+  nothing. A view (Fit, the standard views) does not end the question. Where what is built
+  on it only names its faces or edges, the bar also offers **Delete Cut 1 only**: Cut 1 goes
+  alone and what named its faces stays, shown as failed with its reason, to be repaired.
+- What counts as *built on*: a feature on a body that is gone (so the first feature of a
+  part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
+  feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted
+  feature, a feature or sketch whose lasting name of a face or edge names a face the deleted
+  rows made (also in another part: "Fillet 2 in Part 2"), and a sketch or a Mirror on a deleted
+  Plane. A feature that merely comes later stays and is rebuilt on what is left; if it no
+  longer finds its place it shows as failed with its reason. Delete with nothing built on it,
+  and Shift+Delete, work as before, without a question. Several selected rows ask once.
+- **A Fillet's or a Chamfer's edges can be changed.** Select it: the panel shows how many
+  edges it has and **Edges** (also **Edit Edges** in the row's menu). Press it: the view shows
+  the part as it was just before the feature, with its edges lit. Click an edge to add it,
+  a lit edge to take it away; the count follows each click, and what is under the pointer
+  is named before the click. The last edge stays ("A Fillet needs an edge, so Fillet 1 keeps
+  this one. Delete removes Fillet 1"). **Finish** or Return applies the new set as one edit
+  that one Undo takes back; **Cancel Edges** or Escape keeps the feature as it was. The added
+  edges keep lasting names as the first ones do. A set that cannot be built is applied and
+  shows the Fillet as failed with its reason, and Undo takes it back. Two Fillets can now be
+  made one: add the second one's edge to the first, then delete the second.
+- A lit edge in an inside corner now shows (it was drawn under the faces that meet there).
+
+**Known problems**
+
+- Delete does not say beforehand which later features may fail: a feature that picked its
+  edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
+- The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
+  is deleted on its own (as before); it goes with the feature when the feature goes as
+  something built on another row.
+- Which rows Delete acts on, for a selection made in the view, is still worked out by the
+  window rather than asked of the document.
+- Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
+  be changed this way yet, and a feature cannot be dragged in the tree.
+- Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
+  or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
+  of a row whose edge a sketch in another part converted.
+- The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
+- Found by a review of the Hole's part of this version (review J, 2026-12-03), in repair:
+  - A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
+    from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
+    the pair.
+  - On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
+    from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
+    where the number puts it and stays there.
+  - A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
+    where the same hole into a cylinder is exact.
+  - The error the window allows for an exact volume is too small for a part with two or
+    more holes drilled across each other's axes, or one drilled into a cylinder that was
+    turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
+    the window writes (three decimals) was seen to be wrong.
+  - Replace Reference onto a face of another part moves the sketch and leaves its boss in
+    the first part, standing on the second (since v0.33.5 for a sketch on a named face).
+  - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
+    part in a thousand: "about 5,752" for 5,759.6.
+
+**Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
+releases below found faults that must be repaired first. Until they are, on this build:
+
+- **A size typed while a part is still being rebuilt can be lost.** Change a chamfer from
+  1 to 15, and while the part is being checked change it back to 1 and press Return: in
+  one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
+  the field, and Save wrote 15. This is older than this version; it is in every release
+  that builds in the background.
+- **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
+  over a free centreline and let go: the point stays, the status says it is fully
+  constrained, and the centreline jumps to the point and is tied to it.
+- **A point placed on an arc is not tied to it** (v0.33.6), though the status says "The
+  point goes on Arc 1". A click exactly where two lines cross, off the grid, is tied to
+  one of them only. Far from the sketch's origin (a million mm) a click can tie two lines
+  that are 0.0008 mm apart and pull them together.
+- In the mode that builds from triangles only, a cylinder shows its volume from its sizes
+  and its mass from its facets, 80 mm3 apart, and the volume without "about".
+- When the first feature of a part fails, sketches and planes that stand on it are counted
+  as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.
+  At the start of a round some rows have no "(checking)" yet.
+- Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
+  part's name.
+- After 200 steps of Undo in an open sketch the status says the sketch is "as it was
+  opened" when it is at the limit of the history.
+- Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.11: the repairs for review H (2026-12-03)
+
+- Change your mind between commands safely. Press Fillet, click an edge, then press
+  Chamfer, Linear Pattern or any other command: the new command opens its own tool and asks
+  for its first pick, and nothing is built. Before, it built at once on the edge picked for
+  the Fillet (a Linear Pattern copied the whole part). The same holds for every command
+  pressed first, for Plane's Shift-picked faces, and for a Mirror waiting for its plane. What
+  you selected before pressing a command is still that command's input, as before.
+- Select Hole 1 on a part with a Fillet and a Chamfer after it, pick a direction edge, an
+  axis edge or a flat face, and press Linear Pattern, Circular Pattern or Mirror: the copies
+  go in right after the Hole. Before, this was refused with "select a part of its own". A
+  feature that cannot be repeated where it stands is refused by its name.
+- A round edge, such as a boss's rim or an arc, is refused as a Linear Pattern's direction or
+  a Circular Pattern's axis at the click: "Cylinder 1 edge (top / wall) is not a straight
+  edge." The tool stays open with what you picked.
+- Click a picked edge or face again in a tool to take it out of the picks: "Removed ... from
+  the picks". Return with nothing picked asks once for the first pick.
+
+**Known problems**
+
+- A Sketch Row whose direction is a Line still learns that the line is an arc only when it is
+  applied, not when it is clicked.
+- The source checks that keep the window from reading what a name says, and tests from
+  waiting on a clock, read the code a line at a time: text passed through a function or a
+  field before it is compared, or a deadline passed in from another file, is not caught.
+
 ## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
 
 - Changing a dimension keeps its reference and the centrelines still whenever the sketch
@@ -56,6 +171,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 **Known problems**
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
+- Found by a review after the merge (review J, 2026-12-03), in repair:
+  - **The centreline still moves for some typed values.** A diameter changed by 2.6 to 3.9
+    mm (a radius by 1.3 to 1.95), up or down, is solved by moving the centreline as well
+    as the profile, where a smaller or a larger change leaves it still. On an older
+    profile that is not tied to its centreline the Revolve then gains a bore (a notice
+    says so), or a bore it already had changes size with nothing said: a diameter from 30
+    to 33 read 30,057.188 mm3 where 31,070.351 is right. A profile drawn since v0.33.6 is
+    tied to its centreline and stays solid.
+  - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
+    copy follows, about a line that moved.
+  - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
+    (v0.33.7), and the volume is then written to more digits than the dimensions beside
+    it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads
+    8,000,000.010 mm3.
 
 ## v0.33.9: the status while a part is checked (2026-12-03)
 

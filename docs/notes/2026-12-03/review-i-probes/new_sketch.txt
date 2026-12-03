@@ -1,0 +1,50 @@
+#[test]
+fn review_i_trim_and_standalone_points(){
+    use solid_engine::Segment;
+    let (mut cx,mut app)=widget_tree_without_a_window();press(&mut cx,&mut app,ids!(sketch_front));let id=sketch_id(&app);
+    let mut edges=vec![];
+    for (a,b) in [([1.,7.],[21.,7.]),([8.,2.],[8.,13.]),([14.,2.],[14.,13.])]{
+        edges.push(app.s.doc.sketch_add_path(id,a,&[Segment::Line{to:b}],&[]).unwrap()[0]);
+    }
+    press(&mut cx,&mut app,ids!(sketch_point));let mut ps=vec![];
+    for x in [4.,11.,18.]{click(&mut cx,&mut app,[x,7.]);let p=point_at(&app,id,[x,7.]);assert_eq!(ties_of(&app,id,p),[edges[0]]);ps.push(p);}
+    let msg=app.s.doc.sketch_trim(id,edges[0],[11.,7.]).unwrap();
+    let geo=app.s.doc.sketch_geometry(id).unwrap();
+    for p in &ps{
+        let curves=ties_of(&app,id,*p); assert_eq!(curves.len(),1);
+        let c=geo.curves.iter().find(|(k,_)|*k==curves[0]).unwrap().1;
+        let at=geo.points.iter().find(|(k,_)|*k==*p).unwrap().1;
+        println!("after trim {msg} point {p} at {at:?}, curve {c:?} distance to actual piece {:?}",crate::dimensions::curve_distance(&geo,c,at));
+    }
+    assert_ne!(ties_of(&app,id,ps[0]),ties_of(&app,id,ps[2]));
+    app.command(&mut cx,crate::Command::Undo);for p in &ps{assert_eq!(ties_of(&app,id,*p),[edges[0]]);}
+    let raw=app.s.doc.to_json();let converted=raw.replacen("\"type\": \"line\",","\"type\": \"line\", \"construction\": true,",1);
+    if raw==converted{println!("raw for conversion {raw}");return}
+    let doc=solid_model::Document::from_json(&converted).unwrap();
+    assert!(crate::features::sketch(&doc,id).unwrap().is_construction(edges[0]));
+    assert!(doc.sketch_geometry(id).unwrap().constraints.contains(&(1,Constraint::PointOn(ps[0],edges[0]))));
+}
+#[test]
+fn review_i_arc_contact_and_copy_motion(){
+    use solid_model::{LooseCurve,SketchPoint::At,DrawRelation,SketchPatternMember as M,SketchPatternLayout as L,SketchRowDirection as D};
+    for kind in ["mirror","row","ring"]{
+        let(mut cx,mut app)=widget_tree_without_a_window();press(&mut cx,&mut app,ids!(sketch_front));let id=sketch_id(&app);
+        let arc=app.s.doc.sketch_add_curve(id,LooseCurve::Arc{center:At([10.,10.]),start:At([15.,10.]),end:At([10.,15.]),clockwise:false}).unwrap();
+        let axis=app.s.doc.sketch_add_curve_with(id,LooseCurve::Line{a:At([1.,-20.]),b:At([1.,30.])},&[DrawRelation::Fix(0),DrawRelation::Fix(1)]).unwrap();
+        let pivot=app.s.doc.sketch_add_point(id,[2.,2.],&[DrawRelation::Fix(0)]).unwrap();
+        press(&mut cx,&mut app,ids!(sketch_point));let words=hover(&mut cx,&mut app,[13.,14.]);click(&mut cx,&mut app,[13.,14.]);
+        let p=point_at(&app,id,[13.,14.]);assert_eq!(ties_of(&app,id,p),[arc]);let seed=[M::Point(p)];assert!(words.to_lowercase().contains("arc"));
+        let doc=&mut app.s.doc;
+        let copies=match kind{"mirror"=>doc.sketch_mirror_members(id,&seed,axis),
+            "row"=>doc.create_sketch_pattern_members(id,&seed,L::Row{direction:D::X,count:[3,1],spacing:[7.,9.]}),
+            _=>doc.create_sketch_pattern_members(id,&seed,L::Ring{count:4,pivot})}.unwrap();
+        for change in [false,true]{
+            if change{doc.sketch_move_point(id,p,[14.,13.]).unwrap();}
+            let g=doc.sketch_geometry(id).unwrap();let pos=|k|g.points.iter().find(|(i,_)|*i==k).unwrap().1;
+            let [x,y]=pos(p);let wanted=match kind{"mirror"=>vec![[2.-x,y]],"row"=>vec![[x+7.,y],[x+14.,y]],_=>vec![[4.-y,x],[4.-x,4.-y],[y,4.-x]]};
+            let actual:Vec<_>=copies.iter().map(|m|match *m{M::Point(i)=>pos(i),_=>panic!()}).collect();
+            println!("arc {kind} moved {change} seed {:?} copies {actual:?} want {wanted:?}",[x,y]);
+            assert_eq!(wanted.len(),actual.len());for w in wanted{assert!(actual.iter().any(|q|(w[0]-q[0]).hypot(w[1]-q[1])<1e-5));}
+        }
+    }
+}

@@ -145,7 +145,9 @@ impl App {
                 | Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
                 return false;
             }
-            self.s.feature_pick = None;
+            // Another command leaves the tool as Escape does: what was picked for this tool is
+            // not the next command's input (N-087), so that command starts with nothing picked.
+            self.leave_feature_pick(cx);
         }
         let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
         self.begin_feature_pick(cx, tool);
@@ -277,6 +279,20 @@ impl App {
                     .and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_some() => {
                     Command::Pick(Some(hit.body), true)
                 }
+                // A direction or axis edge is refused at the click when it is not straight, and
+                // the tool keeps its picks (review H, finding 5).
+                FeaturePicker::Pattern(pattern @ (PatternTool::Linear | PatternTool::Circular)) if matches!(hit.part, Part::Edge(_)) => {
+                    let mesh = self.s.bodies.get(&hit.body).map(|b| b.mesh.as_ref());
+                    match pattern.reference_kind().candidate(mesh, hit.mesh_hit().part) {
+                        Ok(()) => Command::Part(Some(hit), true),
+                        // With nothing picked yet, the click picks the part to copy.
+                        Err(_) if self.s.selection.is_empty() => Command::Pick(Some(hit.body), true),
+                        Err(reason) => {
+                            self.status(cx, &format!("{reason} {}", tool.next_pick(&self.s)));
+                            return None;
+                        }
+                    }
+                }
                 _ => Command::Part(Some(hit), true),
             },
             other => other,
@@ -333,14 +349,21 @@ impl App {
         }
     }
 
-    fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
-        let Some(pick) = self.s.feature_pick.take() else { return false; };
-        if pick.tool != FeaturePicker::Hole {
+    /// Close the tool and drop what was picked inside it. The Holes the Hole tool built stay
+    /// selected, as they did on Escape.
+    fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
+        let pick = self.s.feature_pick.take()?;
+        if self.s.drops_tool_picks(pick.tool) {
             self.s.picks.clear();
             self.pick_item(cx, None, false, false);
         }
+        Some(pick.tool)
+    }
+
+    fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
+        let Some(tool) = self.leave_feature_pick(cx) else { return false; };
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, if pick.tool == FeaturePicker::Hole { "Hole tool closed. Click a part or sketch to select it." } else { "Feature command cancelled" });
+        self.status(cx, if tool == FeaturePicker::Hole { "Hole tool closed. Click a part or sketch to select it." } else { "Feature command cancelled" });
         self.document_changed(cx);
         true
     }
@@ -351,6 +374,12 @@ impl App {
             return true;
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
+        if self.s.selection.is_empty() && self.s.picks.is_empty() && pick.revision == self.s.doc.revision() {
+            // Nothing picked yet: the tool asks once for its first pick and stays open.
+            self.s.feature_pick = Some(pick);
+            self.status(cx, pick.tool.next_pick(&self.s));
+            return true;
+        }
         if pick.revision != self.s.doc.revision() {
             self.status(cx, "The document changed. Start the feature again.");
             self.document_changed(cx);
@@ -359,6 +388,7 @@ impl App {
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
         let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
         let message = self.start_picked_feature(pick.tool, &value, &count);
+        if self.s.mirror_waiting() { self.s.mirror_wait_from_tool(); }
         if self.s.pending_feature_name().is_none() && !self.s.mirror_waiting() {
             self.s.feature_pick = Some(pick);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
@@ -433,6 +463,14 @@ impl State {
 
     pub(crate) fn hole_picking(&self) -> bool {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
+    }
+
+    /// Whether leaving `tool` clears the selection: everything picked in a tool goes with it,
+    /// except the Holes the Hole tool has built, which are its result and not a pick.
+    fn drops_tool_picks(&self, tool: FeaturePicker) -> bool {
+        tool != FeaturePicker::Hole || self.selection.iter().any(|&id|
+            !self.doc.item(id).is_some_and(|item| matches!(item.kind, solid_model::Kind::Hole { .. })))
+            || !self.picks.is_empty() && self.selection.is_empty()
     }
 }
 

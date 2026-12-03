@@ -97,6 +97,26 @@ found, by kind, is in `docs/notes/2026-12-03/reports/seam-list.md`; what is left
 pattern defaults and field bounds, Delete over a whole selection, and the tolerances for a
 repair's face.
 
+What the three source guards hold, and what they do not (as of v0.33.11, after a reviewer
+injected violations and found each catching one form in seven):
+
+- `tests::seam`: no line of `app/src` or `crates/viewport/src` reads a mesh's naming
+  tables or takes a `Mesh`, a `PickName` or a `SurfaceName` apart in a pattern, and none
+  compares, matches or searches a name's text, also through a local name used within
+  thirty lines. It cannot hold text that is passed through a function, a field or another
+  file before it is compared.
+- `tests::clocks`: no test waits on a literal duration, written there or through a name
+  bound in the same file, and none compares elapsed time with a number. It cannot hold a
+  value that comes from another file. The deliberate short waits of `disk.rs` and
+  `display_worker.rs` are listed in it by name.
+- `tests::temp_places`: no test code mentions `std::env::temp_dir`, a literal `/tmp` or
+  `/private/tmp` path, or `TMPDIR`; a test takes its folder from `TempPlace` (decision
+  N-092). It cannot hold a path put together from pieces or a temporary folder reached
+  through another library.
+
+Each guard has a self-test that gives it the forbidden forms as text. A guard is a net
+with holes of a known shape, not a proof: a review still reads for what it cannot hold.
+
 ## Document
 
 - A document is a flat list of items. An item has an id, a name, a kind, a position and rotation,

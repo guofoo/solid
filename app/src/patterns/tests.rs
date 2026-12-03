@@ -1068,7 +1068,9 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
     s.doc.rename(mirror, "Far side");
     s.selection = vec![row];
     let revision = s.doc.revision();
-    assert_eq!(s.delete_selection(), "Linear Pattern 1 was not deleted: Far side repeats it. Delete Far side first");
+    // v0.34: Delete names the repeating mirror and asks (N-091); Remove Feature still refuses.
+    assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+    assert_eq!(s.delete_question.take().unwrap().question(), "Delete Linear Pattern 1 and what is built on it: Far side?");
     assert_eq!(s.remove_feature(), "Linear Pattern 1 was not removed: Far side repeats it. Remove Far side first");
     assert_eq!(s.doc.revision(), revision);
 }
@@ -1606,4 +1608,130 @@ fn a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated() {
     s.selection = vec![mirror];
     let rolled = s.pattern_job(PatternTool::Linear, None);
     assert!(rolled.is_ok(), "{:?}", rolled.err());
+}
+
+/// Review H, finding 2: a plate (100 x 10 x 60) with a boss (20 x 10 x 20) on it, a 4 mm
+/// through Hole at x 25, then a 2 mm Fillet and a 1 mm Chamfer. Returns the row to repeat, the
+/// part's last row, the bore of one hole and how many holes the row makes.
+fn plate_with_a_hole_and_features_after(s: &mut State, counterbore: bool, repeated: bool) -> (ItemId, ItemId, f64) {
+    use std::f64::consts::PI;
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    s.doc.set_position(plate, [0.; 3]);
+    let boss = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(boss, Shape::Box { width: 20., height: 10., depth: 20. });
+    s.doc.set_position(boss, [0., 10., 0.]);
+    let part = s.doc.combine(CombineMode::Union, &[plate, boss]).unwrap();
+    let hole = s.doc.hole(part, 4., None, solid_engine::FacePick { point: [25., 5., 0.], normal: [0., 1., 0.] }).unwrap();
+    let mut bore = PI * 4. * 10.;
+    if counterbore {
+        let spec = solid_model::HoleSpec { size: None, tapped: false, shape: solid_engine::HoleShape::Counterbore { diameter: 8., depth: 3. } };
+        assert!(s.doc.set_hole_spec(hole, spec, 4., None));
+        bore = PI * 4. * 7. + PI * 16. * 3.;
+    }
+    let row = if repeated {
+        // A repeat of a repeat: two holes 12 mm apart along X, repeated again below.
+        bore *= 2.;
+        s.doc.pattern(hole, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 12., count: 2 }).unwrap()
+    } else { hole };
+    let fillet = s.doc.fillet(row, 2., vec![[0., 5., 30.]]).unwrap();
+    let last = s.doc.chamfer(fillet, 1., vec![[0., -5., -30.]]).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap();
+    assert!(mesh.exact);
+    let hand = 64000. - bore - (1. - PI / 4.) * 4. * 100. - 100. * 0.5;
+    assert!((mesh.volume - hand).abs() < 1e-3, "{} against {hand}", mesh.volume);
+    s.accept_body(last, Ok(mesh));
+    (row, last, bore)
+}
+
+fn finish_pattern(s: &mut State, started: String) -> String {
+    assert!(started.starts_with("Building"), "{started}");
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    loop {
+        assert!(std::time::Instant::now() < until, "waiting for the pattern after {started}");
+        if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
+            if let Some(message) = s.modifier_reply(reply) { return message; }
+        }
+        std::thread::yield_now();
+    }
+}
+
+fn pick_on(s: &mut State, body: ItemId, point: [f64; 3], normal: Option<[f64; 3]>) {
+    let mesh = s.bodies[&body].mesh.clone();
+    let part = match normal {
+        Some(normal) => Part::Face(mesh.face_at(point, normal).unwrap()),
+        None => Part::Edge(mesh.edge_at(point).unwrap()),
+    };
+    s.pick_part(Some(crate::PickedPart { body, part, point, normal: normal.unwrap_or([0.; 3]) }), true);
+}
+
+#[test]
+fn a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face() {
+    // (what, counterbore, a repeat of a repeat, the copies the new row adds)
+    for (case, counterbore, repeated, added) in [
+        ("linear along the plate's right top edge", false, false, 2.),
+        ("linear, a counterbore", true, false, 2.),
+        ("linear, a repeat of a repeat", false, true, 2.),
+        ("circular about the boss's corner edge", false, false, 1.),
+        ("mirror across the boss's left face", false, false, 1.),
+        ("mirror across a plane's row", false, false, 1.),
+    ] {
+        let mut s = State::default();
+        let (row, last, bore) = plate_with_a_hole_and_features_after(&mut s, counterbore, repeated);
+        let before = s.bodies[&last].mesh.volume;
+        let after_row = s.doc.items().iter().find(|i| s.doc.inputs_of(i.id).first().is_some_and(|input| input.id == row)).unwrap().id;
+        s.selection = vec![row];
+        let started = match case {
+            c if c.starts_with("linear") => {
+                pick_on(&mut s, last, [50., 5., 0.], None);
+                s.start_pattern(PatternTool::Linear)
+            }
+            c if c.starts_with("circular") => {
+                pick_on(&mut s, last, [10., 10., 10.], None);
+                s.start_configured_pattern(PatternTool::Circular, PatternStart { count: 2, step: Some(360.) })
+            }
+            c if c.ends_with("left face") => {
+                pick_on(&mut s, last, [-10., 10., 0.], Some([-1., 0., 0.]));
+                s.start_pattern_on(PatternTool::Mirror, None)
+            }
+            _ => {
+                let plane = s.doc.add_reference_plane(
+                    solid_model::ReferencePlane { support: solid_model::PlaneSupport::Base(solid_engine::Plane::Yz), offset: 0. }, vec![]).unwrap();
+                s.selection = vec![row, plane];
+                s.start_pattern_on(PatternTool::Mirror, None)
+            }
+        };
+        if !case.ends_with("row") { assert_eq!(s.selection.len(), 2, "{case}: the part comes with the reference"); }
+        let message = finish_pattern(&mut s, started);
+        let made = s.doc.items().iter().find(|i| matches!(i.kind, Kind::Pattern { .. } | Kind::Mirror { .. })
+            && s.doc.inputs_of(i.id).first().is_some_and(|input| input.id == row)).unwrap_or_else(|| panic!("{case}: {message}")).id;
+        // It goes in right after the row it repeats; the features after it follow it.
+        assert_eq!(s.doc.inputs_of(after_row)[0].id, made, "{case}");
+        let volume = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap().volume;
+        assert!((volume - (before - added * bore)).abs() < 1e-3, "{case}: {volume} against {} ({message})", before - added * bore);
+    }
+}
+
+#[test]
+fn every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference() {
+    let mut s = State::default();
+    let (hole, last, _) = plate_with_a_hole_and_features_after(&mut s, false, false);
+    let fillet = s.doc.inputs_of(last)[0].id;
+    pick_on(&mut s, last, [50., 5., 0.], None);
+    // The rows the document repeats where they stand (a Hole of each kind, an Extrude Cut and
+    // a Rib from a sketch on the part, a repeat of these) are taken; any other row in the part
+    // is refused with its own name.
+    s.selection = vec![hole, last];
+    assert_eq!(s.repeat_selection(), Some(hole));
+    s.selection = vec![last, hole];
+    assert_eq!(s.repeat_selection(), Some(hole));
+    s.selection = vec![fillet, last];
+    assert_eq!(s.repeat_selection(), None);
+    let refusal = s.repeat_refusal(PatternTool::Linear).unwrap();
+    assert!(refusal.starts_with("Fillet 1 cannot be repeated where it stands"), "{refusal}");
+    assert_eq!(s.start_pattern(PatternTool::Linear), refusal);
+    // With no reference picked on the part, two rows are not a repeat's input.
+    s.picks.clear();
+    s.selection = vec![hole, last];
+    assert_eq!(s.repeat_selection(), None);
 }
