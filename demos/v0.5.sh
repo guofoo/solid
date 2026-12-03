@@ -490,12 +490,12 @@ view_click 75 -75
 type_field "$SIZE_FIELD" 10
 key ReturnKey
 expect_status "Added closed outline"
-expect_state "Under-constrained: 3 degrees of freedom"
+expect_state "Under-constrained: 2 degrees of freedom"
 press Pick
 view_click 100 -75
 expect_picked "Circle 1, diameter 10 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
+expect_status "The driving dimension is redundant. Conflicts with Diameter 1 = 10 mm. Sketch 1 has 2 degrees of freedom left"
 view_click 75 -75
 expect_status "Selected Point 6"
 expect_picked "Point 6 at (15, 15)"

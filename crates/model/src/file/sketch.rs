@@ -1,7 +1,7 @@
 //! Solved geometry in v5, plus the v3/v4 outline reader.
 use super::{number, OUTLINES_SINCE};
 use crate::{
-    document::{valid_angle, valid_height, SketchIds},
+    document::{valid_angle, valid_height, PatternEntities, SketchIds},
     Kind, Sketch, SketchPattern, SketchPatternLayout, SketchRowDirection,
 };
 use super::Value;
@@ -10,6 +10,16 @@ use std::{collections::HashSet, fmt::Write};
 
 pub(super) const PART_REFERENCES_SINCE: u64 = 23;
 pub(super) const SUPPORT_SINCE: u64 = 16;
+
+pub(super) fn needs_sketch_editing_version(sketch: &Sketch) -> bool {
+    sketch.patterns.iter().any(SketchPattern::has_points) || sketch.constraints.iter().any(|&(_, constraint)| {
+        match constraint {
+            Constraint::HorizontalPoints(..) | Constraint::VerticalPoints(..) => true,
+            Constraint::Angle(arc, _, _) | Constraint::Diameter(arc, _) => sketch.curves.iter().any(|&(id, c)| id == arc && matches!(c, Curve::Arc { .. })),
+            _ => false,
+        }
+    })
+}
 
 pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, version: u64) {
     let plane = match s.plane {
@@ -127,8 +137,13 @@ fn write_patterns(out: &mut String, patterns: &[SketchPattern]) {
                 let _ = write!(out, r#""kind": "ring", "count": {count}, "pivot": {pivot}, "#);
             }
         }
-        let _ = write!(out, r#""seeds": {:?}, "copies": {:?}, "guides": {:?}, "relations": {:?}}}"#,
-            pattern.seeds, pattern.copies, pattern.guides, pattern.relations);
+        let copies: Vec<_> = pattern.copies.iter().map(|c| &c.curves).collect();
+        let _ = write!(out, r#""seeds": {:?}, "copies": {copies:?}, "#, pattern.seeds.curves);
+        if pattern.has_points() {
+            let copies: Vec<_> = pattern.copies.iter().map(|c| &c.points).collect();
+            let _ = write!(out, r#""point_seeds": {:?}, "point_copies": {copies:?}, "#, pattern.seeds.points);
+        }
+        let _ = write!(out, r#""guides": {:?}, "relations": {:?}}}"#, pattern.guides, pattern.relations);
     }
     out.push_str("], ");
 }
@@ -138,6 +153,7 @@ fn read_patterns(sketch: &mut Sketch, field: &Value, version: u64) -> Result<(),
         return Err(format!("sketch patterns require file version {}", super::SKETCH_PATTERNS_SINCE));
     }
     let mut all_copies = HashSet::new();
+    let mut all_point_copies = HashSet::new();
     let mut all_guides = HashSet::new();
     let mut all_relations = HashSet::new();
     for v in field.as_arr().ok_or("needs a list of sketch patterns")? {
@@ -162,12 +178,31 @@ fn read_patterns(sketch: &mut Sketch, field: &Value, version: u64) -> Result<(),
             _ => return Err("has an unknown sketch pattern kind".into()),
         };
         let keys = |name| list(v, name)?.iter().map(ids).collect::<Result<Vec<_>, _>>();
-        let copies = list(v, "copies")?.iter().map(|v| {
-            v.as_arr().ok_or("needs a list of sketch curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()
-        }).collect::<Result<Vec<_>, _>>()?;
-        let pattern = SketchPattern { layout, seeds: keys("seeds")?, copies, guides: keys("guides")?, relations: keys("relations")? };
+        let instances = |name| list(v, name)?.iter().map(|v| {
+            v.as_arr().ok_or("needs a list of sketch entities")?.iter().map(ids).collect::<Result<Vec<_>, _>>()
+        }).collect::<Result<Vec<_>, _>>();
+        let curves = instances("copies")?;
+        let (point_seeds, points) = if v.get("point_seeds").is_some() || v.get("point_copies").is_some() {
+            if version < super::SKETCH_EDITING_SINCE {
+                return Err(format!("point patterns require file version {}", super::SKETCH_EDITING_SINCE));
+            }
+            let seeds = keys("point_seeds")?;
+            let points = instances("point_copies")?;
+            if seeds.is_empty() || points.len() != curves.len() {
+                return Err("A point pattern needs seeds and a list of their copies for each instance.".into());
+            }
+            (seeds, points)
+        } else {
+            (vec![], vec![vec![]; curves.len()])
+        };
+        let copies = curves.into_iter().zip(points).map(|(curves, points)| PatternEntities { curves, points }).collect();
+        let pattern = SketchPattern {
+            layout, seeds: PatternEntities { curves: keys("seeds")?, points: point_seeds },
+            copies, guides: keys("guides")?, relations: keys("relations")?
+        };
         pattern.check(sketch)?;
-        if !pattern.copies.iter().flatten().all(|&id| all_copies.insert(id))
+        if !pattern.copies.iter().flat_map(|c| &c.curves).all(|&id| all_copies.insert(id))
+            || !pattern.copies.iter().flat_map(|c| &c.points).all(|&id| all_point_copies.insert(id))
             || !pattern.guides.iter().all(|&id| all_guides.insert(id))
             || !pattern.relations.iter().all(|&id| all_relations.insert(id))
         {
@@ -200,6 +235,10 @@ fn write_constraint(out: &mut String, c: Constraint) {
         TranslationX(a,b,v) | TranslationY(a,b,v) => {
             let axis = if matches!(c, TranslationX(..)) { "translation_x" } else { "translation_y" };
             write!(out,r#""type": "{axis}", "a": {a}, "b": {b}, "value": {v:?}"#)
+        }
+        HorizontalPoints(a,b) | VerticalPoints(a,b) => {
+            let key = if matches!(c, HorizontalPoints(..)) { "horizontal_points" } else { "vertical_points" };
+            write!(out, r#""type": "{key}", "a": {a}, "b": {b}"#)
         }
         Radius(c, v) => write!(out, r#""type": "radius", "curve": {c}, "value": {v:?}"#),
         Distance(a, b, v) => write!(out, r#""type": "distance", "a": {a}, "b": {b}, "value": {v:?}"#),
@@ -258,6 +297,8 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("symmetric") if version >= super::SKETCH_MORE_SINCE => Symmetric(field("a")?,field("b")?,field("curve")?),
         Some("translation_x") if version >= super::SKETCH_MORE_SINCE => TranslationX(field("a")?,field("b")?,value()?),
         Some("translation_y") if version >= super::SKETCH_MORE_SINCE => TranslationY(field("a")?,field("b")?,value()?),
+        Some("horizontal_points") if version >= super::SKETCH_EDITING_SINCE => HorizontalPoints(field("a")?,field("b")?),
+        Some("vertical_points") if version >= super::SKETCH_EDITING_SINCE => VerticalPoints(field("a")?,field("b")?),
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
@@ -399,6 +440,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
     }
     if let Some(field) = entry.get("patterns") {
         read_patterns(&mut s, field, version)?;
+    }
+    if version < super::SKETCH_EDITING_SINCE && needs_sketch_editing_version(&s) {
+        return Err(format!("these sketch edits require file version {}", super::SKETCH_EDITING_SINCE));
     }
     let stored = (s.points.clone(), s.curves.clone());
     if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {

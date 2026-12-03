@@ -180,9 +180,8 @@ impl App {
     pub(crate) fn focus_dimension_value(&mut self, cx: &mut Cx) {
         self.dimension_value_focus = false;
         if !self.s.editor.as_ref().is_some_and(|e| {
-            e.drawing.tool == SketchTool::Dimension
-                && matches!(e.picked.as_slice(), [Pick::Label(k)] if features::sketch(&self.s.doc,e.id)
-                    .and_then(|sk| lookup(&sk.constraints,*k).map(|c| !sk.is_reference_dimension(c))) == Some(true))
+            matches!(e.picked.as_slice(), [Pick::Label(k)] if features::sketch(&self.s.doc,e.id)
+                .and_then(|sk| lookup(&sk.constraints,*k).map(|c| value(c).is_some() && !sk.is_reference_dimension(c))) == Some(true))
         }) {
             return;
         }

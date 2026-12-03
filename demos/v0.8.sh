@@ -512,12 +512,11 @@ expect_status "Slot: click the first centre"
 plate_click 20 20
 expect_status "Slot: click the other centre"
 plate_click 40 20
-type_field "$SIZE_FIELD" 6
-key ReturnKey
+plate_click 20 23
 expect_status "Slot added: 2 horizontal, 4 tangent, 1 parallel"
 expect_outlines "2 closed outlines, area 2224.257 mm2"
 expect_state "Under-constrained: 6 degrees of freedom"
-step "3 Slot, centres (20,20) and (40,20), Size 6: tangent caps, parallel horizontal sides; area 2224.257 mm2; 8 degrees of freedom"
+step "3 Slot, centres (20,20) and (40,20), then click (20,23) for a 6 mm width: tangent caps, parallel horizontal sides; area 2224.257 mm2; 6 degrees of freedom"
 
 CHECK="4 dimensioned until fully constrained"
 # The slot is 20 points wide in this framing and its relation marks cover its right cap: Fit frames

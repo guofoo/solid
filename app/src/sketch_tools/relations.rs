@@ -88,9 +88,11 @@ impl Relations {
                 DrawRelation::Coincident(..) | DrawRelation::Shared(..) | DrawRelation::PointOn(..) => 2,
                 DrawRelation::Tangent(..) => 3,
                 DrawRelation::Fix(_) => 5,
+                DrawRelation::Length(..) if self.rectangle => continue,
                 DrawRelation::Length(..) => 6,
-                DrawRelation::Heading(..) => 7,
+                DrawRelation::Heading(..) | DrawRelation::CornerAngle(..) => 7,
                 DrawRelation::Origin(_) => 8,
+                DrawRelation::Diameter(..) => continue,
             }] += 1;
         }
         counts
@@ -139,7 +141,11 @@ impl Drawing {
                     }
                 }
             }
-            Effect::Add(Outline::Circle { .. }) | Effect::Point(_) => plan.snap(0, self.placements.first()),
+            Effect::Add(Outline::Circle { radius, .. }) => {
+                plan.snap(0, self.placements.first());
+                if self.typed_size { plan.inferred.push(DrawRelation::Diameter(0, crate::fields::without_noise(2. * radius))); }
+            }
+            Effect::Point(_) => plan.snap(0, self.placements.first()),
             Effect::Add(o @ Outline::Rect { .. }) => {
                 plan.rectangle = !mark(1).free;
                 let corners = rectangle_corners(o);
@@ -175,8 +181,20 @@ impl Drawing {
                     if let Some(&(_, length, angle)) = self.line_sizes.iter().find(|(index, _, _)| *index == i) {
                         // The typed direction wins over a nearby automatic snap.
                         at.free = true;
-                        plan.inferred.push(DrawRelation::Length(i, length));
-                        if let Some(a) = angle { plan.inferred.push(DrawRelation::Heading(i, a)); }
+                        let closing = closed && i + 1 == edges.len();
+                        if !closing {
+                            plan.inferred.push(DrawRelation::Length(i, crate::fields::without_noise(length)));
+                        }
+                        match angle {
+                            Some(0. | 180.) => plan.inferred.push(DrawRelation::Horizontal(i)),
+                            Some(90. | 270.) => plan.inferred.push(DrawRelation::Vertical(i)),
+                            Some(_) if closing => {}
+                            Some(_) if i > 0 => {
+                                plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
+                            }
+                            Some(a) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
+                            None => {}
+                        }
                     }
                     plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click));
                     click += 1;
@@ -216,14 +234,24 @@ impl Drawing {
             }
             _ => unreachable!(),
         }
+        if let Effect::Slot(_, _, width) = effect {
+            if self.typed_size { plan.inferred.push(DrawRelation::Diameter(1, crate::fields::without_noise(*width))); }
+        }
         plan.inferred.sort_by_key(|r| matches!(r, DrawRelation::Origin(_)));
         plan
+    }
+
+    fn rectangle_sizes(&self, size: P2, relations: &mut Vec<DrawRelation>) {
+        if self.typed_size {
+            relations.extend(size.into_iter().enumerate().map(|(i, n)| DrawRelation::Length(i, crate::fields::without_noise(n))));
+        }
     }
 
     fn restore_draft(&mut self, draft: Drawing) {
         let by_click = self.completed_by_click;
         *self = draft;
         self.free_return = false;
+        self.typed_size = false;
         self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
         if by_click {
             self.placements.pop();
@@ -295,6 +323,7 @@ impl Drawing {
             if let Effect::Add(Outline::Rect { center, size }) = effect {
                 let placement = draft.placements.first().map(|(_, p)| *p).unwrap_or_default();
                 let mut corner = links.to_vec();
+                draft.rectangle_sizes(size, &mut corner);
                 if let Some(&(at, Placement { point, free: false })) = draft.placements.get(1) {
                     let corners = rectangle_corners(&Outline::Rect { center, size });
                     let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();
@@ -308,6 +337,9 @@ impl Drawing {
             }
         }
         let mut plan = draft.relations(&effect);
+        if let Effect::Add(Outline::Rect { size, .. }) = effect {
+            draft.rectangle_sizes(size, &mut plan.inferred);
+        }
         if let Some(sk) = crate::features::sketch(doc, id) {
             if matches!(effect, Effect::Add(Outline::Path { .. } | Outline::Rect { .. })) {
                 for relation in &mut plan.inferred {
@@ -366,7 +398,7 @@ impl Drawing {
                     // A shared path endpoint is geometry. Keep the joint when a suggested
                     // direction or tangency conflicts with a fixed point.
                     let mut fallback = Relations { slot: plan.slot, ..Relations::default() };
-                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || matches!(r, DrawRelation::Shared(..) | DrawRelation::Origin(_) | DrawRelation::Length(..) | DrawRelation::Heading(..))));
+                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || r.is_dimension() || matches!(r, DrawRelation::Shared(..) | DrawRelation::Origin(_))));
                     match insert(&fallback) {
                         Ok(()) if fallback.inferred.iter().any(|r| matches!(r, DrawRelation::Origin(_))) => {
                             return format!("{name} added: {}. Other automatic relations were dropped: {reason}", fallback.summary());

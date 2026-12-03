@@ -262,7 +262,8 @@ impl Sketch {
         let geometry = self.geometry();
         for (_, constraint) in &mut self.constraints {
             if let Constraint::Angle(a, b, value) = constraint {
-                if (reversed.contains(a) ^ reversed.contains(b)) && geometry.corner_angle_offset(*a, *b).is_none() {
+                if (reversed.contains(a) ^ reversed.contains(b)) && geometry.corner_angle_offset(*a, *b).is_none()
+                    && geometry.arc_angle_rays(*a, *b).is_none() {
                     *value = (*value + 180.).rem_euclid(360.);
                 }
             }
@@ -411,7 +412,8 @@ pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &Ha
     use Constraint::*;
     match c {
         Fix(p) => points.contains(&p),
-        TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _) => points.contains(&a) || points.contains(&b),
+        TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _)
+        | HorizontalPoints(a, b) | VerticalPoints(a, b) => points.contains(&a) || points.contains(&b),
         Symmetric(p,end,c) | FilletCorner(p, c, end) => points.contains(&p) || points.contains(&end) || curves.contains(&c),
         ArcContact(p,c) | Midpoint(p,c) | PointOn(p, c) | DistanceToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
         Horizontal(c) | Vertical(c) | Length(c, _) | Diameter(c,_) | Radius(c, _) => curves.contains(&c),

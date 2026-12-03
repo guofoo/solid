@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = LINEAR_GRID_SINCE;
+pub(crate) const VERSION: u64 = SKETCH_EDITING_SINCE;
+const SKETCH_EDITING_SINCE: u64 = 35;
 const LINEAR_GRID_SINCE: u64 = 34;
 /// A Hole at the points of a sketch drills from the side of the part its plane is on (N-088).
 pub(super) const PLANE_SIDE_SINCE: u64 = 33;
@@ -270,7 +271,9 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
+        let new_sketch_edit = self.sketches().filter_map(Item::sketch).any(sketch::needs_sketch_editing_version);
+        let version = if new_sketch_edit { SKETCH_EDITING_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), side: solid_engine::DrillSide::PlaneSide(_), .. })) { PLANE_SIDE_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), reversed: true, .. } | Kind::Hole { to_next: true, .. })) { HOLE_DIRECTION_SINCE }
             else if self.sketches().filter_map(Item::sketch).any(|s| !s.patterns.is_empty()) { SKETCH_PATTERNS_SINCE }

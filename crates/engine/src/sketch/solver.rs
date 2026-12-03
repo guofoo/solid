@@ -21,6 +21,8 @@ pub enum Constraint {
     FilletCorner(PointId, CurveId, PointId),
     Horizontal(CurveId),
     Vertical(CurveId),
+    HorizontalPoints(PointId, PointId),
+    VerticalPoints(PointId, PointId),
     Parallel(CurveId, CurveId),
     Perpendicular(CurveId, CurveId),
     /// A line and a round, or two rounds. Shared line/arc ends specify the contact point.
@@ -218,7 +220,7 @@ impl Adapter {
         Ok(self.system.solve(&inspect))
     }
 
-    fn constraint(&self, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<cad::Constraint, String> {
+    fn constraint(&mut self, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<cad::Constraint, String> {
         use cad::Constraint as K;
         use Constraint::*;
         Ok(match c {
@@ -262,6 +264,8 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            HorizontalPoints(a, b) => K::DistanceY(self.point(a)?, self.point(b)?, 0.),
+            VerticalPoints(a, b) => K::DistanceX(self.point(a)?, self.point(b)?, 0.),
             Midpoint(p, l) => K::Midpoint(self.point(p)?, self.line(l)?),
             Symmetric(p, q, l) => K::Symmetric(self.point(p)?, self.point(q)?, self.line(l)?),
             TranslationX(a,b,v) | TranslationY(a,b,v) => {
@@ -270,14 +274,22 @@ impl Adapter {
                 if matches!(c, TranslationX(..)) { K::DistanceX(a,b,v) } else { K::DistanceY(a,b,v) }
             }
             OffsetRadius(a,b,d) => self.offset_relation(a,b,d)?,
-            Diameter(id, v) => {
-                let Handle::Round(circle, None) = self.curve(id)? else { return Err("Diameter needs a circle.".into()) };
-                K::Radius(circle, positive(v * 0.5, "Diameter")?)
-            }
+            Diameter(id, v) => K::Radius(self.round(id)?, positive(v * 0.5, "Diameter")?),
             Radius(c, v) => K::Radius(self.round(c)?, positive(v, "Radius")?),
             Angle(a, b, v) => {
                 if !v.is_finite() {
                     return Err("Angle must be finite.".into());
+                }
+                if let Some(corner) = sketch.arc_line_corner(a, b).filter(|_| !legacy_angles) {
+                    if !(0. ..=180.).contains(&v) {
+                        return Err("An angle at an arc corner must be between 0 and 180 degrees.".into());
+                    }
+                    let [u, w] = sketch.arc_angle_rays(a, b).unwrap()
+                        .map(|[p, q]| [q[0] - p[0], q[1] - p[1]]);
+                    let radial = self.system.line(self.point(corner.center)?, self.point(corner.joint)?);
+                    let line_turn = if corner.reverse_line { 180. } else { 0. };
+                    let target = v.copysign(directed(u, w)) + corner.turn - line_turn;
+                    return Ok(K::Angle(radial, self.line(b)?, wrapped(target).to_radians()));
                 }
                 let (l, m) = (self.line(a)?, self.line(b)?);
                 let (line, other) = (self.system.lines[l.0], self.system.lines[m.0]);
@@ -429,6 +441,13 @@ impl SketchGeometry {
     /// Pass the constraint high-water mark from before staging the edit.
     pub fn solve_edit(&mut self, drag: Option<(PointId, P2)>, first_new: u64) -> Result<(), SolveError> {
         self.finish_edit(drag, first_new, Holds::default())
+    }
+
+    /// Tools that draw geometry may omit already implied candidate dimensions.
+    /// Contradictions still go through the ordinary edit validation.
+    pub fn redundant_new_dimensions(&self, first: ConstraintId) -> Vec<ConstraintId> {
+        solve(self, None, Purpose::Edit(u64::from(first)), Holds::default())
+            .map_or_else(|_| Vec::new(), |solved| solved.redundant)
     }
 
     /// Try one candidate with the listed points held at their input positions. The caller
@@ -734,7 +753,49 @@ fn redundant_ids(
             if sketch.equal_radius_driver(index).is_some() && !redundant.contains(&id) { redundant.push(id); }
         }
     }
+    // Support holds are appended after the new dimension, so a solver can
+    // report a hold as redundant instead of the distance it implies.
+    for (index, &(id, c)) in sketch.constraints.iter().enumerate() {
+        if dimensions_from.is_some_and(|first| u64::from(id) < first)
+            || !matches!(c, Constraint::Distance(..) | Constraint::DistanceToLine(..)) || redundant.contains(&id) {
+            continue;
+        }
+        if locus_defines_distance(system, implicit + index) {
+            redundant.push(id);
+        }
+    }
     redundant
+}
+
+fn locus_defines_distance(system: &cad::System, index: usize) -> bool {
+    use cad::Constraint::*;
+    let prior = &system.constraints[..index];
+    match system.constraints[index] {
+        Distance(a, b, _) => prior.iter().any(|&c| {
+            let PointOnCircle(p, rim) = c else { return false };
+            let center = system.circles[rim.0].center;
+            ((a == p && b == center) || (b == p && a == center))
+                && system.constraints.iter().any(|c| matches!(c, Radius(r, _) if *r == rim))
+        }),
+        PointLineDistance(p, line, _) => {
+            let fixed: HashSet<_> = system.constraints.iter().filter_map(|&c| match c {
+                Fix(point, _) => Some(point),
+                _ => None,
+            }).collect();
+            let direction = |line: cad::LineId| {
+                let ends = system.lines[line.0];
+                if !fixed.contains(&ends.a) || !fixed.contains(&ends.b) { return None; }
+                let (a, b) = (system.at(ends.a), system.at(ends.b));
+                Some([b[0] - a[0], b[1] - a[1]])
+            };
+            let Some([x, y]) = direction(line) else { return false };
+            prior.iter().any(|&c| match c {
+                PointOnLine(q, other) if p == q => direction(other).is_some_and(|[u, v]| x * v == y * u),
+                _ => false,
+            })
+        }
+        _ => false,
+    }
 }
 
 // A zero Jacobian row at this pose is only a candidate. Certify invariance
@@ -766,6 +827,8 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
         };
         match c {
             Coincident(a, b) => { join(a, b, 0); join(a, b, 1); }
+            DistanceX(a, b, 0.) => join(a, b, 0),
+            DistanceY(a, b, 0.) => join(a, b, 1),
             Horizontal(l) | Vertical(l) => {
                 let line = system.lines[l.0];
                 join(line.a, line.b, usize::from(matches!(c, Horizontal(_))));
@@ -774,9 +837,11 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
         }
     }
     let key = |p, axis| root(&classes, coord(p, axis));
-    let fixed: HashSet<_> = prior.iter().filter_map(|c| match *c { Fix(p, _) => Some(p), _ => None })
-        .flat_map(|p| [key(p, 0), key(p, 1)]).collect();
-    let anchored = |p| fixed.contains(&key(p, 0)) && fixed.contains(&key(p, 1));
+    let fixed: [HashSet<_>; 2] = std::array::from_fn(|axis| prior.iter().filter_map(|c| match *c {
+        Fix(p, _) => Some(key(p, axis)),
+        _ => None,
+    }).collect());
+    let anchored = |p| (0..2).all(|axis| fixed[axis].contains(&key(p, axis)));
     let line_fixed = |l: cad::LineId| { let l = system.lines[l.0]; anchored(l.a) && anchored(l.b) };
     let direction_fixed = |l: cad::LineId| {
         let line = system.lines[l.0];
@@ -789,6 +854,27 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
     };
     if let Some((a, b)) = ends(target) {
         if anchored(a) && anchored(b) { return true; }
+        // Along an aligned line a length fixes the remaining coordinate
+        // difference. A chain of these differences also fixes a return side.
+        if matches!(target, Length(..) | Distance(..)) {
+            let mut spans = classes.clone();
+            for (axis, fixed) in fixed.iter().enumerate() {
+                if let Some(&anchor) = fixed.iter().next() {
+                    for &p in fixed { spans[p] = anchor; }
+                }
+                for &c in prior {
+                    let Length(line, _) = c else { continue };
+                    let l = system.lines[line.0];
+                    if key(l.a, 1 - axis) == key(l.b, 1 - axis) {
+                        let from = root(&spans, coord(l.a, axis));
+                        spans[from] = root(&spans, coord(l.b, axis));
+                    }
+                }
+            }
+            if (0..2).all(|axis| root(&spans, coord(a, axis)) == root(&spans, coord(b, axis))) {
+                return true;
+            }
+        }
         return prior.iter().filter_map(|&c| ends(c)).any(|(c, d)| (0..2).all(|axis| {
             let (a, b, c, d) = (key(a, axis), key(b, axis), key(c, axis), key(d, axis));
             (a == b && c == d) || (a == c && b == d) || (a == d && b == c)

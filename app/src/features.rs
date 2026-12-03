@@ -47,7 +47,7 @@ pub struct Editor {
     pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
     pub pick_session: Option<sketch_ui::picking::PickSession>,
     pub pending_copy: Option<sketch_copies::CopyTool>,
-    pub shown_pattern: Option<(u32, solid_model::SketchPatternLayout)>,
+    pub shown_pattern: Option<(solid_model::SketchPatternMember, solid_model::SketchPatternLayout)>,
     pub last_fillet: Option<(u32, f64)>,
 }
 

@@ -2,6 +2,26 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
+
+- Type Line lengths and headings around a profile. Axis-aligned headings add
+  Horizontal or Vertical relations. Other angles use the previous side or arc
+  tangent when available. The closing segment adds no driving dimensions.
+  Edit an independent length to resize the outline. Dimension
+  refuses a distance that the rim or parallel support edges already fix.
+- Copy free-standing points with **Sketch Ring** or **Sketch Row**, on their own
+  or with curves. A Hole uses the copied points as positions. Pick a seed or
+  copy to change the pattern's Count or Spacing.
+- Click a point or curve through a dimension label. Double-click the label or
+  select its row in Properties to edit the dimension.
+- Scroll to zoom towards the pointer while editing a sketch.
+- Press **Horizontal** or **Vertical**, then pick a line or two points. Two
+  points get a relation when you pick the second.
+- Enter Size while drawing a circle, rectangle or slot to add its diameter,
+  two side dimensions or width. A size placed by clicking stays free.
+- Files with point patterns, two-point alignment, an arc-to-line angle or a
+  typed slot width use file version 35.
+
 ## v0.33 "Command first": press the command, then pick (2026-12-02)
 
 - Press **Trim**, **Sketch Fillet**, **Convert**, **Offset**, **Horizontal** or

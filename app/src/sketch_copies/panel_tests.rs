@@ -77,15 +77,16 @@ fn row_return_advances_fields_and_selecting_the_seed_or_a_copy_shows_the_saved_v
 }
 
 #[test]
-fn applying_a_row_with_a_point_explains_how_to_fix_the_selection() {
+fn a_row_explains_why_a_curve_centre_or_the_origin_is_not_a_point_seed() {
     let (mut cx, mut app, id) = panel();
     let rev = app.s.doc.revision();
-    for point in [Pick::Point(1), Pick::Datum(SketchDatum::Origin)] {
+    for (point, reason) in [(Pick::Point(1), "points that stand on their own"),
+        (Pick::Datum(SketchDatum::Origin), "The origin is a datum")] {
         app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), point];
         click(&mut app, &mut cx, ids!(sketch_row));
         click(&mut app, &mut cx, ids!(copy_apply));
         assert_eq!(app.s.doc.revision(), rev);
-        assert!(app.ui.label(&cx, ids!(status)).text().contains("Clear the point"), "{point:?}");
+        assert!(app.ui.label(&cx, ids!(status)).text().contains(reason), "{point:?}");
     }
     app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1)];
     click(&mut app, &mut cx, ids!(copy_apply));
@@ -93,25 +94,40 @@ fn applying_a_row_with_a_point_explains_how_to_fix_the_selection() {
 }
 
 #[test]
-fn free_standing_points_are_kept_as_hole_positions_on_a_pattern_refusal() {
+fn a_curve_ring_refuses_a_free_standing_point_as_its_centre_without_losing_it() {
     let (mut cx, mut app, id) = panel();
     let point = app.s.doc.sketch_add_point(id, [2., 3.], &[]).unwrap();
     let rev = app.s.doc.revision();
-    for (mode, reason) in [
-        (ids!(sketch_row), "Clear the point"),
-        (ids!(sketch_ring), "Use the sketch origin or a curve point"),
-    ] {
-        app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Point(point)];
-        click(&mut app, &mut cx, mode);
-        click(&mut app, &mut cx, ids!(copy_apply));
-        assert!(app.ui.label(&cx, ids!(status)).text().contains(reason));
-        assert_eq!(app.s.doc.revision(), rev);
-        assert_eq!(app.s.doc.sketch_hole_points(id), [(point, [2., 3.])]);
-    }
+    app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Point(point)];
+    click(&mut app, &mut cx, ids!(sketch_ring));
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Use the sketch origin or a curve point"));
+    assert_eq!(app.s.doc.revision(), rev);
+    assert_eq!(app.s.doc.sketch_hole_points(id), [(point, [2., 3.])]);
     app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Datum(SketchDatum::Origin)];
     click(&mut app, &mut cx, ids!(copy_apply));
     assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), 4);
     assert_eq!(app.s.doc.sketch_hole_points(id), [(point, [2., 3.])]);
+}
+
+#[test]
+fn selecting_a_point_seed_or_copy_opens_the_row_for_editing() {
+    let (mut cx, mut app, id) = panel();
+    let point = app.s.doc.sketch_add_point(id, [2., 3.], &[]).unwrap();
+    app.s.select_sketch(Some(Pick::Point(point)), false);
+    click(&mut app, &mut cx, ids!(sketch_row));
+    click(&mut app, &mut cx, ids!(copy_apply));
+    let [Pick::Point(copy)] = app.s.editor.as_ref().unwrap().picked[..] else { panic!() };
+    for p in [point, copy] {
+        app.s.select_sketch(Some(Pick::Point(p)), false);
+        app.document_changed(&mut cx);
+        assert_eq!(app.ui.label(&cx, ids!(copy_heading)).text(), "Edit Sketch Row");
+        assert_eq!(app.ui.text_input(&cx, ids!(copy_count)).text(), "2");
+    }
+    enter(&mut app, &mut cx, ids!(copy_count), "3");
+    enter(&mut app, &mut cx, ids!(copy_spacing), "14");
+    assert_eq!(app.s.doc.sketch_hole_points(id).iter().map(|&(_, point)| point).collect::<Vec<_>>(),
+        [[2., 3.], [16., 3.], [30., 3.]]);
 }
 
 #[test]

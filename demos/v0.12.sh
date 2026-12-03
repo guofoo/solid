@@ -150,6 +150,10 @@ PY
 }
 
 top_click() { click $(top_xy "$1" "$2" 10) "${3:-0}"; }
+top_double_click() {
+    set -- $(top_xy "$1" "$2" 10)
+    rc mouse k=dblclick x="$1" y="$2" wait=1 >/dev/null || fail "double-click at $1 $2"
+}
 
 # Read the remote's RGB(A) PNG directly, including PNG scanline filters.
 pixels() {
@@ -339,7 +343,7 @@ pixels guides $(top_xy -15 25 10) $(top_xy -35 22 10) $(top_xy 34 22 10) \
     $(top_xy 38.56 -9 10) $(top_xy 36.28 -19 10) $(top_xy 36.28 19 10) \
     $(top_xy 37.93 -17.5 10) $(top_xy 39.19 -17.5 10) \
     $(top_xy 37.93 17.5 10) $(top_xy 39.19 17.5 10) || fail "rectangle guide pixels"
-top_click -0.5 25
+top_double_click -0.5 25
 rc ui find q='role=static_text text="Length 1 = 69 mm"' | grep -q 'Length 1 = 69 mm' || fail "width label pick"
 echo "ok   69 by 38 rectangle with witnesses, both arrowheads and the original number pick"
 

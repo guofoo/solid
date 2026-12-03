@@ -1,6 +1,28 @@
 use solid_engine::*;
 use std::f64::consts::PI;
 
+#[test]
+fn a_distance_to_the_centre_of_a_round_support_is_already_fixed_by_the_rim() {
+    let geometry = || SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [20., 0.]), (3, [0., 8.])],
+        curves: vec![(1, Curve::Circle { center: 1, radius: 20. })],
+        constraints: vec![(1, Constraint::PointOn(2, 1))],
+    };
+    let mut held = geometry();
+    held.constraints.push((2, Constraint::Distance(2, 1, 20.)));
+    hold_external(&mut held, &[1]);
+    assert!(held.solve_edit(None, 2).unwrap_err().message.contains("redundant"));
+
+    let mut other_centre = geometry();
+    other_centre.constraints.push((2, Constraint::Distance(2, 3, 20.0_f64.hypot(8.))));
+    hold_external(&mut other_centre, &[1]);
+    assert!(other_centre.solve_edit(None, 2).is_ok());
+
+    let mut free = geometry();
+    free.constraints.push((2, Constraint::Distance(2, 1, 20.)));
+    assert!(free.solve_edit(None, 2).is_ok());
+}
+
 const PLANES: [Plane; 3] = [Plane::Xy, Plane::Xz, Plane::Yz];
 
 fn profile(outline: Outline) -> Profile {

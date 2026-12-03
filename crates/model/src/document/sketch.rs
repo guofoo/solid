@@ -26,7 +26,8 @@ mod offset;
 mod points;
 mod revolve_axis;
 pub use revolve_axis::RevolveAxis;
-pub use copies::{SketchPattern, SketchPatternLayout, SketchRowDirection};
+pub use copies::{SketchPattern, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
+pub(crate) use copies::PatternEntities;
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
@@ -264,7 +265,8 @@ impl Sketch {
         };
         match relation {
             Fix(p) => points.extend([p]),
-            TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
+            TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _)
+            | HorizontalPoints(a, b) | VerticalPoints(a, b) => points.extend([a, b]),
             ArcContact(p,l) | Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
@@ -355,6 +357,24 @@ impl Sketch {
         Some(o)
     }
 
+    /// The visible diameter, width or height can edit its existing driver.
+    pub fn outline_size_dimension(&self, outline: OutlineId, axis: usize) -> Option<(ConstraintId, f64)> {
+        let (_, edges) = self.outlines.iter().find(|(id, _)| *id == outline)?;
+        self.constraints.iter().find_map(|&(id, c)| {
+            if self.is_reference_dimension(c) { return None; }
+            match c {
+                Constraint::Diameter(curve, value) if axis == 0 && edges == &[curve] => Some((id, value)),
+                Constraint::Length(line, value) if axis < 2 && self.rectangles.contains(&outline) && edges.contains(&line) => {
+                    let (a, b) = self.curve(line)?.ends()?;
+                    let (a, b) = (self.point(a).ok()?, self.point(b).ok()?);
+                    ((b[1 - axis] - a[1 - axis]).abs() <= solid_engine::SMALLEST_LENGTH)
+                        .then_some((id, value))
+                }
+                _ => None,
+            }
+        })
+    }
+
     pub fn radius_refusal(&self, error: &solid_engine::SolveError) -> Option<String> {
         Some(format!("That would shrink {} to nothing", self.curve_name(error.collapsed_curve?)?))
     }
@@ -390,6 +410,8 @@ impl Sketch {
             Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
             TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
             TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
+            HorizontalPoints(a,b) => format!("Horizontal: {}, {}", point(a), point(b)),
+            VerticalPoints(a,b) => format!("Vertical: {}, {}", point(a), point(b)),
             OffsetRadius(a,b,d) => format!("Offset: {} from {}, {} mm",curve(b),curve(a),shown(d)),
             Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
@@ -506,6 +528,10 @@ impl Document {
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
         sketch.retain_patterns(prior);
+        if prior.patterns.iter().any(|pattern| pattern.has_points()
+            && !sketch.patterns.iter().any(|kept| kept.id() == pattern.id())) {
+            return Err("This edit would break a linked point pattern. Select a seed or copy to edit its Count or Spacing.".into());
+        }
         // External holds use the candidate's coordinates. A tool must never reseed
         // a surviving support edge through an ordinary curve that shares its point.
         for &(curve, _) in &prior.part_curves {
