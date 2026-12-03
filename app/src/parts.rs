@@ -118,7 +118,8 @@ impl State {
         })
     }
 
-    fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
+    /// What a click on this part would pick, in the document's words.
+    fn part_words(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let pick = self.doc.picked_surface(item, mesh, hit.mesh_hit())?;
         let kind = match pick.details.geometry {
@@ -126,10 +127,21 @@ impl State {
             PartGeometry::Face(_) => "curved face",
             PartGeometry::Edge(_) => "edge",
         };
-        let mut status = match pick.details.description {
-            Some(name) => format!("Selected {name}"),
-            None => format!("Selected {kind} {}", pick.origin),
-        };
+        Ok(match pick.details.description {
+            Some(name) => name.to_owned(),
+            None => format!("{kind} {}", pick.origin),
+        })
+    }
+
+    /// A tool that waits for a pick in the view: a feature command pressed first, Mirror
+    /// waiting for its plane, a hole from two edges, a section's face.
+    pub(super) fn pick_tool_active(&self) -> bool {
+        self.part_picking() && self.editor.is_none()
+            && (self.feature_pick.is_some() || self.mirror_waiting() || self.edge_hole.is_some() || self.section_face_pending())
+    }
+
+    fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
+        let mut status = format!("Selected {}", self.part_words(hit)?);
         if let Some(note) = self.failure_text(hit.body).or_else(|| self.change_notice(hit.body)) {
             status.push_str(". ");
             status.push_str(&note);
@@ -240,7 +252,59 @@ impl State {
     }
 }
 
+/// The status of a pick tool while the pointer rests on a part (N-090): the part a click
+/// would pick is named before the tool's own words, and they come back when it leaves.
+#[derive(Default)]
+pub(super) struct PickHover {
+    /// The status before the pointer came to rest on a part.
+    base: Option<String>,
+    /// The status this hover wrote, to tell it from one written since.
+    shown: Option<String>,
+    /// The right button's Select Other is said once a session.
+    told_select_other: bool,
+}
+
+pub(super) const SELECT_OTHER_TIP: &str = "The right button offers Select Other, for a face or an edge behind it.";
+
 impl App {
+    pub(super) fn part_hover(&mut self, cx: &mut Cx, hit: Option<solid_viewport::view::PartHit>) {
+        if !self.s.pick_tool_active() {
+            self.pick_hover.base = None;
+            self.pick_hover.shown = None;
+            return;
+        }
+        let current = self.ui.label(cx, ids!(status)).text();
+        let base = match (&self.pick_hover.shown, &self.pick_hover.base) {
+            (Some(shown), Some(base)) if *shown == current => base.clone(),
+            _ => current,
+        };
+        // Words only for the body the view drew: a build since then is named at the next move.
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let hit = hit.map(|h| PickedPart { body: h.body, part: h.part, point: h.point, normal: h.normal })
+            .filter(|h| !viewport.drawn_mesh(h.body).is_some_and(|mesh|
+                self.s.bodies.get(&h.body).is_none_or(|body| !Arc::ptr_eq(&mesh, &body.view))));
+        let words = hit.and_then(|h| Some((self.s.part_words(&h).ok()?, h.part)));
+        let text = match words {
+            Some((words, part)) => {
+                // Fillet and Chamfer take edges: a face under the pointer is named as one.
+                let edges_only = self.s.feature_pick.is_some_and(|p| matches!(p.tool,
+                    commands::picking::FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer)));
+                let words = if edges_only && matches!(part, Part::Face(_)) {
+                    format!("{words}, a face; this tool picks edges")
+                } else { words };
+                let mut text = format!("Under the pointer: {words}. {base}");
+                if !std::mem::replace(&mut self.pick_hover.told_select_other, true) {
+                    text = format!("{} {SELECT_OTHER_TIP}", text.trim_end());
+                }
+                text
+            }
+            None => base.clone(),
+        };
+        self.show_status(cx, &text);
+        self.pick_hover.shown = Some(text);
+        self.pick_hover.base = Some(base);
+    }
+
     /// A pick from Select Other has the same recipient as a pick in the view.
     pub(super) fn accept_pointer_part(&mut self, cx: &mut Cx, hit: PickedPart, additive: bool) {
         if self.s.waiting_for_repair_input() {

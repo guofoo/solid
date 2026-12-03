@@ -150,6 +150,8 @@ pub struct App {
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
+    #[rust]
+    pick_hover: parts::PickHover,
 }
 
 impl MatchEvent for App {

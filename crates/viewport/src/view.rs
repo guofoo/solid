@@ -294,6 +294,9 @@ pub enum ViewportAction {
     PickPart { body: u64, part: Part, point: [f64; 3], normal: [f64; 3], additive: bool },
     /// A surface without a part ID, such as a section cap. Point is in mesh coordinates.
     PickSurface { body: u64, point: [f64; 3], cap: Option<Section> },
+    /// The face or edge a click would pick now, lit in the view while parts are picked; none
+    /// when the pointer leaves it. Sent when it changes. Point and normal are in mesh coordinates.
+    PartHover(Option<PartHit>),
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A sketch Pick in layout points, including any label plate under the release.
@@ -1762,7 +1765,11 @@ impl Widget for SolidViewport {
                     self.area.redraw(cx);
                     return;
                 }
+                let before = self.state.hover_part;
                 if self.state.update_hover(fe.abs) { self.area.redraw(cx); }
+                if self.state.hover_part != before {
+                    cx.widget_action(uid, ViewportAction::PartHover(self.state.hover_hit.filter(|_| self.state.hover_part.is_some())));
+                }
                 cx.set_cursor(if self.state.hover_handle.is_some() { MouseCursor::Hand } else { MouseCursor::Default });
             }
             Hit::FingerHoverOut(_) => {
@@ -1774,6 +1781,7 @@ impl Widget for SolidViewport {
                 if self.state.hover_part.take().is_some() {
                     self.state.overlays_dirty = true;
                     self.area.redraw(cx);
+                    cx.widget_action(uid, ViewportAction::PartHover(None));
                 }
                 if self.state.hover.is_some() || self.state.hover_handle.is_some() {
                     self.state.hover = None;

@@ -405,6 +405,7 @@ impl App {
                         self.document_changed(cx);
                     }
                 }
+                ViewportAction::PartHover(hit) => self.part_hover(cx, hit),
                 ViewportAction::None | ViewportAction::PickSurface { .. } => {}
             }
         }
