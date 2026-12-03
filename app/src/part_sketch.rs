@@ -482,6 +482,19 @@ impl Support {
     }
 }
 impl Snap {
+    pub fn keep_grid(mut self, grid: Option<P2>) -> Self {
+        // A projected edge adds a relation. When the grid already puts the point
+        // on that edge, keep the grid's coordinate along it.
+        if let (Some(grid), Some(_), Anchor::Curve, Some(curve)) =
+            (grid, self.edge.source, self.anchor, self.edge.curve)
+        {
+            if distance(curve.nearest(grid), grid) <= solid_engine::SMALLEST_LENGTH {
+                self.at = grid;
+            }
+        }
+        self
+    }
+
     pub fn draw_relation(
         &self,
         doc: &mut Document,
