@@ -86,4 +86,6 @@ fn deep_history_opens_through_the_window_controller_and_worker() {
 
 mod window;
 
+mod new_features;
+
 mod clocks;

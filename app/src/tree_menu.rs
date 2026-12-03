@@ -34,6 +34,8 @@ enum Operation {
     Choose,
     /// A reference plane, or a standard plane when there is none, ends Mirror's wait.
     MirrorOn(Option<ItemId>, solid_model::Plane3),
+    /// The part's build given up for time is started again (N-088).
+    Rebuild(ItemId),
     Other,
     PickOther(PickedPart),
     Measure(PickedPart),
@@ -145,6 +147,9 @@ impl State {
                         if root.visible { "Hide" } else { "Show" },
                         Run(Command::Visibility(root.id, !root.visible)),
                     ));
+                    let given_up = self.doc.items().iter().any(|i| combine::root_of(&self.doc, i.id)
+                        .is_some_and(|r| r.id == root.id) && self.exact_given_up(i.id).is_some());
+                    if given_up { entries.push(Entry("Rebuild", Operation::Rebuild(root.id))); }
                 }
             }
         }
@@ -314,6 +319,13 @@ impl App {
         false
     }
 
+    /// Rebuild from a row: the part is built again afresh, as after an edit (N-088).
+    pub(super) fn rebuild_part(&mut self, cx: &mut Cx, id: ItemId) {
+        let message = self.s.rebuild_part(id);
+        self.refresh_document(cx, true);
+        self.status(cx, &message);
+    }
+
     pub(super) fn take_menu_command(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         let Some(MenuAction::Chosen(i)) = actions.find_widget_action(widget.widget_uid()).map(|a| a.cast()) else {
@@ -385,6 +397,7 @@ impl App {
             Operation::Run(cmd) => {
                 self.command(cx, cmd);
             }
+            Operation::Rebuild(root) => self.rebuild_part(cx, root),
             Operation::OnRow(id, cmd) => {
                 self.pick_row(cx, id, false, false);
                 if self.s.menu_target_selected(Target::Row(id, false)) {
@@ -470,7 +483,8 @@ fn selecting_other_uses_the_chosen_body_and_rejects_a_list_if_its_displayed_mesh
     let menu = app.ui.widget(&cx,ids!(tree_menu)).widget_uid();
     for changed in [true,false] {
         app.show_popup(&mut cx, dvec2(12.,12.), Target::Alternatives,vec![("Back".into(),Operation::PickOther(hit))], None);
-        if changed { app.s.accept_body(body,MeshEngine::new().build(&solid)); }
+        // A body built again: another mesh (an engine may hand back the body it keeps, N-088).
+        if changed { app.s.accept_body(body,MeshEngine::new().build(&solid).map(|m| Arc::new((*m).clone()))); }
         let actions = cx.capture_actions(|cx| cx.widget_action(menu,MenuAction::Chosen(0)));
         assert!(app.take_menu_command(&mut cx,&actions));
         if changed {
@@ -480,4 +494,21 @@ fn selecting_other_uses_the_chosen_body_and_rejects_a_list_if_its_displayed_mesh
             assert_eq!(app.s.picks,[hit]);
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_part_whose_build_was_given_up_for_time_offers_rebuild_and_says_why_on_its_row() {
+    let mut s = State::default();
+    let b = s.doc.add(solid_model::ShapeKind::Box);
+    let f = s.doc.fillet(b, 1., vec![]).unwrap();
+    let labels = |s: &State, target| s.context_entries(target).into_iter().map(|e| e.0).collect::<Vec<_>>();
+    assert!(!labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
+    s.failures.insert(f, solid_engine::BuildError::out_of_time());
+    assert!(labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
+    assert!(labels(&s, Target::Row(b, false)).contains(&"Rebuild"), "every row of the part");
+    let row = s.tree_rows().into_iter().find(|r| !r.heading && r.id == f).unwrap();
+    assert_eq!(row.name, "Fillet 1 (failed: out of CPU time)");
+    assert_eq!(s.rebuild_part(b), "Rebuilding Part 1");
+    assert!(s.root_builds.submitted.is_none() && !s.root_builds.finalized.contains(&f));
 }

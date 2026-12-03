@@ -391,6 +391,17 @@ impl BuildError {
         matches!(self.kind, BuildErrorKind::MissingPick)
     }
 
+    /// The exact build was given up for time (out of CPU, or stopped by the watchdog), not
+    /// refused: the feature is valid as far as anyone knows, and can be built again (N-088).
+    pub fn gave_up_for_time(&self) -> bool {
+        self.given_up().is_some()
+    }
+
+    /// Why the build was given up for time, in a row's words (see [`Mesh::exact_given_up`]).
+    pub fn given_up(&self) -> Option<&'static str> {
+        match &self.kind { BuildErrorKind::Refused(reason) => reason.given_up(), _ => None }
+    }
+
     fn with_feature(mut self, feature: &str) -> Self {
         self.message = format!("{feature}: {}", self.message);
         self.feature = Some(ErrorFeature { label: feature.into(), detail_start: Some(feature.len() + 2) });
@@ -403,6 +414,12 @@ impl BuildError {
 
     fn cancelled() -> Self {
         Self { kind: BuildErrorKind::Cancelled, ..Self::new("Build cancelled.") }
+    }
+
+    /// An exact build that ran out of its CPU allowance and had no preview to show.
+    pub fn out_of_time() -> Self {
+        Self::refused("Exact geometry timed out. Choose Rebuild in the row's menu (right button) to build it again.",
+            approximation::Approximation::TimedOut)
     }
 
     fn refused(message: impl Into<String>, reason: approximation::Approximation) -> Self {
