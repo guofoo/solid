@@ -303,10 +303,71 @@ impl Profile {
     fn analyze_contacts(
         &self,
         stop: &dyn Fn() -> bool,
-        mut anchor: impl FnMut(usize, Anchor),
+        anchor: impl FnMut(usize, Anchor),
     ) -> Result<Option<Issue>, BuildError> {
+        Ok(self.contact_analysis(stop, anchor)?.issue)
+    }
+
+    /// Outlines in groups that do not touch one another, when some touch at a point from
+    /// outside. Makepad's mesh boolean cannot take two closed shells that touch along a line
+    /// as one operand: given two touching holes as one tool it drops the plate's whole top
+    /// and bottom. A cut or a join applies one group after another instead. `None` when no
+    /// outlines touch, or when the sketch is refused for its contacts anyway. Each outline
+    /// stays with the outermost outline around it; touching outermost outlines are coloured
+    /// greedily, so a row of touching holes makes two groups.
+    pub(crate) fn touching_groups(&self, stop: &dyn Fn() -> bool) -> Result<Option<Vec<Profile>>, BuildError> {
         if self.outlines.len() < 2 {
             return Ok(None);
+        }
+        let simple = self.simple_outlines(stop)?;
+        let analysis = simple.contact_analysis(stop, |_, _| {})?;
+        if analysis.issue.is_some() || analysis.contacts.is_empty() {
+            return Ok(None);
+        }
+        let loops: Vec<_> = simple.outlines.iter().map(boundary).collect();
+        let roots: Vec<usize> = (0..loops.len()).filter(|&i| analysis.depth[i] == 0).collect();
+        let mut owner = vec![usize::MAX; loops.len()];
+        for (i, slot) in owner.iter_mut().enumerate() {
+            crate::mesh_engine::check_cancelled(stop)?;
+            *slot = if analysis.depth[i] == 0 {
+                i
+            } else {
+                let Some(edge) = loops[i].first() else { return Ok(None) };
+                let Some(&root) = roots.iter().find(|&&r| contains(&loops[r], edge.at(0.5))) else { return Ok(None) };
+                root
+            };
+        }
+        let mut colour = vec![usize::MAX; loops.len()];
+        for &r in &roots {
+            let taken: Vec<usize> = analysis.contacts.iter()
+                .filter_map(|&(i, j)| match (owner[i], owner[j]) {
+                    (a, b) if a == r && b != r => Some(colour[b]),
+                    (a, b) if b == r && a != r => Some(colour[a]),
+                    _ => None,
+                })
+                .collect();
+            colour[r] = (0..).find(|c| !taken.contains(c)).unwrap();
+        }
+        let groups = roots.iter().map(|&r| colour[r]).max().unwrap_or(0) + 1;
+        if groups < 2 {
+            return Ok(None);
+        }
+        Ok(Some((0..groups).map(|c| Profile {
+            outlines: simple.outlines.iter().enumerate()
+                .filter(|&(i, _)| colour[owner[i]] == c)
+                .map(|(_, o)| o.clone())
+                .collect(),
+        }).collect()))
+    }
+
+    fn contact_analysis(
+        &self,
+        stop: &dyn Fn() -> bool,
+        mut anchor: impl FnMut(usize, Anchor),
+    ) -> Result<ContactAnalysis, BuildError> {
+        let none = |issue| ContactAnalysis { issue, contacts: Vec::new(), depth: Vec::new() };
+        if self.outlines.len() < 2 {
+            return Ok(none(None));
         }
         let loops: Vec<_> = self.outlines.iter().map(boundary).collect();
         let bounds: Vec<_> = self.outlines.iter().map(Outline::bounds).collect();
@@ -355,13 +416,13 @@ impl Profile {
                             if sense.signum()
                                 == (self.outlines[i].signed_area() * self.outlines[j].signed_area()).signum()
                             {
-                                return Ok(Some(Issue::Overlap));
+                                return Ok(none(Some(Issue::Overlap)));
                             }
                             ca[ai].shared.push(bi);
                             cb[bi].shared.push(ai);
                         }
                         if crossing {
-                            return Ok(Some(Issue::Overlap));
+                            return Ok(none(Some(Issue::Overlap)));
                         }
                     }
                 }
@@ -373,7 +434,7 @@ impl Profile {
                 let (a_in, a_out) = membership(a, &mut ca, b, stop)?;
                 let (b_in, b_out) = membership(b, &mut cb, a, stop)?;
                 if (a_in && a_out) || (b_in && b_out) || (a_in && b_in) || (shared && (a_in || b_in)) {
-                    return Ok(Some(Issue::Overlap));
+                    return Ok(none(Some(Issue::Overlap)));
                 }
                 if shared {
                     issue = Some(Issue::SharedSide);
@@ -387,8 +448,16 @@ impl Profile {
         if contacts.iter().any(|&(i, j)| depth[i] % 2 == 1 && depth[j] % 2 == 1) {
             issue = issue.max(Some(Issue::TouchingHoles));
         }
-        Ok(issue)
+        Ok(ContactAnalysis { issue, contacts, depth })
     }
+}
+
+struct ContactAnalysis {
+    issue: Option<Issue>,
+    /// Pairs of outlines that touch at points, each outside the other.
+    contacts: Vec<(usize, usize)>,
+    /// How many outlines that it does not touch contain each outline.
+    depth: Vec<usize>,
 }
 
 impl Outline {

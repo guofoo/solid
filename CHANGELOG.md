@@ -47,6 +47,29 @@ One entry per version: what a user can now do, and what is known not to work yet
   A hundred blind holes at the points of a sketch, which stayed approximate in v0.31, now
   end exact after about 19 s of CPU, and a hundred through holes no longer risk running
   out of time on a busy machine.
+- An approximate volume is right when the holes of one sketch touch. A 60 x 6 x 40 plate
+  with two touching 10 mm holes read "about 8,972 mm3", a third too little; it now reads
+  about 13,458.7 (13,457.5 exactly; the difference is the 72 facets a turn). Makepad's
+  triangle boolean, given the two touching holes as one tool, dropped the plate's whole top
+  and bottom faces and left an open shell; every cut or boss of such a sketch was wrong
+  this way, most likely since v0.10.6 let touching outlines extrude (not rebuilt to confirm). The outlines that touch now go in one
+  after another, as two cuts would: three holes in a row, holes touching at the edge of the
+  plate, a hole touching a slot, two squares sharing a corner, a Sketch Row spaced at its
+  diameter, a boss, and a cut trimmed Up to Face all hold their volumes. Two outlines
+  sharing a side are still refused in the same words.
+- A cut or a join built from triangles is checked against what its stock and tools allow
+  (a cut leaves no more than the stock and no less than the stock less the tools; a join
+  holds no less than the largest and no more than their sum). A result outside that is not
+  shown as "about": the feature fails with "The approximate result of this cut could not
+  be trusted: it holds ... mm3, where this stock and tool allow ... to ... mm3". The same
+  check covers the holes of a Hole feature and the copies of a pattern.
+- A dimension stores the number it shows. Clicking a line with Dimension took its length as
+  the solver had left it (the knob's 20 was stored as 19.999999998, which then made its
+  Revolve approximate); a clicked length, distance, diameter, radius or angle, and a
+  distance to a part's edge, now take the value as the window writes it (three decimals),
+  and the sketch is solved to it. A size that the sketch's other relations already fix
+  keeps the measured value, as before. A typed value keeps every digit typed, a reference
+  dimension still only measures the part, and files are not changed when they are opened.
 
 **Known problems**
 
@@ -61,9 +84,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
   shows "the exact body is still being built" for that time. Most of it is the kernel
   measuring the filleted head's curved faces, and joining and naming many holes.
-- Two holes of one sketch that touch each other make the part approximate, as before, and
-  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
-  reads about 8,972 mm3, where it is 13,457.5).
+- Two holes of one sketch that touch each other still make the part approximate: the
+  exact kernel does not build a body whose material pinches to a line between them.
 
 ## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
 

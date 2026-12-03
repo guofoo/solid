@@ -14,6 +14,31 @@ pub(crate) fn show_number(v: f64) -> String {
     text
 }
 
+/// A number read back as [`show_number`] writes it (three decimals): what a person reads.
+/// A number that would read as 0 keeps its own value, since 0 is no size.
+pub(crate) fn as_shown(v: f64) -> f64 {
+    match show_number(v).parse::<f64>() {
+        Ok(shown) if shown != 0. || v == 0. => shown,
+        _ => v,
+    }
+}
+
+/// A dimension made from the geometry, holding the value the window writes for it, so that
+/// what a person reads is what the file holds and what the part is built from. Relations
+/// and other constraints pass unchanged.
+pub(crate) fn dimension_as_shown(c: solid_engine::Constraint) -> solid_engine::Constraint {
+    use solid_engine::Constraint::*;
+    match c {
+        Length(a, v) => Length(a, as_shown(v)),
+        Distance(a, b, v) => Distance(a, b, as_shown(v)),
+        DistanceToLine(a, b, v) => DistanceToLine(a, b, as_shown(v)),
+        Diameter(a, v) => Diameter(a, as_shown(v)),
+        Radius(a, v) => Radius(a, as_shown(v)),
+        Angle(a, b, v) => Angle(a, b, as_shown(v)),
+        other => other,
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum Field {
     Name,

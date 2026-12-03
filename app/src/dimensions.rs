@@ -350,27 +350,38 @@ impl State {
         let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
             (Command::Horizontal, Pick::Datum(SketchDatum::HorizontalAxis))
             | (Command::Vertical, Pick::Datum(SketchDatum::VerticalAxis))));
-        let constraints = |g: &SketchGeometry, picks: &[Pick]| {
-            if let Some(axis) = axis { return tool::axis_relation(cmd, g, picks, axis); }
-            let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
-            between.map_or_else(|| cmd.constraints(g, picks), Ok)
-        };
-        let result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
-            self.doc.edit_on_part(id, pose.as_deref(), |doc| {
-                let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
-                let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
-                doc.sketch_constrain_many(id, &cs)
-            })
-        } else {
-            let g = self.display_geometry(id).unwrap();
-            constraints(&g, &e.picked).and_then(|cs| {
-                if let Some(pose) = pose {
-                    self.doc.edit_on_part(id, Some(&pose), |d| d.sketch_constrain_many(id, &cs))
-                } else {
-                    self.doc.sketch_constrain_many(id, &cs)
-                }
-            })
-        };
+        // truth2: a dimension takes the value the window writes (fields::as_shown); only one
+        // that the other relations already fix at another value keeps the measured one.
+        let rounded = std::cell::Cell::new(false);
+        let mut result = Err(String::new());
+        for shown in [true, false] {
+            let constraints = |g: &SketchGeometry, picks: &[Pick]| {
+                let measured = if let Some(axis) = axis { tool::axis_relation(cmd, g, picks, axis) } else {
+                    let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
+                    between.map_or_else(|| cmd.constraints(g, picks), Ok)
+                }?;
+                let written: Vec<_> = measured.iter().map(|&c| crate::fields::dimension_as_shown(c)).collect();
+                rounded.set(written != measured);
+                Ok(if shown { written } else { measured })
+            };
+            result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
+                self.doc.edit_on_part(id, pose.as_deref(), |doc| {
+                    let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
+                    let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
+                    doc.sketch_constrain_many(id, &cs)
+                })
+            } else {
+                let g = self.display_geometry(id).unwrap();
+                constraints(&g, &e.picked).and_then(|cs| {
+                    if let Some(pose) = pose.as_deref() {
+                        self.doc.edit_on_part(id, Some(pose), |d| d.sketch_constrain_many(id, &cs))
+                    } else {
+                        self.doc.sketch_constrain_many(id, &cs)
+                    }
+                })
+            };
+            if result.is_ok() || !rounded.get() { break; }
+        }
         let message = match result {
             Ok(ids) => {
                 if cmd == Command::Dimension {

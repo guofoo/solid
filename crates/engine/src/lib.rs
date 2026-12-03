@@ -40,6 +40,7 @@ pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod footprint;
 mod mesh_engine;
+mod mesh_boolean;
 mod sections;
 mod sweep;
 mod draft;

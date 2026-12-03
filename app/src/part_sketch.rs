@@ -382,11 +382,18 @@ impl State {
             };
             let value = side(a, b, point_at(point)).abs() / distance(a, b);
             let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
-            let mut relations = vec![Constraint::DistanceToLine(point, c, value)];
+            // truth2: the distance the window writes; the measured one only where the sketch
+            // already fixes it at another value.
+            let shown = crate::fields::as_shown(value);
+            let mut relations = vec![Constraint::DistanceToLine(point, c, shown)];
             if let Some(line) = parallel {
                 relations.push(Constraint::Parallel(line, c));
             }
-            doc.sketch_constrain_many(id, &relations)
+            doc.sketch_constrain_many(id, &relations).or_else(|why| {
+                if shown == value { return Err(why); }
+                relations[0] = Constraint::DistanceToLine(point, c, value);
+                doc.sketch_constrain_many(id, &relations)
+            })
         });
         match result {
             Ok(ids) => {
