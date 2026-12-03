@@ -899,7 +899,7 @@ fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
     pick_face(&mut s,id,top(&mesh),[0.,10.,0.]);
     let hole=create(&mut s,Finish::Hole);
     s.doc.set_rotation(id,[0.,90.,0.]);
-    let file=std::env::temp_dir().join(format!("solid-hole-grid-{}.solid",std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("hole-grid"); let file = place.join("hole-grid.solid");
     s.doc.save(&file).unwrap();
     crate::tests::run_test_in_child("finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis",
         std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD,&file).env("SOLID_ENGINE","mesh"));

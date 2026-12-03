@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 #[path = "support/child.rs"]
 mod support;
 use solid_engine::{BuildError, Engine, FacePick, Mesh, MeshEngine, PickName, Solid, SurfaceName};
@@ -47,7 +49,7 @@ fn opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it(
         "opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it";
     const MODE: &str = "SOLID_TEST_LEGACY_HOLE_ENGINE";
     if let Ok(mode) = std::env::var(MODE) {
-        let path = std::env::temp_dir().join(format!("offset-{}.solid", std::process::id()));
+        let place = crate::temp_place::TempPlace::new("offset"); let path = place.join("offset.solid");
         let original = legacy_plate();
         let saved = original.to_json();
         fs::write(&path, &saved).unwrap();
@@ -150,7 +152,7 @@ fn a_missing_named_face_is_a_build_failure_and_the_file_keeps_its_offset() {
 
 #[test]
 fn saving_an_untouched_v13_hole_preserves_even_its_original_json_spelling() {
-    let path = std::env::temp_dir().join(format!("offset-spelling-{}.solid", std::process::id()));
+    let place = crate::temp_place::TempPlace::new("offset-spelling"); let path = place.join("offset-spelling.solid");
     // The actual v13 Hole from the fixture is differently spaced from today's writer.
     let source = include_str!("fixtures/mirror-touch.solid")
         .replace("the top of Plate", r#"the top of Plate } ] { \"items\""#);

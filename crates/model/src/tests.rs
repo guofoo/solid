@@ -6,14 +6,11 @@ use std::path::PathBuf;
 const KINDS: [ShapeKind; 5] = [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus];
 
 /// A fresh folder for one test's files, removed when the test ends.
-struct Folder(PathBuf);
+struct Folder(crate::temp_place::TempPlace);
 
 impl Folder {
     fn new(test: &str) -> Folder {
-        let path = std::env::temp_dir().join(format!("solid-model-{}-{test}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path).unwrap();
-        Folder(path)
+        Folder(crate::temp_place::TempPlace::new(&format!("model-{test}")))
     }
 
     fn file(&self, name: &str) -> PathBuf {
