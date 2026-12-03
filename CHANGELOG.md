@@ -39,6 +39,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 - **A Fit pressed before the part is shown fits it when it arrives** (finding N12): "Fit to
   view when the part is shown".
 
+Demo scripts changed: v0.31 and v0.32 now expect the saved file's version 33 (they expected
+30 and 32), because a Hole made at sketch points is written with its side; each still checks
+that the file reopens to the same part. No script relied on Revolve's silent choice (v0.8's
+sketch has one centreline).
+
 Known problems: the side a new Hole keeps is read from the part on the screen at the moment
 it is made; a part still being built gives none. A sketch line can be the Revolve axis only
 from inside that sketch (lines are not picked in the 3D view).
