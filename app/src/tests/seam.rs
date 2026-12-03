@@ -134,3 +134,15 @@ fn the_window_asks_the_engine_for_pick_meaning() {
     }
     assert!(found.is_empty(), "use an engine or document pick query:\n{}", found.join("\n"));
 }
+
+/// Replace Reference and Use Pick ask the document whether a sketch may move onto a face
+/// (`check_sketch_move`, which knows the part a face belongs to and the part a sketch's
+/// feature is joined to) and never work out a part, a stock or a parent themselves.
+#[test]
+fn replace_reference_asks_the_document_which_part_a_face_belongs_to() {
+    let code = production_lines(include_str!("../finish/face_sketch.rs"));
+    assert!(code.contains("check_sketch_move("), "the window must ask the document");
+    for worked_out in ["parent_of(", "root_of(", "sketch_stock(", "part_of(", "inputs_of(", "check_sketch_support("] {
+        assert!(!code.contains(worked_out), "app/src/finish/face_sketch.rs works out {worked_out}: ask check_sketch_move");
+    }
+}
