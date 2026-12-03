@@ -27,6 +27,9 @@ pub(crate) fn run_test_in_child(name: &str, command: &mut std::process::Command)
     output
 }
 
+#[path = "../../crates/model/tests/support/temp_place.rs"]
+pub(crate) mod temp_place;
+
 pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
     let mut cx = Cx::new(Box::new(|_, _| {}));
     let app = cx.with_vm(|vm| {
@@ -62,7 +65,7 @@ fn deep_history_opens_through_the_window_controller_and_worker() {
         write!(json, r#",{{"id":{id},"name":"{tag} {id}","{tag}":{{"source":{},{fields}}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
     }
     json.push_str("]}");
-    let path = std::env::temp_dir().join(format!("solid-deep-controller-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("deep-controller"); let path = place.join("deep-controller.solid");
     std::fs::write(&path, json).unwrap();
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.s.worker = Some(display_worker());
@@ -90,3 +93,4 @@ mod new_features;
 
 mod clocks;
 mod seam;
+mod temp_places;

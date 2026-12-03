@@ -625,8 +625,7 @@ fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_pat
     }
     let saved = app.s.doc.items().to_vec();
     let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-    let dir = std::env::temp_dir().join(format!("solid-patterns-{}-{unique}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
+    let dir = crate::tests::temp_place::TempPlace::new(&format!("patterns-{unique}"));
     let file = dir.join("patterns.solid");
     app.save_to(&mut cx, file.clone());
     crate::tests::wait_for_file(&mut cx, &mut app);

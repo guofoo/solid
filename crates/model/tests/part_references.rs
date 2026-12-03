@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{Constraint, Engine, MeshEngine, Outline, ProjectedCurve};
 use solid_model::{CombineMode, Document, Shape, ShapeKind};
 
@@ -769,7 +771,7 @@ fn a_missing_support_keeps_its_id_when_its_sketch_is_extruded_and_saved() {
         doc.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
         doc.set_separate_body(sketch, true);
         let text = doc.to_json().replace(&format!(r#""body":{stock},"#), r#""body":3,"#);
-        let path = std::env::temp_dir().join(format!("solid-missing-support-{}-{converted}.solid", std::process::id()));
+        let place = crate::temp_place::TempPlace::new(&format!("missing-support-{converted}")); let path = place.join(format!("missing-support-{converted}.solid"));
         std::fs::write(&path, text).unwrap();
         let mut opened = Document::open(&path).unwrap();
         assert_eq!(opened.sketch_stock(sketch), Some((3, true)));

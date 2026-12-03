@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 #[path = "support/child.rs"]
 mod support;
 use solid_engine::{Engine, MeshEngine};
@@ -174,8 +176,7 @@ fn naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fr
         }
         return;
     }
-    let dir = std::env::temp_dir().join(format!("solid-name-versions-{}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
+    let dir = crate::temp_place::TempPlace::new("name-versions");
     let save = |doc: &mut Document, file: &Path| {
         fs::write(file.with_extension("expected"), bodies(doc)).unwrap();
         doc.save(file).unwrap();

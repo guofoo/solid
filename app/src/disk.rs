@@ -65,8 +65,7 @@ mod tests {
 
     #[test]
     fn an_external_replacement_at_the_exchange_is_restored() {
-        let folder = std::env::temp_dir().join(format!("solid-swap-race-{}", std::process::id()));
-        fs::create_dir(&folder).unwrap();
+        let folder = crate::tests::temp_place::TempPlace::new("swap-race");
         let path = folder.join("part.solid");
         Document::new().save(&path).unwrap();
         let (mut doc, version) = Document::open_recorded(&path).unwrap();
@@ -87,7 +86,7 @@ mod tests {
     #[test]
     fn simultaneous_saves_have_one_complete_winner() {
         for missing in [true, false] {
-            let path = std::env::temp_dir().join(format!("solid-racing-saves-{}-{missing}.solid", std::process::id()));
+            let place = crate::tests::temp_place::TempPlace::new(&format!("racing-saves-{missing}")); let path = place.join(format!("racing-saves-{missing}.solid"));
             if !missing { Document::new().save(&path).unwrap(); }
             let ready = Arc::new(Barrier::new(2));
             let threads = [ShapeKind::Box, ShapeKind::Sphere].map(|kind| {
@@ -300,8 +299,7 @@ mod open_tests {
 
     #[test]
     fn approved_copies_keep_the_warning_alive_across_atomic_save_and_symlink_open() {
-        let folder = std::env::temp_dir().join(format!("solid-shared-document-{}", std::process::id()));
-        fs::create_dir(&folder).unwrap();
+        let folder = crate::tests::temp_place::TempPlace::new("shared-document");
         let file = folder.join("part.solid");
         let alias = folder.join("shortcut.solid");
         fs::write(&file, "before").unwrap();
@@ -404,7 +402,7 @@ mod open_tests {
 
     #[test]
     fn simultaneous_first_opens_allow_one_copy_and_warn_the_other() {
-        let path = std::env::temp_dir().join(format!("solid-simultaneous-open-{}.solid", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new("simultaneous-open"); let path = place.join("simultaneous-open.solid");
         fs::write(&path, []).unwrap();
         let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
         let workers = [(); 2].map(|()| {
@@ -436,7 +434,7 @@ mod open_tests {
             std::process::exit(0);
         }
 
-        let path = std::env::temp_dir().join(format!("solid-exit-document-{}.solid", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new("exit-document"); let path = place.join("exit-document.solid");
         fs::write(&path, []).unwrap();
         let other = path.with_extension("ready");
         let mut process = Command::new(std::env::current_exe().unwrap())

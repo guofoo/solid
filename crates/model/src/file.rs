@@ -1081,7 +1081,7 @@ mod tests {
         let sketch = doc.add_sketch(solid_engine::Plane::Xz);
         doc.sketch_add(sketch, solid_engine::Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
         let body = doc.extrude(sketch, 4.).unwrap();
-        let path = std::env::temp_dir().join(format!("solid-save-validation-{}", std::process::id()));
+        let place = crate::temp_place::TempPlace::new("save-validation"); let path = place.join("save-validation");
         doc.save(&path).unwrap();
         let before = std::fs::read(&path).unwrap();
         // A broken feature edit with the correct id range and a shallow tree.
@@ -1097,8 +1097,7 @@ mod tests {
     #[test]
     fn export_preserves_a_file_installed_after_validation() {
         for (extension, existing) in [("step", true), ("stl", false)] {
-            let dir = std::env::temp_dir().join(format!("solid-export-race-{}-{extension}", std::process::id()));
-            std::fs::create_dir(&dir).unwrap();
+            let dir = crate::temp_place::TempPlace::new(&format!("export-race-{extension}"));
             let output = dir.join(format!("part.{extension}"));
             if existing { std::fs::write(&output, b"previous export").unwrap(); }
             let document = dir.join("arriving.solid");
@@ -1126,7 +1125,7 @@ mod tests {
         assert_eq!(Document::from_json(&penultimate.to_json()).unwrap().remaining_item_ids(), 0);
         let mut doc = Document::from_json(&json).unwrap();
         doc.add(ShapeKind::Box);
-        let path = std::env::temp_dir().join(format!("solid-id-limit-{}", std::process::id()));
+        let place = crate::temp_place::TempPlace::new("id-limit"); let path = place.join("id-limit");
         std::fs::write(&path, &json).unwrap();
         let result = doc.save(&path);
         assert!(result.unwrap_err().contains("id is too large"));
@@ -1138,7 +1137,7 @@ mod tests {
     #[test]
     fn nesting_commands_stop_before_making_a_revision_unsavable() {
         use crate::{Axis, CombineMode, FacePick, PatternKind, Plane3};
-        let dir = std::env::temp_dir().join(format!("solid-depth-boundary-{}", std::process::id()));
+        let place = crate::temp_place::TempPlace::new("depth-boundary"); let dir = place.join("depth-boundary");
         for depth in [2047, 2048] {
             let mut doc = Document::new();
             let other = doc.add(ShapeKind::Box);
@@ -1231,7 +1230,7 @@ mod tests {
         worker.submit(solid_engine::Job { revision: 1, bodies: vec![(root, solid.clone())] });
         ready.recv_timeout(crate::GATE_WAIT).unwrap();
         assert!(worker.poll().unwrap().bodies[0].1.is_ok());
-        let path = std::env::temp_dir().join(format!("solid-deep-chain-{}", std::process::id()));
+        let place = crate::temp_place::TempPlace::new("deep-chain"); let path = place.join("deep-chain");
         let mut opened = opened;
         opened.save(&path).unwrap();
         assert_eq!(Document::open(&path).unwrap().to_json(), serialized);
@@ -1304,8 +1303,7 @@ mod tests {
 
     #[test]
     fn save_preserves_an_occupied_staging_name() {
-        let dir = std::env::temp_dir().join(format!("solid-stage-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::temp_place::TempPlace::new("stage");
         let sibling = dir.join(format!(".part.solid.{}.saving", std::process::id()));
         std::fs::write(&sibling, b"unrelated").unwrap();
         let occupied = dir.join(format!(".solid.{}.0.saving", std::process::id()));
@@ -1328,8 +1326,7 @@ mod tests {
     #[test]
     fn save_refuses_read_only_files_and_preserves_the_existing_mode() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("solid-save-mode-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::temp_place::TempPlace::new("save-mode");
         let path = dir.join("part.solid");
         let mut doc = Document::new();
         doc.save(&path).unwrap();

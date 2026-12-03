@@ -29,7 +29,7 @@ fn save_encodes_the_submitted_step_snapshot_on_the_file_worker() {
 #[test]
 fn save_refuses_a_document_that_appeared_after_startup() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("first-save-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("first-save"); let path = place.join("first-save.solid");
     app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath(None)));
     wait_for_file(&mut cx, &mut app);
     app.command(&mut cx, Command::Add(ShapeKind::Box));
@@ -47,8 +47,7 @@ fn save_refuses_a_document_that_appeared_after_startup() {
 #[test]
 fn explicit_save_as_after_a_conflict_establishes_the_new_disk_version() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let folder = std::env::temp_dir().join(format!("solid-save-as-conflict-{}", std::process::id()));
-    std::fs::create_dir(&folder).unwrap();
+    let folder = crate::tests::temp_place::TempPlace::new("save-as-conflict");
     let original = folder.join("original.solid");
     let chosen = folder.join("chosen.solid");
     app.s.path = Some(original.clone());
@@ -80,8 +79,7 @@ fn explicit_save_as_after_a_conflict_establishes_the_new_disk_version() {
 fn first_save_reports_a_collision_even_when_the_folder_refuses_staging() {
     use std::os::unix::fs::PermissionsExt;
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let folder = std::env::temp_dir().join(format!("solid-first-collision-{}", std::process::id()));
-    std::fs::create_dir(&folder).unwrap();
+    let folder = crate::tests::temp_place::TempPlace::new("first-collision");
     let path = folder.join("part.solid");
     app.s.path = Some(path.clone());
     app.command(&mut cx, Command::Add(ShapeKind::Box));
@@ -101,7 +99,7 @@ fn first_save_reports_a_collision_even_when_the_folder_refuses_staging() {
 #[test]
 fn save_refuses_changed_bytes_after_open_and_after_its_own_save() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("external-edit-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("external-edit"); let path = place.join("external-edit.solid");
     for saved in [false, true] {
         std::fs::write(&path, include_bytes!("../../../samples/flange.solid")).unwrap();
         app.open_from(&mut cx, path.clone());
@@ -130,7 +128,7 @@ fn save_refuses_changed_bytes_after_open_and_after_its_own_save() {
 fn file_operations_keep_the_live_document_until_the_ui_accepts_the_result() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.command(&mut cx, Command::Add(ShapeKind::Box));
-    let path = std::env::temp_dir().join(format!("solid-busy-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("busy"); let path = place.join("busy.solid");
     app.save_to(&mut cx, path.clone());
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
     assert!(app.s.doc.is_modified());
@@ -187,7 +185,7 @@ fn open_reports_adjustments_in_the_window_and_save_clears_the_modified_state() {
     let sketch = doc.add_sketch(Plane::Xy);
     doc.try_sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
     doc.sketch_constrain(sketch, Constraint::Radius(1, 5.)).unwrap();
-    let path = std::env::temp_dir().join(format!("solid-adjust-window-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("adjust-window"); let path = place.join("adjust-window.solid");
     std::fs::write(&path, doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#)).unwrap();
     app.open_from(&mut cx, path.clone());
     wait_for_file(&mut cx, &mut app);
@@ -206,7 +204,7 @@ fn open_reports_adjustments_in_the_window_and_save_clears_the_modified_state() {
 fn export_panel_reply_uses_the_save_worker_and_keeps_the_document_modified() {
     use solid_engine::Engine;
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-export-worker-{}.stl", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("export-worker"); let path = place.join("export-worker.stl");
     let document = path.with_extension("solid");
     app.s.path = Some(document.clone());
     let id = app.s.doc.add(ShapeKind::Box);
@@ -245,8 +243,7 @@ fn export_dialog_answers_report_cancellation_success_and_write_errors() {
     let id = app.s.doc.add(ShapeKind::Box);
     let job = app.s.next_job().unwrap();
     app.s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
-    let folder = std::env::temp_dir().join(format!("solid-stl-dialog-{}", std::process::id()));
-    std::fs::create_dir(&folder).unwrap();
+    let folder = crate::tests::temp_place::TempPlace::new("stl-dialog");
     let path = folder.join("export.stl");
     let missing = folder.join("missing").join("export.stl");
     let document = folder.join("source");
@@ -285,7 +282,7 @@ fn export_dialog_answers_report_cancellation_success_and_write_errors() {
 #[test]
 fn the_chooser_and_launch_path_offer_the_same_open_conflict_choice() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-open-choice-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("open-choice"); let path = place.join("open-choice.solid");
     let mut on_disk = Document::new();
     on_disk.add(ShapeKind::Cylinder);
     on_disk.save(&path).unwrap();
@@ -362,7 +359,7 @@ fn file_dialog_replies_respect_the_rendered_name_field() {
     let id = app.s.doc.add(ShapeKind::Box);
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
-    let path = std::env::temp_dir().join(format!("solid-reply-field-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("reply-field"); let path = place.join("reply-field.solid");
     let name = app.ui.text_input(&mut cx, ids!(name));
     name.set_key_focus(&mut cx);
     name.set_text(&mut cx, "Before save");
@@ -422,7 +419,7 @@ fn a_dirty_window_close_waits_for_one_of_three_answers_and_cancel_keeps_the_edit
 #[cfg(test)]
 #[test]
 fn close_save_waits_for_publication_and_a_conflict_keeps_the_document_open() {
-    let path = std::env::temp_dir().join(format!("solid-close-save-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("close-save"); let path = place.join("close-save.solid");
     Document::new().save(&path).unwrap();
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.open_from(&mut cx, path.clone());
@@ -492,7 +489,7 @@ fn native_quit_checks_unsaved_changes_and_waits_for_file_work() {
     assert!(app.ui.view(&cx, ids!(close_prompt)).visible());
     app.cancel_close_prompt(&mut cx);
 
-    let path = std::env::temp_dir().join(format!("solid-quit-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("quit"); let path = place.join("quit.solid");
     use makepad_widgets::makepad_platform::CxOsOp;
     // A quit during a Save is held, says so, and closes once the file is written (N-078).
     app.save_to(&mut cx, path.clone());
@@ -539,7 +536,7 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
     app.s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
     // One centreline: Revolve takes it without asking (N-088).
     app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap();
-    let original = std::env::temp_dir().join(format!("solid-open-feature-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("open-feature"); let original = place.join("open-feature.solid");
     let other = original.with_extension("other.solid");
     app.s.doc.save(&original).unwrap();
     Document::new().save(&other).unwrap();
@@ -574,7 +571,7 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
 fn final_shutdown_waits_for_an_unacknowledged_save() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.command(&mut cx, Command::Add(ShapeKind::Box));
-    let path = std::env::temp_dir().join(format!("solid-final-save-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("final-save"); let path = place.join("final-save.solid");
     // A slow writer: it is alive and has work for longer than any deadline (4 s).
     let revision = app.s.doc.revision();
     let save = app.s.doc.prepare_save(&path).unwrap();
@@ -618,7 +615,7 @@ fn remote_quit_bypasses_discard_and_shutdown_finishes_the_save() {
     assert!(cx.request_quit(QuitReason::App), "the native request must ask on the same dirty document");
     cx.take_platform_ops();
 
-    let path = std::env::temp_dir().join(format!("solid-remote-save-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("remote-save"); let path = place.join("remote-save.solid");
     slot.borrow_mut().as_mut().unwrap().save_to(&mut cx, path.clone());
     remote_quit(&mut cx);
     {

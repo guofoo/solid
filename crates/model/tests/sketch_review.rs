@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{Constraint::*, Curve, Engine, MeshEngine, Outline, Plane, Segment};
 use solid_model::{Document, ItemId};
 fn sketch() -> (Document, ItemId) {
@@ -97,8 +99,7 @@ fn opening_an_inconsistent_radius_reports_the_repair_until_it_is_saved() {
     d.try_sketch_add(s, circle(0., 5.)).unwrap();
     d.sketch_constrain(s, Radius(1, 5.)).unwrap();
     let json = d.to_json().replace("\"value\": 5.0", "\"value\": 10.0");
-    let dir = std::env::temp_dir().join(format!("solid-sketch-repair-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
+    let dir = crate::temp_place::TempPlace::new("sketch-repair");
     let path = dir.join("repair.solid");
     std::fs::write(&path, json).unwrap();
     let mut repaired = Document::open(&path).unwrap();

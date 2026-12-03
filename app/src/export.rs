@@ -340,8 +340,7 @@ mod tests {
 
     #[test]
     fn export_preserves_source_aliases_and_other_solid_documents() {
-        let dir = std::env::temp_dir().join(format!("solid-export-guard-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new("export-guard");
         let source = dir.join("source.data");
         Document::new().save(&source).unwrap();
         let original = std::fs::read(&source).unwrap();
@@ -362,8 +361,7 @@ mod tests {
     #[test]
     fn export_replacement_respects_permissions_and_relative_symlinks() {
         use std::os::unix::fs::{PermissionsExt, symlink};
-        let dir = std::env::temp_dir().join(format!("solid-export-mode-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new("export-mode");
         let target = dir.join("private.stl");
         let alias = dir.join("alias.stl");
         std::fs::write(&target, b"old mesh").unwrap();
@@ -391,8 +389,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn export_refuses_a_dangling_link_to_a_document_name() {
-        let dir = std::env::temp_dir().join(format!("solid-export-dangling-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new("export-dangling");
         let alias = dir.join("alias.stl");
         std::os::unix::fs::symlink("missing.solid", &alias).unwrap();
         let stl = State::default().export_snapshot().unwrap().encode().unwrap();
@@ -412,7 +409,7 @@ mod tests {
         app.s.accept_body(id, MeshEngine::mesh_only().build(&job.bodies[0].1));
         app.s.root_builds.finish(id);
         let stl = app.s.export_snapshot().unwrap().encode().unwrap();
-        let path = std::env::temp_dir().join(format!("solid-stl-fallback-{}.stl", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new("stl-fallback"); let path = place.join("stl-fallback.stl");
         app.export_to(&mut cx, path.clone(), stl);
         crate::tests::wait_for_file(&mut cx, &mut app);
         std::fs::remove_file(path).unwrap();
@@ -446,8 +443,7 @@ mod tests {
 
     #[test]
     fn replacing_an_existing_export_publishes_the_complete_file_in_one_rename() {
-        let dir = std::env::temp_dir().join(format!("solid-stl-replace-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new("stl-replace");
         let path = dir.join("part.stl");
         let old = dir.join("previous");
         std::fs::write(&path, b"old bytes").unwrap();

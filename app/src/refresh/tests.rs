@@ -15,7 +15,7 @@ fn the_measure_line_is_exact() {
 #[test]
 fn the_title_names_the_file_and_marks_unsaved_changes() {
     assert_eq!(title_of(&None, false), "Untitled - Solid");
-    assert_eq!(title_of(&Some(PathBuf::from("/tmp/bracket.solid")), true), "bracket.solid * - Solid");
+    assert_eq!(title_of(&Some(PathBuf::from("/parts/bracket.solid")), true), "bracket.solid * - Solid");
 }
 
 #[test]
