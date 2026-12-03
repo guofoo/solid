@@ -614,7 +614,11 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | v0.32: holes on a round face and from any edge of the part (N-083), the last three of review F's findings, and v0.31.3 (a wrong "about" volume, a trust check on mesh results, stored dimensions, N-086) | Tagged, after a first release check that did not compile two tests |
 | v0.33: sketch and feature commands that work command first; patterns in two directions; Mid Plane (N-087) | Built; sent back to trim at the click as before, and for its merge round (`habits2`, Codex) |
 | The UI thread's heavy paths: picking, section caps, Save, sketch solving | Built; review G (Claude): merge after two repairs in the dimension worker; in repair (`uithread`, Codex) |
-| The fifth by-hand session and the fourth grade | Running, on v0.32 |
+| The fifth by-hand session, on v0.32, and the fourth grade: 77 of 100 (72, 66 before). "No, a SolidWorks user still needs a guide"; 18 of 25, 20 of 25, 13 of 20; all three parts finished with their intent kept | In the changelog under v0.32 |
+| Time never decides whether a feature exists (N-088): a new Hole, Cut or Mirror dropped with "Exact geometry timed out" | Starting (Claude) |
+| A number is shown only to the digits that are true (N-088) | Starting (Claude) |
+| Revolve asks for its axis; a Hole from a plane drills from the plane's side; small true-ups | Starting (Claude) |
+| Sketch habits of the fifth session: a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer | After v0.33 (Codex) |
 
 ## Later (pulled in by demand, order not fixed)
 
