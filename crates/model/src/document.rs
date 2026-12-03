@@ -18,7 +18,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPoint, SketchRowDirection};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
@@ -69,7 +69,7 @@ pub enum Kind {
     /// (N-083); a Hole on a face always drills into its face.
     /// `to_next`: Up to Next, through the wall each drill first enters and no further (N-082);
     /// `depth` is then kept for Blind.
-    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool },
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool, side: solid_engine::DrillSide },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.

@@ -1,7 +1,7 @@
 //! Sketch editing sessions, feature commands and the world frame shared by drawing and input.
 use super::*;
 use solid_engine::{Job, Outline, Solid};
-use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, Sketch};
+use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, RevolveAxis, Sketch};
 use std::collections::HashSet;
 use std::sync::mpsc::{self, Receiver};
 use solid_viewport::{
@@ -69,28 +69,28 @@ pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Cur
     sk.curves.iter().copied().filter(|(id, _)| !sk.outlines.iter().any(|(_, edges)| edges.contains(id)))
 }
 
-pub(super) fn loose_lines(sk: &Sketch) -> impl Iterator<Item = (u32, [u32; 2])> + '_ {
-    loose_curves(sk).filter_map(|(id, curve)| match curve {
-        solid_engine::Curve::Line { a, b } => Some((id, [a, b])),
-        _ => None,
-    })
-}
-
 pub fn axis_field(doc: &Document, kind: &Kind) -> Option<String> {
     let Kind::Revolve { sketch, axis, .. } = kind else { return None };
-    Some(axis.and_then(|id| doc.sketch_curve_name(*sketch, id)).unwrap_or_else(|| "vertical".into()))
+    Some(doc.revolve_axis_name(*sketch, doc.revolve_axis_named(*sketch, *axis)))
+}
+
+/// The axes a Revolve of this sketch can be given in its Axis field, in the list's order.
+pub fn axis_choices(doc: &Document, sketch: ItemId) -> Vec<(String, RevolveAxis)> {
+    let mut axes = vec![RevolveAxis::Vertical, RevolveAxis::Horizontal];
+    axes.extend(doc.revolve_centrelines(sketch).into_iter().map(RevolveAxis::Line));
+    axes.into_iter().map(|axis| (doc.revolve_axis_name(sketch, axis), axis)).collect()
 }
 
 pub fn edit_axis(doc: &mut Document, feature: ItemId, sketch_id: ItemId, text: &str) -> String {
-    let axis = if text.eq_ignore_ascii_case("vertical") {
-        None
-    } else {
-        let found = loose_lines(sketch(doc, sketch_id).unwrap()).map(|(id, _)| id)
-            .find(|&id| doc.sketch_curve_name(sketch_id, id).is_some_and(|n| n.eq_ignore_ascii_case(text)));
-        if found.is_none() { return "Enter the name of a loose line of this sketch, or vertical".into(); }
-        found
+    let text = text.trim();
+    // "vertical" was the field's word before v0.32.1.
+    let found = if text.eq_ignore_ascii_case("vertical") { Some(RevolveAxis::Vertical) } else {
+        axis_choices(doc, sketch_id).into_iter().find(|(name, _)| name.eq_ignore_ascii_case(text)).map(|(_, axis)| axis)
     };
-    match doc.set_revolve_axis(feature, axis) {
+    let Some(axis) = found else {
+        return "Enter Vertical axis, Horizontal axis or the name of a loose line of this sketch".into();
+    };
+    match doc.set_revolve_axis_to(feature, axis) {
         Ok(()) => format!("Axis {}", axis_field(doc, &doc.item(feature).unwrap().kind).unwrap()),
         Err(reason) => reason,
     }
@@ -287,6 +287,8 @@ impl State {
         format!("{name}: {n} closed {noun}{paths}. {next}")
     }
     pub fn blocks_in_sketch(&self, cmd: Command) -> bool {
+        // Revolve about the line picked last finishes the sketch itself (N-088).
+        if matches!(cmd, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) && self.revolve_from_editor() { return false; }
         self.editor.is_some()
             && matches!(
                 cmd,
@@ -408,6 +410,19 @@ impl State {
 
     pub(super) fn make_feature_at_depth(&mut self, feature: Feature, depth: f64) -> String {
         if feature == Feature::Revolve {
+            if self.revolve_from_editor() {
+                // A line picked last in the sketch is the axis: finish the sketch and turn it.
+                let e = self.editor.as_ref().unwrap();
+                let (id, axis) = (e.id, e.picked.last().and_then(|p| self.picked_revolve_axis(e.id, *p)).unwrap());
+                self.finish_sketch();
+                self.selection = vec![id];
+                self.revolve_chosen = Some((self.doc.revision(), id, axis));
+            }
+            if let [id] = self.selection[..] {
+                if self.root_sketch(id).is_some() && self.revolve_axis_given(id).is_none() {
+                    return self.ask_revolve_axis(id);
+                }
+            }
             return match self.revolve_job() {
                 Ok(job) => {
                     if let Err(reason) = ensure_build_worker(&mut self.revolve_worker) { return reason; }
@@ -455,19 +470,13 @@ impl State {
         let s = self.root_sketch(id).ok_or(need)?;
         self.doc.check_feature_inputs(&[id])?;
         let profile = self.doc.profile_of(id).unwrap();
-        let mut bodies = Vec::new();
-        let candidate = |turn| self.doc.placed_sketch_feature(id, turn)
-            .map(|solid| (id, solid)).ok_or("The sketch has lost its support face.");
-        for (_, ends) in loose_lines(s) {
-            bodies.push(candidate(Solid::RevolveAbout {
-                profile: profile.clone(), plane: s.plane, angle: 360.,
-                axis: ends.map(|p| dimensions::lookup(&s.points, p).unwrap()),
-            })?);
-        }
-        if bodies.is_empty() {
-            bodies.push(candidate(Solid::Revolve {profile,plane:s.plane,angle:360.})?);
-        }
-        Ok(Job { revision: self.doc.revision(), bodies })
+        let axis = self.revolve_axis_given(id).ok_or_else(|| "Revolve needs an axis. Press Revolve to choose one".to_string())?;
+        let turn = match axis {
+            RevolveAxis::Vertical => Solid::Revolve { profile, plane: s.plane, angle: 360. },
+            axis => Solid::RevolveAbout { profile, plane: s.plane, angle: 360., axis: self.doc.revolve_axis_line(id, axis)? },
+        };
+        let solid = self.doc.placed_sketch_feature(id, turn).ok_or("The sketch has lost its support face.")?;
+        Ok(Job { revision: self.doc.revision(), bodies: vec![(id, solid)] })
     }
     pub fn finish_revolve(&mut self, built: solid_engine::Built) -> Option<String> {
         let id = built.bodies.first()?.0;
@@ -475,25 +484,22 @@ impl State {
             return None;
         }
         self.pending_revolve = None;
-        let sketch = self.root_sketch(id)?;
-        let axes: Vec<_> = loose_lines(sketch).map(|(axis, _)| axis).collect();
-        let successful = built.bodies.iter().position(|(_, result)| result.is_ok());
-        let axis = axes.get(successful.unwrap_or(0)).copied();
-        let mut message = if successful.is_some() {
-            let result = if let Some(axis) = axis { self.doc.revolve_about(id, axis, 360.).ok()? }
-                else { self.doc.revolve(id, 360.)? };
-            self.selection = vec![result];
-            self.added.push(result);
-            format!("Created {}", self.doc.item(result)?.name)
-        } else {
-            built.bodies.into_iter().next()?.1.err()?.message
-        };
-        if axes.len() > 1 {
-            let name = self.doc.sketch_curve_name(id, axis?)?;
-            if successful.unwrap_or(0) == 0 { message.push_str(&format!(" (first centreline: {name})")); }
-            else { message.push_str(&format!(" (centreline: {name})")); }
+        self.root_sketch(id)?;
+        let axis = self.revolve_axis_given(id)?;
+        let chosen = self.revolve_chosen.take().is_some();
+        let name = self.doc.revolve_axis_name(id, axis);
+        let (_, result) = built.bodies.into_iter().next()?;
+        if let Err(e) = result {
+            return Some(if chosen { format!("{} (axis: {name})", e.message) } else { e.message });
         }
-        Some(message)
+        let result = match self.doc.revolve_on(id, axis, 360.) {
+            Ok(result) => result,
+            Err(reason) => return Some(outline_error(reason)),
+        };
+        self.selection = vec![result];
+        self.added.push(result);
+        let created = format!("Created {}", self.doc.item(result)?.name);
+        Some(if chosen { format!("{created} about {name}") } else { created })
     }
 }
 /// Why an outline of a revolved sketch cannot go where it was put: the same words as the engine's
@@ -902,6 +908,8 @@ mod tests {
         for x in [0., 10.] {
             let a = circle(&mut s, x);
             let rev = s.doc.revision();
+            // No centreline: the person chose the sketch's vertical axis (N-088).
+            s.revolve_chosen = Some((rev, a, RevolveAxis::Vertical));
             let job = s.revolve_job().unwrap();
             let result = engine.build(&job.bodies[0].1);
             let reason = result.as_ref().err().map(ToString::to_string);
@@ -975,6 +983,10 @@ mod drawn_axis_tests {
                 axes.push(s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([x, 0.]), b: At([x, 1.]) }).unwrap());
             }
             s.selection = vec![id];
+            // With none or two centrelines the person chose the axis when Revolve asked (N-088).
+            if n != 1 {
+                s.revolve_chosen = Some((s.doc.revision(), id, axes.first().map_or(RevolveAxis::Vertical, |&l| RevolveAxis::Line(l))));
+            }
             let job = s.revolve_job().unwrap();
             let built = MeshEngine::new().build(&job.bodies[0].1).unwrap();
             let r = if n == 0 { 0. } else { 2. };
@@ -987,14 +999,14 @@ mod drawn_axis_tests {
             app.document_changed(&mut cx);
             assert_eq!(app.ui.label(&cx, ids!(param1_label)).text(), "Axis");
             let field = |app: &App, cx: &mut Cx| app.ui.text_input(cx, ids!(param1)).text();
-            assert_eq!(field(&app, &mut cx), if n == 0 { "vertical" } else { "Line 5" });
+            assert_eq!(field(&app, &mut cx), if n == 0 { "Vertical axis" } else { "Line 5" });
             for invalid in ["Line 1", "Circle 1", "Line 42", "3"] {
                 let rev = app.s.doc.revision();
                 assert!(apply_field(&mut app.s.doc, f, Field::Size(1), invalid).contains("loose line"));
                 assert_eq!(rev, app.s.doc.revision());
             }
             if n == 2 {
-                for name in ["Line 6", "vertical", "Line 5"] {
+                for name in ["Line 6", "Vertical axis", "Horizontal axis", "Line 5"] {
                     assert_eq!(apply_field(&mut app.s.doc, f, Field::Size(1), name), format!("Axis {name}"));
                     app.document_changed(&mut cx);
                     assert_eq!(field(&app, &mut cx), name);
@@ -1011,6 +1023,8 @@ mod drawn_axis_tests {
         s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([10., 0.]), b: At([10., 1.]) }).unwrap();
         s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([1., 0.]), b: At([1., 1.]) }).unwrap();
         s.selection = vec![id];
+        // Two centrelines: the person chose Line 5, which the outline crosses (N-088).
+        s.revolve_chosen = Some((s.doc.revision(), id, RevolveAxis::Line(s.doc.revolve_centrelines(id)[0])));
         let job = s.revolve_job().unwrap();
         let rev = s.doc.revision();
         let result = MeshEngine::new().build(&job.bodies[0].1);
@@ -1034,7 +1048,10 @@ fn revolve_feature_entry_validates_before_changing_the_sketch() {
     s.doc.try_sketch_add(id, Outline::Circle { center: [10., 0.], radius: 2. }).unwrap();
     s.selection = vec![id];
     let revision = s.doc.revision();
-    assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
+    // No centreline: Revolve asks for its axis (N-088) and changes nothing.
+    assert!(s.make_feature(Feature::Revolve).starts_with("Revolve needs an axis"));
+    assert_eq!(s.doc.revision(), revision);
+    assert_eq!(s.choose_revolve_axis(RevolveAxis::Vertical), "Building revolve");
     assert_eq!(s.doc.revision(), revision);
 }
 

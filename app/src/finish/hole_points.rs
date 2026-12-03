@@ -32,6 +32,23 @@ impl State {
         }
     }
 
+    /// Which side of the part shown now the sketch's plane is on (N-088): true for the side
+    /// the sketch faces. Unknown while the part is being built.
+    fn sketch_plane_side(&self, body: ItemId, sketch: ItemId) -> Option<bool> {
+        let shown = self.bodies.get(&body).filter(|b| b.current)?;
+        let item = self.doc.item(body)?;
+        let plane = features::sketch(&self.doc, sketch)?.plane;
+        // The sketch's pose in the frame of the body's mesh.
+        let [b, s] = [solid_engine::placement_matrix(item.position, item.rotation), self.sketch_matrix(sketch)];
+        let local: [[f64; 4]; 3] = std::array::from_fn(|i| std::array::from_fn(|j| {
+            let turned = (0..3).map(|k| b[k][i] * s[k][j]).sum::<f64>();
+            if j == 3 { turned - (0..3).map(|k| b[k][i] * b[k][3]).sum::<f64>() } else { turned }
+        }));
+        let (position, rotation) = solid_engine::placement_from_matrix(local);
+        let points: Vec<_> = self.doc.sketch_hole_points(sketch).into_iter().map(|(_, at)| at).collect();
+        solid_engine::sketch_plane_side(&shown.mesh, solid_engine::SketchFrame { plane, position, rotation }, &points)
+    }
+
     /// Hole with a sketch selected: one Hole at every point of it. No worker is needed:
     /// the document stores the sketch, and the display builds it like any other edit.
     pub(crate) fn hole_at_selected_sketch(&mut self) -> Option<String> {
@@ -45,8 +62,9 @@ impl State {
             Err(reason) => return Some(reason),
         };
         let (spec, depth) = (solid_model::HoleSpec::default(), None);
+        let known = self.sketch_plane_side(body, sketch);
         let mut refusal = None;
-        let id = self.doc.wrap_body(body, |doc| match doc.hole_at_sketch_points(body, sketch, spec, SKETCH_HOLE_DIAMETER, depth) {
+        let id = self.doc.wrap_body(body, |doc| match doc.hole_at_sketch_points_from(body, sketch, spec, SKETCH_HOLE_DIAMETER, depth, known) {
             Ok(id) => Some(id),
             Err(reason) => { refusal = Some(reason); None }
         });
@@ -184,5 +202,25 @@ mod tests {
         assert!(state.doc.sketch_unconstrain(sketch, relation));
         state.doc.sketch_move_point(sketch, point, [2., 4.]).unwrap();
         assert_eq!(state.doc.sketch_hole_points(sketch), [(point, [2., 4.])]);
+    }
+
+    #[test]
+    fn a_new_hole_from_a_plane_keeps_the_side_of_the_part_the_plane_was_on() {
+        // N-088, finding N6: the side the plane is on when the Hole is made is kept, for when
+        // the part later grows through the plane.
+        use solid_engine::{DrillSide, Engine};
+        for (x, known) in [(40., Some(true)), (-40., Some(false)), (0., None)] {
+            let mut s = State::default();
+            let body = s.doc.add(solid_model::ShapeKind::Box);
+            let recipe = s.doc.tagged_solid_of(body).unwrap();
+            s.accept_body(body, MeshEngine::new().build(&recipe));
+            let y = s.doc.item(body).unwrap().position[1];
+            let sketch = s.doc.add_sketch_placed(Plane::Yz, [x, y, 0.], [0.; 3]).unwrap();
+            s.doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
+            s.selection = vec![sketch];
+            assert!(s.hole_at_selected_sketch().unwrap().starts_with("Created Hole 1"));
+            let hole = s.selection[0];
+            assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { side, .. } if side == DrillSide::PlaneSide(known)), "x = {x}");
+        }
     }
 }

@@ -562,7 +562,7 @@ impl Bindings {
                 let holes = std::mem::replace(holes.as_mut(), crate::SketchHoles {
                     stock: Box::new(Solid::Invalid("Missing hole input.".into())),
                     shape: Default::default(), diameter: 0., depth: None,
-                    feature: String::new(), sketch: String::new(), points: vec![], frame: None, reversed: false,
+                    feature: String::new(), sketch: String::new(), points: vec![], frame: None, reversed: false, side: Default::default(),
                 });
                 let (solid, ids) = holes.resolved(&mesh, stop)?;
                 self.sketch_hole_points = Some(ids);

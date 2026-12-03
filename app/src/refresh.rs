@@ -170,6 +170,7 @@ impl App {
             self.refresh_selection_panels(cx);
             if editor_changed { self.refresh_title(cx); }
         }
+        self.show_revolve_question(cx);
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }
     }
@@ -178,6 +179,11 @@ impl App {
     pub(crate) fn show_scene(&mut self, cx: &mut Cx) {
         if let Some(scene) = self.s.scene_to_publish() {
             self.ui.solid_viewport(cx, ids!(viewport)).set_scene(cx, scene);
+            // A Fit asked for before the part was shown is done when it is (N-088).
+            if self.s.fit_when_shown && !self.s.first_body_pending() {
+                self.s.fit_when_shown = false;
+                self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
+            }
         }
         self.refresh_scene_selection(cx);
     }

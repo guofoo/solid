@@ -175,6 +175,9 @@ pub(crate) struct State {
     pub(crate) extrusion_worker: Option<Worker>,
     pub(crate) revolve_worker: Option<Worker>,
     pub(crate) pending_revolve: Option<(u64, ItemId)>,
+    /// Revolve waits for its axis (N-088), and the axis chosen for it.
+    pub(crate) revolve_ask: Option<revolve_axis::RevolveAsk>,
+    pub(crate) revolve_chosen: Option<(u64, ItemId, solid_model::RevolveAxis)>,
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
     pub(crate) mirror_pick: Option<patterns::MirrorPick>,
@@ -195,6 +198,8 @@ pub(crate) struct State {
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,
+    /// Fit was pressed while the document's first part was being built (N-088).
+    pub(crate) fit_when_shown: bool,
     /// Added or duplicated items awaiting their first build and visibility check.
     pub(crate) added: Vec<ItemId>,
     pub(crate) drag: Option<Vec<DragStart>>,
@@ -300,6 +305,13 @@ impl State {
         (history_view || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
+    /// The document has a part to show and none of its parts is shown yet.
+    pub(crate) fn first_body_pending(&self) -> bool {
+        let roots = self.doc.roots();
+        roots.iter().any(|i| i.is_body() && i.visible)
+            && !roots.iter().any(|i| i.is_body() && i.visible && self.bodies.contains_key(&i.id))
+    }
+
     pub(crate) fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
         if self.repair_inputs().contains(&item.id) { features::world_matrix(&self.doc,item.id) }
         else { solid_engine::placement_matrix(item.position,item.rotation) }
@@ -311,6 +323,7 @@ impl State {
     }
 
     pub(crate) fn clear_builds(&mut self) {
+        self.fit_when_shown = false;
         self.lit_feature = None;
         self.headings.clear();
         self.repair_view = None;
@@ -548,6 +561,8 @@ impl Default for State {
             extrusion_worker: None,
             revolve_worker: None,
             pending_revolve: None,
+            revolve_ask: None,
+            revolve_chosen: None,
             pending_extrusion: None,
             pending_pattern: None,
             mirror_pick: None,
@@ -568,6 +583,7 @@ impl Default for State {
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
+            fit_when_shown: false,
             added: Vec::new(),
             drag: None,
             drag_pivot: [0.; 3],
@@ -584,3 +600,6 @@ impl Default for State {
 
 #[cfg(test)]
 mod tests;
+
+/// What Fit says when it waits for the document's first part.
+pub(crate) const FIT_WHEN_SHOWN: &str = "Fit to view when the part is shown";

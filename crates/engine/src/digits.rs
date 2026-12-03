@@ -36,7 +36,7 @@ impl Mesh {
         self.face_info
             .iter()
             .zip(&self.face_boundaries)
-            .filter(|(face, boundary)| face.normal.is_none() || boundary.curved_trim)
+            .filter(|(face, boundary)| face.normal.is_none() || !boundary.curved_trims.is_empty())
             .map(|(face, _)| face.area.abs())
             .sum()
     }

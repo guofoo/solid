@@ -10,6 +10,7 @@ pub(crate) enum FeaturePicker {
     Rib,
     Cut,
     Hole,
+    Revolve,
 }
 
 #[derive(Clone, Copy)]
@@ -26,6 +27,7 @@ impl FeaturePicker {
             Command::Pattern(tool) => Some(Self::Pattern(tool)),
             Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) => Some(Self::Rib),
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => Some(Self::Cut),
+            Command::Sketch(SketchCommand::Feature(Feature::Revolve)) => Some(Self::Revolve),
             _ => None,
         }
     }
@@ -55,6 +57,7 @@ impl FeaturePicker {
             Self::Pattern(PatternTool::Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
             Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
             Self::Rib => "Pick the Rib line sketch and its body. Press Return or Apply.",
+            Self::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
             Self::Hole => "Click a flat face to drill there, or pick a sketch with points",
             Self::Cut => "Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.",
             Self::Finish(_) => unreachable!(),
@@ -86,12 +89,16 @@ impl FeaturePicker {
                 (name, show_number(value))
             }
             Self::Rib => ("Thickness", "6".into()),
-            Self::Hole => ("", String::new()),
+            Self::Hole | Self::Revolve => ("", String::new()),
             Self::Cut => ("Depth", show_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
             Self::Pattern(PatternTool::Linear) => ("Spacing", String::new()),
             Self::Pattern(PatternTool::Circular) => ("Angle", "360".into()),
             Self::Pattern(PatternTool::Mirror) => ("Plane", String::new()),
         }
+    }
+
+    fn opens_form(self) -> bool {
+        !matches!(self, Self::Hole | Self::Revolve)
     }
 
     fn count(self) -> Option<u32> {
@@ -170,6 +177,29 @@ impl App {
         true
     }
 
+    pub(super) fn accept_revolve_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !self.s.feature_pick.is_some_and(|pick| pick.tool == FeaturePicker::Revolve) {
+            return false;
+        }
+        match command {
+            Command::Pick(Some(id), _) | Command::PickHeading(id, _)
+                if self.s.doc.parent_of(id).is_none()
+                    && features::sketch(&self.s.doc, id).is_some_and(|sketch| !sketch.outlines.is_empty()) =>
+            {
+                self.pick(cx, Some(id), false);
+                if self.s.selection == [id] {
+                    self.s.feature_pick = None;
+                    self.execute_command(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+                }
+            }
+            Command::Pick(..) | Command::PickHeading(..) | Command::Part(..) => {
+                self.status(cx, FeaturePicker::Revolve.prompt());
+            }
+            _ => return false,
+        }
+        true
+    }
+
     pub(super) fn feature_pick_selection(&mut self, cx: &mut Cx, command: Command) -> Option<Command> {
         let Some(FeaturePick { tool, .. }) = self.s.feature_pick else { return Some(command); };
         let command = match command {
@@ -221,7 +251,7 @@ impl App {
     }
 
     pub(crate) fn sync_feature_pick(&self, cx: &mut Cx) {
-        let pick = self.s.feature_pick.filter(|p| p.tool != FeaturePicker::Hole && p.revision == self.s.doc.revision());
+        let pick = self.s.feature_pick.filter(|p| p.tool.opens_form() && p.revision == self.s.doc.revision());
         self.ui.widget(cx, ids!(feature_pick_panel)).set_visible(cx, pick.is_some());
         if let Some(pick) = pick {
             let (caption, _) = pick.tool.field();
@@ -239,7 +269,7 @@ impl App {
     }
 
     pub(crate) fn feature_pick_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
-        let Some(pick) = self.s.feature_pick.filter(|p| p.tool != FeaturePicker::Hole) else { return false; };
+        let Some(pick) = self.s.feature_pick.filter(|p| p.tool.opens_form()) else { return false; };
         let value = self.ui.text_input(cx, ids!(feature_pick_value));
         let count = self.ui.text_input(cx, ids!(feature_pick_count));
         if self.ui.button(cx, ids!(feature_pick_cancel)).clicked(actions) || value.escaped(actions) || count.escaped(actions) {
@@ -280,8 +310,8 @@ impl App {
     }
 
     fn apply_feature_pick(&mut self, cx: &mut Cx) -> bool {
-        if self.s.hole_picking() {
-            self.status(cx, FeaturePicker::Hole.prompt());
+        if let Some(pick) = self.s.feature_pick.filter(|pick| !pick.tool.opens_form()) {
+            self.status(cx, pick.tool.prompt());
             return true;
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
@@ -339,7 +369,7 @@ impl App {
                 };
                 self.s.start_configured_pattern(pattern, PatternStart { step, count })
             }
-            FeaturePicker::Hole => unreachable!(),
+            FeaturePicker::Hole | FeaturePicker::Revolve => unreachable!(),
             _ => {
                 let size = match read_value(text, Quantity::Length) {
                     Ok(value) if value > 0. => value,
@@ -350,7 +380,7 @@ impl App {
                     FeaturePicker::Finish(finish) => self.submit_modifier(finish, Some(size)),
                     FeaturePicker::Rib => self.s.start_sized_rib(size),
                     FeaturePicker::Cut => self.s.make_feature_at_depth(Feature::Cut, size),
-                    FeaturePicker::Pattern(_) | FeaturePicker::Hole => unreachable!(),
+                    FeaturePicker::Pattern(_) | FeaturePicker::Hole | FeaturePicker::Revolve => unreachable!(),
                 }
             }
         }

@@ -306,6 +306,8 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
             Command::Sketch(SketchCommand::Feature(feature)) => {
                 let sketch = app.s.doc.add_sketch(Plane::Xy);
                 app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
+                // One centreline: Revolve takes it without asking (N-088).
+                if feature == Feature::Revolve { app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap(); }
                 if feature == Feature::Cut { vec![base, sketch] } else { vec![sketch] }
             }
             Command::Sketch(SketchCommand::Sections(command)) => {

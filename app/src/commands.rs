@@ -372,7 +372,7 @@ impl App {
 
     /// Selection: select all, visibility and colour, picking rows, bodies and parts.
     fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.accept_hole_pick(cx, command) { return true; }
+        if self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
         let Some(command) = self.feature_pick_selection(cx, command) else { return true; };
         match command {
             Command::SelectAll => {
@@ -424,6 +424,12 @@ impl App {
                 self.view_status(cx, message);
             }
             Command::Fit => {
+                // While the first part of a document is being built, Fit waits for it (N-088).
+                if self.s.first_body_pending() {
+                    self.s.fit_when_shown = true;
+                    self.view_status(cx, crate::state::FIT_WHEN_SHOWN);
+                    return true;
+                }
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
             }

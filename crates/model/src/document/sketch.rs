@@ -24,6 +24,8 @@ mod trim;
 mod intersections;
 mod offset;
 mod points;
+mod revolve_axis;
+pub use revolve_axis::RevolveAxis;
 pub use copies::{SketchPattern, SketchPatternLayout, SketchRowDirection};
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 

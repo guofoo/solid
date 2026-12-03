@@ -352,9 +352,12 @@ impl Document {
         self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))
     }
 
-    pub fn repeated_feature_refusal(&self, id: ItemId) -> Option<String> {
+    /// Why Delete (`removing` false) or Remove Feature (true) leaves a repeated seed: what
+    /// was not done first, then why, then what to do (N-088).
+    pub fn repeated_feature_refusal(&self, id: ItemId, removing: bool) -> Option<String> {
         let owner = &self.repeated_by(id)?.name;
-        Some(format!("{} is repeated by {owner}. Remove {owner} first", self.item(id)?.name))
+        let (done, verb) = if removing { ("removed", "Remove") } else { ("deleted", "Delete") };
+        Some(format!("{} was not {done}: {owner} repeats it. {verb} {owner} first", self.item(id)?.name))
     }
 
     // Count every leaf instance in repeated subtrees (including originals).

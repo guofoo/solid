@@ -8,6 +8,9 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let sketch = app.s.doc.add_sketch(Plane::Yz);
     app.s.doc.sketch_add(sketch, Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+    // One centreline, on the sketch's vertical axis: Revolve takes it without asking (N-088).
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let centreline = app.s.doc.sketch_add_curve(sketch, LooseCurve::Line { a: At([0., 0.]), b: At([0., 1.]) }).unwrap();
     app.pick(&mut cx, Some(sketch), false);
     let job = app.s.revolve_job().unwrap();
     let mesh = MeshEngine::new().build(&job.bodies[0].1);
@@ -29,7 +32,7 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
     let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
     assert!(bad.contains("360"));
     apply_field(&mut app.s.doc, feature, Field::Size(0), "90");
-    assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90., axis: None });
+    assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90., axis: Some(centreline) });
 }
 
 #[cfg(test)]

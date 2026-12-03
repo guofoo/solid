@@ -14,7 +14,7 @@
 //! - Off the centre line the same integral is taken numerically, as
 //!   integral over theta of 2 r^2 cos^2(theta) sqrt(R^2 - (x0 + r sin theta)^2), by Simpson's
 //!   rule, and checked against the closed form at x0 = 0.
-use solid_engine::{Engine, Mesh, MeshEngine, Plane};
+use solid_engine::{Mesh, MeshEngine, Plane};
 use solid_model::{CombineMode, Document, HoleKind, HoleSpec, ItemId, Metric, PlaneSupport, ReferencePlane, Shape, ShapeKind};
 use std::f64::consts::PI;
 use std::sync::Arc;
@@ -99,7 +99,11 @@ fn tube_under_plane(offset: f64, points: &[[f64; 2]]) -> Tube {
 }
 
 fn build(doc: &Document, id: ItemId) -> Result<Arc<Mesh>, String> {
-    MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).map_err(|e| e.message)
+    // The app's own allowance for an exact build, in CPU time (N-081). The first five seconds
+    // alone are not enough for a ball's faces on a busy machine's efficiency cores: two
+    // engineers saw `up_to_next_does_not_nick_a_spherical_wall_behind_the_first` fail with
+    // "Exact geometry timed out" under load and pass on rerun (N-078).
+    MeshEngine::new().build_within(&doc.tagged_solid_of(id).unwrap(), std::time::Duration::from_secs(120)).map_err(|e| e.message)
 }
 
 fn exact(doc: &Document, id: ItemId) -> Arc<Mesh> {
@@ -189,31 +193,32 @@ fn a_point_over_the_edge_of_the_boss_drills_with_half_the_drill_in_the_air() {
 }
 
 #[test]
-fn a_plane_below_the_part_drills_from_its_side_with_reverse_direction() {
+fn a_plane_below_the_part_drills_from_its_side_and_reverse_direction_from_the_other() {
     let r = 3.;
     let blind = 6.;
     let removed = steinmetz_half(R, r) - PI * r * r * (R - blind);
     let t = tube_under_plane(-R - 10., &[[0., 0.]]);
     let mut doc = t.doc;
     let hole = doc.hole_at_sketch_points(t.tube, t.sketch, HoleSpec::default(), 2. * r, Some(blind)).unwrap();
-    // Without Reverse Direction it comes from the side the plane faces, from above.
+    // Without Reverse Direction it comes from the side of the part the plane is on, from
+    // below (N-088; until v0.32 it came from the side the plane faces, from above).
     let body = exact(&doc, hole);
     assert!(close(body.volume, tube_volume() - removed, 1e-7));
-    assert!(rims(&body, 2. * r).iter().any(|c| (c[1] - (R - blind)).abs() < 1e-6));
+    let floors = rims(&body, 2. * r);
+    assert!(floors.iter().any(|c| (c[1] + (R - blind)).abs() < 1e-6), "from below: {floors:?}");
     assert_eq!(doc.hole_reversed(hole), Some(false));
     assert!(doc.set_hole_reversed(hole, true));
     assert!(!doc.set_hole_reversed(hole, true));
     let body = exact(&doc, hole);
     assert!(close(body.volume, tube_volume() - removed, 1e-7));
-    let floors = rims(&body, 2. * r);
-    assert!(floors.iter().any(|c| (c[1] + (R - blind)).abs() < 1e-6), "from below: {floors:?}");
+    assert!(rims(&body, 2. * r).iter().any(|c| (c[1] - (R - blind)).abs() < 1e-6), "from above");
     // Undo and Redo go through it; the file keeps it.
     assert!(doc.undo());
     assert_eq!(doc.hole_reversed(hole), Some(false));
     assert!(doc.redo());
     assert_eq!(doc.hole_reversed(hole), Some(true));
     let text = doc.to_json();
-    assert!(text.contains("\"version\": 32") && text.contains("\"reversed\": true"), "{text}");
+    assert!(text.contains("\"version\": 33") && text.contains("\"reversed\": true"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_reversed(hole), Some(true));
     assert!(close(exact(&reopened, hole).volume, tube_volume() - removed, 1e-7));
@@ -359,7 +364,7 @@ fn an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore() {
     }
     // Undo, Redo and the file keep it.
     let text = t.doc.to_json();
-    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 32"), "{text}");
+    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 33"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_to_next(hole), Some(true));
     assert!(t.doc.set_hole_to_next(hole, false));
@@ -542,7 +547,7 @@ fn up_to_next_does_not_nick_a_spherical_wall_behind_the_first() {
         doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
         let hole = doc.hole_at_sketch_points(stock, sketch, HoleSpec::default(), 10., None).unwrap();
         assert!(doc.set_hole_to_next(hole, true));
-        assert!(doc.set_hole_reversed(hole, true));
+        // From below, the side of the part the plane is on (N-088; Reverse Direction until v0.32).
         // A preview can time out on the sphere. Check the Hole's final refusal, as shown on Open.
         use solid_engine::{DisplayWorker, Job};
         const GATE_WAIT: std::time::Duration =
@@ -567,9 +572,10 @@ fn up_to_next_does_not_nick_a_spherical_wall_behind_the_first() {
 }
 
 #[test]
-fn files_of_version_30_and_31_open_to_the_same_parts() {
+fn files_of_versions_30_through_33_open_to_the_same_parts() {
     // Version 30: a Hole at sketch points. Version 31: an editable sketch Row.
     // Version 32: a Hole drilled from the other side, or Up to Next.
+    // Version 33: a Hole that drills from the side where its plane lies.
     use solid_model::SketchRowDirection;
     let mut doc = Document::new();
     let plate = doc.add(ShapeKind::Box);
@@ -579,7 +585,8 @@ fn files_of_version_30_and_31_open_to_the_same_parts() {
     doc.sketch_add_point(s, [10., 10.], &[]).unwrap();
     doc.sketch_add_point(s, [-20., 5.], &[]).unwrap();
     let hole = doc.hole_at_sketch_points(plate, s, HoleSpec::default(), 5., None).unwrap();
-    let v30 = doc.to_json();
+    // The same Hole as a file of version 30 wrote it, before a Hole kept its plane's side.
+    let v30 = doc.to_json().replace("\"version\": 33", "\"version\": 30").replace(", \"from\": \"plane\"", "");
     assert!(v30.contains("\"version\": 30"), "{v30}");
     let expected = 60000. - 2. * PI * 6.25 * 10.;
     let opened = Document::from_json(&v30).unwrap();
@@ -610,9 +617,15 @@ fn files_of_version_30_and_31_open_to_the_same_parts() {
         let t = tube_under_plane(if reversed { -R - 10. } else { R + 10. }, &[[0., 0.]]);
         let mut doc = t.doc;
         let hole = doc.hole_at_sketch_points(t.tube, t.sketch, HoleSpec::default(), 2. * r, (!to_next).then_some(depth)).unwrap();
-        if reversed { assert!(doc.set_hole_reversed(hole, true)); }
         if to_next { assert!(doc.set_hole_to_next(hole, true)); }
-        let v32 = doc.to_json();
+        let v33 = doc.to_json();
+        let automatic = Document::from_json(&v33).unwrap();
+        assert!(v33.contains("\"version\": 33") && v33.contains("\"from\": \"plane\""));
+        assert_eq!(automatic.to_json(), v33);
+
+        // The same direction in v32 required Reverse Direction for the plane below the tube.
+        if reversed { assert!(doc.set_hole_reversed(hole, true)); }
+        let v32 = doc.to_json().replace("\"version\": 33", "\"version\": 32").replace(", \"from\": \"plane\"", "");
         assert!(v32.contains("\"version\": 32"), "{v32}");
         let opened = Document::from_json(&v32).unwrap();
         assert_eq!(opened.to_json(), v32);
@@ -622,7 +635,17 @@ fn files_of_version_30_and_31_open_to_the_same_parts() {
         let expected = tube_volume() - steinmetz_half(R, r) + end;
         let body = exact(&opened, hole);
         assert!(close(body.volume, expected, 1e-7));
-        assert!(close(body.volume, exact(&doc, hole).volume, 1e-12));
-        assert!(rims(&body, 2. * r).iter().all(|c| (c[1] < 0.) == reversed));
+        let current = exact(&automatic, hole);
+        assert!(close(body.volume, current.volume, 1e-12));
+        let entries = rims(&body, 2. * r);
+        assert!(entries.iter().all(|c| (c[1] < 0.) == reversed));
+        assert_eq!(entries, rims(&current, 2. * r));
+        // An Up to Next hole can have no circular rim on either curved wall.
+        // Both files still place the drill's cylindrical wall on just the chosen side.
+        let y = if reversed { -17. } else { 17. };
+        for mesh in [body, current] {
+            assert!(mesh.face_at([r, y, 0.], [-1., 0., 0.]).is_some(), "missing hole wall at y={y}");
+            assert!(mesh.face_at([r, -y, 0.], [-1., 0., 0.]).is_none(), "extra hole wall at y={}", -y);
+        }
     }
 }

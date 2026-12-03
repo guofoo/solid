@@ -16,13 +16,15 @@ One entry per version: what a user can now do, and what is known not to work yet
   Pattern**, **Rib** and **Extrude Cut** let you pick after pressing the command.
   Press Apply or Return when the picks are complete. While a feature builds, its
   button asks you to wait for the result.
+- Press **Revolve**, then pick an unused closed sketch. If its axis is ambiguous,
+  choose from the list under Revolve.
 - Press **Hole** and click a flat face to drill there, or click a sketch with
   points to drill at those points. The tool stays ready for another hole.
 - Press Escape, press the command again or choose another tool to leave it.
   Undo takes back one application at a time. You can still select geometry first.
 - Turn on **Second direction** in a Linear Pattern to make a grid with its own
   axis, spacing and count. Edit either count on the same feature. Two-direction
-  Linear Patterns save in file version 33. Sketch Row offers a perpendicular
+  Linear Patterns save in file version 34. Sketch Row offers a perpendicular
   second direction. Pick a seed or copy to edit either direction.
 - Choose **Mid Plane** in an extrusion's End list to extend it equally on both
   sides. The first extrusion offers Blind and Mid Plane. Both sides stays available.
@@ -37,6 +39,14 @@ One entry per version: what a user can now do, and what is known not to work yet
   the part's row to choose where to drill.
 
 ## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
+
+- A reversed M4 Hole with End **Up to Next** drills through the round neck of the designer's knob
+  into its D bore. There is 5.005494 mm of clear space across the whole drill before the flat
+  on the far side. The finished knob is exact at 21,954.235 mm³. A cut with the same circular
+  profile follows the same wall. A trim on the far side of a bore used to hide the near exit
+  from the check. Chord allowances still protect a wall behind the opening, and the finished
+  cut is checked against the stock faces outside the first wall. On v0.32, building the cold
+  stock took 25.6 s of CPU and the mistaken re-entry refusal took a further 9 ms.
 
 - Time no longer decides whether a new feature exists (N-088). A new Hole, Fillet, Chamfer,
   Shell, pattern, Mirror or Extrude Cut was checked by a command worker of its own that had
@@ -59,13 +69,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   The words "Try the build again" and "Save and reopen the part to try again" now name Rebuild.
 - An Extrude Cut from a plane over one part is checked on the preview too; over several
   parts it still needs exact bodies to choose its part, as before.
-- Known problems: N2 (a Hole's Up to Next with Reverse Direction into the knob's bore) is not
-  repaired in this branch. Measured: the knob's stock costs 25.6 s of CPU on a cold engine
-  (the unreversed hole then ends exact at 21,950.969); given that, the reversed hole is not a
-  search that does not end: it is refused in 9 ms by Up to Next's re-entry check ("meets the
-  side of Extrude 1 along Arc 1 again before the whole profile clears the curved face"),
-  which looks wrong for a drill entering a 12.5 mm round wall over a 3 mm bore; the window's
-  "timed out" came from a build with a 5 s allowance over that 25.6 s stock. Rebuild is in the row's menu only, not yet as a button beside the
+- Known problems: Rebuild is in the row's menu only, not yet as a button beside the
   row's state in the panel. A new row does not say "(building)" in the tree; the panel's
   mass line does. A cut over several parts still runs its exact check on the command worker,
   which can run out of its 5 s and say so in words.
@@ -87,6 +91,49 @@ One entry per version: what a user can now do, and what is known not to work yet
   of CPU for a revolved half disc cut once) and a whole sphere's or torus's cannot be
   integrated at all (a closed form is used). Measure's edge lengths come from an integral at
   1e-6 and were not checked here.
+- **Revolve asks for its axis** (N-088, finding N5). With one centreline in the sketch it is
+  the axis, as before. With none, or several, Revolve changes nothing, says "Revolve needs an
+  axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or
+  pick a line in the sketch and press Revolve" (or "... has 2 centrelines. Choose one from
+  the list, or Vertical axis or Horizontal axis"), and opens the list under Revolve. Where
+  the profile crosses one of the sketch's axes, the other comes first and the status says
+  why. A straight line or axis picked last in the sketch being edited is taken: Revolve
+  finishes the sketch and turns it about that line. The Axis field reads "Vertical axis" and
+  "Horizontal axis" alike (it read "vertical"); typing "vertical" still works. Choosing the
+  Horizontal axis adds it to the sketch in the same undo step. An older file's Revolve
+  opens as it was: no axis is still the vertical axis.
+- **A Hole from a point on a plane drills from the side of the part the plane is on**
+  (N-088, finding N6), with Reverse Direction from the other side. Where the plane is inside
+  the part it drills from the side the plane was on when the Hole was made, or the side the
+  sketch faces if that was not known (the part was still being built). **File version 33**:
+  such a Hole is written with `"from": "plane"` (or `"front"`/`"back"`, the side kept). A
+  file of version 32 or before keeps drilling from the side the sketch faces, and is saved
+  with that meaning.
+- **Delete and Remove Feature say first what they did not do** (finding N11): "Revolve 1 was
+  not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to
+  delete the whole part". The same order for a sketch under a feature, a tool, a plane that
+  a sketch refers to, a repeated seed ("Hole 1 was not deleted: Linear Pattern 1 repeats it.
+  Delete Linear Pattern 1 first"; Remove Feature: "... was not removed: ... Remove ...
+  first") and Remove Feature on what is not a finishing feature.
+- **No working file is left behind** (finding N13). A Recent list being written when Solid
+  ends finishes first, and none is begun after; a working file `.solid.<pid>.<n>.saving` left
+  by an unclean end is removed at the next start once the recovery offered then has been
+  answered, only when the process named in it has ended.
+- **A sketch's position label names its part** (F14): "Sketch 1 position in Part 1 (mm)",
+  for a sketch, a plane or a tool as for a feature, wherever the frames between it and the
+  part are the part's own. Moved inside the part, the label still names the feature whose
+  frame the numbers are in.
+- **A Fit pressed before the part is shown fits it when it arrives** (finding N12): "Fit to
+  view when the part is shown".
+
+Demo scripts changed: v0.31 and v0.32 now expect the saved file's version 33 (they expected
+30 and 32), because a Hole made at sketch points is written with its side; each still checks
+that the file reopens to the same part. No script relied on Revolve's silent choice (v0.8's
+sketch has one centreline).
+
+Known problems: the side a new Hole keeps is read from the part on the screen at the moment
+it is made; a part still being built gives none. A sketch line can be the Revolve axis only
+from inside that sketch (lines are not picked in the 3D view).
 
 ## v0.32 "Holes where a designer puts them" (2026-12-02)
 

@@ -224,11 +224,14 @@ impl State {
 
     pub(super) fn remove_feature(&mut self) -> String {
         let [id] = self.selection[..] else { return "Select one finishing feature".into() };
-        if let Some(reason) = self.doc.repeated_feature_refusal(id) {
+        if let Some(reason) = self.doc.repeated_feature_refusal(id, true) {
             return reason;
         }
         let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
-            return "Select one finishing feature".into();
+            return match self.doc.item(id) {
+                Some(item) => format!("{} was not removed: it is not a finishing feature. Select a finishing feature on it", item.name),
+                None => "Select one finishing feature".into(),
+            };
         };
         let source = self.doc.inputs_of(id)[0];
         let message = format!("{} removed. {} is back", item.name, source.name);

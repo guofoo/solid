@@ -371,9 +371,10 @@ with opened(plate,'plate-reopened') as w:
     row(w,'Hole 2 (M4 tapped)','Hole 2')
     equal_volume(w,final)
     saved=json.loads(plate.read_text())
-    assert saved['version']==30, saved['version']
+    # Version 33 since v0.32.1: a Hole at sketch points keeps the side its plane is on (N-088).
+    assert saved['version']==33, saved['version']
     holes=[i['hole'] for i in saved['items'] if 'hole' in i]
     assert all('sketch' in h and 'at' not in h for h in holes), holes
-print('ok  6 saved at version 30 and reopened to the same part',flush=True)
+print('ok  6 saved at version 33 and reopened to the same part',flush=True)
 print('PASS v0.31')
 PY

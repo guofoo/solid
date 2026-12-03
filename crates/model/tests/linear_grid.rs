@@ -32,10 +32,10 @@ fn a_linear_hole_grid_reopens_and_grows_a_column_in_the_same_feature() {
     let row = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 14., count: 5 }).unwrap();
     let old_file = doc.to_json();
     assert_eq!(Document::from_json(&old_file).unwrap().to_json(), old_file);
-    assert!(!old_file.contains("linear_grid") && !old_file.contains("\"version\": 33"));
+    assert!(!old_file.contains("linear_grid") && !old_file.contains("\"version\": 34"));
     assert!(doc.set_pattern(row, grid(Some(Axis::X), 5, Axis::Z)));
     let saved = doc.to_json();
-    assert!(saved.contains("\"version\": 33"));
+    assert!(saved.contains("\"version\": 34"));
     let mut doc = Document::from_json(&saved).unwrap();
     assert_eq!(doc.to_json(), saved);
     let mut engine = MeshEngine::new();
