@@ -14,6 +14,12 @@ pub(crate) fn show_number(v: f64) -> String {
     text
 }
 
+/// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
+/// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
+pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
+    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+}
+
 /// A stored number in full, as a person edits it: every digit the file holds, where the
 /// labels show three decimals ([`show_number`]).
 pub(crate) fn full_number(v: f64) -> String {

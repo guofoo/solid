@@ -2,6 +2,27 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
+
+- N7, the knob's Revolve 1 "volume 38288.16 mm3" against 38,288.271: the body and the window
+  were right and the hand figure was not. pi x 12187.5 is 38,288.160; Pappus from the saved
+  sketch, the same integral a hundred times finer and the STEP file read back by the
+  independent reader all give 38,288.160466 (the window writes 38288.16: three decimals, the
+  trailing 0 dropped). Kept as a test with the designer's two files.
+- An exact body's volume, area, centre and mass are written only to the digits that are true
+  (N-088). They come from the kernel's integral at 1e-9, the one the acceptance checks already
+  make, so this costs no CPU. The engine now says how far each can be off (its curved faces'
+  area times the body's size, from the integrator's own scale; held ten times over against
+  formulas and against the integral at 1e-11 on spheres, cones, tori, spline faces, cut and
+  whole, every part we have and a 4 m cube), and the window rounds to that. Every part we have
+  keeps its three decimals; a 4 m cube with a round 62.8 mm3 pocket reads 63999999940 mm3
+  (and with a 10 mm3 square one, 63999999990: flat faces are integrated exactly).
+- Known: an approximate body's "about" numbers still show whole mm3 and mm2 however far its
+  triangles are off (ruling 3 of N-088 not done). The integral of a sphere face is slow (5 to 9 s
+  of CPU for a revolved half disc cut once) and a whole sphere's or torus's cannot be
+  integrated at all (a closed form is used). Measure's edge lengths come from an integral at
+  1e-6 and were not checked here.
+
 ## v0.32 "Holes where a designer puts them" (2026-12-02)
 
 The first release check of this version passed all 32 demo scripts and did not compile its
