@@ -89,23 +89,18 @@ pub(crate) fn boxes_meet(a: ([f64; 3], [f64; 3]), b: ([f64; 3], [f64; 3]), margi
 /// Each copy belongs to one or more connected pieces of the finished union. A copy is
 /// loose wherever its piece contains no stock, including when other copies joined stock
 /// islands. Copies touching through another copy share its piece regardless of tool order.
-/// Only the stock needs tracing: union can neither remove nor split a stock island, and
-/// every other island must have come from a tool.
-pub(crate) fn loose_copies<E>(result: &TriMesh, stock: impl FnOnce() -> Result<std::sync::Arc<TriMesh>, E>) -> Result<bool, E> {
+pub(crate) fn loose_copies(
+    solid: &Solid, result: &TriMesh, stock: impl FnOnce() -> Result<std::sync::Arc<TriMesh>, crate::BuildError>,
+    mut copy_mesh: impl FnMut(&Solid) -> Result<std::sync::Arc<TriMesh>, crate::BuildError>,
+) -> Result<bool, crate::BuildError> {
     let mut result_shells = outward_shells(result);
     if result_shells.len() < 2 { return Ok(false); }
-    let stock = stock()?;
-    let stock_shells = outward_shells(&stock);
-    if stock_shells.len() == 1 { return Ok(true); }
 
     // A loose boss can sit inside an enclosed cavity. Its outer shell is nested
     // inside the stock's outer shell; the smallest enclosing shell owns the point.
     result_shells.sort_by(|a, b| a.volume.total_cmp(&b.volume));
     let shells: Vec<_> = result_shells.iter().map(|s| s.surface(result)).collect();
-    let stock_surface = Bvh::build(&stock);
-    let mut has_stock = vec![false; shells.len()];
-    for source in stock_shells {
-        let point = source.material_point(&stock, &stock_surface);
+    let containing_piece = |point| {
         let mut nearest = (0, f64::INFINITY);
         for (i, shell) in shells.iter().enumerate() {
             let distance = shell.signed_distance(point);
@@ -116,9 +111,29 @@ pub(crate) fn loose_copies<E>(result: &TriMesh, stock: impl FnOnce() -> Result<s
             // The same curved face can be tessellated differently after a union.
             if distance < nearest.1 { nearest = (i, distance); }
         }
-        has_stock[nearest.0] = true;
+        nearest.0
+    };
+    let mut has_stock = vec![false; shells.len()];
+    let stock = stock()?;
+    let stock_surface = Bvh::build(&stock);
+    for shell in outward_shells(&stock) {
+        has_stock[containing_piece(shell.material_point(&stock, &stock_surface))] = true;
     }
-    Ok(has_stock.contains(&false))
+    for (copy, _) in solid.feature_copy_tools() {
+        let mesh = match copy_mesh(&copy) {
+            Ok(mesh) => mesh,
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            // A nested repeat need not be buildable as a standalone fused tool. Union
+            // only adds material: every result island without stock is made of copies.
+            Err(_) => return Ok(has_stock.contains(&false)),
+        };
+        let surface = Bvh::build(&mesh);
+        for shell in outward_shells(&mesh) {
+            let piece = containing_piece(shell.material_point(&mesh, &surface));
+            if !has_stock[piece] { return Ok(true); }
+        }
+    }
+    Ok(false)
 }
 
 struct OuterShell {

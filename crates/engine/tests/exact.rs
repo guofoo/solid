@@ -1166,3 +1166,26 @@ fn an_annular_turn_preserves_its_cylinders_and_sector_volume_or_explains_the_pre
         }
     }
 }
+
+#[test]
+fn a_copy_inside_a_closed_cavity_is_loose_and_a_copy_enclosing_stock_is_attached() {
+    let cube = |side, x| placed(Solid::Box { size: [side; 3] }, [x, 0., 0.]);
+    let hollow = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(cube(20., 0.)), tools: vec![cube(12., 0.)] };
+    let stock = Solid::Boolean { mode: BoolMode::Union, a: Box::new(hollow), tools: vec![cube(4., 40.)] };
+    for (tools, loose, volume) in [
+        (vec![cube(2., 0.)], true, 6344.),
+        (vec![cube(2., 8.)], false, 6336.),
+        (vec![cube(8., 40.)], false, 6784.),
+        // The outer cube attaches through the later tool. Tool order cannot strand it.
+        (vec![cube(4., 48.), cube(4., 44.)], false, 6464.),
+    ] {
+        let union = Solid::Boolean { mode: BoolMode::Union, a: Box::new(stock.clone()), tools };
+        let located = Solid::Placed { solid: Box::new(union), position: [57., -9., 10.], rotation: [0., 0., 90.] };
+        let final_mesh = display::final_mesh(located.clone());
+        assert!(final_mesh.exact, "{:?}", final_mesh.approximation_reason());
+        for mesh in [final_mesh, MeshEngine::mesh_only().build(&located).unwrap()] {
+            assert!((mesh.volume - volume).abs() < 1e-6, "{} vs {volume}", mesh.volume);
+            assert_eq!(mesh.combination.unwrap().separate_pieces, loose, "volume {volume}, exact={}", mesh.exact);
+        }
+    }
+}

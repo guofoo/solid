@@ -224,9 +224,11 @@ impl Exact {
                 let result = if joined == root { source.clone() } else {
                     worker.mesh_diagnostic(graph::eval::brep_steps(&graph, joined), recipe::CHORD, Some(stop))?
                 };
-                report.separate_pieces = crate::combination::loose_copies(&result, || {
-                    let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
-                    worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))
+                let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
+                let stock = || Ok(worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?);
+                report.separate_pieces = crate::combination::loose_copies(solid, &result, stock, |tool| {
+                    let id = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default())?;
+                    Ok(worker.mesh_diagnostic(graph::eval::brep_steps(&graph, id), recipe::CHORD, Some(stop))?)
                 })?;
             }
             PhaseTrace::mark(&mut trace, "combination");

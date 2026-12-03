@@ -218,7 +218,10 @@ impl MeshEngine {
                 let mut report = crate::CombinationReport::measured(mode, &volumes, false);
                 if mode == BoolMode::Union {
                     let result = self.evaluator.mesh(&graph, joined, Some(stop)).map_err(|e| build_error(&graph, e))?;
-                    report.separate_pieces = crate::combination::loose_copies(&result, || Ok::<_, BuildError>(stock))?;
+                    report.separate_pieces = crate::combination::loose_copies(solid, &result, || Ok(stock), |tool| {
+                        let id = lower(&mut graph, tool, self, stop, &mut BuildPicks::default())?;
+                        self.evaluator.mesh(&graph, id, Some(stop)).map_err(|e| build_error(&graph, e))
+                    })?;
                 }
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
