@@ -191,6 +191,9 @@ impl State {
             if line || e.picked.is_empty() && e.source_picks.len() == 1 {
                 return self.finish_dimension_picks();
             }
+            if self.doc.item(e.id).is_some_and(|i| i.is_fixed_face_sketch()) {
+                return part_sketch::FIXED.into();
+            }
             return TOOL_HINT.into();
         }
         if self.axis_placement().is_some() {

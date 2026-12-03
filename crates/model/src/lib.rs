@@ -20,7 +20,7 @@ mod tests;
 #[cfg(test)]
 mod extrusion_tests;
 
-pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
+pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, FixedFace, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
 pub use document::{RevolveAxis, SketchEditResult, SketchPattern, SketchPatternLayout, SketchPatternMember};
 pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use document::{DeletePlan, FinishEdges, PickedSurface, PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};

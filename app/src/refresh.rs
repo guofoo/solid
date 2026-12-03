@@ -246,7 +246,9 @@ impl App {
         let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some());
         self.ui.widget(cx, ids!(part_ready)).set_visible(cx, attached.is_some());
         if let Some(editor) = attached {
-            let help = if self.s.part_sketches.get(&editor.id).is_some_and(|p| !p.edges.is_empty()) {
+            let help = if self.s.doc.item(editor.id).is_some_and(|item| item.is_fixed_face_sketch()) {
+                "Fixed sketch: no snaps or dimensions to the part"
+            } else if self.s.part_sketches.get(&editor.id).is_some_and(|p| !p.edges.is_empty()) {
                 "Pick a support edge or face"
             } else if self.s.nested_builds.pending.contains(&editor.id) {
                 "Checking support edges"
@@ -367,6 +369,7 @@ impl App {
                 self.ui.widget(cx, ids!(finish_edges)).set_visible(cx, editing);
                 self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
             }
+            self.ui.button(cx, ids!(use_pick)).set_text(cx, if item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
             self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));

@@ -817,3 +817,58 @@ fn drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish() {
 
 #[cfg(test)]
 const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+
+#[test]
+fn a_saved_edge_of_an_added_wing_still_names_its_end_after_the_caps_are_joined() {
+    use solid_engine::BoolMode;
+    let block = |id, width| Solid::Box { size:[width, 10., if id == 1 {12.} else {20.}] }
+        .tagged(NodeTag::new(id, format!("Block {id}")));
+    let mut engine = MeshEngine::new();
+    let wing = block(1,20.);
+    let wing_only = engine.build(&wing).unwrap();
+    let old = wing_only.edge_name(wing_only.edge_at([10.,5.,0.]).unwrap() as usize).unwrap();
+    for width in [40., 58.] {
+        // The tool has the smaller item ID. The order of the Boolean is what matters.
+        let body = Solid::Boolean {
+            mode:BoolMode::Union, a:Box::new(block(9,width)),
+            tools:vec![Solid::Placed {solid:Box::new(wing.clone()),position:[width/2.+10.,0.,0.],rotation:[0.;3]}],
+        }.tagged(NodeTag::new(12,"Joined"));
+        let mesh = engine.build(&body).unwrap();
+        let top = mesh.face_at([0.,5.,0.],[0.,1.,0.]).unwrap() as usize;
+        assert_eq!(mesh.face_owner(top), Some(9));
+        let right = mesh.edge_at([width/2.+20.,5.,0.]).unwrap();
+        assert_eq!(mesh.named_edge_index(&old).unwrap(), right as usize);
+        let (name,grid,plane) = mesh.sketch_support(top).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+        let edges = mesh.project_edges(&name,frame).unwrap();
+        assert!(edges.iter().any(|e| e.boundary && e.name.faces == old.faces));
+    }
+}
+
+#[test]
+fn a_saved_piece_border_still_resolves_when_an_adjacent_plane_acquires_a_name() {
+    use solid_engine::BoolMode;
+    let block = |item, size| Solid::Box { size }.tagged(NodeTag::new(item, format!("Block {item}")));
+    let joined = Solid::Boolean {
+        mode: BoolMode::Union, a: block(1,[60.,10.,40.]).into(),
+        tools: vec![Solid::Placed {solid: block(2,[20.,10.,12.]).into(),
+            position: [40.,0.,0.], rotation: [0.;3]}],
+    };
+    let split = Solid::Boolean {
+        mode: BoolMode::Difference, a: joined.into(), tools: vec![block(3,[6.,20.,80.])],
+    };
+    let mesh = MeshEngine::new().build(&split).unwrap();
+    assert!(mesh.exact);
+    let surface = |item, role: &str| solid_engine::SurfaceName {
+        item, role: role.into(), curve: None, parents: vec![],
+    };
+    for (x, side) in [(-15., "left"), (15., "right")] {
+        let i = mesh.face_at([x, 0., 20.], [0., 0., 1.]).unwrap() as usize;
+        // In v35 the joined caps were unnamed. Only the stock and slot end
+        // identified the front piece. This is the actual old persisted signature.
+        let mut saved = solid_engine::PickName::new(vec![surface(1, "front")], String::new());
+        saved.ends = vec![vec![surface(1, side), surface(3, side)]];
+        assert_eq!(mesh.named_face_index(&saved).unwrap(), i);
+        assert_eq!(mesh.face_name(i).unwrap().ends, saved.ends);
+    }
+}

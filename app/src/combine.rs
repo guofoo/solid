@@ -333,7 +333,7 @@ impl State {
                     rolled_back: rolled.contains(&item.id),
                     build_note: (!rolled.contains(&item.id) && self.feature_building(item))
                         .then_some(EXACT_BUILDING),
-                    name: if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
+                    name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
                     } else if self.failures.contains_key(&item.id) {
@@ -347,7 +347,7 @@ impl State {
                         if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
                     } else {
                         item.name.clone()
-                    },
+                    }) + if item.is_fixed_face_sketch() { " (fixed)" } else { "" },
                     depth,
                     color: item.color,
                     visible: item.visible,
@@ -499,6 +499,20 @@ impl State {
                 let local = solid_engine::plane_axes(plane).2;
                 let normal = self.sketch_matrix(item.id).map(|[x,y,z,_]| x*local[0] + y*local[1] + z*local[2]);
                 format!("Sketch on {}", self.doc.pick_description_on_face(face, normal))
+            }
+            Kind::Sketch(s) if s.fixed_face.is_some() => {
+                let pose = self.doc.world_matrix(item.id);
+                let normal = solid_engine::placed_plane_axes(pose, s.plane).2;
+                let offset = (0..3).map(|i| pose[i][3] * normal[i]).sum::<f64>().abs();
+                let axis = (0..3).max_by(|&a, &b| normal[a].abs().total_cmp(&normal[b].abs())).unwrap();
+                let base = ["Right", "Top", "Front"][axis];
+                let digits = |v: f64| (v * 1000.).round() / 1000.;
+                if normal[axis].abs() > 1. - 1e-12 {
+                    format!("Parallel to {base}, {} mm from it; fixed, does not follow the part", digits(offset))
+                } else {
+                    let angle = normal[axis].abs().acos().to_degrees();
+                    format!("{}° to {base}, {} mm from the origin; fixed, does not follow the part", digits(angle), digits(offset))
+                }
             }
             Kind::Sketch(s) => match s.plane {
                 solid_engine::Plane::Xy => "Front (XY)",

@@ -24,7 +24,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub use sketch::{DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
@@ -113,6 +113,10 @@ pub struct Item {
 impl Item {
     /// Sketches draw as planar outlines. All other items build as solids.
     pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_) | Kind::Plane(_)) }
+
+    pub fn is_fixed_face_sketch(&self) -> bool {
+        self.sketch().is_some_and(|s| s.fixed_face.is_some())
+    }
 
     pub(crate) fn sketch(&self) -> Option<&Sketch> {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
