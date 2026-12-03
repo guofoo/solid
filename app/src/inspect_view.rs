@@ -217,7 +217,7 @@ impl App {
         let picking = self.s.section_face_pending();
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         view.set_section(cx, self.s.view_section());
-        view.set_face_only_picking(cx, picking || self.s.mirror_waiting());
+        view.set_face_only_picking(cx, picking || self.s.mirror_waiting() || self.s.plane_waiting());
         self.ui.button(cx, ids!(section_on_face)).set_open_with(cx, picking, Animate::No);
         self.ui
             .view(cx, ids!(section_bar))

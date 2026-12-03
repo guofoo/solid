@@ -296,6 +296,8 @@ base=out/'base.solid'
 fixture(base,[],10)
 with opened(base,'base') as w:
     w.press('Plane')
+    w.expect('Plane: click a flat face')
+    w.press('Plane from Top')
     w.expect('Created Plane 1 from Top')
     w.enter(2,'20')
     w.field(2,'20')

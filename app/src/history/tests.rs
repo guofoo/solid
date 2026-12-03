@@ -547,7 +547,7 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
     assert!(
         status.starts_with(receipt)
             && status.contains("Hole 1 lost its face and failed")
-            && status.contains("built without it"),
+            && status.contains("and is left out. Every other feature of Part 1 is built"),
         "{status} ({:?})",
         app.s.failures
     );

@@ -151,9 +151,9 @@ impl State {
                         if root.visible { "Hide" } else { "Show" },
                         Run(Command::Visibility(root.id, !root.visible)),
                     ));
-                    let given_up = self.doc.items().iter().any(|i| combine::root_of(&self.doc, i.id)
-                        .is_some_and(|r| r.id == root.id) && self.exact_given_up(i.id).is_some());
-                    if given_up { entries.push(Entry("Rebuild", Operation::Rebuild(root.id))); }
+                    // Every row of a part offers Rebuild (N-090), as Ctrl+B does where a
+                    // designer comes from: the part is built afresh, this feature and what follows.
+                    if root.is_body() { entries.push(Entry("Rebuild", Operation::Rebuild(root.id))); }
                 }
             }
         }
@@ -527,7 +527,9 @@ fn a_part_whose_build_was_given_up_for_time_offers_rebuild_and_says_why_on_its_r
     let b = s.doc.add(solid_model::ShapeKind::Box);
     let f = s.doc.fillet(b, 1., vec![]).unwrap();
     let labels = |s: &State, target| s.context_entries(target).into_iter().map(|e| e.0).collect::<Vec<_>>();
-    assert!(!labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
+    // Rebuild is in every feature row's menu, not only where a build was given up (N-090).
+    assert!(labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
+    assert!(labels(&s, Target::Row(b, true)).contains(&"Rebuild"), "the part's heading");
     s.failures.insert(f, solid_engine::BuildError::out_of_time());
     s.props_item = Some(f);
     assert!(s.context_entries(Target::Row(f, false)).iter().any(|entry| {
@@ -539,4 +541,29 @@ fn a_part_whose_build_was_given_up_for_time_offers_rebuild_and_says_why_on_its_r
     assert_eq!(row.name, "Fillet 1 (failed: out of CPU time)");
     assert_eq!(s.rebuild_part(b), "Rebuilding Part 1");
     assert!(s.root_builds.submitted.is_none() && !s.root_builds.finalized.contains(&f));
+}
+
+#[cfg(test)]
+#[test]
+fn ctrl_b_rebuilds_the_selected_rows_part_or_every_part() {
+    use makepad_widgets::{KeyCode, KeyModifiers};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let control = KeyModifiers { control: true, ..Default::default() };
+    let logo = KeyModifiers { logo: true, ..Default::default() };
+    for modifiers in [control, logo] {
+        assert!(matches!(crate::commands::shortcut(KeyCode::KeyB, modifiers, false), Some(Command::RebuildSelected)));
+    }
+    assert!(crate::commands::shortcut(KeyCode::KeyB, Default::default(), false).is_none());
+    assert!(crate::commands::shortcut(KeyCode::KeyB, control, true).is_none(), "a field keeps its keys");
+    app.command(&mut cx, Command::RebuildSelected);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "There is no part to rebuild");
+    let b = app.s.doc.add(solid_model::ShapeKind::Box);
+    let f = app.s.doc.fillet(b, 1., vec![]).unwrap();
+    app.s.doc.add(solid_model::ShapeKind::Box);
+    app.document_changed(&mut cx);
+    app.command(&mut cx, Command::RebuildSelected);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1. Rebuilding Part 2");
+    app.pick(&mut cx, Some(f), false);
+    app.command(&mut cx, Command::RebuildSelected);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
 }
