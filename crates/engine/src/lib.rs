@@ -266,6 +266,8 @@ pub struct Mesh {
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
+    /// B-rep centroid and number of incident topological edges, in face order.
+    pub(crate) face_boundaries: Vec<(P3, usize)>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
@@ -275,7 +277,7 @@ pub struct Mesh {
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
     // Requested only by Up to Next, for faces the display could not classify as planar.
-    pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<P3>]>>,
+    pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::NextSurface>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub combination: Option<CombinationReport>,
     // STL checks rounding against the unrounded tessellation of an exact body.

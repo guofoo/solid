@@ -4,6 +4,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
+- **Up to Next** leaves the next wall intact even where a circular cutter just grazes
+  a sphere. A whole sphere ahead of the sketch is measured by its radius. Where a
+  curved boundary needs triangles, the cut allows for their chord error and can ask
+  for Blind or Up to Face in a narrow gap. After cutting, Solid compares the other
+  stock faces with the exact result and names any face that changed.
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
   corner closes the outline and keeps each typed dimension. Escape or double-click

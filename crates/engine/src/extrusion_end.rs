@@ -2,6 +2,13 @@
 mod cap;
 mod cylinder;
 mod first_wall;
+mod sphere;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum NextSurface {
+    Plane(P3),
+    WholeSphere { center: P3, radius: f64, outer: bool },
+}
 use crate::display::{dot, sub};
 use crate::{BoolMode, BuildError, Mesh, P3, PickName, Profile, SketchFrame, Solid};
 
@@ -77,6 +84,7 @@ pub(crate) fn resolve(
     if sweep.both && !matches!(end, ExtrusionLimit::ThroughAll) {
         return Err(BuildError::new("Choose one side for Up to Face or Up to Next."));
     }
+    let mut first_wall = Vec::new();
     let clip = match end {
         ExtrusionLimit::ThroughAll => {
             if mode != BoolMode::Difference {
@@ -87,7 +95,11 @@ pub(crate) fn resolve(
         }
         ExtrusionLimit::Face(name) => to_face(&mut sweep, mesh, name)?,
         ExtrusionLimit::Next => {
-            let depth = next_layer(&sweep, mesh, mode, stop)?;
+            let depth = if mode == BoolMode::Difference {
+                layer(&sweep, mesh, mode, stop, &mut first_wall)?
+            } else {
+                next_layer(&sweep, mesh, mode, stop)?
+            };
             sweep.set_depth(depth);
             None
         }
@@ -99,12 +111,15 @@ pub(crate) fn resolve(
         tool = Solid::Boolean { mode: BoolMode::Intersection, a: Box::new(tool), tools: vec![clip] };
     }
     let result = Solid::Boolean { mode, a: stock, tools: vec![tool] };
-    if let Some(cap) = cap {
+    if !first_wall.is_empty() {
         // If a faceted trim gave an end still inside material, the exact difference
         // has a planar floor cut by the tool cap. It must never pass as a through wall.
-        let output = built(&result)?
+        let output = built(&result)?.filter(|m| m.exact)
             .ok_or_else(|| BuildError::new("The exact build could not verify the Up to Next cut."))?;
-        cap.check(mesh, &output, stop)?;
+        if let Some(cap) = cap {
+            cap.check(mesh, &output, stop)?;
+        }
+        first_wall::check_faces(mesh, &output, &first_wall, stop)?;
     }
     Ok(result)
 }
@@ -167,6 +182,10 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
 }
 
 fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
+    layer(sweep, mesh, mode, stop, &mut Vec::new())
+}
+
+fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: &mut Vec<bool>) -> Result<f64, BuildError> {
     if !mesh.exact {
         return Err(BuildError::new("Up to Next needs an exact body."));
     }
@@ -176,5 +195,5 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() ->
     let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
-    first_wall::depth(sweep, mesh, mode, |p| axes.map(|axis| dot(sub(p, origin), axis)), tolerance, stop)
+    first_wall::depth(sweep, mesh, mode, |p| axes.map(|axis| dot(sub(p, origin), axis)), tolerance, stop, first)
 }

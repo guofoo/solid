@@ -9,6 +9,8 @@ mod round;
 pub mod step;
 pub mod import;
 
+pub(crate) const DISPLAY_CHORD: f64 = recipe::CHORD;
+
 const MAX_DEPTH: usize = 64;
 
 use crate::mesh_engine::check_cancelled;
@@ -150,7 +152,7 @@ impl Exact {
             if extrusion_next_faces && mesh.extrusion_next_faces.get().is_none() {
                 let steps = graph::eval::brep_steps(&graph, root);
                 let properties = worker.display_properties(steps.clone(), stop)?;
-                read_next_faces(mesh, worker, steps, &properties.faces, stop)?;
+                read_next_faces(mesh, worker, steps, &properties.faces, &properties.edges, stop)?;
             }
             if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
@@ -273,9 +275,10 @@ impl Exact {
         };
         let mut ids = HashMap::new();
         if extrusion_next_faces {
-            read_next_faces(&mesh, worker, steps.clone(), &properties.faces, stop)?;
+            read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
         for face in properties.faces {
+            mesh.face_boundaries.push((face.at, 0));
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));
@@ -404,6 +407,11 @@ impl Exact {
         // Display, Measure, patterns and sketch references share the individual
         // topological edge. The finish selector alone expands it to a tangent chain.
         for (member, edge) in properties.edges.iter().enumerate() {
+            for id in &edge.faces {
+                if let Some(&i) = ids.get(id) {
+                    mesh.face_boundaries[i as usize].1 += 1;
+                }
+            }
             if edge.smooth || edge.points.len() < 2 || edge.faces.len() != 2 || edge.faces[0] == edge.faces[1] {
                 continue;
             }
@@ -521,7 +529,7 @@ fn copy_effects(
 
 fn read_next_faces(
     mesh: &Mesh, worker: &makepad_csg_brep_model::engine::Engine,
-    steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
+    steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], edges: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
     use makepad_csg_brep::{surface::surface::SurfaceKind, topology::brep};
     let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some(f.id)).collect();
@@ -529,6 +537,11 @@ fn read_next_faces(
         let _ = mesh.extrusion_next_faces.set(Arc::default());
         return Ok(());
     }
+    // A sphere bounded only by periodic seams has both complete hemispheres.
+    // A trimmed spherical face retains the conservative facet treatment.
+    let bordered: std::collections::HashSet<_> = edges.iter().filter(|e|
+        e.faces.len() > 1 && e.faces.iter().any(|f| f != &e.faces[0]))
+        .flat_map(|e| e.faces.iter().copied()).collect();
     let shapes = worker.read_body_cancellable(steps, Some(stop), move |kernel, body| {
         let by_id: HashMap<_, _> = brep::p1::faces(body, None)?.into_iter().map(|f| (f.index(), f)).collect();
         Ok(curved.iter().map(|id| {
@@ -536,13 +549,24 @@ fn read_next_faces(
             makepad_csg_brep::limits::probe();
             let data = body.face(face).ok()?;
             let mut surface = data.surface.as_ref()?;
+            use crate::extrusion_end::NextSurface;
+            if let SurfaceKind::Sphere(s) = surface.kind() {
+                if !bordered.contains(&face.index()) {
+                    let uv = data.uv_domain.mid();
+                    let (point, _, _) = surface.evaluate_1st_derivatives(kernel, uv, false, false).ok()?;
+                    let center = s.base().position().origin();
+                    let normal = makepad_csg_brep_model::tess::oriented_normal(kernel, body, face, uv).ok()?;
+                    return Some(NextSurface::WholeSphere { center: center.to_array(), radius: s.radius(),
+                        outer: normal.dot(point-center) > 0. });
+                }
+            }
             while let SurfaceKind::OffsetSurface(offset) = surface.kind() {
                 surface = offset.base_surface();
             }
             // Shell can represent a flat wall as an offset of a plane.
             if matches!(surface.kind(), SurfaceKind::Plane(_)) {
                 let n = makepad_csg_brep_model::tess::oriented_normal(kernel, body, face, data.uv_domain.mid()).ok()?;
-                return crate::display::unit(n.to_array());
+                return crate::display::unit(n.to_array()).map(NextSurface::Plane);
             }
             None
         }).collect::<Vec<_>>())
