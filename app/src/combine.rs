@@ -314,7 +314,10 @@ impl State {
                     } else if self.failures.contains_key(&item.id) {
                         if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
                         else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                        else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
+                    } else if let Some(why) = self.exact_given_up(item.id) {
+                        format!("{} (not exact: {why})", item.name)
                     } else if let Kind::Hole { spec, diameter, .. } = item.kind {
                         if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
                     } else {
@@ -329,6 +332,22 @@ impl State {
             }
         }
         rows
+    }
+
+    /// Why the exact build of this row's body was given up for time, if it was (N-088).
+    pub(super) fn exact_given_up(&self, id: ItemId) -> Option<&'static str> {
+        self.bodies.get(&id).filter(|b| b.current).and_then(|b| b.mesh.exact_given_up())
+            .or_else(|| self.failures.get(&id).and_then(solid_engine::BuildError::given_up))
+    }
+
+    /// Rebuild: the part of this row is built again afresh, with a new allowance (N-088).
+    pub(super) fn rebuild_part(&mut self, id: ItemId) -> String {
+        let Some(root) = root_of(&self.doc, id).map(|r| r.id) else { return "Select a row of a part to rebuild".into() };
+        self.root_builds.submitted = None;
+        self.root_builds.finalized.remove(&root);
+        if let Some(body) = self.bodies.get_mut(&root) { body.current = false; }
+        let name = self.doc.part_name(root).unwrap_or_else(|| self.doc.item(root).unwrap().name.clone());
+        format!("Rebuilding {name}")
     }
 
     pub(super) fn delete_selection(&mut self) -> String {

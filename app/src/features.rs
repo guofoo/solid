@@ -337,7 +337,8 @@ impl State {
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
         self.extrusion_worker.as_ref().unwrap().submit_task(move |_, stop| {
-            let answer = draft.build(&mut MeshEngine::new(), stop).map(|cut| {
+            let mut engine = if draft.needs_exact() { MeshEngine::new() } else { MeshEngine::for_command() };
+            let answer = draft.build(&mut engine, stop).map(|cut| {
                 let mesh = cut.mesh().clone();
                 let _ = send.send(cut);
                 mesh

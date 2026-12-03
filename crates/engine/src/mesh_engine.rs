@@ -102,7 +102,7 @@ fn expired_reason(spent: Duration, allowance: Duration) -> Approximation {
 
 fn timeout_error(cause: Approximation) -> BuildError {
     if cause == Approximation::TimedOut {
-        BuildError::refused("Exact geometry timed out. Try the build again.", cause)
+        BuildError::out_of_time()
     } else {
         cause.into()
     }
@@ -120,7 +120,11 @@ impl MeshEngine {
     pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
 
     /// For feature commands that need a usable body before committing the edit.
-    pub fn for_command() -> Self { Self { preview_first: true, ..Self::new() } }
+    pub fn for_command() -> Self {
+        let mut engine = Self { preview_first: true, ..Self::new() };
+        if let Some(exact) = &mut engine.exact { exact.reuse_kept = true; }
+        engine
+    }
 
     /// Only the named stock underneath a settled, additive Rib may supply references.
     fn inherit_rib_references(
@@ -163,6 +167,7 @@ impl MeshEngine {
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
+            exact.reuse_kept = self.preview_first;
             check_cancelled(stop)?;
             return Ok(Refinement::TimedOut);
         }
@@ -275,6 +280,7 @@ impl MeshEngine {
         let deadline = BuildBudget::new(allowance);
         let mut timed_out = false;
         let mut reason = None;
+        let for_command = self.preview_first;
         let mut exact = |s: &Solid, input| {
             match self.exact_until(s, stop, &deadline, matches!(input, crate::bindings::ResolveInput::ExtrusionNext))? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
@@ -295,9 +301,24 @@ impl MeshEngine {
             }
         };
         let resolve = bindings.prepare(&mut prepared, &[], &|| stop() || deadline.expired(), &mut exact);
-        let final_build = resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact));
+        // A command resolves its names (on the bodies already kept) and is checked on the
+        // triangle preview; its exact body is the display worker's business (N-088).
+        let command = resolve.is_ok() && for_command;
+        let final_build = if command { Ok(None) } else {
+            resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact))
+        };
         timed_out |= deadline.expired();
         let result = match final_build {
+            Ok(None) if command => match self.build_preview(&prepared, stop) {
+                Ok(mesh) => mesh,
+                Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) || stop() => return Err(e),
+                // What the triangles cannot build, the kernel may.
+                Err(e) => match self.exact_until(&prepared, stop, &deadline, false)? {
+                    Refinement::Ready(mesh) => mesh,
+                    Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
+                    Refinement::Unsupported(_) => return Err(e),
+                },
+            },
             Ok(Some(mesh)) => mesh,
             Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { e })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
@@ -894,7 +915,7 @@ mod tests {
             assert_eq!(result.approximation_reason(), Some(expected.reason()));
             let error = timed_out(Err(BuildError::new("no preview")), reason).unwrap_err();
             match expected {
-                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("reopen")),
+                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("Rebuild")),
                 Approximation::Stuck => assert!(error.message.contains("processor time") && error.message.contains("Suppress")),
                 _ => assert!(error.message.contains("timed out")),
             }

@@ -38,6 +38,13 @@ impl DraftExtrusion {
         self
     }
 
+    /// Whether the draft must have exact bodies to choose its part: a cut from a plane over
+    /// several parts. Otherwise its check is the command's, and the exact body is the
+    /// display worker's business (N-088).
+    pub fn needs_exact(&self) -> bool {
+        self.stocks.len() > 1
+    }
+
     pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
         if let [stock] = self.stocks.as_slice() {
             return self.build_on(*stock, engine, stop, false)?
