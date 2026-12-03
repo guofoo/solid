@@ -45,8 +45,9 @@ impl App {
         let revision = self.s.doc.revision();
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let text = self.ui.text_input(cx, &[key]).text();
+            if text == *shown { continue; }
             let exit = FieldExit::Blur(text);
-            if self.start_dimension_edit(cx, id, field, shown, &exit) { return Some(false); }
+            if self.start_field_edit(cx, key, id, field, shown, &exit) { return Some(false); }
             if let Some(message) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
@@ -57,6 +58,12 @@ impl App {
     }
 
     pub(crate) fn ready_for_reply(&mut self, cx: &mut Cx, command: Command) -> bool {
+        // A feature can resume after Return or blur. Its worker's arrival is
+        // not itself a request to commit the text currently being entered.
+        if self.has_focused_property_draft(cx) {
+            self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+            return false;
+        }
         match self.commit_reply_field(cx) {
             None => true,
             Some(true) => {
@@ -395,18 +402,7 @@ impl App {
             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
-                let field = Field::Size(i + 2);
-                let text = show_number(uv[i]);
-                let typed = self.ui.text_input(cx, path).text();
-                if let Some((_, _, shown)) = self.s.shown_fields.iter_mut()
-                    .find(|(key, binding, shown)| *key == path[0] && *binding == field && *shown != typed)
-                {
-                    // The input is still bound to this Hole. Update the committed value
-                    // for Return and Blur without replacing the draft or moving its caret.
-                    *shown = text;
-                } else {
-                    self.show_field(cx, path, field, text);
-                }
+                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
             }
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);

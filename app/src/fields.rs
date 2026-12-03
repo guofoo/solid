@@ -247,6 +247,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     }
 }
 
+#[derive(Clone)]
 pub(crate) enum FieldExit {
     Return(String),
     Blur(String),

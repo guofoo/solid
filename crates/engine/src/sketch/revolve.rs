@@ -34,9 +34,13 @@ impl Profile {
 
     /// Use the same projected profile and axis tolerance as the turn itself.
     pub fn touches_revolve_axis(&self, plane: Plane, axis: [P2; 2]) -> Option<bool> {
-        if self.outlines.is_empty() { return None; }
+        self.revolve_inner_radius(plane, axis).map(|r| r <= crate::SMALLEST_LENGTH)
+    }
+
+    /// The minimum radius of the revolved section.
+    pub fn revolve_inner_radius(&self, plane: Plane, axis: [P2; 2]) -> Option<f64> {
         let (radial, _, _) = self.revolve_frame(plane, axis).ok()?;
-        Some(radial.outlines.iter().any(|o| o.bounds()[0][0] <= crate::SMALLEST_LENGTH))
+        radial.outlines.iter().map(|o| o.bounds()[0][0]).reduce(f64::min)
     }
 
     pub(crate) fn revolve_sketch(&self, plane: Plane, axis: [P2; 2], stop: &dyn Fn() -> bool)

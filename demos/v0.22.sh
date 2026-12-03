@@ -357,3 +357,4 @@ with opened(fixed) as w:
     assert next(i['sketch'] for i in w.save()['items'] if 'sketch' in i)['support']['body']==1
 print('ok  a triangle-only body saves a fixed sketch without references; Replace Reference attaches it after reopen',flush=True)
 PY
+demo_passed

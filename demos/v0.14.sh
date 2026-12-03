@@ -246,3 +246,4 @@ for sample,targets in [
 
 print('PASS')
 PY
+demo_passed

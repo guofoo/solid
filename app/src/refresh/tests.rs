@@ -227,3 +227,5 @@ fn an_approximate_feature_in_the_middle_of_a_failing_round_never_reads_failed() 
     assert!(seen.iter().all(|(status, rows)| !status.contains(&format!("{mirror_name} failed"))
         && !rows.iter().any(|r| r.starts_with(&format!("{mirror_name} (failed")))), "{seen:#?}");
 }
+
+mod drafts;

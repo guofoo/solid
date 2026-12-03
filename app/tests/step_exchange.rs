@@ -12,8 +12,9 @@ fn release_samples_and_partial_exports_are_read_back_from_the_cli() {
         .env_remove("SOLID_ENGINE")
         .output()
         .unwrap();
+    // A demo passed only if it said so as its last line (N-095); the status alone is not enough.
     assert!(
-        run.status.success(),
+        String::from_utf8_lossy(&run.stdout).lines().last() == Some("PASS v0.18"),
         "{}\n{}",
         String::from_utf8_lossy(&run.stdout),
         String::from_utf8_lossy(&run.stderr)

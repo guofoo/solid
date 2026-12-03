@@ -1205,3 +1205,24 @@ fn once_solid_is_ending_the_recent_list_is_not_begun_again_and_leaves_no_working
     let listed = recent::update(&root, recent::Change::List).unwrap();
     assert_eq!(listed.len(), 1);
 }
+
+#[test]
+fn a_recovery_copy_keeps_the_committed_name_while_its_field_keeps_the_draft() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.pick(&mut cx, Some(id), false);
+    app.files.as_mut().unwrap().snapshot(&app.s);
+    let field = app.ui.text_input(&cx, ids!(name));
+    field.set_key_focus(&mut cx);
+    field.set_text(&mut cx, "Mount");
+    until(&mut cx, &mut app, |a| a.files.as_ref().unwrap().busy.is_none());
+    assert_eq!(Document::open(&copies(&root)[0]).unwrap().item(id).unwrap().name, "Box 1");
+    assert_eq!(field.text(), "Mount");
+    let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
+        TextInputAction::Returned(field.text(), Default::default())));
+    app.handle_actions(&mut cx, &actions);
+    tick(&mut cx, &mut app);
+    assert_eq!(Document::open(&copies(&root)[0]).unwrap().item(id).unwrap().name, "Mount");
+    orphan(&mut app);
+}

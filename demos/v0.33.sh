@@ -267,3 +267,4 @@ with opened('boss-hole-mirror') as w:
     assert 'button "Mirror 1"' not in w.ui()
     print('ok  Mid Plane boss, Hole at the click, Mirror asks for seed and plane', flush=True)
 PY
+demo_passed

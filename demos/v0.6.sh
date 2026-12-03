@@ -140,3 +140,4 @@ if display_failures:
     raise SystemExit('FAIL on the window\n'+'\n'.join(display_failures))
 print('PASS')
 PY
+demo_passed

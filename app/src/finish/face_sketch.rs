@@ -103,7 +103,7 @@ impl App {
     pub(crate) fn start_face_sketch(&mut self, cx: &mut Cx, sketch: Option<ItemId>) {
         let result = self.s.picked_face(Finish::SketchOnFace).and_then(|(body, _)| {
             if let Some(id) = sketch {
-                self.s.doc.check_sketch_support(id, body)?;
+                self.s.doc.check_sketch_move(id, body)?;
             }
             self.pending_face_sketch = Some(PendingFaceSketch {
                 revision: self.s.doc.revision(),
@@ -174,7 +174,7 @@ impl App {
             self.pending_face_sketch = None;
             let answer = self.s.apply_face_sketch(body, sketch, at);
             if answer.is_ok() && sketch.is_none() {
-                self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+                self.publish_panel_text(cx, ids!(sketch_size), None, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if answer.is_ok() { self.document_changed(cx); }
@@ -385,6 +385,83 @@ mod tests {
         assert_eq!(app.s.doc.roots().len(),1);
         assert!(app.s.doc.undo());
         assert_eq!(app.s.doc.items(),before);
+    }
+
+    /// Two parts: Box 1 with a sketch on its top (Part 1), and Box 2 (Part 2). The sketch is
+    /// attached, or "(fixed)", and carries a joined boss when `boss` is set.
+    fn two_parts(app: &mut App, fixed: bool, boss: bool) -> (ItemId, ItemId, ItemId) {
+        let stock = app.s.doc.add(ShapeKind::Box);
+        let other = app.s.doc.add(ShapeKind::Box);
+        let sk = if fixed {
+            app.s.doc.add_face_sketch_placed(Plane::Xz,[0.,10.,0.],[0.;3],Some((solid_model::FixedFace::Triangles,stock))).unwrap()
+        } else {
+            let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+            let i = mesh.face_at([0.,10.,0.],[0.,1.,0.]).unwrap() as usize;
+            let (name, grid, plane) = mesh.sketch_support(i).unwrap();
+            let frame = mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+            let sk = app.s.doc.add_sketch(plane);
+            app.s.doc.attach_sketch(sk,stock,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+            sk
+        };
+        app.s.doc.sketch_add(sk,solid_engine::Outline::Circle {center:[3.,3.],radius:2.}).unwrap();
+        if boss { app.s.doc.extrude_on_body(solid_model::CombineMode::Union,stock,sk,3.).unwrap(); }
+        (stock, other, sk)
+    }
+
+    /// Select the sketch, press Use Pick (Replace Reference), click the top of `body`, press it again.
+    fn use_pick_on_top(cx: &mut Cx, app: &mut App, sk: ItemId, body: ItemId) -> (Arc<Mesh>, usize, FacePick) {
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+        let i = mesh.face_at([0.,10.,0.],[0.,1.,0.]).unwrap() as usize;
+        let pick = FacePick { point:[0.,10.,0.], normal:[0.,1.,0.] };
+        app.s.selection = vec![sk];
+        app.s.choose_tool(Tool::Move);
+        app.command(cx,Command::UsePick);
+        app.s.accept_body(body,Ok(mesh.clone()));
+        app.s.pick_part(Some(PickedPart {body, part:Part::Face(i as u32), point:pick.point, normal:pick.normal}),false);
+        app.s.selection = vec![sk];
+        app.command(cx,Command::UsePick);
+        (mesh, i, pick)
+    }
+
+    #[test]
+    fn replace_reference_onto_another_part_is_refused_at_every_door_and_changes_nothing() {
+        for fixed in [false, true] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let (_, other, sk) = two_parts(&mut app, fixed, true);
+            let (items, undo) = (app.s.doc.items().to_vec(), app.s.doc.undo_description());
+            let words = "Extrude 1 is a boss of Part 1. Pick a flat face of Part 1.";
+            let (mesh, i, pick) = use_pick_on_top(&mut cx, &mut app, sk, other);
+            if fixed {
+                // A "(fixed)" sketch's repair shows only its stock: Part 2 cannot be clicked.
+                assert!(!app.s.scene_bodies().iter().any(|b| b.id == other));
+                assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Pick a named flat face, then press Replace Reference");
+            } else {
+                assert_eq!(app.ui.label(&cx, ids!(status)).text(), words);
+            }
+            assert!(app.pending_face_sketch.is_none());
+            // The face found by the worker is refused again where the sketch is attached.
+            assert_eq!(app.s.apply_face_sketch(other, Some(sk), Prepared::new(&mesh,i,pick)).unwrap_err(), words);
+            assert_eq!((app.s.doc.items().to_vec(), app.s.doc.undo_description()), (items, undo));
+        }
+    }
+
+    #[test]
+    fn a_sketch_with_nothing_built_moves_to_another_part_and_undo_and_redo_carry_it() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (stock, other, sk) = two_parts(&mut app, false, false);
+        let before = app.s.doc.items().to_vec();
+        let (mesh, i, pick) = use_pick_on_top(&mut cx, &mut app, sk, other);
+        assert!(app.pending_face_sketch.is_some());
+        let status = app.s.apply_face_sketch(other, Some(sk), Prepared::new(&mesh,i,pick)).unwrap();
+        assert_eq!(status, "Updated Sketch 1. It moved from the top of Box 1 to the top of Box 2. It now belongs to Part 2: a boss, a cut or a Hole made from it goes into Part 2.");
+        let moved = app.s.doc.items().to_vec();
+        assert_eq!(app.s.doc.sketch_stock(sk), Some((other, false)));
+        app.command(&mut cx, Command::Undo);
+        assert_eq!((app.s.doc.items(), app.s.doc.sketch_stock(sk)), (&before[..], Some((stock, false))));
+        app.command(&mut cx, Command::Redo);
+        assert_eq!((app.s.doc.items(), app.s.doc.sketch_stock(sk)), (&moved[..], Some((other, false))));
+        // A boss made from it now joins Part 2.
+        assert_eq!(app.s.doc.extrusion_inputs(solid_model::CombineMode::Union, &[sk], None).unwrap(), Some((sk, other)));
     }
 
     #[test]

@@ -181,6 +181,12 @@ impl App {
         });
     }
 
+    pub(super) fn hole_coordinate_pending(&self, owner: ItemId, field: Field) -> bool {
+        matches!(field, Field::Size(2 | 3)) && self.s.shown_hole_face.is_none()
+            && self.pending_hole_fields.as_ref().is_some_and(|p|
+                p.hole == owner && p.ready.is_some() && p.current(&self.s))
+    }
+
     pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Result<Option<finish::HoleFace>, mpsc::RecvError>)> {
         let p = self.pending_hole_fields.as_mut()?;
         let result = match p.ready.as_ref()?.try_recv() {

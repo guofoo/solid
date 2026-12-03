@@ -98,19 +98,12 @@ One entry per version: what a user can now do, and what is known not to work yet
     more holes drilled across each other's axes, or one drilled into a cylinder that was
     turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
     the window writes (three decimals) was seen to be wrong.
-  - Replace Reference onto a face of another part moves the sketch and leaves its boss in
-    the first part, standing on the second (since v0.33.5 for a sketch on a named face).
   - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
     part in a thousand: "about 5,752" for 5,759.6.
 
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
 
-- **A size typed while a part is still being rebuilt can be lost.** Change a chamfer from
-  1 to 15, and while the part is being checked change it back to 1 and press Return: in
-  one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
-  the field, and Save wrote 15. This is older than this version; it is in every release
-  that builds in the background.
 - **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
   over a free centreline and let go: the point stays, the status says it is fully
   constrained, and the centreline jumps to the point and is tied to it.
@@ -128,6 +121,46 @@ releases below found faults that must be repaired first. Until they are, on this
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.14: what you typed is what is saved (2026-12-03)
+
+- You can correct a size while the part is rebuilding. The field keeps your text and
+  cursor when the build answers. Press Return to apply the correction, then Save.
+- The cause: when the answer for a build that had failed came in, the window filled the
+  panel again from the document, over a field that had the focus and held a newer value;
+  Return then committed the older one, and Save wrote it. A field that a person is typing
+  in is now left alone by every refresh, its selection and caret too; Escape puts back the
+  newest committed value. An answer for an older revision of the document does not change
+  the document.
+
+## v0.33.13: the centreline stays for every value (2026-12-03)
+
+- Changing a radius or diameter keeps its centreline still whenever the sketch can
+  take the value that way. If a reference must move, Solid names it and shows how
+  far it moved. Fix the reference to hold it. A Revolve also reports a bore that
+  changes size when its centreline moves.
+- Moving a point keeps the line or centre used by Sketch Mirror, Row or Ring
+  still whenever the point can reach its new position. Move that line or centre
+  itself to move the copies with it.
+- Typing a previous dimension value can recover from tiny rounding errors around
+  a fixed sketch datum, as when returning the channel's distance to 12 mm.
+
+## v0.33.12: Replace Reference stays in its part (2026-12-03)
+
+- **Replace Reference** (and **Use Pick**) on a sketch whose boss, cut, Hole or rib belongs
+  to a part now keeps the sketch on that part. A face of another part is refused, and
+  nothing changes: "Extrude 2 is a boss of Part 1. Pick a flat face of Part 1." Before, the
+  sketch moved and its boss went with it, standing on the other part as a lump of the
+  first (review J). A face of the same part, a copy made by its own Pattern included, is
+  taken as before. A copy made by **Duplicate** is another part.
+- A sketch with nothing built from it may still move to any part, and then belongs to it:
+  the status says "It now belongs to Part 2", and a boss, a cut or a Hole made from it
+  goes into Part 2. A sketch whose boss is a separate body takes its body along, and the
+  status says "Extrude 2 stays a separate body, now on Part 2".
+- A piece of a face that a cut or a change of size removes whole is called gone, not
+  split: "the top of Box 1, the piece beside the right of Box 2 is gone: a cut or a
+  change of size removed all of it". A piece that a cut divides still "has split". Either
+  way Solid asks for a pick.
 
 ## v0.33.11: the repairs for review H (2026-12-03)
 
@@ -172,15 +205,6 @@ releases below found faults that must be repaired first. Until they are, on this
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
 - Found by a review after the merge (review J, 2026-12-03), in repair:
-  - **The centreline still moves for some typed values.** A diameter changed by 2.6 to 3.9
-    mm (a radius by 1.3 to 1.95), up or down, is solved by moving the centreline as well
-    as the profile, where a smaller or a larger change leaves it still. On an older
-    profile that is not tied to its centreline the Revolve then gains a bore (a notice
-    says so), or a bore it already had changes size with nothing said: a diameter from 30
-    to 33 read 30,057.188 mm3 where 31,070.351 is right. A profile drawn since v0.33.6 is
-    tied to its centreline and stays solid.
-  - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
-    copy follows, about a line that moved.
   - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
     (v0.33.7), and the volume is then written to more digits than the dimensions beside
     it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads
