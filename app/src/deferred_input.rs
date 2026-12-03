@@ -125,7 +125,7 @@ impl App {
 
     pub(super) fn input_is_held(&self) -> bool {
         self.dimension_edit.is_some()
-            || (!self.deferred_input.replaying && !self.deferred_input.queue.is_empty())
+            || (!self.deferred_input.replaying && (self.pending_other_end.is_some() || !self.deferred_input.queue.is_empty()))
     }
 
     pub(super) fn hold_input(&mut self, after: After) -> bool {
@@ -168,7 +168,7 @@ impl App {
             return 0;
         }
         let mut applied = 0;
-        while self.dimension_edit.is_none()
+        while self.dimension_edit.is_none() && self.pending_other_end.is_none()
             && !self.deferred_input_waits_for_file()
             && !self.dimension_value_focus
             && !self.deferred_input.queue.is_empty()
@@ -203,10 +203,11 @@ impl App {
             || self.pending_plane.is_some()
             || self.pending_face_sketch.is_some()
             || self.pending_hole_points.is_some()
+            || self.pending_other_end.is_some()
     }
 
     pub(super) fn service_waited_edit(&mut self, cx: &mut Cx) -> bool {
-        if !self.deferred_input.waiting_for_edit || self.dimension_edit.is_some() {
+        if (!self.deferred_input.waiting_for_edit && self.pending_other_end.is_none()) || self.dimension_edit.is_some() {
             return false;
         }
         // This answer belongs to an input already applied by the drain. Let

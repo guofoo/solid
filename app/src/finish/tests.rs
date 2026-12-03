@@ -2068,3 +2068,47 @@ fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
     s.doc.set_pick_names(2, vec![None]);
     assert_eq!(s.hole_points(), "Wait until the hole's face is measured, then press Sketch points again");
 }
+
+#[test]
+fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
+    for times in [1, 2] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Cylinder);
+        let size = |height| Shape::Cylinder { radius: 10., height };
+        app.s.doc.set_shape(id, size(40.));
+        app.s.doc.set_position(id, [0.;3]);
+        let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        let point = [10., -10., 0.];
+        let normal = [1., 0., 0.];
+        let face = stock.face_at(point, normal).unwrap();
+        let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+            part: solid_engine::MeshPart::Face(face), point, normal
+        }).unwrap().unwrap();
+        let h = app.s.doc.hole_on_cylinder(id, pick, 2.).unwrap();
+        app.s.selection = vec![h];
+        app.document_changed(&mut cx);
+        app.s.accept_measure(id, Ok(stock));
+        app.s.doc.set_shape(id, size(60.));
+        app.document_changed(&mut cx);
+        // The answer exists only in the worker's queue until we give that queue back.
+        let held = app.s.nested_worker.take().unwrap();
+        assert!(app.ui.widget(&cx, ids!(cylinder_other_end)).visible());
+        let button = app.ui.widget(&cx, ids!(cylinder_other_end)).widget_uid();
+        for _ in 0..times {
+            let click = cx.capture_actions(|cx| cx.widget_action(button, ButtonAction::Clicked(Default::default())));
+            app.apply_actions(&mut cx, &click);
+        }
+        app.s.nested_worker = Some(held);
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.s.nested_builds.pending.contains(&id) || app.input_is_held() {
+            assert!(std::time::Instant::now() < until, "waiting for the resized cylinder");
+            app.handle_signal(&mut cx);
+            std::thread::yield_now();
+        }
+        let location = app.s.doc.cylinder_hole(h).unwrap();
+        assert_eq!(location.upper, times == 1, "the queued Other end presses must apply");
+        assert_eq!(location.from_end, if times == 1 { 50. } else { 10. });
+        let y = app.s.cylinder_hole_guide(h).unwrap().rays[1][1][1];
+        assert!((y + 20.).abs() < 1e-6, "the Hole moved to {y}");
+    }
+}

@@ -538,9 +538,12 @@ impl App {
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
         let guide = self.s.props_item.filter(|id| !self.s.headings.contains(id) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));
-        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words), ids!(cylinder_other_end)] {
+        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
             self.ui.widget(cx, path).set_visible(cx, guide.is_some());
         }
+        let radial = self.s.props_item.is_some_and(|id| !self.s.headings.contains(&id)
+            && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
+        self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
         if let Some(guide) = guide {
             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
             self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
