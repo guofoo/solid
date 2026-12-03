@@ -269,6 +269,22 @@ else:
 PY
 }
 
+# Open returns before all visible roots have been drawn and fitted. Sample the
+# first fitted picture; an uneven stroke on that picture is an immediate failure.
+check_fitted_axis() {
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
+        frame "$1"
+        if reason=$(pixels axis "$1" "$2" 2>&1); then return; fi
+        case "$reason" in
+            *"green axis missing above the plate") ;;
+            *) fail "$reason" ;;
+        esac
+        sleep 0.1
+    done
+    fail "green axis missing above the plate at ${2}x after Open"
+}
+
 # A 16 mm plate with an off-centre 12 mm through-hole and a 12 mm boss. The boss is
 # turned 25 degrees in plan to give On Face a genuinely oblique side to pick.
 cat >"$FILE" <<'SOLID'
@@ -394,8 +410,7 @@ start_app
 expect_status "Opened plate.solid"
 find_view
 park
-frame toolbar
-pixels axis toolbar 1 || fail "green axis weight"
+check_fitted_axis toolbar 1
 rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
     BEGIN { row = "^[0-9]+," row_y "$" }
     {
@@ -535,8 +550,7 @@ for dpi in 1 2; do
     expect_status "Opened plate.solid"
     find_view
     park
-    frame "plate-axis-${dpi}x"
-    pixels axis "plate-axis-${dpi}x" "$dpi" || fail "$CHECK at ${dpi}x"
+    check_fitted_axis "plate-axis-${dpi}x" "$dpi"
     stop_app
 done
 echo "ok   the plate axis has even weight at 1x and 2x"

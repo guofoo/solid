@@ -13,7 +13,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   names the lost reference and keeps the sketch where it was.
 - A rim or flat face seen edge on is a straight reference. A distance to the sketch's
   Horizontal or Vertical axis offers **Radius** and **Diameter** under **Measure as**.
-  Files with the new projected references use version 40.
+  Files with the new projected references use version 41.
 
 **Known problems**
 
@@ -38,6 +38,21 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Counterbores and countersinks need a flat seat. A cone, ball or torus uses Plane,
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
+
+## v0.33.8: a sketch belongs to its part (2026-12-03)
+
+- A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it
+  was drawn on. Extrude and Revolve add to that part by default. Tick **Separate body**
+  for a separate boss. Extrude Cut, Rib and holes at sketch points use the sketch’s stock.
+  File version 40 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
+- **Replace Reference** selects faces on the stock below an existing boss. Attaching a
+  version 37 fixed sketch can also join its standalone boss to the selected part in one Undo.
+- Pick a divided face to see which border distinguishes its piece. When the pieces rejoin,
+  an attached sketch follows the whole face. When the cut returns, the sketch shows the border under its outline.
+  An outline spanning the slot shows both borders and stays on the common plane.
+- When an older file is built, a point-only finish pick can gain a name on the next edit.
+  The original exact stock must identify a single edge or flat face at the saved point.
+  A corner shared by several edges stays a point. Opening or building alone leaves the file as saved.
 
 ## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
 

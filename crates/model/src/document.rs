@@ -16,6 +16,7 @@ mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
 mod projection;
+mod legacy_picks;
 mod extrusions;
 pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use attachment::SketchAttachment;
@@ -126,6 +127,7 @@ impl Item {
             face.parents.iter().map(highest_surface).fold(face.item, ItemId::max)
         }
         let mut highest = self.id;
+        if let Some((stock, _)) = self.sketch().and_then(|s| s.fixed_stock) { highest = highest.max(stock); }
         if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
             highest = highest.max(attachment.target);
         }
@@ -243,6 +245,7 @@ struct RowSelection {
 }
 
 struct HistoryStep {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     /// Which step this is, counted from the document's start; kept through Undo and Redo.
     serial: u64,
     name: Option<String>,
@@ -396,6 +399,7 @@ impl ItemIndex {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
     pub(crate) part_numbers: HashMap<ItemId,u64>,
@@ -449,6 +453,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.highest_item_id().saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
+            legacy_picks: HashMap::new(),
             original_hole_rows: HashMap::new(),
             original_file: None,
             index: ItemIndex::new(&items),
@@ -562,6 +567,7 @@ impl Document {
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
+        doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
         doc
     }
@@ -642,7 +648,7 @@ impl Document {
                 sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
                     .unwrap_or_else(||format!("Curve {id}"))
             });
-            let up = face_up.or_else(|| {
+            let up = face_up.filter(|_| pick.faces.contains(face)).or_else(|| {
                 let item = owner?;
                 let sign = face.cap_outward_sign()?;
                 let (id,axis) = match &item.kind {
@@ -838,6 +844,7 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
+                if omitted.is_none_or(HashSet::is_empty) { tag.legacy = self.legacy_picks.get(&item.id).cloned(); }
                 if !matches!(item.kind, Kind::Combine { .. } | Kind::Hole { radial: Some(_), .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
@@ -1096,6 +1103,7 @@ impl Document {
                 if let Kind::Sketch(sketch) = &mut copy.kind {
                     if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
                     for source in sketch.projected_sources.values_mut().flatten() { *source = copied(*source); }
+                    if let Some((stock, _)) = &mut sketch.fixed_stock { *stock = copied(*stock); }
                 }
                 for name in copy.pick_names.iter_mut().flatten() {
                     Self::remap_pick(name, &copied_ids);
@@ -1118,7 +1126,9 @@ impl Document {
         for f in &mut n.faces { Self::remap_surface(f, ids); }
         for end in &mut n.ends {
             for f in end.iter_mut() { Self::remap_surface(f,ids); }
+            let beside = n.piece_beside.and_then(|index| end.get(index)).cloned();
             end.sort();
+            n.piece_beside = beside.and_then(|side| end.binary_search(&side).ok());
         }
         n.ends.sort();
         if n.faces.len()==2 && n.faces[1]<n.faces[0] {
@@ -1388,9 +1398,11 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.undo.pop_back() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.structure_changed();
+        self.legacy_picks = observed;
         self.note_revolved_history(&step.items);
         self.redo.push(step);
         true
@@ -1401,9 +1413,11 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.redo.pop() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.structure_changed();
+        self.legacy_picks = observed;
         self.note_revolved_history(&step.items);
         self.undo.push_back(step);
         true
@@ -1509,8 +1523,7 @@ impl Document {
                 self.structure_changed();
             } else {
                 let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
-                self.changed();
-                self.local_edits = Some((id, since));
+                if !self.changed() { self.local_edits = Some((id, since)); }
             }
             if let Some((feature, before)) = touching { self.note_revolve(feature, before); }
             return true;
@@ -1522,7 +1535,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { serial: 0, name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { serial: 0, legacy_picks: self.legacy_picks.clone(), name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1535,11 +1548,13 @@ impl Document {
     }
 
     /// Call after changing the items.
-    fn changed(&mut self) {
+    fn changed(&mut self) -> bool {
+        let adopted = self.adopt_observed_picks();
         self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
         self.revolve_notices.clear();
+        adopted
     }
 
     /// A sketch edit cannot change the support below it. Any edit elsewhere, including

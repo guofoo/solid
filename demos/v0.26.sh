@@ -199,6 +199,7 @@ fixture(seats,[flange_stock(),drill(2,'Bolt hole',1,[30,12,0],5)],10)
 with opened(seats,'seats') as w:
     selected(w,'Bolt hole')
     specify(w,'Counterbore','M8')
+    volume(w, stock-m8, 'M8 seat ready for the next face pick')
     w.press('Top'); w.press('Fit')
     w.click(*screen(w,((-50,-12,-50),(50,12,50)),(0,12,0),'Top'))
     w.expect('Picked: 1 face'); w.press('Hole')

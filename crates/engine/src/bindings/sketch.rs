@@ -29,9 +29,27 @@ impl Bindings {
                 )))
             };
         };
-        let edges = mesh.project_edges(&on.name, local)?;
+        let mut edges = mesh.project_edges(&on.name, local)?;
         if matches!(usage, SketchPlaneUse::Draw) {
             self.sketch_face_fill = Arc::new(mesh.project_face_fill(local));
+            let mut bounds = on.outline_bounds;
+            if let Some(refs) = &on.references {
+                match refs.evaluate(&edges).and_then(|g| {
+                    let profile = refs.profile(&g)?;
+                    if !on.name.ends.is_empty() { bounds = profile.outline_bounds(); }
+                    Ok(g)
+                }) {
+                    Ok(g) => self.sketch_geometry = Some(Arc::new(g)),
+                    Err(e) => {
+                        self.sketch_error = Some(BuildError::new(format!("{}: {}", on.sketch, e.message)))
+                    }
+                }
+            }
+            if let Some(bounds) = bounds {
+                mesh.mark_sketch_piece(&on.name, &self.sketch_face_fill, bounds, &mut edges);
+            }
+            self.sketch_edges = Arc::new(edges);
+            return Ok(());
         }
         self.use_projected_edges(&on.sketch, on.references.as_deref(), edges, usage)
     }
@@ -47,9 +65,7 @@ impl Bindings {
                     Ok(g)
                 }) {
                     Ok(g) => self.sketch_geometry = Some(Arc::new(g)),
-                    Err(e) => {
-                        self.sketch_error = Some(BuildError::new(format!("{sketch}: {}", e.message)))
-                    }
+                    Err(e) => self.sketch_error = Some(BuildError::new(format!("{sketch}: {}", e.message))),
                 }
             }
             return Ok(());

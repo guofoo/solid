@@ -69,8 +69,8 @@ fn the_shaft_hole_and_flats_follow_the_shoulder_when_the_middle_grows() {
     assert!(body.exact);
     assert!(body.volume > 74_000.);
     let saved = doc.to_json();
-    assert!(saved.contains("\"version\": 40"));
-    assert!(Document::from_json(&saved.replace("\"version\": 40", "\"version\": 39")).is_err());
+    assert!(saved.contains("\"version\": 41"));
+    assert!(Document::from_json(&saved.replace("\"version\": 41", "\"version\": 40")).is_err());
     let opened = document(&saved);
     assert_eq!(opened.to_json(), saved);
     assert!(close(at(&projected(&opened, 8, &mut engine), 1)[0], 25.));

@@ -234,7 +234,8 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = PLANE_PROJECTIONS_SINCE;
-const PLANE_PROJECTIONS_SINCE: u64 = 40;
+const PLANE_PROJECTIONS_SINCE: u64 = 41;
+const FIXED_STOCK_SINCE: u64 = 40;
 const ROUND_EDGE_DIMENSIONS_SINCE: u64 = 39;
 const CYLINDER_HOLE_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
@@ -313,6 +314,8 @@ impl Document {
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
         let plane_projections = self.sketches().filter_map(Item::sketch).any(|s| !s.projected_sources.is_empty());
         let version = if plane_projections { PLANE_PROJECTIONS_SINCE }
+            else if self.items().iter().any(|i| i.sketch().is_some_and(|s| s.fixed_stock.is_some())
+            || i.pick_names.iter().flatten().any(|n| n.piece_beside.is_some())) { FIXED_STOCK_SINCE }
             else if round_edge_dimensions { ROUND_EDGE_DIMENSIONS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind,
                 Kind::Hole { radial: Some(_), .. } | Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. })) {
@@ -757,6 +760,12 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.part_numbers=part_numbers;
     doc.remember_part_numbers();
     for item in doc.items() {
+        if let Some((stock, _)) = item.sketch().and_then(|s| s.fixed_stock) {
+            if item.plane_link.is_some() || doc.item(stock).is_some_and(|i| !i.is_body()) {
+                return Err(damaged("invalid stock for fixed sketch"));
+            }
+            doc.check_sketch_support(item.id, stock).map_err(|why| damaged(&why))?;
+        }
         if let Some(a)=doc.sketch_attachment(item.id) {
             doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
         }
@@ -783,6 +792,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.check_file_ids()?;
     doc.open_notes = open_notes;
     doc.unknown_fields = root.unknown_fields();
+    doc.observe_file_picks();
     Ok(doc)
 }
 
