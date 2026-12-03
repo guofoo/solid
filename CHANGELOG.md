@@ -2,6 +2,28 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.3: a face keeps its name (2026-12-03)
+
+- Sketch on the base between the fins after cutting a slot flush with it. The face still
+  reads “the top of Extrude 1”. A boss or hole sketched there follows the base as it grows.
+- Sketch on a mirrored ear, snap the pin to the centre of its round end, and chamfer the
+  rim. The pin follows the ear when the clevis widens or the ear grows taller. A copy
+  keeps its seed face and the Mirror or Pattern that made it, including a copy of a copy.
+- Pick either piece of a face divided by a cut. Its named borders identify the piece.
+  If the pieces join again, Solid asks for a fresh pick. A sketch attached before the cut
+  still follows the common plane. A sketch or reference plane attached to one piece uses
+  file version 36.
+- **Sketch on Face** needs a lasting name. If the body has only a triangle mesh or the
+  picked face cannot be distinguished from another, the command explains why and leaves
+  the document alone.
+
+**Known problems**
+
+- An old sketch saved on a fixed plane keeps that placement. Use Pick to attach it.
+  A finish saved with only a point likewise needs a fresh pick to gain a name.
+- Two pieces with identical named borders, or two rims with identical generating faces
+  and ends, cannot be told apart. Solid refuses a lasting reference in that case.
+
 ## v0.33.1: sketch habits from the fifth by-hand session, and what the README's reader found (2026-12-03)
 
 - A Hole can be patterned or mirrored when features follow it. Select **Hole 1** (on a face,

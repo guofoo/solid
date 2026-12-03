@@ -391,6 +391,43 @@ impl<'a> EdgeOrigins<'a> {
     }
 }
 
+/// A split face is identified by the generating surfaces along its border. Earlier
+/// files saw only the borders that already had names. Keep such a border when it
+/// still distinguishes exactly one piece, including among newly identifiable pieces.
+pub(super) fn piece_borders(
+    edges: &[BrepEntity],
+    faces: &HashMap<u32, PickName>,
+    contributors: &HashMap<u32, Vec<PickName>>,
+) -> HashMap<u32, Vec<SurfaceName>> {
+    use std::collections::BTreeSet;
+    let mut counts = HashMap::new();
+    for face in faces.values() {
+        *counts.entry(&face.faces).or_insert(0) += 1;
+    }
+    if counts.values().all(|n| *n == 1) { return HashMap::new(); }
+
+    let was_named = |id: &u32| !contributors.get(id).is_some_and(|n| n.len() > 1);
+    let mut borders = HashMap::<u32, (BTreeSet<SurfaceName>, BTreeSet<SurfaceName>)>::new();
+    for edge in edges {
+        let [a, b] = edge.faces.as_slice() else { continue };
+        for (id, other) in [(a, b), (b, a)] {
+            let (Some(face), Some(adjacent)) = (faces.get(id), faces.get(other)) else { continue };
+            if counts[&face.faces] < 2 { continue; }
+            let (all, old) = borders.entry(*id).or_default();
+            all.extend(adjacent.faces.iter().cloned());
+            if was_named(other) { old.extend(adjacent.faces.iter().cloned()); }
+        }
+    }
+    let mut former_counts = HashMap::new();
+    for (id, (_, old)) in &borders {
+        *former_counts.entry((&faces[id].faces, old)).or_insert(0) += 1;
+    }
+    borders.iter().map(|(id, (all, old))| {
+        let preserve = was_named(id) && !old.is_empty() && former_counts[&(&faces[id].faces, old)] == 1;
+        (*id, if preserve { old } else { all }.iter().cloned().collect())
+    }).collect()
+}
+
 /// Match sampled endpoints only within this build. The persisted discriminator contains the
 /// other faces at the two ends; neither their coordinates nor their enumeration order escape.
 pub(super) struct EndFaces(HashMap<[i64; 3], Vec<SurfaceName>>);

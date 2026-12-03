@@ -844,3 +844,31 @@ fn a_saved_edge_of_an_added_wing_still_names_its_end_after_the_caps_are_joined()
         assert!(edges.iter().any(|e| e.boundary && e.name.faces == old.faces));
     }
 }
+
+#[test]
+fn a_saved_piece_border_still_resolves_when_an_adjacent_plane_acquires_a_name() {
+    use solid_engine::BoolMode;
+    let block = |item, size| Solid::Box { size }.tagged(NodeTag::new(item, format!("Block {item}")));
+    let joined = Solid::Boolean {
+        mode: BoolMode::Union, a: block(1,[60.,10.,40.]).into(),
+        tools: vec![Solid::Placed {solid: block(2,[20.,10.,12.]).into(),
+            position: [40.,0.,0.], rotation: [0.;3]}],
+    };
+    let split = Solid::Boolean {
+        mode: BoolMode::Difference, a: joined.into(), tools: vec![block(3,[6.,20.,80.])],
+    };
+    let mesh = MeshEngine::new().build(&split).unwrap();
+    assert!(mesh.exact);
+    let surface = |item, role: &str| solid_engine::SurfaceName {
+        item, role: role.into(), curve: None, parents: vec![],
+    };
+    for (x, side) in [(-15., "left"), (15., "right")] {
+        let i = mesh.face_at([x, 0., 20.], [0., 0., 1.]).unwrap() as usize;
+        // In v35 the joined caps were unnamed. Only the stock and slot end
+        // identified the front piece. This is the actual old persisted signature.
+        let mut saved = solid_engine::PickName::new(vec![surface(1, "front")], String::new());
+        saved.ends = vec![vec![surface(1, side), surface(3, side)]];
+        assert_eq!(mesh.named_face_index(&saved).unwrap(), i);
+        assert_eq!(mesh.face_name(i).unwrap().ends, saved.ends);
+    }
+}

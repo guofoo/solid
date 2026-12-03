@@ -72,3 +72,23 @@ fn sketches_picked_after_a_split_keep_their_own_boundary_and_ask_again_when_it_d
     }
     assert_ne!(pieces[0].ends, pieces[1].ends);
 }
+
+#[test]
+fn the_inner_wall_of_an_open_shell_keeps_its_support_when_the_plate_widens() {
+    use solid_engine::FacePick;
+    let shell = |width| Solid::Shell {
+        solid: stock([width, 10., 40.]).into(),
+        thickness: 1.,
+        open: vec![FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] }],
+    }.tagged(NodeTag::new(33, "Shell 1"));
+    let mut engine = MeshEngine::new();
+    let original = engine.build(&shell(60.)).unwrap();
+    let right = original.face_at([29., 0., 0.], [-1., 0., 0.]).unwrap() as usize;
+    let (name, grid, plane) = original.sketch_support(right).unwrap();
+    assert_eq!(original.face_owner(right), Some(33));
+    let wider = engine.build(&shell(80.)).unwrap();
+    let moved = wider.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    assert!((moved.position[0] - 39.).abs() < 1e-7);
+    assert_eq!(wider.face_at([39., 0., 0.], [-1., 0., 0.]).unwrap() as usize,
+        wider.named_face_index(&name).unwrap());
+}
