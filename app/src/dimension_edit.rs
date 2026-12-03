@@ -136,7 +136,7 @@ impl App {
                     gate.recv_timeout(worker_failures::GATE_WAIT)
                         .expect("waiting for the dimension test gate");
                 }
-                let (result, edit) = doc.edit_sketch(id, dimension_values, |doc| {
+                let (result, edit) = doc.edit_sketch_with_values(id, dimension_values, |doc| {
                     let revision = doc.revision();
                     let message = if let Some(pose) = pose {
                         doc.edit_on_part(id, Some(&pose), |doc| {

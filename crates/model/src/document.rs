@@ -343,7 +343,12 @@ impl FileSnapshot {
 
     /// Run an edit that changes one sketch on a worker. Its result can be
     /// committed against the original revision as one ordinary undo step.
-    pub fn edit_sketch<T>(
+    pub fn edit_sketch<T>(self, id: ItemId, edit: impl FnOnce(&mut Document) -> T) -> (T, Option<SketchEditResult>) {
+        self.edit_sketch_with_values(id, None, edit)
+    }
+
+    /// Also make the selected dimension's earlier values available to the worker.
+    pub fn edit_sketch_with_values<T>(
         self, id: ItemId, dimension_values: Option<(solid_engine::ConstraintId, Vec<f64>)>,
         edit: impl FnOnce(&mut Document) -> T,
     ) -> (T, Option<SketchEditResult>) {

@@ -244,7 +244,7 @@ fn review_j_channel_return_also_works_with_the_other_dimensions_changed() {
         for (driver, value) in [(9, 6.), (12, 12.), (15, 116.95)] {
             let history = Some((driver, doc.previous_dimension_values(sketch, driver)));
             let (answer, edit) = doc.file_snapshot()
-                .edit_sketch(sketch, history, |doc| doc.sketch_set_dimension(sketch, driver, value * factor));
+                .edit_sketch_with_values(sketch, history, |doc| doc.sketch_set_dimension(sketch, driver, value * factor));
             answer.unwrap();
             assert!(doc.commit_sketch_edit(edit.unwrap()));
         }
