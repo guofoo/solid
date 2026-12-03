@@ -22,6 +22,10 @@ impl Constraint {
             Coincident(a, b) | Distance(a, b, _) | TranslationX(a, b, _) | TranslationY(a, b, _)
             | HorizontalPoints(a, b) | VerticalPoints(a, b) => (vec![a, b], vec![]),
             PointOn(p, c) | DistanceToLine(p, c, _) | DiameterToLine(p, c, _) | Midpoint(p, c) | ArcContact(p, c) => (vec![p], vec![c]),
+            DistanceToRound(spec, _) => match spec.from {
+                crate::RoundDistanceFrom::Point(p) => (vec![p], vec![spec.rim]),
+                crate::RoundDistanceFrom::Line(line) => (vec![], vec![line, spec.rim]),
+            },
             FilletCorner(p, c, q) => (vec![p, q], vec![c]),
             Symmetric(p, q, c) => (vec![p, q], vec![c]),
             Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) | Diameter(c, _) => (vec![], vec![c]),
@@ -34,7 +38,7 @@ impl Constraint {
         use Constraint::*;
         match self {
             Length(_, v) | Radius(_, v) | Diameter(_, v) | Angle(_, _, v) | Distance(_, _, v)
-            | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) => Some(v),
+            | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | DistanceToRound(_, v) => Some(v),
             _ => None,
         }
     }
@@ -69,6 +73,7 @@ fn measured(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
         },
         Diameter(id, _) => match curve(id)? { Curve::Circle { radius, .. } => Diameter(id, 2. * radius), _ => return None },
         Distance(a, b, _) => Distance(a, b, distance(a, b)?),
+        DistanceToRound(spec, _) => g.dimension_to_round(spec.from, spec.rim, spec.measure)?,
         DistanceToLine(p, l, _) | DiameterToLine(p, l, _) => {
             let Curve::Line { a, b } = curve(l)? else { return None };
             let value = PartLine::through(point(a)?, point(b)?)?.distance(point(p)?).abs();
@@ -229,6 +234,16 @@ impl ReferenceSketch {
             let mut lines = drivers.iter().filter(|r| r.0 == *p).map(|r| r.2);
             if let Some(a) = lines.next() {
                 targets.insert(*p, lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at)));
+            }
+        }
+        for &(_, relation) in &g.constraints {
+            let Constraint::DistanceToRound(spec, value) = relation else { continue };
+            if let Some(seeds) = spec.from_seeds(&self.geometry, &g, value) {
+                for (point, to) in seeds {
+                    if !is_held(point) {
+                        targets.entry(point).or_insert(to);
+                    }
+                }
             }
         }
         // Keep the stored pose when a rebuild lands within the sketch's

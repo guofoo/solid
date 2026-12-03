@@ -586,7 +586,7 @@ impl State {
                     };
                     Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
                 }
-                Pick::Label(k) => sk.constraint_label(k, lookup(&g.constraints,k)?),
+                Pick::Label(k) => self.doc.sketch_constraint_label(id, k, lookup(&g.constraints,k)?),
                 Pick::Datum(datum) => Some(datum.name().into()),
             })
             .collect::<Vec<_>>()
@@ -606,6 +606,9 @@ impl State {
                     if let Some(diameter) = self.doc.sketch_axis_measure(id, *k) {
                         fields.push(("Measure as", if diameter { "Diameter" } else { "Radius" }.into()));
                     }
+                }
+                if let Some(measure) = self.doc.sketch_round_measure(id, *k) {
+                    fields.push(("Measure to", measure.label().into()));
                 }
                 fields
             }

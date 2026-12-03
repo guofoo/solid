@@ -426,6 +426,7 @@ impl App {
                     let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
                     let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
+                        [dimensions::Pick::Label(k)] if *caption == "Measure to" => Field::RoundMeasure(*k),
                         [dimensions::Pick::Label(k)] if i == 1 && self.s.doc.sketch_axis_measure(item.id, *k).is_some() => Field::AxisMeasure(*k),
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),

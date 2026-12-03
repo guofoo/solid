@@ -1,7 +1,7 @@
 //! Sketch editor selections from the exact support. Only a person's command edits the document.
 use super::*;
 use dimensions::Pick;
-use solid_engine::{Constraint, Curve, Profile, ProjectedCurve, ProjectedEdge, SketchGeometry, P2};
+use solid_engine::{Constraint, Curve, Profile, ProjectedCurve, ProjectedEdge, RoundDistanceFrom, RoundMeasure, SketchGeometry, P2};
 
 #[derive(Default)]
 pub(super) struct Support {
@@ -145,21 +145,6 @@ impl Support {
         }
     }
 }
-pub(super) fn support_gap(first: &ProjectedEdge, second: &ProjectedEdge) -> Result<f64, &'static str> {
-    let (Some(ProjectedCurve::Line { a, b }), Some(ProjectedCurve::Line { a: c, b: d })) =
-        (first.curve, second.curve) else {
-        return Err("Pick a parallel straight support edge or empty space for the first edge’s length.");
-    };
-    let first_length = distance(a, b);
-    let second_length = distance(c, d);
-    if first_length == 0. || second_length == 0.
-        || (side(c, d, a) - side(c, d, b)).abs() > 1e-8 * first_length * second_length
-    {
-        return Err("Those edges are not parallel. Pick a parallel support edge or empty space for the first edge’s length.");
-    }
-    Ok(side(c, d, a).abs() / second_length)
-}
-
 impl State {
     pub(super) fn display_pose(&self, id: ItemId) -> Option<Arc<SketchGeometry>> {
         let s = self.part_sketches.get(&id)?;
@@ -350,22 +335,27 @@ impl State {
         let result = self.doc.edit_on_part(id, Some(&g), |doc| {
             if let [first, second] = edges {
                 if e.picked.is_empty() {
-                    let gap = support_gap(first, second)?;
+                    let gap = first.dimension_gap(second)?;
                     let ids = doc.convert_edges(id, edges, true)?;
                     let g = doc.sketch_geometry(id).unwrap();
-                    let [point, _] = g.dimension_ends(ids[0]).ok_or("Pick two straight support edges.")?;
-                    return doc.sketch_constrain_many(id, &[Constraint::DistanceToLine(point, ids[1], gap)]);
+                    let measure = if let Some([point, _]) = g.dimension_ends(ids[0]) {
+                        Constraint::DistanceToLine(point, ids[1], gap)
+                    } else {
+                        let centre = |k| g.curves.iter().find(|r| r.0 == k).and_then(|r| r.1.center());
+                        Constraint::Distance(centre(ids[0]).unwrap(), centre(ids[1]).unwrap(), gap)
+                    };
+                    return doc.sketch_constrain_many(id, &[measure]);
                 }
             }
             let [edge] = edges else {
-                return Err("Pick two parallel support edges, or a sketch point, circle or line and one support edge.".into());
+                return Err("Pick two parallel edges, two round edges, or a sketch item and one support edge.".into());
             };
             if e.picked.is_empty() {
                 let size = match edge.curve {
                     Some(ProjectedCurve::Line {a,b}) => distance(a,b),
                     Some(ProjectedCurve::Arc {center,start,..}) => distance(center,start),
                     Some(ProjectedCurve::Circle {radius,..}) => 2.*radius,
-                    None => return Err("This edge has no measurable sketch projection.".into()),
+                    None => return Err(ProjectedEdge::round_dimension_refusal().into()),
                 };
                 let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
                 let measure = match edge.curve {
@@ -376,11 +366,9 @@ impl State {
                 return doc.sketch_constrain_many(id,&[measure]);
             }
             let [pick] = e.picked.as_slice() else {
-                return Err("Pick one sketch point, circle or line and one straight support edge.".into());
+                return Err("Pick one sketch point or line and one support edge.".into());
             };
-            let Some(ProjectedCurve::Line { a, b }) = edge.curve else {
-                return Err("Pick a straight support edge for this distance.".into());
-            };
+            let shape = edge.curve.ok_or_else(ProjectedEdge::round_dimension_refusal)?;
             let allocated;
             let (pick, geometry) = if matches!(pick, Pick::Datum(_)) {
                 let pick = pick.materialize(doc, id)?;
@@ -388,6 +376,19 @@ impl State {
                 (pick, &allocated)
             } else {
                 (*pick, &g)
+            };
+            let ProjectedCurve::Line { a, b } = shape else {
+                let from = match pick {
+                    Pick::Point(p) => RoundDistanceFrom::Point(p),
+                    Pick::Curve(c) if matches!(geometry.curves.iter().find(|r| r.0 == c).map(|r| r.1), Some(Curve::Line { .. })) => RoundDistanceFrom::Line(c),
+                    _ => return Err("Pick a sketch point or line to dimension to the rim.".into()),
+                };
+                let rim = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
+                let g = doc.sketch_geometry(id).unwrap();
+                let c = g.dimension_to_round(from, rim, RoundMeasure::Centre)
+                    .ok_or("Pick a point or line and a round edge parallel to the sketch plane.")?;
+                let c = fields::dimension_from_geometry(c);
+                return doc.sketch_constrain_dimension(id, c, None).map(|key| vec![key]);
             };
             let point_at = |id| geometry.points.iter().find(|r| r.0 == id).unwrap().1;
             let (point, parallel) = match pick {

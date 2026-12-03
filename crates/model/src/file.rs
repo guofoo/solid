@@ -233,7 +233,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = FACE_SKETCH_PLACEMENT_SINCE;
+pub(crate) const VERSION: u64 = ROUND_EDGE_DIMENSIONS_SINCE;
+const ROUND_EDGE_DIMENSIONS_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
 const AXIS_DIAMETER_SINCE: u64 = 36;
 const SKETCH_EDITING_SINCE: u64 = 35;
@@ -306,7 +307,10 @@ impl Document {
         });
         let axis_diameter = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
-        let version = if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
+        let round_edge_dimensions = self.sketches().filter_map(Item::sketch)
+            .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
+        let version = if round_edge_dimensions { ROUND_EDGE_DIMENSIONS_SINCE }
+            else if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
             else if axis_diameter { AXIS_DIAMETER_SINCE }
             else if new_sketch_edit { SKETCH_EDITING_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }

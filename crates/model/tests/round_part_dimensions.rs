@@ -1,0 +1,199 @@
+use solid_engine::{
+    Constraint, Engine, FacePick, Mesh, MeshEngine, Plane3, ProjectedCurve, ProjectedEdge,
+    RoundDistanceFrom, RoundMeasure, P2,
+};
+use solid_model::{Document, ItemId, Shape, ShapeKind};
+use std::sync::Arc;
+
+fn query(doc: &Document, sketch: ItemId, engine: &mut MeshEngine) -> Arc<Mesh> {
+    engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap()
+}
+
+fn attach(doc: &mut Document, body: ItemId, mesh: &Mesh, pick: FacePick) -> ItemId {
+    let face = mesh.face_at(pick.point, pick.normal).unwrap();
+    let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let id = doc.add_sketch(plane);
+    doc.attach_sketch(id, body, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    id
+}
+
+fn dimension(
+    doc: &mut Document, sketch: ItemId, from: RoundDistanceFrom, edge: &ProjectedEdge,
+) -> u32 {
+    doc.edit_on_part(sketch, None, |doc| {
+        let rim = doc.convert_edges(sketch, std::slice::from_ref(edge), true)?[0];
+        let c = doc.sketch_geometry(sketch).unwrap().dimension_to_round(from, rim, RoundMeasure::Centre)
+            .expect("analytic centre distance");
+        doc.sketch_constrain_dimension(sketch, c, None)
+    }).unwrap()
+}
+
+fn xy(mesh: &Mesh, point: u32) -> P2 {
+    assert!(mesh.sketch_error.is_none(), "{:?}", mesh.sketch_error);
+    mesh.sketch_geometry.as_ref().unwrap().points.iter().find(|row| row.0 == point).unwrap().1
+}
+
+fn near(a: f64, b: f64) {
+    assert!((a - b).abs() < 1e-6, "{a} != {b}");
+}
+
+#[test]
+fn the_hub_keyway_holds_its_nearest_side_clearance_through_resize_save_and_undo() {
+    let source = include_str!("../../../docs/notes/2026-12-03/by-hand-6/hub.solid");
+    let mut doc = Document::from_json(source).unwrap();
+    // The saved hub already has its final diameter 25. Start from the earlier
+    // diameter 20 and the same 2.8 mm depth into the material.
+    doc.sketch_set_dimension(1, 14, 10.).unwrap();
+    doc.sketch_set_dimension(5, 12, 12.8).unwrap();
+    assert!(doc.sketch_unconstrain(5, 12));
+    let sketch = 5;
+    let mut engine = MeshEngine::new();
+    let mesh = query(&doc, sketch, &mut engine);
+    let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Circle { radius, .. }) if (radius - 10.).abs() < 1e-6
+    )).unwrap_or_else(|| panic!("missing bore rim: {:?}", mesh.sketch_edges));
+    let gap = dimension(&mut doc, sketch, RoundDistanceFrom::Line(3), rim);
+    assert_eq!(doc.sketch_round_measure(sketch, gap), Some(RoundMeasure::Centre));
+    let label = doc.sketch_constraint_name(sketch, gap).unwrap();
+    assert!(label.contains("the centre of the rim of Revolve 1's bore"), "{label}");
+    let round = |v: f64| (v * 1e6).round() / 1e6;
+    doc.sketch_set_round_measure(sketch, gap, RoundMeasure::Nearest, round).unwrap();
+    let label = doc.sketch_constraint_name(sketch, gap).unwrap();
+    assert!(label.contains("nearest side") && label.ends_with("2.8 mm"), "{label}");
+    let before = doc.to_json();
+    assert!(before.contains(r#""measure": "nearest_outside""#));
+    near(xy(&query(&doc, sketch, &mut engine), 3)[1], 12.8);
+    doc.sketch_set_dimension(1, 14, 12.5).unwrap();
+    let after = doc.to_json();
+    near(xy(&query(&doc, sketch, &mut engine), 3)[1], 15.3);
+    near(xy(&query(&doc, sketch, &mut engine), 3)[0], 3.);
+    let rebuilt = engine.build(&doc.tagged_solid_of(7).unwrap()).unwrap();
+    assert!(rebuilt.exact);
+    let opened = Document::from_json(&after).unwrap();
+    assert_eq!(opened.to_json(), after);
+    near(xy(&query(&opened, sketch, &mut engine), 3)[1], 15.3);
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), before);
+    near(xy(&query(&doc, sketch, &mut engine), 3)[1], 12.8);
+    assert!(doc.redo());
+    assert_eq!(doc.to_json(), after);
+    near(xy(&query(&doc, sketch, &mut engine), 3)[1], 15.3);
+}
+
+fn two_holes() -> (Document, ItemId, ItemId) {
+    let mut d = Document::new();
+    let stock = d.add(ShapeKind::Box);
+    d.set_shape(stock, Shape::Box { width: 80., height: 10., depth: 60. });
+    let first = d.hole(stock, 10., None, FacePick { point: [6., 5., 0.], normal: [0., 1., 0.] }).unwrap();
+    let second = d.hole(first, 12., None, FacePick { point: [22., 5., 0.], normal: [0., 1., 0.] }).unwrap();
+    (d, first, second)
+}
+
+#[test]
+fn the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was() {
+    let (mut doc, first, second) = two_holes();
+    let mut engine = MeshEngine::new();
+    let body = engine.build(&doc.tagged_solid_of(second).unwrap()).unwrap();
+    let sketch = attach(&mut doc, second, &body, FacePick { point: [0., 5., 12.], normal: [0., 1., 0.] });
+    let p = doc.sketch_add_point(sketch, [13., 0.], &[]).unwrap();
+    let mesh = query(&doc, sketch, &mut engine);
+    let far = mesh.sketch_edges.iter().find(|e| !e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Circle { center, radius }) if (center[0] - 6.).abs() < 1e-6 && (radius - 5.).abs() < 1e-6
+    )).unwrap();
+    let label = dimension(&mut doc, sketch, RoundDistanceFrom::Point(p), far);
+    let name = doc.sketch_constraint_name(sketch, label).unwrap();
+    assert!(name.contains("the rim of Hole 1"), "{name}");
+    doc.sketch_set_round_measure(sketch, label, RoundMeasure::Farthest, |v| v).unwrap();
+    near(xy(&query(&doc, sketch, &mut engine), p)[0], 13.);
+    let authored = doc.sketch_geometry(sketch).unwrap();
+    let rolled = doc.drawing_plane_in_history(sketch, &doc.rolled_back_rows(first)).unwrap();
+    let rolled = engine.build(&rolled).unwrap();
+    assert!(rolled.sketch_error.as_ref().unwrap().message.contains("the rim of Hole 1 is gone"));
+    assert_eq!(doc.sketch_geometry(sketch).unwrap(), authored);
+    assert!(doc.set_suppressed(first, true));
+    let lost = query(&doc, sketch, &mut engine);
+    let reason = &lost.sketch_error.as_ref().unwrap().message;
+    assert!(reason.contains("the rim of Hole 1 is gone") && reason.contains("replace or release"), "{reason}");
+    assert_eq!(doc.sketch_geometry(sketch).unwrap(), authored);
+    let data = doc.to_json();
+    assert_eq!(Document::from_json(&data).unwrap().to_json(), data);
+    assert!(doc.undo());
+    near(xy(&query(&doc, sketch, &mut engine), p)[0], 13.);
+}
+
+#[test]
+fn the_named_rim_of_a_mirrored_hole_keeps_its_own_location() {
+    let (mut doc, first, second) = two_holes();
+    let mirror = doc.mirror(second, Plane3::Yz, -50., true).unwrap();
+    let mut engine = MeshEngine::new();
+    let body = engine.build(&doc.tagged_solid_of(mirror).unwrap()).unwrap();
+    assert!(body.exact);
+    let face = body.face_names.iter().enumerate().find_map(|(index, name)| {
+        let face = &body.face_info[index];
+        (face.normal == Some([0., 1., 0.])
+            && name.as_ref()?.faces.iter().any(|f| f.copies().contains(&(mirror, 2))))
+            .then_some(face)
+    }).expect("named top of the reflected copy");
+    let sketch = attach(&mut doc, mirror, &body, FacePick { point: face.middle, normal: face.normal.unwrap() });
+    let mesh = query(&doc, sketch, &mut engine);
+    let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Circle { radius, .. }) if (radius - 5.).abs() < 1e-6
+    ) && e.name.faces.iter().any(|f| f.copies().contains(&(mirror, 2)))).unwrap();
+    let centre = rim.curve.unwrap().center().unwrap();
+    let p = doc.sketch_add_point(sketch, [centre[0], centre[1] + 8.], &[]).unwrap();
+    let gap = dimension(&mut doc, sketch, RoundDistanceFrom::Point(p), rim);
+    doc.sketch_set_round_measure(sketch, gap, RoundMeasure::Nearest, |v| v).unwrap();
+    let words = doc.sketch_constraint_name(sketch, gap).unwrap();
+    assert!(words.contains("Hole 1") && words.contains("Mirror 1"), "{words}");
+    assert!(doc.set_hole(first, 14., None));
+    let moved = xy(&query(&doc, sketch, &mut engine), p);
+    near(moved[0], centre[0]);
+    near(moved[1], centre[1] + 10.);
+}
+
+#[test]
+fn an_older_version_cannot_read_the_new_relation() {
+    let source = include_str!("../../../docs/notes/2026-12-03/by-hand-6/hub.solid");
+    let mut doc = Document::from_json(source).unwrap();
+    // Version 35 and the original centre distance remain as authored.
+    assert_eq!(doc.to_json(), source);
+    assert!(doc.sketch_unconstrain(5, 12));
+    let mut engine = MeshEngine::new();
+    let mesh = query(&doc, 5, &mut engine);
+    let rim = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Circle { radius, .. }) if (radius - 12.5).abs() < 1e-6
+    )).unwrap();
+    dimension(&mut doc, 5, RoundDistanceFrom::Line(3), rim);
+    let saved = doc.to_json();
+    assert!(saved.contains("\"version\": 38"));
+    assert!(Document::from_json(&saved.replace("\"version\": 38", "\"version\": 37")).is_err());
+}
+
+#[test]
+fn the_inside_clearance_to_a_fillet_arc_survives_a_new_radius() {
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    doc.set_shape(base, Shape::Box { width: 60., height: 10., depth: 40. });
+    let fillet = doc.fillet(base, 3., vec![[30., 0., 20.]]).unwrap();
+    let mut engine = MeshEngine::new();
+    let body = engine.build(&doc.tagged_solid_of(fillet).unwrap()).unwrap();
+    let sketch = attach(&mut doc, fillet, &body, FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] });
+    let mesh = query(&doc, sketch, &mut engine);
+    let arc = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve, Some(ProjectedCurve::Arc { .. }))).unwrap();
+    let centre = arc.curve.unwrap().center().unwrap();
+    let p = doc.sketch_add_point(sketch, [centre[0] + 1., centre[1]], &[]).unwrap();
+    let label = dimension(&mut doc, sketch, RoundDistanceFrom::Point(p), arc);
+    doc.sketch_set_round_measure(sketch, label, RoundMeasure::Nearest, |v| v).unwrap();
+    let nearest = doc.sketch_geometry(sketch).unwrap().constraints.into_iter().find(|r| r.0 == label).unwrap().1;
+    let Constraint::DistanceToRound(spec, value) = nearest else { panic!("{nearest:?}"); };
+    assert!(spec.inside);
+    near(value, 2.);
+    assert!(doc.set_fillet(fillet, 5.));
+    let changed = query(&doc, sketch, &mut engine);
+    let g = changed.sketch_geometry.as_ref().expect("fillet arc still resolves");
+    let [point, witness] = g.round_distance_witnesses(spec).unwrap();
+    near((point[0] - witness[0]).hypot(point[1] - witness[1]), 2.);
+    doc.sketch_set_round_measure(sketch, label, RoundMeasure::Farthest, |v| v).unwrap();
+    assert_eq!(doc.sketch_round_measure(sketch, label), Some(RoundMeasure::Farthest));
+}

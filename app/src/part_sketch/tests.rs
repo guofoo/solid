@@ -527,3 +527,47 @@ fn dimension_click_pairs_parallel_support_edges_and_keeps_a_live_reference_gap()
     assert!(built.sketch_geometry.as_ref().unwrap().constraints.iter()
         .any(|&(k, c)| k == id && matches!(c, Constraint::DistanceToLine(_, _, gap) if (gap - 95.).abs() < 1e-6)));
 }
+
+#[test]
+fn command_first_round_edges_make_one_reference_between_centres_and_still_measure_a_single_rim() {
+    let mut s = State::default();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    s.doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 60. });
+    let hole = |s: &mut State, stock, x, diameter| s.doc.hole(stock, diameter, None,
+        solid_engine::FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] }).unwrap();
+    let first = hole(&mut s, stock, 6., 10.);
+    let second = hole(&mut s, first, 22., 12.);
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&s.doc.tagged_solid_of(second).unwrap()).unwrap();
+    let face = mesh.face_at([0., 5., 10.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = s.doc.add_sketch(plane);
+    s.doc.attach_sketch(sketch, second, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+    s.part_sketches.insert(sketch, Support::on_face(&mesh, &name, frame).unwrap());
+    s.enter_editor(sketch, SketchTool::Dimension, Vec::new());
+    let click = |s: &mut State, p| s.dimension_click(None, Some((p, 0.1)), None, false);
+    let revision = s.doc.revision();
+    assert!(click(&mut s, [11., 0.]).contains("centre distance"));
+    assert_eq!(s.doc.revision(), revision);
+    let status = click(&mut s, [28., 0.]);
+    assert!(status.contains("16 mm (reference)"), "{status}");
+    let g = s.doc.sketch_geometry(sketch).unwrap();
+    let (key, c) = g.constraints[0];
+    assert!(matches!(c, Constraint::Distance(_, _, _) ));
+    assert!(s.doc.sketch_set_dimension(sketch, key, 17.).is_err());
+    assert!(click(&mut s, [11., 0.]).contains("empty space for size"));
+    let one = click(&mut s, [-20., -12.]);
+    assert!(one.contains("Diameter 1 = 10 mm (reference)"), "{one}");
+
+    let point = s.doc.sketch_add_point(sketch, [14., 0.], &[]).unwrap();
+    let hint = s.dimension_click(Some(Pick::Point(point)), Some(([14., 0.], 0.1)), None, false);
+    assert!(hint.contains("support edge"), "{hint}");
+    let status = click(&mut s, [11., 0.]);
+    assert!(status.contains("centre of the rim of Hole 1 = 8 mm"), "{status}");
+    let Pick::Label(gap) = s.editor.as_ref().unwrap().picked[0] else { panic!("select the new dimension"); };
+    let message = fields::apply_field(&mut s.doc, sketch, Field::RoundMeasure(gap), "Nearest side");
+    assert!(message.contains("3 mm"), "{message}");
+    let message = fields::apply_field(&mut s.doc, sketch, Field::RoundMeasure(gap), "Farthest side");
+    assert!(message.contains("13 mm"), "{message}");
+}

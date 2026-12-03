@@ -31,6 +31,7 @@ pub enum Constraint {
     Length(CurveId, f64),
     Distance(PointId, PointId, f64),
     DistanceToLine(PointId, CurveId, f64),
+    DistanceToRound(crate::RoundDistance, f64),
     /// A turned profile's diameter, twice the perpendicular distance to its axis.
     DiameterToLine(PointId, CurveId, f64),
     Radius(CurveId, f64),
@@ -277,6 +278,16 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            DistanceToRound(spec, value) => {
+                let round = self.round(spec.rim)?;
+                let centre = self.system.circles[round.0].center;
+                let target = spec.centre_gap(self.system.radius(round), value)?;
+                match spec.from {
+                    crate::RoundDistanceFrom::Point(p) if target == 0. => K::Coincident(self.point(p)?, centre),
+                    crate::RoundDistanceFrom::Point(p) => K::Distance(self.point(p)?, centre, target),
+                    crate::RoundDistanceFrom::Line(line) => K::PointLineDistance(centre, self.line(line)?, target),
+                }
+            }
             DiameterToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v * 0.5)?),
             HorizontalPoints(a, b) => K::DistanceY(self.point(a)?, self.point(b)?, 0.),
             VerticalPoints(a, b) => K::DistanceX(self.point(a)?, self.point(b)?, 0.),

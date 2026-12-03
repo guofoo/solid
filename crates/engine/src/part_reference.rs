@@ -1,6 +1,8 @@
 //! Exact support edges in an attached sketch's local coordinates.
 mod solve;
 mod seed;
+mod round_distance;
+pub use round_distance::{RoundDistance, RoundDistanceFrom, RoundMeasure};
 use crate::display::{cross, dot, sub, unit};
 use crate::{BuildError, Mesh, PickName, SketchFrame, P2, P3};
 pub use solve::{HeldExternal, hold_external, hold_external_with_origin, ReferenceSketch};
@@ -94,6 +96,31 @@ pub struct ProjectedEdge {
 }
 
 impl ProjectedEdge {
+    pub fn round_dimension_refusal() -> &'static str {
+        "Pick a straight edge, or a circular rim or arc in a plane parallel to this sketch."
+    }
+
+    /// The gap between parallel straight members or between the centres of two rims.
+    pub fn dimension_gap(&self, other: &Self) -> Result<f64, &'static str> {
+        match (self.curve, other.curve) {
+            (Some(ProjectedCurve::Line { a, b }), Some(ProjectedCurve::Line { a: c, b: d })) => {
+                let line = PartLine::through(c, d).ok_or("Pick a straight support edge with distinct ends.")?;
+                let (p, q) = (line.distance(a), line.distance(b));
+                if (p - q).abs() > 1e-8 * (a[0] - b[0]).hypot(a[1] - b[1]) {
+                    return Err("Those edges are not parallel. Pick a parallel support edge or empty space for the first edge’s length.");
+                }
+                Ok(p.abs())
+            }
+            (Some(a), Some(b)) => {
+                let (Some(p), Some(q)) = (a.center(), b.center()) else {
+                    return Err("Pick two parallel straight edges or two round edges, or click empty space to measure the first edge.");
+                };
+                Ok((p[0] - q[0]).hypot(p[1] - q[1]))
+            }
+            _ => Err(Self::round_dimension_refusal()),
+        }
+    }
+
     /// Height towards the viewer at a point in the sketch grid. A round analytic
     /// projection has constant height. A line interpolates between its endpoints.
     pub fn depth_at(&self, p: P2) -> f64 {

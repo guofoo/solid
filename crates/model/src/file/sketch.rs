@@ -5,7 +5,7 @@ use crate::{
     Kind, Sketch, SketchPattern, SketchPatternLayout, SketchRowDirection,
 };
 use super::Value;
-use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
+use solid_engine::{Constraint, Curve, Outline, Plane, RoundDistance, RoundDistanceFrom, RoundMeasure, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
 pub(super) const PART_REFERENCES_SINCE: u64 = 23;
@@ -249,6 +249,19 @@ fn write_constraint(out: &mut String, c: Constraint) {
         DistanceToLine(p, c, v) => {
             write!(out, r#""type": "distance_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
         }
+        DistanceToRound(spec, v) => {
+            let (from, id) = match spec.from {
+                RoundDistanceFrom::Point(p) => ("point", p),
+                RoundDistanceFrom::Line(line) => ("line", line),
+            };
+            let mode = match spec.measure {
+                RoundMeasure::Centre => "centre",
+                RoundMeasure::Nearest if spec.inside => "nearest_inside",
+                RoundMeasure::Nearest => "nearest_outside",
+                RoundMeasure::Farthest => "farthest",
+            };
+            write!(out, r#""type": "distance_to_round", "{from}": {id}, "rim": {}, "measure": "{mode}", "value": {v:?}"#, spec.rim)
+        }
         DiameterToLine(p, c, v) => {
             write!(out, r#""type": "diameter_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
         }
@@ -309,6 +322,21 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
+        Some("distance_to_round") if version >= super::ROUND_EDGE_DIMENSIONS_SINCE => {
+            let from = match (v.get("point"), v.get("line")) {
+                (Some(p), None) => RoundDistanceFrom::Point(ids(p)?),
+                (None, Some(line)) => RoundDistanceFrom::Line(ids(line)?),
+                _ => return Err("a distance to a rim needs one sketch point or one sketch line".into()),
+            };
+            let (measure, inside) = match v.get("measure").and_then(Value::as_str) {
+                Some("centre") => (RoundMeasure::Centre, false),
+                Some("nearest_inside") => (RoundMeasure::Nearest, true),
+                Some("nearest_outside") => (RoundMeasure::Nearest, false),
+                Some("farthest") => (RoundMeasure::Farthest, false),
+                _ => return Err("a distance to a rim needs Centre, Nearest side, or Farthest side".into()),
+            };
+            DistanceToRound(RoundDistance { from, rim: field("rim")?, measure, inside }, value()?)
+        }
         Some("diameter_to_line") if version >= super::AXIS_DIAMETER_SINCE => DiameterToLine(field("point")?, field("curve")?, value()?),
         Some("angle") => Angle(field("a")?, field("b")?, value()?),
         _ => return Err("has an unknown constraint type".into()),
@@ -476,6 +504,10 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
                 }
             }
         }
+    }
+    if s.constraints.iter().any(|&(_, c)|
+        matches!(c, Constraint::DistanceToRound(spec, _) if !s.is_part_curve(spec.rim))) {
+        return Err("a distance to a rim needs a round support edge".into());
     }
     s.upgrade_row_directions()?;
     let movement = solve_stored(&mut s, version < 8)?;

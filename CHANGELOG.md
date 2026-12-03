@@ -9,6 +9,18 @@ One entry per version: what a user can now do, and what is known not to work yet
   stays where it was drawn.
 - If an older or hand-edited sketch needs repair, Open says which sketch moved and by how
   much at most. Save records the repaired geometry.
+- In a sketch on a face, use Dimension on a point or line and then a round edge.
+  **Measure to** offers **Centre**, **Nearest side** and **Farthest side**. A keyway
+  can hold its depth from the bore as the bore grows. If the edge disappears, Solid
+  names it and asks you to replace or release the reference.
+- Pick two round support edges with Dimension for a reference distance between their
+  centres. To measure just one support edge, click it and then click empty space.
+  Dimensions that hold a distance to a round edge use file version 38.
+
+**Known problems**
+
+- A round edge needs to be parallel to the sketch plane. A tilted rim or an elliptical
+  edge cannot drive one of these distances.
 
 ## v0.33.5: a face keeps its name (2026-12-03)
 
