@@ -63,7 +63,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
   folder) is not yet cleared at the next start.
 - Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
-  above: pressing one of them while a pattern or finish is being built still cancels it.
+  above; what a press of one of them does to a feature being built was not checked.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter
