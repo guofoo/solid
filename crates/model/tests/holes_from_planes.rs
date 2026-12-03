@@ -99,7 +99,11 @@ fn tube_under_plane(offset: f64, points: &[[f64; 2]]) -> Tube {
 }
 
 fn build(doc: &Document, id: ItemId) -> Result<Arc<Mesh>, String> {
-    MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).map_err(|e| e.message)
+    // The app's own allowance for an exact build, in CPU time (N-081). The first five seconds
+    // alone are not enough for a ball's faces on a busy machine's efficiency cores: two
+    // engineers saw `up_to_next_does_not_nick_a_spherical_wall_behind_the_first` fail with
+    // "Exact geometry timed out" under load and pass on rerun (N-078).
+    MeshEngine::new().build_within(&doc.tagged_solid_of(id).unwrap(), std::time::Duration::from_secs(120)).map_err(|e| e.message)
 }
 
 fn exact(doc: &Document, id: ItemId) -> Arc<Mesh> {
