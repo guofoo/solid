@@ -2,6 +2,16 @@
 //! The document says what goes and in which words; the window shows it and passes the answer
 //! through the input queue as a command.
 use super::{App, Command};
+
+/// The answers to Delete's question.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DeleteAnswer {
+    /// Every row the question named.
+    All,
+    /// The selected rows only; what is built on them stays and fails with its reason.
+    Alone,
+    No,
+}
 use makepad_widgets::*;
 
 impl App {
@@ -12,6 +22,9 @@ impl App {
         if let Some(plan) = plan {
             self.ui.label(cx, ids!(delete_question)).set_text(cx, plan.question());
             self.ui.button(cx, ids!(delete_confirm)).set_text(cx, &plan.confirm_label());
+            let alone = plan.alone_label().map(str::to_owned);
+            self.ui.widget(cx, ids!(delete_alone)).set_visible(cx, alone.is_some());
+            if let Some(alone) = alone { self.ui.button(cx, ids!(delete_alone)).set_text(cx, &alone); }
         }
     }
 
@@ -25,27 +38,30 @@ impl App {
 
     pub(super) fn delete_question_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
         if self.s.delete_question.is_none() { return false; }
-        for (button, yes) in [(ids!(delete_confirm), true), (ids!(delete_cancel), false)] {
+        for (button, answer) in [(ids!(delete_confirm), DeleteAnswer::All), (ids!(delete_alone), DeleteAnswer::Alone), (ids!(delete_cancel), DeleteAnswer::No)] {
             if self.ui.button(cx, button).clicked(actions) {
-                self.command(cx, Command::AnswerDelete(yes));
+                self.command(cx, Command::AnswerDelete(answer));
                 return true;
             }
         }
         false
     }
 
-    pub(super) fn answer_delete(&mut self, cx: &mut Cx, yes: bool) {
+    pub(super) fn answer_delete(&mut self, cx: &mut Cx, answer: DeleteAnswer) {
         let Some(plan) = self.s.delete_question.take() else {
             self.status(cx, "Delete is not asking anything now. Nothing was deleted");
             return;
         };
         self.sync_delete_question(cx);
-        if !yes {
-            self.refresh_selection_panels(cx);
-            self.status(cx, "Delete cancelled. Nothing was deleted");
-            return;
-        }
-        let message = self.s.delete_planned(&plan);
+        let message = match answer {
+            DeleteAnswer::No => {
+                self.refresh_selection_panels(cx);
+                self.status(cx, "Delete cancelled. Nothing was deleted");
+                return;
+            }
+            DeleteAnswer::All => self.s.delete_planned(&plan),
+            DeleteAnswer::Alone => self.s.delete_alone(&plan),
+        };
         self.status(cx, &message);
         self.document_changed(cx);
     }
@@ -135,8 +151,22 @@ mod tests {
         // The Sphere came; the keyway and its Chamfer stayed.
         assert_eq!(app.s.doc.items().len(), before.len() + 1);
         // A yes that arrives after the question was withdrawn deletes nothing.
-        app.command(&mut cx, Command::AnswerDelete(true));
+        app.command(&mut cx, Command::AnswerDelete(DeleteAnswer::All));
         assert_eq!(app.s.doc.items().len(), before.len() + 1);
+    }
+
+    #[test]
+    fn delete_only_the_selected_row_leaves_what_names_its_faces_to_fail() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (block, cut, chamfer) = keyway(&mut app);
+        app.s.selection = vec![cut];
+        app.command(&mut cx, Command::Delete);
+        assert!(app.ui.widget(&cx, ids!(delete_alone)).visible());
+        assert_eq!(app.ui.button(&cx, ids!(delete_alone)).text(), "Delete Cut 1 only");
+        choose(&mut app, &mut cx, ids!(delete_alone));
+        assert!(app.s.doc.item(cut).is_none());
+        assert_eq!(app.s.doc.inputs_of(chamfer)[0].id, block, "the Chamfer stays, on the block");
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Removed Cut 1"));
     }
 
     #[test]

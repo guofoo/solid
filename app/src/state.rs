@@ -90,7 +90,7 @@ pub(crate) enum Command {
     Delete,
     DeletePart,
     /// The answer to Delete's question: yes removes every row it named.
-    AnswerDelete(bool),
+    AnswerDelete(crate::delete_question::DeleteAnswer),
     /// Edges on a Fillet or a Chamfer: change which edges it has (N-091).
     EditEdges,
     FinishEdges,

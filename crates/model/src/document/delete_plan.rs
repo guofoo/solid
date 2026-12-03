@@ -31,6 +31,8 @@ pub struct DeletePlan {
     pub with: Vec<ItemId>,
     headings: HashSet<ItemId>,
     question: String,
+    /// The selected rows alone can go, with what is built on them left to fail with its reason.
+    alone: Option<String>,
     revision: u64,
 }
 
@@ -43,6 +45,10 @@ impl DeletePlan {
 
     /// The button that answers yes: how many rows go.
     pub fn confirm_label(&self) -> String { format!("Delete {}", self.rows.len()) }
+
+    /// The second answer, where the selected rows can go alone: "Delete Cut 1 only". What was
+    /// built on them stays and shows as failed with its reason (N-050).
+    pub fn alone_label(&self) -> Option<&str> { self.alone.as_deref() }
 
     /// The document revision this plan was made for.
     pub fn revision(&self) -> u64 { self.revision }
@@ -208,8 +214,12 @@ impl Document {
             Some((ask, rest)) => format!("{ask} {}", rest.join(". ")),
             None => unreachable!(),
         };
+        // Only a row whose dependents name its faces can go alone: they stay and fail. A feature on
+        // its body, a repeat of it or a sketch on its plane cannot stand without it.
+        let alone = (!built_on.is_empty() && self.build_snapshot().delete_rows(ids, headings).is_ok())
+            .then(|| format!("Delete {} only", list(&asked)));
         Ok(DeletePlan {
-            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), question, revision: self.revision,
+            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), question, alone, revision: self.revision,
         })
     }
 

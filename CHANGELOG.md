@@ -11,7 +11,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   that would go; a long list names the first four and says how many more. Yes removes them
   all in one step: one Undo brings back every row with its name, place and values, and Redo
   removes them again. Cancel, Escape, or any other command while the bar asks deletes
-  nothing. A view (Fit, the standard views) does not end the question.
+  nothing. A view (Fit, the standard views) does not end the question. Where what is built
+  on it only names its faces or edges, the bar also offers **Delete Cut 1 only**: Cut 1 goes
+  alone and what named its faces stays, shown as failed with its reason, to be repaired.
 - What counts as *built on*: a feature on a body that is gone (so the first feature of a
   part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
   feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted

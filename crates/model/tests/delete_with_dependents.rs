@@ -45,6 +45,8 @@ fn a_cut_with_a_chamfer_on_its_edges_names_it_and_one_undo_brings_both_back() {
     assert_eq!(plan.rows, [cut, tool, chamfer], "in the tree's order");
     assert_eq!(plan.question(), "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them");
     assert_eq!(plan.confirm_label(), "Delete 3");
+    // The Chamfer only names the keyway's faces: Cut 1 can also go alone, and the Chamfer fails.
+    assert_eq!(plan.alone_label(), Some("Delete Cut 1 only"));
     let before = doc.items().to_vec();
     let (selection, message) = doc.delete_planned(&plan).unwrap();
     assert_eq!(message, "Deleted 3 rows: Cut 1, Box 2 and Chamfer 1");
@@ -82,6 +84,7 @@ fn the_first_feature_of_a_part_takes_the_whole_part_as_shift_delete_does() {
     let other = doc.add(ShapeKind::Sphere);
     let plan = plan(&doc, &[block]);
     assert_eq!(plan.rows.len(), 5);
+    assert_eq!(plan.alone_label(), None, "the Cut cannot stand without its stock");
     assert_eq!(
         plan.question(),
         "Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Chamfer 1? Box 2 goes with them. That is all of Part 1, as Shift+Delete"

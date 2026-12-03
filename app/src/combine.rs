@@ -436,6 +436,24 @@ impl State {
         }
     }
 
+    /// "Delete Cut 1 only": the selected rows as before v0.34, when the plan is still current;
+    /// what was built on them stays and shows as failed with its reason.
+    pub(super) fn delete_alone(&mut self, plan: &solid_model::DeletePlan) -> String {
+        if plan.alone_label().is_none() || plan.revision() != self.doc.revision() {
+            return "The document changed while Delete asked. Nothing was deleted; press Delete again".into();
+        }
+        match self.doc.delete_rows(&plan.selected, &self.headings) {
+            Err(reason) => reason,
+            Ok((selection, message, _)) => {
+                self.selection = selection;
+                self.picks.clear();
+                self.part_owners.clear();
+                self.unmapped_view_rows.clear();
+                message
+            }
+        }
+    }
+
     pub(super) fn delete_whole_parts(&mut self) -> String {
         if self.selection.is_empty() { return "Select something to delete".into(); }
         let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();

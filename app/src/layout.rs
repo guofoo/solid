@@ -248,6 +248,7 @@ script_mod! {
                     delete_prompt := Bar{visible: false
                         delete_question := Label{text: ""}
                         delete_confirm := Button{text: "Delete"}
+                        delete_alone := Button{visible: false text: "Delete only"}
                         delete_cancel := Button{text: "Cancel"}
                     }
                     plane_choice := Bar{visible: false
