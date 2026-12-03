@@ -202,7 +202,9 @@ fn a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names() 
 
 #[test]
 fn a_timed_out_fillet_keeps_the_entered_radius_and_the_picked_edge_name() {
-    let (mut s, body, mesh) = box_scene();
+    let (mut s, body, _) = box_scene();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    s.accept_body(body, Ok(mesh.clone()));
     let point = mesh.edge_info[0].middle;
     let name = mesh.edge_name_at(0, point).unwrap();
     s.pick_part(Some(PickedPart { body, part: Part::Edge(0), point, normal: [0.; 3] }), false);
