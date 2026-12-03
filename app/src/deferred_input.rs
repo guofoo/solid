@@ -545,8 +545,8 @@ impl App {
                 FieldExit::Blur(input.text())
             };
             if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
-                self.dimension_edit.as_ref().is_some_and(|p| p.submitted.0 == owner &&
-                    p.submitted.1 == field && p.submitted.2 == *text))
+                self.dimension_edit.as_ref().and_then(|p| p.submitted.as_ref()).is_some_and(|p| p.0 == owner &&
+                    p.1 == field && p.2 == *text))
             {
                 continue;
             }

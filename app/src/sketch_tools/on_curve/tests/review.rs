@@ -148,3 +148,62 @@ fn undo_at_the_history_limit_says_so() {
     assert!(!said.contains("as it was opened"), "{said}");
     assert!(said.contains("history's limit") && said.contains("can no longer be undone"), "{said}");
 }
+
+/// 500 lines, each 10 mm long at y = 2, 4, ... 1000: a large sketch, read from a file.
+fn five_hundred_lines() -> solid_model::Document {
+    use std::fmt::Write as _;
+    let (mut points, mut curves) = (String::new(), String::new());
+    for i in 1..=500 {
+        let d = if i == 1 { "" } else { "," };
+        let y = 2 * i;
+        write!(points, r#"{d}{{"id":{},"at":[0,{y}]}},{{"id":{},"at":[10,{y}]}}"#, 2 * i - 1, 2 * i).unwrap();
+        write!(curves, r#"{d}{{"id":{i},"number":{i},"type":"line","a":{},"b":{}}}"#, 2 * i - 1, 2 * i).unwrap();
+    }
+    solid_model::Document::from_json(&format!(r#"{{"format":"solid-document","version":31,"units":"mm","next_id":2,
+        "items":[{{"id":1,"name":"Sketch 1","position":[0,0,0],"rotation":[0,0,0],"color":[138,160,186],"visible":true,
+        "sketch":{{"plane":"xy","points":[{points}],"curves":[{curves}],"constraints":[],"outlines":[],"next_ids":[1001,501,1]}}}}]}}"#)).unwrap()
+}
+
+/// Ruling 7 of N-095: a point placed in a large sketch is tied by the document and solved on the
+/// sketch worker, as a dimension edit is. Measured in counts and CPU time of the window's thread,
+/// with the drawing solved on that thread (as before) and on the worker.
+#[test]
+fn a_point_placed_in_a_large_sketch_is_solved_on_the_sketch_worker() {
+    use makepad_widgets::makepad_draw::makepad_platform::makepad_hal::clock::thread_cpu_ns;
+    let mut measured = Vec::new();
+    for here in [true, false] {
+        crate::dimension_edit::DRAW_HERE.set(here);
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.doc = five_hundred_lines();
+        app.s.selection = vec![1];
+        assert!(app.command(&mut cx, crate::Command::Sketch(crate::features::SketchCommand::Edit)));
+        press(&mut cx, &mut app, ids!(sketch_point));
+        let revision = app.s.doc.revision();
+        let start = thread_cpu_ns();
+        viewport(&mut cx, &mut app, ViewportAction::SketchClick { point: [5., 500.], raw: [5.2, 500.2], reach: 1., snap: Snap::Grid, additive: false, double: false });
+        let mut window = thread_cpu_ns() - start;
+        // Edits solved on the window's thread while the click was handled.
+        let here_edits = usize::from(app.s.doc.revision() != revision);
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.dimension_edit.is_some() {
+            let start = thread_cpu_ns();
+            app.finish_dimension_edit(&mut cx);
+            if app.dimension_edit.is_none() { window += thread_cpu_ns() - start; }
+            assert!(std::time::Instant::now() < deadline, "waiting for the sketch worker's answer");
+            std::thread::yield_now();
+        }
+        let p = crate::features::sketch(&app.s.doc, 1).unwrap().free_points()[0].0;
+        assert_eq!(ties_of(&app, 1, p), [250], "{}", status(&cx, &app));
+        assert!(status(&cx, &app).starts_with("Point added: 1 coincident"), "{}", status(&cx, &app));
+        // One Undo takes the point and its tie.
+        app.command(&mut cx, crate::Command::Undo);
+        assert!(crate::features::sketch(&app.s.doc, 1).unwrap().free_points().is_empty());
+        measured.push((here_edits, window));
+    }
+    crate::dimension_edit::DRAW_HERE.set(false);
+    let [(before_edits, before), (after_edits, after)] = measured[..] else { unreachable!() };
+    eprintln!("500 lines, a Point on Line 250: on the window's thread {before_edits} edit, {} us of CPU; \
+        with the worker {after_edits} edits, {} us", before / 1000, after / 1000);
+    assert_eq!((before_edits, after_edits), (1, 0));
+    assert!(after < before, "{after} ns against {before} ns");
+}

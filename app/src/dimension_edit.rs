@@ -12,6 +12,8 @@ type Answer = (
     (String, Option<PreparedDisplay>),
     Option<SketchEditResult>,
     bool,
+    // A drawing committed on the worker comes back with the draft it leaves (N-095).
+    Option<Box<Drawing>>,
 );
 
 struct DisplayInput {
@@ -62,12 +64,31 @@ impl DisplayInput {
 pub(super) struct Pending {
     revision: u64,
     ready: solid_worker::Reply<Answer>,
-    pub(super) submitted: (ItemId, Field, String),
+    /// The field and the text a dimension edit was asked with; none for a drawing.
+    pub(super) submitted: Option<(ItemId, Field, String)>,
 }
 
 // Keep ordinary dimension edits synchronous. The nonlinear solve grows
 // substantially on large sketches, including ones with independent outlines.
 const LARGE_SKETCH: usize = 64;
+
+#[cfg(test)]
+thread_local! {
+    /// A test measures the drawing solved on the window's own thread, as before N-095.
+    pub(super) static DRAW_HERE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub(super) fn drawn_here() -> bool {
+    #[cfg(test)]
+    return DRAW_HERE.get();
+    #[cfg(not(test))]
+    false
+}
+
+/// A sketch whose edits are solved on the sketch worker.
+pub(super) fn large(sketch: &solid_model::Sketch) -> bool {
+    sketch.curves.len().max(sketch.constraints.len()) >= LARGE_SKETCH
+}
 
 #[cfg(test)]
 thread_local! {
@@ -96,18 +117,36 @@ impl App {
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
             return false;
         };
-        if text == shown
-            || !features::sketch(&self.s.doc, id).is_some_and(|sketch| {
-                sketch.curves.len().max(sketch.constraints.len()) >= LARGE_SKETCH
-            })
-        {
+        if text == shown || !features::sketch(&self.s.doc, id).is_some_and(large) {
             return false;
         }
         debug_assert!(self.dimension_edit.is_none());
-        let doc = self.s.doc.file_snapshot();
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
+        self.spawn_sketch_edit(cx, id, Some(submitted), move |doc| {
+            let message = if let Some(pose) = pose {
+                doc.edit_on_part(id, Some(&pose), |doc| Ok(apply_field(doc, id, field, &text)))
+                    .unwrap_or_else(|error| error)
+            } else {
+                apply_field(doc, id, field, &text)
+            };
+            (message, None)
+        });
+        true
+    }
+
+    /// Solve an edit of sketch `id` on the sketch worker while input is held (a dimension of a
+    /// large sketch, or a drawing committed in one, N-095); `finish_dimension_edit` takes the
+    /// answer in the order it was asked.
+    pub(super) fn spawn_sketch_edit(
+        &mut self,
+        cx: &mut Cx,
+        id: ItemId,
+        submitted: Option<(ItemId, Field, String)>,
+        edit: impl FnOnce(&mut Document) -> (String, Option<Box<Drawing>>) + Send + 'static,
+    ) {
+        let doc = self.s.doc.file_snapshot();
         let revision = self.s.doc.revision();
         let display = self
             .s
@@ -132,22 +171,15 @@ impl App {
                     gate.recv_timeout(worker_failures::GATE_WAIT)
                         .expect("waiting for the dimension test gate");
                 }
-                let (result, edit) = doc.edit_sketch(id, |doc| {
+                let ((message, drawing, prepared), result) = doc.edit_sketch(id, |doc| {
                     let revision = doc.revision();
-                    let message = if let Some(pose) = pose {
-                        doc.edit_on_part(id, Some(&pose), |doc| {
-                            Ok(apply_field(doc, id, field, &text))
-                        })
-                        .unwrap_or_else(|error| error)
-                    } else {
-                        apply_field(doc, id, field, &text)
-                    };
+                    let (message, drawing) = edit(doc);
                     let prepared = display
                         .filter(|_| revision != doc.revision())
                         .and_then(|input| input.prepare(doc, id));
-                    (message, prepared)
+                    (message, drawing, prepared)
                 });
-                (result, edit, sketch_timing::take_frame_request())
+                ((message, prepared), result, sketch_timing::take_frame_request(), drawing)
             },
             SignalToUI::set_ui_signal,
         );
@@ -165,7 +197,6 @@ impl App {
                 self.refresh_selection_panels(cx);
             }
         }
-        true
     }
 
     pub(super) fn finish_dimension_edit(&mut self, cx: &mut Cx) {
@@ -178,14 +209,25 @@ impl App {
             Err(TryRecvError::Disconnected) => Err(solid_worker::Exit::Stopped),
         };
         let pending = self.dimension_edit.take().unwrap();
+        let drawing = pending.submitted.is_none();
         if self.s.doc.revision() != pending.revision {
-            self.status(cx, "The sketch changed. Enter the dimension again");
+            self.status(cx, if drawing { "The sketch changed. Draw it again" } else { "The sketch changed. Enter the dimension again" });
             self.refresh_selection_panels(cx);
         } else {
             match answer {
-                Ok(((message, prepared), edit, trace_frame)) => {
+                Ok(((message, prepared), edit, trace_frame, drawn)) => {
                     if trace_frame {
                         sketch_timing::arm_frame();
+                    }
+                    if let (Some(drawn), Some(e)) = (drawn, self.s.editor.as_mut()) {
+                        e.drawing = *drawn;
+                    }
+                    if drawing {
+                        let committed = edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit));
+                        self.sketch_status(cx, &message, None);
+                        if committed { self.prepared_dimension_display = prepared; }
+                        self.document_changed(cx);
+                        return;
                     }
                     self.status(cx, &message);
                     if edit.is_some_and(|edit| self.s.doc.commit_sketch_edit(edit)) {

@@ -413,6 +413,20 @@ impl App {
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
+                // In a large sketch the drawing and its ties are solved on the sketch worker,
+                // as a dimension edit is (N-095); input is held until the answer.
+                if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
+                    let id = e.id;
+                    let mut drawing = Box::new(e.drawing.clone());
+                    self.spawn_sketch_edit(cx, id, None, move |doc| {
+                        let message = match pose {
+                            Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
+                            None => drawing.commit(doc, id, effect),
+                        };
+                        (message, Some(drawing))
+                    });
+                    return;
+                }
                 if let Some(pose)=pose {
                     self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
                 } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
