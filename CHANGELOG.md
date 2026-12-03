@@ -16,6 +16,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Pick two round support edges with Dimension for a reference distance between their
   centres. To measure just one support edge, click it and then click empty space.
   Dimensions that hold a distance to a round edge use file version 39.
+- The Hole panel keeps the offset you are typing while it refreshes the face coordinates.
+  Features still being checked after a failure are reported as being checked.
 
 **Known problems**
 
