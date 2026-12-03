@@ -109,10 +109,13 @@ injected violations and found each catching one form in seven):
   bound in the same file, and none compares elapsed time with a number. It cannot hold a
   value that comes from another file. The deliberate short waits of `disk.rs` and
   `display_worker.rs` are listed in it by name.
-- `tests::temp_places`: no test code mentions `std::env::temp_dir`, a literal `/tmp` or
-  `/private/tmp` path, or `TMPDIR`; a test takes its folder from `TempPlace` (decision
-  N-092). It cannot hold a path put together from pieces or a temporary folder reached
-  through another library.
+- `tests::temp_places`: no Rust file of the repository (every one but `vendor/`, `docs/`,
+  `target/` and hidden folders, so a new crate is read without being listed) names
+  `std::env::temp_dir` in code however it is spelt or imported, a string that is a path under
+  `/tmp`, `/var/tmp`, `/private/tmp` or `/var/folders`, or a read of `TMPDIR`, comments and
+  other strings aside; a test takes its folder from `TempPlace` (decisions N-092, N-095). It
+  cannot hold a path put together from pieces, or a temporary folder reached through another
+  library, a macro or a child program.
 
 Each guard has a self-test that gives it the forbidden forms as text. A guard is a net
 with holes of a known shape, not a proof: a review still reads for what it cannot hold.
