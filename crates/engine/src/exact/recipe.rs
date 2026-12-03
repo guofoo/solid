@@ -803,6 +803,16 @@ fn feature_copies(
     depth: usize,
     origins: &mut super::names::Origins,
 ) -> Result<Option<Vec<NodeId>>, BuildError> {
+    if depth > super::MAX_DEPTH { return Err(explain(format!("more than {} modelling steps", super::MAX_DEPTH))); }
+    if let Solid::Placed { solid, position, rotation } = tool {
+        if let Some(mut copies) = feature_copies(graph, worker, solid, stop, depth + 1, origins)? {
+            for copy in &mut copies {
+                *copy = placed(graph, *copy, *position, *rotation, [1.; 3])?;
+            }
+            return Ok(Some(copies));
+        }
+        return Ok(None);
+    }
     let Solid::Tagged { tag, solid } = tool else { return Ok(None) };
     if !tag.repeat_tool { return Ok(None); }
     let mut places = Vec::new();
@@ -812,31 +822,37 @@ fn feature_copies(
         places.push((*position, *rotation));
         core = solid;
     }
-    match core {
-        Solid::Mirror { offset, keep: true, .. } if offset.is_finite() => {}
-        Solid::Pattern { count, .. } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(count) => {}
+    let seed = match core {
+        Solid::Mirror { solid, offset, .. } if offset.is_finite() => solid,
+        Solid::Pattern { solid, count, .. } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(count) => solid,
         _ => return Ok(None),
-    }
+    };
     let owner = tag.item;
     let first = graph.len();
     let outer = origins.current_item.replace(owner);
     let mut copies = (|| -> Result<Vec<NodeId>, BuildError> {
+        let sources = match feature_copies(graph, worker, seed, stop, depth + 1, origins)? {
+            Some(copies) => copies,
+            None => vec![lower(graph, worker, seed, stop, depth + 1, origins)?],
+        };
         let identity = || Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
         match core {
-            Solid::Mirror { solid, plane, offset, .. } => {
-                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+            Solid::Mirror { plane, offset, keep, .. } => {
                 let (plane, center) = match plane {
                     Plane3::Xy => (g::MirrorPlane::Xy, [0., 0., *offset]),
                     Plane3::Xz => (g::MirrorPlane::Xz, [0., *offset, 0.]),
                     Plane3::Yz => (g::MirrorPlane::Yz, [*offset, 0., 0.]),
                 };
-                let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
                 origins.copy_counts.insert(owner, 2);
-                origins.instance(graph, image, owner, 1, worker);
-                Ok(vec![source, image])
+                let mut copies = if *keep { sources.clone() } else { Vec::new() };
+                for source in sources {
+                    let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
+                    origins.instance(graph, image, owner, 1, worker);
+                    copies.push(image);
+                }
+                Ok(copies)
             }
-            Solid::Pattern { solid, step, count } => {
-                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+            Solid::Pattern { step, count, .. } => {
                 origins.copy_counts.insert(owner, *count);
                 let mut copies = Vec::new();
                 for i in 0..*count {
@@ -845,9 +861,11 @@ fn feature_copies(
                         let (at, rotate) = step.placement(i);
                         Op::Place { at, rotate, scale: [1.; 3] }
                     };
-                    let copy = node(graph, op, &[source])?;
-                    origins.instance(graph, copy, owner, i, worker);
-                    copies.push(copy);
+                    for &source in &sources {
+                        let copy = node(graph, op.clone(), &[source])?;
+                        origins.instance(graph, copy, owner, i, worker);
+                        copies.push(copy);
+                    }
                 }
                 Ok(copies)
             }

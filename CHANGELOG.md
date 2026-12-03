@@ -4,6 +4,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
+- A mirrored or patterned cut that builds exactly with separate cutters stays exact
+  when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
+  the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
   corner closes the outline and keeps each typed dimension. Escape or double-click
