@@ -345,7 +345,7 @@ impl App {
                     {
                         // A newly picked named face can move in the edited recipe. Keep its
                         // picture until the named result can resolve it unambiguously.
-                        if !final_answer && old.is_some_and(|b| b.mesh.named_root.is_some()) { continue; }
+                        if !final_answer && old.is_some_and(|b| b.mesh.has_named_topology()) { continue; }
                         self.queue_replacement(cx, id, mesh.clone(), final_answer);
                         continue;
                     }

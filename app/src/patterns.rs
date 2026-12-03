@@ -378,7 +378,7 @@ impl State {
                     let (at,diameter,rotation) = (*at,*diameter,hole.rotation);
                     let name = hole.pick_names.first().cloned().flatten();
                     let cached = self.hole_inputs.get(source)
-                        .filter(|m| name.is_none() || m.named_root == Some(*source)).cloned();
+                        .filter(|m| name.is_none() || m.has_topology_for(*source)).cloned();
                     let layout = Arc::new(std::sync::OnceLock::new());
                     self.pending_pattern.as_mut().unwrap().layout = Some(layout.clone());
                     self.modifier_worker.as_ref().unwrap().submit_task(move |engine,stop| {

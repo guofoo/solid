@@ -73,7 +73,7 @@ impl State {
         let Part::Face(index) = part else { return Err(PICK_SECTION_FACE) };
         let (item, mesh) = self.pickable_body(body)?;
         let matrix = self.scene_matrix(item);
-        let face = mesh.face_info.get(index as usize)
+        let face = mesh.face(index)
             .and_then(|face| measurement::PlaneAt::from_face(&matrix, face))
             .ok_or("Section needs a flat face")?;
         self.section.face_normal = Some(face.normal);

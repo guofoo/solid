@@ -1,6 +1,8 @@
 //! The document: its items, the edits on them, and undo/redo.
 
 mod part_names;
+mod surface_picks;
+pub use surface_picks::PickedSurface;
 mod planes;
 pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;

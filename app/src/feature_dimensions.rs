@@ -69,12 +69,11 @@ impl Inspector {
             let at = body
                 .and_then(|body| {
                     let mesh = &s.bodies.get(&body.id)?.mesh;
-                    let surface = mesh.face_names.iter().zip(&mesh.face_info).find(|(name, _)| {
-                        name.as_ref().is_some_and(|n| n.faces.iter().any(|f| f.item == item.id))
-                    });
+                    let surface = mesh.faces_made_by(|maker| maker == item.id)
+                        .find_map(|face| mesh.face(face));
                     Some(apply(
                         &s.scene_matrix(body),
-                        surface.map_or(mesh.centre, |(_, face)| face.middle),
+                        surface.map_or(mesh.centre, |face| face.middle),
                     ))
                 })
                 .unwrap_or_else(|| apply(&features::world_matrix(&s.doc, item.id), [0.; 3]));

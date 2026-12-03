@@ -254,9 +254,8 @@ impl State {
     }
 
     fn flat_pick(&self, pick: &PickedPart) -> Option<FacePick> {
-        let Part::Face(i) = pick.part else { return None };
         let body = self.bodies.get(&pick.body).filter(|b| b.current)?;
-        Some(FacePick { point: pick.point, normal: body.mesh.face_info.get(i as usize)?.normal? })
+        Some(FacePick { point: pick.point, normal: body.mesh.flat_face_normal(pick.mesh_hit().part)? })
     }
 
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
@@ -305,7 +304,7 @@ impl State {
                 .bodies
                 .get(&body)
                 .filter(|b| b.current)
-                .and_then(|b| b.mesh.edge_info.get(i as usize))
+                .and_then(|b| b.mesh.edge(i))
                 .ok_or(need)?;
             edges.push(edge.middle);
         }
@@ -416,10 +415,7 @@ impl State {
             }
         }
         if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
-            tag.picks=self.picks.iter().map(|p|match p.part {
-                Part::Face(i)=>mesh.face_name(i as usize).cloned(),
-                Part::Edge(i)=>mesh.edge_name_at(i as usize,p.point),
-            }).collect();
+            tag.picks = self.picks.iter().map(|p| mesh.pick_name(p.mesh_hit())).collect();
         }
         let names = tag.picks.clone();
         let solid = feature.tagged(tag);
@@ -455,12 +451,12 @@ impl State {
         let Some(mesh) = mesh else { return self.insert_modifier(pending, None) };
         if pending.repair {
             let pick = mesh.repaired_hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
-            let mut notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
+            let mut notice = self.doc.repick_notice(body, &pick, mesh.captured_picks())?;
             if let Some((_, kept)) = mesh.repaired_hole_entry {
                 if !notice.ends_with('.') { notice.push('.'); }
                 notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
             }
-            if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
+            if !self.doc.apply_repick(body, &pick,mesh.captured_picks().to_vec()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {
@@ -476,7 +472,7 @@ impl State {
     fn insert_modifier(&mut self, pending: PendingModifier, mesh: Option<Arc<Mesh>>) -> Option<String> {
         let body = pending.body;
         let hole = matches!(pending.modifier, Modifier::Hole(_));
-        let names = mesh.as_ref().map_or(pending.names, |mesh| mesh.captured.clone());
+        let names = mesh.as_ref().map_or(pending.names, |mesh| mesh.captured_picks().to_vec());
         self.doc.begin_group();
         let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body, pending.size));
         if let Some(id) = id { self.doc.set_pick_names(id, names); }
@@ -538,7 +534,7 @@ impl SketchFaceQuery {
             HINT_FACE_SCANS.with(|count| count.set(count.get() + 1));
             mesh.hole_entry(at).is_some_and(|(face, entry)|
                 dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
-                mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
+                mesh.face(face).and_then(|face| face.normal).is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
         })
     }
 }

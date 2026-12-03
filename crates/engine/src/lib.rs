@@ -52,7 +52,7 @@ mod placement;
 mod face_plane;
 mod part_reference;
 mod mesh_pick;
-pub use mesh_pick::{MeshHit, MeshPart};
+pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
@@ -309,7 +309,7 @@ pub struct Mesh {
     pub exact: bool,
     pub(crate) approximation: std::sync::OnceLock<approximation::Approximation>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
-    pub named_root: Option<u64>,
+    pub(crate) named_root: Option<u64>,
     /// Local placement answer to a sketch plane query on the geometry worker.
     pub sketch_frame: Option<SketchFrame>,
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
