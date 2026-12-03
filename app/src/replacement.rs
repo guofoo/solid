@@ -184,7 +184,7 @@ impl App {
     pub(super) fn hole_coordinate_pending(&self, owner: ItemId, field: Field) -> bool {
         if !matches!(field, Field::Size(2 | 3)) { return false; }
         if self.s.doc.cylinder_hole(owner).is_some() {
-            return self.s.doc.inputs_of(owner).first()
+            return self.s.cylinder_hole_guide(owner).is_none() && self.s.doc.inputs_of(owner).first()
                 .is_some_and(|input| self.s.nested_builds.pending.contains(&input.id))
                 && !self.s.nested_worker.as_ref().is_some_and(DisplayWorker::stopped);
         }
