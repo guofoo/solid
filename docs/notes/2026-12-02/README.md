@@ -92,6 +92,17 @@ for the rest (N-084). Every change under `vendor/` is reviewed by the architect 
 five facade commits so far, on `exact1` and `exacttime`, all accepted; the kernel proper has
 not been changed.
 
+**The first release check for v0.32 failed at 19:10**, on `f326016`: all 32 demo scripts
+passed, and the test run did not compile. Two tests written on other branches (`trueups`:
+`crates/engine/tests/finish.rs`; `truth2`: `crates/engine/tests/touching_tools.rs`) built a
+Hole with the fields it had before `v032` changed them (`seed` became an `Option`, `ends` was
+added). Git had merged all three as text without a conflict, and the architect's check after
+each merge built the app and not the tests. Repaired by the architect in `dd7bf92` (two
+call sites), every test target compiled, the two files run (42 and 10 passed), and the check
+started again. The product's code was not affected, so the fifth by-hand session, which runs
+on a build of `3e775d6`, stands. From now on every merge is followed by
+`cargo test --release --offline --no-run`.
+
 ## The checks, and where their findings went
 
 | Check | Result | File |
@@ -129,7 +140,8 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
 - The architect's mistakes of the day: a gate that built in the main checkout and replaced the
   binary under a tester; a launcher script edited while six runs started from it were alive;
   a "passed on rerun" from an engineer that was noted and not assigned, which later failed the
-  gate; asking whether to save these notes; and telling the load engineer to leave the files of
+  gate; merging three branches that agreed as text and not as code, and checking only that
+  the app built; asking whether to save these notes; and telling the load engineer to leave the files of
   another branch alone without assigning their test clocks to anyone, which review E found.
 - One Codex review was stopped by its provider's content filter while reading source. The
   architect's attempt to reword and relaunch it was refused by the permission system; the same
