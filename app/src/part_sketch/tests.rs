@@ -570,4 +570,7 @@ fn command_first_round_edges_make_one_reference_between_centres_and_still_measur
     assert!(message.contains("3 mm"), "{message}");
     let message = fields::apply_field(&mut s.doc, sketch, Field::RoundMeasure(gap), "Farthest side");
     assert!(message.contains("13 mm"), "{message}");
+    let panel = s.sketch_panel(sketch);
+    assert!(panel.rows.contains(&(gap, "Distance Point 3 to the farthest side of the rim of Hole 1 = 13 mm".into())));
+    assert!(panel.fields.contains(&("Measure to", "Farthest side".into())));
 }

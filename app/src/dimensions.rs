@@ -559,7 +559,7 @@ impl State {
             .constraints
             .iter()
             .filter_map(|&(k, c)| {
-                let mut name = sk.constraint_label(k, c)?;
+                let mut name = self.doc.sketch_constraint_label(id, k, c)?;
                 if !names.insert(name.clone()) {
                     name = format!("{name} (#{k})");
                 }
