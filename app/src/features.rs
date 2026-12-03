@@ -318,7 +318,7 @@ impl State {
             }
             let message = e.drawing.finish_chain(&mut self.doc, id);
             if e.drawing.in_progress() {
-                return Err(message.unwrap_or_else(|| "Finish drawing the path before making the feature.".into()));
+                return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the feature.".into()));
             }
         }
         let closed = sketch(&self.doc, id).is_some_and(Sketch::has_closed_profile);
@@ -333,6 +333,7 @@ impl State {
             self.doc.sketch_buildable(id)?;
         }
         self.finish_sketch();
+        self.sketch_face_query = None;
         self.selection = vec![id];
         Ok(())
     }

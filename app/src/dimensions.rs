@@ -344,6 +344,12 @@ impl Command {
             (Self::Dimension, [C(a), C(b)]) if line(*a) && line(*b) => {
                 Constraint::Angle(*a, *b, g.line_angle(*a, *b).map_err(|e| e.message)?)
             }
+            (Self::Dimension, [C(a), C(b)]) if line(*a) && round(*b) || line(*b) && round(*a) => {
+                let (side, round) = if line(*a) { (*a, *b) } else { (*b, *a) };
+                let centre = curve(round).unwrap().center().unwrap();
+                let at = point(g, centre);
+                Constraint::DistanceToLine(centre, side, length(sub(at, foot(at, line_ends(side)))))
+            }
             _ => return Err(self.need().into()),
         };
         Ok(vec![c])

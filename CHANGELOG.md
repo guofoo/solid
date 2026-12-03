@@ -20,7 +20,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A corner wins a click only close to its screen position, so a short side's
   middle can be picked. Sketch datums use their names, including Origin. In
   Dimension, click a line and another item for a gap or angle, or click empty
-  space after the line for its length.
+  space after the line for its length. A distance from Origin to a support edge
+  measures the part.
 
 ## v0.33.1: sketch habits from the fifth by-hand session, and what the README's reader found (2026-12-03)
 

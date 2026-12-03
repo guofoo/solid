@@ -960,9 +960,11 @@ fn distances_and_an_angle_between_part_edges_alone_measure_the_part_and_never_dr
     let (top, bottom, right) = (ids[0], ids[1], ids[2]);
     let Some(solid_engine::Curve::Line { a, b }) = doc.sketch_geometry(sk).unwrap().curves.iter()
         .find(|r| r.0 == top).map(|r| r.1) else { panic!() };
+    let before = doc.revision();
+    assert!(doc.sketch_constrain(sk, Constraint::Parallel(top, bottom)).unwrap_err().contains("redundant"));
+    assert_eq!(doc.revision(), before);
     let labels = doc.sketch_constrain_many(sk, &[
         Constraint::DistanceToLine(a, bottom, 60.),
-        Constraint::Parallel(top, bottom),
         Constraint::Distance(a, b, 80.),
         Constraint::Angle(top, right, 90.),
     ]).unwrap();
@@ -979,10 +981,10 @@ fn distances_and_an_angle_between_part_edges_alone_measure_the_part_and_never_dr
     let g = built.sketch_geometry.as_ref().unwrap();
     let value = |k| g.constraints.iter().find(|r| r.0 == k).and_then(|r| r.1.dimension_value()).unwrap();
     assert!((value(labels[0]) - 90.).abs() < 1e-6, "{}", value(labels[0]));
-    assert!((value(labels[2]) - 120.).abs() < 1e-6, "{}", value(labels[2]));
-    let angle = value(labels[3]);
+    assert!((value(labels[1]) - 120.).abs() < 1e-6, "{}", value(labels[1]));
+    let angle = value(labels[2]);
     assert!((angle - 90.).abs() < 1e-6 || (angle - 270.).abs() < 1e-6, "{angle}");
-    for k in [labels[0], labels[2], labels[3]] {
+    for k in labels {
         assert!(reopened.sketch_set_dimension(sk, k, 50.).is_err());
     }
 }

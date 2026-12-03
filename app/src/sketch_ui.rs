@@ -193,11 +193,11 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if was_editing && self.s.editor.is_none()
-            && matches!(command, SketchCommand::Sections(sections::Sections::Sweep | sections::Sections::Loft))
-            && self.feature_pick_command(cx, Command::Sketch(command))
-        {
-            return;
+        if was_editing && self.s.editor.is_none() && self.s.selection.len() == 1 {
+            if let SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft)) = command {
+                self.begin_feature_pick(cx, crate::commands::picking::FeaturePicker::Sections(tool));
+                return;
+            }
         }
         if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
             if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {

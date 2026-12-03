@@ -168,6 +168,7 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
         (vec![C(1)], Constraint::Length(1, 60.)),
         (vec![P(2), P(3)], Constraint::Distance(2, 3, 40.)),
         (vec![C(1), P(5)], Constraint::DistanceToLine(5, 1, 15.)),
+        (vec![C(1), C(5)], Constraint::DistanceToLine(5, 1, 15.)),
         (vec![C(5)], Constraint::Diameter(5, 10.)),
         (vec![C(2), C(1)], Constraint::Angle(2, 1, 90.)),
     ] {

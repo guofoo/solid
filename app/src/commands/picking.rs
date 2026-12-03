@@ -47,7 +47,7 @@ impl FeaturePicker {
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.reference_plane().is_some())),
             Self::Rib | Self::Cut => rows.is_empty() ||
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.is_body())),
-            Self::Sections(_) => rows.len() < 2,
+            Self::Sections(_) => false,
             _ => rows.is_empty() && state.picks.is_empty(),
         }
     }
@@ -128,7 +128,7 @@ impl FeaturePicker {
 }
 
 impl App {
-    pub(crate) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+    pub(super) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command) -> bool {
         let request = FeaturePicker::from_command(command);
         if self.s.editor.is_some() || request.is_some() && self.s.pending_feature_name().is_some() {
             return false;
@@ -144,9 +144,11 @@ impl App {
             self.s.feature_pick = None;
         }
         let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
-        if matches!(tool, FeaturePicker::Sections(_)) && self.s.doc.remaining_item_ids() == 0 {
-            return false;
-        }
+        self.begin_feature_pick(cx, tool);
+        true
+    }
+
+    pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
         self.s.choose_tool(Tool::Select);
         if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
@@ -156,7 +158,6 @@ impl App {
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, tool.next_pick(&self.s));
         self.document_changed(cx);
-        true
     }
 
     pub(super) fn accept_hole_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
