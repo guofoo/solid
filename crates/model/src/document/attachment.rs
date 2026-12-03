@@ -38,12 +38,26 @@ pub(super) fn inverse(pose: Pose) -> Pose {
 }
 
 impl Item {
+    /// What this item stands on besides its inputs, by kind: one list for what it waits for when
+    /// one of them fails (`Document::support_ids`, the history) and for what Delete reads
+    /// (`Document::references_of`, N-097).
+    pub(super) fn supports(&self) -> Vec<(super::Reference, ItemId)> {
+        use super::Reference;
+        let mut out = Vec::new();
+        if let Some(sketch) = self.sketch() {
+            if let Some(a) = &sketch.attachment { out.push((Reference::Attachment, a.target)); }
+            out.extend(sketch.projected_sources.values().flatten().map(|&t| (Reference::Projection, t)));
+            if let Some((stock, _)) = sketch.fixed_stock { out.push((Reference::FixedStock, stock)); }
+        }
+        if let Some(link) = self.plane_link { out.push((Reference::PlaneLink, link.plane)); }
+        if let Some(plane) = self.reference_plane() {
+            out.extend(plane.support.faces().iter().map(|f| (Reference::PlaneSupport, f.target)));
+        }
+        out
+    }
+
     pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
-        self.sketch().and_then(|s| s.attachment.as_ref()).map(|a| a.target).into_iter()
-            .chain(self.sketch().into_iter().flat_map(|s| s.projected_sources.values().copied().flatten()))
-            .chain(self.sketch().and_then(|s| s.fixed_stock).map(|(stock, _)| stock))
-            .chain(self.plane_link.map(|link| link.plane))
-            .chain(self.reference_plane().into_iter().flat_map(|p| p.support.faces()).map(|f| f.target))
+        self.supports().into_iter().map(|(_, id)| id)
     }
 }
 

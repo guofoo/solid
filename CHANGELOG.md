@@ -50,14 +50,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   nothing. A view (Fit, the standard views) does not end the question. Where what is built
   on it only names its faces or edges, the bar also offers **Delete Cut 1 only**: Cut 1 goes
   alone and what named its faces stays, shown as failed with its reason, to be repaired.
-- What counts as *built on*: a feature on a body that is gone (so the first feature of a
-  part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
-  feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted
-  feature, a feature or sketch whose lasting name of a face or edge names a face the deleted
-  rows made (also in another part: "Fillet 2 in Part 2"), and a sketch or a Mirror on a deleted
-  Plane. A feature that merely comes later stays and is rebuilt on what is left; if it no
-  longer finds its place it shows as failed with its reason. Delete with nothing built on it,
-  and Shift+Delete, work as before, without a question. Several selected rows ask once.
+- What counts as *built on*, read from every way one row stands on another (decision
+  N-097): a feature on a body that is gone (so the first feature of a part takes the whole
+  part; the bar says "That is all of Part 1, as Shift+Delete" only when it is); a feature
+  that uses the deleted row as a tool or a sketch; a Pattern or Mirror of it; anything whose
+  lasting name of a face or edge names a face the deleted rows made, the faces at an edge's
+  ends included (also in another part: "Fillet 2 in Part 2"); a sketch on a face, a plane on
+  a face, a "(fixed)" sketch or an edge projected into a sketch on a plane, when the body it
+  was on is gone; a sketch or a Mirror on a deleted Plane; and a Hole on a round face when
+  what goes comes between the face's maker and the Hole ("Hole 1 is measured from an end of
+  a round face that what goes may make"). A Cut's or Union's tool goes with everything under
+  it (a filleted cutter with its box), and the bar names each. A row selected with its own
+  sketch goes with it. A feature that merely comes later stays and is rebuilt on what is
+  left; if it no longer finds its place it shows as failed with its reason. Delete with
+  nothing built on it, and Shift+Delete, work as before, without a question. Several
+  selected rows ask once.
+- What stays keeps its place in the world: the body that stays of an Intersect, or a sketch
+  left by a Hole, keeps the pose it had. A finish taken out passes its body on, and a sketch,
+  a plane or a projected edge that stood on the finish now stands on that body.
 - **A Fillet's or a Chamfer's edges can be changed.** Select it: the panel shows how many
   edges it has and **Edges** (also **Edit Edges** in the row's menu). Press it: the view shows
   the part as it was just before the feature, with its edges lit. Click an edge to add it,
@@ -77,8 +87,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
   is deleted on its own (as before); it goes with the feature when the feature goes as
   something built on another row.
-- Which rows Delete acts on, for a selection made in the view, is still worked out by the
-  window rather than asked of the document.
+- A Hole on a round face is named whenever a feature between the face's maker and the Hole
+  goes, also when that feature makes neither end (which end it makes is known only after a
+  build), and **Delete ... only** is then not offered: the Hole would be measured from
+  another end and move.
 - Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
   be changed this way yet, and a feature cannot be dragged in the tree.
 - Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
@@ -92,12 +104,6 @@ are, on this build:
 
 - **Delete can remove a Hole you did not mean.** Press Hole, click inside an existing bore
   (refused, rightly), then press Delete: the existing Hole goes.
-- **Delete can remove or leave what it did not name.** Deleting a Cut whose cutter was
-  filleted removes the cutter's box without naming it and leaves a Chamfer on its wall
-  failed; deleting the first feature of such a part says the whole part goes and leaves
-  the cutter as a part of its own. Deleting an Intersect's first body moves the body that
-  stays. Deleting the cut that made a cylinder's end moves a Hole measured from that end,
-  with no question. A "(fixed)" sketch keeps a deleted body as its part.
 - **Finish in Edges can discard what you changed.** If the exact body arrives while the
   edges are being chosen, Finish says "nothing changed" and keeps the old set. On a
   Fillet of all edges, adding one edge makes it a Fillet of that one edge. A Fillet whose
