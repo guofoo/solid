@@ -229,11 +229,9 @@ impl App {
         );
     }
 
-    fn sync_section_fields(&self, cx: &mut Cx) {
+    fn sync_section_fields(&mut self, cx: &mut Cx) {
         for (path, field) in SECTION_FIELDS {
-            self.ui
-                .text_input(cx, path)
-                .set_text(cx, &self.s.section.field_text(field));
+            self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
         }
         self.ui.check_box(cx, ids!(section_flip)).set_active(cx, self.s.section.flipped, Animate::No);
     }
@@ -242,6 +240,8 @@ impl App {
         self.s.toggle_section();
         if self.s.section.enabled {
             self.sync_section_fields(cx);
+        } else {
+            for (path, _) in SECTION_FIELDS { self.s.panel_text.forget(path[0]); }
         }
         self.sync_section(cx);
         self.view_status(
@@ -302,7 +302,7 @@ impl App {
 
     fn show_section_offset(&mut self, cx: &mut Cx) {
         let offset = self.s.section.field_text(SectionField::Offset);
-        self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
+        self.publish_panel_text(cx, ids!(section_offset), Some(panel_text::Binding::Section), &offset);
         self.sync_section(cx);
         self.view_status(cx, &format!("Section Offset {offset} mm"));
     }
@@ -316,6 +316,7 @@ impl App {
     }
 
     pub(super) fn choose_section_plane(&mut self, cx: &mut Cx, text: &str) {
+        self.s.panel_text.forget(live_id!(section_plane));
         self.apply_section_field(cx,SectionField::Plane,text);
         self.sync_section_fields(cx);
     }
@@ -335,13 +336,14 @@ impl App {
             } else {
                 continue;
             };
+            self.end_panel_input(cx, path[0], &exit);
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
                 self.apply_section_field(cx, field, &text);
             }
-            input.set_text(cx, &self.s.section.field_text(field));
+            self.publish_panel_text(cx, path, Some(panel_text::Binding::Section), &self.s.section.field_text(field));
         }
         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
             if self.s.editor.is_some() {

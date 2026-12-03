@@ -66,7 +66,7 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if self.start_dimension_edit(cx, id, field, shown, &exit) {
+            if self.start_field_edit(cx, key, id, field, shown, &exit) {
                 return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {

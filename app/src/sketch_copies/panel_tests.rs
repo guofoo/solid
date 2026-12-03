@@ -251,3 +251,29 @@ fn row_and_ring_values_are_refused_in_words_or_made_once() {
     let undone = app.s.doc.sketch_geometry(id).unwrap().curves.len();
     assert_eq!((once, twice, after_cancel, undone), (before + 1, before + 1, before + 1, before));
 }
+
+#[test]
+fn refreshing_an_edited_sketch_row_keeps_its_focused_count_and_updates_spacing() {
+    let (mut cx, mut app, sketch) = panel();
+    click(&mut app, &mut cx, ids!(sketch_row));
+    enter(&mut app, &mut cx, ids!(copy_count), "3");
+    enter(&mut app, &mut cx, ids!(copy_spacing), "8");
+    enter(&mut app, &mut cx, ids!(copy_direction), "X");
+    app.s.select_sketch(Some(Pick::Curve(1)), false);
+    app.document_changed(&mut cx);
+    let count = app.ui.text_input(&cx, ids!(copy_count));
+    assert_eq!(count.text(), "3");
+    count.set_key_focus(&mut cx);
+    count.set_text(&mut cx, "2 + 3");
+    let member = features::sketch(&app.s.doc, sketch).unwrap()
+        .pattern_for_member(SketchPatternMember::Curve(1)).unwrap().id();
+    app.s.doc.edit_sketch_pattern_members(sketch, member, SketchPatternLayout::Row {
+        count: [4, 1], spacing: [13., 10.], direction: SketchRowDirection::X,
+    }).unwrap();
+    app.document_changed(&mut cx);
+    assert_eq!(count.text(), "2 + 3");
+    assert_eq!(app.ui.text_input(&cx, ids!(copy_spacing)).text(), "13");
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.profile_of(sketch).unwrap().outlines.len(), 5);
+    assert_eq!(count.text(), "5");
+}

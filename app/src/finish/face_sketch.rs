@@ -174,7 +174,7 @@ impl App {
             self.pending_face_sketch = None;
             let answer = self.s.apply_face_sketch(body, sketch, at);
             if answer.is_ok() && sketch.is_none() {
-                self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+                self.publish_panel_text(cx, ids!(sketch_size), None, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if answer.is_ok() { self.document_changed(cx); }

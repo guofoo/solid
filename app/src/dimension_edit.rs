@@ -298,6 +298,30 @@ mod tests {
     }
 
     #[test]
+    fn an_uncommitted_second_dimension_survives_the_first_workers_answer() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = large_sketch();
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        let (release, gate) = std::sync::mpsc::channel();
+        app.dimension_gate = Some(gate);
+        commit(&mut app, &mut cx, 1, "2.5");
+        let key = app.s.shown_fields.iter().find(|(_, f, _)| *f == Field::Dimension(1)).unwrap().0;
+        let field = app.ui.text_input(&cx, &[key]);
+        field.set_key_focus(&mut cx);
+        field.set_text(&mut cx, "3.5");
+        release.send(()).unwrap();
+        settle(&mut app, &mut cx);
+        value(&app, 1, "2.5");
+        assert_eq!(field.text(), "3.5");
+        let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
+            TextInputAction::Returned(field.text(), Default::default())));
+        app.handle_actions(&mut cx, &actions);
+        settle(&mut app, &mut cx);
+        value(&app, 1, "3.5");
+    }
+
+    #[test]
     fn two_values_in_the_same_field_are_two_edits_even_with_a_held_worker() {
         for gone in [false, true] {
             let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
