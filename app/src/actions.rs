@@ -465,6 +465,14 @@ impl App {
     /// The properties panel's boxes and buttons, and the colour swatches.
     fn property_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
+        let rebuild = self.ui.widget(cx, ids!(rebuild));
+        if let Some(action) = actions.find_widget_action(rebuild.widget_uid()) {
+            if matches!(action.cast::<ButtonAction>(), ButtonAction::Clicked(_)) {
+                if let Some(id) = action.data.as_ref().and_then(|data| data.downcast_ref::<Option<ItemId>>()).copied().flatten() {
+                    self.command(cx, Command::Rebuild(id));
+                }
+            }
+        }
         if let Some(show) = self.ui.check_box(cx, ids!(sketch_marks)).changed(actions) {
             self.s.show_marks = show;
             self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, show, Animate::No);

@@ -77,6 +77,7 @@ pub(crate) enum Command {
     Pattern(patterns::PatternTool),
     Suppress(bool),
     RemoveFeature,
+    Rebuild(ItemId),
     RollBack,
     RollForward,
     UsePick,

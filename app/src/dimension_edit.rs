@@ -204,7 +204,6 @@ impl App {
                 }
             }
         }
-        self.wake_deferred_input(cx);
     }
 }
 
@@ -599,9 +598,9 @@ mod tests {
             app.finish_dimension_edit(&mut cx);
             std::thread::yield_now();
         }
-        app.replay_deferred_input(&mut cx);
+        assert_eq!(app.replay_deferred_input(&mut cx), 1);
         assert!(app.s.file.is_some());
-        app.replay_deferred_input(&mut cx);
+        assert_eq!(app.replay_deferred_input(&mut cx), 0);
         value(&app, 1, "2.5");
         crate::tests::wait_for_file(&mut cx, &mut app);
         assert_eq!(
@@ -618,6 +617,174 @@ mod tests {
                 .sketch_constraint_name(1, 1)
                 .unwrap(),
             "Diameter 1 = 3.5 mm"
+        );
+    }
+
+    #[test]
+    fn one_turn_replays_150_keys_and_starts_the_save() {
+        let root = crate::working_files::tests::Temp::new();
+        let path = root.join("large.solid");
+        std::fs::write(&path, large_sketch().to_json()).unwrap();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.open_from(&mut cx, path.clone());
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        let (release, gate) = std::sync::mpsc::channel();
+        app.dimension_gate = Some(gate);
+        commit(&mut app, &mut cx, 1, "2.5");
+        for _ in 0..150 {
+            key(&mut app, &mut cx, KeyCode::ArrowLeft);
+        }
+        app.handle_event(
+            &mut cx,
+            &Event::KeyDown(KeyEvent {
+                key_code: KeyCode::KeyS,
+                modifiers: KeyModifiers {
+                    logo: true,
+                    ..Default::default()
+                },
+                ..Default::default()
+            }),
+        );
+        assert_eq!(app.replay_deferred_input(&mut cx), 0);
+        release.send(()).unwrap();
+        let deadline = std::time::Instant::now() + worker_failures::GATE_WAIT;
+        while app.dimension_edit.is_some() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "waiting for the dimension answer"
+            );
+            app.finish_dimension_edit(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(app.replay_deferred_input(&mut cx), 151);
+        assert!(app.s.file.is_some());
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        assert_eq!(
+            Document::open(&path)
+                .unwrap()
+                .sketch_constraint_name(1, 1)
+                .unwrap(),
+            "Diameter 1 = 2.5 mm"
+        );
+    }
+
+    #[test]
+    fn an_unrelated_body_arrives_while_the_queue_waits_for_a_second_solve() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = large_sketch();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        commit(&mut app, &mut cx, 1, "2.5");
+        commit(&mut app, &mut cx, 1, "3.5");
+        assert!(app.command(&mut cx, Command::Undo));
+        let (release, gate) = std::sync::mpsc::channel();
+        app.dimension_gate = Some(gate);
+        let deadline = std::time::Instant::now() + worker_failures::GATE_WAIT;
+        while app.dimension_edit.is_some() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "waiting for the first solve"
+            );
+            app.finish_dimension_edit(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(
+            app.replay_deferred_input(&mut cx),
+            1,
+            "the second value must start its own solve"
+        );
+        assert!(app.dimension_edit.is_some());
+        assert_eq!(app.replay_deferred_input(&mut cx), 0);
+
+        app.s.worker = Some(display_worker());
+        let recipe = app.s.doc.tagged_solid_of(stock).unwrap();
+        app.s.worker.as_ref().unwrap().submit(solid_engine::Job {
+            revision: app.s.root_builds.revision,
+            bodies: vec![(stock, recipe)],
+        });
+        while !app.s.bodies.contains_key(&stock) {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "waiting for the unrelated stock preview"
+            );
+            app.handle_signal(&mut cx);
+            std::thread::yield_now();
+        }
+        value(&app, 1, "2.5");
+        assert!(app.dimension_edit.is_some());
+        release.send(()).unwrap();
+        settle(&mut app, &mut cx);
+        value(&app, 1, "2.5");
+        assert!(app.s.doc.redo());
+        value(&app, 1, "3.5");
+    }
+
+    #[test]
+    fn a_replayed_face_sketch_finishes_before_the_next_save() {
+        use solid_engine::Engine;
+        let root = crate::working_files::tests::Temp::new();
+        let path = root.join("large.solid");
+        let mut doc = large_sketch();
+        let stock = doc.add(ShapeKind::Box);
+        std::fs::write(&path, doc.to_json()).unwrap();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.open_from(&mut cx, path.clone());
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        let mesh = MeshEngine::new()
+            .build(&doc.tagged_solid_of(stock).unwrap())
+            .unwrap();
+        let (index, face) = mesh
+            .face_info
+            .iter()
+            .enumerate()
+            .find(|(_, face)| face.normal == Some([0., 1., 0.]))
+            .unwrap();
+        let hit = PickedPart {
+            body: stock,
+            part: solid_viewport::Part::Face(index as u32),
+            point: face.middle,
+            normal: [0., 1., 0.],
+        };
+        app.s.accept_body(stock, Ok(mesh));
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        commit(&mut app, &mut cx, 1, "2.5");
+        app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
+        app.command(&mut cx, Command::Part(Some(hit), false));
+        app.command(&mut cx, Command::Finish(Finish::SketchOnFace));
+        app.command(&mut cx, Command::Save);
+        let (release, gate) = std::sync::mpsc::channel();
+        app.ui
+            .solid_viewport(&cx, ids!(viewport))
+            .prepare_replacement(move || {
+                gate.recv_timeout(worker_failures::GATE_WAIT)
+                    .expect("waiting for the face sketch test gate");
+            });
+        let deadline = std::time::Instant::now() + worker_failures::GATE_WAIT;
+        while app.dimension_edit.is_some() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "waiting for the first solve"
+            );
+            app.finish_dimension_edit(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(app.replay_deferred_input(&mut cx), 3);
+        assert!(app.pending_face_sketch.is_some());
+        assert!(app.s.file.is_none());
+        release.send(()).unwrap();
+        settle(&mut app, &mut cx);
+        let sketch = app.s.editor.as_ref().unwrap().id;
+        assert_eq!(
+            Document::open(&path)
+                .unwrap()
+                .sketch_attachment(sketch)
+                .unwrap()
+                .target,
+            stock
         );
     }
 

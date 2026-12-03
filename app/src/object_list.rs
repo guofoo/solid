@@ -11,10 +11,10 @@ script_mod! {
     use mod.widgets.*
 
     let RowBase = SolidView{
-        width: Fill height: 30
+        width: Fill height: Fit
         flow: Down
         rollback_bar := SolidView{width: Fill height: 3 draw_bg.color: #x296393 visible: false}
-        content := View{width: Fill height: Fill flow: Right spacing: 4
+        content := View{width: Fill height: 30 flow: Right spacing: 4
         align: Align{y: 0.5}
         padding: Inset{left: 6 right: 6 top: 0 bottom: 0}
         View{
@@ -35,6 +35,9 @@ script_mod! {
                 draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
             }
         }
+        }
+        View{width: Fill height: Fit padding: Inset{left: 50 right: 6}
+            build_note := Label{visible: false width: Fill height: Fit draw_text.color: #x6b7280}
         }
         draw_bg.color: #xf8f9fb
     }
@@ -59,6 +62,7 @@ script_mod! {
 pub struct ObjectRow {
     pub id: u64,
     pub name: String,
+    pub build_note: Option<&'static str>,
     pub depth: usize,
     pub heading: bool,
     pub bar: bool,
@@ -100,6 +104,12 @@ impl Widget for ObjectList {
                         row_view.layout.padding.left = row_indent(row.depth, self.deepest);
                     }
                     item.widget(cx, ids!(rollback_bar)).set_visible(cx, row.bar);
+                    if let Some(mut content) = item.view(cx, ids!(content)).borrow_mut() {
+                        content.walk.height = Size::Fixed(if row.bar { 27. } else { 30. });
+                    }
+                    let note = item.label(cx, ids!(build_note));
+                    note.set_text(cx, row.build_note.unwrap_or_default());
+                    note.set_visible(cx, row.build_note.is_some());
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     let mut name = item.button(cx, ids!(name));
