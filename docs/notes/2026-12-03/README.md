@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at about 02:25 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 02:49 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -70,6 +70,23 @@ grades before it were 78, 72 and 66. Decision N-090 orders the next batch.
   next two as they land.
 - Next: the release check of v0.33.3 and its tag; merge `names2` and `sketch4`; review H's
   findings assigned; then the seventh by-hand session for the sixth grade.
+
+## State at 02:49
+
+- `sketch4` (Codex) handed back at 02:42 and is merged as v0.33.4 (`917d8453`): the count
+  of degrees of freedom with the free thing named, nothing redundant accepted, a diameter
+  across a centreline (file version 36), Sketch Mirror of points, feature commands in an
+  open sketch (`reports/sketch4-report.md`). Its release check follows v0.33.3's, which
+  is running. `names2` takes file version 37.
+- v0.34 "Straight on the part" is defined (decision N-091, the roadmap's entry and demo
+  script) and started:
+  - `v034hole` (Codex, `gpt-6.2-sol`, session `01a232d8-b29d-72f0-9919-f6ab05b24a21` in
+    `.worktrees/v019`, report folder `codex/v019`): a Hole straight on a round face
+    (`rulings/v019-followup-v034hole.md`).
+  - `v034edit` (Claude, `.worktrees/v016`, work folder `v034edit`): Delete with what is
+    built on it; a Fillet's or a Chamfer's edges changed (`rulings/v034edit-brief.md`).
+  Whoever lands second joins the two halves of `demos/v0.34.sh` and of the changelog entry.
+- Still running: `names2` (Codex, its one change), review H (Claude).
 
 ## What is in this folder
 
