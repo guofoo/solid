@@ -52,6 +52,7 @@ that was merged, in a worktree kept for that.
 | `v0.31.2` | Sketch habits (Codex), small true-ups, eight of review F's eleven findings. Tagged at 18:47 on `24b11c1` |
 | `v0.32` | Holes on a round face and from any edge of the part (N-083); the truth repairs (v0.31.3, inside it); the last three of review F's findings. Tagged at 19:47 on `dd7bf92`, after a first check that did not compile two tests |
 | `v0.32.1` | The repairs for the fifth by-hand session: a new feature's row at once (`cmdtime`), true digits (`digits`), no silent choices (`small2`), the reversed Hole's Up to Next (`upto3`, Codex). Tagged at 22:55 on `6aeb804` |
+| `v0.32.2` | The window stays quick on large parts (`uithread`, `uithread2`, Codex; reviewed twice by Claude before the merge). Tagged at 23:44 on `198fd94` |
 
 `v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
 on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
