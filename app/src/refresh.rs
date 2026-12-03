@@ -196,6 +196,7 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
         self.sync_mirror_pick(cx);
+        self.sync_plane_pick(cx);
         let s = &self.s;
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
@@ -274,7 +275,7 @@ impl App {
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
+        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {
             s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
             None

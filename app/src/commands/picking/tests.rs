@@ -289,3 +289,32 @@ fn hole_first_asks_which_part_to_drill_when_a_point_sketch_has_two_candidates() 
     assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
         Kind::Hole { source, sketch: Some(input), .. } if source == target && input == sketch));
 }
+
+#[test]
+fn fillet_or_chamfer_pressed_after_a_face_pick_shows_only_the_tools_panel() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let hole = app.s.doc.hole(stock, 3., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    app.s.accept_body(hole, Ok(mesh.clone()));
+    app.document_changed(&mut cx);
+    for command in [Command::Finish(Finish::Fillet), Command::Finish(Finish::Chamfer)] {
+        // A face of the Hole picked first: its feature's fields fill the panel.
+        let face = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal.is_some()).unwrap();
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body: hole, part: Part::Face(face as u32), point: mesh.face_info[face].middle, normal: [0., 1., 0.],
+        }), false));
+        assert_eq!(app.s.selection, [hole]);
+        assert!(app.ui.view(&cx, ids!(props)).visible());
+        // From the press on, the panel is the tool's alone.
+        assert!(app.command(&mut cx, command));
+        assert!(app.ui.widget(&cx, ids!(feature_pick_panel)).visible(), "{command:?}");
+        assert!(!app.ui.view(&cx, ids!(props)).visible(), "{command:?} shows another feature's fields");
+        assert!(app.s.shown_fields.is_empty(), "{command:?}: {:?}", app.s.shown_fields.iter().map(|f| f.2.clone()).collect::<Vec<_>>());
+        // Escape leaves the tool and the panel shows what is selected again.
+        app.command(&mut cx, command);
+        assert!(!app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
+        app.command(&mut cx, Command::Pick(Some(hole), false));
+        assert!(app.ui.view(&cx, ids!(props)).visible());
+    }
+}

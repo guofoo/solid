@@ -245,6 +245,13 @@ script_mod! {
                         mirror_right := Button{text: "Right plane"}
                         cancel_mirror := Button{text: "Cancel Mirror"}
                     }
+                    plane_choice := Bar{visible: false
+                        Label{text: "Plane from"}
+                        plane_front := Button{text: "Front plane" a11y_name: "Plane from Front"}
+                        plane_top := Button{text: "Top plane" a11y_name: "Plane from Top"}
+                        plane_right := Button{text: "Right plane" a11y_name: "Plane from Right"}
+                        cancel_plane := Button{text: "Cancel Plane"}
+                    }
                     Line{}
                     View{
                         width: Fill height: Fill

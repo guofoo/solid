@@ -79,6 +79,8 @@ pub(crate) enum Command {
     Suppress(bool),
     RemoveFeature,
     Rebuild(ItemId),
+    /// Ctrl+B: the selected row's part built again afresh, or every part when nothing is selected.
+    RebuildSelected,
     RollBack,
     RollForward,
     UsePick,
@@ -183,6 +185,8 @@ pub(crate) struct State {
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
     pub(crate) mirror_pick: Option<patterns::MirrorPick>,
+    /// Plane pressed with nothing picked waits for its reference (N-087, N-090): the revision.
+    pub(crate) plane_pick: Option<u64>,
     pub(crate) section_worker: Option<TaskWorker<sections::SectionReply>>,
     pub(crate) section_request: u64,
     pub(crate) pending_sections: Option<sections::Pending>,
@@ -568,6 +572,7 @@ impl Default for State {
             pending_extrusion: None,
             pending_pattern: None,
             mirror_pick: None,
+            plane_pick: None,
             section_worker: None,
             section_request: 0,
             pending_sections: None,

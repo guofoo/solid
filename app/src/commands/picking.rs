@@ -420,6 +420,12 @@ impl App {
 }
 
 impl State {
+    /// A feature command pressed first shows its own form: from that moment the panel is the
+    /// tool's, with no other feature's fields under it (N-090).
+    pub(crate) fn feature_form_open(&self) -> bool {
+        self.feature_pick.is_some_and(|p| p.tool.opens_form() && p.revision == self.doc.revision())
+    }
+
     pub(crate) fn hole_picking(&self) -> bool {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
     }

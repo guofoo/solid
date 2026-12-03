@@ -126,10 +126,12 @@ impl State {
                 ))
             }
         } else {
+            // Say what was left out and what was built (N-090): the part's own heading,
+            // since the last row's name reads as one feature.
+            let heading = self.doc.part_name(root).unwrap_or_else(|| part.name.clone());
             Some(format!(
-                "{failed}. The rest of {} is built without {}",
-                part.name,
-                if failed_items.len() == 1 { "it" } else { "them" }
+                "{failed} and {} left out. Every other feature of {heading} is built",
+                if failed_items.len() == 1 { "is" } else { "are" }
             ))
         };
         self.history.parts.insert(root, history);

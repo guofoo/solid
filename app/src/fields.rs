@@ -94,11 +94,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         return extrusion_ends::edit_end(doc, id, text, None);
     }
     if matches!(field, Field::Name) {
-        if text.is_empty() {
-            return format!("Name cannot be empty. Kept {}", item.name);
-        }
-        doc.rename(id, text);
-        return format!("Renamed to {text}");
+        return match doc.rename_row(id, text) {
+            Ok(()) => format!("Renamed to {}", text.trim()),
+            Err(reason) => reason,
+        };
     }
     if let Field::Outline(outline, i) = field {
         return features::edit_outline(doc, id, outline, i, text);
@@ -164,7 +163,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         Field::Size(i) => {
             if i == 1 && doc.extrusion_settings(id).is_some() {
                 return match doc.set_extrusion_depth(id, value) {
-                    Ok(()) => format!("Blind depth {} mm", show_number(value)),
+                    // The words name the End that is set: a Mid Plane stays Mid Plane (N-090).
+                    Ok(()) => format!("{} depth {} mm",
+                        if doc.extrusion_settings(id).is_some_and(|s| s.both) { "Mid Plane" } else { "Blind" },
+                        show_number(value)),
                     Err(reason) => reason,
                 };
             }

@@ -620,7 +620,8 @@ impl App {
             if let Some(widget) = action.downcast_ref::<WidgetAction>() {
                 if let Some(action) = widget.action.downcast_ref::<ViewportAction>() {
                     match action {
-                        ViewportAction::Navigated(_) => continue,
+                        // What the pointer rests on is said again at its next move.
+                        ViewportAction::Navigated(_) | ViewportAction::PartHover(_) => continue,
                         ViewportAction::SketchHover { point, snap, reach } => {
                             self.sketch_hover_action(cx, *point, *snap, *reach);
                             continue;
