@@ -48,6 +48,8 @@ pub struct Editor {
     pub pending_copy: Option<sketch_copies::CopyTool>,
     pub shown_pattern: Option<(solid_model::SketchPatternMember, solid_model::SketchPatternLayout)>,
     pub last_fillet: Option<(u32, f64)>,
+    /// The curve the pointer rests on, which the next click's point will be tied to (N-093).
+    pub on_curve: Option<crate::sketch_tools::on_curve::OnCurve>,
 }
 
 impl Editor {
@@ -216,6 +218,7 @@ impl State {
             pending_copy: None,
             shown_pattern: None,
             angle_corners: None,
+            on_curve: None,
         });
         status
     }

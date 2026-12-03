@@ -26,6 +26,8 @@ pub enum DrawRelation {
     Coincident(usize, PointId),
     Origin(usize),
     PointOn(usize, CurveId),
+    /// On the sketch's own Horizontal or Vertical axis, made for the relation if need be.
+    OnAxis(usize, SketchDatum),
     /// Reuse this existing point as an outline corner, by identity.
     Shared(usize, PointId),
     Length(usize, f64),
@@ -39,6 +41,10 @@ pub enum DrawRelation {
 impl DrawRelation {
     pub fn is_dimension(self) -> bool {
         matches!(self, Self::Length(..) | Self::Diameter(..) | Self::Heading(..) | Self::CornerAngle(..))
+    }
+    /// A point placed on a curve or a sketch axis, tied to it (N-093).
+    pub fn is_on_curve(self) -> bool {
+        matches!(self, Self::PointOn(..) | Self::OnAxis(..))
     }
 }
 
@@ -66,6 +72,9 @@ impl Sketch {
     ) -> Result<(), String> {
         let edge = |i: usize| edges.get(i).copied().ok_or_else(|| format!("No new segment at index {i}."));
         let mut driving = Vec::new();
+        // The relations a tool infers by itself, in the order they are kept: a point tied to
+        // the curve it was placed on first, then a direction or a tangency.
+        let mut inferred: Vec<(bool, ConstraintId)> = Vec::new();
         for &rel in relations.iter().filter(|r| !r.is_dimension()).chain(relations.iter().filter(|r| r.is_dimension())) {
             let c = match rel {
                 DrawRelation::Shared(i, point) => {
@@ -82,7 +91,15 @@ impl Sketch {
                 DrawRelation::PointOn(i, curve) => {
                     let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
                     if self.curve(curve).is_none() { return Err("The referenced curve is missing.".into()); }
+                    if self.on_curve_already(p, curve) { continue; }
                     Constraint::PointOn(p,curve)
+                }
+                DrawRelation::OnAxis(i, datum) => {
+                    let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                    if datum == SketchDatum::Origin { return Err("The origin is a point, not an axis.".into()); }
+                    let axis = self.ensure_datum(datum, ids)?;
+                    if self.on_curve_already(p, axis) { continue; }
+                    Constraint::PointOn(p, axis)
                 }
                 DrawRelation::Origin(i) => {
                     let &point = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
@@ -129,7 +146,13 @@ impl Sketch {
             let id = self.add_constraint(c, ids)?;
             if rel.is_dimension() {
                 driving.push(id);
+            } else if matches!(rel, DrawRelation::PointOn(..) | DrawRelation::OnAxis(..)
+                | DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Tangent(..)) {
+                inferred.push((rel.is_on_curve(), id));
             }
+        }
+        if inferred.iter().any(|(tie, _)| *tie) {
+            self.leave_out_what_adds_nothing(inferred);
         }
         if let Some(&first) = driving.first() {
             let mut trial = self.geometry();
@@ -138,6 +161,33 @@ impl Sketch {
             self.constraints.retain(|(id, _)| !implied.contains(id) || !driving.contains(id));
         }
         Ok(())
+    }
+}
+
+impl Sketch {
+    /// A new point already on this curve by identity: an end of a line or an arc, or its centre.
+    fn on_curve_already(&self, p: PointId, curve: CurveId) -> bool {
+        self.curve(curve).is_some_and(|c| c.ends().is_some_and(|(a, b)| a == p || b == p))
+            || self.constraints.iter().any(|(_, c)| *c == Constraint::PointOn(p, curve))
+    }
+
+    /// Leave out an inferred relation that the sketch already holds (N-093): a point tied to a
+    /// curve is kept before a direction it makes redundant. Each is checked at the pose as
+    /// drawn, against everything else but the inferred relations not yet kept.
+    fn leave_out_what_adds_nothing(&mut self, mut inferred: Vec<(bool, ConstraintId)>) {
+        inferred.sort_by_key(|(tie, _)| !*tie);
+        let mut undecided: HashSet<ConstraintId> = inferred.iter().map(|(_, id)| *id).collect();
+        let mut dropped = HashSet::new();
+        for &(_, id) in &inferred {
+            undecided.remove(&id);
+            let mut trial = self.geometry();
+            trial.constraints.retain(|(k, _)| !undecided.contains(k) && !dropped.contains(k));
+            self.hold_part(&mut trial);
+            if trial.check_added_constraints(&[id]).is_err() {
+                dropped.insert(id);
+            }
+        }
+        self.constraints.retain(|(id, _)| !dropped.contains(id));
     }
 }
 
