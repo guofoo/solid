@@ -330,3 +330,24 @@ fn a_relation_uses_the_second_valid_pick_and_stays_ready_for_another_pair() {
     assert_eq!(features::sketch(&app.s.doc, id).unwrap().constraints.len(), 2);
     assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
 }
+
+/// Review H, ruling 1, the other side: a sketch tool left for a feature command drops its picks,
+/// and the feature does what it does with no sketch tool open.
+#[test]
+fn a_sketch_tool_left_for_a_feature_command_drops_its_picks() {
+    for feature in [Feature::Extrude, Feature::Cut, Feature::Revolve] {
+        let outcome = |held: bool| {
+            let (mut cx, mut app, id) = scene();
+            app.s.doc.try_sketch_add(id, Outline::Rect { center: [0.; 2], size: [40., 30.] }).unwrap();
+            if held {
+                press(&mut app, &mut cx, SketchCommand::Constrain(Relation::Coincident));
+                click(&mut app, &mut cx, Pick::Point(1));
+                assert!(app.s.editor.as_ref().unwrap().gathering_picks());
+            }
+            press(&mut app, &mut cx, SketchCommand::Feature(feature));
+            assert!(app.s.editor.as_ref().is_none_or(|e| !e.gathering_picks() && e.picked.is_empty()), "{feature:?}");
+            (app.s.doc.to_json(), app.ui.label(&cx, ids!(status)).text(), app.s.pending_extrusion.is_some())
+        };
+        assert_eq!(outcome(true), outcome(false), "{feature:?}");
+    }
+}

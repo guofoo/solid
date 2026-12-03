@@ -18,7 +18,7 @@ pub(super) enum PatternTool {
 }
 
 impl PatternTool {
-    fn reference_kind(self) -> RepeatReferenceKind {
+    pub(crate) fn reference_kind(self) -> RepeatReferenceKind {
         match self {
             Self::Linear => RepeatReferenceKind::LinearDirection,
             Self::Circular => RepeatReferenceKind::CircularAxis,
@@ -53,6 +53,8 @@ pub(super) struct MirrorPick {
     row: ItemId,
     shown: ItemId,
     selector: Option<PickedPart>,
+    /// The wait continues a Mirror pressed first, so its picks were made for it.
+    from_tool: bool,
 }
 
 // With the original retained, copies of one seed can only add material or only remove it.
@@ -82,7 +84,7 @@ fn copy_notice<'a>(doc: &'a Document, mut seed: &'a Item, report: solid_engine::
 #[derive(Clone)]
 enum Creation {
     Linear { axis: Axis, spacing: f64, count: u32 },
-    LinearEdge { name: PickName, spacing: f64, count: u32 },
+    LinearEdge { edge: solid_engine::StraightEdge, spacing: f64, count: u32 },
     AlongCylinder { name: PickName, spacing: f64, count: u32 },
     Circular { on_axis: bool, angle: f64, count: u32 },
     Mirror { plane: Plane3, whole_body: bool },
@@ -142,8 +144,8 @@ impl Creation {
                 pattern: PatternKind::CircularPick { angle, count } }, Some(name)),
             Self::AlongCylinder { spacing, count, ref name } => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::LinearCylinder { spacing, count } }, Some(name)),
-            Self::LinearEdge { spacing, count, ref name } => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::LinearEdge { spacing, count } }, Some(name)),
+            Self::LinearEdge { spacing, count, ref edge } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::LinearEdge { spacing, count } }, Some(edge.name())),
             Self::Linear { axis, spacing, count } => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Linear { axis, spacing, count } }, None),
             Self::Circular { angle, count, .. } => (Kind::Pattern { source: item.id, whole_body,
@@ -161,7 +163,7 @@ impl Creation {
             Self::OnPlane(plane) => doc.mirror_on_plane(body, plane),
             Self::AboutPick { ref name, angle, count } => doc.pattern_about_pick(body, angle, count, name.clone()),
             Self::AlongCylinder { ref name, spacing, count } => doc.pattern_along_cylinder(body, spacing, count, name.clone()),
-            Self::LinearEdge { ref name, spacing, count } => doc.pattern_on_edge(body, spacing, count, name.clone()),
+            Self::LinearEdge { ref edge, spacing, count } => doc.pattern_on_edge(body, spacing, count, edge.clone()),
             Self::Linear { axis, spacing, count } => {
                 doc.pattern(body, PatternKind::Linear { axis, spacing, count })
             }
@@ -302,9 +304,19 @@ impl App {
         self.ui.view(cx, ids!(mirror_choice)).set_visible(cx, self.s.mirror_waiting());
     }
 
-    pub(super) fn cancel_mirror_pick(&mut self, cx: &mut Cx) {
-        if self.s.mirror_pick.take().is_some() {
-            self.refresh_scene_selection(cx);
+    /// Leaves the wait for a mirror plane. True when the wait continued a Mirror pressed
+    /// first: what was picked for it is then not another command's input (N-087).
+    pub(super) fn cancel_mirror_pick(&mut self, cx: &mut Cx) -> bool {
+        let Some(pick) = self.s.mirror_pick.take() else { return false };
+        self.refresh_scene_selection(cx);
+        pick.from_tool
+    }
+
+    /// Leaves the wait and, when it continued a Mirror pressed first, drops its picks.
+    pub(super) fn leave_mirror_pick(&mut self, cx: &mut Cx) {
+        if self.cancel_mirror_pick(cx) {
+            self.s.picks.clear();
+            self.pick_item(cx, None, false, false);
         }
     }
 
@@ -317,7 +329,7 @@ impl App {
             }
         }
         if self.ui.button(cx, ids!(cancel_mirror)).clicked(actions) {
-            self.cancel_mirror_pick(cx);
+            self.leave_mirror_pick(cx);
             self.status(cx, "Mirror cancelled");
             return true;
         }
@@ -362,6 +374,11 @@ impl App {
 }
 
 impl State {
+    /// The wait for a mirror plane continues the Mirror tool that was pressed first.
+    pub(crate) fn mirror_wait_from_tool(&mut self) {
+        if let Some(pick) = self.mirror_pick.as_mut() { pick.from_tool = true; }
+    }
+
     pub(super) fn mirror_waiting(&self) -> bool {
         self.mirror_pick.is_some_and(|pick| pick.revision == self.doc.revision())
     }
@@ -412,8 +429,8 @@ impl State {
                                 RepeatReference::AcrossFace(name) => Creation::OnFace(name),
                                 RepeatReference::AboutAxis(name) =>
                                     Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
-                                RepeatReference::AlongEdge { name, spacing } =>
-                                    Creation::LinearEdge { name, spacing, count: LINEAR_COUNT },
+                                RepeatReference::AlongEdge { edge, spacing } =>
+                                    Creation::LinearEdge { edge, spacing, count: LINEAR_COUNT },
                             };
                             let creation = creation.with_start(start);
                             let recipe = creation.preview(seed, &item, whole_body, tag);
@@ -496,7 +513,7 @@ impl State {
                 }
             }
         }
-        let row = self.repeat_selection().ok_or_else(need)?;
+        let row = self.repeat_selection().ok_or_else(|| self.repeat_refusal(tool).unwrap_or_else(need))?;
         let (body, selector) = self.attached_repeat_seed(row)?;
         let item = self.pattern_item(body).filter(|item| item.is_body() && self.can_repeat(body)).ok_or_else(need)?;
         self.check_repeat_insertion(body)?;
@@ -516,6 +533,7 @@ impl State {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
             let displayed = self.bodies.get(&shown).filter(|built| built.current && (RepeatReferenceKind::can_use_displayed(&built.mesh, shown == body)))
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
+            tool.reference_kind().candidate(Some(&displayed), hit.mesh_hit().part)?;
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed });
             return Ok(self.stage_pattern(body, stage, source, start));
@@ -541,7 +559,7 @@ impl State {
         }
         let immediate_mirror = matches!(tool, PatternTool::Mirror) && (!item.kind.repeatable() || radial.is_some());
         if matches!(tool, PatternTool::Mirror) && mirror_plane.is_none() {
-            self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector });
+            self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector, from_tool: false });
             self.tool = Tool::Select;
             return Err(CHOOSE_MIRROR_PLANE.into());
         }
