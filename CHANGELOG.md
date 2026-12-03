@@ -22,6 +22,25 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
+**Known problems** (found by review J on the Hole's part of this version, in repair)
+
+- A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
+  from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
+  the pair.
+- On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
+  from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
+  where the number puts it and stays there.
+- A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
+  where the same hole into a cylinder is exact.
+- The error the window allows for an exact volume is too small for a part with two or
+  more holes drilled across each other's axes, or one drilled into a cylinder that was
+  turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
+  the window writes (three decimals) was seen to be wrong.
+- Replace Reference onto a face of another part moves the sketch and leaves its boss in
+  the first part, standing on the second (since v0.33.5 for a sketch on a named face).
+- An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
+  part in a thousand: "about 5,752" for 5,759.6.
+
 ## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
 
 - Changing a dimension keeps its reference and the centrelines still whenever the sketch
@@ -38,6 +57,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 **Known problems**
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
+- Found by a review after the merge (review J, 2026-12-03), in repair:
+  - **The centreline still moves for some typed values.** A diameter changed by 2.6 to 3.9
+    mm (a radius by 1.3 to 1.95), up or down, is solved by moving the centreline as well
+    as the profile, where a smaller or a larger change leaves it still. On an older
+    profile that is not tied to its centreline the Revolve then gains a bore (a notice
+    says so), or a bore it already had changes size with nothing said: a diameter from 30
+    to 33 read 30,057.188 mm3 where 31,070.351 is right. A profile drawn since v0.33.6 is
+    tied to its centreline and stays solid.
+  - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
+    copy follows, about a line that moved.
+  - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
+    (v0.33.7), and the volume is then written to more digits than the dimensions beside
+    it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads
+    8,000,000.010 mm3.
 
 ## v0.33.9: the status while a part is checked (2026-12-03)
 
