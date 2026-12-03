@@ -41,6 +41,32 @@ One entry per version: what a user can now do, and what is known not to work yet
 - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
   part in a thousand: "about 5,752" for 5,759.6.
 
+**Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
+releases below found faults that must be repaired first. Until they are, on this build:
+
+- **A size typed while a part is still being rebuilt can be lost.** Change a chamfer from
+  1 to 15, and while the part is being checked change it back to 1 and press Return: in
+  one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
+  the field, and Save wrote 15. This is older than this version; it is in every release
+  that builds in the background.
+- **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
+  over a free centreline and let go: the point stays, the status says it is fully
+  constrained, and the centreline jumps to the point and is tied to it.
+- **A point placed on an arc is not tied to it** (v0.33.6), though the status says "The
+  point goes on Arc 1". A click exactly where two lines cross, off the grid, is tied to
+  one of them only. Far from the sketch's origin (a million mm) a click can tie two lines
+  that are 0.0008 mm apart and pull them together.
+- In the mode that builds from triangles only, a cylinder shows its volume from its sizes
+  and its mass from its facets, 80 mm3 apart, and the volume without "about".
+- When the first feature of a part fails, sketches and planes that stand on it are counted
+  as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.
+  At the start of a round some rows have no "(checking)" yet.
+- Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
+  part's name.
+- After 200 steps of Undo in an open sketch the status says the sketch is "as it was
+  opened" when it is at the limit of the history.
+- Up to Next is refused, safely, into a clear conical bore.
+
 ## v0.33.11: the repairs for review H (2026-12-03)
 
 - Change your mind between commands safely. Press Fillet, click an edge, then press
