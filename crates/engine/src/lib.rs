@@ -30,7 +30,7 @@ mod bindings;
 mod extrusion_end;
 pub use extrusion_end::ExtrusionLimit;
 mod repeat;
-pub use repeat::{Repeat, RepeatOperation};
+pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind};
 mod hole_placement;
 mod sketch_holes;
 pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};
@@ -49,8 +49,11 @@ mod sections;
 mod sweep;
 mod draft;
 mod placement;
+pub mod rotation;
 mod face_plane;
 mod part_reference;
+mod mesh_pick;
+pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
@@ -65,13 +68,16 @@ pub use display_worker::DisplayWorker;
 #[cfg(test)]
 mod tests;
 
-pub use placement::{compose_placements, placement_from_matrix, sketch_placement_on_face};
+pub use placement::{
+    compose_placement_matrices, compose_placements, inverse_placement_matrix, placed_plane_axes,
+    placement_from_matrix, sketch_placement_on_face, PlacementMatrix, IDENTITY_PLACEMENT,
+};
 pub use mesh_engine::{placement_matrix, MeshEngine};
 pub use sketch::*;
 pub use sweep::{sweep_bounds, validate_sweep};
-pub use sections::{ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
+pub use sections::{order_loft_sections, ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
 pub use stl::write_stl;
-pub use worker::{Built, Job, Worker};
+pub use worker::{Built, Job, TaskWorker, Worker};
 
 use std::sync::Arc;
 
@@ -307,7 +313,7 @@ pub struct Mesh {
     pub exact: bool,
     pub(crate) approximation: std::sync::OnceLock<approximation::Approximation>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
-    pub named_root: Option<u64>,
+    pub(crate) named_root: Option<u64>,
     /// Local placement answer to a sketch plane query on the geometry worker.
     pub sketch_frame: Option<SketchFrame>,
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
@@ -450,7 +456,8 @@ impl BuildError {
         Self { kind: BuildErrorKind::MissingPick, ..Self::new(message) }
     }
 
-    fn cancelled() -> Self {
+    /// A command was superseded or cancelled before evaluation completed.
+    pub fn cancelled() -> Self {
         Self { kind: BuildErrorKind::Cancelled, ..Self::new("Build cancelled.") }
     }
 

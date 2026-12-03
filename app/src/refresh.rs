@@ -107,7 +107,7 @@ impl App {
             // Successful modifier validation already supplied the new root's mesh.
             job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
                 && (s.root_builds.finalized.contains(id)
-                    || b.mesh.named_root == Some(*id) && !s.root_builds.pending.contains(id))));
+                    || b.mesh.has_topology_for(*id) && !s.root_builds.pending.contains(id))));
             if let Some(worker) = &mut s.worker {
                 if worker.stopped() {
                     display_failure = worker.take_failure();

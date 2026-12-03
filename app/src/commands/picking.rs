@@ -215,19 +215,14 @@ impl App {
                     self.status(cx, tool.next_pick(&self.s));
                     return None;
                 }
-                FeaturePicker::Finish(Finish::Shell) if !matches!(hit.part, Part::Face(i) if self.s.bodies.get(&hit.body)
-                    .and_then(|b| b.mesh.face_info.get(i as usize)).is_some_and(|face| face.normal.is_some())) => {
+                FeaturePicker::Finish(Finish::Shell) if self.s.bodies.get(&hit.body)
+                    .and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_none() => {
                     self.status(cx, tool.next_pick(&self.s));
                     return None;
                 }
                 FeaturePicker::Pattern(PatternTool::Mirror) => {
-                    let flat = match hit.part {
-                        Part::Face(i) => self.s.bodies.get(&hit.body)
-                            .and_then(|b| b.mesh.face_info.get(i as usize))
-                            .is_some_and(|face| face.normal.is_some()),
-                        Part::Edge(_) => false,
-                    };
-                    if !flat {
+                    let mesh = self.s.bodies.get(&hit.body).map(|b| b.mesh.as_ref());
+                    if solid_engine::RepeatReferenceKind::mirror_face_candidate(mesh, hit.mesh_hit().part).is_err() {
                         if self.s.selection.contains(&hit.body) {
                             self.status(cx, "Pick a flat face or reference plane to mirror across.");
                             return None;
@@ -239,8 +234,8 @@ impl App {
                         Command::Part(Some(hit), !replace)
                     }
                 }
-                FeaturePicker::Pattern(PatternTool::Circular) if matches!(hit.part, Part::Face(i) if self.s.bodies.get(&hit.body)
-                    .and_then(|b| b.mesh.face_info.get(i as usize)).is_some_and(|face| face.normal.is_some())) => {
+                FeaturePicker::Pattern(PatternTool::Circular) if self.s.bodies.get(&hit.body)
+                    .and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_some() => {
                     Command::Pick(Some(hit.body), true)
                 }
                 _ => Command::Part(Some(hit), true),

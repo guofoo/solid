@@ -16,9 +16,8 @@ fn knob(s: &mut State) -> ItemId {
 /// Build the job Revolve submitted and hand its answer back, as the worker would.
 fn build(s: &mut State) -> String {
     let job = s.revolve_job().unwrap();
-    let built = MeshEngine::new().build(&job.bodies[0].1);
-    let id = job.bodies[0].0;
-    s.finish_revolve(solid_engine::Built { revision: job.revision, bodies: vec![(id, built)] }).unwrap()
+    let reply = job.build(&mut MeshEngine::new(), &|| false);
+    s.finish_revolve(reply).unwrap()
 }
 
 fn volume(s: &State, id: ItemId) -> f64 {

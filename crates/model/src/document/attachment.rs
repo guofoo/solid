@@ -1,6 +1,9 @@
 //! A sketch references a body without owning it. Only feature inputs determine the tree.
 use super::*;
-use solid_engine::{compose_placements, placement_from_matrix, FaceGrid, OnFace, PickName, Plane, SketchPlaneUse};
+use solid_engine::{
+    compose_placement_matrices, compose_placements, inverse_placement_matrix, placement_from_matrix,
+    FaceGrid, OnFace, PickName, PlacementMatrix, Plane, SketchFrame, SketchPlaneUse, IDENTITY_PLACEMENT,
+};
 use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -31,16 +34,7 @@ pub(super) type Pose = ([f64; 3], [f64; 3]);
 pub(super) const IDENTITY: Pose = ([0.; 3], [0.; 3]);
 
 pub(super) fn inverse(pose: Pose) -> Pose {
-    let matrix = placement_matrix(pose.0, pose.1);
-    placement_from_matrix(std::array::from_fn(|i| {
-        std::array::from_fn(|j| {
-            if j == 3 {
-                -(0..3).map(|k| matrix[k][i] * pose.0[k]).sum::<f64>()
-            } else {
-                matrix[j][i]
-            }
-        })
-    }))
+    placement_from_matrix(inverse_placement_matrix(placement_matrix(pose.0, pose.1)))
 }
 
 impl Item {
@@ -60,14 +54,43 @@ impl Document {
         self.root_and_pose(id).1
     }
 
-    fn root_and_pose(&self, mut id: ItemId) -> (ItemId, Pose) {
-        let mut pose = IDENTITY;
-        while let Some(item) = self.item(id) {
-            pose = compose_placements((item.position, item.rotation), pose);
-            let Some(parent) = self.parent_of(id) else { break };
-            id = parent;
-        }
-        (id, pose)
+    fn ancestor_ids(&self, id: ItemId) -> impl Iterator<Item = ItemId> + '_ {
+        std::iter::successors(Some(id), |&id| self.item(id).and_then(|_| self.parent_of(id)))
+    }
+
+    fn root_and_pose(&self, id: ItemId) -> (ItemId, Pose) {
+        self.ancestor_ids(id).fold((id, IDENTITY), |(_, pose), ancestor| {
+            let pose = self.item(ancestor).map_or(pose, |item| {
+                compose_placements((item.position, item.rotation), pose)
+            });
+            (ancestor, pose)
+        })
+    }
+
+    /// Compose an item's local and parent transforms without rounding intermediate angles.
+    pub fn world_matrix(&self, id: ItemId) -> PlacementMatrix {
+        self.world_matrix_with_sketch_frame(id, None)
+    }
+
+    /// Use the resolved support for the sketch's own frame and the same document ancestors.
+    pub fn world_matrix_with_sketch_frame(&self, id: ItemId, mut frame: Option<&SketchFrame>) -> PlacementMatrix {
+        self.ancestor_ids(id).filter_map(|id| self.item(id)).fold(IDENTITY_PLACEMENT, |world, item| {
+            let (position, rotation) = frame.take().map_or((item.position, item.rotation), |f| (f.position, f.rotation));
+            compose_placement_matrices(placement_matrix(position, rotation), world)
+        })
+    }
+
+    /// Placement for an already world-placed tool under this stock's current parent.
+    pub fn world_in_parent(&self, body: ItemId) -> Option<Pose> {
+        let parent = self.parent_of(body)?;
+        Some(placement_from_matrix(inverse_placement_matrix(self.world_matrix(parent))))
+    }
+
+    /// Whether position fields are expressed in the part's frame through identity ancestors.
+    pub fn shares_part_position_frame(&self, id: ItemId, root: ItemId) -> bool {
+        self.ancestor_ids(id).skip(1).take_while(|&ancestor| ancestor != root)
+            .filter_map(|ancestor| self.item(ancestor))
+            .all(|item| item.position == [0.; 3] && item.rotation == [0.; 3])
     }
 
     pub fn check_sketch_support(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {

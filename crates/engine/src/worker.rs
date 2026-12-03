@@ -22,42 +22,39 @@ pub struct Built {
     pub bodies: Vec<(u64, Result<Arc<Mesh>, BuildError>)>,
 }
 
-/// An [`Engine`] on its own thread. Dropping a live worker stops it and waits for it.
-pub struct Worker {
-    shared: Arc<Shared>,
+/// An engine worker for a batch of document bodies.
+pub type Worker = TaskWorker<Built>;
+
+/// An engine on its own thread with a typed reply. Dropping it stops and joins the worker.
+pub struct TaskWorker<Reply> {
+    shared: Arc<Shared<Reply>>,
     thread: Option<JoinHandle<()>>,
 }
 
-struct Shared {
-    state: Mutex<State>,
+struct Shared<Reply> {
+    state: Mutex<State<Reply>>,
     /// Signalled when a job is queued or the worker is dropped.
     changed: Condvar,
 }
 
-type Task = Box<dyn FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Built + Send>;
+type Task<Reply> = Box<dyn FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Reply + Send>;
 
-enum Queued {
-    Bodies(Job, bool),
-    Task(Task),
-}
-
-#[derive(Default)]
-struct State {
-    queued: Option<Queued>,
-    finished: Option<Built>,
+struct State<Reply> {
+    queued: Option<Task<Reply>>,
+    finished: Option<Reply>,
     stop: bool,
     exit: Option<solid_worker::Exit>,
     cancellation: u64,
 }
 
-impl Shared {
+impl<Reply> Shared<Reply> {
     /// The state, also after a thread panicked while holding it (every update is a single assignment).
-    fn state(&self) -> MutexGuard<'_, State> {
+    fn state(&self) -> MutexGuard<'_, State<Reply>> {
         self.state.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
-impl Worker {
+impl<Reply: Send + 'static> TaskWorker<Reply> {
     /// `wake` is called on the worker thread each time a result becomes available.
     pub fn new(engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) -> std::io::Result<Self> {
         Self::start(engine, wake, |run| std::thread::Builder::new()
@@ -71,7 +68,10 @@ impl Worker {
         engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>,
         spawn: impl FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<JoinHandle<()>>,
     ) -> std::io::Result<Self> {
-        let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new() });
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State { queued: None, finished: None, stop: false, exit: None, cancellation: 0 }),
+            changed: Condvar::new(),
+        });
         let thread = spawn({
             let shared = shared.clone();
             Box::new(move || solid_worker::supervise(
@@ -90,30 +90,12 @@ impl Worker {
         Ok(Self { shared, thread: Some(thread) })
     }
 
-    /// Queues a job; a queued job that has not started is replaced by a newer one.
-    pub fn submit(&self, job: Job) {
-        self.submit_job(job, false);
-    }
-
-    /// Try alternatives in order and return the attempted prefix, ending at the first success.
-    pub fn submit_first(&self, job: Job) {
-        self.submit_job(job, true);
-    }
-
-    fn submit_job(&self, job: Job, first_success: bool) {
-        self.queue(Queued::Bodies(job, first_success));
-    }
-
-    /// Queue a build whose input depends on inspecting another body's mesh.
-    pub fn submit_task(&self, task: impl FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Built + Send + 'static) {
-        self.queue(Queued::Task(Box::new(task)));
-    }
-
-    fn queue(&self, job: Queued) {
+    /// Queue a command, replacing any queued job that has not started.
+    pub fn submit_task(&self, task: impl FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Reply + Send + 'static) {
         let mut state = self.shared.state();
         if state.exit.is_some() { return; }
         state.finished = None;
-        state.queued = Some(job);
+        state.queued = Some(Box::new(task));
         self.shared.changed.notify_one();
     }
 
@@ -126,7 +108,7 @@ impl Worker {
     }
 
     /// Non-blocking: the newest finished result since the last call, if any.
-    pub fn poll(&self) -> Option<Built> {
+    pub fn poll(&self) -> Option<Reply> {
         self.shared.state().finished.take()
     }
 
@@ -136,7 +118,33 @@ impl Worker {
     }
 }
 
-impl Drop for Worker {
+impl Worker {
+    /// Queues a job; a queued job that has not started is replaced by a newer one.
+    pub fn submit(&self, job: Job) {
+        self.submit_job(job, false);
+    }
+
+    /// Try alternatives in order and return the attempted prefix, ending at the first success.
+    pub fn submit_first(&self, job: Job) {
+        self.submit_job(job, true);
+    }
+
+    fn submit_job(&self, job: Job, first_success: bool) {
+        self.submit_task(move |engine, stop| {
+            let mut bodies = Vec::with_capacity(job.bodies.len());
+            for (id, solid) in &job.bodies {
+                if stop() { break; }
+                let result = engine.build_cancellable(solid, stop);
+                let done = first_success && result.is_ok();
+                bodies.push((*id, result));
+                if done { break; }
+            }
+            Built { revision: job.revision, bodies }
+        });
+    }
+}
+
+impl<Reply> Drop for TaskWorker<Reply> {
     fn drop(&mut self) {
         let failed = {
             let mut state = self.shared.state();
@@ -151,8 +159,8 @@ impl Drop for Worker {
 }
 
 /// The worker thread: build the queued job, publish it, wake the caller, wait for the next.
-fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: &dyn Fn()) {
-    'jobs: loop {
+fn run<Reply>(shared: &Shared<Reply>, mut engine: Box<dyn Engine>, wake: &dyn Fn()) {
+    loop {
         let (task, cancellation) = {
             let mut state = shared.state();
             loop {
@@ -170,20 +178,7 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: &dyn Fn()) {
             let state = shared.state();
             state.stop || state.cancellation != cancellation || state.queued.is_some()
         };
-        let built = match task {
-            Queued::Task(task) => task(engine.as_mut(), &stop),
-            Queued::Bodies(job, first_success) => {
-                let mut bodies = Vec::with_capacity(job.bodies.len());
-                for (id, solid) in &job.bodies {
-                    if stop() { continue 'jobs; }
-                    let result = engine.build_cancellable(solid, &stop);
-                    let done = first_success && result.is_ok();
-                    bodies.push((*id, result));
-                    if done { break; }
-                }
-                Built { revision: job.revision, bodies }
-            }
-        };
+        let built = task(engine.as_mut(), &stop);
         {
             let mut state = shared.state();
             if state.stop { return; }

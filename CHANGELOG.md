@@ -2,6 +2,10 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.2: the seam between the window and the geometry (2026-12-02)
+
+- The window now shares pick, feature and placement rules with the document and engine. Nothing a person sees has changed.
+
 ## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
 
 - Type Line lengths and headings around a profile. Axis-aligned headings add

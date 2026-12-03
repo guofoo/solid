@@ -1,6 +1,8 @@
 //! The document: its items, the edits on them, and undo/redo.
 
 mod part_names;
+mod surface_picks;
+pub use surface_picks::PickedSurface;
 mod planes;
 pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
@@ -598,7 +600,7 @@ impl Document {
     }
 
     fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
-        pick.words(|face,saved_curve| {
+        pick.saved_words(|face,saved_curve| {
             let owner = self.item(face.item);
             let label = match owner {
                 Some(item) => item.name.clone(),
@@ -614,7 +616,7 @@ impl Document {
             });
             let up = face_up.or_else(|| {
                 let item = owner?;
-                let sign = match face.role.as_str() { "top"=>1., "bottom"=>-1., _=>return None };
+                let sign = face.cap_outward_sign()?;
                 let (id,axis) = match &item.kind {
                     Kind::Extrude {sketch,height,..} => {
                         let plane = self.item(*sketch)?.sketch()?.plane;
@@ -626,11 +628,9 @@ impl Document {
                 let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
                 Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
             });
-            let label = face.copy_label(&label, |repeat| self.item(repeat).map(|i| i.name.clone()));
-            Some(solid_engine::FaceWords::new(face,label,curve,up))
-        }).unwrap_or_else(|| {
-            if pick.description.ends_with(" (owner removed)") { pick.description.clone() }
-            else { format!("{} (owner removed)",pick.description) }
+            Some(solid_engine::FaceWords::new(face, &label, curve, up, |repeat| {
+                self.item(repeat).map(|i| i.name.clone())
+            }))
         })
     }
 

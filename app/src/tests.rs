@@ -89,3 +89,4 @@ mod window;
 mod new_features;
 
 mod clocks;
+mod seam;

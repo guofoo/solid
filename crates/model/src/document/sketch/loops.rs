@@ -14,6 +14,44 @@ struct LoopSeed {
     explicit_close: bool,
 }
 
+struct SlotGeometry {
+    length: f64,
+    vertices: [P2; 4],
+    cap_tips: [P2; 2],
+}
+
+impl SlotGeometry {
+    fn new(a: P2, b: P2, width: f64) -> Self {
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let length = dx.hypot(dy);
+        let nx = -dy / length * (width / 2.);
+        let ny = dx / length * (width / 2.);
+        Self {
+            length,
+            vertices: [
+                [a[0] - nx, a[1] - ny],
+                [b[0] - nx, b[1] - ny],
+                [b[0] + nx, b[1] + ny],
+                [a[0] + nx, a[1] + ny],
+            ],
+            cap_tips: [[b[0] + ny, b[1] - nx], [a[0] - ny, a[1] + nx]],
+        }
+    }
+}
+
+impl Document {
+    /// The slot's outline before solving relations, including a zero-width pointer preview.
+    pub fn slot_outline(a: P2, b: P2, width: f64) -> Outline {
+        let SlotGeometry { vertices: [start, bottom, end, top], cap_tips, .. } = SlotGeometry::new(a, b, width);
+        Outline::Path { start, segments: vec![
+            Segment::Line { to: bottom },
+            Segment::Arc { through: cap_tips[0], to: end },
+            Segment::Line { to: top },
+            Segment::Arc { through: cap_tips[1], to: start },
+        ] }
+    }
+}
+
 // Only the loop being retyped participates in coordinate matching. New outlines share
 // vertices with other geometry exclusively through a point ID supplied by the tool.
 #[derive(Default)]
@@ -295,24 +333,16 @@ impl Sketch {
         ids: &mut SketchIds,
     ) -> Result<(), String> {
         let first = ids[0];
-        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-        let length = dx.hypot(dy);
+        let SlotGeometry { length, vertices, .. } = SlotGeometry::new(a, b, width);
         if !length.is_finite() || length == 0. {
             return Err("A slot needs two different finite centres.".into());
         }
         if !width.is_finite() || width <= 0. {
             return Err("A slot needs a finite width greater than zero.".into());
         }
-        let nx = -dy / length * (width / 2.);
-        let ny = dx / length * (width / 2.);
         let cap = |center| Edge::Arc { center, clockwise: false, through: None };
         LoopSeed {
-            vertices: vec![
-                [a[0] - nx, a[1] - ny],
-                [b[0] - nx, b[1] - ny],
-                [b[0] + nx, b[1] + ny],
-                [a[0] + nx, a[1] + ny],
-            ],
+            vertices: vertices.into(),
             edges: vec![Edge::Line, cap(b), Edge::Line, cap(a)],
             rectangle: false,
             explicit_close: false,

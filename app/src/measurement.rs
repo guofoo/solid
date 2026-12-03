@@ -1,7 +1,7 @@
 //! Two picked surface points and the read-only measurements between them.
 use super::*;
 mod geometry;
-use solid_engine::{P3, measurement::{Line, MeasureShape}};
+use solid_engine::{MeshHit, P3, PartGeometry, measurement::{Line, MeasureShape}};
 use solid_viewport::{
     math::{add, apply, cross, dot, length, normalize, scale, sub, IDENTITY},
     LabelLook, Part, SceneLabel, SceneSketch, SketchLook,
@@ -80,7 +80,7 @@ impl ReboundMeasure {
             let Hit { body, point, part } = a.hit;
             let (part, point) = if let Some(part) = part {
                 let normal = match part {
-                    Part::Face(i) => old.face_info.get(i as usize)?.normal.unwrap_or_default(),
+                    Part::Face(i) => old.face(i)?.normal.unwrap_or_default(),
                     Part::Edge(_) => [0.; 3],
                 };
                 let hit = parts::rebind(PickedPart { body, point, part, normal }, old, mesh)?;
@@ -250,15 +250,16 @@ impl State {
             let along = matrix.map(|row| dot([row[0], row[1], row[2]], round.axis));
             Line::axis(center, along).with_anchor_near(picked)
         };
-        match hit.part {
-            Some(Part::Face(i)) => {
-                let face = mesh
-                    .face_info
-                    .get(i as usize)
-                    .ok_or("Pick the face again")?;
+        let Some(part) = hit.part else { return Ok(point); };
+        let surface = self.doc.picked_surface(item, mesh, MeshHit {
+            part: parts::mesh_part(part), point: hit.point, normal: [0.; 3],
+        })?;
+        let origin = surface.origin;
+        let description = surface.details.description;
+        match (part, surface.details.geometry) {
+            (Part::Face(i), PartGeometry::Face(face)) => {
                 point.face = PlaneAt::from_face(&matrix, face);
-                let origin = self.part_origin(item,mesh,Part::Face(i),hit.point);
-                point.name = mesh.face_description(i as usize).map_or_else(|| format!("Face {origin}"), str::to_owned);
+                point.name = description.map_or_else(|| format!("Face {origin}"), str::to_owned);
                 if let Some(round) = mesh.round_face(i as usize) {
                     let line = axis(round);
                     point.shape = MeasureShape::line(line);
@@ -270,15 +271,10 @@ impl State {
                     }
                 }
             }
-            Some(Part::Edge(i)) => {
-                let edge = mesh
-                    .edge_info
-                    .get(i as usize)
-                    .ok_or("Pick the edge again")?;
-                let origin = self.part_origin(item,mesh,Part::Edge(i),hit.point);
+            (Part::Edge(i), PartGeometry::Edge(edge)) => {
                 point.edge = Some(format!(
                     "Edge {origin}, {}{} mm",
-                    if mesh.exact { "" } else { "about " },
+                    if surface.details.approximate { "about " } else { "" },
                     show_number(edge.length)
                 ));
                 if let Some(round) = mesh.round_edge(i as usize) {
@@ -286,7 +282,7 @@ impl State {
                     point.shape = MeasureShape::line(line);
                     point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis of circular edge {origin}")));
                 } else if let Some([a, b]) = mesh.straight_edge(i as usize) {
-                    let name = mesh.edge_description(i as usize).map_or_else(|| format!("Edge {origin}"), str::to_owned);
+                    let name = description.map_or_else(|| format!("Edge {origin}"), str::to_owned);
                     let line = Line::edge(apply(&matrix,a), apply(&matrix,b));
                     point.shape = MeasureShape::line(line);
                     point.geometry = Some(geometry::Geometry::Line(line, name));
@@ -295,7 +291,7 @@ impl State {
                     point.shape = MeasureShape::edge(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the edge again")?;
                 }
             }
-            None => {}
+            _ => unreachable!("the geometry describes the requested part"),
         }
         Ok(point)
     }

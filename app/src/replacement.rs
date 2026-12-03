@@ -354,7 +354,7 @@ mod tests {
         let other = app.s.doc.add(ShapeKind::Box);
         app.document_changed(&mut cx);
         let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(id).unwrap()).unwrap();
-        assert_eq!(named.named_root, Some(id));
+        assert!(named.has_topology_for(id));
         app.s.accept_body(id, Ok(named.clone()));
         app.s.root_builds.pending.insert(id);
         app.s.worker = Some(display_worker());

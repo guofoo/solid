@@ -173,12 +173,12 @@ fn every_body_kind_turns_about_its_built_middle_and_sketches_have_no_handle() {
         let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
         s.accept_body(id, Ok(mesh));
         s.selection = vec![id];
-        let matrix = features::world_matrix(&s.doc, id);
+        let matrix = s.doc.world_matrix(id);
         let expected = solid_viewport::math::apply(&matrix, middle);
         assert_eq!(s.selection_pivot(), Some(expected));
         s.drag_begin();
         s.rotate_drag(1, 90.);
-        let after = solid_viewport::math::apply(&features::world_matrix(&s.doc, id), middle);
+        let after = solid_viewport::math::apply(&s.doc.world_matrix(id), middle);
         assert!((0..3).all(|i| (after[i] - expected[i]).abs() < 1e-8));
         s.doc.end_group();
         s.drag = None;

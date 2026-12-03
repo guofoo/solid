@@ -1,7 +1,6 @@
 //! Selected subparts refer to one build of a root body's local mesh.
 use super::*;
-use solid_engine::P3;
-use solid_model::Kind;
+use solid_engine::{MeshHit, MeshPart, PartGeometry, P3};
 use solid_viewport::Part;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -12,6 +11,27 @@ pub(super) struct PickedPart {
     pub normal: P3,
 }
 
+pub(super) fn mesh_part(part: Part) -> MeshPart {
+    match part {
+        Part::Face(i) => MeshPart::Face(i),
+        Part::Edge(i) => MeshPart::Edge(i),
+    }
+}
+
+impl PickedPart {
+    pub(super) fn mesh_hit(self) -> MeshHit {
+        MeshHit { part: mesh_part(self.part), point: self.point, normal: self.normal }
+    }
+
+    pub(super) fn from_mesh_hit(body: ItemId, hit: MeshHit) -> Self {
+        let part = match hit.part {
+            MeshPart::Face(i) => Part::Face(i),
+            MeshPart::Edge(i) => Part::Edge(i),
+        };
+        Self { body, part, point: hit.point, normal: hit.normal }
+    }
+}
+
 pub(super) const UPDATING_PICK: &str = "Picked on the displayed body. Updating the pick when the body rebuilds";
 
 pub(super) struct ReboundPicks {
@@ -20,24 +40,7 @@ pub(super) struct ReboundPicks {
 }
 
 pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
-    let point = hit.point;
-    let (part, point, normal) = match hit.part {
-        Part::Face(i) => match previous.face_name(i as usize).filter(|_| mesh.exact) {
-            Some(name) => {
-                let id = mesh.named_face_index(name).ok()?;
-                (Part::Face(id as u32), mesh.point_on_face(id, point)?, mesh.face_info[id].normal.unwrap_or(hit.normal))
-            }
-            None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
-        },
-        Part::Edge(i) => match previous.edge_name_at(i as usize,point).filter(|_| mesh.exact) {
-            Some(name) => {
-                let id = mesh.named_edge_index(&name).ok()?;
-                (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
-            }
-            None => (Part::Edge(mesh.edge_at(point)?), point, hit.normal),
-        },
-    };
-    Some(PickedPart { part, point, normal, ..hit })
+    Some(PickedPart::from_mesh_hit(hit.body, mesh.rebind_pick(previous, hit.mesh_hit())?))
 }
 
 impl ReboundPicks {
@@ -117,20 +120,15 @@ impl State {
 
     fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
-        let (name, kind) = match hit.part {
-            Part::Face(i) => {
-                let face = mesh.face_info.get(i as usize).ok_or("Pick the face again")?;
-                let kind = if face.normal.is_some() { "flat face" } else { "curved face" };
-                (mesh.face_description(i as usize), kind)
-            }
-            Part::Edge(i) => {
-                mesh.edge_info.get(i as usize).ok_or("Pick the edge again")?;
-                (mesh.edge_description(i as usize), "edge")
-            }
+        let pick = self.doc.picked_surface(item, mesh, hit.mesh_hit())?;
+        let kind = match pick.details.geometry {
+            PartGeometry::Face(face) if face.normal.is_some() => "flat face",
+            PartGeometry::Face(_) => "curved face",
+            PartGeometry::Edge(_) => "edge",
         };
-        let mut status = match name {
+        let mut status = match pick.details.description {
             Some(name) => format!("Selected {name}"),
-            None => format!("Selected {kind} {}", self.part_origin(item, mesh, hit.part, hit.point)),
+            None => format!("Selected {kind} {}", pick.origin),
         };
         if let Some(note) = self.failure_text(hit.body).or_else(|| self.combination_notice(hit.body)) {
             status.push_str(". ");
@@ -139,53 +137,11 @@ impl State {
         Ok(status)
     }
 
-    // Pick names give the document item that made each incident surface. A
-    // Boolean tool contributes its surfaces through the Cut or Union row.
-    fn surface_rows(&self, body: ItemId) -> HashMap<ItemId,ItemId> {
-        let mut owners = HashMap::new();
-        let Some(root) = self.doc.item(body) else { return owners };
-        let mut pending = vec![(root,None)];
-        while let Some((item, tool_owner)) = pending.pop() {
-            let operation = item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. });
-            owners.insert(item.id,if operation {item.id} else {tool_owner.unwrap_or(item.id)});
-            let boolean = matches!(item.kind, Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, .. });
-            for (index,child) in self.doc.inputs_of(item.id).into_iter().enumerate() {
-                let owner = if boolean && index>0 { Some(item.id) } else { tool_owner };
-                pending.push((child,owner));
-            }
-        }
-        owners
-    }
-
-    fn plain_delete_body(&self, id: ItemId) -> bool {
-        self.doc.item(id).is_some_and(|item| self.doc.parent_of(id).is_none()
-            && !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }))
-    }
-
     pub(super) fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
-        if self.plain_delete_body(hit.body) { return Some(hit.body); }
+        if self.doc.plain_delete_body(hit.body) { return Some(hit.body); }
         let built = self.bodies.get(&hit.body)?;
-        if !built.current || !built.mesh.exact { return None; }
-        let edge;
-        let name = match hit.part {
-            Part::Face(i) => built.mesh.face_name(i as usize)?,
-            Part::Edge(i) => { edge = built.mesh.edge_name(i as usize)?; &edge }
-        };
-        let rows = self.surface_rows(hit.body);
-        let mut owners = name.faces.iter().map(|face| rows.get(&face.item).copied());
-        let first = owners.next()??;
-        let Some(second) = owners.next() else { return Some(first) };
-        let second = second?;
-        // A rim between the original plate and a later Hole is made by the
-        // Hole. Unrelated incident owners give no single feature to delete.
-        for (mut child, candidate) in [(first, second), (second, first)] {
-            loop {
-                if child == candidate { return Some(candidate); }
-                let Some(parent) = self.doc.parent_of(child) else { break };
-                child = parent;
-            }
-        }
-        None
+        let item = self.doc.item(hit.body)?;
+        self.doc.picked_surface(item, &built.mesh, hit.mesh_hit()).ok()?.delete_row(built.current)
     }
 
     pub(super) fn delete_targets(&self) -> Result<Vec<ItemId>, &'static str> {
@@ -194,11 +150,11 @@ impl State {
         let mut picked = None;
         for &row in &self.selection {
             let body = if self.repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
-            if self.unmapped_view_rows.contains(&row) && !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
+            if self.unmapped_view_rows.contains(&row) && !self.doc.plain_delete_body(row) { return Err(AMBIGUOUS); }
             let mut hits = self.picks.iter().filter(|hit| hit.body == body).peekable();
             if hits.peek().is_none() {
                 if self.part_owners.contains(&row) || self.unmapped_view_rows.contains(&row) {
-                    if !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
+                    if !self.doc.plain_delete_body(row) { return Err(AMBIGUOUS); }
                     if picked.is_some_and(|id| id != row) { return Err(AMBIGUOUS); }
                     picked = Some(row);
                     continue;
@@ -230,28 +186,6 @@ impl State {
         Ok((item, &body.mesh))
     }
 
-    pub(super) fn part_origin(&self, item: &solid_model::Item, mesh: &Mesh, part: Part, point: P3) -> String {
-        let owners = match part {
-            Part::Face(i) => mesh.face_owner(i as usize).map(|id| [id,id]),
-            Part::Edge(i) => mesh.edge_owners_at(i as usize, point),
-        };
-        if let Some([Some(a),Some(b)]) = owners.map(|pair| pair.map(|id| self.doc.item(id))) {
-            // A patterned or mirrored copy is named as the copy it is.
-            let copies = match part {
-                Part::Face(i) => mesh.face_copies(i as usize),
-                Part::Edge(i) => mesh.edge_copies_at(i as usize, point),
-            };
-            let copy = copies.iter().filter_map(|&(repeat, n)| Some(format!(", copy {n} of {}", self.doc.item(repeat)?.name)))
-                .collect::<String>();
-            return if a.id == b.id { format!("of {}{copy}", a.name) }
-                else { format!("between {} and {}", a.name, b.name) };
-        }
-        // Without lineage a composite's name identifies where the pick is,
-        // not which operation created that surface.
-        let preposition = if matches!(item.kind, Kind::Shape(_) | Kind::Extrude { .. } | Kind::Revolve { .. }) { "of" } else { "on" };
-        format!("{preposition} {}", item.name)
-    }
-
     fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (caption, hint) = self.part_caption(hit)?;
         Ok(format!("{caption}. {hint}"))
@@ -259,15 +193,14 @@ impl State {
 
     pub(super) fn part_caption(&self, hit: &PickedPart) -> Result<(String, &'static str), &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
-        let origin = self.part_origin(item,mesh,hit.part,hit.point);
-        let qualifier = if mesh.exact { "" } else { "about " };
-        let message = match hit.part {
-            Part::Edge(i) => {
-                let Some(edge) = mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
+        let pick = self.doc.picked_surface(item, mesh, hit.mesh_hit())?;
+        let origin = pick.origin;
+        let qualifier = if pick.details.approximate { "about " } else { "" };
+        let message = match pick.details.geometry {
+            PartGeometry::Edge(edge) => {
                 (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
             }
-            Part::Face(i) => {
-                let Some(face) = mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
+            PartGeometry::Face(face) => {
                 let area = show_number(face.area);
                 if face.normal.is_some() {
                     (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
@@ -285,12 +218,13 @@ impl State {
         let mut approximate_faces = false;
         for hit in &self.picks {
             let mesh = &self.bodies.get(&hit.body)?.mesh;
-            match hit.part {
-                Part::Face(i) => { area += mesh.face_info.get(i as usize)?.area; approximate_faces |= !mesh.exact; }
-                Part::Edge(i) => {
-                    length += mesh.edge_info.get(i as usize)?.length;
+            let details = mesh.picked_part(hit.mesh_hit()).ok()?;
+            match details.geometry {
+                PartGeometry::Face(face) => { area += face.area; approximate_faces |= details.approximate; }
+                PartGeometry::Edge(edge) => {
+                    length += edge.length;
                     count += 1;
-                    approximate_edges |= !mesh.exact;
+                    approximate_edges |= details.approximate;
                 }
             }
         }
@@ -835,19 +769,6 @@ mod delete_picks {
     }
 
     #[test]
-    fn a_hole_in_a_union_tool_is_removable_without_removing_the_boss() {
-        let mut s = State::default();
-        let plate = s.doc.add(ShapeKind::Box);
-        let boss = s.doc.add(ShapeKind::Cylinder);
-        let hole = s.doc.hole(boss, 2., Some(2.), solid_engine::FacePick {
-            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
-        let union = s.doc.combine(CombineMode::Union, &[plate,hole]).unwrap();
-        assert_eq!(s.surface_rows(union).get(&hole).copied(), Some(hole));
-        assert_eq!(s.surface_rows(union).get(&boss).copied(), Some(union));
-        assert_eq!(s.surface_rows(union).get(&plate).copied(), Some(plate));
-    }
-
-    #[test]
     fn deleting_a_blend_under_a_hole_keeps_the_hole_on_the_original_stock() {
         let mut s = State::default();
         let stock = s.doc.add(ShapeKind::Box);
@@ -936,13 +857,7 @@ impl State {
         let Some(root) = combine::root_of(&self.doc,row) else { return parts };
         let body = self.rollback_body().filter(|&id| combine::root_of(&self.doc,id).is_some_and(|r|r.id==root.id)).unwrap_or(root.id);
         if let Some(built) = self.bodies.get(&body).filter(|b| b.current && b.mesh.exact) {
-            let owners = self.surface_rows(body);
-            for (i,name) in built.mesh.face_names.iter().enumerate() {
-                if name.as_ref().is_some_and(|n|n.faces.iter().any(|f|f.item==row ||
-                    owners.get(&f.item)==Some(&row))) {
-                    parts.push((body,Part::Face(i as u32)));
-                }
-            }
+            parts.extend(self.doc.feature_faces(body, row, &built.mesh).map(|face| (body, Part::Face(face))));
         }
         parts
     }

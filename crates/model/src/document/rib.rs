@@ -41,6 +41,26 @@ impl Document {
         Ok((stock, path))
     }
 
+    pub fn rib_candidate_for_selection(&self, selected: &[ItemId], thickness: f64) -> Result<(Kind, Solid), String> {
+        self.check_feature_inputs(selected)?;
+        let is_sketch = |id| self.item(id).and_then(Item::sketch).is_some();
+        let (source, sketch) = match *selected {
+            [a, b] if is_sketch(a) => (b, a),
+            [a, b] => (a, b),
+            [sketch] if is_sketch(sketch) => {
+                let bodies: Vec<_> = self.roots().into_iter().filter(|item| item.is_body()).collect();
+                let source = self.sketch_stock(sketch).map(|(id, _)| id)
+                    .filter(|&id| self.parent_of(id).is_none())
+                    .or_else(|| match bodies.as_slice() { [body] => Some(body.id), _ => None })
+                    .ok_or("Shift-select the body and the Rib sketch.")?;
+                (source, sketch)
+            }
+            _ => return Err("Select a line sketch and its body for Rib.".into()),
+        };
+        let flipped = false;
+        Ok((Kind::Rib { source, sketch, thickness, flipped }, self.rib_candidate(source, sketch, thickness, flipped)?))
+    }
+
     pub fn rib_candidate(
         &self,
         source: ItemId,

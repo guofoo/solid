@@ -1,12 +1,45 @@
 //! The finishing commands validate against the selected root's local geometry.
 use super::*;
 use solid_engine::{
-    compose_placements, placement_matrix, sketch_placement_on_face, Built, FacePick, Job, Solid, P2, P3,
+    compose_placements, placement_matrix, sketch_placement_on_face, BuildError, FacePick, Job, PickName, Solid, P2, P3,
 };
 use solid_viewport::{
     math::{add, cross, dot, scale, sub},
     Part, SketchPlane,
 };
+
+use super::patterns::ModifierReply;
+
+pub(super) struct FinishReply {
+    pub request: u64,
+    body: ItemId,
+    result: Result<CheckedFinish, BuildError>,
+}
+
+struct CheckedFinish {
+    mesh: Arc<Mesh>,
+    picks: Vec<Option<PickName>>,
+    hole_entry: Option<(FacePick, bool)>,
+}
+
+impl FinishReply {
+    fn new(request: u64, body: ItemId, result: Result<Arc<Mesh>, BuildError>) -> Self {
+        let result = result.map(|mesh| CheckedFinish {
+            picks: mesh.captured_picks().to_vec(),
+            hole_entry: mesh.repaired_hole_entry,
+            mesh,
+        });
+        Self { request, body, result }
+    }
+}
+
+pub(super) fn submit_finish(worker: &TaskWorker<ModifierReply>, job: Job) {
+    let request = job.revision;
+    let (body, recipe) = job.bodies.into_iter().next().expect("finish job builds one body");
+    worker.submit_task(move |engine, stop| ModifierReply::Finish(
+        FinishReply::new(request, body, engine.build_cancellable(&recipe, stop))
+    ));
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Finish {
@@ -254,9 +287,8 @@ impl State {
     }
 
     fn flat_pick(&self, pick: &PickedPart) -> Option<FacePick> {
-        let Part::Face(i) = pick.part else { return None };
         let body = self.bodies.get(&pick.body).filter(|b| b.current)?;
-        Some(FacePick { point: pick.point, normal: body.mesh.face_info.get(i as usize)?.normal? })
+        Some(FacePick { point: pick.point, normal: body.mesh.flat_face_normal(pick.mesh_hit().part)? })
     }
 
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
@@ -305,7 +337,7 @@ impl State {
                 .bodies
                 .get(&body)
                 .filter(|b| b.current)
-                .and_then(|b| b.mesh.edge_info.get(i as usize))
+                .and_then(|b| b.mesh.edge(i))
                 .ok_or(need)?;
             edges.push(edge.middle);
         }
@@ -391,7 +423,7 @@ impl State {
         };
         let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
             else { self.doc.new_feature_tag(label) };
-        let [x,y,z,_] = super::features::world_matrix(&self.doc, body)[1];
+        let [x,y,z,_] = self.doc.world_matrix(body)[1];
         tag.set_display_up([x,y,z]);
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
@@ -416,10 +448,7 @@ impl State {
             }
         }
         if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
-            tag.picks=self.picks.iter().map(|p|match p.part {
-                Part::Face(i)=>mesh.face_name(i as usize).cloned(),
-                Part::Edge(i)=>mesh.edge_name_at(i as usize,p.point),
-            }).collect();
+            tag.picks = self.picks.iter().map(|p| mesh.pick_name(p.mesh_hit())).collect();
         }
         let names = tag.picks.clone();
         let solid = feature.tagged(tag);
@@ -436,31 +465,32 @@ impl State {
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
     }
 
-    pub(super) fn finish_modifier(&mut self, reply: Built) -> Option<String> {
-        if reply.revision != self.modifier_request {
+    pub(super) fn finish_modifier(&mut self, reply: FinishReply) -> Option<String> {
+        if reply.request != self.modifier_request {
             return None;
         }
         let pending = self.pending_modifier.take()?;
-        let (body, result) = reply.bodies.into_iter().next()?;
+        let FinishReply { body, result, .. } = reply;
         if body != pending.body || !pending.current(self) {
             return None;
         }
-        let mesh = match result {
-            Ok(mesh) => Some(mesh),
+        let checked = match result {
+            Ok(checked) => Some(checked),
             // Time never decides whether a feature exists (N-088): a check given up for time
             // still makes the row, and the part builds in the background as after any edit.
             Err(err) if err.gave_up_for_time() && !pending.repair => None,
             Err(err) => return Some(err.message),
         };
-        let Some(mesh) = mesh else { return self.insert_modifier(pending, None) };
+        let Some(checked) = checked else { return self.insert_modifier(pending, None) };
         if pending.repair {
-            let pick = mesh.repaired_hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
-            let mut notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
-            if let Some((_, kept)) = mesh.repaired_hole_entry {
+            let CheckedFinish { mesh, picks, hole_entry } = checked;
+            let pick = hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
+            let mut notice = self.doc.repick_notice(body, &pick, &picks)?;
+            if let Some((_, kept)) = hole_entry {
                 if !notice.ends_with('.') { notice.push('.'); }
                 notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
             }
-            if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
+            if !self.doc.apply_repick(body, &pick, picks) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {
@@ -469,14 +499,17 @@ impl State {
             } else { self.accept_body(body,Ok(mesh)); }
             return Some(notice);
         }
-        self.insert_modifier(pending, Some(mesh))
+        self.insert_modifier(pending, Some(checked))
     }
 
     /// The new row in one undo step, with the command's checked body when there is one.
-    fn insert_modifier(&mut self, pending: PendingModifier, mesh: Option<Arc<Mesh>>) -> Option<String> {
+    fn insert_modifier(&mut self, pending: PendingModifier, checked: Option<CheckedFinish>) -> Option<String> {
         let body = pending.body;
         let hole = matches!(pending.modifier, Modifier::Hole(_));
-        let names = mesh.as_ref().map_or(pending.names, |mesh| mesh.captured.clone());
+        let (mesh, names) = match checked {
+            Some(checked) => (Some(checked.mesh), checked.picks),
+            None => (None, pending.names),
+        };
         self.doc.begin_group();
         let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body, pending.size));
         if let Some(id) = id { self.doc.set_pick_names(id, names); }
@@ -510,7 +543,7 @@ impl State {
             Curve::Circle { center, radius } => (center, radius),
         };
         let [u, v] = dimensions::lookup(&sketch.points, p)?;
-        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
+        let frame = features::sketch_plane(self.doc.world_matrix(id), sketch.plane);
         let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
         let normal = cross(frame.u, frame.v);
         let candidates: Vec<_> = self.displayed_items().into_iter().filter_map(|root| {
@@ -538,7 +571,7 @@ impl SketchFaceQuery {
             HINT_FACE_SCANS.with(|count| count.set(count.get() + 1));
             mesh.hole_entry(at).is_some_and(|(face, entry)|
                 dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
-                mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
+                mesh.face(face).and_then(|face| face.normal).is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
         })
     }
 }
@@ -552,6 +585,14 @@ pub(crate) use edge_hole::{EdgeHole,EdgeReply};
 mod hole_position;
 mod hole_points;
 pub(super) use hole_position::HoleFace;
+
+#[cfg(test)]
+impl From<solid_engine::Built> for FinishReply {
+    fn from(batch: solid_engine::Built) -> Self {
+        let (body, result) = batch.bodies.into_iter().next().expect("test finish job builds one body");
+        Self::new(batch.revision, body, result)
+    }
+}
 
 #[cfg(test)]
 mod tests;
