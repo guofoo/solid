@@ -162,18 +162,24 @@ impl State {
             let e = self.editor.as_mut().unwrap();
             if e.source_picks.len() < previous.len() {
                 e.source_picks = previous;
-                return "Dimension: pick a different support edge or click empty space for its length.".into();
+                return "Dimension: pick a different support edge or click empty space to measure this one.".into();
             }
             if e.source_picks.len() == previous.len() {
                 return message;
             }
-            if e.picked.is_empty() && e.source_picks.len() == 1 &&
-                matches!(e.source_picks[0].curve, Some(solid_engine::ProjectedCurve::Line { .. }))
-            {
-                return "Dimension: click a sketch point, a parallel edge, or empty space for length.".into();
+            if e.picked.is_empty() && e.source_picks.len() == 1 {
+                return match e.source_picks[0].curve {
+                    Some(solid_engine::ProjectedCurve::Line { .. }) =>
+                        "Dimension: click a sketch point, a parallel edge, or empty space for length.".into(),
+                    Some(_) => "Dimension: click another round edge for a centre distance, a sketch point or line, or empty space for size.".into(),
+                    None => {
+                        e.source_picks.clear();
+                        solid_engine::ProjectedEdge::round_dimension_refusal().into()
+                    }
+                };
             }
             if e.picked.is_empty() && e.source_picks.len() == 2 {
-                if let Err(reason) = part_sketch::support_gap(&e.source_picks[0], &e.source_picks[1]) {
+                if let Err(reason) = e.source_picks[0].dimension_gap(&e.source_picks[1]) {
                     e.source_picks.truncate(1);
                     return reason.into();
                 }

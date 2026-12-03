@@ -606,8 +606,9 @@ impl State {
         let first = causes.first()?;
         // The part's history is still to build what follows the first failure: until it has
         // answered, only that failure is known, and the rest is being checked (N-090).
-        let checking = |root: &ItemId| self.failures.contains_key(root) && !self.history.parts.contains_key(root)
-            && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root);
+        let checking = |root: &ItemId| !self.history.parts.contains_key(root)
+            && (self.root_builds.pending.contains(root) || self.failures.contains_key(root)
+                && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root));
         if roots.iter().any(checking) {
             return Some(format!("{first} failed. The features after it are being checked"));
         }
@@ -1513,6 +1514,13 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     let summary = |s: &State, ids: &[ItemId]| s.build_failure_status(ids.iter().map(|&id| (id,"Missing face".into())).collect()).unwrap();
     assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
     assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
+    assert_eq!(summary(&s, &[other]), "Missing face");
+
+    // A nested feature can report a failure before the root's first result.
+    s.doc.set_suppressed(shell, false);
+    s.failures.remove(&fillet);
+    s.root_builds.pending.insert(fillet);
+    assert_eq!(summary(&s, &[shell]), "Hole 1 failed. The features after it are being checked");
     assert_eq!(summary(&s, &[other]), "Missing face");
 }
 

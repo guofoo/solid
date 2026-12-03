@@ -86,6 +86,7 @@ fn a_round_corner_converts_as_an_arc_and_an_oblique_rim_is_refused_as_an_ellipse
         let projected = mesh.project_edges(&name, other).unwrap();
         let edge = projected.iter().find(|e| e.name == arc.name).unwrap();
         assert!(edge.curve.is_none() && edge.trace.len() > 2, "{angle}");
+        assert!(arc.dimension_gap(edge).unwrap_err().contains("plane parallel"));
     }
 }
 

@@ -1319,6 +1319,21 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     app.take_built(&mut cx);
     assert!(app.ui.widget(&cx, ids!(param2)).visible());
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "7.25");
+
+    // The root's exact body can arrive after the nested measurement. That scene update
+    // requests the coordinates again using the new input, without an intervening edit.
+    app.queue_missing_hole_fields(&cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(app.s.shown_hole_face.is_some());
+    let x = app.ui.text_input(&cx, ids!(param2)).text();
+    assert_eq!(x, "7.25");
+    assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "0");
+    let hole = app.s.props_item.unwrap();
+    let (_, field, committed) = app.s.shown_fields.iter()
+        .find(|(key, _, _)| *key == live_id!(param2)).unwrap().clone();
+    assert_eq!(committed, "3");
+    assert_eq!(FieldExit::Return(x).finish_displayed(&mut app.s, hole, field, &committed).as_deref(), Some("X 7.25 mm"));
 }
 
 #[test]

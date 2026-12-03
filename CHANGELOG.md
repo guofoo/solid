@@ -37,6 +37,28 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
+## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
+
+- Open and save an unchanged document to keep its original bytes when it stays at the same
+  file version. A sketch whose saved geometry already meets its dimensions and relations
+  stays where it was drawn.
+- If an older or hand-edited sketch needs repair, Open says which sketch moved and by how
+  much at most. Save records the repaired geometry.
+- In a sketch on a face, use Dimension on a point or line and then a round edge.
+  **Measure to** offers **Centre**, **Nearest side** and **Farthest side**. A keyway
+  can hold its depth from the bore as the bore grows. If the edge disappears, Solid
+  names it and asks you to replace or release the reference.
+- Pick two round support edges with Dimension for a reference distance between their
+  centres. To measure just one support edge, click it and then click empty space.
+  Dimensions that hold a distance to a round edge use file version 39.
+- The Hole panel keeps the offset you are typing while it refreshes the face coordinates.
+  Features still being checked after a failure are reported as being checked.
+
+**Known problems**
+
+- A round edge needs to be parallel to the sketch plane. A tilted rim or an elliptical
+  edge cannot drive one of these distances.
+
 ## v0.33.6: a profile is tied to what it was drawn on (2026-12-03)
 
 - **A point placed on a curve stays on it.** Click a corner onto a line, a centreline, an
