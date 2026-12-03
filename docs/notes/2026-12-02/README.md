@@ -50,6 +50,7 @@ that was merged, in a worktree kept for that.
 | `v0.30.6` | The repairs for the third by-hand session: eight branches |
 | `v0.31.1` | A Hole at the points of a sketch (v0.31, inside it); an edited profile and a Revolve on its axis stay exact; Up to Next along the tool's own profile; a pattern of cuts does not run out of time. Tagged at 17:13 on `fb5618c` |
 | `v0.31.2` | Sketch habits (Codex), small true-ups, eight of review F's eleven findings. Tagged at 18:47 on `24b11c1` |
+| `v0.32` | Holes on a round face and from any edge of the part (N-083); the truth repairs (v0.31.3, inside it); the last three of review F's findings. Tagged at 19:47 on `dd7bf92`, after a first check that did not compile two tests |
 
 `v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
 on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
@@ -118,6 +119,7 @@ on a build of `3e775d6`, stands. From now on every merge is followed by
 | Review E: the repairs of v0.30.6 | Two passes (the first a reading of seven minutes, sent back to run things): 7 confirmed faults, 1 withdrawn; the exact Rib, the names under an approximate Rib, Select Other and the lists held | `review-e-repairs-of-v0.30.6.md`, probes in `review-e-probes/` |
 | By-hand 4, on v0.30.6 | "No: a SolidWorks user still needs a guide"; the tester's marks 17 of 25, 19 of 25 (truth) and 11 of 20; 10 of the morning's 12 repaired, 2 in part | `by-hand-4-on-v0.30.6.md`, the parts that show the faults in `by-hand-4/` |
 | Review F (Codex): the afternoon's work, v0.30.6 to `447eb81` | 11 confirmed faults (1 loss of work, 4 wrong geometry or numbers, 6 wrong behaviour), 1 suspected; every probe named in the prompt was run | `review-f-afternoon-of-v0.31.md`, probes in `review-f-probes/` |
+| Review G (Claude): the UI thread branch of a Codex engineer, before its merge | "Merge after two repairs": 2 confirmed faults of behaviour in the new dimension worker (a held Save dropped, input during a solve dropped), 1 cosmetic, 3 suspected; the indexed pick agreed with a plain scan at 50,964 positions | `review-g-ui-thread.md`, probes in `review-g-probes/` |
 
 All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
 were merged by one engineer on one branch per pass (N-069), who found six more faults that no

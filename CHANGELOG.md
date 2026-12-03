@@ -4,6 +4,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.32 "Holes where a designer puts them" (2026-12-02)
 
+The first release check of this version passed all 32 demo scripts and did not compile its
+tests: two tests from other branches built a Hole with the fields it had before this
+version changed them. They were repaired and the check was run again before the tag.
+
 - A Hole drills into a round face from a point on a plane over it (N-083). Make a Plane over
   the part, **Sketch on Face** with the plane selected, place a **Point**, Finish Sketch,
   select the sketch and press **Hole**. The hole's axis is the line through the point square
