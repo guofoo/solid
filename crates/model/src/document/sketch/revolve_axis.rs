@@ -63,7 +63,9 @@ impl Document {
     pub(in crate::document) fn revolve_touching(&self, feature: ItemId) -> Option<bool> {
         let feature = self.item(feature).filter(|item| !item.suppressed)?;
         let Kind::Revolve { sketch, axis, .. } = feature.kind else { return None };
-        Self::profile_touches_axis(self.sketch(sketch)?, axis)
+        let sketch = self.sketch(sketch)?;
+        if !sketch.part_curves.is_empty() { return None; }
+        Self::profile_touches_axis(sketch, axis)
     }
 
     pub(in crate::document) fn profile_touches_axis(s: &Sketch, axis: Option<CurveId>) -> Option<bool> {

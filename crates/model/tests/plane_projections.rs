@@ -43,6 +43,43 @@ fn dimension_to(doc: &mut Document, sketch: ItemId, point: u32, edge: &Projected
 }
 
 #[test]
+fn a_revolve_reports_bore_changes_caused_by_its_projected_stock() {
+    let mut doc = document(include_str!("../../../docs/notes/2026-12-03/by-hand-7/axis-drift-before.solid"));
+    let mut engine = MeshEngine::new();
+    let stock = box_at(&mut doc, 60., 0.);
+    doc.set_position(stock, [0., -5., 100.]);
+    for relation in [Constraint::Fix(1), Constraint::Length(1, 80.)] {
+        doc.sketch_constrain(1, relation).unwrap();
+    }
+    let display = doc.sketch_projection_query(1, &[stock], &HashSet::new(), &HashSet::new()).unwrap();
+    let support = engine.build(&display).unwrap();
+    let edge = line(&support, 1, 0., |e| e.unique && reaches(e, [20., 0.]));
+    doc.edit_on_part(1, None, |d| {
+        let curve = d.convert_edges(1, &[edge], true)?[0];
+        d.sketch_constrain(1, Constraint::PointOn(6, curve))
+    }).unwrap();
+    let rebuild = |doc: &mut Document, engine: &mut MeshEngine| {
+        let body = engine.build(&doc.tagged_solid_of(2).unwrap()).unwrap();
+        assert!(body.exact);
+        doc.observe_referenced_revolves(&body, &HashSet::new());
+        body
+    };
+    let before = rebuild(&mut doc, &mut engine);
+    assert_eq!(before.referenced_revolves(), &[(2, true)]);
+    assert!(doc.revolve_notices().is_empty());
+    doc.set_position(stock, [0., -3., 100.]);
+    let after = rebuild(&mut doc, &mut engine);
+    assert_eq!(after.referenced_revolves(), &[(2, false)]);
+    assert!(close(after.volume, 3840. * std::f64::consts::PI));
+    assert!(doc.revolve_notices()[0].1.ends_with("now has a bore"));
+    rebuild(&mut doc, &mut engine);
+    assert_eq!(doc.revolve_notices().len(), 1);
+    assert!(doc.undo());
+    rebuild(&mut doc, &mut engine);
+    assert!(doc.revolve_notices()[0].1.ends_with("no longer has a bore"));
+}
+
+#[test]
 fn the_shaft_hole_and_flats_follow_the_shoulder_when_the_middle_grows() {
     let mut doc = document(include_str!("../../../docs/notes/2026-12-03/by-hand-7/shaft-v1.solid"));
     let mut engine = MeshEngine::new();

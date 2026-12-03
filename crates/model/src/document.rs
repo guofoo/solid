@@ -413,6 +413,7 @@ pub struct Document {
     // First revision before a consecutive run of edits to the same item.
     local_edits: Option<(ItemId, u64)>,
     revolve_notices: Vec<(ItemId, &'static str)>,
+    referenced_revolves: HashMap<ItemId, bool>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     /// Byte-preserving output for an untouched file with version 13 Hole offsets.
@@ -460,7 +461,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -1462,12 +1463,28 @@ impl Document {
     }
 
     fn note_revolve(&mut self, id: ItemId, before: bool) {
-        let message = match (before, self.revolve_touching(id)) {
-            (true, Some(false)) => "The profile moved off the axis. This revolve now has a bore",
-            (false, Some(true)) => "The profile reaches the axis. This revolve no longer has a bore",
+        if let Some(after) = self.revolve_touching(id) { self.note_revolve_change(id, before, after); }
+    }
+
+    fn note_revolve_change(&mut self, id: ItemId, before: bool, after: bool) {
+        let message = match (before, after) {
+            (true, false) => "The profile moved off the axis. This revolve now has a bore",
+            (false, true) => "The profile reaches the axis. This revolve no longer has a bore",
             _ => return,
         };
         self.revolve_notices.push((id, message));
+    }
+
+    /// Observe the evaluated sketch for Revolves driven by part references.
+    /// The first evaluated build establishes a baseline. Repeated replies do not repeat a notice.
+    pub fn observe_referenced_revolves(&mut self, mesh: &solid_engine::Mesh, rolled: &HashSet<ItemId>) {
+        for &(id, touching) in mesh.referenced_revolves() {
+            if rolled.contains(&id) || !self.item(id).is_some_and(|item|
+                !item.suppressed && matches!(item.kind, Kind::Revolve { .. })) { continue; }
+            if let Some(previous) = self.referenced_revolves.insert(id, touching) {
+                self.note_revolve_change(id, previous, touching);
+            }
+        }
     }
 
     fn note_revolved_history(&mut self, previous: &[Item]) {

@@ -339,6 +339,7 @@ impl MeshEngine {
         mesh.sketch_face_fill = bindings.sketch_face_fill;
         mesh.sketch_error = bindings.sketch_error;
         mesh.sketch_geometry = bindings.sketch_geometry;
+        mesh.referenced_revolves = bindings.referenced_revolves;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
