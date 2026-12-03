@@ -76,10 +76,6 @@ One entry per version: what a user can now do, and what is known not to work yet
     where the number puts it and stays there.
   - A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
     where the same hole into a cylinder is exact.
-  - The error the window allows for an exact volume is too small for a part with two or
-    more holes drilled across each other's axes, or one drilled into a cylinder that was
-    turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
-    the window writes (three decimals) was seen to be wrong.
 
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
@@ -121,19 +117,28 @@ releases below found faults that must be repaired first. Until they are, on this
   In the mode that builds from triangles only (`SOLID_ENGINE=mesh`), a primitive showed the
   volume of its sizes, without "about", beside the mass of its facets, 80 mm3 apart; it now
   shows the facets' numbers, all with "about".
+- An exact part with a hole drilled across a cylinder is written to two decimals, no
+  longer three. Where two cylinders cross, the geometry kernel keeps the edge between them
+  as a curve fitted to the true one, and the volume it works out can be up to 0.0003 mm3
+  from the true volume (more on a large part); the window now measures how far each such
+  edge lies from its two faces and writes only the digits that leaves true. The hub with
+  three holes reads 50530.06 mm3 (50,530.055); with six or twelve holes, one decimal; the
+  hub ten times the size, the whole mm3.
+- A sketch kept as stored when it is within 0.000001 mm of its dimensions (v0.33.7) no
+  longer has its part written to more digits than those dimensions bear out: a block
+  labelled 400 x 200 x 100 with one corner 0.00000099 mm off in its file reads 8000000 mm3,
+  not 8000000.010. A sketch drawn or solved in Solid misses its dimensions by far less and
+  its part keeps its digits.
+- The area of a picked face ("Flat face ..., 1200 mm2") and the total of several picked
+  faces are written to the digits the body bears, as the panel's numbers are.
 
 Known problems:
 
-- The error the window allows for an exact volume is still too small for a part with holes
-  drilled across a cylinder in some directions. The cause is in the geometry kernel: the
-  same cylinder drilled across by a plain round tool gives a body whose volume, however
-  finely it is summed, is 0.00029 mm3 from its closed form when the drill runs along Z and
-  0.0000002 along X. No digit the window writes (three decimals) was seen to be wrong.
-- A stored sketch within 0.000001 mm of its dimensions still has its volume written to
-  more digits than the dimensions beside it bear out (8,000,000.010 mm3 for a block
-  labelled 400 x 200 x 100). Not repaired in this release.
-- The Measure tool's face areas and the area of a picked face are written by their own
-  rules, not yet by the one that writes the panel's numbers.
+- The volume of a part drilled across a cylinder is still the kernel's, up to 0.0003 mm3
+  from the true one; only the digits written allow for it. A cylinder drilled along X is
+  right to 0.00000004 mm3, along Z it is 0.00029 off, and at 45 degrees 0.00015.
+- On a face that is neither flat nor a cylinder, how far a fitted edge lies from it is not
+  measured but taken as 0.00001 mm.
 
 ## v0.33.12: Replace Reference stays in its part (2026-12-03)
 
@@ -204,10 +209,6 @@ Known problems:
     tied to its centreline and stays solid.
   - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
     copy follows, about a line that moved.
-  - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
-    (v0.33.7), and the volume is then written to more digits than the dimensions beside
-    it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads
-    8,000,000.010 mm3.
 
 ## v0.33.9: the status while a part is checked (2026-12-03)
 

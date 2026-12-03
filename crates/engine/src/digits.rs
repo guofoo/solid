@@ -9,7 +9,10 @@
 //! face trimmed by straight edges only is a polynomial the integrator takes exactly; it carries
 //! rounding alone. Measured against the same integral at 1e-11 on every part of the table of
 //! volumes and on tori, cones, spheres and spline faces, alone and cut (`tests/digits.rs`), the
-//! bounds below hold with ten times to spare.
+//! bounds below hold with ten times to spare. Two things the integral cannot see are added:
+//! the edges the kernel fitted where two curved faces cross ([`fitted_trims`]), and how far the
+//! sketches a body is built from miss their own dimensions ([`Mesh::sketch_spread`]). A body
+//! built from triangles is held to what its facets bear out ([`Facets`]).
 use crate::{Mesh, P3};
 
 /// An exact volume's error, as a share of the area (mm2) of its faces that are curved or have
