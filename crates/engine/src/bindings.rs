@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Hint {
-    plane: Option<(crate::FaceGrid,crate::SketchFrame)>,
+    plane: Option<(crate::FaceGrid,crate::SketchFrame,Option<[crate::P2;2]>)>,
     item: u64,
     source: Arc<Solid>,
     names: Vec<Option<PickName>>,
@@ -473,10 +473,10 @@ impl Bindings {
                 && h.source == source
                 && h.names.first().and_then(Option::as_ref) == Some(&on.name)
                 && h.plane
-                    .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
+                    .is_some_and(|(grid, frame, bounds)| grid == on.grid && frame.plane == on.plane && bounds == on.outline_bounds)
         });
         let mut input_mesh = None;
-        let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
+        let frame = if let Some((_, frame, _)) = prior.and_then(|h| h.plane) {
             frame
         } else {
             let mesh = build(&source, ResolveInput::SketchPlane)?.ok_or_else(|| {
@@ -491,6 +491,17 @@ impl Bindings {
             };
             input_mesh = Some(mesh.clone());
             mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
+                .or_else(|reason| {
+                    // A replacement slot may have entirely different borders.
+                    // Accept only a common plane of the same generated surface
+                    // with a piece beneath the sketch. Point-based features stay strict.
+                    let Some(bounds) = on.outline_bounds.filter(|_| mesh.exact && !on.name.ends.is_empty()) else { return Err(reason) };
+                    let mut whole = on.name.clone();
+                    whole.ends.clear();
+                    let frame = mesh.resolve_sketch_plane(&whole, &on.grid, on.plane)?;
+                    let fill = mesh.project_face_fill(frame);
+                    if mesh.outline_pieces(&on.name, &fill, bounds).is_empty() { Err(reason) } else { Ok(frame) }
+                })
                 .map_err(|e| e.with_feature(&on.sketch))?
         };
         if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
@@ -500,7 +511,7 @@ impl Bindings {
                 names: vec![Some(on.name.clone())],
                 clicks: vec![],
                 resolved: vec![],
-                plane: Some((on.grid, frame)),
+                plane: Some((on.grid, frame, on.outline_bounds)),
             });
         }
         Ok(sketch::ResolvedFace { local: frame, placed: frame.in_frame(on.source_placement), source, input_mesh })
@@ -585,6 +596,9 @@ impl Bindings {
                     if matches!(**solid, Solid::Holes { .. }) && tag.hole_instances.is_empty() {
                         tag.hole_instances = ids.into_iter().map(|id| vec![(tag.item, id)]).collect();
                     }
+                }
+                if let Some(legacy) = tag.legacy.take() {
+                    legacy.observe(solid, |source| build(source, ResolveInput::Exact).ok().flatten());
                 }
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();

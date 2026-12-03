@@ -49,10 +49,10 @@ impl Document {
             [a, b] => (a, b),
             [sketch] if is_sketch(sketch) => {
                 let bodies: Vec<_> = self.roots().into_iter().filter(|item| item.is_body()).collect();
-                let source = self.sketch_stock(sketch).map(|(id, _)| id)
-                    .filter(|&id| self.parent_of(id).is_none())
-                    .or_else(|| match bodies.as_slice() { [body] => Some(body.id), _ => None })
-                    .ok_or("Shift-select the body and the Rib sketch.")?;
+                let source = match self.sketch_stock(sketch) {
+                    Some((stock, _)) => self.ancestor_ids(stock).last(),
+                    None => match bodies.as_slice() { [body] => Some(body.id), _ => None },
+                }.ok_or("Shift-select the body and the Rib sketch.")?;
                 (source, sketch)
             }
             _ => return Err("Select a line sketch and its body for Rib.".into()),

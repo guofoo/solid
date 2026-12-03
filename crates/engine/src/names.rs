@@ -17,6 +17,8 @@ pub struct PickName {
     pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
+    /// A descriptive member of a piece's full sorted border. Never used for matching.
+    pub piece_beside: Option<usize>,
     pub curve_labels: Vec<Option<String>>,
     // Bitwise storage gives finite millimetre coordinates an exact cache key.
     location: PickLocation,
@@ -99,6 +101,7 @@ impl PickName {
             description,
             removed_owners: Default::default(),
             ends: vec![],
+            piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
         }
@@ -160,6 +163,7 @@ pub struct NodeTag {
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
+    pub legacy: Option<crate::LegacyPicks>,
     // Command hits before hole-grid rounding or tangent-chain selection.
     hits: Option<std::sync::Arc<[[u64; 3]]>>,
     // An explicit Hole repair tries its previous position on the chosen piece.
@@ -242,6 +246,7 @@ impl NodeTag {
             loft_sections: vec![],
             picks: vec![],
             capture: false,
+            legacy: None,
             hits: None,
             prior_hole: None,
             copy_axes: vec![],
@@ -260,7 +265,7 @@ impl Solid {
     }
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
-        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
+        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.legacy.is_some() || tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     /// Sub-builds used by commands can have rigid placement outside the document

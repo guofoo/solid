@@ -68,6 +68,41 @@ One entry per version: what a user can now do, and what is known not to work yet
   of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
+## v0.33.9: the status while a part is checked (2026-12-03)
+
+- A feature after the one that failed is no longer called failed while the part is still
+  being built. On the designer's bracket, Chamfer 1 to 15 read "Hole 1 failed. The features
+  after it are being checked", with Hole 1 and Fillet 1 "(failed)", before it settled on
+  Chamfer 1. The part's features are built side by side and answer in no fixed order: Hole 1's
+  build, which holds the chamfer, came back failed before Chamfer 1's own answer, and the
+  window found no failed input under Hole 1 yet, so it took the failure for Hole 1's own. A
+  failed feature with an input still being built in this round, at any depth, now reads
+  "(checking)" in the tree and is left out of the status, and so does a feature that waits for
+  a failed input while the part's round runs (it read "(waiting)", and the status "1 feature
+  waits for it"); the status names a failure only when the feature's own build has said so. Now: "Size 15 mm. Checking the input to Fillet 1"
+  or the like while it runs, Hole 1, Cut 1 and Fillet 1 "(checking)", Chamfer 1 "(failed)"
+  once its answer is in, then "Chamfer 1 failed and is left out. Every other feature of Part 1
+  is built", as before. Tested on the bracket with the failure in the middle and in the last
+  feature, two in one round, an Undo and a second value while the round runs, and rolled
+  back; and on a part with a Mirror after a failing first feature.
+- An approximate feature in the middle of such a round never reads "failed": a test holds it
+  (an approximate Mirror with a failing Chamfer after it).
+
+## v0.33.8: a sketch belongs to its part (2026-12-03)
+
+- A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it
+  was drawn on. Extrude and Revolve add to that part by default. Tick **Separate body**
+  for a separate boss. Extrude Cut, Rib and holes at sketch points use the sketch’s stock.
+  File version 40 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
+- **Replace Reference** selects faces on the stock below an existing boss. Attaching a
+  version 37 fixed sketch can also join its standalone boss to the selected part in one Undo.
+- Pick a divided face to see which border distinguishes its piece. When the pieces rejoin,
+  an attached sketch follows the whole face. When the cut returns, the sketch shows the border under its outline.
+  An outline spanning the slot shows both borders and stays on the common plane.
+- When an older file is built, a point-only finish pick can gain a name on the next edit.
+  The original exact stock must identify a single edge or flat face at the saved point.
+  A corner shared by several edges stays a point. Opening or building alone leaves the file as saved.
+
 ## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
 
 - Open and save an unchanged document to keep its original bytes when it stays at the same

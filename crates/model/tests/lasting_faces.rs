@@ -304,13 +304,22 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
         sk
     });
     let bytes = doc.to_json();
-    assert!(bytes.contains("\"version\": 37"));
+    assert!(bytes.contains("\"version\": 40"));
+    assert!(bytes.contains("\"beside\":"));
     let opened = Document::from_json(&bytes).unwrap();
     assert_eq!(opened.to_json(), bytes);
     assert_ne!(
         opened.item(sketches[0]).unwrap().pick_names,
         opened.item(sketches[1]).unwrap().pick_names
     );
+    // Version 37 stored the complete border, without a preferred side for its label.
+    let mut legacy = bytes.replace("\"version\": 40", "\"version\": 37");
+    for index in 0..16 { legacy = legacy.replace(&format!(",\"beside\":{index}"), ""); }
+    let legacy = Document::from_json(&legacy).unwrap();
+    for sk in sketches {
+        let old_plane = engine.build(&legacy.sketch_plane_query(sk).unwrap()).unwrap();
+        assert_eq!(old_plane.sketch_edges.iter().filter(|edge| edge.boundary).count(), 4);
+    }
     for sk in sketches {
         let evaluated = engine
             .build(&opened.sketch_plane_query(sk).unwrap())
@@ -320,5 +329,92 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
             evaluated.sketch_edges.iter().filter(|e| e.boundary).count(),
             4
         );
+    }
+}
+
+#[test]
+fn the_designers_fin_sketch_follows_the_rejoined_top_through_save_undo_and_suppression() {
+    let source = include_str!("../../../docs/notes/2026-12-03/by-hand-7/fins-v1.solid");
+    let mut doc = Document::from_json(source).unwrap();
+    let mut engine = MeshEngine::new();
+    assert!(doc.set_extrude(2, 8., false));
+    let cut = engine.build(&doc.tagged_solid_of(8).unwrap()).unwrap();
+    let at = [28.,8.,18.];
+    let face = cut.face_at(at, [0.,1.,0.]).unwrap() as usize;
+    let (name, grid, plane) = cut.sketch_support(face).unwrap();
+    assert!(!name.ends.is_empty());
+    let frame = cut.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(sk, 8, name.clone(), grid, plane, (frame.position,frame.rotation)).unwrap();
+    let mut check = |doc:&Document, y:f64| {
+        let saved = doc.to_json();
+        let reopened = Document::from_json(&saved).unwrap();
+        assert_eq!(reopened.to_json(), saved);
+        let mesh = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+        assert!((mesh.sketch_frame.unwrap().position[1] - y).abs()<1e-7);
+        assert_eq!(reopened.item(sk).unwrap().pick_names[0].as_ref().unwrap().ends, name.ends);
+    };
+    for y in [6.,5.] { assert!(doc.set_extrude(2,y,false)); check(&doc,y); }
+    assert!(doc.undo()); check(&doc,6.);
+    assert!(doc.redo()); check(&doc,5.);
+    assert!(doc.set_extrude(2,8.,false));
+    assert!(doc.set_suppressed(8,true)); check(&doc,8.);
+    assert!(doc.set_suppressed(8,false)); check(&doc,8.);
+}
+
+#[test]
+fn the_old_clevis_rim_acquires_its_unique_name_on_the_next_edit_only() {
+    let mut doc = Document::from_json(CLEVIS).unwrap();
+    let saved = doc.to_json();
+    assert!(doc.item(14).unwrap().pick_names[1].is_none());
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.build_snapshot().tagged_solid_of(14).unwrap()).unwrap();
+    assert!(mesh.exact);
+    assert_eq!(doc.to_json(), saved);
+    assert!(!doc.is_modified() && !doc.can_undo());
+    doc.sketch_set_dimension(1, 5, 46.).unwrap();
+    assert!(doc.item(14).unwrap().pick_names.iter().all(Option::is_some));
+    let edited = doc.to_json();
+    let opened = Document::from_json(&edited).unwrap();
+    let changed = engine.build(&opened.tagged_solid_of(14).unwrap()).unwrap();
+    assert!(changed.exact);
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), saved);
+    assert!(doc.redo());
+    assert_eq!(doc.to_json(), edited);
+    assert!(doc.undo());
+    doc.sketch_set_dimension(1,5,44.).unwrap();
+    assert!(doc.item(14).unwrap().pick_names.iter().all(Option::is_some));
+}
+
+#[test]
+fn reopening_a_slot_on_the_other_side_of_a_sketch_exposes_the_border_under_its_outline() {
+    use solid_engine::Outline;
+    use solid_model::{CombineMode,Shape,ShapeKind};
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    let tool = doc.add(ShapeKind::Box);
+    for (id,w,h,d,x) in [(base,80.,10.,40.,0.), (tool,4.,20.,60.,0.)] {
+        doc.set_shape(id, Shape::Box {width:w,height:h,depth:d});
+        doc.set_position(id,[x,0.,0.]);
+    }
+    let cut = doc.combine(CombineMode::Cut,&[base,tool]).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&doc.tagged_solid_of(cut).unwrap()).unwrap();
+    let i = stock.face_at([10.,5.,0.],[0.,1.,0.]).unwrap() as usize;
+    let (name,grid,plane) = stock.sketch_support(i).unwrap();
+    let frame = stock.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(sk,cut,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+    doc.sketch_add(sk,Outline::Circle {center:[10.,0.],radius:4.}).unwrap();
+    for (x, count) in [(80.,4), (20.,4), (10.,8)] {
+        doc.set_position(tool,[x,0.,0.]);
+        let shown = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+        let edges:Vec<_> = shown.sketch_edges.iter().filter(|e| e.boundary).collect();
+        assert_eq!(edges.len(),count, "slot at {x}");
+        if x == 20. {
+            assert!(edges.iter().all(|e| e.trace.iter().all(|p| p[0] <= 18.001)));
+        }
+        assert!((shown.sketch_frame.unwrap().position[1]-5.).abs()<1e-8);
     }
 }

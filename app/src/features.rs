@@ -544,7 +544,7 @@ impl State {
         if let Err(e) = reply.result {
             return Some(if chosen { format!("{} (axis: {name})", e.message) } else { e.message });
         }
-        let result = match self.doc.revolve_on(id, axis, 360.) {
+        let result = match self.doc.revolve_from_sketch(id, axis, 360.) {
             Ok(result) => result,
             Err(reason) => return Some(outline_error(reason)),
         };

@@ -42,6 +42,8 @@ mod hole_shape;
 mod rib;
 pub use hole_shape::HoleShape;
 pub use hole_placement::HolePlacement;
+mod legacy_picks;
+pub use legacy_picks::LegacyPicks;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod footprint;

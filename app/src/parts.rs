@@ -77,6 +77,11 @@ impl State {
         self.hole_draft = None;
         self.pick_intent += 1;
         self.lit_feature = None;
+        if self.repair_view.is_some_and(|id| self.selection == [id] && self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()))
+            && !hit.is_some_and(|h| matches!(h.part, Part::Face(_))) {
+            self.picks.clear();
+            return "Pick a named flat face, then press Replace Reference".into();
+        }
         if !additive { self.headings.clear(); } else if let Some(p)=hit { self.headings.remove(&p.body); }
         let Some(hit) = hit else {
             self.picks.clear();
