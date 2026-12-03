@@ -191,6 +191,7 @@ script_mod! {
                         sketch_marks := CheckBox{text: "Marks"}
                         sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
                         sketch_centre_rect := ModeButton{text: "Centre Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
+                        sketch_point := ModeButton{text: "Point" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
                         part_ready := Label{visible: false text: ""}
                     }
                     relation_bar := Toolbar{
@@ -284,6 +285,7 @@ script_mod! {
                             }
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
+                            legacy_row_note := PropertyNote{visible: false text: "This older row has no saved Count or Spacing. Its copies still follow the original."}
                             note_row := View{
                                 width: Fill height: 42
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
@@ -308,6 +310,7 @@ script_mod! {
                                 reverse_direction := CheckBox{visible: false text: "Reverse Direction"}
                                 centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
                                     from_edges := ButtonOutline{text:"From two edges"}
+                                    hole_points := ButtonOutline{text:"Sketch points"}
                                     centre_hole := ButtonOutline{
                                         visible: false text: "Centre"
                                         draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
@@ -321,7 +324,10 @@ script_mod! {
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
-                                    width: Fill height: 132 flow: Down
+                                    // Fixed, so a readout never moves the fields below it; four lines
+                                    // for the build state hold the longest reason a body is approximate
+                                    // (review E, S6).
+                                    width: Fill height: 184 flow: Down
                                     padding: Inset{right: 10}
                                     size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}

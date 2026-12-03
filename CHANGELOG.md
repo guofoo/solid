@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
+## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
@@ -14,7 +14,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 - In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
   in the last field to make the copies. Turn on **Second direction** to make a grid.
   Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
-  geometry and relations. Sketches with editable patterns use file version 31.
+  geometry and relations. Selecting an older row's seed or copy explains why Count
+  and Spacing are unavailable. Sketches with editable patterns use file version 31.
+- Sketch Row and Sketch Ring explain what to pick if the selection includes a
+  free-standing hole position. A ring takes the sketch origin, a curve endpoint
+  or a curve centre as its centre.
 - A part's size, position and rotation fields are hidden while you edit a sketch.
 - **Extrude Cut** from a free reference plane finds the part by itself when there is
   one part or the cut reaches only one. If it reaches several, the status names
@@ -22,13 +26,66 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
   its straight sides stay parallel.
 
+## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
+
+- A Hole can drill at the points of a sketch, as the Hole Wizard's Positions do. In a
+  sketch, **Point** places free-standing points; each takes dimensions and relations like
+  any other point, including to the edges of the part and a snap to the centre of a round
+  edge. Select the sketch and press **Hole**: one Hole drills at every point ("At the 4
+  points of Sketch 2" in the panel), with the kinds and sizes a Hole has (Simple,
+  Counterbore, Countersink, Tapped, metric sizes, Depth or through), one row in the tree.
+- From a Hole made on a face: **Sketch points** in its panel turns it into a Hole at the
+  points of a new sketch on that face, with the hole that is there as its first point, and
+  opens the sketch with the Point tool. **Edit points** opens the sketch of a Hole at sketch
+  points.
+- The holes are where the points are when the part is built: edit a dimension and one
+  hole moves, add or delete a point (Pick, then Delete) and there is one more or one fewer,
+  make the part longer and each hole keeps its distances to its own edges, move a boss and
+  a hole snapped to the centre of its rim stays on its axis. Ends and centres of lines,
+  circles and arcs, rectangle corners and centres and construction geometry are not
+  positions.
+- A point that is not on the part, or a sketch on a plane that does not touch the part
+  there, fails the Hole and names the point ("Hole 1: Point 2 of Sketch 2 is not on the
+  part"); no hole is left out silently, and the body is passed on. A sketch with no points
+  says so. Two points in one place make one hole.
+- Each hole's faces are named by its point: a Measure, a dimension or a Fillet on one hole
+  stays on it when another point is added or deleted, and says the face is gone when its
+  own point is deleted.
+- A row of drilled holes, from a sketch or from a pattern of a Hole, stays exact beyond 32
+  holes: the holes are cut 32 at a time. Forty blind holes built exactly in 3.7 s of CPU
+  on a quiet machine (8.8 s, on the 10-second retry, on a busy one); a hundred through
+  holes in 8.2 s (12.4 s, on the 15-second retry, when busy).
+- Files with such a Hole are version 30. Older files open as before.
+
+**Known problems**
+
+- A hundred blind holes do not finish exactly within 15 s of CPU: the body stays
+  approximate (and out of STEP) and says "the exact build timed out". Through holes and
+  counterbores through the part are cut 32 to an extrusion and are much faster.
+- A hundred through holes need most of the last (15 s) exact allowance on a busy machine
+  and may then stay approximate.
+- The kernel can lose every face name of a part drilled by one extrusion of several
+  circles (seen on a 140 mm plate with five holes). A Hole at sketch points now gives each
+  hole its own cutter up to 32 holes; beyond 32 through holes the groups are still
+  extrusions, and a Hole made from a pattern without names (an unsaved preview) too.
+- More than 4096 positions in one Hole are refused.
+- The rows Points and Sketch in a sketch Hole's panel are read-only; the points are moved
+  in the sketch.
+- Hole with a sketch on a base plane (not on the part) drills the only part in the
+  document, or the part selected with the sketch.
+- The other known problems of v0.30.7 stand.
+
+## v0.30.7: the repairs for review E (2026-12-02)
+
+This release has no tag of its own: it is inside `v0.31`.
+
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
   the bracket's slots about the face they pass through used to make the whole part
   approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at
   94,200.398 mm3 and says "A copy removes no additional material". The same holds for a
   picked face, a pattern whose copy lies in air against a face, a boss copy wholly inside
-  the part, and a copy that meets the part along an edge only. This was already so in
-  v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
+  the part, and a copy that meets the part along an edge only. The fault was already
+  there in v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
   meets the first slot along a line, is still shown as approximate and says so.
 - "The repeated feature leaves pieces that do not touch" is said only when a copy makes a
   new loose piece. A part that was already in two pieces no longer gets it from every
@@ -41,19 +98,22 @@ One entry per version: what a user can now do, and what is known not to work yet
   still opens.
 - While the feature built from a sketch has failed or waits for a failed input, the
   sketch is shown, so you can see what to fix. It is hidden again when the feature builds.
-- The tests of the recovery copies, the Recent list, the file lock and the Mirror plane
-  list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
-  longer measures time: it checks that the Save finished, with its notice, while another
-  process held the lock.
+- A Quit or a close held while a file is being written brings the recovery copy up to
+  date at once. A second Quit still ends at once, and the copy then holds every edit made
+  before the first Quit. This replaces what v0.30.6 said: that a second Quit keeps "the
+  last recovery copy that was written", which could miss the newest edits.
+- The reason an approximate body is approximate can be read in full in the panel.
+- Every test waits for what it needs up to `tools/gate/hang-seconds`; none ends on a clock
+  of its own, and the file-lock test no longer measures time: it checks that the Save
+  finished, with its notice, while another process held the lock. A test reads the
+  sources and fails on a wait with a literal number of seconds outside four places it
+  names. A test that runs itself in a second process fails if that process ran no test.
 
 **Known problems**
 
-- The helpers behind the Save and Open tests in `app/src/main.rs` still stop on a clock
-  of 5 to 20 seconds; they are repaired with the split of that file.
-- A second Quit during a Save that hangs ends at once. Edits made after the last recovery
-  copy are then in neither file.
-- The reason an approximate body is approximate is cut off in the panel.
-- The other known problems of v0.30.6 stand.
+- Four tests still hold a lock or a write for one to four seconds to stand for a slow
+  disk. They never end a wait: a busy machine can only make them weaker, not fail them.
+- The other known problems of v0.30.6 stand, except those repaired above.
 
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 

@@ -93,6 +93,48 @@ fn applying_a_row_with_a_point_explains_how_to_fix_the_selection() {
 }
 
 #[test]
+fn free_standing_points_are_kept_as_hole_positions_on_a_pattern_refusal() {
+    let (mut cx, mut app, id) = panel();
+    let point = app.s.doc.sketch_add_point(id, [2., 3.], &[]).unwrap();
+    let rev = app.s.doc.revision();
+    for (mode, reason) in [
+        (ids!(sketch_row), "Clear the point"),
+        (ids!(sketch_ring), "Use the sketch origin or a curve point"),
+    ] {
+        app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Point(point)];
+        click(&mut app, &mut cx, mode);
+        click(&mut app, &mut cx, ids!(copy_apply));
+        assert!(app.ui.label(&cx, ids!(status)).text().contains(reason));
+        assert_eq!(app.s.doc.revision(), rev);
+        assert_eq!(app.s.doc.sketch_hole_points(id), [(point, [2., 3.])]);
+    }
+    app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Datum(SketchDatum::Origin)];
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), 4);
+    assert_eq!(app.s.doc.sketch_hole_points(id), [(point, [2., 3.])]);
+}
+
+#[test]
+fn selecting_a_legacy_row_copy_explains_why_count_and_spacing_are_unavailable() {
+    let (mut cx, mut app, id) = panel();
+    let copy = app.s.doc.sketch_row(id, &[1], 3, 12., SketchRowDirection::Y).unwrap()[0];
+    let separate = app.s.doc.try_sketch_add(id, Outline::Circle { center: [40., 10.], radius: 3. }).unwrap();
+    let separate_curve = features::sketch(&app.s.doc, id).unwrap().outlines.iter().find(|o| o.0 == separate).unwrap().1[0];
+    let current = app.s.doc.to_json();
+    let (prefix, rest) = current.split_once("\"patterns\": ").unwrap();
+    let (_, sketch) = rest.split_once("\"next_ids\": ").unwrap();
+    let legacy = format!("{prefix}\"next_ids\": {sketch}").replace("\"version\": 31", "\"version\": 21");
+    app.s.doc = Document::from_json(&legacy).unwrap();
+    app.s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+    for (curve, notice) in [(copy, true), (1, true), (separate_curve, false)] {
+        app.s.select_sketch(Some(Pick::Curve(curve)), false);
+        app.document_changed(&mut cx);
+        assert_eq!(app.ui.widget(&cx, ids!(legacy_row_note)).visible(), notice);
+        assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    }
+}
+
+#[test]
 fn ring_can_start_before_picking_and_uses_count_and_a_centre_without_row_fields() {
     let (mut cx, mut app, id) = panel();
     app.s.editor.as_mut().unwrap().picked.clear();

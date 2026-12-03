@@ -6,6 +6,8 @@ pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
 mod finish;
 mod rib;
+mod sketch_holes;
+pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
@@ -61,7 +63,9 @@ pub enum Kind {
     Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
     Shell { source: ItemId, thickness: f64, open: Vec<FacePick> },
-    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick },
+    /// With `sketch`, one hole at every free-standing point of that sketch (N-080), and `at`
+    /// is unused; otherwise one hole at `at`.
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId> },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
@@ -153,7 +157,7 @@ impl Item {
         let (ids, last): (&mut [ItemId], Option<&mut ItemId>) = match &mut self.kind {
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_mut(profile), Some(path)),
-            Kind::Rib { source, sketch, .. } => (std::slice::from_mut(source), Some(sketch)),
+            Kind::Rib { source, sketch, .. } | Kind::Hole { source, sketch: Some(sketch), .. } => (std::slice::from_mut(source), Some(sketch)),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_mut(sketch), None),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
@@ -172,7 +176,7 @@ impl Item {
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
-            Kind::Rib { source, sketch, .. } => (std::slice::from_ref(source), Some(sketch)),
+            Kind::Rib { source, sketch, .. } | Kind::Hole { source, sketch: Some(sketch), .. } => (std::slice::from_ref(source), Some(sketch)),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
@@ -607,7 +611,7 @@ impl Document {
         let mut order = Vec::new();
         while let Some(item) = pending.pop() {
             order.push(item);
-            if let Kind::Rib { source, .. } = item.kind { pending.push(self.item(source)?); }
+            if let Kind::Rib { source, .. } | Kind::Hole { source, sketch: Some(_), .. } = item.kind { pending.push(self.item(source)?); }
             else if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
@@ -661,6 +665,11 @@ impl Document {
                 Kind::Revolve { sketch, angle, axis: Some(axis) } => {
                     let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
                     self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
+                }
+                Kind::Hole { source, sketch: Some(_), .. } if pass_stock => placed(source),
+                Kind::Hole { source, sketch: Some(sketch), .. } => {
+                    let body = placed(source)?;
+                    Some(self.sketch_holes(item, *sketch, body, sources))
                 }
                 Kind::Fillet { source, .. }
                 | Kind::Chamfer { source, .. }

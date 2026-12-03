@@ -165,9 +165,9 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
         app.handle_actions(cx, &actions);
     };
     press(&mut cx, &mut app, ids!(fillet));
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_modifier.is_some() {
-        assert!(std::time::Instant::now() < deadline);
+        assert!(std::time::Instant::now() < deadline, "the Fillet was not built");
         app.take_built(&mut cx);
         std::thread::yield_now();
     }

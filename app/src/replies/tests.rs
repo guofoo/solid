@@ -17,9 +17,9 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
         .finish_revolve(solid_engine::Built { bodies: vec![(sketch, mesh)], revision: job.revision })
         .is_none());
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.selection == [sketch] {
-        assert!(std::time::Instant::now() < deadline);
+        assert!(std::time::Instant::now() < deadline, "the Revolve was not built");
         app.take_built(&mut cx);
         std::thread::yield_now();
     }
@@ -46,9 +46,9 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
     assert!(app.s.props_item.is_none());
     name.set_text(&mut cx, "Typed after Mirror");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_pattern.is_some() {
-        assert!(std::time::Instant::now() < deadline);
+        assert!(std::time::Instant::now() < deadline, "the Mirror was not built");
         app.take_built(&mut cx);
         std::thread::sleep(std::time::Duration::from_millis(2));
     }

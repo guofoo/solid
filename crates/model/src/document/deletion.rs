@@ -122,7 +122,8 @@ impl Document {
             let tools: Vec<_> = inputs[1..].iter().map(|i| (i.id, i.name.clone())).collect();
             // Additional inputs of an Intersect become independent roots, even if
             // the Intersect itself was placed inside another feature.
-            let rib = matches!(item.kind, Kind::Rib { .. });
+            let rib = matches!(item.kind, Kind::Rib { .. } | Kind::Hole { sketch: Some(_), .. });
+            let sketch_hole = matches!(item.kind, Kind::Hole { .. });
             if !erase_tools && !rib && !tools.is_empty() {
                 let mut placement = (item.position, item.rotation);
                 let mut parent = work.parent_of(id);
@@ -157,7 +158,8 @@ impl Document {
                 ));
             } else if !tools.is_empty() {
                 survivors.extend(tools.iter().map(|t| t.0));
-                messages.push(if rib { format!("Removed {name}. {base_name} and its Rib sketch stay") }
+                messages.push(if rib && sketch_hole { format!("Removed {name}. {base_name} and {} stay", tools[0].1) }
+                    else if rib { format!("Removed {name}. {base_name} and its Rib sketch stay") }
                     else { format!("Removed {name}. Its inputs stay as separate bodies") });
             } else {
                 let root = work.parent_of(base);

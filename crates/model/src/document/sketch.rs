@@ -23,6 +23,7 @@ mod copies;
 mod trim;
 mod intersections;
 mod offset;
+mod points;
 pub use copies::{SketchPattern, SketchPatternLayout, SketchRowDirection};
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 

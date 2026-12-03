@@ -139,7 +139,7 @@ impl Drawing {
                     }
                 }
             }
-            Effect::Add(Outline::Circle { .. }) => plan.snap(0, self.placements.first()),
+            Effect::Add(Outline::Circle { .. }) | Effect::Point(_) => plan.snap(0, self.placements.first()),
             Effect::Add(o @ Outline::Rect { .. }) => {
                 plan.rectangle = !mark(1).free;
                 let corners = rectangle_corners(o);
@@ -330,6 +330,7 @@ impl Drawing {
             Effect::Path { .. } => "Path",
             Effect::Slot(..) => "Slot",
             Effect::Centreline(..) => "Centreline",
+            Effect::Point(_) => "Point",
             _ => "Outline",
         };
         let mut insert = |plan: &Relations| match &effect {
@@ -349,6 +350,7 @@ impl Drawing {
             Effect::Slot(a, b, width) => {
                 doc.sketch_slot_with(id, *a, *b, *width, plan.slot, &plan.inferred).map(|_| ())
             }
+            Effect::Point(p) => doc.sketch_add_point(id, *p, &plan.inferred).map(|_| ()),
             _ => unreachable!(),
         };
         let summary = plan.summary();

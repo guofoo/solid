@@ -213,6 +213,7 @@ const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = SKETCH_PATTERNS_SINCE;
 const SKETCH_PATTERNS_SINCE: u64 = 31;
+pub(super) const SKETCH_HOLES_SINCE: u64 = 30;
 const CENTRED_HOLE_SINCE: u64 = 29;
 const CUT_DIRECTION_SINCE: u64 = 28;
 const PART_NAME_SINCE: u64 = 27;
@@ -265,6 +266,7 @@ impl Document {
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
         let version = if self.sketches().filter_map(Item::sketch).any(|s| !s.patterns.is_empty()) { SKETCH_PATTERNS_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), .. })) { SKETCH_HOLES_SINCE }
             else if self.items().iter().any(|i| i.pick_names.iter().flatten().any(|n| n.is_centred())) { CENTRED_HOLE_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
             else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
@@ -745,6 +747,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             };
             let child = &items[index];
             let rib_stock = matches!(item.kind, Kind::Rib { source, .. } if source == input);
+            let hole_sketch = matches!(item.kind, Kind::Hole { sketch: Some(sketch), .. } if sketch == input);
+            let modifier = modifier.filter(|_| !hole_sketch);
             if (combination || rib_stock) && !child.is_body() {
                 return Err(damaged(&format!("item {input} in combination {id} must be a body")));
             }
@@ -998,6 +1002,10 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
 }
 
 #[cfg(test)]
+#[path = "../tests/support/child.rs"]
+mod child;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -1132,10 +1140,8 @@ mod tests {
     fn deep_feature_chain_opens_builds_and_saves_in_a_subprocess() {
         const CHILD: &str = "SOLID_DEEP_CHAIN_TEST";
         if std::env::var_os(CHILD).is_none() {
-            let status = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess"])
-                .env(CHILD, "1").status().unwrap();
-            assert!(status.success(), "deep feature chain child exited with {status}");
+            child::run_test_in_child("file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess",
+                std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD, "1"));
             return;
         }
         let mut doc = Document::new();

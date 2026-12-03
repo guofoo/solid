@@ -88,6 +88,9 @@ impl State {
                     _ => return Err(tool.hint().into()),
                 }
             }
+            if tool == CopyTool::Ring && !points.is_empty() && (points.len() > 1 || curves.is_empty()) {
+                return Err("Sketch Ring copies curves. Pick drawing curves and keep just one point as the ring centre.".into());
+            }
             if curves.is_empty() { return Err(tool.hint().into()); }
             match (tool, input) {
                 (CopyTool::Offset, CopyInput::Size(size)) if points.is_empty() => {

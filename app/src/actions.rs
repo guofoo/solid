@@ -127,6 +127,7 @@ impl App {
             (ids!(sketch_offset), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))),
             (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
             (ids!(sketch_trim), Command::Sketch(SketchCommand::Tool(SketchTool::Trim))),
+            (ids!(sketch_point), Command::Sketch(SketchCommand::Tool(SketchTool::Point))),
             (ids!(sketch_centre_rect), Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))),
             (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
             (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
@@ -417,6 +418,13 @@ impl App {
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
+        if clicked(&self.ui,cx,ids!(hole_points)) {
+            self.commit_fields(cx, None);
+            let message = self.s.hole_points();
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            self.sketch_status(cx, &message, None);
+            self.document_changed(cx);
+        }
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {
                 self.s.hole_draft = None;

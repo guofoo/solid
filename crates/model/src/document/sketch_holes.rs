@@ -1,0 +1,146 @@
+//! A Hole at the points of a sketch (N-080). The Hole owns its sketch as its second input,
+//! as a Rib does, and stores no coordinates: the worker places a hole at every free-standing
+//! point of the sketch where the sketch lies when the part is built.
+use super::attachment::{inverse, Sources};
+use super::sketch::Sketch;
+use super::*;
+use solid_engine::{compose_placements, HolePoint, PointId, SketchFrame, SketchHoles, SketchPlaneUse, P2};
+
+impl Document {
+    /// The free-standing points of a sketch, which are the positions a Hole takes from it.
+    pub fn sketch_hole_points(&self, sketch: ItemId) -> Vec<(PointId, P2)> {
+        self.item(sketch).and_then(Item::sketch).map(Sketch::free_points).unwrap_or_default()
+    }
+
+    /// What a person calls a free-standing point: "Point 3" is the third, in the order made.
+    pub fn sketch_point_label(&self, sketch: ItemId, point: PointId) -> Option<String> {
+        let index = self.sketch_hole_points(sketch).iter().position(|p| p.0 == point)?;
+        Some(format!("Point {}", index + 1))
+    }
+
+    /// The sketch a Hole takes its positions from, if it is placed that way.
+    pub fn hole_sketch(&self, hole: ItemId) -> Option<ItemId> {
+        match self.item(hole)?.kind {
+            Kind::Hole { sketch, .. } => sketch,
+            _ => None,
+        }
+    }
+
+    /// The panel's line for a Hole at the points of a sketch: "At the 4 points of Sketch 2".
+    pub fn hole_positions_text(&self, hole: ItemId) -> Option<String> {
+        let sketch = self.item(self.hole_sketch(hole)?)?;
+        Some(match self.sketch_hole_points(sketch.id).len() {
+            0 => format!("{} has no points", sketch.name),
+            1 => format!("At the point of {}", sketch.name),
+            n => format!("At the {n} points of {}", sketch.name),
+        })
+    }
+
+    /// Why a Hole cannot take its positions from this sketch, if it cannot.
+    pub fn check_hole_sketch(&self, body: ItemId, sketch: ItemId) -> Result<(), String> {
+        let item = self.item(sketch).filter(|i| i.sketch().is_some()).ok_or("Select a sketch with points.")?;
+        if self.parent_of(sketch).is_some() {
+            return Err(format!("{} is already used by a feature.", item.name));
+        }
+        if !self.item(body).is_some_and(Item::is_body) || (self.insertion_body != Some(body) && self.parent_of(body).is_some()) {
+            return Err("Select the part to drill.".into());
+        }
+        if self.sketch_hole_points(sketch).is_empty() {
+            return Err(format!("{} has no points.", item.name));
+        }
+        if let Some(a) = self.sketch_attachment(sketch) {
+            if !self.item(a.target).is_some_and(Item::is_body) {
+                return Err(format!("{} has lost its face.", item.name));
+            }
+        }
+        self.check_reference(sketch, body, "The sketch lies on a face of a feature that depends on it.")?;
+        self.check_feature_inputs(&[body, sketch])
+    }
+
+    /// One Hole at every free-standing point of `sketch`, drilled into `body` square to the
+    /// sketch. The sketch goes under the Hole. One undo step.
+    pub fn hole_at_sketch_points(&mut self, body: ItemId, sketch: ItemId, spec: crate::HoleSpec,
+        diameter: f64, depth: Option<f64>) -> Result<ItemId, String> {
+        self.check_hole_sketch(body, sketch)?;
+        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch) };
+        if !kind.valid_modifier() || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
+            return Err("The hole's sizes are not valid.".into());
+        }
+        let world = self.world_pose(sketch);
+        self.begin_group();
+        let id = self.modify(body, "Hole", kind);
+        if let Some(id) = id {
+            // The sketch keeps its place in the world; its pose is now read in the Hole's frame.
+            let local = compose_placements(inverse(self.world_pose(id)), world);
+            let at = self.index.locations[&sketch];
+            (self.items[at].position, self.items[at].rotation) = local;
+        }
+        self.end_group();
+        id.ok_or_else(|| "The Hole could not be added.".into())
+    }
+
+    /// Give a Hole of one position its positions from a sketch instead: the Hole Wizard's
+    /// Positions. Its spec and depth stay. One undo step.
+    pub fn hole_to_sketch_points(&mut self, hole: ItemId, sketch: ItemId) -> Result<(), String> {
+        let item = self.item(hole).ok_or("Select a Hole.")?;
+        let Kind::Hole { source, sketch: None, .. } = item.kind else {
+            return Err("Select a Hole placed on a face.".into());
+        };
+        let name = item.name.clone();
+        let sketch_name = self.item(sketch).map(|i| i.name.clone()).unwrap_or_default();
+        if self.item(sketch).and_then(Item::sketch).is_none() || self.parent_of(sketch).is_some() {
+            return Err(format!("{sketch_name} is already used by a feature."));
+        }
+        if self.sketch_hole_points(sketch).is_empty() {
+            return Err(format!("{sketch_name} has no points."));
+        }
+        self.check_reference(sketch, source, "The sketch lies on a face of a feature that depends on it.")?;
+        self.check_reference(sketch, hole, "The sketch lies on a face of this Hole.")?;
+        let world = self.world_pose(sketch);
+        self.begin_group();
+        self.change(hole, |item| {
+            if let Kind::Hole { sketch: s, at, .. } = &mut item.kind {
+                *s = Some(sketch);
+                *at = UNUSED_ENTRY;
+            }
+            item.pick_names.clear();
+        });
+        self.reindex();
+        let local = compose_placements(inverse(self.world_pose(hole)), world);
+        self.change(sketch, |item| (item.position, item.rotation) = local);
+        self.end_group();
+        self.name_last_edit(&format!("positions of {name} from {sketch_name}"));
+        Ok(())
+    }
+
+    pub(super) fn sketch_holes(&self, hole: &Item, sketch: ItemId, stock: Solid, sources: &mut Sources) -> Solid {
+        let Kind::Hole { spec, diameter, depth, .. } = hole.kind else { unreachable!("a sketch hole") };
+        let Some(item) = self.item(sketch) else {
+            return Solid::Invalid(format!("{}: its sketch is gone.", hole.name));
+        };
+        let points = self.sketch_hole_points(sketch).into_iter().enumerate()
+            .map(|(i, (id, at))| HolePoint { id, label: format!("Point {}", i + 1), at }).collect();
+        let holes = SketchHoles {
+            stock: Box::new(stock), shape: spec.shape, diameter, depth,
+            feature: hole.name.clone(), sketch: item.name.clone(), points, frame: None,
+        };
+        let feature = Solid::SketchHoles(Box::new(holes));
+        if let Some(frame) = self.base_plane_sketch_frame(sketch) {
+            // A plane made from a base plane is read in the world; the stock is in the Hole's frame.
+            return frame.in_frame(inverse(self.world_pose(hole.id)))
+                .place_feature(SketchPlaneUse::Place(Box::new(feature)))
+                .unwrap_or_else(|e| Solid::Invalid(e.message));
+        }
+        if self.sketch_has_support(sketch) {
+            return self.on_sketch_support(sketch, SketchPlaneUse::Place(Box::new(feature)), sources)
+                .unwrap_or_else(|| Solid::Invalid(format!("{}: {} has lost its support.", hole.name, item.name)));
+        }
+        let Solid::SketchHoles(mut holes) = feature else { unreachable!() };
+        let s = item.sketch().expect("a sketch");
+        holes.frame = Some(SketchFrame { plane: s.plane, position: item.position, rotation: item.rotation });
+        Solid::SketchHoles(holes)
+    }
+}
+
+/// The `at` of a Hole placed by a sketch. It is never read; the file does not store it.
+pub(crate) const UNUSED_ENTRY: FacePick = FacePick { point: [0.; 3], normal: [0., 1., 0.] };

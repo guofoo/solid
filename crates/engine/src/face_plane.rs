@@ -135,7 +135,14 @@ impl SketchFrame {
     pub fn place_feature(self, usage: SketchPlaneUse) -> Result<Solid, BuildError> {
         let Self {position, rotation, ..} = self;
         match usage {
-            SketchPlaneUse::Place(feature) => Ok(Solid::Placed { solid: feature, position, rotation }),
+            // Sketch holes keep the stock's frame and take the sketch frame as data.
+            SketchPlaneUse::Place(feature) => match *feature {
+                Solid::SketchHoles(mut holes) => {
+                    holes.frame = Some(self);
+                    Ok(Solid::SketchHoles(holes))
+                }
+                feature => Ok(Solid::Placed { solid: Box::new(feature), position, rotation }),
+            },
             SketchPlaneUse::Section { index, mut feature } => {
                 match feature.sketch_section(index)? {
                     SketchSection::Profile(profile) => profile.frame = self,

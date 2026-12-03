@@ -1,0 +1,37 @@
+# The table of volumes (decision N-085). Written by SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh; never by hand.
+# file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its "about" volume.
+# "ran out of time": the exact build ran out of the app's CPU allowances (5, 10, 15 s), or needed the 15 s one. Never compared.
+crates/model/tests/fixtures/bracket-slots.solid | Cut 1 #11 | exact | 94200.398495 mm3 | 34806.0309 mm2 | 17 faces | 35 edges
+crates/model/tests/fixtures/coincident-label.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
+crates/model/tests/fixtures/mirror-touch.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
+crates/model/tests/fixtures/nested-save-window.solid | Union 1 #6 | exact | 47987.433629 mm3 | 10425.1327 mm2 | 16 faces | 28 edges
+crates/model/tests/fixtures/pattern-checkpoint.solid | Linear Pattern 1 #3 | exact | 23981.150444 mm3 | 5237.6991 mm2 | 12 faces | 18 edges
+crates/model/tests/fixtures/recheck-border.solid | Hole 3 #17 | exact | 163441.273438 mm3 | 40436.2364 mm2 | 21 faces | 36 edges
+crates/model/tests/fixtures/review-missing-line.solid | Fillet 1 #3 | failed: Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick.
+samples/bracket.solid | Chamfer 1 #13 | exact | 116586.567629 mm3 | 27622.6628 mm2 | 19 faces | 28 edges
+samples/flange.solid | Union 1 #10 | exact | 77851.393468 mm3 | 21652.7899 mm2 | 20 faces | 46 edges
+samples/handle-and-funnel.solid | Extrude 1 #8 | exact | 5247.894568 mm3 | 1679.0714 mm2 | 3 faces | 2 edges
+samples/handle-and-funnel.solid | Loft 1 #6 | approximate (a loft between a round and a straight-sided section uses triangles) | about 9718.568201 mm3 | 2854.2262 mm2
+samples/handle-and-funnel.solid | Sweep 1 #3 | approximate (this sweep needs a straight path for an exact build) | about 2867.609669 mm3 | 1970.0380 mm2
+samples/plate.solid | Union 1 #5 | exact | 39001.150324 mm3 | 13698.7609 mm2 | 18 faces | 29 edges
+tools/gate/parts/bracket.solid | Mirror 1 #7 | exact | 99074.203824 mm3 | 36509.3956 mm2 | 27 faces | 59 edges
+tools/gate/parts/cover-6x4.solid | - | opened with a note: Sketch 3 was adjusted to meet its dimensions
+tools/gate/parts/cover-6x4.solid | Mirror 2 #14 | approximate (ran out of time)
+tools/gate/parts/cover-v1.solid | Mirror 2 #14 | approximate (ran out of time)
+tools/gate/parts/cover.solid | - | opened with a note: Sketch 3 was adjusted to meet its dimensions
+tools/gate/parts/cover.solid | Mirror 2 #14 | approximate (ran out of time)
+tools/gate/parts/enclosure.solid | Chamfer 1 #17 | exact | 77973.774294 mm3 | 53416.5000 mm2 | 73 faces | 148 edges
+tools/gate/parts/f1.solid | Hole 1 #8 | exact | 61265.376788 mm3 | 20986.7109 mm2 | 14 faces | 31 edges
+tools/gate/parts/f9.solid | Cut 1 #5 | exact | 60000.000000 mm3 | 15200.0000 mm2 | 6 faces | 12 edges
+tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376008 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
+tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | approximate (the exact kernel could not verify this shape) | about 25532.274838 mm3 | 5242.4038 mm2
+tools/gate/parts/knob.solid | Revolve 1 #2 | approximate (the exact kernel could not verify this shape) | about 25532.274838 mm3 | 5242.4038 mm2
+tools/gate/parts/knob2.solid | Circular Pattern 1 #13 | approximate (ran out of time)
+tools/gate/parts/pb2.solid | Chamfer 1 #15 | exact | 248503.238908 mm3 | 42856.9523 mm2 | 34 faces | 74 edges
+tools/gate/parts/pillow-160-approx.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
+tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.
+tools/gate/parts/pillow-h60-approx.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
+tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.
+tools/gate/parts/pillow-v1.solid | Chamfer 1 #15 | exact | 191555.397846 mm3 | 32979.6870 mm2 | 34 faces | 74 edges
+tools/gate/parts/pillow.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
+tools/gate/parts/pillow.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.

@@ -296,6 +296,11 @@ impl Document {
     ) -> Result<Vec<CurveId>, String> {
         layout.check()?;
         let (copied, _) = self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
+            if matches!(layout, SketchPatternLayout::Ring { pivot, .. }
+                if s.free_points().iter().any(|&(point, _)| point == pivot))
+            {
+                return Err("A free-standing point is a hole position. Use the sketch origin or a curve point as the ring centre.".into());
+            }
             let originals = s.pattern_originals(&seeds)?;
             let vertices: BTreeSet<_> = originals
                 .iter()

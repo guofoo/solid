@@ -14,6 +14,33 @@ fn row_angle(geometry: &SketchGeometry, direction: CurveId, guide: CurveId) -> R
 }
 
 impl Sketch {
+    /// Older files store the links of a row but no editable group. Recognize
+    /// the original pair of relations and the corresponding drawing curve.
+    pub fn is_legacy_row_curve(&self, id: CurveId) -> bool {
+        let Some(curve) = self.curve(id) else { return false; };
+        if self.is_construction(id) || self.sketch_pattern(id).is_some() { return false; }
+        let links: BTreeSet<_> = self.constraints.windows(2).filter_map(|pair| {
+            let [(first, x), (second, y)] = pair else { return None; };
+            if first.checked_add(1) != Some(*second) { return None; }
+            match (*x, *y) {
+                (Constraint::TranslationX(a, b, _), Constraint::TranslationY(p, q, _))
+                    if (a, b) == (p, q) => Some((a, b)),
+                (Constraint::Angle(_, guide, 0. | 180.), Constraint::Length(sized, _))
+                    if guide == sized && self.guides.contains(&guide) => self.curve(guide)?.ends(),
+                _ => None,
+            }
+        }).collect();
+        !links.is_empty() && self.curves.iter().any(|&(other, copy)| {
+            if other == id || self.is_construction(other)
+                || std::mem::discriminant(&curve) != std::mem::discriminant(&copy) {
+                return false;
+            }
+            let pairs = || loops::curve_points(curve).zip(loops::curve_points(copy));
+            pairs().all(|pair| links.contains(&pair))
+                || pairs().all(|(a, b)| links.contains(&(b, a)))
+        })
+    }
+
     /// v0.25 created each row guide with consecutive Parallel and Length rows.
     /// Take its direction from the saved pose before any edit or part reprojection.
     pub(crate) fn upgrade_row_directions(&mut self) -> Result<(), String> {

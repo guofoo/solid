@@ -68,6 +68,7 @@ impl Recess {
 use crate::{BuiltHoleRow, FacePick, P3};
 use makepad_csg_mesh::TriMesh;
 
+#[derive(Clone)]
 pub(crate) struct RoundCutter {
     pub center: P3,
     pub normal: P3,

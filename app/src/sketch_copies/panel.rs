@@ -29,6 +29,11 @@ impl App {
         let editing = pending.is_none().then(|| self.selected_pattern()).flatten();
         let pattern = pending.or_else(|| editing.map(|(_, layout)| layout_tool(layout)));
         self.ui.view(cx, ids!(sketch_pattern_fields)).set_visible(cx, pattern.is_some());
+        let legacy_row = pattern.is_none() && self.s.editor.as_ref().is_some_and(|e| {
+            matches!(e.picked.as_slice(), [Pick::Curve(curve)] if
+                features::sketch(&self.s.doc, e.id).is_some_and(|s| s.is_legacy_row_curve(*curve)))
+        });
+        self.ui.widget(cx, ids!(legacy_row_note)).set_visible(cx, legacy_row);
         // Keep a refused compact entry available for correction.
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let show_size = pattern.is_none() || !size.text().trim().is_empty();
