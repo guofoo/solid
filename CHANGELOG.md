@@ -21,6 +21,25 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Counterbores and countersinks need a flat seat. A cone, ball or torus uses Plane,
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
+- **Revolve Cut**, beside Revolve: a closed profile turned about an axis and removed from
+  the part. Press it with the sketch selected, press it first and pick the sketch, or press
+  it while the sketch is still open. It asks for its axis in Revolve's words and list (a
+  centreline, a line picked in the sketch, the sketch's own axes). It cuts the part that
+  Extrude Cut would cut for the same sketch: the part the sketch lies on, or the one part
+  a sketch on a base plane meets; where it meets several, Shift-select the part. The
+  designer's retaining-ring groove (journal 20, groove 1.5 wide and 18 at its bottom) now
+  takes one sketch and one command: 60,879.877 mm³ before, 60,790.341 after.
+- The tree reads **Cut 1**, with its **Revolve** and **Sketch** under it, as an Extrude
+  Cut's does. **Angle** (360 by default) and **Axis** are edited on the Cut's row or on the
+  Revolve's; Edit Sketch, Roll Back, Undo, Redo and Delete work as for an Extrude Cut. A
+  cut across its axis, off the part, from an open sketch or over the whole part is refused
+  and changes nothing; a cut that leaves the part in pieces says so.
+- **Revolve** of a sketch made on a part (Sketch on Face, or a plane made from the part)
+  now adds to that part, as Extrude of the same sketch does, and **Separate body** makes a
+  part of its own. Until now such a Revolve always made a new part. Files are unchanged:
+  a Revolve Cut is a Cut of the part and a Revolve, which every file version holds.
+- Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
+  turns one way from the sketch), and a Revolve from a "(fixed)" sketch joining its part.
 
 ## v0.33.5: a face keeps its name (2026-12-03)
 

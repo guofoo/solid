@@ -178,3 +178,25 @@ fn a_groove_moved_off_the_part_passes_the_shaft_on() {
     assert_eq!(mesh.combination.unwrap().unchanged_tool, Some(0));
 }
 
+
+#[test]
+fn a_groove_repeats_as_a_cut_three_at_a_pitch_of_four_and_mirrored() {
+    let mut engine = MeshEngine::new();
+    let full = PI * 100. * 105.;
+    let groove = PI * 19. * 1.5;
+    let mut doc = Document::new();
+    shaft(&mut doc);
+    let sketch = groove_sketch(&mut doc, Outline::Rect { center: [-44.25, 10.], size: [1.5, 2.] });
+    let (cut, _) = revolve_cut(&mut doc, sketch, RevolveAxis::Horizontal, &mut engine).unwrap();
+    // A Cut repeats as a feature by default, as an Extrude Cut does.
+    let row = doc.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing: 4., count: 3 }).unwrap();
+    assert_eq!(doc.item(row).unwrap().kind.whole_body(), Some(false));
+    let three = exact(&mut engine, &doc, row);
+    assert!(close(full - three, 3. * groove), "{}", full - three);
+    // Mirrored across Right, the row of three is cut near the other end as well.
+    let mirror = doc.mirror_with_mode(row, Plane3::Yz, 0., true, false).unwrap();
+    let six = exact(&mut engine, &doc, mirror);
+    assert!(close(full - six, 6. * groove), "{}", full - six);
+    let text = doc.to_json();
+    assert_eq!(exact(&mut engine, &Document::from_json(&text).unwrap(), mirror), six);
+}

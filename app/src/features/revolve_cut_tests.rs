@@ -138,3 +138,34 @@ fn a_revolve_of_a_sketch_on_a_face_adds_to_its_part_unless_separate_body_is_tick
         assert!((added - 12. * PI).abs() < 1e-6, "{added}");
     }
 }
+
+#[test]
+fn a_cut_through_to_the_axis_says_it_leaves_two_pieces_and_one_over_the_whole_part_is_refused() {
+    let mut s = State::default();
+    let part = shaft(&mut s);
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(part).unwrap()).unwrap();
+    s.accept_body(part, Ok(mesh));
+    let parting = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(parting, Outline::Rect { center: [0., 6.], size: [2., 12.] }).unwrap();
+    s.selection = vec![parting];
+    let status = s.make_feature(Feature::RevolveCut);
+    assert!(status.starts_with("Revolve Cut needs an axis"), "{status}");
+    let status = s.choose_revolve_axis(solid_model::RevolveAxis::Horizontal);
+    let status = wait_for_build(&mut s, status);
+    assert!(status.ends_with("The cut leaves the part in 2 pieces that do not touch"), "{status}");
+    let cut = s.selection[0];
+    let left = exact_volume(&s, cut);
+    assert!((left - PI * 100. * 103.).abs() < 1e-6, "{left}");
+
+    let mut s = State::default();
+    shaft(&mut s);
+    let all = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(all, Outline::Rect { center: [0., 6.], size: [120., 12.] }).unwrap();
+    s.doc.sketch_add_curve(all, LooseCurve::Line { a: SketchPoint::At([-70., 0.]), b: SketchPoint::At([70., 0.]) }).unwrap();
+    s.selection = vec![all];
+    let revision = s.doc.revision();
+    let status = s.make_feature(Feature::RevolveCut);
+    let status = wait_for_build(&mut s, status);
+    assert_eq!(status, "The cut removes the entire base body.");
+    assert_eq!(s.doc.revision(), revision);
+}
