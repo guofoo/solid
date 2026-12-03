@@ -45,6 +45,7 @@ pub struct Editor {
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
     pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
+    pub pick_session: Option<sketch_ui::picking::PickSession>,
     pub pending_copy: Option<sketch_copies::CopyTool>,
     pub shown_pattern: Option<(u32, solid_model::SketchPatternLayout)>,
     pub last_fillet: Option<(u32, f64)>,
@@ -214,6 +215,7 @@ impl State {
             picked: vec![],
             drag: None,
             last_fillet: None,
+            pick_session: None,
             pending_copy: None,
             shown_pattern: None,
             angle_corners: None,
@@ -403,6 +405,10 @@ impl State {
     }
 
     pub fn make_feature(&mut self, feature: Feature) -> String {
+        self.make_feature_at_depth(feature, DEFAULT_EXTRUSION_DEPTH)
+    }
+
+    pub(super) fn make_feature_at_depth(&mut self, feature: Feature, depth: f64) -> String {
         if feature == Feature::Revolve {
             if self.revolve_from_editor() {
                 // A line picked last in the sketch is the axis: finish the sketch and turn it.
@@ -433,20 +439,20 @@ impl State {
                 if self.root_sketch(profile).is_some() && self.doc.sketch_stock(profile).is_none()
                     && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
                 {
-                    let draft = self.doc.draft_automatic_cut(profile, self.rollback_body());
+                    let draft = self.doc.draft_automatic_cut(profile, self.rollback_body()).and_then(|draft| draft.with_depth(depth));
                     return self.start_extrusion(mode, profile, draft);
                 }
             }
         }
         match self.doc.extrusion_inputs(mode, &self.selection, self.rollback_body()) {
             Err(reason) => return reason,
-            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, self.doc.draft_extrusion(mode, stock, profile)),
+            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, self.doc.draft_extrusion(mode, stock, profile).and_then(|draft| draft.with_depth(depth))),
             Ok(None) => {}
         }
         let &[id] = self.selection.as_slice() else {
             return "Select an unused sketch with a closed outline".into();
         };
-        let Some(result) = self.doc.extrude(id, DEFAULT_EXTRUSION_DEPTH) else {
+        let Some(result) = self.doc.extrude(id, depth) else {
             return "Select an unused sketch with a closed outline".into();
         };
         self.selection = vec![result];

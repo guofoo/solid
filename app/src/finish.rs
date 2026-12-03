@@ -30,6 +30,17 @@ pub(super) const ROUND_FACE_HOLE: &str = "A hole on a round face is drilled from
 /// A Hole made Blind from Through All starts this deep.
 const BLIND_DEPTH: f64 = 10.;
 
+impl Finish {
+    pub(super) fn starting_size(self) -> Option<(&'static str, f64)> {
+        match self {
+            Self::Fillet => Some(("Radius", RADIUS)),
+            Self::Chamfer => Some(("Size", SIZE)),
+            Self::Shell => Some(("Thickness", THICKNESS)),
+            _ => None,
+        }
+    }
+}
+
 enum Modifier {
     Fillet(Vec<P3>),
     Chamfer(Vec<P3>),
@@ -47,22 +58,22 @@ impl Modifier {
         }
     }
 
-    fn solid(&self, source: Solid) -> Solid {
+    fn solid(&self, source: Solid, size: Option<f64>) -> Solid {
         // The modifier takes the old root placement. Its input sits at identity in the new root.
         let solid = Box::new(Solid::Placed { solid: Box::new(source), position: [0.; 3], rotation: [0.; 3] });
         match self {
-            Self::Fillet(edges) => Solid::Fillet { solid, radius: RADIUS, edges: edges.clone() },
-            Self::Chamfer(edges) => Solid::Chamfer { solid, size: SIZE, edges: edges.clone() },
-            Self::Shell(face) => Solid::Shell { solid, thickness: THICKNESS, open: face.clone() },
+            Self::Fillet(edges) => Solid::Fillet { solid, radius: size.unwrap_or(RADIUS), edges: edges.clone() },
+            Self::Chamfer(edges) => Solid::Chamfer { solid, size: size.unwrap_or(SIZE), edges: edges.clone() },
+            Self::Shell(face) => Solid::Shell { solid, thickness: size.unwrap_or(THICKNESS), open: face.clone() },
             Self::Hole(at) => Solid::Hole { shape: Default::default(), solid, diameter: DIAMETER, depth: None, at: *at },
         }
     }
 
-    fn insert(self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
+    fn insert(self, doc: &mut Document, body: ItemId, size: Option<f64>) -> Option<ItemId> {
         match self {
-            Self::Fillet(edges) => doc.fillet(body, RADIUS, edges),
-            Self::Chamfer(edges) => doc.chamfer(body, SIZE, edges),
-            Self::Shell(face) => doc.shell_faces(body, THICKNESS, face),
+            Self::Fillet(edges) => doc.fillet(body, size.unwrap_or(RADIUS), edges),
+            Self::Chamfer(edges) => doc.chamfer(body, size.unwrap_or(SIZE), edges),
+            Self::Shell(face) => doc.shell_faces(body, size.unwrap_or(THICKNESS), face),
             Self::Hole(at) => doc.hole(body, DIAMETER, None, at),
         }
     }
@@ -74,6 +85,7 @@ pub(super) struct PendingModifier {
     pick_intent: u64,
     repair: bool,
     modifier: Modifier,
+    size: Option<f64>,
     /// The names of the picks on the exact body shown when the command was pressed: what the
     /// row keeps when the command's own check is given up for time (N-088).
     names: Vec<Option<solid_engine::PickName>>,
@@ -301,7 +313,11 @@ impl State {
     }
 
     pub(super) fn modifier_job(&mut self, tool: Finish) -> Result<Job, String> {
-        self.finish_job(tool, false)
+        self.finish_job(tool, false, None)
+    }
+
+    pub(super) fn modifier_job_sized(&mut self, tool: Finish, size: f64) -> Result<Job, String> {
+        self.finish_job(tool, false, Some(size))
     }
 
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
@@ -315,10 +331,10 @@ impl State {
         };
         if self.picks.is_empty() { return Err("Pick the replacement face or edges first".into()); }
         self.doc.check_enable_copies(body)?;
-        self.finish_job(tool, true)
+        self.finish_job(tool, true, None)
     }
 
-    fn finish_job(&mut self, tool: Finish, repair: bool) -> Result<Job, String> {
+    fn finish_job(&mut self, tool: Finish, repair: bool, size: Option<f64>) -> Result<Job, String> {
         self.pending_modifier = None;
         let (picked, mut modifier) = match tool {
             Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
@@ -367,7 +383,7 @@ impl State {
             self.doc.repick_on(body,&modifier.pick(),source).ok_or("Pick a replacement on this feature's input")?
         } else {
             self.check_insertion(body)?;
-            modifier.solid(self.displayed_solid(body, true).ok_or("Select a part of its own")?)
+            modifier.solid(self.displayed_solid(body, true).ok_or("Select a part of its own")?, size)
         };
         let label = match tool {
             Finish::Fillet => "Fillet", Finish::Chamfer => "Chamfer", Finish::Shell => "Shell",
@@ -414,6 +430,7 @@ impl State {
             pick_intent: self.pick_intent,
             repair,
             modifier,
+            size,
             names,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
@@ -461,7 +478,7 @@ impl State {
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         let names = mesh.as_ref().map_or(pending.names, |mesh| mesh.captured.clone());
         self.doc.begin_group();
-        let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body));
+        let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body, pending.size));
         if let Some(id) = id { self.doc.set_pick_names(id, names); }
         self.doc.end_group();
         let Some(id) = id else { return Some("The feature could not be inserted here".into()) };

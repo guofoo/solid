@@ -34,7 +34,7 @@ impl App {
             self.s.headings.clone_from(self.s.doc.history_headings());
         }
         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
-        self.status(cx, &message);
+        self.history_status(cx, message, done);
         self.document_changed(cx);
     }
 
@@ -46,8 +46,21 @@ impl App {
             self.s.headings.clone_from(self.s.doc.history_headings());
         }
         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
-        self.status(cx, &message);
+        self.history_status(cx, message, done);
         self.document_changed(cx);
+    }
+
+    fn history_status(&mut self, cx: &mut Cx, message: String, changed: bool) {
+        if changed {
+            if let Some(editor) = &mut self.s.editor {
+                editor.reset_picks_after_history(self.s.doc.revision());
+            }
+        }
+        let prompt = self.sketch_pick_prompt().or_else(|| self.s.editor.as_ref()
+            .filter(|e| e.drawing.tool == SketchTool::Trim)
+            .map(|_| "Click a piece to trim."));
+        let message = prompt.map_or(message.clone(), |prompt| format!("{message}. {prompt}"));
+        self.status(cx, &message);
     }
 
     pub(crate) fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
@@ -131,7 +144,7 @@ impl App {
         }
         let selected = self.s.selection_status();
         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
-        self.status(cx, &message);
+        self.status(cx, &self.s.feature_pick_message(message));
         if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
         self.document_changed(cx);
     }

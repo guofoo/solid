@@ -130,7 +130,7 @@ for cut in [False,True]:
         w.frame(path.stem+'-20mm')
         # Turn the original plate, underneath the Union/Cut. Its sketch follows too.
         w.press('Extrude 1')
-        w.field(8,-90)
+        w.field(9,-90)
         final=w.measure(root_name,v,f'{20+max(0,remaining)} x 60 x 40')
         data=w.save(path,28 if cut else 26)
         if cut:

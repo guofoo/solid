@@ -27,6 +27,7 @@ impl State {
         let bodies: Vec<_> = self.doc.roots().into_iter().filter(|i| i.is_body() && i.visible).map(|i| i.id).collect();
         match bodies[..] {
             [body] => Ok(body),
+            [_, _, ..] if self.hole_picking() => Err("Several parts could be drilled. Shift-click the part's row to drill at these points".into()),
             _ => Err("Select the sketch and the part to drill (Shift-click the part), then press Hole".into()),
         }
     }

@@ -154,6 +154,7 @@ pub(crate) struct State {
     // Body-only Select hits (for example a section cap) have no feature name for Delete.
     pub(crate) unmapped_view_rows: std::collections::HashSet<ItemId>,
     pub(crate) editor: Option<Editor>,
+    pub(crate) feature_pick: Option<commands::picking::FeaturePick>,
     pub(crate) show_marks: bool,
     pub(crate) tool: Tool,
     pub(crate) section: inspect_view::SectionSettings,
@@ -430,6 +431,14 @@ impl State {
         self.pending_revolve.map(|_| "Revolve".into())
     }
 
+    pub(crate) fn feature_pick_message(&self, message: String) -> String {
+        if let Some(pick) = self.feature_pick {
+            format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(self))
+        } else {
+            message
+        }
+    }
+
     pub(crate) fn selection_status(&self) -> String {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
@@ -532,6 +541,7 @@ impl Default for State {
             part_owners: Default::default(),
             unmapped_view_rows: Default::default(),
             editor: None,
+            feature_pick: None,
             show_marks: true,
             tool: Tool::Select,
             section: Default::default(),

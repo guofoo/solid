@@ -1,7 +1,7 @@
 //! Command-first dimension gestures use the same constraints as selected operands.
 use super::*;
 
-pub(crate) const TOOL_HINT: &str = "Dimension: click a curve for size or a point for distance. Shift-click a line or support edge to start a pair";
+pub(crate) const TOOL_HINT: &str = "Dimension: click a curve for size or a point for distance. Pick support edges in pairs, or one edge then empty space for length.";
 
 pub(super) fn parallel_distance(g: &SketchGeometry, picks: &[Pick]) -> Option<Vec<Constraint>> {
     let [Pick::Curve(a), Pick::Curve(b)] = *picks else {
@@ -81,16 +81,34 @@ impl State {
         if matches!(e.picked.as_slice(), [Pick::Label(_)]) {
             e.picked.clear();
         }
-        let previous = e.source_picks.len();
-        // The support edge gets the pick where it coincides with an axis.
-        let support = if pick.is_none() && datum != Some(Pick::Datum(SketchDatum::Origin)) {
+        let previous = e.source_picks.clone();
+        let converted = matches!(pick, Some(Pick::Curve(curve)) if
+            features::sketch(&self.doc, e.id).is_some_and(|s| s.is_part_curve(curve)));
+        // The support edge gets the pick where it coincides with an axis or its own conversion.
+        let support = if converted || pick.is_none() && datum != Some(Pick::Datum(SketchDatum::Origin)) {
             plane.and_then(|(at, reach)| self.pick_source_at(at, reach, true, false))
         } else {
             None
         };
         if let Some(message) = support {
-            if self.editor.as_ref().unwrap().source_picks.len() <= previous {
+            let e = self.editor.as_mut().unwrap();
+            if e.source_picks.len() < previous.len() {
+                e.source_picks = previous;
+                return "Dimension: pick a different support edge or click empty space for its length.".into();
+            }
+            if e.source_picks.len() == previous.len() {
                 return message;
+            }
+            if e.picked.is_empty() && e.source_picks.len() == 1 && (pair ||
+                matches!(e.source_picks[0].curve, Some(solid_engine::ProjectedCurve::Line { .. })))
+            {
+                return "Dimension: click a sketch point, a parallel edge, or empty space for length.".into();
+            }
+            if e.picked.is_empty() && e.source_picks.len() == 2 {
+                if let Err(reason) = part_sketch::support_gap(&e.source_picks[0], &e.source_picks[1]) {
+                    e.source_picks.truncate(1);
+                    return reason.into();
+                }
             }
         } else if let Some(pick) = prefer_point(pick, datum) {
             let e = self.editor.as_mut().unwrap();
@@ -98,7 +116,7 @@ impl State {
                 return "Dimension: click a different point or line".into();
             }
             e.picked.push(pick);
-        } else {
+        } else if !self.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.len() == 1) {
             return TOOL_HINT.into();
         }
         let e = self.editor.as_ref().unwrap();
@@ -111,9 +129,6 @@ impl State {
         ) && e.source_picks.is_empty()
         {
             return "Dimension: click another point, a line or a support edge".into();
-        }
-        if pair && e.picked.is_empty() && e.source_picks.len() == 1 {
-            return "Dimension: click a sketch point or parallel line".into();
         }
         if matches!(
             e.picked.as_slice(),

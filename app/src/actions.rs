@@ -253,7 +253,9 @@ impl App {
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
-                    if let Some(owner) = self.s.picked_delete_row(&hit) {
+                    if self.s.hole_picking() {
+                        self.accept_pointer_part(cx, hit, false);
+                    } else if let Some(owner) = self.s.picked_delete_row(&hit) {
                         if self.s.doc.item(owner).is_some_and(|i| matches!(i.kind, solid_model::Kind::Imported(_))) {
                             if let Some(root) = combine::root_of(&self.s.doc, owner) {
                                 self.pick_tree_row(cx, root.id, true, false, false);
@@ -303,33 +305,47 @@ impl App {
                         self.dimension_at(cx, &projection, at, additive);
                         continue;
                     }
+                    let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
+                    let additive = additive || self.s.editor.as_ref().is_some_and(|e| e.extends_pick_set());
+                    let gathering_support = self.s.editor.as_ref().is_some_and(|e| e.gathering_support());
+                    if gathering_support {
+                        let message = projection.hit(at).and_then(|(p, r)| self.s.pick_source_at(p, r, false, false))
+                            .unwrap_or_else(|| "No support edge here.".into());
+                        self.complete_sketch_pick(cx, message, true);
+                        continue;
+                    }
                     let project = |p| projection.project(p);
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
                     let datum = dimensions::hit_datum(at, 8., project);
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                    let mut picked = false;
                     let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, |g| {
                             dimensions::prefer_point(Some(hit(g)?), datum)
                         }).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        let source = pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
+                        let source = !gathering && pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
                         source.then(|| projection.hit(at).and_then(|(p, r)| {
                             self.s.pick_source_at(p, r, additive, datum.is_none())
-                        })).flatten().unwrap_or_else(|| self.s.select_sketch(dimensions::prefer_point(pick, datum), additive))
+                        })).flatten().unwrap_or_else(|| {
+                            let hit = dimensions::prefer_point(pick, datum);
+                            if gathering && hit.is_none() { return "No sketch curve or point here.".into(); }
+                            picked = hit.is_some();
+                            self.s.select_sketch(hit, additive)
+                        })
                     };
-                    self.status(cx, &message);
-                    self.document_changed(cx);
+                    self.complete_sketch_pick(cx, message, picked);
                 }
                 ViewportAction::SketchClick {
                     point, raw, reach, additive, snap, double,
                 } => {
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
+                            let additive = additive || e.extends_pick_set();
                             let message = self.s.pick_sketch_at(raw, reach, additive);
-                            self.status(cx, &message);
-                            self.document_changed(cx);
+                            self.complete_sketch_pick(cx, message, true);
                             continue;
                         }
                         if double {
@@ -468,6 +484,12 @@ impl App {
         if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
             self.s.doc.set_separate_body(id,separate);
             self.document_changed(cx);
+        }
+        if let (Some(id), Some(enabled)) = (self.s.props_item, self.ui.check_box(cx, ids!(pattern_second)).changed(actions)) {
+            if let Some(message) = patterns::set_second_direction(&mut self.s.doc, id, enabled) {
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
         }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {

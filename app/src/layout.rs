@@ -267,6 +267,18 @@ script_mod! {
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
                             draw_bg.color: #xf8f9fb
                             Heading{text: "Properties"}
+                            feature_pick_panel := View{
+                                visible: false width: Fill height: Fit flow: Down spacing: 4
+                                feature_pick_help := PropertyNote{}
+                                Row{feature_pick_caption := Caption{text: ""} feature_pick_value := Field{}}
+                                feature_pick_count_row := Row{Caption{text: "Count"} feature_pick_count := Field{}}
+                                Row{feature_pick_apply := Button{text: "Apply"} feature_pick_cancel := Button{text: "Cancel"}}
+                            }
+                            sketch_pick_task := View{
+                                visible: false width: Fill height: Fit flow: Down spacing: 4
+                                sketch_pick_help := PropertyNote{}
+                                Row{sketch_pick_apply := Button{text: "Apply"} sketch_pick_cancel := Button{text: "Cancel"}}
+                            }
                             sketch_pattern_fields := View{
                                 visible: false width: Fill height: Fit flow: Down spacing: 4
                                 copy_heading := Heading{text: "Sketch Row"}
@@ -298,8 +310,8 @@ script_mod! {
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ChoiceButton{a11y_name: "Choose value"}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{} choice1 := ChoiceButton{a11y_name: "Choose axis"}}
-                                param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
-                                param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
+                                param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{} choice2 := ChoiceButton{a11y_name: "Choose end"}}
+                                param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{} choice3 := ChoiceButton{a11y_name: "Choose second axis"}}
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{} choice4 := ChoiceButton{a11y_name: "Choose hole kind"}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{} choice5 := ChoiceButton{a11y_name: "Choose screw size"}}
                                 param6_row := Row{visible: false param6_label := Caption{text: ""} param6 := Field{}}
@@ -318,6 +330,7 @@ script_mod! {
                                     }
                                 }
                                 rib_flip := CheckBox{visible: false text: "Flip rib side"}
+                                pattern_second := CheckBox{visible: false text: "Second direction"}
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}

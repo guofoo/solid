@@ -543,8 +543,17 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     ];
     for (button, label) in buttons {
         assert_eq!(app.ui.button(&cx, button).text(), label);
+        let before = app.s.doc.revision();
         press(&mut cx, &mut app, button);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("For {label}, select a part of its own"));
+        let prompt = match label {
+            "Linear Pattern" => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
+            "Circular Pattern" => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
+            _ => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
+        };
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), prompt);
+        assert!(app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
+        assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+        assert_eq!(app.s.doc.revision(), before);
     }
     press(&mut cx, &mut app, ids!(sketch_top));
     for (button, _) in buttons {

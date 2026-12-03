@@ -434,6 +434,7 @@ struct State {
     relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
     projected_sketch_picking: bool,
+    sketch_point_picking: bool,
     free_placement: bool,
     label_picking: bool,
     double_press: bool,
@@ -1865,6 +1866,11 @@ impl SolidViewportRef {
 
     pub fn set_label_picking(&self, on: bool) {
         if let Some(mut inner) = self.borrow_mut() { inner.state.label_picking = on; }
+    }
+
+    /// Pick a finished sketch at its visible free-standing points or drawing curves.
+    pub fn set_sketch_point_picking(&self, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.sketch_point_picking = on; }
     }
 
     /// Report projected sketch picks without enabling point drags.

@@ -163,3 +163,32 @@ fn an_older_files_revolve_opens_as_it_was_and_its_axis_field_names_both_axes_ali
     assert_eq!(crate::features::edit_axis(&mut opened, f, id, "vertical"), "Axis Vertical axis");
     assert_eq!(opened.item(f).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: None });
 }
+
+#[test]
+fn revolve_first_waits_for_one_closed_sketch_then_asks_the_same_axis_question() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(solid_model::ShapeKind::Box);
+    let open = app.s.doc.add_sketch(Plane::Xy);
+    let profile = knob(&mut app.s);
+    app.s.selection.clear();
+    let before = app.s.doc.revision();
+    let revolve = Command::Sketch(SketchCommand::Feature(Feature::Revolve));
+    app.command(&mut cx, revolve);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Pick an unused closed sketch in the tree to revolve it.");
+    assert!(!app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
+    for id in [body, open] {
+        app.command(&mut cx, Command::Pick(Some(id), false));
+        assert!(app.s.selection.is_empty());
+        assert_eq!(app.s.doc.revision(), before);
+    }
+    app.command(&mut cx, revolve);
+    assert!(app.s.feature_pick.is_none(), "a second press cancels the pick");
+    app.command(&mut cx, revolve);
+    app.command(&mut cx, Command::Pick(Some(profile), false));
+    assert!(app.s.feature_pick.is_none());
+    assert!(app.s.revolve_waiting());
+    assert_eq!(app.s.doc.revision(), before);
+    let (choices, prompt) = app.s.revolve_question(profile);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), prompt);
+    assert_eq!(app.s.revolve_ask.as_ref().unwrap().choices, choices);
+}

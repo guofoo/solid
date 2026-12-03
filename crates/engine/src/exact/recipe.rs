@@ -758,7 +758,7 @@ pub(super) fn lower(
                 &[source],
             )?;
             if let Some(owner) = owner {
-                origins.copy_counts.insert(owner,2);
+                origins.copy_counts.insert(owner, (2, None));
                 origins.instance(graph,image,owner,1,worker);
             }
             Ok(image)
@@ -768,12 +768,13 @@ pub(super) fn lower(
             step,
             count,
         } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(&count) => {
+            step.check_grid(count)?;
             let source = child(graph, solid)?;
             // Qualify the retained seed too. Older files did not distinguish which
             // survivor they selected; an unqualified pick must not bind to either.
             let mut base = source;
             if let Some(owner) = owner {
-                origins.copy_counts.insert(owner,count);
+                origins.copy_counts.insert(owner, (count, Some(step)));
                 base = node(graph, Op::Place { at:[0.;3],rotate:[0.;3],scale:[1.;3] }, &[source])?;
                 origins.instance(graph,base,owner,0,worker);
             }
@@ -781,7 +782,7 @@ pub(super) fn lower(
                 check_cancelled(stop)?;
                 let (at, rotate) = step.placement(i);
                 let next = node(graph, Op::Place { at,rotate,scale:[1.;3] }, &[source])?;
-                if let Some(owner) = owner { origins.instance(graph,next,owner,i,worker); }
+                if let Some(owner) = owner { origins.instance(graph, next, owner, step.slot(i), worker); }
                 base = node(
                     graph,
                     Op::Boolean {
@@ -862,7 +863,7 @@ fn feature_copies(
                     Plane3::Xz => (g::MirrorPlane::Xz, [0., *offset, 0.]),
                     Plane3::Yz => (g::MirrorPlane::Yz, [*offset, 0., 0.]),
                 };
-                origins.copy_counts.insert(owner, 2);
+                origins.copy_counts.insert(owner, (2, None));
                 let mut copies = if *keep { sources.clone() } else { Vec::new() };
                 for source in sources {
                     let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
@@ -872,7 +873,8 @@ fn feature_copies(
                 Ok(copies)
             }
             Solid::Pattern { step, count, .. } => {
-                origins.copy_counts.insert(owner, *count);
+                step.check_grid(*count)?;
+                origins.copy_counts.insert(owner, (*count, Some(*step)));
                 let mut copies = Vec::new();
                 for i in 0..*count {
                     check_cancelled(stop)?;
@@ -882,7 +884,7 @@ fn feature_copies(
                     };
                     for &source in &sources {
                         let copy = node(graph, op.clone(), &[source])?;
-                        origins.instance(graph, copy, owner, i, worker);
+                        origins.instance(graph, copy, owner, step.slot(i), worker);
                         copies.push(copy);
                     }
                 }

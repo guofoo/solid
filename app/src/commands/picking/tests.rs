@@ -1,0 +1,291 @@
+use super::*;
+use solid_engine::{Engine, MeshEngine};
+use solid_model::{Kind, Shape};
+
+#[test]
+fn command_first_forms_open_for_each_supported_feature_and_escape_keeps_the_document() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let before = app.s.doc.to_json();
+    for command in [
+        Command::Finish(Finish::Fillet), Command::Finish(Finish::Chamfer), Command::Finish(Finish::Shell),
+        Command::Pattern(PatternTool::Linear), Command::Pattern(PatternTool::Circular), Command::Pattern(PatternTool::Mirror),
+        Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)),
+        Command::Sketch(SketchCommand::Feature(Feature::Cut)),
+    ] {
+        assert!(app.command(&mut cx, command));
+        assert!(app.ui.widget(&cx, ids!(feature_pick_panel)).visible(), "{command:?}");
+        assert!(app.s.pending_feature_name().is_none());
+        app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "14");
+        app.command(&mut cx, Command::Pick(Some(body), false));
+        assert_eq!(app.s.selection, [body]);
+        assert_eq!(app.s.doc.to_json(), before);
+        assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+        assert!(app.s.selection.is_empty());
+        assert!(!app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
+        assert_eq!(app.s.doc.to_json(), before);
+    }
+}
+
+#[test]
+fn command_first_fillet_collects_edges_without_shift_and_uses_the_radius_in_its_job() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.command(&mut cx, Command::Finish(Finish::Fillet));
+    let before = app.s.doc.revision();
+    app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "3");
+    for index in [0, 2] {
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body, part: Part::Edge(index), point: mesh.edge_info[index as usize].middle, normal: [0.; 3],
+        }), false));
+    }
+    assert_eq!(app.s.picks.len(), 2);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    assert!(app.s.feature_pick.is_none());
+    let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Fillet");
+    let message = app.s.finish_modifier(reply).unwrap();
+    assert!(message.contains("Created Fillet"), "{message}");
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Fillet { radius: 3., ref edges, .. } if edges.len() == 2));
+}
+
+#[test]
+fn command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_shape(body, Shape::Box { width: 40., height: 20., depth: 40. });
+    let sketch = app.s.doc.add_sketch(Plane::Xz);
+    app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [0.; 2], radius: 4. }).unwrap();
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
+    app.command(&mut cx, Command::Pick(Some(body), false));
+    app.command(&mut cx, Command::Pick(Some(sketch), false));
+    assert_eq!(app.s.selection, [body, sketch]);
+    app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "6");
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    assert!(app.s.feature_pick.is_none());
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Extrude Cut is still being built. Wait for it to finish, then press the next feature");
+    let reply = next_reply(app.s.extrusion_worker.as_ref().unwrap(), "the command-first Extrude Cut");
+    let message = app.s.finish_extrusion(reply).unwrap();
+    assert!(message.contains("Blind at 6 mm"), "{message}");
+    assert_eq!(app.s.doc.extrusion_settings(app.s.selection[0]).unwrap().height.abs(), 6.);
+}
+
+fn next_reply(worker: &Worker, purpose: &str) -> solid_engine::Built {
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    loop {
+        if let Some(reply) = worker.poll() { return reply; }
+        assert!(std::time::Instant::now() < until, "waiting for {purpose}");
+        std::thread::yield_now();
+    }
+}
+
+#[test]
+fn command_first_shell_uses_its_thickness_after_picking_two_openings() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.command(&mut cx, Command::Finish(Finish::Shell));
+    for normal in [[0., 1., 0.], [0., -1., 0.]] {
+        let index = mesh.face_info.iter().position(|f| f.normal == Some(normal)).unwrap();
+        let point = mesh.face_info[index].middle;
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body, part: Part::Face(index as u32), point, normal,
+        }), false));
+    }
+    app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "3");
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Shell");
+    let result = app.s.finish_modifier(reply).unwrap();
+    assert!(result.contains("Created Shell"), "{result}");
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Shell { thickness: 3., ref open, .. } if open.len() == 2));
+}
+
+#[test]
+fn command_first_circular_pattern_uses_the_typed_sweep_and_count() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let seed = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_position(seed, [80., 0., 0.]);
+    app.command(&mut cx, Command::Pattern(PatternTool::Circular));
+    app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "120");
+    app.ui.text_input(&cx, ids!(feature_pick_count)).set_text(&mut cx, "4");
+    app.command(&mut cx, Command::Pick(Some(seed), false));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    let mut result = None;
+    for _ in 0..2 {
+        let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Circular Pattern");
+        result = app.s.modifier_reply(reply);
+        if result.is_some() { break; }
+    }
+    assert!(result.unwrap().contains("4 of Box 1 about Y"));
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Pattern { pattern: solid_model::PatternKind::Circular { count: 4, angle: 120., .. }, .. }));
+}
+
+#[test]
+fn command_first_rib_takes_the_open_sketch_and_uses_the_entered_thickness() {
+    use solid_engine::Segment;
+
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let section = app.s.doc.add_sketch(Plane::Xy);
+    let corners = [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.], [0., 0.]];
+    app.s.doc.sketch_add_path(section, [0.; 2], &corners.map(|to| Segment::Line { to }), &[]).unwrap();
+    let stock = app.s.doc.extrude(section, 80.).unwrap();
+    app.s.doc.set_extrude(stock, 80., true);
+    let path = app.s.doc.add_sketch(Plane::Xy);
+    app.s.doc.sketch_add_path(path, [6., 36.], &[Segment::Line { to: [36., 6.] }], &[]).unwrap();
+    app.command(&mut cx, Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)));
+    app.command(&mut cx, Command::Pick(Some(path), false));
+    app.command(&mut cx, Command::Pick(Some(stock), false));
+    app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "7");
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    app.command(&mut cx, Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Rib is still being built. Wait for it to finish, then press the next feature");
+    let reply = next_reply(app.s.section_worker.as_ref().unwrap(), "the command-first Rib");
+    let result = app.s.finish_section(reply).unwrap();
+    assert!(result.contains("Rib 1"), "{result}");
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Rib { source, sketch, thickness: 7., .. } if source == stock && sketch == path));
+}
+
+#[test]
+fn command_first_mirror_replaces_the_seed_face_with_the_next_flat_face() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+    for normal in [[0., 1., 0.], [1., 0., 0.]] {
+        let index = mesh.face_info.iter().position(|f| f.normal == Some(normal)).unwrap();
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body, part: Part::Face(index as u32), point: mesh.face_info[index].middle, normal,
+        }), false));
+        assert_eq!(app.s.selection, [body]);
+        assert!(matches!(app.s.picks.as_slice(), [picked] if picked.normal == normal));
+    }
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Mirror");
+    let result = app.s.modifier_reply(reply).unwrap();
+    assert!(result.contains("across the picked face"), "{result}");
+    let mirror = app.s.doc.item(app.s.selection[0]).unwrap();
+    assert!(matches!(mirror.kind, Kind::Mirror { source, .. } if source == body));
+    assert!(mirror.pick_names.first().and_then(Option::as_ref).is_some());
+}
+
+#[test]
+fn a_second_press_leaves_a_staged_feature_and_cannot_cancel_its_build() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    let fillet = Command::Finish(Finish::Fillet);
+    let before = app.s.doc.to_json();
+    for build in [false, true] {
+        app.command(&mut cx, fillet);
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3],
+        }), false));
+        if build { assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey)); }
+        app.command(&mut cx, fillet);
+        assert!(app.s.feature_pick.is_none());
+        assert_eq!(app.s.doc.to_json(), before);
+        if build {
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+                "Fillet is still being built. Wait for it to finish, then press the next feature");
+            let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "Fillet after a second press");
+            assert!(app.s.finish_modifier(reply).unwrap().contains("Created Fillet"));
+        } else {
+            assert!(app.s.pending_modifier.is_none());
+            assert!(app.s.selection.is_empty());
+        }
+    }
+}
+
+#[test]
+fn hole_first_drills_at_the_flat_face_click_and_a_second_press_during_build_waits() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    let command = Command::Finish(Finish::Hole);
+    let before = app.s.doc.to_json();
+    app.command(&mut cx, command);
+    assert!(app.s.hole_picking());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), FeaturePicker::Hole.prompt());
+    app.command(&mut cx, Command::Part(Some(PickedPart {
+        body, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3],
+    }), false));
+    assert!(app.s.pending_modifier.is_none());
+    assert_eq!(app.s.doc.to_json(), before);
+
+    let normal = [0., 1., 0.];
+    let index = mesh.face_info.iter().position(|f| f.normal == Some(normal)).unwrap();
+    let [_, y, _] = mesh.face_info[index].middle;
+    let point = [5., y, -8.];
+    app.accept_pointer_part(&mut cx, PickedPart { body, part: Part::Face(index as u32), point, normal }, false);
+    assert_eq!(app.s.feature_in_flight().as_deref(), Some("Hole"));
+    app.command(&mut cx, command);
+    assert!(app.s.hole_picking());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Hole is still being built. Wait for it to finish, then press the next feature");
+    let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Hole");
+    let result = app.s.finish_modifier(reply).unwrap();
+    assert!(result.contains("Created Hole"), "{result}");
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { at, sketch: None, .. } if at.point == point));
+    app.command(&mut cx, command);
+    assert!(!app.s.hole_picking());
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
+}
+
+#[test]
+fn hole_first_accepts_a_point_sketch_row_and_remains_ready_after_an_empty_sketch() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let sketch = app.s.doc.add_sketch_placed(Plane::Xz, [0., 25., 0.], [0.; 3]).unwrap();
+    let command = Command::Finish(Finish::Hole);
+    app.command(&mut cx, command);
+    let before = app.s.doc.revision();
+    app.pick_row(&mut cx, sketch, false, false);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("has no points"));
+    assert!(app.s.hole_picking());
+
+    app.s.doc.sketch_add_point(sketch, [-4., 0.], &[]).unwrap();
+    app.s.doc.sketch_add_point(sketch, [4., 0.], &[]).unwrap();
+    let before = app.s.doc.to_json();
+    app.pick_row(&mut cx, sketch, false, false);
+    assert!(app.s.hole_picking());
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { source, sketch: Some(input), .. } if source == body && input == sketch));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("at the 2 points of sketch 1"));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    assert!(!app.s.hole_picking());
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
+}
+
+#[test]
+fn hole_first_asks_which_part_to_drill_when_a_point_sketch_has_two_candidates() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    let target = app.s.doc.add(ShapeKind::Box);
+    let sketch = app.s.doc.add_sketch(Plane::Xz);
+    app.s.doc.sketch_add_point(sketch, [0.; 2], &[]).unwrap();
+    let before = app.s.doc.to_json();
+    app.command(&mut cx, Command::Finish(Finish::Hole));
+    app.pick_row(&mut cx, sketch, false, false);
+    assert_eq!(app.s.doc.to_json(), before);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Shift-click the part's row"));
+    app.pick_tree_row(&mut cx, target, true, true, false);
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { source, sketch: Some(input), .. } if source == target && input == sketch));
+}

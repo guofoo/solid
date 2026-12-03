@@ -422,7 +422,11 @@ fn a_dimension_click_on_a_referenced_part_edge_alone_adds_a_reference_that_drive
     let edge = features::sketch(&s.doc, sketch).unwrap().part_curves[0].0;
     // Again on the same edge, now a converted part curve, and on a fresh support edge.
     for (pick, plane) in [(Some(Pick::Curve(edge)), None), (None, Some(([-40., 10.], 0.05)))] {
-        let status = s.dimension_click(pick, plane, None, false);
+        let mut status = s.dimension_click(pick, plane, None, false);
+        if plane.is_some() {
+            assert!(status.contains("empty space for length"), "{status}");
+            status = s.dimension_click(None, Some(([12., 12.], 0.05)), None, false);
+        }
         let sk = features::sketch(&s.doc, sketch).unwrap();
         let &(id, c) = sk.constraints.last().unwrap();
         assert!(matches!(c, Constraint::Length(..)) && sk.is_reference_dimension(c), "{status}: {c:?}");
@@ -484,4 +488,44 @@ fn every_tool_whose_first_click_says_snapped_to_the_part_keeps_that_point_on_the
             assert!((at[0] - 60.).hypot(at[1] - 30.) < 1e-6, "{tool:?}: point {p} at {at:?}");
         }
     }
+}
+
+#[test]
+fn dimension_click_pairs_parallel_support_edges_and_keeps_a_live_reference_gap() {
+    let mut s = State::default();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    let resize = |s: &mut State, width| s.doc.set_shape(stock, solid_model::Shape::Box {
+        width, height: 10., depth: 60.,
+    });
+    resize(&mut s, 80.);
+    let mut engine = MeshEngine::new();
+    let input = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = input.sketch_support(face).unwrap();
+    let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = s.doc.add_sketch(plane);
+    s.doc.attach_sketch(sketch, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
+    let support = Support::on_face(&input, &name, frame).unwrap();
+    // Exercise one already-converted edge as well as one raw support edge.
+    let side = support.at([40., 10.], 0.05, false).unwrap();
+    let converted = s.doc.convert_edges(sketch, &side, false).unwrap()[0];
+    s.part_sketches.insert(sketch, support);
+    s.enter_editor(sketch, SketchTool::Dimension, Vec::new());
+    let revision = s.doc.revision();
+    assert!(s.dimension_click(Some(Pick::Curve(converted)), Some(([40., 10.], 0.05)), None, false).contains("empty space for length"));
+    assert!(s.dimension_click(None, Some(([40., 12.], 0.05)), None, false).contains("different support edge"));
+    assert!(s.dimension_click(None, Some(([11., 30.], 0.05)), None, false).contains("not parallel"));
+    assert_eq!(s.doc.revision(), revision);
+    let note = s.dimension_click(None, Some(([-40., 10.], 0.05)), None, false);
+    assert!(note.contains("80 mm (reference)"), "{note}");
+    let &[(id, dimension)] = features::sketch(&s.doc, sketch).unwrap().constraints.as_slice() else { panic!("a single dimension") };
+    assert!(matches!(dimension, Constraint::DistanceToLine(_, _, 80.)));
+    assert!(features::sketch(&s.doc, sketch).unwrap().is_reference_dimension(dimension));
+    assert!(s.doc.sketch_set_dimension(sketch, id, 100.).is_err());
+    let mut s = State { doc: Document::from_json(&s.doc.to_json()).unwrap(), ..State::default() };
+    resize(&mut s, 95.);
+    let built = engine.build(&s.doc.sketch_plane_query(sketch).unwrap()).unwrap();
+    assert!(built.sketch_error.is_none(), "{:?}", built.sketch_error);
+    assert!(built.sketch_geometry.as_ref().unwrap().constraints.iter()
+        .any(|&(k, c)| k == id && matches!(c, Constraint::DistanceToLine(_, _, gap) if (gap - 95.).abs() < 1e-6)));
 }

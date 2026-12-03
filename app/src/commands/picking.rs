@@ -1,0 +1,397 @@
+//! Collect feature operands before handing the existing command worker a request.
+use super::*;
+use patterns::{PatternStart, PatternTool};
+use solid_viewport::Part;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FeaturePicker {
+    Finish(Finish),
+    Pattern(PatternTool),
+    Rib,
+    Cut,
+    Hole,
+    Revolve,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct FeaturePick {
+    pub(crate) tool: FeaturePicker,
+    revision: u64,
+}
+
+impl FeaturePicker {
+    fn from_command(command: Command) -> Option<Self> {
+        match command {
+            Command::Finish(Finish::Hole) => Some(Self::Hole),
+            Command::Finish(tool @ (Finish::Fillet | Finish::Chamfer | Finish::Shell)) => Some(Self::Finish(tool)),
+            Command::Pattern(tool) => Some(Self::Pattern(tool)),
+            Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) => Some(Self::Rib),
+            Command::Sketch(SketchCommand::Feature(Feature::Cut)) => Some(Self::Cut),
+            Command::Sketch(SketchCommand::Feature(Feature::Revolve)) => Some(Self::Revolve),
+            _ => None,
+        }
+    }
+
+    fn needs_picks(self, state: &State) -> bool {
+        let rows = state.selection.as_slice();
+        match self {
+            Self::Finish(Finish::Fillet | Finish::Chamfer) =>
+                rows.len() <= 1 && (rows.is_empty() || !state.picks.is_empty() &&
+                    !state.picks.iter().any(|pick| matches!(pick.part, Part::Edge(_)))),
+            Self::Finish(Finish::Shell) => rows.len() <= 1 &&
+                !state.picks.iter().any(|pick| matches!(pick.part, Part::Face(_))),
+            Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
+                matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.reference_plane().is_some())),
+            Self::Rib | Self::Cut => rows.is_empty() ||
+                matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.is_body())),
+            _ => rows.is_empty() && state.picks.is_empty(),
+        }
+    }
+
+    pub(crate) fn prompt(self) -> &'static str {
+        match self {
+            Self::Finish(Finish::Fillet) => "Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.",
+            Self::Finish(Finish::Chamfer) => "Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.",
+            Self::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
+            Self::Pattern(PatternTool::Mirror) => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
+            Self::Pattern(PatternTool::Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
+            Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
+            Self::Rib => "Pick the Rib line sketch and its body. Press Return or Apply.",
+            Self::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
+            Self::Hole => "Click a flat face to drill there, or pick a sketch with points",
+            Self::Cut => "Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.",
+            Self::Finish(_) => unreachable!(),
+        }
+    }
+
+    pub(crate) fn next_pick(self, state: &State) -> &'static str {
+        let rows = &state.selection;
+        let body = rows.iter().any(|&id| state.doc.item(id).is_some_and(|i| i.is_body()));
+        let sketch = rows.iter().any(|&id| features::sketch(&state.doc, id).is_some());
+        match self {
+            Self::Pattern(PatternTool::Mirror) if body => "Pick a reference plane or flat face to mirror across. Press Return or Apply.",
+            Self::Pattern(PatternTool::Linear) if body => "Pick a direction edge, or press Return or Apply to use the default direction.",
+            Self::Pattern(PatternTool::Circular) if body => "Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.",
+            Self::Rib if sketch && !body => "Pick the part for the rib. Press Return or Apply.",
+            Self::Rib if body && !sketch => "Pick the open sketch for the rib. Press Return or Apply.",
+            Self::Rib if body && sketch => "Press Return or Apply to build the rib.",
+            Self::Cut if sketch && !body => "Press Return or Apply to cut the part, or pick the part if several could be cut.",
+            Self::Cut if body && !sketch => "Pick the unused closed sketch to cut from. Press Return or Apply.",
+            Self::Cut if sketch && body => "Press Return or Apply to cut the selected part.",
+            _ => self.prompt(),
+        }
+    }
+
+    fn field(self) -> (&'static str, String) {
+        match self {
+            Self::Finish(tool) => {
+                let (name, value) = tool.starting_size().unwrap();
+                (name, show_number(value))
+            }
+            Self::Rib => ("Thickness", "6".into()),
+            Self::Hole | Self::Revolve => ("", String::new()),
+            Self::Cut => ("Depth", show_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
+            Self::Pattern(PatternTool::Linear) => ("Spacing", String::new()),
+            Self::Pattern(PatternTool::Circular) => ("Angle", "360".into()),
+            Self::Pattern(PatternTool::Mirror) => ("Plane", String::new()),
+        }
+    }
+
+    fn opens_form(self) -> bool {
+        !matches!(self, Self::Hole | Self::Revolve)
+    }
+
+    fn count(self) -> Option<u32> {
+        match self {
+            Self::Pattern(PatternTool::Linear) => Some(patterns::LINEAR_COUNT),
+            Self::Pattern(PatternTool::Circular) => Some(patterns::CIRCULAR_COUNT),
+            _ => None,
+        }
+    }
+}
+
+impl App {
+    pub(super) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        let request = FeaturePicker::from_command(command);
+        if self.s.editor.is_some() || request.is_some() && self.s.pending_feature_name().is_some() {
+            return false;
+        }
+        if let Some(current) = self.s.feature_pick {
+            if request == Some(current.tool) {
+                return self.cancel_feature_pick(cx);
+            }
+            if matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..)
+                | Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
+                return false;
+            }
+            self.s.feature_pick = None;
+        }
+        let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
+        self.s.choose_tool(Tool::Select);
+        if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
+        self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
+        let (_, text) = tool.field();
+        self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
+        self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
+        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        self.status(cx, tool.prompt());
+        self.document_changed(cx);
+        true
+    }
+
+    pub(super) fn accept_hole_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !self.s.hole_picking() || !matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..)) {
+            return false;
+        }
+        let prompt = FeaturePicker::Hole.prompt();
+        if let Some(feature) = self.s.feature_in_flight() {
+            self.status(cx, &format!("{feature} is still being built. Wait for it to finish before picking again"));
+            return true;
+        }
+        if self.s.doc.remaining_item_ids() == 0 {
+            self.status(cx, "There are not enough item ids to make another Hole.");
+            return true;
+        }
+        let message = match command {
+            Command::Pick(Some(id), _) | Command::PickHeading(id, _)
+                if self.s.doc.parent_of(id).is_none() && features::sketch(&self.s.doc, id).is_some() => {
+                    self.pick(cx, Some(id), false);
+                    self.s.hole_at_selected_sketch().unwrap_or_else(|| prompt.into())
+                }
+            Command::Pick(Some(id), true) | Command::PickHeading(id, true)
+                if self.s.selected_hole_sketch().is_some() && self.s.doc.item(id).is_some_and(|item| item.is_body()) => {
+                    self.pick_item(cx, Some(id), true, matches!(command, Command::PickHeading(..)));
+                    self.s.hole_at_selected_sketch().unwrap_or_else(|| prompt.into())
+                }
+            Command::Part(Some(hit), _) if matches!(hit.part, Part::Face(_)) => {
+                self.s.sketch_pick_target = None;
+                let picked = self.s.pick_part(Some(hit), false);
+                if self.s.picks.as_slice() == [hit] { self.submit_modifier(Finish::Hole, None) } else { picked }
+            }
+            _ => prompt.into(),
+        };
+        let building = self.s.feature_in_flight().is_some();
+        let answer = if building || message == prompt { message } else { self.s.feature_pick_message(message) };
+        self.status(cx, &answer);
+        self.document_changed(cx);
+        true
+    }
+
+    pub(super) fn accept_revolve_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !self.s.feature_pick.is_some_and(|pick| pick.tool == FeaturePicker::Revolve) {
+            return false;
+        }
+        match command {
+            Command::Pick(Some(id), _) | Command::PickHeading(id, _)
+                if self.s.doc.parent_of(id).is_none()
+                    && features::sketch(&self.s.doc, id).is_some_and(|sketch| !sketch.outlines.is_empty()) =>
+            {
+                self.pick(cx, Some(id), false);
+                if self.s.selection == [id] {
+                    self.s.feature_pick = None;
+                    self.execute_command(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+                }
+            }
+            Command::Pick(..) | Command::PickHeading(..) | Command::Part(..) => {
+                self.status(cx, FeaturePicker::Revolve.prompt());
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    pub(super) fn feature_pick_selection(&mut self, cx: &mut Cx, command: Command) -> Option<Command> {
+        let Some(FeaturePick { tool, .. }) = self.s.feature_pick else { return Some(command); };
+        let command = match command {
+            Command::Pick(Some(id), _) => Command::Pick(Some(id), true),
+            Command::PickHeading(id, _) => Command::PickHeading(id, true),
+            Command::Pick(None, _) | Command::Part(None, _) => {
+                self.status(cx, tool.next_pick(&self.s));
+                return None;
+            }
+            Command::Part(Some(hit), _) => match tool {
+                FeaturePicker::Rib | FeaturePicker::Cut => Command::Pick(Some(hit.body), true),
+                FeaturePicker::Finish(Finish::Fillet | Finish::Chamfer) if !matches!(hit.part, Part::Edge(_)) => {
+                    self.status(cx, tool.next_pick(&self.s));
+                    return None;
+                }
+                FeaturePicker::Finish(Finish::Shell) if !matches!(hit.part, Part::Face(i) if self.s.bodies.get(&hit.body)
+                    .and_then(|b| b.mesh.face_info.get(i as usize)).is_some_and(|face| face.normal.is_some())) => {
+                    self.status(cx, tool.next_pick(&self.s));
+                    return None;
+                }
+                FeaturePicker::Pattern(PatternTool::Mirror) => {
+                    let flat = match hit.part {
+                        Part::Face(i) => self.s.bodies.get(&hit.body)
+                            .and_then(|b| b.mesh.face_info.get(i as usize))
+                            .is_some_and(|face| face.normal.is_some()),
+                        Part::Edge(_) => false,
+                    };
+                    if !flat {
+                        if self.s.selection.contains(&hit.body) {
+                            self.status(cx, "Pick a flat face or reference plane to mirror across.");
+                            return None;
+                        }
+                        Command::Pick(Some(hit.body), true)
+                    } else {
+                        let replace = matches!(self.s.selection.as_slice(), [body] if *body == hit.body)
+                            && matches!(self.s.picks.as_slice(), [old] if old.body == hit.body && old.part != hit.part);
+                        Command::Part(Some(hit), !replace)
+                    }
+                }
+                FeaturePicker::Pattern(PatternTool::Circular) if matches!(hit.part, Part::Face(i) if self.s.bodies.get(&hit.body)
+                    .and_then(|b| b.mesh.face_info.get(i as usize)).is_some_and(|face| face.normal.is_some())) => {
+                    Command::Pick(Some(hit.body), true)
+                }
+                _ => Command::Part(Some(hit), true),
+            },
+            other => other,
+        };
+        Some(command)
+    }
+
+    pub(crate) fn sync_feature_pick(&self, cx: &mut Cx) {
+        let pick = self.s.feature_pick.filter(|p| p.tool.opens_form() && p.revision == self.s.doc.revision());
+        self.ui.widget(cx, ids!(feature_pick_panel)).set_visible(cx, pick.is_some());
+        if let Some(pick) = pick {
+            let (caption, _) = pick.tool.field();
+            let hint = match pick.tool {
+                FeaturePicker::Pattern(PatternTool::Linear) => "Automatic",
+                FeaturePicker::Pattern(PatternTool::Mirror) => "Pick or choose later",
+                _ => "",
+            };
+            self.ui.label(cx, ids!(feature_pick_caption)).set_text(cx, caption);
+            self.ui.label(cx, ids!(feature_pick_help)).set_text(cx, pick.tool.next_pick(&self.s));
+            let input = self.ui.text_input(cx, ids!(feature_pick_value));
+            if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
+            self.ui.widget(cx, ids!(feature_pick_count_row)).set_visible(cx, pick.tool.count().is_some());
+        }
+    }
+
+    pub(crate) fn feature_pick_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        let Some(pick) = self.s.feature_pick.filter(|p| p.tool.opens_form()) else { return false; };
+        let value = self.ui.text_input(cx, ids!(feature_pick_value));
+        let count = self.ui.text_input(cx, ids!(feature_pick_count));
+        if self.ui.button(cx, ids!(feature_pick_cancel)).clicked(actions) || value.escaped(actions) || count.escaped(actions) {
+            return self.cancel_feature_pick(cx);
+        }
+        if value.returned(actions).is_some() {
+            if pick.tool.count().is_some() {
+                count.set_key_focus(cx);
+                if let Some(mut field) = count.borrow_mut() { field.select_all(cx); }
+                return true;
+            }
+            return self.apply_feature_pick(cx);
+        }
+        if self.ui.button(cx, ids!(feature_pick_apply)).clicked(actions) || count.returned(actions).is_some() {
+            return self.apply_feature_pick(cx);
+        }
+        false
+    }
+
+    pub(crate) fn feature_pick_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
+        match key {
+            KeyCode::Escape => self.cancel_feature_pick(cx),
+            KeyCode::ReturnKey | KeyCode::NumpadEnter => self.apply_feature_pick(cx),
+            _ => false,
+        }
+    }
+
+    fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
+        let Some(pick) = self.s.feature_pick.take() else { return false; };
+        if pick.tool != FeaturePicker::Hole {
+            self.s.picks.clear();
+            self.pick_item(cx, None, false, false);
+        }
+        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        self.status(cx, if pick.tool == FeaturePicker::Hole { "Hole tool closed. Click a part or sketch to select it." } else { "Feature command cancelled" });
+        self.document_changed(cx);
+        true
+    }
+
+    fn apply_feature_pick(&mut self, cx: &mut Cx) -> bool {
+        if let Some(pick) = self.s.feature_pick.filter(|pick| !pick.tool.opens_form()) {
+            self.status(cx, pick.tool.prompt());
+            return true;
+        }
+        let Some(pick) = self.s.feature_pick.take() else { return false; };
+        if pick.revision != self.s.doc.revision() {
+            self.status(cx, "The document changed. Start the feature again.");
+            self.document_changed(cx);
+            return true;
+        }
+        let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
+        let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
+        let message = self.start_picked_feature(pick.tool, &value, &count);
+        if self.s.pending_feature_name().is_none() && !self.s.mirror_waiting() {
+            self.s.feature_pick = Some(pick);
+            self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
+        } else {
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            self.status(cx, &message);
+        }
+        self.document_changed(cx);
+        true
+    }
+
+    fn start_picked_feature(&mut self, tool: FeaturePicker, text: &str, count: &str) -> String {
+        let ids = if tool == FeaturePicker::Cut { 2 } else { 1 };
+        if self.s.doc.remaining_item_ids() < ids { return "There are not enough item ids for this edit".into(); }
+        match tool {
+            FeaturePicker::Pattern(PatternTool::Mirror) => {
+                let plane = if text.trim().is_empty() { None } else {
+                    let Some(plane) = patterns::read_plane(text.trim()) else {
+                        return "Enter Front, Top or Right, or pick a mirror plane".into();
+                    };
+                    Some(plane)
+                };
+                self.s.start_pattern_on(PatternTool::Mirror, plane)
+            }
+            FeaturePicker::Pattern(pattern) => {
+                let count = match read_value(count, Quantity::Count) {
+                    Ok(n) if (2. ..=200.).contains(&n) => n as u32,
+                    _ => return "Count must be a whole number from 2 to 200".into(),
+                };
+                let step = if text.trim().is_empty() && pattern == PatternTool::Linear { None } else {
+                    let quantity = if pattern == PatternTool::Linear { Quantity::Length } else { Quantity::Angle };
+                    let step = match read_value(text, quantity) {
+                        Ok(n) => n,
+                        Err(reason) => return reason.message(text),
+                    };
+                    if pattern == PatternTool::Linear && step.abs() < solid_engine::SMALLEST_LENGTH {
+                        return "Enter nonzero spacing of at least 0.000001 mm".into();
+                    }
+                    if pattern == PatternTool::Circular && (!(0. ..=360.).contains(&step) ||
+                        step / f64::from(if step == 360. { count } else { count - 1 }) < solid_engine::SMALLEST_ANGLE) {
+                        return "Enter a sweep of at most 360 degrees with distinct copy angles".into();
+                    }
+                    Some(step)
+                };
+                self.s.start_configured_pattern(pattern, PatternStart { step, count })
+            }
+            FeaturePicker::Hole | FeaturePicker::Revolve => unreachable!(),
+            _ => {
+                let size = match read_value(text, Quantity::Length) {
+                    Ok(value) if value > 0. => value,
+                    Ok(_) => return format!("{} must be positive", tool.field().0),
+                    Err(reason) => return reason.message(text),
+                };
+                match tool {
+                    FeaturePicker::Finish(finish) => self.submit_modifier(finish, Some(size)),
+                    FeaturePicker::Rib => self.s.start_sized_rib(size),
+                    FeaturePicker::Cut => self.s.make_feature_at_depth(Feature::Cut, size),
+                    FeaturePicker::Pattern(_) | FeaturePicker::Hole | FeaturePicker::Revolve => unreachable!(),
+                }
+            }
+        }
+    }
+}
+
+impl State {
+    pub(crate) fn hole_picking(&self) -> bool {
+        self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
+    }
+}
+
+#[cfg(test)]
+mod tests;

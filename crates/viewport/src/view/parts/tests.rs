@@ -640,6 +640,29 @@ fn wireframe_can_pick_the_hidden_vertical_edge_while_shaded_views_keep_the_front
 }
 
 #[test]
+fn a_point_sketch_pick_takes_priority_over_its_support_at_the_visible_point() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mark = SceneSketch {
+        id: 2, matrix: IDENTITY, look: SketchLook::Idle,
+        lines: Arc::new(vec![[[-5., 4., 10.], [5., 4., 10.]]]),
+        points: Arc::new(vec![[0., 0., 10.]]),
+        fill_positions: Arc::default(), fill_indices: Arc::default(),
+    };
+    s.sketches.push(sketch::ShownSketch { sketch: mark, lines: None, fill: None });
+    let at_point = window(&s, [0., 0., 10.]);
+    assert_eq!(s.pointer_target(at_point).0, Some(1));
+    s.sketch_point_picking = true;
+    assert_eq!(s.pointer_target(at_point + dvec2(0., 3.)), (Some(2), None));
+    let at_line = window(&s, [0., 4., 10.]);
+    assert_eq!(s.pointer_target(at_line), (Some(2), None));
+    let away = window(&s, [0., -4., 10.]);
+    assert!(matches!(s.pointer_target(away), (Some(1), Some(hit)) if hit.part == Part::Face(0)));
+    s.sketches[0].sketch.matrix[2][3] = -2.;
+    assert!(matches!(s.pointer_target(at_point), (Some(1), Some(hit)) if hit.part == Part::Face(0)));
+}
+
+#[test]
 fn picking_a_half_million_triangles_tests_only_local_candidates() {
     use picking::counts::{EDGES, TRIANGLES};
     let mut s = scene();

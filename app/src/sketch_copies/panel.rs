@@ -53,7 +53,10 @@ impl App {
         self.ui.view(cx, ids!(copy_grid_fields)).set_visible(cx, row && self.ui.check_box(cx, ids!(copy_grid)).active(cx));
         self.ui.widget(cx, ids!(copy_direction)).set_disabled(cx, editing.is_some());
         self.ui.widget(cx, ids!(choose_copy_direction)).set_visible(cx, editing.is_none());
+        let command_first = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         let (heading, hint, apply) = match (row, editing.is_some()) {
+            (true, false) if command_first => ("Sketch Row", "Pick curves to copy. For Line, pick the direction line last.", "Apply Row"),
+            (false, false) if command_first => ("Sketch Ring", "Pick curves and a centre point. Count includes the original.", "Apply Ring"),
             (true, false) => ("Sketch Row", "Shift-click curves to copy. For Line, pick the direction line last.", "Apply Row"),
             (false, false) => ("Sketch Ring", "Shift-click the curves and a centre point. Count includes the original.", "Apply Ring"),
             (true, true) => ("Edit Sketch Row", "Counts include the original. Second direction runs perpendicular to the first.", "Apply Row"),
@@ -190,6 +193,7 @@ impl App {
     }
 
     pub(crate) fn cancel_sketch_pattern(&mut self, cx: &mut Cx) -> bool {
+        if self.cancel_sketch_picks(cx) { return true; }
         let pending = self.pending_pattern();
         let Some(tool) = pending.or_else(|| self.selected_pattern().map(|(_, layout)| layout_tool(layout))) else {
             return false;
@@ -233,7 +237,7 @@ impl App {
             return self.cancel_sketch_pattern(cx);
         }
         if self.ui.button(cx, ids!(copy_apply)).clicked(actions) {
-            self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+            if !self.apply_sketch_picks(cx) { self.sketch_command(cx, SketchCommand::ApplyPattern(tool)); }
             return true;
         }
         for (i, field) in fields.iter().enumerate() {
@@ -243,7 +247,7 @@ impl App {
                 input.take_key_focus_from_user(cx);
                 if let Some(mut widget) = input.borrow_mut() { widget.select_all(cx); };
             } else {
-                self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+                if !self.apply_sketch_picks(cx) { self.sketch_command(cx, SketchCommand::ApplyPattern(tool)); }
             }
             return true;
         }

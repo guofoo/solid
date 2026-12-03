@@ -1,6 +1,7 @@
 //! Commands: committing the fields, reading input, and running a command from a button, a menu or a key.
 
 use super::*;
+pub(crate) mod picking;
 
 pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> Option<Command> {
     if field_focused { return None; }
@@ -186,6 +187,7 @@ impl App {
             }
             return false;
         }
+        if self.feature_pick_command(cx, command) { return true; }
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
@@ -218,12 +220,21 @@ impl App {
 
     /// Plane, finishes, patterns and the sketch commands.
     fn feature_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        // A second press while a feature is being built would cancel it: say so and wait.
-        if matches!(command, Command::Pattern(_)) || matches!(command, Command::Finish(tool) if tool != Finish::SketchOnFace) {
-            if let Some(feature) = self.s.feature_in_flight() {
-                self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
-                return true;
-            }
+        // A second press must not restart the worker or replace the size just entered.
+        let building = match command {
+            Command::Pattern(_) => self.s.feature_in_flight(),
+            Command::Finish(tool) if tool != Finish::SketchOnFace => self.s.feature_in_flight(),
+            Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) =>
+                self.s.pending_sections.as_ref().filter(|p| p.command == sections::Sections::Rib && p.current(&self.s))
+                    .map(|_| "Rib".into()),
+            Command::Sketch(SketchCommand::Feature(Feature::Cut)) =>
+                self.s.pending_extrusion.as_ref().filter(|p| p.feature() == Feature::Cut && p.current(&self.s))
+                    .map(|p| p.name().into()),
+            _ => None,
+        };
+        if let Some(feature) = building {
+            self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
+            return true;
         }
         match command {
             Command::Plane => self.start_plane(cx, None),
@@ -236,19 +247,7 @@ impl App {
                     // A selected sketch gives the Hole its positions (v0.31).
                     message
                 } else {
-                    self.s.pending_pattern = None;
-                    match self.s.modifier_job(tool) {
-                        Ok(job) => {
-                            match ensure_build_worker(&mut self.s.modifier_worker) {
-                                Ok(()) => {
-                                    self.s.modifier_worker.as_ref().unwrap().submit(job);
-                                    format!("Building {tool:?}")
-                                }
-                                Err(reason) => { self.s.pending_modifier = None; reason }
-                            }
-                        }
-                        Err(reason) => reason,
-                    }
+                    self.submit_modifier(tool, None)
                 };
                 self.status(cx, &message);
                 self.document_changed(cx);
@@ -262,6 +261,22 @@ impl App {
             _ => unreachable!("not a feature_command"),
         }
         true
+    }
+
+    fn submit_modifier(&mut self, tool: Finish, size: Option<f64>) -> String {
+        self.s.pending_pattern = None;
+        let result = if let Some(size) = size { self.s.modifier_job_sized(tool, size) }
+            else { self.s.modifier_job(tool) };
+        match result {
+            Ok(job) => match ensure_build_worker(&mut self.s.modifier_worker) {
+                Ok(()) => {
+                    self.s.modifier_worker.as_ref().unwrap().submit(job);
+                    format!("Building {tool:?}")
+                }
+                Err(reason) => { self.s.pending_modifier = None; reason }
+            },
+            Err(reason) => reason,
+        }
     }
 
     /// The commands that may discard the document, and Save, Save As and the exports.
@@ -379,6 +394,8 @@ impl App {
 
     /// Selection: select all, visibility and colour, picking rows, bodies and parts.
     fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.accept_hole_pick(cx, command) || self.accept_revolve_pick(cx, command) { return true; }
+        let Some(command) = self.feature_pick_selection(cx, command) else { return true; };
         match command {
             Command::SelectAll => {
                 self.s.select_all();
@@ -404,7 +421,7 @@ impl App {
             }
             Command::Part(hit, additive) => {
                 let message = self.s.pick_part(hit, additive);
-                self.status(cx, &message);
+                self.status(cx, &self.s.feature_pick_message(message));
                 self.document_changed(cx);
             }
             _ => unreachable!("not a selection_command"),

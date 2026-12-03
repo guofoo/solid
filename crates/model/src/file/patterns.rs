@@ -28,6 +28,13 @@ pub(super) fn write(out: &mut String, kind: &Kind, named: bool) {
                 axis_tag(*axis)
             )
         }
+        Kind::Pattern { source, pattern: PatternKind::LinearGrid { axis, spacing, count, second }, .. } => {
+            let first = axis.map_or("edge", axis_tag);
+            let other = axis_tag(second.axis);
+            writeln!(out,
+                r#"      "pattern": {{"source": {source}, {mode}"type": "linear_grid", "axis": "{first}", "spacing": {spacing:?}, "count": {count}, "second_axis": "{other}", "second_spacing": {:?}, "second_count": {}}},"#,
+                second.spacing, second.count)
+        }
         Kind::Pattern { source, pattern: PatternKind::LinearEdge { spacing, count }, .. } => writeln!(
             out,
             r#"      "pattern": {{"source": {source}, {mode}"type": "linear_edge", "spacing": {spacing:?}, "count": {count}}},"#,
@@ -119,6 +126,18 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
         .and_then(|n| u32::try_from(n).ok())
         .ok_or("needs a whole number from 2 to 200 for pattern count")?;
     let pattern = match text("type") {
+        Some("linear_grid") if version >= super::LINEAR_GRID_SINCE => PatternKind::LinearGrid {
+            axis: if text("axis") == Some("edge") { None } else { Some(axis()?) },
+            spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
+            count,
+            second: crate::PatternDirection {
+                axis: AXES.into_iter().find(|&(_, name)| text("second_axis") == Some(name)).map(|(axis, _)| axis)
+                    .ok_or("needs a second pattern axis of x, y or z")?,
+                spacing: size("second_spacing").ok_or("needs a number for second pattern spacing")?,
+                count: v.get("second_count").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok())
+                    .ok_or("needs a whole number from 2 to 200 for second pattern count")?,
+            },
+        },
         Some("linear_edge") if version >= 15 => PatternKind::LinearEdge {
             spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
             count,
@@ -140,7 +159,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             angle: size("angle").ok_or("needs a number for pattern angle")?,
             count,
         },
-        _ => return Err("needs a pattern type of linear, linear_edge or circular".into()),
+        _ => return Err("needs a pattern type of linear, linear_edge, linear_grid or circular".into()),
     };
     if let Some(property) = pattern.invalid_property() {
         return Err(format!("has an invalid pattern {property}"));

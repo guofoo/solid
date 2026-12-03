@@ -1,5 +1,6 @@
 //! The window adapter for the sketch tools. A pointer move remeshes only the rubber band.
 use super::*;
+pub(crate) mod picking;
 use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
@@ -57,7 +58,7 @@ pub(super) fn loose_geometry(id: ItemId, sk: &solid_model::Sketch, matrix: M34, 
 impl App {
     pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
         self.sync_pattern_fields(cx);
-        let Some(e) = &self.s.editor else { return };
+        let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
         let arc = e.drawing.arc_armed();
         let sizing_line = e.drawing.takes_line_size();
         let caption = if sizing_line { "Length / angle" } else if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
@@ -77,6 +78,7 @@ impl App {
             self.ui.button(cx, path).set_open_with(cx, !arc && e.drawing.tool == tool, Animate::No);
         }
         self.ui.button(cx, ids!(sketch_arc)).set_open_with(cx, arc, Animate::No);
+        self.sync_pick_command(cx);
     }
 
     pub(super) fn refresh_constraint_rows(&self, cx: &mut Cx, rows: &[(u32, String)]) {
@@ -141,6 +143,7 @@ impl App {
         }
     }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
+        if self.begin_sketch_picks(cx, command) { return; }
         let finishing = self
             .s
             .editor
@@ -176,6 +179,7 @@ impl App {
             }
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
+                let tool = if tool == SketchTool::Trim && e.drawing.tool == tool { SketchTool::Pick } else { tool };
                 if e.drawing.tool != tool || e.drawing.arc_armed() {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
@@ -298,11 +302,12 @@ impl App {
             self.sketch_frame = frame;
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
+        let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         viewport.set_free_placement(cx, self.s.editor.is_some());
-        viewport.set_label_picking(picking || self.inspector.is_some());
+        viewport.set_label_picking(picking && !gathering || self.inspector.is_some());
         viewport.set_projected_sketch_picking(self.s.editor.as_ref()
-            .is_some_and(|e| e.drawing.tool == SketchTool::Dimension));
-        viewport.set_point_dragging(cx, picking);
+            .is_some_and(|e| e.drawing.tool == SketchTool::Dimension || gathering && picking));
+        viewport.set_point_dragging(cx, picking && !gathering);
         self.update_snap_points(cx);
     }
     fn show_preview(&self, cx: &mut Cx) {
@@ -361,7 +366,10 @@ impl App {
                     self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
                 } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
             }
-            Effect::Trim(at, reach) => self.s.trim_at(at, reach),
+            Effect::Trim(at, reach) => {
+                let answer = self.s.trim_at(at, reach);
+                format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+            }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
@@ -387,7 +395,17 @@ impl App {
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
         if self.hold_input(deferred_input::After::SketchKey(key, alt)) { return true; }
-        if key == KeyCode::Escape && self.cancel_sketch_pattern(cx) { return true; }
+        if self.s.editor.is_none() && self.feature_pick_key(cx, key) { return true; }
+        if key == KeyCode::Escape && (self.cancel_sketch_picks(cx) || self.cancel_sketch_pattern(cx)) { return true; }
+        if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) {
+            if self.apply_sketch_picks(cx) { return true; }
+            if let Some(tool @ (sketch_copies::CopyTool::Row | sketch_copies::CopyTool::Ring)) =
+                self.s.editor.as_ref().and_then(|e| e.pending_copy)
+            {
+                self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+                return true;
+            }
+        }
         if key == KeyCode::Escape && self.cancel_dimension_tool(cx) { return true; }
         let Some(e) = &mut self.s.editor else { return false };
         if key == KeyCode::KeyA {
@@ -435,9 +453,14 @@ impl App {
     }
 
     pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.feature_pick_actions(cx, actions) { return; }
+        if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions) && self.apply_sketch_picks(cx) { return; }
+        if self.ui.button(cx, ids!(sketch_pick_cancel)).clicked(actions) && self.cancel_sketch_picks(cx) { return; }
         if self.sketch_pattern_actions(cx, actions) { return; }
-        let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
+        if input.escaped(actions) && self.cancel_sketch_picks(cx) { return; }
+        if input.returned(actions).is_some() && self.apply_sketch_picks(cx) { return; }
+        let Some(e) = &mut self.s.editor else { return; };
         if let Some((text, modifiers)) = input.returned(actions) {
             if let Some(tool) = e.pending_copy {
                 self.sketch_command(cx, SketchCommand::Copy(tool));

@@ -94,6 +94,7 @@ impl App {
             self.status(cx, &format!("Preparing {} coordinates", hole.name));
             self.hole_creation_notice = Some((id, self.s.doc.revision()));
         } else {
+            let message = if self.s.hole_picking() { self.s.feature_pick_message(message) } else { message };
             self.status(cx, &message);
         }
         self.document_changed(cx);

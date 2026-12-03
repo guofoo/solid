@@ -632,15 +632,30 @@ impl Bindings {
                     })
                 };
                 let axis_help = "Choose X, Y or Z in Axis, or recreate the pattern with another pick.";
+                let mut edge_direction = |name: &PickName| {
+                    let mesh = lookup(name, "pattern")?;
+                    let i = index(mesh.edge_candidates(), name, "Pattern",
+                        "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
+                    mesh.straight_edges.get(i).copied().flatten().map(turn)
+                        .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))
+                };
                 repeat.operation = match &repeat.operation {
                     AlongEdge { name, spacing, count } => {
-                        let mesh = lookup(name, "pattern")?;
-                        let i = index(mesh.edge_candidates(), name, "Pattern",
-                            "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
-                        let direction = mesh.straight_edges.get(i).copied().flatten()
-                            .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
-                        let delta = turn(direction).map(|x| x * *spacing);
+                        let delta = edge_direction(name)?.map(|x| x * *spacing);
                         Pattern { step: crate::PatternStep::Linear(delta), count: *count }
+                    }
+                    GridAlongEdge { name, spacing, columns, second, rows } => {
+                        let direction = edge_direction(name)?;
+                        let normal = crate::display::cross(direction, *second);
+                        if dot(normal, normal) <= 1e-16 * dot(*second, *second) {
+                            return Err(BuildError::new("Choose an Axis 2 that is not parallel to the picked edge."));
+                        }
+                        let first = direction.map(|x| x * *spacing);
+                        let count = columns.checked_mul(*rows)
+                            .ok_or_else(|| BuildError::new("A grid supports at most 4096 copies."))?;
+                        let step = crate::PatternStep::Grid { first, second: *second, columns: *columns };
+                        step.check_grid(count)?;
+                        Pattern { step, count }
                     }
                     OnFace { name, offset, keep } => {
                         let mesh = lookup(name, "mirror")?;

@@ -2,6 +2,42 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33 "Command first": press the command, then pick (2026-12-02)
+
+- Press **Trim**, **Sketch Fillet**, **Convert**, **Offset**, **Horizontal** or
+  **Vertical**, then click to apply. Each click works immediately and the tool
+  stays ready for the next. Enter the radius for fillets or the distance for offsets.
+  **Parallel**, **Perpendicular**, **Equal**, **Tangent**, **Coincident** and
+  **Midpoint** apply on the second pick and wait for another pair.
+- For **Sketch Mirror**, pick the curves and then click a centreline or sketch
+  axis. To mirror across a drawing line, select it last and press Apply. To make a
+  **Sketch Row** or **Sketch Ring**, pick the seeds and press Apply or Return.
+- **Fillet**, **Chamfer**, **Shell**, **Mirror**, **Linear Pattern**, **Circular
+  Pattern**, **Rib** and **Extrude Cut** let you pick after pressing the command.
+  Press Apply or Return when the picks are complete. While a feature builds, its
+  button asks you to wait for the result.
+- Press **Revolve**, then pick an unused closed sketch. If its axis is ambiguous,
+  choose from the list under Revolve.
+- Press **Hole** and click a flat face to drill there, or click a sketch with
+  points to drill at those points. The tool stays ready for another hole.
+- Press Escape, press the command again or choose another tool to leave it.
+  Undo takes back one application at a time. You can still select geometry first.
+- Turn on **Second direction** in a Linear Pattern to make a grid with its own
+  axis, spacing and count. Edit either count on the same feature. Two-direction
+  Linear Patterns save in file version 34. Sketch Row offers a perpendicular
+  second direction. Pick a seed or copy to edit either direction.
+- Choose **Mid Plane** in an extrusion's End list to extend it equally on both
+  sides. The first extrusion offers Blind and Mid Plane. Both sides stays available.
+- With **Dimension**, pick two parallel support edges to show their reference
+  distance. Pick one edge and then empty space to show its length.
+
+**Known problems**
+
+- A command-first Offset follows one connected, unbranched chain. At a branch,
+  select just the curves to offset before pressing Offset.
+- If a freestanding sketch's points could drill more than one part, Shift-click
+  the part's row to choose where to drill.
+
 ## v0.32.2: the window stays quick on large parts (2026-12-02)
 
 - Actions held during a dimension solve run as soon as the answer is ready. A replayed click
@@ -16,6 +52,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The view keeps showing the previous body while its new display mesh is prepared. Fit frames
   the body that is visible.
 - Sketch points on a Hole tells you if a selection or document change cancels it.
+
 ## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
 
 - A reversed M4 Hole with End **Up to Next** drills through the round neck of the designer's knob

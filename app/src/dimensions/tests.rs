@@ -858,7 +858,24 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         };
         let before = app.s.doc.sketch_geometry(id).unwrap();
         let rev = app.s.doc.revision();
-        assert!(click(&mut cx, &mut app).starts_with(&format!("{button} needs")));
+        let hint = match button {
+            "Horizontal" => "Click a line to make it horizontal.",
+            "Vertical" => "Click a line to make it vertical.",
+            "Parallel" | "Perpendicular" => "Click the first of two lines.",
+            "Tangent" => "Click a line or a round curve for the Tangent relation.",
+            "Equal" => "Click the first of two lines or two round curves.",
+            "Coincident" => "Click a point or a curve for the Coincident relation.",
+            "Fix" => "Fix needs",
+            _ => unreachable!(),
+        };
+        let first = click(&mut cx, &mut app);
+        if button == "Fix" {
+            assert!(first.starts_with(hint), "{first}");
+        } else {
+            assert_eq!(first, hint);
+            assert!(app.s.editor.as_ref().unwrap().gathering_picks());
+            assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+        }
         assert_eq!(app.s.doc.revision(), rev);
         app.s.editor.as_mut().unwrap().picked = picks;
         let status = click(&mut cx, &mut app);

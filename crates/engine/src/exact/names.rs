@@ -12,7 +12,7 @@ pub(super) struct Origins {
     pub combination_steps: Vec<g::NodeId>,
     pub holes: HashSet<u64>,
     pub recesses: HashMap<g::Key, crate::HoleShape>,
-    pub copy_counts: HashMap<u64,u32>,
+    pub copy_counts: HashMap<u64,(u32, Option<crate::PatternStep>)>,
     rib_sides: HashMap<g::Key, std::sync::Arc<Vec<RibSide>>>,
     pub imported: HashSet<u64>,
     pub hole_instances: HashMap<u64, Vec<Vec<(u64,u32)>>>,
@@ -245,7 +245,7 @@ impl Origins {
     fn common_surface(&self, names: &mut Vec<PickName>) {
         while let Some(first) = names.first().filter(|_| names.len() > 1) {
             let common = first.faces[0].parents.iter().find_map(|marker| {
-                let count = *self.copy_counts.get(&marker.item)?;
+                let (count, step) = *self.copy_counts.get(&marker.item)?;
                 marker.role.strip_prefix("instance ")?;
                 let source = |face: &SurfaceName| {
                     let mut source = face.clone();
@@ -256,7 +256,7 @@ impl Origins {
                 let (base,_) = source(&first.faces[0])?;
                 let slots: HashSet<_> = names.iter().filter_map(|n| source(&n.faces[0]))
                     .filter(|(s,_)| s == &base).map(|(_,slot)| slot).collect();
-                (slots.len() == count as usize && (0..count).all(|slot| slots.contains(&slot)))
+                (slots.len() == count as usize && (0..count).all(|i| slots.contains(&step.map_or(i, |step| step.slot(i)))))
                     .then_some((base,marker.item))
             });
             let Some((base,owner)) = common else { break };
