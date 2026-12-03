@@ -355,6 +355,12 @@ script_mod! {
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
+                                edges_row := Row{visible: false
+                                    edges_count := Caption{text: ""}
+                                    edit_edges := Button{text: "Edges"}
+                                    finish_edges := Button{visible: false text: "Finish"}
+                                    cancel_edges := Button{visible: false text: "Cancel Edges"}
+                                }
                                 readouts := View{
                                     // Fixed, so a readout never moves the fields below it; four lines
                                     // for the build state hold the longest reason a body is approximate

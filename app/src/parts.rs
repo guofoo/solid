@@ -119,7 +119,7 @@ impl State {
     }
 
     /// What a click on this part would pick, in the document's words.
-    fn part_words(&self, hit: &PickedPart) -> Result<String, &'static str> {
+    pub(super) fn part_words(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let pick = self.doc.picked_surface(item, mesh, hit.mesh_hit())?;
         let kind = match pick.details.geometry {

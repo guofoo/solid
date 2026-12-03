@@ -190,6 +190,8 @@ impl App {
     }
 
     pub(crate) fn refresh_scene_selection(&mut self, cx: &mut Cx) {
+        // The body before a Fillet arrived: light its edges, and count them in the panel.
+        if self.s.seed_edge_edit() { self.refresh_selection_panels(cx); }
         if self.s.editor.is_some() {
             self.s.section.picking_face = false;
         }
@@ -263,6 +265,7 @@ impl App {
     }
 
     pub(crate) fn refresh_selection_panels(&mut self, cx: &mut Cx) {
+        self.s.seed_edge_edit();
         self.sync_feature_pick(cx);
         let s = &self.s;
         self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.tree_selection());
@@ -353,7 +356,18 @@ impl App {
             }
             let modifier = !heading && item.kind.is_modifier();
             let repeated = !heading && item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
+            // A Fillet's or a Chamfer's edges: how many, and Edges to change them (N-091).
+            let edges = (!heading && !sketching).then(|| self.s.doc.finish_edges(item.id)).flatten();
+            let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
+            self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
+            if let Some(edges) = &edges {
+                let count = if editing { self.s.picks.len() } else { edges.points.len() };
+                self.ui.label(cx, ids!(edges_count)).set_text(cx, &solid_model::FinishEdges::count_words(count));
+                self.ui.widget(cx, ids!(edit_edges)).set_visible(cx, !editing);
+                self.ui.widget(cx, ids!(finish_edges)).set_visible(cx, editing);
+                self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
+            }
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
             if modifier || repeated || item.suppressed {

@@ -53,6 +53,7 @@ pub mod rotation;
 mod face_plane;
 mod part_reference;
 mod mesh_pick;
+mod edge_set;
 pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};

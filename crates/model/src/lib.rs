@@ -23,7 +23,7 @@ mod extrusion_tests;
 pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
 pub use document::{RevolveAxis, SketchEditResult, SketchPattern, SketchPatternLayout, SketchPatternMember};
 pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
-pub use document::{DeletePlan, PickedSurface, PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
+pub use document::{DeletePlan, FinishEdges, PickedSurface, PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{publish_checked, CheckedOutput, FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
 

@@ -278,6 +278,8 @@ impl State {
         if let Some(plan) = &self.delete_question {
             return plan.rows.iter().map(|&id| (id, false)).collect();
         }
+        // While a Fillet's edges are changed, its row stays the one marked.
+        if let Some(edit) = &self.edge_edit { return vec![(edit.id, false)]; }
         let mut rows: Vec<_> = self.selection.iter().filter(|id| !self.picks.iter().any(|p| p.body == **id))
             .map(|id| (*id, self.headings.contains(id))).collect();
         for pick in &self.picks {

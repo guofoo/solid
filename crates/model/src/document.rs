@@ -12,6 +12,8 @@ mod sketch_holes;
 pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
 mod delete_plan;
+mod finish_edges;
+pub use finish_edges::FinishEdges;
 pub use delete_plan::DeletePlan;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
