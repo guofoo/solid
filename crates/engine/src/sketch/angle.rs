@@ -1,4 +1,4 @@
-use super::{Curve, CurveId, SketchGeometry};
+use super::{Curve, CurveId, PointId, SketchGeometry, P2};
 use crate::BuildError;
 
 /// A half turn reverses the incoming side so both rays leave their common endpoint.
@@ -24,7 +24,39 @@ pub(super) fn directed(a: [f64; 2], b: [f64; 2]) -> f64 {
     let v = b.map(|x| x / b[0].hypot(b[1]));
     (u[0] * v[1] - u[1] * v[0]).atan2(u[0] * v[0] + u[1] * v[1]).to_degrees()
 }
+
+pub(super) struct ArcLineCorner {
+    pub center: PointId,
+    pub joint: PointId,
+    pub arc_far: PointId,
+    pub line_far: PointId,
+    pub turn: f64,
+    pub reverse_line: bool,
+}
+
 impl SketchGeometry {
+    /// The rays into an arc and a line at their shared corner.
+    pub fn arc_angle_rays(&self, arc: CurveId, line: CurveId) -> Option<[[P2; 2]; 2]> {
+        let c = self.arc_line_corner(arc, line)?;
+        let (joint, center) = (self.point(c.joint).ok()?, self.point(c.center).ok()?);
+        let radial = [joint[0] - center[0], joint[1] - center[1]];
+        let sign = c.turn.signum();
+        let tangent = [joint[0] - sign * radial[1], joint[1] + sign * radial[0]];
+        Some([[joint, tangent], [joint, self.point(c.line_far).ok()?]])
+    }
+
+    pub(super) fn arc_line_corner(&self, arc: CurveId, line: CurveId) -> Option<ArcLineCorner> {
+        let Curve::Arc { center, start, end, clockwise } = self.curve(arc).ok()? else { return None; };
+        let Curve::Line { a, b } = self.curve(line).ok()? else { return None; };
+        let (joint, arc_far, turn) = if start == a || start == b {
+            (start, end, if clockwise { -90. } else { 90. })
+        } else if end == a || end == b {
+            (end, start, if clockwise { 90. } else { -90. })
+        } else { return None; };
+        Some(ArcLineCorner { center, joint, arc_far, line_far: if joint == a { b } else { a },
+            turn, reverse_line: joint == b })
+    }
+
     fn coincident_ids(&self) -> std::collections::HashMap<u32, u32> {
         let mut parents = std::collections::HashMap::new();
         let root = |mut id, parents: &std::collections::HashMap<u32, u32>| {
@@ -74,6 +106,7 @@ impl SketchGeometry {
     /// Ends that can turn about the corner, including a corner joined by Coincident.
     /// Separate directed lines turn about their respective starts.
     pub fn angle_far_ends(&self, a: CurveId, b: CurveId) -> Option<[super::PointId; 2]> {
+        if let Some(c) = self.arc_line_corner(a, b) { return Some([c.arc_far, c.line_far]); }
         let [p, q] = self.dimension_ends(a)?;
         let [r, s] = self.dimension_ends(b)?;
         let roots = self.coincident_ids();
@@ -85,8 +118,13 @@ impl SketchGeometry {
     }
 
     /// Measure an unsigned corner at a shared vertex, or the CCW turn (0 to 360 degrees) between
-    /// the stored directions of two separate lines, in degrees.
+    /// the stored directions of two separate lines, in degrees. At an arc-line corner the
+    /// arc's tangent is the first ray.
     pub fn line_angle(&self, a: CurveId, b: CurveId) -> Result<f64, BuildError> {
+        if let Some(rays) = self.arc_angle_rays(a, b) {
+            let [u, v] = rays.map(|[p, q]| [q[0] - p[0], q[1] - p[1]]);
+            return Ok(directed(u, v).abs());
+        }
         let line = |id| {
             let Curve::Line { a, b } = self.curve(id)? else {
                 return Err(BuildError::new("Angle needs two lines."));

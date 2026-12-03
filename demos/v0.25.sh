@@ -126,7 +126,7 @@ plate=empty('vents')
 volume=(120*70-5*(20*8+math.pi*4**2))*10
 with opened(plate) as w:
     start(w); w.press('Centre Rectangle'); w.point(0,0); w.field(0,'10cm x 70')
-    w.expect('Added Centre Rectangle'); w.picks((0,-35)); w.press('Dimension')
+    w.expect('Added Centre Rectangle'); w.press('Length 1 = 100 mm')
     w.expect('Length 1 = 100 mm'); w.field(2,'120'); w.expect('Length 1 = 120 mm')
     w.press('Slot'); w.point(-10,-24); w.point(10,-24); w.field(0,'8')
     w.expect('2 closed outlines')
@@ -147,14 +147,14 @@ bosses=empty('bosses')
 volume=4*math.pi*5**2*10
 with opened(bosses) as w:
     start(w); w.draw_circle((20,20),'1cm')
-    w.picks((25,20)); w.press('Dimension'); w.expect('Diameter 1 = 10 mm')
+    w.picks((25,20)); w.press('Dimension'); w.expect('The driving dimension is redundant'); w.expect('Diameter 1 = 10 mm')
     w.press('Centreline'); w.point(0,0); w.point(0,50)
     w.expect('Centreline added'); w.point(0,0); w.point(50,0); w.expect('Centreline added')
     w.picks((25,20),(0,32)); w.press('Sketch Mirror'); w.expect('Created 1 linked sketch curve')
     w.picks((25,20),(-25,20),(30,0)); w.press('Sketch Mirror'); w.expect('Created 2 linked sketch curves')
     w.picks((20,20)); w.expect('Point 1 at (20, 20)'); w.field(2,'26')
     w.expect('Point 1 at (26, 20)'); w.frame('moved-bosses')
-    s=w.finish(volume,['Diameter','Sketch Mirror'])
+    s=w.finish(volume,['Circle','Sketch Mirror'])
     p=points(s)
     actual=sorted((round(p[c['center']][0],5),round(p[c['center']][1],5)) for c in curves(s,'circle'))
     assert actual==[(-26.,-20.),(-26.,20.),(26.,-20.),(26.,20.)],actual
@@ -165,12 +165,12 @@ groove=empty('groove')
 volume=math.pi*(29**2-25**2)*10
 with opened(groove) as w:
     start(w); w.draw_circle((0,0),'40')
-    w.picks((20,0)); w.press('Dimension'); w.expect('Diameter 1 = 40 mm')
+    w.picks((20,0)); w.press('Dimension'); w.expect('The driving dimension is redundant'); w.expect('Diameter 1 = 40 mm')
     w.picks((-20,0)); w.press('Offset'); w.expect('signed distance in Size'); w.field(0,'4mm')
     w.expect('Created 1 linked sketch curve')
     w.press('Diameter 1 = 40 mm'); w.field(2,'50'); w.expect('Diameter 1 = 50 mm')
     w.frame('resized-offset')
-    s=w.finish(volume,['Diameter','Sketch Offset'])
+    s=w.finish(volume,['Circle','Sketch Offset'])
     rings=curves(s,'circle')
     assert len(rings)==2 and rings[0]['center']==rings[1]['center']
     assert all(close(c['radius'],r) for c,r in zip(rings,[25,29])),rings

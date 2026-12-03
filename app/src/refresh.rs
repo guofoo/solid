@@ -425,10 +425,17 @@ impl App {
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
                     });
+                    let (target, value) = if let Field::Outline(outline, index @ (2 | 3)) = target {
+                        features::sketch(&self.s.doc, item.id)
+                            .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
+                            .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                    } else {
+                        (target, value.clone())
+                    };
                     if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
                         self.ui.widget(cx,&[button]).set_visible(cx,field_choices::Choices::for_field(&item.kind,target).is_some());
                     }
-                    self.show_field(cx, field, target, value.clone());
+                    self.show_field(cx, field, target, value);
                 }
             }
             let attached = self.s.doc.sketch_has_support(item.id) || item.reference_plane().is_some();

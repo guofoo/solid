@@ -20,7 +20,8 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPoint, SketchRowDirection};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};

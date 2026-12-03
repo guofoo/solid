@@ -95,6 +95,7 @@ pub(super) struct SketchMode {
     saved_camera: OrbitCamera,
     pub(super) points: Vec<[f64; 2]>,
     pub(super) pointer: Option<(Vec2d, bool)>,
+    pub(super) last_pick_label: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -265,6 +266,7 @@ impl State {
             saved_camera,
             points: Vec::new(),
             pointer: None,
+            last_pick_label: None,
         });
         self.hover = None;
         self.hover_part = None;

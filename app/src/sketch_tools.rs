@@ -52,6 +52,7 @@ pub struct Drawing {
     completed: Option<Box<Drawing>>,
     completed_by_click: bool,
     free_return: bool,
+    typed_size: bool,
     line_sizes: Vec<(usize, f64, Option<f64>)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
@@ -275,7 +276,11 @@ impl Drawing {
         if self.tool == SketchTool::Slot {
             let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
             return match read_value(text, Quantity::Length) {
-                Ok(width) => self.slot(a, b, width),
+                Ok(width) => {
+                    let effect = self.slot(a, b, width);
+                    if let Some(draft) = &mut self.completed { draft.typed_size = true; }
+                    effect
+                }
                 Err(error) => Effect::Say(error.explain(text, || "Enter a positive slot width".into())),
             };
         }
@@ -312,7 +317,9 @@ impl Drawing {
             }
             _ => return Effect::Say("Size applies to Line, Rectangle, Circle and Slot".into()),
         };
-        self.complete(outline)
+        let effect = self.complete(outline);
+        if let Some(draft) = &mut self.completed { draft.typed_size = true; }
+        effect
     }
 
     pub fn status(&self) -> String {

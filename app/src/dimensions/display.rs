@@ -78,9 +78,7 @@ impl<'a> Curves<'a> {
     fn line(&self, c: u32) -> [P2; 2] {
         self.extended_lines.get(&c).copied().unwrap_or_else(|| self.segments[&c][0])
     }
-    fn angle_anchor(&self, a: u32, b: u32) -> P2 {
-        let [p, q] = self.line(a);
-        let [r, s] = self.line(b);
+    fn angle_anchor(&self, [[p, q], [r, s]]: [[P2; 2]; 2]) -> P2 {
         let (u, v) = (sub(q, p), sub(s, r));
         let det = cross(u, v);
         let extent = length(u).min(length(v));
@@ -141,8 +139,15 @@ impl<'a> Curves<'a> {
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
             Angle(a, b, v) => {
-                let anchor = self.angle_anchor(a, b);
-                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor, v))
+                let entry = self.geometry.arc_angle_rays(a, b);
+                let lines = entry.unwrap_or_else(|| [self.line(a), self.line(b)]);
+                let anchor = self.angle_anchor(lines);
+                let guide = if entry.is_some() {
+                    guides::angular(lines[0], lines[1], anchor, None)
+                } else {
+                    self.angle_guides(a, b, anchor, v)
+                };
+                (anchor, format!("{}°", show_number(v)), guide)
             }
             relation => {
                 let (p, mark) = match relation {
@@ -159,6 +164,8 @@ impl<'a> Curves<'a> {
                     Midpoint(p,_) => (at(p),"Mid"),
                     Symmetric(a,b,_) => (middle(at(a),at(b)),"Sym"),
                     TranslationX(a,b,_) | TranslationY(a,b,_) => (middle(at(a),at(b)),"Row"),
+                    HorizontalPoints(a,b) => (middle(at(a),at(b)), "H"),
+                    VerticalPoints(a,b) => (middle(at(a),at(b)), "V"),
                     Fix(p) => (at(p), "Fix"),
                     _ => unreachable!(),
                 };

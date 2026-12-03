@@ -193,7 +193,7 @@ with window(part) as w:
     w.press('Sketch 1');w.press('Edit Sketch');w.press('Pick')
     w.rc('key','c=KeyF','wait=1')
     w.click(vx+.37*vw,vy+.323*vh)
-    w.see('60 mm');w.press('Dimension');w.field(2,'60','64');w.see('area 2560 mm2')
+    w.see('60 mm');w.press('Length 1 = 60 mm');w.field(2,'60','64');w.see('area 2560 mm2')
     w.press('Finish Sketch')
     w.tree(*base,*cut,'>Fillet 1','Part 2','>Box 1','>Shell 1')
     # A row double-click exposes the absorbed driving constraint without entering the sketch.
