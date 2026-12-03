@@ -475,3 +475,71 @@ fn the_drill_can_cross_the_seam_between_two_cylindrical_side_faces() {
     let removed = half_steinmetz(radius, 2.) + PI * 4. * (6. - radius);
     near(build(&mut engine, &doc, hole).volume, stock.volume - removed);
 }
+
+#[test]
+fn separate_radial_holes_stop_in_the_bore_even_opposite_an_open_drill() {
+    let wall = half_steinmetz(22.5, 2.1) - half_steinmetz(10., 2.1);
+    for angles in [
+        vec![0., 180.], vec![0., 179.], vec![0., 175.], vec![0., 170.],
+        vec![0., 135.], vec![0., 90.], vec![0., 120., 240.],
+    ] {
+        let (mut doc, hub) = plain_hub();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, hub);
+        let mut input = hub;
+        for &angle in &angles {
+            let mesh = build(&mut engine, &doc, input);
+            let anchor = pick(&mesh, [22.5, -5., 0.], [1., 0., 0.]);
+            let hole = doc.hole_on_cylinder(input, anchor, 4.2).unwrap();
+            let mut location = doc.cylinder_hole(hole).unwrap();
+            location.angle = angle;
+            doc.set_cylinder_hole(hole, location);
+            assert!(doc.set_hole_to_next(hole, true));
+            input = hole;
+        }
+        near(build(&mut engine, &doc, input).volume, stock.volume - angles.len() as f64 * wall);
+    }
+}
+
+#[test]
+fn an_opening_wider_than_the_second_drill_does_not_take_away_the_bore() {
+    let (mut doc, hub) = plain_hub();
+    let mut engine = MeshEngine::new();
+    let stock = build(&mut engine, &doc, hub);
+    let mut input = hub;
+    for (diameter, angle) in [(8., 0.), (4.2, 180.)] {
+        let mesh = build(&mut engine, &doc, input);
+        let hole = doc.hole_on_cylinder(input, pick(&mesh, [22.5, -5., 0.], [1., 0., 0.]), diameter).unwrap();
+        let mut loc = doc.cylinder_hole(hole).unwrap();
+        loc.angle = angle;
+        doc.set_cylinder_hole(hole, loc);
+        assert!(doc.set_hole_to_next(hole, true));
+        input = hole;
+    }
+    let removed: f64 = [4., 2.1].iter().map(|&r| half_steinmetz(22.5, r) - half_steinmetz(10., r)).sum();
+    near(build(&mut engine, &doc, input).volume, stock.volume - removed);
+}
+
+#[test]
+fn a_pattern_or_a_through_hole_can_precede_another_bore_entry() {
+    let wall = half_steinmetz(22.5, 2.1) - half_steinmetz(10., 2.1);
+    for pattern in [true, false] {
+        let (mut doc, hub) = plain_hub();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, hub);
+        let clicked = pick(&stock, [22.5, -5., 0.], [1., 0., 0.]);
+        let axis = clicked.face.clone();
+        let seed = doc.hole_on_cylinder(hub, clicked, 4.2).unwrap();
+        let input = if pattern {
+            doc.set_hole_to_next(seed, true);
+            doc.pattern_about_pick(seed, 90., 2, axis).unwrap()
+        } else { seed };
+        let mesh = build(&mut engine, &doc, input);
+        let second = doc.hole_on_cylinder(input, pick(&mesh, [0., -5., 22.5], [0., 0., 1.]), 4.2).unwrap();
+        let mut location = doc.cylinder_hole(second).unwrap();
+        location.angle = if pattern { 90. } else { 0. };
+        doc.set_cylinder_hole(second, location);
+        assert!(doc.set_hole_to_next(second, true));
+        near(build(&mut engine, &doc, second).volume, stock.volume - 3.*wall);
+    }
+}

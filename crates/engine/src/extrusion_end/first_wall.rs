@@ -129,15 +129,10 @@ impl Patch {
     }
 }
 
-pub(super) fn depth(
-    sweep: &Sweep<'_>,
-    mesh: &Mesh,
-    mode: BoolMode,
-    project: impl Fn(P3) -> P3,
-    tol: f64,
-    stop: &dyn Fn() -> bool,
-) -> Result<f64, BuildError> {
-    depth_and_faces(sweep, mesh, mode, project, tol, stop, &mut Vec::new())
+#[derive(Debug)]
+pub(super) struct WallEnd {
+    pub depth: f64,
+    pub has_reentry: bool,
 }
 
 pub(super) fn depth_and_faces(
@@ -148,7 +143,7 @@ pub(super) fn depth_and_faces(
     tol: f64,
     stop: &dyn Fn() -> bool,
     first: &mut Vec<bool>,
-) -> Result<f64, BuildError> {
+) -> Result<WallEnd, BuildError> {
     let footprint = Footprint::new(sweep.profile);
     let [lo, hi] = sweep.profile_bounds();
     let (mut exits, mut entries) = (Vec::new(), Vec::new());
@@ -334,7 +329,8 @@ pub(super) fn depth_and_faces(
         }
     }
     if mode == BoolMode::Union {
-        return boss_depth(sweep, mesh, &footprint, &entries, &exits, tol, stop);
+        return boss_depth(sweep, mesh, &footprint, &entries, &exits, tol, stop)
+            .map(|depth| WallEnd { depth, has_reentry: true });
     }
     rims.append_bands(&mut bands, &footprint, [lo, hi], tol, stop)?;
     cut_depth(sweep, mesh, &footprint, &trims, entries, exits, sides, &bands, first, tol, stop)
@@ -416,7 +412,7 @@ fn cut_depth(
     first: &mut [bool],
     tol: f64,
     stop: &dyn Fn() -> bool,
-) -> Result<f64, BuildError> {
+) -> Result<WallEnd, BuildError> {
     // From a plane in air or already inside the stock, the first positive
     // outward crossing on each ray is where that ray clears its first wall.
     exits.sort_by(|a, b| a.range[0].total_cmp(&b.range[0]));
@@ -534,7 +530,7 @@ fn cut_depth(
             }
         }
     }
-    Ok(depth)
+    Ok(WallEnd { depth, has_reentry: reentry.is_some() })
 }
 
 /// Compare stock and result B-rep properties, including smooth and seam edges.
