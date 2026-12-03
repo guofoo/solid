@@ -41,6 +41,18 @@ One entry per version: what a user can now do, and what is known not to work yet
 - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
   part in a thousand: "about 5,752" for 5,759.6.
 
+## v0.33.11: the centreline stays for every value (2026-12-03)
+
+- Changing a radius or diameter keeps its centreline still whenever the sketch can
+  take the value that way. If a reference must move, Solid names it and shows how
+  far it moved. Fix the reference to hold it. A Revolve also reports a bore that
+  changes size when its centreline moves.
+- Moving a point keeps the line or centre used by Sketch Mirror, Row or Ring
+  still whenever the point can reach its new position. Move that line or centre
+  itself to move the copies with it.
+- Typing a previous dimension value can recover from tiny rounding errors around
+  a fixed sketch datum, as when returning the channel's distance to 12 mm.
+
 ## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
 
 - Changing a dimension keeps its reference and the centrelines still whenever the sketch
@@ -58,15 +70,6 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
 - Found by a review after the merge (review J, 2026-12-03), in repair:
-  - **The centreline still moves for some typed values.** A diameter changed by 2.6 to 3.9
-    mm (a radius by 1.3 to 1.95), up or down, is solved by moving the centreline as well
-    as the profile, where a smaller or a larger change leaves it still. On an older
-    profile that is not tied to its centreline the Revolve then gains a bore (a notice
-    says so), or a bore it already had changes size with nothing said: a diameter from 30
-    to 33 read 30,057.188 mm3 where 31,070.351 is right. A profile drawn since v0.33.6 is
-    tied to its centreline and stays solid.
-  - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
-    copy follows, about a line that moved.
   - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
     (v0.33.7), and the volume is then written to more digits than the dimensions beside
     it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads

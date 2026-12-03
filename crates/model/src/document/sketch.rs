@@ -77,11 +77,32 @@ pub struct Sketch {
 
 enum SketchEdit<'a> {
     Drag(PointId, P2),
-    Dimension(ConstraintId),
+    Dimension { id: ConstraintId, seen: bool },
     Relations(&'a [Constraint]),
     NewGeometry,
     HoldTrimmedPose,
     RetypeCircle(CurveId,PointId),
+}
+
+fn drag_pose(
+    geometry: &SketchGeometry, point: PointId, target: P2, anchors: &[PointId],
+) -> Result<Solved, solid_engine::SolveError> {
+    let drag = (point, target);
+    if anchors.is_empty() { return geometry.inspect(Some(drag)); }
+    let miss = |pose: &Solved| {
+        let at = pose.points.iter().find(|(id, _)| *id == point).unwrap().1;
+        (at[0] - target[0]).hypot(at[1] - target[1])
+    };
+    let kept = geometry.inspect_drag_holding(drag, anchors);
+    if kept.as_ref().is_ok_and(|pose| miss(pose) <= solid_engine::SMALLEST_LENGTH) {
+        return kept;
+    }
+    let free = geometry.inspect(Some(drag));
+    match (kept, free) {
+        (Ok(kept), Ok(free)) if miss(&free) + solid_engine::SMALLEST_LENGTH < miss(&kept) => Ok(free),
+        (Ok(kept), _) => Ok(kept),
+        (Err(_), free) => free,
+    }
 }
 
 impl Sketch {
@@ -166,7 +187,13 @@ impl Sketch {
     fn solve(&mut self, edit: Option<SketchEdit<'_>>, first: SketchIds) -> Result<Profile, String> {
         let mut moving = BTreeSet::new();
         let relations: &[Constraint] = match edit {
-            Some(SketchEdit::Drag(p, to)) => return self.solve_with(false, |g| g.solve_edit(Some((p, to)), first[2])),
+            Some(SketchEdit::Drag(p, to)) => {
+                let anchors = self.drag_anchors(p);
+                return self.solve_with(false, |g| {
+                    g.apply_solution(&drag_pose(g, p, to, &anchors)?);
+                    Ok(())
+                });
+            }
             None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
             Some(SketchEdit::RetypeCircle(curve,center)) => {
                 // Propagate a field edit from the picked circle to its linked copies. The
@@ -187,7 +214,7 @@ impl Sketch {
                 &[]
             }
             Some(SketchEdit::Relations(relations)) => relations,
-            Some(SketchEdit::Dimension(id)) => {
+            Some(SketchEdit::Dimension { id, .. }) => {
                 let (_, c) = self.constraints.iter().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
                 std::slice::from_ref(c)
             }
@@ -225,17 +252,18 @@ impl Sketch {
             _ => None,
         };
         let (reference, construction) = match edit {
-            Some(SketchEdit::Dimension(_)) => self.dimension_anchors(relations[0]),
+            Some(SketchEdit::Dimension { .. }) => self.dimension_anchors(relations[0]),
             _ => (Vec::new(), Vec::new()),
         };
         let anchors: Vec<_> = reference.iter().chain(&construction).copied().collect::<BTreeSet<_>>().into_iter().collect();
         let held: Vec<_> = self.points.iter().map(|&(p, _)| p)
             .filter(|p| !moving.contains(p) || anchors.binary_search(p).is_ok()).collect();
         let still = [&held[..], &anchors, &construction, &reference, rectangle_start.as_slice()];
+        let returning = matches!(edit, Some(SketchEdit::Dimension { seen: true, .. }));
         if linked.len() > 1 {
             // A shared radius may need to move an attached endpoint. Keep the tangent
             // guides even when none of the temporary point holds can be kept.
-            return self.solve_prefer_points(first[2], &still, radius, radius);
+            return self.solve_prefer_points(first[2], &still, radius, radius, returning);
         }
         if let Some(SketchEdit::Relations(added)) = edit {
             if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
@@ -243,11 +271,11 @@ impl Sketch {
                 return Ok(profile);
             }
         }
-        self.solve_prefer_points(first[2], &still, radius, None)
+        self.solve_prefer_points(first[2], &still, radius, None, returning)
     }
 
     fn solve_prefer_points(
-        &mut self, first: u64, holds: &[&[PointId]], radius: Option<CurveId>, final_radius: Option<CurveId>,
+        &mut self, first: u64, holds: &[&[PointId]], radius: Option<CurveId>, final_radius: Option<CurveId>, returning: bool,
     ) -> Result<Profile, String> {
         // Validate each candidate before accepting it. A failed attempt leaves the
         // pose, including any stored arc through-point, available to the next one.
@@ -256,12 +284,17 @@ impl Sketch {
                 continue;
             }
             let mut trial = self.clone();
-            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first, points, radius)) {
+            if let Ok(profile) = trial.solve_with(false, |g| {
+                if returning { g.solve_returning_dimension(first, points, radius) }
+                else { g.solve_edit_holding(first, points, radius) }
+            }) {
                 *self = trial;
                 return Ok(profile);
             }
         }
-        self.solve_with(false, |g| if final_radius.is_some() {
+        self.solve_with(false, |g| if returning {
+            g.solve_returning_dimension(first, &[], final_radius)
+        } else if final_radius.is_some() {
             g.solve_edit_holding(first, &[], final_radius)
         } else {
             g.solve_edit(None, first)
@@ -277,12 +310,84 @@ impl Sketch {
             }
             _ => Vec::new(),
         };
-        let construction = self.construction.iter()
-            .filter(|&&id| !self.guides.contains(&id))
-            .filter_map(|&id| self.curve(id))
+        let construction = self.construction_curves()
+            .filter_map(|id| self.curve(id))
             .flat_map(loops::curve_points)
             .collect::<BTreeSet<_>>().into_iter().collect();
         (reference, construction)
+    }
+
+    fn construction_curves(&self) -> impl Iterator<Item = CurveId> + '_ {
+        self.construction.iter().copied().filter(|id| !self.guides.contains(id))
+    }
+
+    pub(super) fn dimension_movement(&self, previous: &Self) -> Option<String> {
+        if self.constraints.len() != previous.constraints.len() { return None; }
+        let mut changed = self.constraints.iter().zip(&previous.constraints)
+            .filter(|(a, b)| a != b);
+        let (&(id, constraint), &(old_id, old)) = changed.next()?;
+        if changed.next().is_some() || id != old_id || constraint.dimension_value().is_none()
+            || std::mem::discriminant(&constraint) != std::mem::discriminant(&old)
+            || constraint.operands() != old.operands() { return None; }
+        let name = self.constraint_name(id)?;
+        let dimension = name.split(" =").next().unwrap();
+        let travel = |point| {
+            let a = previous.point(point).ok()?;
+            let b = self.point(point).ok()?;
+            Some((a[0] - b[0]).hypot(a[1] - b[1]))
+        };
+        let reference_line = match constraint {
+            Constraint::DistanceToLine(_, line, _) | Constraint::DiameterToLine(_, line, _)
+            | Constraint::Angle(_, line, _) => Some(line),
+            _ => None,
+        };
+        let subjects = self.construction_curves().chain(reference_line).collect::<BTreeSet<_>>();
+        let notice = |name: String, displacement: f64| {
+            if displacement <= solid_engine::SMALLEST_LENGTH { return None; }
+            let distance = format!("{displacement:.6}");
+            let distance = distance.trim_end_matches('0').trim_end_matches('.');
+            Some(format!("{name} moved {distance} mm to make room for {dimension}. Fix it to hold it."))
+        };
+        let mut notices: Vec<_> = subjects.into_iter().filter_map(|curve| {
+            let displacement = loops::curve_points(self.curve(curve)?)
+                .filter_map(travel).fold(0., f64::max);
+            let mut name = self.curve_name(curve)?;
+            if self.is_construction(curve) && matches!(self.curve(curve), Some(Curve::Line { .. })) {
+                name.push_str(", a centreline,");
+            }
+            notice(name, displacement)
+        }).collect();
+        if let Constraint::Distance(_, reference, _) = constraint {
+            if let Some(note) = travel(reference).and_then(|d| notice(self.point_name(reference), d)) {
+                notices.push(note);
+            }
+        }
+        (!notices.is_empty()).then(|| notices.join(" "))
+    }
+
+    fn drag_anchors(&self, dragged: PointId) -> Vec<PointId> {
+        let mirrors = self.constraints.iter().filter_map(|&(_, relation)| match relation {
+            Constraint::Symmetric(_, _, axis) => Some(axis),
+            _ => None,
+        });
+        let rows = self.patterns.iter().filter_map(|p| match p.layout {
+            SketchPatternLayout::Row { direction: SketchRowDirection::Line(line), .. } => Some(line),
+            _ => None,
+        });
+        let rings = self.patterns.iter().filter_map(|p| match p.layout {
+            SketchPatternLayout::Ring { pivot, .. } => Some(pivot),
+            _ => None,
+        });
+        self.construction_curves().chain(mirrors).chain(rows).filter_map(|id| self.curve(id))
+            .flat_map(loops::curve_points).chain(rings).filter(|&p| p != dragged)
+            .collect::<BTreeSet<_>>().into_iter().collect()
+    }
+
+    /// The same point move is used for the live preview and the committed edit.
+    pub fn preview_point_move(
+        &self, geometry: &SketchGeometry, point: PointId, target: P2,
+    ) -> Result<Solved, solid_engine::SolveError> {
+        drag_pose(geometry, point, target, &self.drag_anchors(point))
     }
 
     fn rectangle_side_start(&self, line: CurveId) -> Option<PointId> {
@@ -760,7 +865,9 @@ impl Document {
         if self.sketch(sketch).is_some_and(|s| s.constraints.iter().any(|&(k,c)| k==id && s.is_reference_dimension(c))) {
             return Err("This reference dimension measures the part. Change the part to change its size.".into());
         }
-        let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
+        let seen = self.previous_dimension_values(sketch, id).iter().any(|&old|
+            (old - value).abs() <= 1e-12 * old.abs().max(1.));
+        let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension { id, seen }), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
                 Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | DistanceToRound(_, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {

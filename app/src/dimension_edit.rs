@@ -105,6 +105,10 @@ impl App {
         }
         debug_assert!(self.dimension_edit.is_none());
         let doc = self.s.doc.file_snapshot();
+        let dimension_values = match field {
+            Field::Dimension(key) => Some((key, self.s.doc.previous_dimension_values(id, key))),
+            _ => None,
+        };
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
@@ -132,7 +136,7 @@ impl App {
                     gate.recv_timeout(worker_failures::GATE_WAIT)
                         .expect("waiting for the dimension test gate");
                 }
-                let (result, edit) = doc.edit_sketch(id, |doc| {
+                let (result, edit) = doc.edit_sketch(id, dimension_values, |doc| {
                     let revision = doc.revision();
                     let message = if let Some(pose) = pose {
                         doc.edit_on_part(id, Some(&pose), |doc| {

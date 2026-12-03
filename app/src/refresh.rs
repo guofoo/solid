@@ -173,11 +173,12 @@ impl App {
             if editor_changed { self.refresh_title(cx); }
         }
         self.show_revolve_question(cx);
-        if edited && !self.s.doc.revolve_notices().is_empty() {
-            let notice = self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
-                Some(format!("{}: {words}", self.s.doc.item(id)?.name))
-            }).collect::<Vec<_>>().join(". ");
-            self.build_status(cx, notice);
+        if edited {
+            let mut notices = self.s.doc.sketch_motion_notices().to_vec();
+            notices.extend(self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
+                Some(format!("{}: {words}.", self.s.doc.item(id)?.name))
+            }));
+            if !notices.is_empty() { self.build_status(cx, notices.join(" ")); }
         }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }
