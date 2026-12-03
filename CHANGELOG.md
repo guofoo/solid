@@ -2,6 +2,14 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
+
+- Open and save an unchanged document to keep its original bytes when it stays at the same
+  file version. A sketch whose saved geometry already meets its dimensions and relations
+  stays where it was drawn.
+- If an older or hand-edited sketch needs repair, Open says which sketch moved and by how
+  much at most. Save records the repaired geometry.
+
 ## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still

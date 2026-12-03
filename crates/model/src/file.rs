@@ -64,6 +64,28 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+/// The reader's original spelling, reusable while the authored state and the
+/// next IDs of the file still match.
+#[derive(Clone)]
+pub(crate) struct OriginalFile {
+    text: std::sync::Arc<str>,
+    version: u64,
+    next_id: ItemId,
+    next_outline_id: crate::OutlineId,
+    sketch_ids: HashMap<ItemId, crate::document::SketchIds>,
+    part_numbers: HashMap<ItemId, u64>,
+}
+
+impl OriginalFile {
+    fn matches(&self, doc: &Document, version: u64) -> bool {
+        self.version == version && !doc.is_modified()
+            && self.next_id == doc.next_id()
+            && self.next_outline_id == doc.next_outline_id
+            && self.sketch_ids == doc.sketch_ids
+            && self.part_numbers == doc.part_numbers
+    }
+}
+
 /// Validated document bytes and their atomic save destination.
 pub struct PreparedSave {
     path: PathBuf,
@@ -314,6 +336,9 @@ impl Document {
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
+        if let Some(source) = self.original_file.as_ref().filter(|source| source.matches(self, version)) {
+            return source.text.to_string();
+        }
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
@@ -601,15 +626,27 @@ fn sentence(message: &str) -> String {
     }
 }
 
-fn read(bytes: &[u8]) -> Result<Document, String> {
-    // Some editors put a byte order mark in front of the text: it is not part of the document.
-    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+fn read(original: &[u8]) -> Result<Document, String> {
+    // A byte order mark is accepted and can be preserved in the unchanged file.
+    let bytes = original.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(original);
     // A number in a path segment's "through" point is nine levels below the document.
     let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
     let root: Value = root.into();
     let mut doc = read_document(&root)?;
-    if root.get("version").and_then(Value::as_u64) == Some(names::SINCE) {
+    let version = root.get("version").and_then(Value::as_u64).expect("validated version");
+    if version == names::SINCE {
         legacy_holes::remember(&mut doc, bytes);
+    }
+    // A repaired sketch or a discarded field must be written by the serializer.
+    if !doc.is_modified() && doc.unknown_fields.is_none() && root.get("pattern_previews").is_none() {
+        doc.original_file = Some(OriginalFile {
+            text: std::str::from_utf8(original).expect("validated JSON").into(),
+            version,
+            next_id: doc.next_id(),
+            next_outline_id: doc.next_outline_id,
+            sketch_ids: doc.sketch_ids.clone(),
+            part_numbers: doc.part_numbers.clone(),
+        });
     }
     Ok(doc)
 }
@@ -669,7 +706,9 @@ fn read_document(root: &Value) -> Result<Document, String> {
                 let stored_order = s.outlines.clone();
                 s.find_outlines(&mut next).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
                 if s.outlines != stored_order {
-                    s.solve_with(true, |g| g.solve_in_place(None)).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                    let movement = sketch::solve_stored(s, false)
+                        .map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                    sketch::note_adjustment(&mut open_notes, &item.name, movement);
                 }
             }
         }
@@ -863,10 +902,8 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value, version)?,
             "sketch" => {
-                let (kind, adjusted) = sketch::read_sketch(value, version)?;
-                if adjusted {
-                    open_notes.push(format!("{name} was adjusted to meet its dimensions"));
-                }
+                let (kind, movement) = sketch::read_sketch(value, version)?;
+                sketch::note_adjustment(open_notes, &name, movement);
                 kind
             }
             "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
@@ -1255,7 +1292,7 @@ mod tests {
         let json = doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#);
         let mut opened = Document::from_json(&json).unwrap();
         assert!(opened.is_modified());
-        assert_eq!(opened.open_notes(), &["Sketch 1 was adjusted to meet its dimensions"]);
+        assert_eq!(opened.open_notes(), &["Sketch 1 was adjusted to meet its dimensions. It moved by at most 5 mm"]);
         opened.mark_saved();
         assert!(!opened.is_modified());
         assert!(!Document::from_json(&opened.to_json()).unwrap().is_modified());

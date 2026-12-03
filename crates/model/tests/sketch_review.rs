@@ -105,7 +105,7 @@ fn opening_an_inconsistent_radius_reports_the_repair_until_it_is_saved() {
     let Curve::Circle { radius, .. } = repaired.sketch_geometry(s).unwrap().curves[0].1 else { panic!() };
     assert!((radius - 10.).abs() < 1e-6);
     assert!(repaired.is_modified());
-    assert_eq!(repaired.open_notes(), ["Sketch 1 was adjusted to meet its dimensions"]);
+    assert_eq!(repaired.open_notes(), ["Sketch 1 was adjusted to meet its dimensions. It moved by at most 5 mm"]);
     assert!(repaired.save(&dir.join("missing/repair.solid")).is_err());
     assert!(repaired.is_modified());
     repaired.save(&path).unwrap();
@@ -223,7 +223,7 @@ fn an_inconsistent_legacy_angle_is_repaired_on_its_original_directed_branch() {
     assert!(g.points[2].1[1] < 0.);
     assert_eq!(g.constraints[2].1, Angle(1, 2, 45.));
     assert!(d.is_modified());
-    assert_eq!(d.open_notes(), ["Profile was adjusted to meet its dimensions"]);
+    assert_eq!(d.open_notes(), ["Profile was adjusted to meet its dimensions. It moved by at most 10.034348 mm"]);
     assert_eq!(Document::from_json(&d.to_json()).unwrap().items(), d.items());
 }
 

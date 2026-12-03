@@ -231,6 +231,11 @@ impl ReferenceSketch {
                 targets.insert(*p, lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at)));
             }
         }
+        // Keep the stored pose when a rebuild lands within the sketch's
+        // tolerance. A seed translation is useful only for a changed hold.
+        targets.retain(|&point, to| find(&g, point).is_some_and(|at| {
+            (at[0] - to[0]).hypot(at[1] - to[1]) > crate::SMALLEST_LENGTH
+        }));
         super::seed::carry_profiles(&mut g, &targets, &pinned);
         let held = hold_external_with_origin(&mut g, &part, self.origin);
         let solved = g.inspect(None).map_err(|err| {
@@ -348,9 +353,11 @@ impl ReferenceSketch {
                     pin(a, p)?;
                     pin(b, q)?;
                 }
-                (Curve::Circle { center, .. }, Some(ProjectedCurve::Circle { center: p, radius })) => {
+                (Curve::Circle { center, radius: stored }, Some(ProjectedCurve::Circle { center: p, radius })) => {
                     pin(center, p)?;
-                    *model = Curve::Circle { center, radius };
+                    if replacing == Some(*curve) || (radius - stored).abs() > crate::SMALLEST_LENGTH {
+                        *model = Curve::Circle { center, radius };
+                    }
                 }
                 (
                     Curve::Arc {
@@ -383,7 +390,9 @@ impl ReferenceSketch {
         }
         for (id, p) in &mut g.points {
             if let Some(q) = pinned.get(id) {
-                *p = *q;
+                if replacing.is_some() || (p[0] - q[0]).hypot(p[1] - q[1]) > crate::SMALLEST_LENGTH {
+                    *p = *q;
+                }
             }
         }
         Ok((pinned, projections))

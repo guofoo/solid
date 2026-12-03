@@ -315,7 +315,7 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -462,7 +462,6 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
     if version < super::SKETCH_EDITING_SINCE && needs_sketch_editing_version(&s) {
         return Err(format!("these sketch edits require file version {}", super::SKETCH_EDITING_SINCE));
     }
-    let stored = (s.points.clone(), s.curves.clone());
     if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {
         let geometry = s.geometry();
         for (_, constraint) in &mut s.constraints {
@@ -479,8 +478,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
     }
     s.upgrade_row_directions()?;
-    s.solve_with(true, |g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
-    let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
+    let movement = solve_stored(&mut s, version < 8)?;
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
             && (curves.len() != 4
@@ -494,8 +492,33 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
     }
-    Ok((Kind::Sketch(s), adjusted))
+    Ok((Kind::Sketch(s), movement))
 }
+
+pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<f64, String> {
+    let points = s.points.clone();
+    let curves = s.curves.clone();
+    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else { g.solve_stored() })?;
+
+    let point_motion = points.iter().zip(&s.points)
+        .map(|((_, a), (_, b))| (a[0] - b[0]).hypot(a[1] - b[1]))
+        .fold(0., f64::max);
+    // A circle can resize and translate in the same repair. Their sum bounds
+    // the movement of its rim.
+    let radius_change = curves.iter().zip(&s.curves).filter_map(|((_, a), (_, b))| match (a, b) {
+        (Curve::Circle { radius: a, .. }, Curve::Circle { radius: b, .. }) => Some((a - b).abs()),
+        _ => None,
+    }).fold(0., f64::max);
+    Ok(point_motion + radius_change)
+}
+
+pub(super) fn note_adjustment(notes: &mut Vec<String>, name: &str, movement: f64) {
+    if movement > 0. {
+        let upper = (movement * 1e6).ceil() / 1e6;
+        notes.push(format!("{name} was adjusted to meet its dimensions. It moved by at most {upper} mm"));
+    }
+}
+
 
 /// Older files have no high-water marks. Also accept hand-written files that omit them.
 pub(super) fn next_ids(v: &Value, s: &Sketch) -> Result<SketchIds, String> {
