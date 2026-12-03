@@ -278,7 +278,7 @@ impl Exact {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
         for face in properties.faces {
-            mesh.face_boundaries.push((face.at, 0));
+            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trim: false });
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));
@@ -407,9 +407,12 @@ impl Exact {
         // Display, Measure, patterns and sketch references share the individual
         // topological edge. The finish selector alone expands it to a tangent chain.
         for (member, edge) in properties.edges.iter().enumerate() {
-            for id in &edge.faces {
+            for (side, id) in edge.faces.iter().enumerate() {
+                if edge.faces[..side].contains(id) { continue; }
                 if let Some(&i) = ids.get(id) {
-                    mesh.face_boundaries[i as usize].1 += 1;
+                    let boundary = &mut mesh.face_boundaries[i as usize];
+                    boundary.edges += 1;
+                    boundary.curved_trim |= edge.kind != "line" && (edge.faces.len() != 2 || edge.faces[0] != edge.faces[1]);
                 }
             }
             if edge.smooth || edge.points.len() < 2 || edge.faces.len() != 2 || edge.faces[0] == edge.faces[1] {
@@ -532,7 +535,7 @@ fn read_next_faces(
     steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], edges: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
     use makepad_csg_brep::{surface::surface::SurfaceKind, topology::brep};
-    let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some(f.id)).collect();
+    let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some((f.id,f.size))).collect();
     if curved.iter().all(Option::is_none) {
         let _ = mesh.extrusion_next_faces.set(Arc::default());
         return Ok(());
@@ -545,13 +548,15 @@ fn read_next_faces(
     let shapes = worker.read_body_cancellable(steps, Some(stop), move |kernel, body| {
         let by_id: HashMap<_, _> = brep::p1::faces(body, None)?.into_iter().map(|f| (f.index(), f)).collect();
         Ok(curved.iter().map(|id| {
-            let face = *by_id.get(id.as_ref()?)?;
+            let (id, area) = id.as_ref()?;
+            let face = *by_id.get(id)?;
             makepad_csg_brep::limits::probe();
             let data = body.face(face).ok()?;
             let mut surface = data.surface.as_ref()?;
             use crate::extrusion_end::NextSurface;
             if let SurfaceKind::Sphere(s) = surface.kind() {
-                if !bordered.contains(&face.index()) {
+                let full_area = 4. * std::f64::consts::PI * s.radius().powi(2);
+                if !bordered.contains(&face.index()) && (*area - full_area).abs() <= full_area * 1e-8 {
                     let uv = data.uv_domain.mid();
                     let (point, _, _) = surface.evaluate_1st_derivatives(kernel, uv, false, false).ok()?;
                     let center = s.base().position().origin();

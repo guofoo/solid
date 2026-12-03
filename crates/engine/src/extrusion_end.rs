@@ -96,7 +96,7 @@ pub(crate) fn resolve(
         ExtrusionLimit::Face(name) => to_face(&mut sweep, mesh, name)?,
         ExtrusionLimit::Next => {
             let depth = if mode == BoolMode::Difference {
-                layer(&sweep, mesh, mode, stop, &mut first_wall)?
+                layer(&sweep, mesh, mode, stop, Some(&mut first_wall))?
             } else {
                 next_layer(&sweep, mesh, mode, stop)?
             };
@@ -182,10 +182,10 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
 }
 
 fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
-    layer(sweep, mesh, mode, stop, &mut Vec::new())
+    layer(sweep, mesh, mode, stop, None)
 }
 
-fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: &mut Vec<bool>) -> Result<f64, BuildError> {
+fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: Option<&mut Vec<bool>>) -> Result<f64, BuildError> {
     if !mesh.exact {
         return Err(BuildError::new("Up to Next needs an exact body."));
     }
@@ -195,5 +195,9 @@ fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool
     let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
-    first_wall::depth(sweep, mesh, mode, |p| axes.map(|axis| dot(sub(p, origin), axis)), tolerance, stop, first)
+    let project = |p| axes.map(|axis| dot(sub(p, origin), axis));
+    match first {
+        Some(faces) => first_wall::depth_and_faces(sweep, mesh, mode, project, tolerance, stop, faces),
+        None => first_wall::depth(sweep, mesh, mode, project, tolerance, stop),
+    }
 }

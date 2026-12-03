@@ -440,3 +440,32 @@ fn a_second_cone_torus_or_spline_wall_is_protected_with_one_or_two_outlines() {
         assert!((removed - 194. * PI).abs() < 0.0005, "{shape}, two outlines removed {removed}");
     }
 }
+
+#[test]
+fn a_tilted_round_end_cannot_hide_a_second_wall_between_its_rim_chords() {
+    use std::f64::consts::PI;
+    let mut doc = Document::new();
+    let floor = block(&mut doc, [100., 100., 2.], [0., 0., 1.]);
+    let step = block(&mut doc, [10., 10., 34.], [-30., 0., 19.]);
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 10. }).unwrap();
+    let round = doc.extrude(sk, 8.).unwrap();
+    doc.set_rotation(round, [0., 23., 0.]);
+    let tilt = 23_f64.to_radians().cos();
+    let (y, x) = 13_f64.to_radians().sin_cos();
+    let span = (tilt * x).hypot(y);
+    let place = |overlap| [(5. - overlap) * x + 10. * tilt * tilt * x / span, (5. - overlap) * y + 10. * y / span, 18.];
+    doc.set_position(round, place(0.001));
+    let stock = doc.combine(CombineMode::Union, &[floor, step, round]).unwrap();
+    let tool = doc.add_sketch_placed(Plane::Xy, [0., 0., -3.], [0.; 3]).unwrap();
+    for (center, radius) in [([0.; 2], 5.), ([-30., 0.], 2.)] {
+        doc.try_sketch_add(tool, Outline::Circle { center, radius }).unwrap();
+    }
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, tool, 1.).unwrap();
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+    let reason = final_build(&doc, cut).err().expect("the profile reaches the tilted rim").message;
+    assert!(reason.contains("again") && reason.contains("Extrude 1"), "{reason}");
+    doc.set_position(round, place(-0.1));
+    let result = exact(&doc, cut);
+    assert!((result.volume - (23400. + 606. * PI)).abs() < 0.0005, "{}", result.volume);
+}

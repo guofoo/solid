@@ -9,13 +9,26 @@ use crate::sketch::footprint::{Area, Footprint};
 use band::Band;
 use std::collections::HashMap;
 
+#[derive(Clone, Copy)]
+enum Surface {
+    Facet,
+    Cylinder(Cylinder),
+    Sphere(Hemisphere),
+    ChordBand { error: [f64; 2] },
+}
+
+#[derive(Clone, Copy)]
+enum Earlier {
+    Proven,
+    Possible,
+}
+
 struct Patch {
     polygon: Vec<P3>,
     face: usize,
     bounds: [P3; 2],
     slope: [f64; 2],
-    cylinder: Option<Cylinder>,
-    sphere: Option<Hemisphere>,
+    surface: Surface,
     range: [f64; 2],
 }
 
@@ -41,9 +54,8 @@ impl Patch {
             face,
             polygon,
             bounds,
-            sphere: None,
             slope: [-n[0] / n[2], -n[1] / n[2]],
-            cylinder,
+            surface: cylinder.map_or(Surface::Facet, Surface::Cylinder),
             range: [bounds[0][2], bounds[1][2]],
         })
     }
@@ -59,13 +71,44 @@ impl Patch {
     }
 
     fn height(&self, p: [f64; 2]) -> f64 {
-        if let Some(sphere) = self.sphere {
-            return sphere.height(p);
+        match self.surface {
+            Surface::Cylinder(c) => c.height(p),
+            Surface::Sphere(s) => s.height(p),
+            _ => self.z(p),
         }
-        self.cylinder.map_or_else(|| self.z(p), |surface| surface.height(p))
     }
 
-    fn shadows(&self, subject: &Patch, overlap: &[P3], tol: f64) -> bool {
+    fn shadows(
+        &self,
+        subject: &Patch,
+        overlap: &[P3],
+        tol: f64,
+        tool: &Footprint,
+        masks: &[(&Footprint, bool)],
+        extra: Option<&Footprint>,
+        earlier: Earlier,
+    ) -> bool {
+        if matches!(self.surface, Surface::Sphere(_)) || matches!(subject.surface, Surface::Sphere(_)) {
+            // The rectangle framing a hemisphere includes air. Order the two
+            // crossings over the actual clipped tool; its cell centre can lie
+            // on the other side of the sphere, entirely outside the profile.
+            if let (Surface::Sphere(a), Surface::Sphere(b)) = (self.surface, subject.surface) {
+                if self.face == subject.face {
+                    return a.sign < b.sign;
+                }
+            }
+            let mut masks = masks.to_vec();
+            if let Some(trim) = extra {
+                masks.push((trim, true));
+            }
+            let area = tool.area(&masks);
+            let Some(a) = self.extent(&area, overlap) else { return false };
+            let Some(b) = subject.extent(&area, overlap) else { return false };
+            return match earlier {
+                Earlier::Proven => a[1] < b[0],
+                Earlier::Possible => a[0] < b[1],
+            };
+        }
         // Two boundary patches of a manifold cannot exchange order in the
         // interior of their common projection without crossing one another.
         let p = [0, 1].map(|i| overlap.iter().map(|p| p[i]).sum::<f64>() / overlap.len() as f64);
@@ -73,17 +116,31 @@ impl Patch {
     }
 
     fn extent(&self, footprint: &Area<'_>, poly: &[P3]) -> Option<[f64; 2]> {
-        if let Some(sphere) = self.sphere {
-            return sphere.extent(footprint, poly);
-        }
-        match self.cylinder {
-            Some(surface) => surface.depth_range(footprint, poly),
-            None => footprint.range(poly, self.slope, |p| self.z(p)),
+        match self.surface {
+            Surface::Cylinder(c) => c.depth_range(footprint, poly),
+            Surface::Sphere(s) => s.extent(footprint, poly),
+            Surface::ChordBand { error } => {
+                let [low, high] = footprint.range(poly, self.slope, |p| self.z(p))?;
+                let range = [(low + error[0]).max(self.range[0]), (high + error[1]).min(self.range[1])];
+                (range[0] <= range[1]).then_some(range)
+            }
+            _ => footprint.range(poly, self.slope, |p| self.z(p)),
         }
     }
 }
 
 pub(super) fn depth(
+    sweep: &Sweep<'_>,
+    mesh: &Mesh,
+    mode: BoolMode,
+    project: impl Fn(P3) -> P3,
+    tol: f64,
+    stop: &dyn Fn() -> bool,
+) -> Result<f64, BuildError> {
+    depth_and_faces(sweep, mesh, mode, project, tol, stop, &mut Vec::new())
+}
+
+pub(super) fn depth_and_faces(
     sweep: &Sweep<'_>,
     mesh: &Mesh,
     mode: BoolMode,
@@ -97,6 +154,7 @@ pub(super) fn depth(
     let (mut exits, mut entries) = (Vec::new(), Vec::new());
     let mut sides = Vec::new();
     let mut bands = Vec::new();
+    let mut rims = band::TrimEdges::default();
     if mode == BoolMode::Difference {
         first.resize(mesh.face_info.len(), false);
     }
@@ -134,8 +192,7 @@ pub(super) fn depth(
                 polygon,
                 bounds: [[a[0], a[1], z], [b[0], b[1], z]],
                 slope: [0., 0.],
-                cylinder: None,
-                sphere: None,
+                surface: Surface::Facet,
                 range: [z, z],
             };
             if footprint.area(&[(&trims[&face], true)]).range(&patch.polygon, [0.; 2], |_| z).is_some() {
@@ -169,8 +226,7 @@ pub(super) fn depth(
                     face,
                     bounds: [[a[0], a[1], range[0]], [b[0], b[1], range[1]]],
                     slope: [0.; 2],
-                    sphere: Some(sphere),
-                    cylinder: None,
+                    surface: Surface::Sphere(sphere),
                     range,
                 };
                 if (sign > 0.) == outer {
@@ -226,13 +282,20 @@ pub(super) fn depth(
             continue;
         }
         let tri = [a, b, c];
-        if mode == BoolMode::Difference && normal(mesh, face as usize).is_none() && cylinders[face as usize].is_none() {
+        if mode == BoolMode::Difference {
             let facing =
                 [indices[0], indices[1], indices[2]].map(|i| dot(mesh.normals[i as usize].map(f64::from), direction));
-            if let Some(band) = Band::new(tri, face as usize, [lo, hi], sweep.signed_height.signum(), facing, tol) {
-                if footprint.range(&band.patch.polygon, [0.; 2], |_| 0.).is_some() {
-                    bands.push(band);
+            let winding = crate::footprint::signed_area(&tri) * sweep.signed_height.signum();
+            let senses =
+                [winding >= 0. || facing.iter().any(|n| *n >= 0.), winding <= 0. || facing.iter().any(|n| *n <= 0.)];
+            if normal(mesh, face as usize).is_none() && cylinders[face as usize].is_none() {
+                if let Some(band) = Band::new(tri, face as usize, [lo, hi], senses, tol) {
+                    if footprint.range(&band.patch.polygon, [0.; 2], |_| 0.).is_some() {
+                        bands.push(band);
+                    }
                 }
+            } else if mesh.face_boundaries.get(face as usize).is_some_and(|f| f.curved_trim) {
+                rims.record(tri, face as usize, [lo, hi], senses);
             }
         }
         let pieces = cylinders[face as usize].and_then(|cylinder| cylinder.split_silhouette(tri));
@@ -259,6 +322,7 @@ pub(super) fn depth(
     if mode == BoolMode::Union {
         return boss_depth(sweep, mesh, &footprint, &entries, &exits, tol, stop);
     }
+    rims.append_bands(&mut bands, &footprint, [lo, hi], tol, stop)?;
     cut_depth(sweep, mesh, &footprint, &trims, entries, exits, sides, &bands, first, tol, stop)
 }
 
@@ -273,6 +337,8 @@ impl<'a> Visible<'a> {
         front: &Patch,
         subject: &Patch,
         trim: Option<&'a Footprint>,
+        tool: &Footprint,
+        earlier: Earlier,
         tol: f64,
         output: &mut Vec<Self>,
     ) {
@@ -282,7 +348,7 @@ impl<'a> Visible<'a> {
                 output.push(Self { polygon: p, masks: self.masks.clone() });
             }
         });
-        if !has_area(&mid, tol) || !front.shadows(subject, &mid, tol) {
+        if !has_area(&mid, tol) || !front.shadows(subject, &mid, tol, tool, &self.masks, trim, earlier) {
             output.truncate(start);
             output.push(self);
         } else if let Some(trim) = trim {
@@ -297,6 +363,8 @@ fn visible_cells<'a>(
     exit: &Patch,
     index: &Shadows<'_>,
     trims: &'a HashMap<usize, Footprint>,
+    tool: &Footprint,
+    earlier: Earlier,
     tol: f64,
     stop: &dyn Fn() -> bool,
     can_hide: impl Fn(&Patch) -> bool,
@@ -312,7 +380,7 @@ fn visible_cells<'a>(
         }
         let mut next = Vec::new();
         for cell in visible {
-            cell.remove_shadow(front, exit, trims.get(&front.face), tol, &mut next);
+            cell.remove_shadow(front, exit, trims.get(&front.face), tool, earlier, tol, &mut next);
         }
         visible = next;
         if visible.is_empty() {
@@ -345,7 +413,9 @@ fn cut_depth(
         if last_exit.is_some_and(|(last, _)| last >= exit.range[1]) {
             continue;
         }
-        let visible = visible_cells(exit, &index, trims, tol, stop, |front| !std::ptr::eq(front, exit))?;
+        let visible = visible_cells(exit, &index, trims, footprint, Earlier::Proven, tol, stop, |front| {
+            !std::ptr::eq(front, exit)
+        })?;
         for cell in visible {
             if let Some([_, z]) = exit.extent(&footprint.area(&cell.masks), &cell.polygon) {
                 if last_exit.is_none_or(|(last, _)| z > last) {
@@ -366,11 +436,14 @@ fn cut_depth(
         for exit in index.before(entry, tol) {
             crate::mesh_engine::check_cancelled(stop)?;
             let poly = partition(entry.polygon.clone(), &exit.polygon, |_| {});
-            if !has_area(&poly, tol) || !exit.shadows(entry, &poly, tol) {
+            if !has_area(&poly, tol) {
                 continue;
             }
             let masks: Vec<_> =
                 [entry.face, exit.face].into_iter().filter_map(|i| trims.get(&i).map(|m| (m, true))).collect();
+            if !exit.shadows(entry, &poly, tol, footprint, &masks, None, Earlier::Possible) {
+                continue;
+            }
             if let Some([z, _]) = entry.extent(&footprint.area(&masks), &poly) {
                 if reentry.is_none_or(|(first, _)| z < first) {
                     reentry = Some((z, entry.face));
@@ -427,7 +500,9 @@ fn cut_depth(
         if first[patch.face] {
             continue;
         }
-        let visible = visible_cells(patch, &index, trims, tol, stop, |front| front.face != patch.face)?;
+        let visible = visible_cells(patch, &index, trims, footprint, Earlier::Possible, tol, stop, |front| {
+            front.face != patch.face
+        })?;
         let possible = uncertain.before(patch, 0.);
         for cell in visible {
             let mut pieces = vec![cell.polygon];
@@ -470,12 +545,12 @@ pub(super) fn check_faces(
         let area = stock.face_info[i].area;
         let start =
             by_area.partition_point(|&j| result.face_info[j].area < area && !near(area, result.face_info[j].area));
-        let unchanged = stock.face_boundaries.get(i).and_then(|(center, edges)| {
+        let unchanged = stock.face_boundaries.get(i).and_then(|original| {
             by_area[start..].iter().copied().take_while(|&j| near(area, result.face_info[j].area)).find(|&j| {
-                let (at, count) = &result.face_boundaries[j];
+                let candidate = &result.face_boundaries[j];
                 !matched[j]
-                    && edges == count
-                    && (0..3).all(|k| near(center[k], at[k]))
+                    && original.edges == candidate.edges
+                    && (0..3).all(|k| near(original.centroid[k], candidate.centroid[k]))
                     && match (&stock.face_names[i], &result.face_names[j]) {
                         (Some(a), Some(b)) => a.faces == b.faces,
                         _ => true,
@@ -614,6 +689,60 @@ impl<'a> Shadows<'a> {
 mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Outline, Plane, Profile, SketchFrame, Solid};
+
+    #[test]
+    fn a_spherical_entry_is_ordered_where_the_profile_reaches_it() {
+        let mesh = MeshEngine::new().build(&Solid::Box { size: [100.; 3] }).unwrap();
+        let profile = Profile {
+            outlines: vec![
+                Outline::Circle { center: [9.8, 1.5], radius: 0.02 },
+                Outline::Circle { center: [30., 0.], radius: 1. },
+            ],
+        };
+        let mut h = 1.;
+        let sweep = Sweep {
+            frame: SketchFrame { plane: Plane::Xy, position: [0.; 3], rotation: [0.; 3] },
+            profile: &profile,
+            signed_height: &mut h,
+            both: false,
+        };
+        let patch = |face: usize, lo: [f64; 2], hi: [f64; 2], range: [f64; 2], surface| Patch {
+            face,
+            polygon: vec![
+                [lo[0], lo[1], range[0]],
+                [hi[0], lo[1], range[0]],
+                [hi[0], hi[1], range[0]],
+                [lo[0], hi[1], range[0]],
+            ],
+            bounds: [[lo[0], lo[1], range[0]], [hi[0], hi[1], range[1]]],
+            slope: [0.; 2],
+            surface,
+            range,
+        };
+        let sphere = Hemisphere { center: [0., 0., 20.], radius: 10., sign: -1. };
+        let entries = vec![patch(1, [-10.; 2], [10.; 2], [10., 20.], Surface::Sphere(sphere))];
+        // The flat wall ends at 17; over the little circle the sphere starts
+        // beyond 18. The centre of the projected cell is outside that circle.
+        let exits = vec![
+            patch(2, [7., -10.], [10., 10.], [17.; 2], Surface::Facet),
+            patch(3, [29., -1.], [31., 1.], [36.; 2], Surface::Facet),
+        ];
+        let trims = HashMap::from([(1, Footprint::from_trims(Vec::new(), vec![([0.; 2], 10.)]))]);
+        let result = cut_depth(
+            &sweep,
+            &mesh,
+            &Footprint::new(&profile),
+            &trims,
+            entries,
+            exits,
+            Vec::new(),
+            &[],
+            &mut [false; 6],
+            1e-8,
+            &|| false,
+        );
+        assert!(result.unwrap_err().message.contains("Blind or Up to Face"));
+    }
 
     #[test]
     fn a_bore_near_the_silhouette_has_a_gap_only_while_the_whole_drill_fits() {
