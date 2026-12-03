@@ -50,3 +50,52 @@ test failed once under load.
    digit fewer for such parts.
 3. The test that failed once read an early preview where it must wait for the final
    exact body; the sketch engineer repaired the test on `sketch7`.
+
+## Second hand-back (about 12:55), merged at 13:13 as v0.33.17
+
+**Can this be merged: Yes.** Head `c13564a2`, with `main` merged. On it: all 104 test
+targets pass; `tools/gate/demos.sh` 34 passed; the table of volumes 38 bodies, all as
+recorded.
+
+- **What the bound of an exact body counts now**: the integral's own error, and two
+  terms. Fitted edges: for every edge that the facade reports as neither a line nor a
+  circle, its length times how far its sample points lie from each of its two faces
+  (planes and cylinders by formula; any other face assumed 1e-5 mm off), times the edge's
+  farthest reach from the middle of the body's box. The sketch's miss:
+  `SketchGeometry::miss` reads the pose without solving it; for the volume, the miss
+  times the body's area; for the area, the miss along the sharp edges and miss/r for
+  round faces. An approximate body's bound comes from its facets' normals.
+- **The family against closed forms** (half Steinmetz solids): two holes 30 to 120
+  degrees apart are off by 1.7 to 2.9e-4, bound 2.5e-3; three, six and twelve holes off
+  by 2.4e-4, 4.9e-4 and 9.7e-4; the hub ten times the size off by 0.017, bound 0.25;
+  three turns of the part, 2.4e-4 or less. **The bound is about ten times the measured
+  error.**
+- **A digit fewer**: parts drilled across a cylinder go to two decimals; six or twelve
+  holes to one; the hub ten times the size to the whole mm3.
+- **Per axis** (a cylinder of radius 10 less a through drill of radius 2;
+  `crates/engine/tests/fitted_edges.rs`): along Z 2.9e-4; at 45 degrees 1.45e-4 through
+  (7.2e-5 for one wall); along X 4e-8. **Why, confirmed**: the kernel integrates
+  z n_z dA about the middle of the box (`vendor/csg_brep/src/topology/face/p2.rs:1956`),
+  so a trim's miss on the stock cylinder counts in proportion to z n_z there: 10 along Z,
+  0 along X. **Suspected**: the miss is in the faces' trims in parameter space, since the
+  3D samples miss both cylinders by 1 to 2.5e-6 mm alike in all three cases.
+- **Ruling 1**: the stored block with one corner 0.99e-6 mm off reads 8000000 mm3; the
+  same block solved by the app keeps its three decimals
+  (`crates/model/tests/sketch_miss.rs`).
+- **Formatting**: through `Mesh::shown_*`: the panel's measure line, the mass, the area,
+  the centre, a picked face's area and the picked total. Left as they are: a sketch's
+  area (exact, from its curves), Measure (lengths, angles, distances), the refusal in
+  `mesh_boolean.rs` (the triangles' own volume to the whole mm3).
+- **Scripts and tests changed**: `demos/v0.10.sh` (approximate bodies to coarser steps:
+  2, 10 and 100); `demos/v0.32.sh` and `demos/lib/v034-cylinder-hole.py` (drilled parts
+  to two decimals, compared within 0.006; the hub with four holes to one decimal, within
+  0.06); two app tests against their closed forms. In shared files: `app/src/combine.rs`
+  (the primitive's override removed; the sketch's miss passed to `from_mesh`),
+  `solver/accuracy.rs` (a new function beside `verify`).
+
+Architect's note: the merge's one conflict was the changelog. On the merged tree, with
+the Hole repairs, the sketch's ties and Revolve Cut in it, the architect ran the app's
+suite (821 passed, 0 failed) and `tools/gate/demos.sh` on `v0.34`, `v0.32`, `v0.31`,
+`v0.10` and `v0.26` (5 passed) before committing. Left open and said in the changelog:
+the bound is about ten times the measured error, so such a part loses about one digit
+more than the measurements strictly need.
