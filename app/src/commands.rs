@@ -220,7 +220,7 @@ impl App {
         }
         if self.feature_pick_command(cx, command) { return true; }
         let allocations = match command {
-            Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
+            Command::Sketch(SketchCommand::Feature(Feature::Cut | Feature::RevolveCut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
             Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_) | Command::Plane
             | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_) | SketchCommand::Sections(_)) => 1,
@@ -273,8 +273,8 @@ impl App {
             Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) =>
                 self.s.pending_sections.as_ref().filter(|p| p.command == sections::Sections::Rib && p.current(&self.s))
                     .map(|_| "Rib".into()),
-            Command::Sketch(SketchCommand::Feature(Feature::Cut)) =>
-                self.s.pending_extrusion.as_ref().filter(|p| p.feature() == Feature::Cut && p.current(&self.s))
+            Command::Sketch(SketchCommand::Feature(feature @ (Feature::Cut | Feature::RevolveCut))) =>
+                self.s.pending_extrusion.as_ref().filter(|p| p.feature() == feature && p.current(&self.s))
                     .map(|p| p.name().into()),
             _ => None,
         };

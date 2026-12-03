@@ -48,7 +48,7 @@ fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run()
         "Sketch on Face", "Edit Sketch", "Rib",
     ]);
     assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
-        "Extrude", "Extrude Cut", "Revolve", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",
+        "Extrude", "Extrude Cut", "Revolve", "Revolve Cut", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",
         "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect", "Plane",
     ]);
     assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
@@ -57,7 +57,7 @@ fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run()
     ]);
     assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
         "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",
-        "Dimension", "Sketch Fillet", "Midpoint", "Sketch Ring", "Sketch Row", "Offset", "Sketch Mirror",
+        "Dimension", "Sketch Fillet", "Midpoint", "Sketch Ring", "Sketch Row", "Offset", "Sketch Mirror", "Revolve Cut",
     ]);
     for (path, label) in [
         (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),

@@ -21,6 +21,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Counterbores and countersinks need a flat seat. A cone, ball or torus uses Plane,
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
+- **Revolve Cut**, beside Revolve: a closed profile turned about an axis and removed from
+  the part. Press it with the sketch selected, press it first and pick the sketch, or press
+  it while the sketch is still open. It asks for its axis in Revolve's words and list (a
+  centreline, a line picked in the sketch, the sketch's own axes). It cuts the part that
+  Extrude Cut would cut for the same sketch: the part the sketch lies on, or the one part
+  a sketch on a base plane meets; where it meets several, Shift-select the part. The
+  designer's retaining-ring groove (journal 20, groove 1.5 wide and 18 at its bottom) now
+  takes one sketch and one command: 60,879.877 mm³ before, 60,790.341 after.
+- The tree reads **Cut 1**, with its **Revolve** and **Sketch** under it, as an Extrude
+  Cut's does. **Angle** (360 by default) and **Axis** are edited on the Cut's row or on the
+  Revolve's; Edit Sketch, Roll Back, Undo, Redo and Delete work as for an Extrude Cut. A
+  cut across its axis, off the part, from an open sketch or over the whole part is refused
+  and changes nothing.
+- Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
+  file version holds.
+- Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
+  turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
+  the part in two pieces (it is made and nothing is said, as before).
 
 - **Delete with what is built on it.** Select a feature that others are built on and press
   Delete: a bar names everything that will go, in the tree's order, and asks, as in

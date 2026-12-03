@@ -112,13 +112,20 @@ pub(super) fn controls() -> [(LiveId, LiveId); 6] {
     ]
 }
 
+/// The kind whose fields a row shows: a Cut or Union made by Revolve Cut, or by a Revolve
+/// that joined its part, shows its Revolve's Angle and Axis (decision N-093).
+pub(super) fn field_kind(doc: &Document, id: ItemId) -> Option<&Kind> {
+    let id = doc.revolve_feature_inputs(id).map_or(id, |(_, tool)| tool);
+    Some(&doc.item(id)?.kind)
+}
+
 impl App {
     fn field_choice(&self, key: LiveId) -> Option<(ItemId, Choices, Field, &str)> {
         let id = self.s.props_item?;
         let (_, field, text) = self.s.shown_fields.iter().find(|(k, _, _)| *k == key)?;
         Some((
             id,
-            Choices::for_field(&self.s.doc.item(id)?.kind, *field)?,
+            Choices::for_field(field_kind(&self.s.doc, id)?, *field)?,
             *field,
             text,
         ))

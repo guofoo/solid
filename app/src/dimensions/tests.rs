@@ -1311,7 +1311,7 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     s.selection = vec![body, id];
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
-        revision, selection: vec![body, id], mode: CombineMode::Cut,
+        revision, selection: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
         rollback: None, omitted: Default::default(),
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));

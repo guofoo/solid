@@ -13,6 +13,13 @@ pub enum Feature {
     Extrude,
     Cut,
     Revolve,
+    /// A closed profile turned about an axis and removed from the part (decision N-093).
+    RevolveCut,
+}
+
+impl Feature {
+    /// Revolve and Revolve Cut ask for an axis.
+    pub fn turns(self) -> bool { matches!(self, Self::Revolve | Self::RevolveCut) }
 }
 #[derive(Clone, Copy, Debug)]
 pub enum SketchCommand {
@@ -112,6 +119,8 @@ pub(super) struct PendingExtrusion {
     pub revision: u64,
     pub selection: Vec<ItemId>,
     pub mode: CombineMode,
+    /// Extrude, Extrude Cut, Revolve Cut, or a Revolve that joins its part.
+    pub feature: Feature,
     pub rollback: Option<ItemId>,
     pub omitted: HashSet<ItemId>,
 }
@@ -147,12 +156,15 @@ impl RevolveJob {
 }
 
 impl PendingExtrusion {
-    pub fn feature(&self) -> Feature {
-        if self.mode == CombineMode::Cut { Feature::Cut } else { Feature::Extrude }
-    }
+    pub fn feature(&self) -> Feature { self.feature }
 
     pub fn name(&self) -> &'static str {
-        if self.mode == CombineMode::Cut { "Extrude Cut" } else { "Extrude" }
+        match self.feature {
+            Feature::Cut => "Extrude Cut",
+            Feature::RevolveCut => "Revolve Cut",
+            Feature::Revolve => "Revolve",
+            Feature::Extrude => "Extrude",
+        }
     }
 
     pub fn current(&self, state: &State) -> bool {
@@ -387,6 +399,14 @@ impl State {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
     fn start_extrusion(&mut self, mode: CombineMode, draft: Result<solid_model::DraftExtrusion, String>) -> String {
+        let feature = if mode == CombineMode::Cut { Feature::Cut } else { Feature::Extrude };
+        self.start_feature_build(feature, draft)
+    }
+
+    /// Hand a drafted Cut or Union to the worker: an extrusion's, or a turn's (Revolve Cut,
+    /// or a Revolve that joins its part).
+    fn start_feature_build(&mut self, feature: Feature, draft: Result<solid_model::DraftExtrusion, String>) -> String {
+        let mode = if matches!(feature, Feature::Cut | Feature::RevolveCut) { CombineMode::Cut } else { CombineMode::Union };
         let draft = match draft {
             Ok(draft) => draft,
             Err(reason) => return reason,
@@ -396,7 +416,7 @@ impl State {
         let omitted = self.history.omitted_items();
         let draft = draft.with_history(omitted.clone());
         let pending = PendingExtrusion { revision, selection: self.selection.clone(),
-            mode, rollback: self.rollback, omitted };
+            mode, feature, rollback: self.rollback, omitted };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
         self.extrusion_worker.as_ref().unwrap().submit_task(move |_, stop| {
@@ -416,17 +436,26 @@ impl State {
             Ok(ids) => ids,
             Err(reason) => return Some(reason),
         };
-        self.selection = vec![if pending.mode == CombineMode::Union { tool } else { result }];
+        self.selection = vec![if pending.mode == CombineMode::Union && pending.feature == Feature::Extrude { tool } else { result }];
         if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
             self.accept_body(result, Ok(mesh));
         } else {
             self.cache_measure(result, &mesh);
         }
-        let mut note = self.extrusion_height_note(result, tool);
+        let mut note = if pending.feature.turns() { self.turn_note(result, tool) } else { self.extrusion_height_note(result, tool) };
         if let Some(notice) = self.change_notice(result) {
             note.push_str(&format!(". {notice}"));
         }
         Some(note)
+    }
+
+    /// What a Revolve Cut, or a Revolve that joined its part, made: the row, its angle and axis.
+    fn turn_note(&self, result: ItemId, tool: ItemId) -> String {
+        let result_name = &self.doc.item(result).unwrap().name;
+        let Some(Kind::Revolve { sketch, angle, .. }) = self.doc.item(tool).map(|i| &i.kind) else { return format!("Created {result_name}") };
+        let axis = self.doc.revolve_axis(tool).map(|axis| self.doc.revolve_axis_name(*sketch, axis)).unwrap_or_default();
+        let made = if self.doc.item(result).is_some_and(|i| matches!(i.kind, Kind::Combine { mode: CombineMode::Cut, .. })) { "cuts" } else { "adds" };
+        format!("{result_name} {made} {} degrees about {axis}. Change Angle or Axis on the right", show_number(*angle))
     }
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
@@ -463,18 +492,22 @@ impl State {
 
     pub(super) fn make_feature_at_depth(&mut self, feature: Feature, depth: f64) -> String {
         let axis_pick = self.editor.as_ref().and_then(|e| {
-            let axis = (feature == Feature::Revolve).then(|| e.picked.last()).flatten()?;
+            let axis = feature.turns().then(|| e.picked.last()).flatten()?;
             self.picked_revolve_axis(e.id, *axis).map(|axis| (e.id, axis))
         });
         if let Err(reason) = self.finish_sketch_for_feature(false, false) { return reason; }
-        if feature == Feature::Revolve {
+        if feature.turns() {
             if let Some((id, axis)) = axis_pick {
                 self.revolve_chosen = Some((self.doc.revision(), id, axis));
             }
-            if let [id] = self.selection[..] {
-                if self.root_sketch(id).is_some() && self.revolve_axis_given(id).is_none() {
-                    return self.ask_revolve_axis(id);
+            let profile = self.selection.iter().copied().find(|&id| self.root_sketch(id).is_some());
+            if let Some(id) = profile.filter(|_| self.selection.len() == 1 || feature == Feature::RevolveCut && self.selection.len() == 2) {
+                if self.revolve_axis_given(id).is_none() {
+                    return self.ask_revolve_axis(id, feature);
                 }
+            }
+            if feature == Feature::RevolveCut {
+                return self.revolve_cut();
             }
             return match self.revolve_job() {
                 Ok(job) => {
@@ -512,6 +545,32 @@ impl State {
         self.selection = vec![result];
         self.added.push(result);
         format!("Created {}", self.doc.item(result).unwrap().name)
+    }
+
+    /// Revolve Cut: the part Extrude Cut would cut for the same selection, the turn about the
+    /// axis Revolve would take, the same checks on the worker (decision N-093).
+    fn revolve_cut(&mut self) -> String {
+        let named = |reason: String| reason.replace("an Extrude Cut", "a Revolve Cut").replace("Extrude Cut", "Revolve Cut");
+        let Some(profile) = self.selection.iter().copied().find(|&id| self.root_sketch(id).is_some()) else {
+            return "For Revolve Cut, select an unused sketch with a closed outline".into();
+        };
+        let Some(axis) = self.revolve_axis_given(profile) else {
+            return "Revolve Cut needs an axis. Press Revolve Cut to choose one".into();
+        };
+        self.revolve_chosen = None;
+        let draft = if self.selection.len() == 1 && self.doc.sketch_stock(profile).is_none()
+            && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
+        {
+            self.doc.draft_automatic_cut(profile, self.rollback_body())
+        } else {
+            match self.doc.extrusion_inputs(CombineMode::Cut, &self.selection, self.rollback_body()) {
+                Ok(Some((profile, stock))) => self.doc.draft_extrusion(CombineMode::Cut, stock, profile),
+                Ok(None) => Err("For Extrude Cut, select an unused sketch with a closed outline and a part of its own".into()),
+                Err(reason) => Err(reason),
+            }
+        };
+        let draft = draft.and_then(|draft| draft.with_turn(axis, 360.)).map_err(|reason| outline_error(named(reason)));
+        self.start_feature_build(Feature::RevolveCut, draft)
     }
 
     // Validate the turn on a worker before recording any undo step. A reply belongs
@@ -1220,3 +1279,7 @@ fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction() 
         assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
     }
 }
+
+#[cfg(test)]
+#[path = "features/revolve_cut_tests.rs"]
+mod revolve_cut_tests;

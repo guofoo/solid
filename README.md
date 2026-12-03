@@ -44,6 +44,7 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   Shift-click a sketch point, circle or parallel line for **Dimension**. Every sketch has
   a fixed origin and two axes that you can pick for relations and dimensions.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
+  Revolve Cut (a groove or a bore turned out of the part that Extrude Cut would cut),
   Sweep along a path, Loft between sections, and a centred Rib from an open line sketch.
   On the Cut or the Union made by Extrude,
   edit **End** and **Depth** directly. Type **Through All** for a cut that follows the

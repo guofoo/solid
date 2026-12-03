@@ -86,6 +86,10 @@ fn fixed_extrusion_status(doc: &Document, id: ItemId, depth: String) -> String {
 
 pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
     if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
+    // A Revolve Cut's row edits its Revolve's Angle and Axis (decision N-093).
+    if let (Field::Size(0 | 1), Some((_, tool))) = (field, doc.revolve_feature_inputs(id)) {
+        return apply_field(doc, tool, field, text);
+    }
     let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
     let text = text.trim();
     if let Field::AxisMeasure(k) = field {

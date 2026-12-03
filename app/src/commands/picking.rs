@@ -11,6 +11,8 @@ pub(crate) enum FeaturePicker {
     Cut,
     Hole,
     Revolve,
+    /// Revolve Cut picks its sketch as Revolve does (decision N-093).
+    RevolveCut,
     Sections(sections::Sections),
 }
 
@@ -29,6 +31,7 @@ impl FeaturePicker {
             Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) => Some(Self::Rib),
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => Some(Self::Cut),
             Command::Sketch(SketchCommand::Feature(Feature::Revolve)) => Some(Self::Revolve),
+            Command::Sketch(SketchCommand::Feature(Feature::RevolveCut)) => Some(Self::RevolveCut),
             Command::Sketch(SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft))) =>
                 Some(Self::Sections(tool)),
             _ => None,
@@ -62,6 +65,7 @@ impl FeaturePicker {
             Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
             Self::Rib => "Pick the Rib line sketch and its body. Press Return or Apply.",
             Self::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
+            Self::RevolveCut => "Pick an unused closed sketch in the tree to cut a revolve from the part.",
             Self::Hole => "Click a flat or cylindrical face to drill there, or pick a sketch with points",
             Self::Cut => "Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.",
             Self::Sections(sections::Sections::Sweep) => "Pick the closed profile and one path for Sweep. Press Return or Apply.",
@@ -106,7 +110,7 @@ impl FeaturePicker {
                 (name, show_number(value))
             }
             Self::Rib => ("Thickness", "6".into()),
-            Self::Hole | Self::Revolve | Self::Sections(_) => ("", String::new()),
+            Self::Hole | Self::Revolve | Self::RevolveCut | Self::Sections(_) => ("", String::new()),
             Self::Cut => ("Depth", show_number(solid_model::DEFAULT_EXTRUSION_DEPTH)),
             Self::Pattern(PatternTool::Linear) => ("Spacing", String::new()),
             Self::Pattern(PatternTool::Circular) => ("Angle", "360".into()),
@@ -115,7 +119,7 @@ impl FeaturePicker {
     }
 
     fn opens_form(self) -> bool {
-        !matches!(self, Self::Hole | Self::Revolve)
+        !matches!(self, Self::Hole | Self::Revolve | Self::RevolveCut)
     }
 
     fn count(self) -> Option<u32> {
@@ -201,9 +205,10 @@ impl App {
     }
 
     pub(super) fn accept_revolve_pick(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if !self.s.feature_pick.is_some_and(|pick| pick.tool == FeaturePicker::Revolve) {
+        let Some(tool) = self.s.feature_pick.map(|pick| pick.tool).filter(|tool| matches!(tool, FeaturePicker::Revolve | FeaturePicker::RevolveCut)) else {
             return false;
-        }
+        };
+        let feature = if tool == FeaturePicker::RevolveCut { Feature::RevolveCut } else { Feature::Revolve };
         match command {
             Command::Pick(Some(id), _) | Command::PickHeading(id, _)
                 if self.s.doc.parent_of(id).is_none()
@@ -212,11 +217,11 @@ impl App {
                 self.pick(cx, Some(id), false);
                 if self.s.selection == [id] {
                     self.s.feature_pick = None;
-                    self.execute_command(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+                    self.execute_command(cx, Command::Sketch(SketchCommand::Feature(feature)));
                 }
             }
             Command::Pick(..) | Command::PickHeading(..) | Command::Part(..) => {
-                self.status(cx, FeaturePicker::Revolve.prompt());
+                self.status(cx, tool.prompt());
             }
             _ => return false,
         }
@@ -431,7 +436,7 @@ impl App {
                 self.s.start_configured_pattern(pattern, PatternStart { step, count })
             }
             FeaturePicker::Sections(tool) => self.s.start_sections(tool),
-            FeaturePicker::Hole | FeaturePicker::Revolve => unreachable!(),
+            FeaturePicker::Hole | FeaturePicker::Revolve | FeaturePicker::RevolveCut => unreachable!(),
             _ => {
                 let size = match read_value(text, Quantity::Length) {
                     Ok(value) if value > 0. => value,
@@ -442,7 +447,7 @@ impl App {
                     FeaturePicker::Finish(finish) => self.submit_modifier(finish, Some(size)),
                     FeaturePicker::Rib => self.s.start_sized_rib(size),
                     FeaturePicker::Cut => self.s.make_feature_at_depth(Feature::Cut, size),
-                    FeaturePicker::Pattern(_) | FeaturePicker::Hole | FeaturePicker::Revolve | FeaturePicker::Sections(_) => unreachable!(),
+                    FeaturePicker::Pattern(_) | FeaturePicker::Hole | FeaturePicker::Revolve | FeaturePicker::RevolveCut | FeaturePicker::Sections(_) => unreachable!(),
                 }
             }
         }

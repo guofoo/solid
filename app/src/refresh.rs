@@ -347,6 +347,11 @@ impl App {
                 panel.fields
             } else if let Some(settings) = extrusion {
                 extrusion_ends::fields(settings)
+            } else if let Some(tool) = self.s.doc.revolve_feature_inputs(item.id).and_then(|(_, tool)| self.s.doc.item(tool)) {
+                // A Revolve Cut's row shows its Revolve's Angle and Axis (decision N-093).
+                let mut params = sketch_ui::body_params(&self.s.doc, tool);
+                params.extend(features::axis_field(&self.s.doc, &tool.kind).map(|axis| ("Axis", axis)));
+                params
             } else {
                 let mut params = sketch_ui::body_params(&self.s.doc,item);
                 if let solid_model::Kind::Hole { spec, diameter, sketch: Some(sketch), .. } = item.kind {
@@ -483,9 +488,10 @@ impl App {
                         (target, value.clone())
                     };
                     if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
-                        let choices = field_choices::Choices::for_field(&item.kind,target);
+                        let kind = field_choices::field_kind(&self.s.doc, item.id).unwrap_or(&item.kind);
+                        let choices = field_choices::Choices::for_field(kind,target);
                         self.ui.widget(cx,&[button]).set_visible(cx,choices.is_some());
-                        if let Some(name) = choices.map(|c| c.button_name(&item.kind, target)) {
+                        if let Some(name) = choices.map(|c| c.button_name(kind, target)) {
                             let mut button = self.ui.button(cx,&[button]);
                             script_apply_eval!(cx, button, { a11y_name: #(name) });
                         }
