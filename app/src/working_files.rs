@@ -26,6 +26,8 @@ enum Work {
     RecentList,
     Remember(PathBuf),
     Forget(PathBuf),
+    /// Remove the working files that writers which have ended left behind.
+    Sweep,
 }
 enum Reply {
     /// A snapshot (true) or a suspension (false) is on disk, or why not; and whether a copy
@@ -44,6 +46,12 @@ pub(super) struct Files {
     // Recent's own queue. Its thread is never waited for at shutdown.
     recent_send: Sender<Work>,
     recent_worker: JoinHandle<()>,
+    /// Ends Recent's writes at shutdown without leaving its working file (N-088).
+    closing: std::sync::Arc<recent::Closing>,
+    /// The scan at startup, and whether its offers were answered and the working files
+    /// left by an unclean end were removed.
+    startup_scan: Option<u64>,
+    swept: bool,
     receive: Receiver<Reply>,
     worker: JoinHandle<()>,
     timer: Timer,
@@ -162,6 +170,7 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 reply(Reply::Discarded(offer, result));
                 Ok(())
             }
+            Work::Sweep => sweep(&root).map(|_| ()),
             Work::RecentList | Work::Remember(_) | Work::Forget(_) => unreachable!("Recent has its own thread"),
         };
         if let Err(e) = result {
@@ -170,9 +179,71 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
     }
 }
 
+/// The process that wrote a working file `.solid.<pid>.<n>.saving`, from its name.
+fn working_file_writer(name: &std::ffi::OsStr) -> Option<u32> {
+    let name = name.to_str()?.strip_prefix(".solid.")?.strip_suffix(".saving")?;
+    let (pid, attempt) = name.split_once('.')?;
+    attempt.parse::<u64>().ok()?;
+    pid.parse().ok()
+}
+
+/// Whether a process with this id is running. Where that cannot be told, it is taken to be.
+fn writer_alive(pid: u32) -> bool {
+    #[cfg(unix)]
+    {
+        unsafe extern "C" { fn kill(pid: i32, signal: i32) -> i32; }
+        let Ok(id) = i32::try_from(pid) else { return true };
+        // Signal 0 checks that the process exists and sends nothing. Only "no such
+        // process" says it has ended; a process of another user is alive.
+        if unsafe { kill(id, 0) } == 0 { return true; }
+        std::io::Error::last_os_error().raw_os_error() != Some(3)
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = pid;
+        true
+    }
+}
+
+/// Remove the working files in the data folder and its recovery records whose writer has
+/// ended (N-088, finding N13): decided on that fact, never on a file's age, and never for
+/// a writer that lives, this one included. Returns how many went.
+fn sweep(root: &Path) -> std::io::Result<usize> {
+    let mut dirs = vec![root.to_owned()];
+    match std::fs::read_dir(root.join("recovery")) {
+        Ok(entries) => {
+            for entry in entries {
+                let entry = entry?;
+                if entry.file_type()?.is_dir() { dirs.push(entry.path()); }
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e),
+    }
+    let mut removed = 0;
+    for dir in dirs {
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e),
+        };
+        for entry in entries {
+            let entry = entry?;
+            let Some(pid) = working_file_writer(&entry.file_name()) else { continue };
+            if pid == std::process::id() || writer_alive(pid) || !entry.file_type()?.is_file() { continue; }
+            match std::fs::remove_file(entry.path()) {
+                Ok(()) => removed += 1,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    Ok(removed)
+}
+
 /// The Recent list is a convenience. Its updates run on their own thread, so a list
 /// that another live copy of Solid keeps locked never delays a recovery copy or Quit.
-fn run_recent(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
+fn run_recent(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>, closing: std::sync::Arc<recent::Closing>) {
     let mut recent_warned = false;
     let reply = |value| {
         let _ = answers.send(value);
@@ -191,7 +262,7 @@ fn run_recent(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 // cannot be written at all (no permission, no space) loses a Remember;
                 // the Open or Save itself succeeded, so say so once, until the list
                 // works again. An explicit Recent request reports its own failure.
-                match recent::update(&root, change) {
+                match recent::update_until(&root, change, &closing) {
                     Ok(entries) => {
                         if matches!(other, Work::Remember(_)) {
                             recent_warned = false;
@@ -226,15 +297,20 @@ impl Files {
         let (answers, receive) = channel();
         let recent_answers = answers.clone();
         let recent_root = root.clone();
+        let closing = std::sync::Arc::new(recent::Closing::default());
+        let recent_closing = closing.clone();
         let recent_worker = std::thread::Builder::new()
             .name("solid-recent".into())
-            .spawn(move || run_recent(recent_root, recent_jobs, recent_answers))?;
+            .spawn(move || run_recent(recent_root, recent_jobs, recent_answers, recent_closing))?;
         let worker = std::thread::Builder::new()
             .name("solid-recovery".into())
             .spawn(move || run(root, jobs, answers))?;
         Ok(Self {
             send,
             recent_send,
+            closing,
+            startup_scan: None,
+            swept: true,
             recent_worker,
             receive,
             worker,
@@ -330,6 +406,9 @@ impl Files {
     fn scan(&mut self, opened: Option<&Path>) {
         self.scan += 1;
         self.offers.clear();
+        if self.startup {
+            self.startup_scan = Some(self.scan);
+        }
         if self.startup || opened.is_some() {
             self.queue(Work::Scan(
                 self.scan,
@@ -350,8 +429,10 @@ impl Files {
         }
         drop(self.send);
         // A Recent update still waiting for its turn is given up: the list is a
-        // convenience, and nothing else can be done for it as the process ends.
+        // convenience, and nothing else can be done for it as the process ends. One that
+        // is writing finishes first, so its working file does not stay (N-088).
         drop(self.recent_send);
+        self.closing.close();
         // Tests join it before removing their folder; Solid lets it go.
         #[cfg(test)]
         tests::DETACHED_RECENT.with(|d| d.borrow_mut().push(self.recent_worker));
@@ -625,6 +706,10 @@ impl App {
                     refresh = true;
                 }
                 Reply::Offers(epoch, offers) if epoch == files.scan => {
+                    if files.startup_scan == Some(epoch) {
+                        files.startup_scan = None;
+                        files.swept = false;
+                    }
                     if files.offers.first() != offers.first()
                         && matches!(
                             self.s.confirm_discard,
@@ -662,6 +747,12 @@ impl App {
                 }
                 _ => {}
             }
+        }
+        // Once the recovery offered at startup is answered, the working files that a
+        // writer which has ended left behind go (N-088, finding N13).
+        if files.startup_scan.is_none() && !files.swept && files.offers.is_empty() && !files.discarding {
+            files.swept = true;
+            files.queue(Work::Sweep);
         }
         if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
             status = files.warning.take().or(status);

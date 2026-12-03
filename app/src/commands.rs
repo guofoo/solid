@@ -407,6 +407,12 @@ impl App {
                 self.view_status(cx, message);
             }
             Command::Fit => {
+                // While the first part of a document is being built, Fit waits for it (N-088).
+                if self.s.first_body_pending() {
+                    self.s.fit_when_shown = true;
+                    self.view_status(cx, crate::state::FIT_WHEN_SHOWN);
+                    return true;
+                }
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
             }

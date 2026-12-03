@@ -111,7 +111,7 @@ fn shortcuts_belong_to_the_document_only_outside_a_text_field() {
 
 #[cfg(test)]
 #[test]
-fn revolve_command_tries_the_next_centreline_after_a_crossing_axis() {
+fn revolve_command_asks_between_two_centrelines_and_lists_first_the_one_the_profile_does_not_cross() {
     use solid_model::{LooseCurve, SketchPoint::At};
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add_sketch(Plane::Xy);
@@ -123,6 +123,11 @@ fn revolve_command_tries_the_next_centreline_after_a_crossing_axis() {
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    // Two centrelines: Revolve asks (N-088) and offers first an axis the circle does not cross.
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Revolve needs an axis"));
+    let first = app.s.revolve_ask.as_ref().unwrap().choices[0].1;
+    assert_eq!(first, solid_model::RevolveAxis::Line(valid));
+    app.revolve_axis_chosen(&mut cx, first);
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.ui.label(&cx, ids!(status)).text().contains("Building") {
         assert!(std::time::Instant::now() < until, "the Revolve was not built");

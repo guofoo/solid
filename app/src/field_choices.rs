@@ -54,14 +54,7 @@ impl Choices {
             Self::Axis => vec!["X", "Y", "Z"],
             Self::Plane => vec!["Front", "Top", "Right"],
             Self::Revolve(sketch) => {
-                let mut names = vec!["vertical".to_string()];
-                if let Some(s) = features::sketch(doc, sketch) {
-                    names.extend(
-                        features::loose_lines(s)
-                            .filter_map(|(id, _)| doc.sketch_curve_name(sketch, id)),
-                    );
-                }
-                return names;
+                return features::axis_choices(doc, sketch).into_iter().map(|(name, _)| name).collect();
             }
         };
         // A picked reference can be kept or replaced by one of the fixed directions.
@@ -367,9 +360,10 @@ mod tests {
             .unwrap();
         let rev = doc.revolve(sketch, 360.).unwrap();
         assert_eq!(
-            values(&doc, rev, Field::Size(1), "vertical"),
+            values(&doc, rev, Field::Size(1), "Vertical axis"),
             [
-                "vertical".to_owned(),
+                "Vertical axis".to_owned(),
+                "Horizontal axis".to_owned(),
                 doc.sketch_curve_name(sketch, line).unwrap()
             ]
         );

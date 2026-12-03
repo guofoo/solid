@@ -15,6 +15,20 @@ pub struct HolePoint {
     pub at: P2,
 }
 
+/// Which side of the part a Hole at the points of a sketch starts from, before Reverse
+/// Direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DrillSide {
+    /// From the side the sketch faces, wherever the plane is (files before version 33).
+    #[default]
+    SketchFacing,
+    /// From the side of the part the sketch's plane is on (N-088). Where the plane is inside
+    /// the part (its axis meets the part on both sides), from the side it was on when the
+    /// Hole was made: `Some(true)` the side the sketch faces, `Some(false)` its back, `None`
+    /// never known, which is the side the sketch faces.
+    PlaneSide(Option<bool>),
+}
+
 /// A recipe node resolved on the worker into [`Solid::Holes`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct SketchHoles {
@@ -30,8 +44,10 @@ pub struct SketchHoles {
     /// The sketch frame in the stock's coordinates. A sketch on a face or on a plane made
     /// from the part receives it on the worker.
     pub frame: Option<SketchFrame>,
-    /// Drill from the other side of the part: along the sketch normal instead of against it.
+    /// Drill from the other side of the part than `side` says.
     pub reversed: bool,
+    /// Which side of the part the drill starts from.
+    pub side: DrillSide,
 }
 
 impl SketchHoles {
@@ -93,8 +109,19 @@ impl SketchHoles {
                     // The drill runs along `drill`; its entry faces the other way.
                     let drill = match on_face {
                         Some(outward) => outward,
-                        None if self.reversed => n,
-                        None => n.map(|x| -x),
+                        None => {
+                            let from_front = match self.side {
+                                DrillSide::SketchFacing => true,
+                                DrillSide::PlaneSide(known) => match faces.sides(p, n) {
+                                    // The part is behind the plane: the plane is on its front.
+                                    (true, false) => true,
+                                    (false, true) => false,
+                                    // Inside the part, or the axis misses it.
+                                    _ => known.unwrap_or(true),
+                                },
+                            };
+                            if from_front != self.reversed { n.map(|x| -x) } else { n }
+                        }
                     };
                     let hit = match faces.first_entry(p, drill) {
                         Ok(Some(hit)) => hit,
@@ -144,6 +171,20 @@ impl SketchHoles {
         };
         Ok((solid, ids))
     }
+}
+
+/// Which side of the part a sketch's plane is on, looking along its points' axes: `true`
+/// for the side the sketch faces. `None` where every axis meets the part on both sides of
+/// the plane or misses it (N-088). A Hole made at the points keeps it for when the part
+/// later grows through the plane.
+pub fn sketch_plane_side(stock: &Mesh, frame: SketchFrame, points: &[P2]) -> Option<bool> {
+    let (u, v, n) = frame.axes();
+    let faces = Faces::new(stock);
+    points.iter().find_map(|&at| match faces.sides(crate::sections::along(frame.position, u, v, at), n) {
+        (true, false) => Some(true),
+        (false, true) => Some(false),
+        _ => None,
+    })
 }
 
 /// Two points of a sketch closer than this, in the sketch's plane, are one hole position.
@@ -225,6 +266,24 @@ impl<'a> Faces<'a> {
             }
         }
         Ok(None)
+    }
+
+    /// Whether the line through `p` along `n` crosses the part's surface behind `p` (against
+    /// `n`) and ahead of it (along `n`). Decides only which side to drill from; where the
+    /// drill enters is found by [`Faces::first_entry`].
+    fn sides(&self, p: P3, n: P3) -> (bool, bool) {
+        let (mut behind, mut ahead) = (false, false);
+        for (_, [a, b, c]) in self.mesh.face_triangles() {
+            let normal = cross(sub(b, a), sub(c, a));
+            let denom = dot(normal, n);
+            if denom.abs() < 1e-12 * dot(normal, normal).sqrt() { continue; }
+            let t = dot(normal, sub(a, p)) / denom;
+            let hit: P3 = std::array::from_fn(|i| p[i] + t * n[i]);
+            if triangle_contains([a, b, c], hit, normal) {
+                if t < 0. { behind = true } else if t > 0. { ahead = true }
+            }
+        }
+        (behind, ahead)
     }
 
     /// Where the line through `p` along `drill` first enters the part from outside.
@@ -333,6 +392,58 @@ mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Plane};
 
+    /// The entry of one hole whose point is on a Right plane at `x`, facing +X.
+    fn entry(stock: &Mesh, x: f64, side: DrillSide, reversed: bool) -> Result<FacePick, BuildError> {
+        let holes = SketchHoles {
+            stock: Box::new(Solid::Box { size: [40., 10., 20.] }),
+            shape: HoleShape::Straight, diameter: 2., depth: Some(3.),
+            feature: "Hole 1".into(), sketch: "Sketch 2".into(),
+            points: vec![HolePoint { id: 1, label: "Point 1".into(), at: [0., 0.] }],
+            frame: Some(SketchFrame { plane: Plane::Yz, position: [x, 0., 0.], rotation: [0.; 3] }),
+            reversed, side,
+        };
+        holes.entries(stock, &|| false).map(|(entries, _, _)| entries[0])
+    }
+
+    #[test]
+    fn a_hole_from_a_plane_drills_from_the_side_of_the_part_the_plane_is_on() {
+        // Finding N6 of the fifth by-hand session: a plane 30 to the right of the part and one
+        // 30 to the left both drilled from the right. Now each drills from its own side.
+        let stock = MeshEngine::mesh_only().build(&Solid::Box { size: [40., 10., 20.] }).unwrap();
+        let (_, _, n) = SketchFrame { plane: Plane::Yz, position: [0.; 3], rotation: [0.; 3] }.axes();
+        assert!(n[0] > 0.99, "the Right plane faces +X");
+        let from = |pick: FacePick| (pick.point[0].round(), pick.normal[0].round());
+        let plane = DrillSide::PlaneSide(None);
+        assert_eq!(from(entry(&stock, 30., plane, false).unwrap()), (20., 1.), "a plane on the right drills from the right");
+        assert_eq!(from(entry(&stock, -30., plane, false).unwrap()), (-20., -1.), "a plane on the left drills from the left");
+        // Reverse Direction drills from the other side in every case.
+        assert_eq!(from(entry(&stock, 30., plane, true).unwrap()), (-20., -1.));
+        assert_eq!(from(entry(&stock, -30., plane, true).unwrap()), (20., 1.));
+        // A plane inside the part keeps the side it was on when the Hole was made; never
+        // known, the side the sketch faces.
+        assert_eq!(from(entry(&stock, 5., DrillSide::PlaneSide(Some(false)), false).unwrap()), (-20., -1.));
+        assert_eq!(from(entry(&stock, 5., DrillSide::PlaneSide(Some(true)), false).unwrap()), (20., 1.));
+        assert_eq!(from(entry(&stock, 5., plane, false).unwrap()), (20., 1.));
+        assert_eq!(from(entry(&stock, 5., DrillSide::PlaneSide(Some(false)), true).unwrap()), (20., 1.));
+        // An older file's Hole keeps drilling from the side the sketch faces.
+        assert_eq!(from(entry(&stock, -30., DrillSide::SketchFacing, false).unwrap()), (20., 1.));
+        assert_eq!(from(entry(&stock, -30., DrillSide::SketchFacing, true).unwrap()), (-20., -1.));
+        // What a new Hole keeps of where its plane is.
+        let side = |x| sketch_plane_side(&stock, SketchFrame { plane: Plane::Yz, position: [x, 0., 0.], rotation: [0.; 3] }, &[[0., 0.]]);
+        assert_eq!((side(30.), side(-30.), side(5.)), (Some(true), Some(false), None));
+        // A point whose axis misses the part is still named.
+        let holes = |x| SketchHoles {
+            stock: Box::new(Solid::Box { size: [40., 10., 20.] }),
+            shape: HoleShape::Straight, diameter: 2., depth: Some(3.),
+            feature: "Hole 1".into(), sketch: "Sketch 2".into(),
+            points: vec![HolePoint { id: 1, label: "Point 1".into(), at: [50., 0.] }],
+            frame: Some(SketchFrame { plane: Plane::Yz, position: [x, 0., 0.], rotation: [0.; 3] }),
+            reversed: false, side: plane,
+        };
+        let err = holes(-30.).entries(&stock, &|| false).unwrap_err();
+        assert!(err.message.contains("Point 1 of Sketch 2 is not over the part"), "{}", err.message);
+    }
+
     #[test]
     fn a_replaced_build_stops_scanning_the_points_at_the_next_one() {
         // Review F, suspected: the scan did not see the caller's cancellation. Counted, not timed.
@@ -344,6 +455,7 @@ mod tests {
             points: (0..1000).map(|i| HolePoint { id: i, label: format!("Point {}", i + 1), at: [f64::from(i % 40) - 20., f64::from(i / 40) - 12.] }).collect(),
             frame: Some(SketchFrame { plane: Plane::Xz, position: [0., 5., 0.], rotation: [0.; 3] }),
             reversed: false,
+            side: Default::default(),
         };
         let polls = std::cell::Cell::new(0);
         ENTRY_SCANS.with(|c| c.set(0));

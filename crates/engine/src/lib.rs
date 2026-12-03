@@ -33,7 +33,7 @@ mod repeat;
 pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
 mod sketch_holes;
-pub use sketch_holes::{HolePoint, SketchHoles};
+pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};
 mod feature_refusal;
 pub use feature_refusal::FeatureRefusal;
 mod hole_shape;

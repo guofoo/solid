@@ -513,6 +513,8 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let sketch = app.s.doc.add_sketch(Plane::Yz);
     app.s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+    // One centreline: Revolve takes it without asking (N-088).
+    app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap();
     let original = std::env::temp_dir().join(format!("solid-open-feature-{}.solid", std::process::id()));
     let other = original.with_extension("other.solid");
     app.s.doc.save(&original).unwrap();

@@ -265,7 +265,7 @@ fn a_recent_list_that_cannot_be_written_is_reported_once_until_it_works_again() 
     let worker = {
         let root = root.to_path_buf();
         let (receive, send) = (jobs.1, answers.0);
-        std::thread::spawn(move || run_recent(root, receive, send))
+        std::thread::spawn(move || run_recent(root, receive, send, Default::default()))
     };
     for name in ["one.solid", "two.solid"] {
         jobs.0.send(Work::Remember(root.join(name))).unwrap();
@@ -658,7 +658,14 @@ fn quit_of_a_saved_document_does_not_wait_for_a_held_recent_list() {
     app.handle_event(&mut cx, &Event::Shutdown);
     assert!(holder.try_wait().unwrap().is_none(), "Quit waited for the Recent list's holder to end");
     assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
-    release(holder, &root, &path);
+    // The update that waited for its turn is given up as Solid ends, and once the holder
+    // lets go it is not begun: no working file is left in the data folder (N-088, N13).
+    std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
+    assert!(holder.wait().unwrap().success());
+    settle_recent();
+    let names: Vec<_> = fs::read_dir(&*root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    assert!(!names.iter().any(|n| n.ends_with(".saving")), "{names:?}");
+    assert!(!recent::update(&root, recent::Change::List).unwrap().iter().any(|e| e.path == path));
 }
 
 #[test]
@@ -1097,4 +1104,80 @@ fn two_windows_with_unsaved_work_each_say_what_became_of_their_own_copy() {
     assert_eq!(kept.len(), 2);
     assert!(kept.contains(&1) && kept.contains(&2), "{kept:?}");
     drop((s1, s2));
+}
+
+/// The id of a process that has ended.
+fn ended_process() -> u32 {
+    let mut child = std::process::Command::new("/usr/bin/true").spawn().unwrap();
+    let pid = child.id();
+    child.wait().unwrap();
+    pid
+}
+
+#[test]
+fn a_working_file_goes_when_its_writer_has_ended_and_never_while_it_lives() {
+    // N-088, finding N13 of the fifth by-hand session. Decided on the writer, not on age.
+    let root = Temp::new();
+    let record = root.join("recovery").join("abc");
+    fs::create_dir_all(&record).unwrap();
+    let ended = ended_process();
+    let parent = std::os::unix::process::parent_id();
+    let name = |pid: u32, n: u32| format!(".solid.{pid}.{n}.saving");
+    let files = [
+        root.join(name(ended, 0)),
+        record.join(name(ended, 3)),
+        root.join(name(std::process::id(), 0)),
+        root.join(name(parent, 1)),
+        root.join("recent"),
+        root.join(".solid.x.0.saving"),
+    ];
+    for f in &files { fs::write(f, "x").unwrap(); }
+    assert_eq!(working_file_writer(std::ffi::OsStr::new(&name(ended, 0))), Some(ended));
+    assert!(!writer_alive(ended) && writer_alive(parent) && writer_alive(std::process::id()));
+    assert_eq!(sweep(&root).unwrap(), 2);
+    let kept: Vec<bool> = files.iter().map(|f| f.exists()).collect();
+    assert_eq!(kept, [false, false, true, true, true, true]);
+}
+
+#[test]
+fn the_working_files_of_an_unclean_end_go_once_its_recovery_is_answered() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Cylinder);
+    tick(&mut cx, &mut app);
+    orphan(&mut app);
+    let left = root.join(format!(".solid.{}.0.saving", ended_process()));
+    fs::write(&left, "a Recent list half written").unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.scan_first_files();
+    until(&mut cx, &mut app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+    // Offered and not yet answered: everything stays as the unclean end left it.
+    app.file_notifications(&mut cx);
+    assert!(left.exists() && !app.files.as_ref().unwrap().swept);
+    app.discard_offer(&mut cx);
+    app.discard_offer(&mut cx);
+    until(&mut cx, &mut app, |a| a.files.as_ref().unwrap().offers.is_empty());
+    until(&mut cx, &mut app, |_| !left.exists());
+    app.files.take().unwrap().finish(false, true);
+    // With nothing to offer, the next start removes one at once.
+    fs::write(&left, "x").unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.scan_first_files();
+    until(&mut cx, &mut app, |_| !left.exists());
+    app.files.take().unwrap().finish(false, true);
+}
+
+#[test]
+fn once_solid_is_ending_the_recent_list_is_not_begun_again_and_leaves_no_working_file() {
+    let root = Temp::new();
+    let closing = recent::Closing::default();
+    let first = root.join("first.solid");
+    recent::update_until(&root, recent::Change::Remember(&first), &closing).unwrap();
+    closing.close();
+    let later = root.join("later.solid");
+    assert!(recent::update_until(&root, recent::Change::Remember(&later), &closing).is_err());
+    let names: Vec<_> = fs::read_dir(&*root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    assert!(!names.iter().any(|n| n.ends_with(".saving")), "{names:?}");
+    let listed = recent::update(&root, recent::Change::List).unwrap();
+    assert_eq!(listed.len(), 1);
 }
