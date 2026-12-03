@@ -211,7 +211,10 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = SKETCH_HOLES_SINCE;
+pub(crate) const VERSION: u64 = HOLE_DIRECTION_SINCE;
+/// A Hole at the points of a sketch drilled from the other side (N-083). 31 and 32 are
+/// taken by work in progress elsewhere (sketch patterns, countersink sizes).
+pub(super) const HOLE_DIRECTION_SINCE: u64 = 33;
 pub(super) const SKETCH_HOLES_SINCE: u64 = 30;
 const CENTRED_HOLE_SINCE: u64 = 29;
 const CUT_DIRECTION_SINCE: u64 = 28;
@@ -264,7 +267,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), .. })) { SKETCH_HOLES_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), reversed: true, .. })) { HOLE_DIRECTION_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), .. })) { SKETCH_HOLES_SINCE }
             else if self.items().iter().any(|i| i.pick_names.iter().flatten().any(|n| n.is_centred())) { CENTRED_HOLE_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
             else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }

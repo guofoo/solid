@@ -106,7 +106,7 @@ impl Document {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
-        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None })
+        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None, reversed: false })
     }
     pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
         positive(radius)

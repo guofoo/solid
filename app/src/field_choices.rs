@@ -5,6 +5,7 @@ use solid_model::Kind;
 #[derive(Clone, Copy)]
 pub(super) enum Choices {
     End(CombineMode),
+    HoleDepth,
     HoleKind,
     Metric,
     Axis,
@@ -16,6 +17,7 @@ impl Choices {
     pub(super) fn for_field(kind: &Kind, field: Field) -> Option<Self> {
         Some(match (kind, field) {
             (Kind::Combine { mode, .. }, Field::ExtrusionEnd) => Self::End(*mode),
+            (Kind::Hole { .. }, Field::Size(1)) => Self::HoleDepth,
             (Kind::Hole { .. }, Field::Size(4)) => Self::HoleKind,
             (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
             (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
@@ -46,6 +48,7 @@ impl Choices {
             .filter(|end| *end != ExtrusionEnd::ThroughAll || mode == CombineMode::Cut)
             .map(|end| end.label())
             .collect(),
+            Self::HoleDepth => vec!["Blind", super::finish::THROUGH_ALL],
             Self::HoleKind => HoleKind::ALL.iter().map(|kind| kind.label()).collect(),
             Self::Metric => Metric::names().collect(),
             Self::Axis => vec!["X", "Y", "Z"],

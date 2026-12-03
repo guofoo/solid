@@ -87,7 +87,7 @@ fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
         let kind = if tool == Finish::Shell {
             Kind::Shell { source: b, thickness: 2., open: vec![at] }
         } else {
-            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None }
+            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None, reversed: false }
         };
         assert_eq!(s.doc.item(id).unwrap().kind, kind);
         s.doc.undo();
@@ -307,11 +307,12 @@ fn the_hole_depth_accepts_numbers_empty_and_through_and_keeps_invalid_edits_out_
     let (mut s, b, mesh) = box_scene();
     pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
     let id = create(&mut s, Finish::Hole);
-    for (text, expected) in [("4.5", Some(4.5)), ("", None), (" 6,25 ", Some(6.25)), (" Through ", None)] {
+    for (text, expected) in [("4.5", Some(4.5)), ("", None), (" 6,25 ", Some(6.25)), (" Through ", None), ("Blind", Some(10.)),
+        ("Blind", Some(10.)), ("Through All", None), ("3", Some(3.)), ("blind", Some(3.))] {
         apply_field(&mut s.doc, id, Field::Size(1), text);
         let item = s.doc.item(id).unwrap();
         assert!(matches!(item.kind,Kind::Hole {depth,..} if depth==expected));
-        let shown = expected.map(show_number).unwrap_or("through".into());
+        let shown = expected.map(show_number).unwrap_or("Through All".into());
         assert_eq!(sketch_ui::params(item, None), [("Diameter", "5".into()), ("Depth", shown)]);
     }
     let rev = s.doc.revision();
@@ -1738,12 +1739,12 @@ fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step
     s.hole_inputs.insert(1, mesh);
     s.shown_hole_face = s.hole_face(2);
     assert!(s.shown_hole_face.is_some());
-    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "through", "through")] {
+    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "Through All", "through")] {
         FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
         assert_eq!(s.doc.to_json(), before);
         assert!(!s.doc.can_undo());
     }
-    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
+    for (index, shown, text) in [(0, "5", "7"), (1, "Through All", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
         FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
         let hole = s.doc.item(2).unwrap();
         let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };
@@ -1851,7 +1852,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     assert!(app.s.picks.is_empty());
 
     app.pick_edge_hole(&mut cx, first);
-    assert_eq!(app.s.edge_hole.as_ref().unwrap().first, Some(first));
+    assert_eq!(app.s.edge_hole.as_ref().unwrap().first.as_ref().map(|f| f.0), Some(first));
     // A normal solver error also returns to the first pick.
     for (last, succeeds) in [(first, false), (second, true)] {
         app.pick_edge_hole(&mut cx, last);

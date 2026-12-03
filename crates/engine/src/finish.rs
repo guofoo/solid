@@ -71,6 +71,23 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
     remembered_entry(faces,p,n).map(|(_,hit)|hit)
 }
 
+/// Where the line through `p` along `-n` first enters the mesh coming from far out on the
+/// `n` side: the outward-facing hit furthest along `n`.
+pub(super) fn axis_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
+    let n = unit(n).ok_or_else(|| BuildError::new("The hole axis needs a direction."))?;
+    mesh.triangles.iter().filter_map(|tri| {
+        let [a, b, c] = tri.map(|i| { let v = mesh.vertices[i as usize]; [v.x, v.y, v.z] });
+        let face = cross(sub(b, a), sub(c, a));
+        let denom = dot(face, n);
+        if denom <= 0. { return None; }
+        let t = dot(face, sub(a, p)) / denom;
+        let hit: P3 = std::array::from_fn(|i| p[i] + t * n[i]);
+        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face))
+            .then(|| Some((t, FacePick { point: hit, normal: unit(face)? }))).flatten()
+    }).max_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, hit)| hit)
+        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
+}
+
 pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
     let back = outward.map(|v| -v);
     let faces = mesh.triangles.iter().enumerate().filter(|(i, _)| {

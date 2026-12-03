@@ -478,7 +478,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
         Kind::Hole { diameter, depth, .. } => vec![
             ("Diameter", show_number(*diameter)),
-            ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),
+            ("Depth", depth.map(show_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into())),
         ],
         Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(item),
         Kind::Plane(plane) => super::planes::params(plane),

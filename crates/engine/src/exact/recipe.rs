@@ -634,12 +634,13 @@ pub(super) fn lower(
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
                 // A row of more than EXACT_GROUP_LIMIT entries is cut in groups, one after another.
-                Solid::Holes { picks, seed, .. } if (1..=4096).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, seed, .. } if (1..=4096).contains(&picks.len()) => (picks.as_slice(), *seed),
                 Solid::Holes { .. } => return Err(explain("more than 4096 hole entries")),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
-            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, entries, seed, stop)?;
+            let along = matches!(solid, Solid::Holes { seed: None, .. });
+            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, entries, seed, along, stop)?;
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
             let make_cutter = |graph: &mut Graph,

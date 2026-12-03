@@ -264,7 +264,7 @@ fn neighbours_at_the_edge_of_the_face() {
     p.doc.sketch_add_point(p.sketch, [0., 0.], &[]).unwrap();
     p.doc.sketch_add_point(p.sketch, [W / 2. + 0.5, 0.], &[]).unwrap();
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 8., None).unwrap();
-    assert_eq!(p.error(hole), "Hole 1: Point 2 of Sketch 1 is not on the part.");
+    assert_eq!(p.error(hole), "Hole 1: Point 2 of Sketch 1 is not over the part: its axis misses it.");
     let history = p.doc.build_history(hole, &mut MeshEngine::new(), &|| false).unwrap();
     assert!(close(history.rows[&hole].mesh.as_ref().unwrap().volume, W * H * D), "no hole is made when one point is off");
 
@@ -281,10 +281,12 @@ fn neighbours_at_the_edge_of_the_face() {
 }
 
 #[test]
-fn a_sketch_on_a_plane_drills_where_the_plane_touches_the_part() {
+fn a_sketch_on_a_plane_drills_to_the_part_wherever_the_plane_lies() {
+    // v0.31 drilled only where the plane touched the part; v0.32 drills to the part from a
+    // plane over it, touching it or inside it (N-083). The plate's top is at H.
     use solid_engine::Plane;
     use solid_model::{PlaneSupport, ReferencePlane};
-    for (offset, touches) in [(H, true), (H + 5., false)] {
+    for offset in [H, H + 5., H / 2.] {
         let mut doc = Document::new();
         let plate = doc.add(ShapeKind::Box);
         doc.set_shape(plate, Shape::Box { width: W, height: H, depth: D });
@@ -293,13 +295,13 @@ fn a_sketch_on_a_plane_drills_where_the_plane_touches_the_part() {
         doc.sketch_add_point(sketch, [10., 10.], &[]).unwrap();
         doc.sketch_add_point(sketch, [-20., 5.], &[]).unwrap();
         let hole = doc.hole_at_sketch_points(plate, sketch, HoleSpec::default(), 5., None).unwrap();
-        let built = MeshEngine::new().build(&doc.tagged_solid_of(hole).unwrap());
-        if touches {
-            let body = built.unwrap();
-            assert!(body.exact && close(body.volume, W * H * D - 2. * PI * 6.25 * H), "{}", body.volume);
-        } else {
-            assert_eq!(built.unwrap_err().message, "Hole 1: Point 1 of Sketch 1 is not on the part.");
-        }
+        let body = MeshEngine::new().build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+        assert!(body.exact && close(body.volume, W * H * D - 2. * PI * 6.25 * H), "{offset}: {}", body.volume);
+        // Blind 4 from the top, wherever the plane is.
+        assert!(doc.set_hole(hole, 5., Some(4.)));
+        let body = MeshEngine::new().build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+        assert!(body.exact && close(body.volume, W * H * D - 2. * PI * 6.25 * 4.), "{offset}: {}", body.volume);
+        assert_eq!(circles(&body, 5., H / 2. - 4.).len(), 2, "{offset}: the floors are 4 below the top");
     }
 }
 

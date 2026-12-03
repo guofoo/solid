@@ -345,7 +345,7 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
-            let reversed = self.s.doc.extrusion_reversed(item.id);
+            let reversed = self.s.doc.extrusion_reversed(item.id).or_else(|| self.s.doc.hole_reversed(item.id));
             self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, !heading && reversed.is_some());
             if let Some(reversed) = reversed {
                 self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, reversed, Animate::No);

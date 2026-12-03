@@ -5,7 +5,8 @@ use solid_engine::PickName;
 pub(crate) struct EdgeHole {
     pub id: ItemId,
     pub revision: u64,
-    pub first: Option<PickedPart>,
+    /// The first edge, and its name when it was picked on another build than the input.
+    pub first: Option<(PickedPart, Option<PickName>)>,
     ready: bool,
 }
 type Placement = (FacePick, Vec<Option<PickName>>);
@@ -61,7 +62,7 @@ impl App {
     }
 
     pub(crate) fn announce_edge_input(&mut self, cx: &mut Cx) {
-        let Some(mode) = self.s.edge_hole.as_mut().filter(|p| !p.ready) else {
+        let Some(mode) = self.s.edge_hole.as_ref().filter(|p| !p.ready) else {
             return;
         };
         let Some(source) = self.s.doc.inputs_of(mode.id).first().map(|i| i.id) else {
@@ -70,18 +71,18 @@ impl App {
             self.document_changed(cx);
             return;
         };
-        let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else {
-            if let Some(reason) = self.s.missing_input_notice(source) {
+        let Some(mesh) = self.s.edge_hole_input(source) else {
+            if let Some(reason) = self.s.missing_input_notice(source).filter(|_| !self.s.hole_inputs.contains_key(&source)) {
                 self.s.edge_hole = None;
                 self.status(cx, &reason);
                 self.document_changed(cx);
             }
             return;
         };
-        if body.mesh.has_reference_geometry() {
-            mode.ready = true;
-            self.status(cx, "Pick the first straight edge of the hole face");
-        } else if !self.s.root_builds.pending.contains(&source) {
+        if mesh.has_reference_geometry() {
+            self.s.edge_hole.as_mut().unwrap().ready = true;
+            self.status(cx, "Pick the first straight edge for the hole: any edge of the part parallel to its face");
+        } else if !self.s.root_builds.pending.contains(&source) && !self.s.nested_builds.pending.contains(&source) {
             self.s.edge_hole = None;
             self.status(cx, "Two edge distances need an exact support body");
             self.document_changed(cx);
@@ -89,33 +90,40 @@ impl App {
     }
 
     pub(crate) fn pick_edge_hole(&mut self, cx: &mut Cx, hit: PickedPart) {
-        let Some(mode) = &mut self.s.edge_hole else {
+        let Some(mode) = &self.s.edge_hole else {
             return;
         };
         let id = mode.id;
         let rev = mode.revision;
-        let source = self.s.doc.inputs_of(id)[0];
-        if hit.body != source.id || !matches!(hit.part, Part::Edge(_)) {
-            self.status(cx, "Pick a straight edge on the input face");
+        let source = self.s.doc.inputs_of(id)[0].clone();
+        let Part::Edge(index) = hit.part else {
+            self.status(cx, "Pick a straight edge of the part");
             return;
-        }
-        let Some(mesh) = self
-            .s
-            .bodies
-            .get(&source.id)
-            .filter(|b| b.current && b.mesh.has_reference_geometry())
-            .map(|b| b.mesh.clone())
-        else {
+        };
+        let Some(mesh) = self.s.edge_hole_input(source.id).filter(|m| m.has_reference_geometry()) else {
             self.status(cx, "Two edge distances need an exact support body");
             return;
+        };
+        // The part is drawn with the hole in it (F11). An edge picked there is known by its
+        // name; one picked on the input itself by its place.
+        let picked = if hit.body == source.id && self.s.bodies.get(&hit.body).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) {
+            None
+        } else {
+            match self.s.bodies.get(&hit.body).filter(|b| b.current).and_then(|b| b.mesh.edge_name_at(index as usize, hit.point)) {
+                Some(name) => Some(name),
+                None => {
+                    self.status(cx, "Pick a named straight edge of the part. Wait for the part to finish building");
+                    return;
+                }
+            }
         };
         if self.edge_reply.is_some() {
             return;
         }
-        let Some(first) = mode.first else {
-            mode.first = Some(hit);
+        let Some((first, first_name)) = self.s.edge_hole.as_ref().and_then(|m| m.first.clone()) else {
+            self.s.edge_hole.as_mut().unwrap().first = Some((hit, picked));
             self.s.picks = vec![hit];
-            self.status(cx, "Pick the second straight edge of the hole face");
+            self.status(cx, "Pick the second straight edge for the hole");
             self.show_scene(cx);
             return;
         };
@@ -131,19 +139,19 @@ impl App {
             revision: rev,
             ready,
         });
+        self.s.picks = vec![first, hit];
         self.ui
             .solid_viewport(cx, ids!(viewport))
             .prepare_replacement(move || {
                 let solve = || {
                     let grid = solid_engine::HolePlacement::new(&mesh, matrix, at, face.as_ref())
                         .ok_or("The hole face is gone. Use Pick to repair it first.")?;
-                    let edge = |p: PickedPart| match p.part {
-                        Part::Edge(i) => grid
-                            .edge_at(i as usize, p.point)
-                            .ok_or("Pick a named straight edge of the input face."),
-                        _ => Err("Pick a straight edge of the input face."),
+                    let edge = |p: PickedPart, name: Option<PickName>| match (p.part, name) {
+                        (_, Some(name)) => grid.edge_named(&name).map_err(|e| e.message),
+                        (Part::Edge(i), None) => grid.edge_at(i as usize, p.point).map_err(|e| e.message),
+                        _ => Err("Pick a straight edge of the part.".to_owned()),
                     };
-                    let names = [edge(first)?, edge(hit)?];
+                    let names = [edge(first, first_name)?, edge(hit, picked)?];
                     grid.from_edges(&names).map_err(|e| e.message)
                 };
                 if send.send(solve()).is_ok() {
@@ -193,6 +201,13 @@ impl App {
     }
 }
 impl State {
+    /// The hole's input as the edges are resolved on it: the named input the hole's
+    /// fields use, or the input itself when it is built.
+    pub(crate) fn edge_hole_input(&self, source: ItemId) -> Option<Arc<Mesh>> {
+        self.hole_inputs.get(&source).cloned()
+            .or_else(|| self.bodies.get(&source).filter(|b| b.current).map(|b| b.mesh.clone()))
+    }
+
     fn store_edge_hole(&mut self, id: ItemId, at: FacePick, names: Vec<Option<PickName>>) {
         self.doc.begin_group();
         self.doc.set_hole_pick(id, at);
@@ -208,7 +223,8 @@ mod rollback_tests {
     use super::*;
 
     #[test]
-    fn edge_placement_while_rolled_back_displays_and_requests_the_input_of_the_hole() {
+    fn edge_placement_while_rolled_back_draws_the_hole_and_resolves_edges_on_its_input() {
+        // F11: while its edges are picked the hole is drawn where it is now, not its input alone.
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let stock = app.s.doc.add(ShapeKind::Box);
         let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
@@ -222,15 +238,11 @@ mod rollback_tests {
         app.s.props_item=Some(hole);
         app.s.edge_hole=Some(EdgeHole { id:hole,revision:app.s.doc.revision(), first:None, ready:false });
         let visible: Vec<_> = app.s.displayed_items().iter().map(|i|i.id).collect();
-        assert!(visible.contains(&stock) && visible.contains(&other) && !visible.contains(&hole),"{visible:?}");
-        let job = app.s.next_job().unwrap();
-        assert!(job.bodies.iter().any(|(i,_)|*i==stock));
-        assert!(app.s.scene_to_publish().is_none());
+        assert!(visible.contains(&hole) && visible.contains(&other) && !visible.contains(&stock),"{visible:?}");
         let input = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
-        app.s.accept_body(stock,Ok(input));
+        app.s.hole_inputs.insert(stock, input);
         app.announce_edge_input(&mut cx);
-        assert_eq!(app.ui.label(&cx,ids!(status)).text(),"Pick the first straight edge of the hole face");
-        assert!(app.s.scene_to_publish().unwrap().iter().any(|i|i.id==stock));
+        assert_eq!(app.ui.label(&cx,ids!(status)).text(),"Pick the first straight edge for the hole: any edge of the part parallel to its face");
         app.s.edge_hole=None;
         assert!(app.s.displayed_items().iter().any(|i|i.id==hole));
     }

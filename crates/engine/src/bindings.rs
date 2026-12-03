@@ -534,7 +534,7 @@ impl Bindings {
                 let holes = std::mem::replace(holes.as_mut(), crate::SketchHoles {
                     stock: Box::new(Solid::Invalid("Missing hole input.".into())),
                     shape: Default::default(), diameter: 0., depth: None,
-                    feature: String::new(), sketch: String::new(), points: vec![], frame: None,
+                    feature: String::new(), sketch: String::new(), points: vec![], frame: None, reversed: false,
                 });
                 let (solid, ids) = holes.resolved(&mesh)?;
                 self.sketch_hole_points = Some(ids);
@@ -684,7 +684,7 @@ impl Bindings {
             ),
             Solid::Hole { solid, at, .. }
             | Solid::Holes {
-                solid, seed: at, ..
+                solid, seed: Some(at), ..
             } => (solid, vec![*at], false, false),
             Solid::Shell {
                 solid,
@@ -790,7 +790,7 @@ impl Bindings {
             }
             Solid::Hole { at, .. } => *at = hint.resolved[0],
             Solid::Shell { open, .. } => open.clone_from(&hint.resolved),
-            Solid::Holes { seed, picks, .. } => {
+            Solid::Holes { seed: Some(seed), picks, .. } => {
                 let delta = sub(hint.resolved[0].point, seed.point);
                 for (i, at) in picks.iter_mut().enumerate() {
                     let move_by = tag.copy_vector(i, delta);

@@ -26,13 +26,14 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, spec, diameter, depth, at, sketch } => (
+        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed } => (
             "hole",
             format!(
                 r#""source": {source}, "diameter": {diameter:?}, "depth": {}, {}{}"#,
                 depth.map_or_else(|| "null".into(), |d| format!("{d:?}")),
                 match sketch {
                     // The holes are where the sketch's points are; no coordinates are stored.
+                    Some(sketch) if *reversed => format!(r#""sketch": {sketch}, "reversed": true"#),
                     Some(sketch) => format!(r#""sketch": {sketch}"#),
                     None => format!(r#""at": {}"#, pick_text(*at)),
                 },
@@ -89,6 +90,12 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                 None => None,
                 Some(_) if version < super::SKETCH_HOLES_SINCE => return Err(format!("needs file version {} for a hole at the points of a sketch", super::SKETCH_HOLES_SINCE)),
                 Some(id) => Some(id.as_u64().ok_or("needs a sketch id for its hole positions")?),
+            },
+            reversed: match v.get("reversed") {
+                None => false,
+                Some(_) if version < super::HOLE_DIRECTION_SINCE => return Err(format!("needs file version {} for a hole drilled from the other side", super::HOLE_DIRECTION_SINCE)),
+                Some(value) if v.get("sketch").is_some() => value.as_bool().ok_or("needs true or false for the hole's direction")?,
+                Some(_) => return Err("has a direction for a hole that is placed on a face".into()),
             },
             at: if v.get("sketch").is_some() && version >= super::SKETCH_HOLES_SINCE {
                 crate::document::UNUSED_ENTRY

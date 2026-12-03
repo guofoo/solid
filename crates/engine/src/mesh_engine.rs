@@ -633,8 +633,9 @@ fn lower(
             };
             let source = lower(graph, body, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let seed = if let Solid::Holes {seed,..}=solid {Some(*seed)} else {None};
-            let tools = shape.cutters(&input, *diameter, *depth, entries, seed, stop)?;
+            let seed = if let Solid::Holes {seed,..}=solid {*seed} else {None};
+            let along = matches!(solid, Solid::Holes { seed: None, .. });
+            let tools = shape.cutters(&input, *diameter, *depth, entries, seed, along, stop)?;
             let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
                 parts.iter().map(|part| {
                     let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,

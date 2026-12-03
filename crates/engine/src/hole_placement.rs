@@ -226,8 +226,22 @@ impl HolePlacement {
         Ok((at, vec![name]))
     }
 
-    pub fn edge_at(&self, index: usize, point: P3) -> Option<PickName> {
+    /// The edge of the hole's input picked at `point` of its display edge `index`: any
+    /// straight edge of the part parallel to the hole's face (N-083).
+    pub fn edge_at(&self, index: usize, point: P3) -> Result<PickName, BuildError> {
         self.mesh.hole_edge_at(self.face, index, point)
+    }
+
+    /// The same, for an edge picked on another build of the part (the Hole's own body, drawn
+    /// while its edges are picked) and known there by its name.
+    pub fn edge_named(&self, name: &PickName) -> Result<PickName, BuildError> {
+        let index = self.mesh.part_edges.iter().position(|e| e.unique && e.name.faces == name.faces
+            && (name.ends.is_empty() || name.ends == e.name.ends))
+            .ok_or_else(|| BuildError::new(format!("{} is not on the hole's input. Pick an edge of the part.", name.description)))?;
+        let edge = &self.mesh.part_edges[index];
+        let point = edge.points[edge.points.len() / 2];
+        let display = edge.display_edge.ok_or_else(|| BuildError::new("Pick a named straight edge of the part."))?;
+        self.mesh.hole_edge_at(self.face, display, point)
     }
 
     pub fn from_edges(&self, edges: &[PickName; 2]) -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {

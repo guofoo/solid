@@ -407,6 +407,9 @@ impl App {
             if self.s.props_item.is_some_and(|id| self.s.doc.set_extrusion_reversed(id, reverse)) {
                 self.status(cx, if reverse { "Extrusion direction reversed" } else { "Extrusion direction restored" });
                 self.document_changed(cx);
+            } else if self.s.props_item.is_some_and(|id| self.s.doc.set_hole_reversed(id, reverse)) {
+                self.status(cx, if reverse { "The hole drills from the other side" } else { "The hole drills from the side its sketch faces" });
+                self.document_changed(cx);
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
