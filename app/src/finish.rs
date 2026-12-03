@@ -53,13 +53,16 @@ pub(super) enum Finish {
 const RADIUS: f64 = 2.;
 const SIZE: f64 = 1.;
 const THICKNESS: f64 = 2.;
+mod radial_hole;
+pub(crate) use radial_hole::edit_position as edit_cylinder_hole_position;
+
 const DIAMETER: f64 = 5.;
 /// What a Hole's Depth list shows for a hole through the part.
 pub(super) const THROUGH_ALL: &str = "Through All";
 /// What it shows for a hole through the first wall it enters (N-082).
 pub(super) const UP_TO_NEXT: &str = "Up to Next";
 /// What Hole says to a person who picked a round face (N-083).
-pub(super) const ROUND_FACE_HOLE: &str = "A hole on a round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole";
+pub(super) const ROUND_FACE_HOLE: &str = solid_engine::ROUND_HOLE_HELP;
 /// A Hole made Blind from Through All starts this deep.
 const BLIND_DEPTH: f64 = 10.;
 
@@ -294,7 +297,7 @@ impl State {
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
             Finish::Shell => "Pick flat faces to leave open on one part of its own",
-            Finish::Hole => "Pick a flat face for the hole on a part of its own, or select a sketch with points",
+            Finish::Hole => "Pick a flat or cylindrical face for the hole on a part of its own, or select a sketch with points",
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
@@ -305,7 +308,7 @@ impl State {
         let [pick] = self.picks.as_slice() else {
             if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
                 && self.bodies.contains_key(&self.selection[0]) {
-                return Err("Hole needs a selected flat face, or a sketch with points. Click the face, then press Hole".into());
+                return Err("Hole needs a selected flat or cylindrical face, or a sketch with points. Click the face, then press Hole".into());
             }
             return Err(need.into());
         };

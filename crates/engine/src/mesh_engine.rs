@@ -383,6 +383,7 @@ impl MeshEngine {
         bindings.prepare(&mut prepared, hints, stop, &mut |source, input| {
             use crate::bindings::ResolveInput::*;
             match input {
+                RadialHole => return Ok(crate::exact::kept::find(source)),
                 Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
                 Bounds => return self.build_preview(source, stop).map(Some),
                 SketchPlane => {}
@@ -435,7 +436,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = trace_start();
@@ -625,7 +626,7 @@ fn lower(
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
-        Solid::SketchHoles(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
+        Solid::SketchHoles(_) | Solid::RadialHole(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
         Solid::HoleToNext(_) => return Err(BuildError::new("Up to Next for a Hole needs an exact body.")),
         Solid::Rib { solid, path, thickness, flipped, include_stock } => {
             let stock = lower(graph, solid, engine, stop, picks)?;

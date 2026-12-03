@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = AXIS_DIAMETER_SINCE;
+pub(crate) const VERSION: u64 = CYLINDER_HOLE_SINCE;
+const CYLINDER_HOLE_SINCE: u64 = 38;
 const AXIS_DIAMETER_SINCE: u64 = 36;
 const SKETCH_EDITING_SINCE: u64 = 35;
 const LINEAR_GRID_SINCE: u64 = 34;
@@ -275,7 +276,11 @@ impl Document {
         let new_sketch_edit = self.sketches().filter_map(Item::sketch).any(sketch::needs_sketch_editing_version);
         let axis_diameter = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
-        let version = if axis_diameter { AXIS_DIAMETER_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind,
+            Kind::Hole { radial: Some(_), .. } | Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. })) {
+            CYLINDER_HOLE_SINCE
+        }
+            else if axis_diameter { AXIS_DIAMETER_SINCE }
             else if new_sketch_edit { SKETCH_EDITING_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), side: solid_engine::DrillSide::PlaneSide(_), .. })) { PLANE_SIDE_SINCE }
@@ -904,9 +909,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         Vec::new()
     });
     let named_reference = entry.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face")
-        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. });
+        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. } | crate::PatternKind::LinearCylinder { .. }, .. });
     if named_reference && pick_names.first().and_then(Option::as_ref).is_none() {
         return Err("needs a valid name for its picked plane or axis".into());
+    }
+    if matches!(kind, Kind::Hole { radial: Some(_), .. }) && !matches!(pick_names.as_slice(), [Some(_)]) {
+        return Err("needs the name of the Hole’s cylindrical face".into());
     }
     if matches!(kind, Kind::Combine { end: ExtrusionEnd::UpToFace, .. }) && pick_names.first().and_then(Option::as_ref).is_none() {
         return Err("needs the name of the Up to Face target".into());

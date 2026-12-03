@@ -1,0 +1,145 @@
+//! A cylinder pick supplies the Hole's position and the two guides drawn by the view.
+use super::*;
+use solid_engine::{CylinderHoleGuide, CylinderHolePick};
+use solid_viewport::view::{LabelLook, SceneLabel, SceneSketch, SketchLook};
+
+impl State {
+    fn round_hole_pick(&self) -> Option<Result<(ItemId, CylinderHolePick), String>> {
+        let [pick] = self.picks.as_slice() else {
+            return None;
+        };
+        let shown = self.bodies.get(&pick.body)?;
+        match shown.mesh.cylinder_hole_pick(pick.mesh_hit()) {
+            Ok(None) => None,
+            Err(error) => Some(Err(error.message)),
+            Ok(Some(anchor)) => Some(
+                self.require_built_input(pick.body)
+                    .map(|()| (pick.body, anchor)),
+            ),
+        }
+    }
+
+    pub(crate) fn start_cylinder_hole(&mut self) -> Option<String> {
+        let (stock, pick) = match self.round_hole_pick()? {
+            Ok(result) => result,
+            Err(reason) => return Some(reason),
+        };
+        if let Err(reason) = self.check_insertion(stock) {
+            return Some(reason);
+        }
+        let input = self.bodies.get(&stock)?.mesh.clone();
+        let Some(id) = self
+            .doc
+            .wrap_body(stock, |doc| doc.hole_on_cylinder(stock, pick, DIAMETER))
+        else {
+            return Some("The Hole could not be inserted here".into());
+        };
+        self.hole_inputs.insert(stock, input);
+        self.selection = vec![id];
+        self.picks.clear();
+        Some(format!("Created {}", self.doc.item(id)?.name))
+    }
+
+    pub(crate) fn replace_cylinder_hole(&mut self, id: ItemId) -> String {
+        let Some((stock, anchor)) = (match self.round_hole_pick() {
+            Some(Ok(anchor)) => Some(anchor),
+            Some(Err(reason)) => return reason,
+            None => None,
+        }) else {
+            return "Pick another cylindrical face on this input, then press Replace Reference"
+                .into();
+        };
+        if self.repair_input() != Some(stock) {
+            return "Pick the replacement on this feature’s input".into();
+        }
+        let name = anchor.face.description.clone();
+        if !self.doc.replace_cylinder_hole(id, anchor) {
+            return "The Hole could not use that reference".into();
+        }
+        self.picks.clear();
+        self.repair_view = None;
+        format!("The Hole now uses {name}")
+    }
+
+    pub(crate) fn cylinder_hole_guide(&self, id: ItemId) -> Option<CylinderHoleGuide> {
+        let source = self.doc.inputs_of(id).first()?.id;
+        self.doc
+            .cylinder_hole_guide(id, self.hole_inputs.get(&source)?)
+    }
+
+    pub(crate) fn cylinder_hole_overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
+        let [id] = self.selection[..] else {
+            return None;
+        };
+        if self.headings.contains(&id)
+            || self.repair_view.is_some()
+            || self.doc.item(id)?.suppressed
+            || self.failures.contains_key(&id)
+        {
+            return None;
+        }
+        let guide = self.cylinder_hole_guide(id)?;
+        let matrix = self.doc.world_matrix(self.doc.inputs_of(id).first()?.id);
+        let zero = guide.rays[0][1];
+        let entry = guide.rays[1][1];
+        let draw = SceneSketch {
+            id,
+            matrix,
+            points: Arc::new(vec![entry.map(|v| v as f32)]),
+            lines: Arc::new(
+                guide
+                    .rays
+                    .map(|ray| ray.map(|p| p.map(|v| v as f32)))
+                    .to_vec(),
+            ),
+            fill_positions: Arc::default(),
+            fill_indices: Arc::default(),
+            look: SketchLook::OverlayGuide,
+        };
+        let label = SceneLabel {
+            id,
+            at: solid_viewport::math::apply(&matrix, zero),
+            text: "0°".into(),
+            look: LabelLook::Dimension,
+            clear_of: Some(guide.rays[0].map(|p| solid_viewport::math::apply(&matrix, p))),
+        };
+        Some((draw, label))
+    }
+}
+
+pub(crate) fn edit_position(
+    doc: &mut Document,
+    id: ItemId,
+    index: usize,
+    text: &str,
+) -> Option<String> {
+    let mut anchor = doc.cylinder_hole(id)?;
+    let length = index == 2;
+    let quantity = if length {
+        Quantity::Length
+    } else {
+        Quantity::Angle
+    };
+    let value = match read_value(text, quantity) {
+        Err(error) => return Some(error.message(text)),
+        Ok(value) => value,
+    };
+    if length {
+        if value < 0. {
+            return Some(
+                "From end must be zero or greater. Use Other end to measure from the opposite end."
+                    .into(),
+            );
+        }
+        anchor.from_end = value;
+    } else {
+        anchor.angle = value;
+    }
+    doc.set_cylinder_hole(id, anchor);
+    let actual = doc.cylinder_hole(id)?;
+    Some(if length {
+        format!("From end {} mm", show_number(actual.from_end))
+    } else {
+        format!("Angle {}°", show_number(actual.angle))
+    })
+}

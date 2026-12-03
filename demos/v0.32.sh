@@ -203,18 +203,8 @@ with opened(boss, 'oil-boss') as w:
         equal_volume(w, tube(R, RB)-oil)
         print('ok  2 boss R %d, bore R %d: the oil hole still ends in the bore: %.3f mm3' % (R, RB, tube(R, RB)-oil), flush=True)
     w.frame('oil-hole-raised')
-    # 4. Click the round face of the boss and press Hole: the status says the way.
-    selected(w, 'Hole 1')
-    w.press('Top')
-    w.press('Fit')
-    x, y, width, height = w.canvas()
-    w.click(x+width//2+40, y+height//2)
-    w.expect('Picked: 1 face')
-    w.press('Hole')
-    w.expect('A hole on a round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole')
     w.press('Save')
     w.expect('Saved '+str(boss))
-    print('ok  4 a round face and Hole: the status tells the way', flush=True)
 saved = json.loads(boss.read_text())
 # Version 33 since v0.32.1: a Hole at sketch points keeps the side its plane is on (N-088).
 assert saved['version'] == 33, saved['version']
@@ -224,6 +214,19 @@ with opened(boss, 'oil-boss-reopened') as w:
     w.field(2, 'Up to Next')
     equal_volume(w, tube(33, 14)-(steinmetz_half(33, r)-steinmetz_half(14, r)))
 print('ok  saved at version 33 and reopened to the same part', flush=True)
+
+# A noncylindrical round face still tells the Plane / Point workflow.
+ball = out/'ball.solid'
+fixture(ball, [item(1, 'Ball',shape=dict(type='sphere', radius=15.))], 1)
+with opened(ball, 'round-face-help') as w:
+    selected(w, 'Ball')
+    equal_volume(w, 4*math.pi*15**3/3)
+    x, y, width, height = w.canvas()
+    w.click(x+width//2+10, y+height//2)
+    w.expect('Picked: 1 face')
+    w.press('Hole')
+    w.expect('A hole on this round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole')
+    print('ok  4 a ball face and Hole: the status tells the way', flush=True)
 
 # 3. The cover: a plate 100 x 4 x 60 and a rim 2 wide and 3 high joined round its top.
 cover = out/'cover.solid'

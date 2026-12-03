@@ -68,7 +68,7 @@ impl Drop for PhaseTrace {
 /// building it again (N-088). The key is the recipe itself: lowering a recipe can already
 /// cost kernel work (a drill's entries are found on its uncut stock). A body is held here
 /// only while someone else holds it (the window, or an engine's own cache).
-mod kept {
+pub(crate) mod kept {
     use super::{Arc, Mesh, Solid};
     use std::sync::{Mutex, Weak};
     const KEEP: usize = 64;
@@ -80,7 +80,7 @@ mod kept {
         solid
     }
 
-    pub(super) fn find(solid: &Solid) -> Option<Arc<Mesh>> {
+    pub(crate) fn find(solid: &Solid) -> Option<Arc<Mesh>> {
         let solid = core(solid);
         let kept = KEPT.lock().unwrap_or_else(|p| p.into_inner());
         kept.iter().rev().find(|(s, _)| s == solid).and_then(|(_, mesh)| mesh.upgrade())
@@ -547,6 +547,22 @@ impl Exact {
         }
         for name in mesh.face_names.iter_mut().chain(&mut mesh.edge_names).flatten() { explain(name); }
         for edge in &mut mesh.part_edges { explain(&mut edge.name); }
+        if mesh.round_faces.iter().any(Option::is_some) && !mesh.item_frames.is_empty() {
+            let mut adjacent = vec![Vec::new(); mesh.face_info.len()];
+            for edge in &properties.edges {
+                if let [a,b] = edge.faces.as_slice() {
+                    if let (Some(&a), Some(&b), Some(rim)) = (ids.get(a), ids.get(b),
+                        edge.points.first().zip(edge.points.get(edge.points.len() / 2)).map(|(a, b)| [*a, *b]))
+                    {
+                        if a != b {
+                            adjacent[a as usize].push((b as usize, rim));
+                            adjacent[b as usize].push((a as usize, rim));
+                        }
+                    }
+                }
+            }
+            mesh.cylinder_frames = crate::radial_hole::frames(&mesh, &adjacent, stop)?;
+        }
         mesh.volume = volume;
         mesh.area = area;
         mesh.centre = centre;
