@@ -326,10 +326,10 @@ print('ok  changing the support reports the conflicting dimension and Undo resto
 with opened(document('mesh-only-stock',[box(1,'Stock',60,10,40)]),SOLID_ENGINE='mesh') as w:
     w.press('Stock');w.expect('about ')
     w.press('Select');w.press('Top');w.key('KeyF');w.point(0,0,height=5)
-    w.expect('Picked: 1 face');w.press('Sketch on Face');w.expect('button "Finish Sketch"')
-    w.press('Convert');w.expect('Part references need an exact support body.')
-    w.finish()
-    saved=w.save()
-    assert not any(i.get('sketch',{}).get('part_curves') for i in saved['items'])
-print('ok  a triangle-only body explains the refusal and saves no reference',flush=True)
+    w.expect('Picked: 1 face');w.press('Sketch on Face')
+    ui=w.expect('This face has no lasting name. Pick a flat face on an exact body.')
+    assert 'button "Finish Sketch"' not in ui and 'button "Sketch 1"' not in ui
+    w.press('Save');w.expect('Saved '+str(w.file))
+    assert len(json.loads(w.file.read_bytes())['items'])==1
+print('ok  a triangle-only body explains the refusal and saves no sketch',flush=True)
 PY
