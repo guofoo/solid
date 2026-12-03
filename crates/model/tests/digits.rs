@@ -3,6 +3,8 @@
 //! Pappus from the saved sketch, the same integral at 1e-11, and the STEP file read back by the
 //! independent reader. All give pi x 12187.5 = 38,288.160: the body and the window are right.
 //! And on the designer's parts the window's bound on an exact volume holds with ten times to spare.
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::*;
 use solid_model::Document;
 use std::f64::consts::PI;
@@ -42,7 +44,7 @@ fn first_sketch_points(file: &Path) -> Vec<[f64; 2]> {
 
 #[test]
 fn the_knobs_revolve_is_the_formulas_by_three_checks_and_the_window_is_right() {
-    let dir = std::env::temp_dir().join(format!("solid-digits-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("digits");
     std::fs::create_dir_all(&dir).unwrap();
     for (file, formula) in [("knob.solid", PI * 12187.5), ("knob-v1.solid", PI * 8137.5)] {
         let path = root().join("crates/model/tests/digits").join(file);

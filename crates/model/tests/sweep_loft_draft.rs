@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{plane_axes, Constraint, Engine, Mesh, MeshEngine, Outline, Plane, Segment, P2};
 use solid_model::{Axis, CombineMode, Document, DrawRelation, ItemId, Kind, PatternKind, Plane3, Shape, ShapeKind};
 use std::{f64::consts::PI, sync::Arc, time::Instant};
@@ -688,7 +690,7 @@ fn a_2000_link_mixed_history_opens_builds_on_the_worker_and_saves() {
         file.push_str(&format!(r#",{{"id":{},"name":"Shell","shell":{{"source":{root},"thickness":1,"open":null}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[0,0,0],"visible":true}}"#,root+1));
         root += 1;
     }
-    let path = std::env::temp_dir().join(format!("solid-mixed-history-{}.solid", std::process::id()));
+    let place = crate::temp_place::TempPlace::new("mixed-history"); let path = place.join("mixed-history.solid");
     std::fs::write(&path, file + &end).unwrap();
     let mut opened = Document::open(&path).unwrap();
     let (done, wait) = std::sync::mpsc::channel();

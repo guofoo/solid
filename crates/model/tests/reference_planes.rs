@@ -1,3 +1,5 @@
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{Engine, MeshEngine, Outline, Plane, Segment};
 use solid_model::{
     CombineMode, Document, ItemId, PlaneFace, PlaneSupport, ReferencePlane, ShapeKind,
@@ -481,7 +483,7 @@ fn an_ambiguous_cap_keeps_its_named_plane_and_face_sketch_through_save_and_reope
         let plane = doc.add_reference_plane(ReferencePlane { support, offset: 0. }, names).unwrap();
         let attached = doc.add_sketch(top.plane);
         doc.attach_sketch(attached, stock, name, top.grid, top.plane, ([0.; 3], [0.; 3])).unwrap();
-        let path = std::env::temp_dir().join(format!("solid-ambiguous-plane-{}-{midway}.solid", std::process::id()));
+        let place = crate::temp_place::TempPlace::new(&format!("ambiguous-plane-{midway}")); let path = place.join(format!("ambiguous-plane-{midway}.solid"));
         std::fs::write(&path, doc.to_json()).unwrap();
         let mut opened = Document::open(&path).unwrap();
         opened.rename(plane, "Between caps");

@@ -1,5 +1,7 @@
 //! The interactive scripts include sketches which are edited or undone before
 //! Save. Compare those poses while the unchanged scripts actually create them.
+#[path = "../../crates/model/tests/support/temp_place.rs"]
+mod temp_place;
 use std::{fs, path::PathBuf, process::Command};
 
 // Fails unless the child ran exactly the one named test and it passed (review F, finding 11).
@@ -57,8 +59,9 @@ fn demo_sketches_agree_with_the_reference_solver() {
         .unwrap()
         .to_owned();
     let output = std::env::var_os("SOLID_DEMO_CHECK_DIR");
+    let place = crate::temp_place::TempPlace::new("demo-parity");
     let dir = output.as_ref().map(PathBuf::from).unwrap_or_else(|| {
-        std::env::temp_dir().join(format!("solid-demo-parity-{}", std::process::id()))
+        place.to_path_buf()
     });
     let mut demos: Vec<_> = fs::read_dir(root.join("demos"))
         .unwrap()

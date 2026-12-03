@@ -24,9 +24,9 @@ fn curve(d: &Document, s: u64, id: u32) -> Curve {
 }
 
 fn reopen(d: &mut Document) -> Document {
-    let file = std::env::temp_dir().join(format!(
-        "solid-sketch-edit-{}-{}.solid",
-        std::process::id(),
+    let place = crate::temp_place::TempPlace::new("sketch-edit");
+    let file = place.join(format!(
+        "sketch-edit-{}.solid",
         std::thread::current()
             .name()
             .unwrap_or("test")

@@ -18,6 +18,9 @@ pub use hole::{HoleSpec, HoleShape, HoleKind, Metric};
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
+#[path = "../tests/support/temp_place.rs"]
+mod temp_place;
+#[cfg(test)]
 mod extrusion_tests;
 
 pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, FixedFace, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
