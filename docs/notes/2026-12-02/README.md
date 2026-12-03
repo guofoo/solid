@@ -7,7 +7,7 @@ the architect's own records of reports that were delivered as messages and never
 files: `by-hand-1-survey.md`, `review-c-sketches-second-eight.md`, and the digests
 `by-hand-2-on-v0.16.md` and `by-hand-3-on-v0.30.4.md`.
 
-Last brought up to date at about 18:50 PST, in the middle of the day's work. Check `git tag`,
+Last brought up to date at about 23:00 PST, in the middle of the day's work. Check `git tag`,
 `git branch -v`, `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## What the owner said today
@@ -51,6 +51,7 @@ that was merged, in a worktree kept for that.
 | `v0.31.1` | A Hole at the points of a sketch (v0.31, inside it); an edited profile and a Revolve on its axis stay exact; Up to Next along the tool's own profile; a pattern of cuts does not run out of time. Tagged at 17:13 on `fb5618c` |
 | `v0.31.2` | Sketch habits (Codex), small true-ups, eight of review F's eleven findings. Tagged at 18:47 on `24b11c1` |
 | `v0.32` | Holes on a round face and from any edge of the part (N-083); the truth repairs (v0.31.3, inside it); the last three of review F's findings. Tagged at 19:47 on `dd7bf92`, after a first check that did not compile two tests |
+| `v0.32.1` | The repairs for the fifth by-hand session: a new feature's row at once (`cmdtime`), true digits (`digits`), no silent choices (`small2`), the reversed Hole's Up to Next (`upto3`, Codex). Tagged at 22:55 on `6aeb804` |
 
 `v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
 on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
@@ -80,18 +81,22 @@ branch (`exacttime`: one exact build of up to 120 s of CPU in place of attempts 
 15 s), which was sent that fact in its merge round; the tag follows that merge and a new
 release check.
 
-State at 18:50. Tagged: `v0.31.1` (17:13, `fb5618c`) and `v0.31.2` (18:47, `24b11c1`). On
-`main` after that: the truth repairs (`truth2`, v0.31.3 in the changelog) and v0.32, holes
-on a round face and from any edge, with the last three of review F's findings (`v032`); the
-release check for v0.32 runs on `3e775d6`. Running: the fifth by-hand session (Claude; brief
-in `rulings/by-hand-5-brief.md`, work folder `tester5` in the session's scratch folder, the
-build in `.worktrees/tester` at `3e775d6`); `habits2` (Codex, session
-`01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, `.worktrees/audit`: sketch commands that work
-command first, patterns in two directions, Mid Plane); `uithread` (Codex, a new session in
-`.worktrees/v017`: the UI thread's heavy paths). Engineers: two Codex at a time and Claude
-for the rest (N-084). Every change under `vendor/` is reviewed by the architect (N-085):
-five facade commits so far, on `exact1` and `exacttime`, all accepted; the kernel proper has
-not been changed.
+State at 23:00. Tagged today after v0.30.6: `v0.31.1` (17:13), `v0.31.2` (18:47), `v0.32`
+(19:47), `v0.32.1` (22:55, `6aeb804`). On `main` after that: the UI thread branch
+(`uithread`, merged at 22:16 after two passes of review G) and its follow-up (`uithread2`,
+22:53), as v0.32.2 in the changelog; not yet through a release check. Running: `habits2`
+(Codex, session `01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, `.worktrees/audit`): v0.33,
+commands that work command first, in its last merge round; its file version is 34. Next for
+that engineer: the sketch findings of the fifth by-hand session (a typed outline that is
+not over-defined, a ring of points, the pick under a dimension's label, zoom at the pointer,
+Horizontal and Vertical between points, typed sizes that are dimensions). Other Codex
+sessions that can be resumed: Up to Next, `01a232d8-b29d-72f0-9919-f6ab05b24a21`,
+`.worktrees/v019`; the UI thread, `01a239a8-ac64-70a2-b29b-250524857319`, `.worktrees/v017`.
+Left open from `cmdtime`: a safety net for patterns and extrusions that run out of time;
+cuts over several parts are still checked exactly on the command's own worker. Engineers:
+two Codex at a time and Claude for the rest (N-084). Every change under `vendor/` is
+reviewed by the architect (N-085): five facade commits so far, all accepted; the kernel
+proper has not been changed.
 
 **The first release check for v0.32 failed at 19:10**, on `f326016`: all 32 demo scripts
 passed, and the test run did not compile. Two tests written on other branches (`trueups`:
