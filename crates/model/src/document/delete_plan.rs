@@ -170,15 +170,8 @@ impl Document {
             } else if matches!(item.kind, Kind::Combine { .. }) { Reference::Tool } else { Reference::Sketch };
             out.push((kind, input));
         }
-        if let Some(link) = item.plane_link { out.push((Reference::PlaneLink, link.plane)); }
-        if let Some(sketch) = item.sketch() {
-            if let Some(a) = &sketch.attachment { out.push((Reference::Attachment, a.target)); }
-            if let Some((stock, _)) = sketch.fixed_stock { out.push((Reference::FixedStock, stock)); }
-            out.extend(sketch.projected_sources.values().flatten().map(|&t| (Reference::Projection, t)));
-        }
-        if let Some(plane) = item.reference_plane() {
-            out.extend(plane.support.faces().iter().map(|f| (Reference::PlaneSupport, f.target)));
-        }
+        // What it stands on besides its inputs: the same list the history waits on.
+        out.extend(item.supports());
         for name in item.pick_names.iter().flatten() { out.extend(named_items(name)); }
         // A Hole on a round face is measured from an end of the face: any feature between the
         // face's maker and the Hole may make that end.
@@ -552,5 +545,30 @@ mod tests {
         use Reference::*;
         let all: HashSet<_> = [Stock, Seed, Tool, Sketch, Face, EdgeEnd, Attachment, PlaneSupport, PlaneLink, FixedStock, Projection, CylinderEnd].into();
         assert_eq!(kinds, all);
+    }
+
+    #[test]
+    fn what_a_row_waits_for_and_what_it_is_built_on_are_one_relation_read_both_ways() {
+        // B waits for A when A fails (`support_ids`, the history) exactly when B holds a support
+        // reference to A here; and B is built on A when A is deleted with its body. The one pair
+        // that differs on purpose: A a finish (a Fillet) that B's face sits on. When A fails, B
+        // waits; when A is deleted, its body passes on and B is re-pointed to it, not deleted.
+        let d = every_reference();
+        let supports = [Reference::Attachment, Reference::Projection, Reference::FixedStock, Reference::PlaneLink, Reference::PlaneSupport];
+        let mut pairs = 0;
+        for item in d.items() {
+            let waits: HashSet<_> = d.support_ids(item.id).into_iter().collect();
+            let held: HashSet<_> = d.references_of(item.id).into_iter()
+                .filter(|(kind, _)| supports.contains(kind)).map(|(_, other)| other).collect();
+            assert_eq!(waits, held, "{}", item.name);
+            for other in waits {
+                pairs += 1;
+                let asked = plan(&d, &[other]);
+                if !d.is_stock_feature(other) {
+                    assert!(asked.rows.contains(&item.id), "{} waits for {}", item.name, d.item(other).unwrap().name);
+                }
+            }
+        }
+        assert!(pairs >= 3, "{pairs}");
     }
 }
