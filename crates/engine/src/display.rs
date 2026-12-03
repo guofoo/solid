@@ -105,6 +105,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
         area: 0.0,
         centre: [0.0; 3],
         facets: None,
+        fitted: Default::default(),
         lost_display_facets: triangles.iter().any(|t| {
             let before = t.map(|i| points[i as usize]);
             let after = before.map(|p| p.map(|v| (v as f32) as f64));

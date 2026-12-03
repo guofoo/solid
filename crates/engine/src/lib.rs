@@ -388,6 +388,8 @@ pub struct Mesh {
     pub lost_display_facets: bool,
     /// A body built from triangles: how far its facets fall short of its round faces (N-088).
     pub(crate) facets: Option<digits::Facets>,
+    /// An exact body: what its fitted edges can move, N-088 ([`digits::Fitted`]).
+    pub(crate) fitted: digits::Fitted,
 }
 
 /// Why a solid could not be built, including the subject when the builder knows it.

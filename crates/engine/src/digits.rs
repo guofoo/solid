@@ -17,6 +17,11 @@ use crate::{Mesh, P3};
 pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
 /// An exact volume's rounding, as a share of the body's whole area times its size.
 pub const EXACT_ROUNDING: f64 = 1e-14;
+/// How far an edge the kernel fitted (one that is not a line or a circle) is taken to lie from
+/// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm): the
+/// kernel's own zone tolerance, four times the most measured on the faces it can be
+/// (2.6e-6 mm, on a cylinder drilled across by another, `tests/fitted_edges.rs`).
+pub const ASSUMED_FIT: f64 = 1e-5;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
 /// A body built from triangles: its facets' shortfall from its round faces is worked out from
@@ -85,6 +90,64 @@ impl Bounded {
     }
 }
 
+/// What the edges the kernel fitted can move: the area of the strips by which they can move
+/// the faces they bound (mm2), and that area times how far each strip lies from the middle of
+/// the body (mm3).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Fitted {
+    pub(crate) area: f64,
+    pub(crate) volume: f64,
+}
+
+/// What the edges the kernel fitted can move ([`Fitted`]): for each edge that is not a line or
+/// a circle (where two cylinders cross, say), its length times how far its points lie from
+/// each of its two faces, measured on its samples where the face is known by formula (a plane,
+/// a cylinder), else [`ASSUMED_FIT`]; for the volume, times the farthest of its points from the
+/// middle of the body's box.
+///
+/// The kernel keeps such an edge as a curve fitted to the true intersection and trims each face
+/// by it, and the volume it integrates misses the true one by what such strips enclose. Drilled
+/// through a cylinder of radius 10 by one of radius 2, the samples miss the first by 9.5e-7 mm
+/// and the second by 2.5e-6, and the volume misses its closed form by 2.9e-4 mm3 when the drill
+/// runs along Z, 1.45e-4 at 45 degrees and 4e-8 along X: as the square of the drill's share
+/// along Z (`tests/fitted_edges.rs`). The miss does not change when the body is moved a metre;
+/// that the integral is taken about a point near the body's middle is an assumption, which the
+/// reviewer's family of hubs bears out with ten times to spare (`crates/model/tests/fitted_edges.rs`).
+pub(crate) fn fitted_trims(
+    edges: &[makepad_csg_graph::BrepEntity],
+    faces: &[makepad_csg_graph::BrepEntity],
+    cylinders: &std::collections::HashMap<u32, (P3, P3, f64)>,
+    [lo, hi]: [P3; 2],
+) -> Fitted {
+    use crate::display::{dot, sub};
+    let middle = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.);
+    let planes: std::collections::HashMap<u32, (P3, P3)> = faces.iter().filter_map(|f| Some((f.id, (f.at, f.normal?)))).collect();
+    let miss = |face: u32, points: &[P3]| -> f64 {
+        if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
+            points.iter().map(|p| {
+                let d = sub(*p, centre);
+                let along = dot(d, axis);
+                let radial = sub(d, axis.map(|v| v * along));
+                (dot(radial, radial).sqrt() - radius).abs()
+            }).fold(0., f64::max)
+        } else if let Some(&(at, normal)) = planes.get(&face) {
+            points.iter().map(|p| dot(sub(*p, at), normal).abs()).fold(0., f64::max)
+        } else {
+            ASSUMED_FIT
+        }
+    };
+    let mut fitted = Fitted::default();
+    for e in edges.iter().filter(|e| e.kind != "line" && e.kind != "circle") {
+        let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
+        let reach = e.points.iter().map(|p| { let d = sub(*p, middle); dot(d, d).sqrt() }).fold(0., f64::max);
+        if strip.is_finite() && reach.is_finite() {
+            fitted.area += strip;
+            fitted.volume += strip * reach;
+        }
+    }
+    fitted
+}
+
 impl Mesh {
     /// The body's size: the diagonal of its box (mm).
     fn size(&self) -> f64 {
@@ -110,12 +173,12 @@ impl Mesh {
     /// the body is exact. `None` for a body built from triangles.
     pub fn volume_error(&self) -> Option<f64> {
         let size = self.size();
-        self.exact.then(|| (EXACT_VOLUME_ERROR * self.integrated_area() + EXACT_ROUNDING * self.area.abs()) * size)
+        self.exact.then(|| (EXACT_VOLUME_ERROR * self.integrated_area() + EXACT_ROUNDING * self.area.abs()) * size + self.fitted.volume)
     }
 
     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
     pub fn area_error(&self) -> Option<f64> {
-        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs())
+        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs() + self.fitted.area)
     }
 
     /// How far each coordinate of [`Mesh::centre`] can be off (mm), when the body is exact: the
