@@ -64,6 +64,7 @@ impl State {
     }
 
     pub(crate) fn cylinder_hole_guide(&self, id: ItemId) -> Option<CylinderHoleGuide> {
+        self.doc.cylinder_hole(id)?;
         let source = self.doc.inputs_of(id).first()?.id;
         self.doc
             .cylinder_hole_guide(id, self.hole_inputs.get(&source)?)

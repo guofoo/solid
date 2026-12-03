@@ -210,7 +210,9 @@ impl App {
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_sketch_point_picking(s.hole_picking());
         viewport.set_picked_parts(cx, s.highlighted_parts());
-        if s.editor.is_none() {
+        let radial = s.selection.iter().chain(s.props_item.iter())
+            .any(|&id| s.doc.cylinder_hole(id).is_some());
+        if s.editor.is_none() && (s.doc.has_planes() || radial) {
             self.refresh_measure_overlay(cx);
         }
     }
