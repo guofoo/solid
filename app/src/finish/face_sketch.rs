@@ -50,7 +50,7 @@ impl State {
             self.sketch_frames.remove(&id);
             return Ok(message);
         }
-        let pose = solid_engine::placement_from_matrix(features::world_matrix(&self.doc, body));
+        let pose = solid_engine::placement_from_matrix(self.doc.world_matrix(body));
         let (p, r) = compose_placements(pose, local);
         let fixed = at.support.is_none();
         self.doc.begin_group();

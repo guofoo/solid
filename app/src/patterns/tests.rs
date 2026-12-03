@@ -1100,7 +1100,7 @@ fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
         assert_eq!(s.doc.item(id).unwrap().kind.whole_body(), Some(false));
         assert_eq!(s.rollback_body(), Some(id));
         assert_eq!(s.doc.inputs_of(id)[0].id, hole);
-        let m = crate::features::world_matrix(&s.doc, id);
+        let m = s.doc.world_matrix(id);
         for (x, y) in m
             .iter()
             .flatten()

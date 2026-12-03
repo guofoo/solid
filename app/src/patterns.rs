@@ -363,7 +363,7 @@ impl State {
         let item = self.doc.item(body)?;
         if self.doc.parent_of(body).is_none() { return Some(std::borrow::Cow::Borrowed(item)); }
         let mut world = item.clone();
-        (world.position, world.rotation) = solid_engine::placement_from_matrix(super::features::world_matrix(&self.doc, body));
+        (world.position, world.rotation) = solid_engine::placement_from_matrix(self.doc.world_matrix(body));
         Some(std::borrow::Cow::Owned(world))
     }
 
@@ -636,7 +636,7 @@ impl State {
                         }).map(str::to_owned),
                 };
                 let world = (item.position, item.rotation);
-                let parent = super::features::world_in_parent(&self.doc,body);
+                let parent = self.doc.world_in_parent(body);
                 let Some(id) = self.doc.wrap_body(body, |doc| {
                     if parent.is_some() { doc.set_position(body, world.0); doc.set_rotation(body, world.1); }
                     let id = creation.insert(doc, body)?;

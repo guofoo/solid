@@ -49,6 +49,7 @@ mod sections;
 mod sweep;
 mod draft;
 mod placement;
+pub mod rotation;
 mod face_plane;
 mod part_reference;
 mod mesh_pick;
@@ -67,7 +68,10 @@ pub use display_worker::DisplayWorker;
 #[cfg(test)]
 mod tests;
 
-pub use placement::{compose_placements, placement_from_matrix, sketch_placement_on_face};
+pub use placement::{
+    compose_placement_matrices, compose_placements, inverse_placement_matrix, placed_plane_axes,
+    placement_from_matrix, sketch_placement_on_face, PlacementMatrix, IDENTITY_PLACEMENT,
+};
 pub use mesh_engine::{placement_matrix, MeshEngine};
 pub use sketch::*;
 pub use sweep::{sweep_bounds, validate_sweep};

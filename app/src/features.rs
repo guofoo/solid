@@ -4,7 +4,7 @@ use solid_engine::{BuildError, Engine, Outline, Solid};
 use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, RevolveAxis, Sketch};
 use std::collections::HashSet;
 use solid_viewport::{
-    math::{IDENTITY, M34},
+    math::M34,
     SketchLook, SketchPlane,
 };
 
@@ -95,40 +95,9 @@ pub fn edit_axis(doc: &mut Document, feature: ItemId, sketch_id: ItemId, text: &
     }
 }
 
-pub fn world_matrix(doc: &Document, id: ItemId) -> M34 {
-    world_matrix_from(doc,id,None)
-}
-fn world_matrix_from(doc:&Document, mut id:ItemId, mut frame:Option<&solid_engine::SketchFrame>) -> M34 {
-    let mut world = IDENTITY;
-    while let Some(item) = doc.item(id) {
-        let (p,r)=frame.take().map_or((item.position,item.rotation),|f|(f.position,f.rotation));
-        let parent = solid_engine::placement_matrix(p,r);
-        world = std::array::from_fn(|i| {
-            std::array::from_fn(|j| {
-                (0..3).map(|k| parent[i][k] * world[k][j]).sum::<f64>() + if j == 3 { parent[i][3] } else { 0. }
-            })
-        });
-        let Some(next) = doc.parent_of(id) else { break };
-        id = next;
-    }
-    world
-}
-// Placement for a newly inserted world-space tool under the stock’s old parent.
-pub(super) fn world_in_parent(doc: &Document, body: ItemId) -> Option<([f64;3], [f64;3])> {
-    let m = world_matrix(doc, doc.parent_of(body)?);
-    let inverse = std::array::from_fn(|i| std::array::from_fn(|j| if j < 3 { m[j][i] }
-        else { -(0..3).map(|k| m[k][i]*m[k][3]).sum::<f64>() }));
-    Some(solid_engine::placement_from_matrix(inverse))
-}
-
 pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
-    let (u, v, _) = solid_engine::plane_axes(plane);
-    let rotate = |p: [f64; 3]| std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum());
-    SketchPlane {
-        origin: m.map(|row| row[3]),
-        u: rotate(u),
-        v: rotate(v),
-    }
+    let (u, v, _) = solid_engine::placed_plane_axes(m, plane);
+    SketchPlane { origin: m.map(|row| row[3]), u, v }
 }
 
 pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String> {
@@ -202,7 +171,7 @@ impl State {
     pub(super) fn sketch_matrix(&self,id:ItemId) -> M34 {
         let base = self.doc.base_plane_sketch_frame(id);
         let frame = base.as_ref().or_else(|| self.sketch_frames.get(&id).filter(|_| self.doc.sketch_has_support(id)));
-        world_matrix_from(&self.doc,id,frame)
+        self.doc.world_matrix_with_sketch_frame(id, frame)
     }
 
     pub fn new_sketch(&mut self, plane: Plane) -> String {
@@ -800,7 +769,7 @@ mod tests {
         s.doc.set_position(f, [0., 3., 0.]);
         s.doc.set_rotation(f, [0., 0., 90.]);
         s.doc.set_position(cut, [7., 0., 0.]);
-        let plane = sketch_plane(world_matrix(&s.doc, a), Plane::Xy);
+        let plane = sketch_plane(s.doc.world_matrix(a), Plane::Xy);
         for (got, want) in [
             (plane.origin, [7., 5., 0.]),
             (plane.u, [0., 1., 0.]),

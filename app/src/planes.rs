@@ -131,7 +131,7 @@ impl State {
                 } else {
                     continue;
                 };
-                let matrix = features::world_matrix(&self.doc, built_id);
+                let matrix = self.doc.world_matrix(built_id);
                 let ranges = [body.mesh.min, body.mesh.max];
                 for corner in 0..8 {
                     let point = apply(
@@ -217,7 +217,7 @@ impl App {
                 let Part::Face(i) = hit.part else {
                     return Err("Pick one or two flat faces for a plane".into());
                 };
-                let matrix = features::world_matrix(&self.s.doc, hit.body);
+                let matrix = self.s.doc.world_matrix(hit.body);
                 let (position, rotation) = solid_engine::placement_from_matrix(matrix);
                 if !self.s.bodies[&hit.body].current {
                     return Err("Wait for the body to finish building, then try Plane again".into());

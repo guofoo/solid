@@ -170,7 +170,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
         );
         s.sketch_on_face().unwrap();
         let sk = s.selection[0];
-        let frame = features::world_matrix(&s.doc, sk);
+        let frame = s.doc.world_matrix(sk);
         let origin = solid_viewport::math::origin(&frame);
         assert!((origin[0] - 50.).abs() < 1e-8);
         s.doc
@@ -195,7 +195,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
         let inputs = s.doc.inputs_of(result);
         assert_eq!(inputs[0].id, b);
         assert_eq!(s.doc.parent_of(sk), Some(inputs[1].id));
-        let after = features::world_matrix(&s.doc, sk);
+        let after = s.doc.world_matrix(sk);
         for (a, b) in frame.iter().flatten().zip(after.iter().flatten()) {
             assert!((a - b).abs() < 1e-8);
         }

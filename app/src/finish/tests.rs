@@ -274,7 +274,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
         let (mut s, b, mesh) = box_scene();
         s.doc.set_rotation(b, [24., 67., -33.]);
         s.doc.set_position(b, [44., -12., 89.]);
-        let body = features::world_matrix(&s.doc, b);
+        let body = s.doc.world_matrix(b);
         let face = &mesh.face_info[i];
         let normal = face.normal.unwrap();
         pick_face(&mut s, b, i, face.middle);
@@ -284,7 +284,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
         let id = editor.id;
         assert_eq!(s.selection, [id]);
         assert!(s.doc.parent_of(id).is_none());
-        let matrix = features::world_matrix(&s.doc, id);
+        let matrix = s.doc.world_matrix(id);
         let frame = features::sketch_plane(matrix, features::sketch(&s.doc, id).unwrap().plane);
         let world_normal = sub(apply(&body, normal), apply(&body, [0.; 3]));
         assert!(dot(cross(frame.u, frame.v), world_normal) > 1. - 1e-10);
@@ -305,7 +305,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
             }
         }
         s.doc.set_position(b, [0.; 3]);
-        assert_eq!(features::world_matrix(&s.doc, id), matrix);
+        assert_eq!(s.doc.world_matrix(id), matrix);
         s.doc.undo();
         s.doc.undo();
         assert_eq!(s.doc.items(), before);

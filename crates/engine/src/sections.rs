@@ -1,7 +1,7 @@
 //! Placed sketch frames and loft sections. The graph loft works in one XY frame.
 use crate::mesh_engine::check_cancelled;
 use crate::display::{cross, dot, sub};
-use crate::{placement_matrix, plane_axes, BuildError, Plane, Profile, Segment, P2, P3};
+use crate::{placed_plane_axes, placement_matrix, BuildError, Plane, Profile, Segment, P2, P3};
 use makepad_csg_graph as csg;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,10 +14,7 @@ pub struct SketchFrame {
 impl SketchFrame {
     /// Horizontal, vertical and normal axes in the placed coordinates.
     pub fn axes(self) -> (P3, P3, P3) {
-        let m = placement_matrix([0.; 3], self.rotation);
-        let turn = |p: P3| m.map(|r| dot([r[0], r[1], r[2]], p));
-        let (u, v, n) = plane_axes(self.plane);
-        (turn(u), turn(v), turn(n))
+        placed_plane_axes(placement_matrix([0.; 3], self.rotation), self.plane)
     }
     pub(crate) fn valid(self) -> bool {
         self.rotation.iter().chain(&self.position).all(|x| x.is_finite())

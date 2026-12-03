@@ -423,7 +423,7 @@ impl State {
         };
         let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
             else { self.doc.new_feature_tag(label) };
-        let [x,y,z,_] = super::features::world_matrix(&self.doc, body)[1];
+        let [x,y,z,_] = self.doc.world_matrix(body)[1];
         tag.set_display_up([x,y,z]);
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
@@ -543,7 +543,7 @@ impl State {
             Curve::Circle { center, radius } => (center, radius),
         };
         let [u, v] = dimensions::lookup(&sketch.points, p)?;
-        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
+        let frame = features::sketch_plane(self.doc.world_matrix(id), sketch.plane);
         let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
         let normal = cross(frame.u, frame.v);
         let candidates: Vec<_> = self.displayed_items().into_iter().filter_map(|root| {

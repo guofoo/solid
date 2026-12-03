@@ -40,6 +40,7 @@ mod planes;
 use parts::PickedPart;
 mod replacement;
 mod revolve_axis;
+#[cfg(test)]
 mod rotate;
 mod sections;
 mod sketch_tools;
