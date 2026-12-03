@@ -123,6 +123,9 @@ impl App {
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             self.cancel_mirror_pick(cx);
         }
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane) {
+            self.cancel_plane_pick(cx);
+        }
         // A command may race the signal from a worker that just died.
         let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
             self.s.take_command_worker_failures()

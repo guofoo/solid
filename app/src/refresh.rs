@@ -196,6 +196,7 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
         self.sync_mirror_pick(cx);
+        self.sync_plane_pick(cx);
         let s = &self.s;
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);

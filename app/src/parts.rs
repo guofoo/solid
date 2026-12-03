@@ -137,7 +137,8 @@ impl State {
     /// waiting for its plane, a hole from two edges, a section's face.
     pub(super) fn pick_tool_active(&self) -> bool {
         self.part_picking() && self.editor.is_none()
-            && (self.feature_pick.is_some() || self.mirror_waiting() || self.edge_hole.is_some() || self.section_face_pending())
+            && (self.feature_pick.is_some() || self.mirror_waiting() || self.plane_waiting() || self.edge_hole.is_some()
+                || self.section_face_pending())
     }
 
     fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
@@ -316,6 +317,8 @@ impl App {
             self.choose_section_face(cx, Some((hit.body,hit.part)));
         } else if self.s.mirror_waiting() {
             self.mirror_face(cx, hit);
+        } else if self.s.plane_waiting() {
+            self.plane_face(cx, hit, additive);
         } else if self.s.measuring() {
             self.measure_click(cx,measurement::Hit {body:hit.body,point:hit.point,part:Some(hit.part)});
         } else {

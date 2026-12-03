@@ -261,6 +261,9 @@ impl App {
                 }
                 return;
             }
+            if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
+                return;
+            }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
                 self.cancel_mirror_pick(cx);
                 self.status(cx, "Mirror cancelled");
