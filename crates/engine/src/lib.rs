@@ -16,7 +16,7 @@ pub use combination::CombinationReport;
 mod exact;
 mod exact_cost;
 mod digits;
-pub use digits::{rounded_within, shown_step};
+pub use digits::{rounded_within, shown_step, APPROXIMATE_CENTRE_ERROR, APPROXIMATE_VOLUME_ERROR};
 pub use exact_cost::{exact_cost, ExactCost};
 #[doc(hidden)]
 pub use exact::integral::integrate_exact;

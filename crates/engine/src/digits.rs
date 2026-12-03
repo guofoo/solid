@@ -19,6 +19,12 @@ pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
 pub const EXACT_ROUNDING: f64 = 1e-14;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
+/// A body built from triangles is written to the whole mm3 and the whole mm2, and says "about":
+/// its round faces are facets (72 a turn), so no decimal of its volume or area is true. Its
+/// mass carries no more digits than that volume (half a mm3 either way).
+pub const APPROXIMATE_VOLUME_ERROR: f64 = 0.5;
+/// A body built from triangles: its centre is written to a tenth of a mm, not to three decimals.
+pub const APPROXIMATE_CENTRE_ERROR: f64 = 0.05;
 
 impl Mesh {
     /// The body's size: the diagonal of its box (mm).

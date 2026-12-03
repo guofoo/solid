@@ -308,6 +308,17 @@ impl Document {
             || self.extrusion_settings(body).is_some_and(|s| self.attached_extrusion_result(s.tool) == Some(body))
     }
 
+    /// A feature that a pattern or mirror can repeat where it stands in its part's history,
+    /// with later features kept after the repeat: an extrusion or rib from a sketch on the part,
+    /// a Hole of any kind (on a face, at a sketch's points, from a plane), or a repeat of these.
+    pub fn repeats_in_place(&self, body: ItemId) -> bool {
+        let Some(item) = self.item(body) else { return false };
+        self.is_attached_repeat(body)
+            || matches!(item.kind, Kind::Hole { .. })
+            || item.kind.whole_body() == Some(false)
+                && self.inputs_of(body).first().is_some_and(|seed| self.repeats_in_place(seed.id))
+    }
+
     pub fn default_whole_repeat(&self, body: ItemId) -> bool {
         !self.is_attached_repeat(body) && self.item(body).is_none_or(|item| item.kind.default_whole_pattern())
     }

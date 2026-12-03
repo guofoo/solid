@@ -46,7 +46,8 @@ impl BodyMeasures {
 
     fn area_and_centre(self, world: &M34) -> String {
         let area = if self.exact { show_within(self.area, self.area_error) } else { show_number(self.area.round()) };
-        let [x, y, z] = apply(world, self.centre).map(|c| show_within(c, self.centre_error));
+        let centre_error = if self.exact { self.centre_error } else { Some(solid_engine::APPROXIMATE_CENTRE_ERROR) };
+        let [x, y, z] = apply(world, self.centre).map(|c| show_within(c, centre_error));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
         } else {
@@ -71,16 +72,27 @@ impl State {
             result.name, base.name, show_number(base.density), others.join("; ")))
     }
 
+    /// The measures of the body the panel shows for `item`: the one its sizes and volume are
+    /// read from, so that its mass, area and centre come from the same body. A feature inside
+    /// a part is measured by its own evaluation, never by a preview left from when it was made.
+    pub(super) fn shown_measures(&self, item: &Item) -> Option<BodyMeasures> {
+        let inner = self.doc.parent_of(item.id).is_some() && self.repair_input() != Some(item.id);
+        if inner && !self.bodies.get(&item.id).is_some_and(|body| !body.current) {
+            return self.nested_measures.get(&item.id).cloned();
+        }
+        match self.bodies.get(&item.id) {
+            Some(body) if body.current => Some(BodyMeasures::from_mesh(&body.mesh)),
+            Some(_) => None,
+            None => self.nested_measures.get(&item.id).cloned(),
+        }
+    }
+
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
-        let (volume, exact, error) = match self.bodies.get(&item.id) {
-            Some(body) if body.current => (body.mesh.volume, body.mesh.exact, body.mesh.volume_error()),
-            Some(_) => return None,
-            None => {
-                let measures = self.nested_measures.get(&item.id)?;
-                (measures.volume, measures.exact, measures.volume_error)
-            }
-        };
+        let measures = self.shown_measures(item)?;
+        let (volume, exact) = (measures.volume, measures.exact);
+        // A body of triangles is written to the whole mm3; its mass carries no more digits.
+        let error = if exact { measures.volume_error } else { Some(solid_engine::APPROXIMATE_VOLUME_ERROR) };
         let grams = (volume / 1000.) * item.density;
         if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
         let error = error.map(|e| e / 1000. * item.density.abs());
@@ -92,11 +104,7 @@ impl State {
         if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
         }
-        let measures = match self.bodies.get(&item.id) {
-            Some(body) if body.current => BodyMeasures::from_mesh(&body.mesh),
-            Some(_) => return None,
-            None => self.nested_measures.get(&item.id)?.clone(),
-        };
+        let measures = self.shown_measures(item)?;
         Some(measures.area_and_centre(&self.doc.world_matrix(item.id)))
     }
 }
@@ -508,4 +516,110 @@ fn cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status
             assert_eq!(reopened.item(s.selection[0]).unwrap().density,3.);
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from() {
+    // The README's reader: Linear Pattern 1, inserted below Union 1, read "volume 57031.035 mm3"
+    // beside "Mass about 447.712 g": the mass and the area came from the pattern's preview,
+    // left in the root bodies when it was made, and the volume from its own evaluation.
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let pin = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_shape(pin, Shape::Cylinder { radius: 5., height: 40. });
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, pin]).unwrap();
+    let cap = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(cap, [0., 25., 0.]);
+    let root = s.doc.combine(CombineMode::Union, &[cut, cap]).unwrap();
+    assert_eq!(s.doc.parent_of(cut), Some(root));
+    s.doc.set_density(cut, 7.85);
+    let solid = s.doc.solid_of(cut).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    assert!(exact.exact && !preview.exact);
+    s.cache_measure(cut, &exact);
+    s.bodies.insert(cut, BuiltBody { current: true, view: Arc::new(view_mesh(&preview)), mesh: preview });
+    let item = s.doc.item(cut).unwrap().clone();
+    let measure = s.measure(&item);
+    assert!(measure.contains(", volume ") && !measure.contains("about"), "{measure}");
+    for line in [s.body_mass(&item).unwrap(), s.mass_note(&item).unwrap()] {
+        assert!(!line.contains("about") && !line.contains("approximate"), "{line} beside {measure}");
+    }
+    let grams = exact.volume / 1000. * 7.85;
+    assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_within(grams, exact.volume_error().map(|e| e / 1000. * 7.85))));
+}
+
+#[cfg(test)]
+#[test]
+fn every_number_of_a_body_of_triangles_says_about_and_none_has_three_decimals() {
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    let ball = s.doc.add(ShapeKind::Sphere);
+    s.doc.set_position(ball, [3.3, 7.1, 1.7]);
+    let root = s.doc.combine(CombineMode::Union, &[base, ball]).unwrap();
+    s.doc.set_density(root, 7.85);
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(root).unwrap()).unwrap();
+    assert!(!mesh.exact);
+    s.accept_body(root, Ok(mesh.clone()));
+    let item = s.doc.item(root).unwrap().clone();
+    let measure = s.measure(&item);
+    assert!(measure.contains(&format!("about {} mm3", show_number(mesh.volume.round()))), "{measure}");
+    assert!(measure.contains("(approximate: a ball inside a combination is built from triangles)"), "{measure}");
+    let mass = s.body_mass(&item).unwrap();
+    // Whole mm3 at 7.85 g/cm³ is a step of 0.01 g: never the third decimal.
+    let grams = mesh.volume / 1000. * 7.85;
+    assert_eq!(mass, format!("Mass about {} g", show_number((grams * 100.).round() / 100.)));
+    let note = s.mass_note(&item).unwrap();
+    assert!(note.starts_with(&format!("about {} mm2, centre (", show_number(mesh.area.round()))), "{note}");
+    let centre = note.split_once("centre (").unwrap().1.split_once(')').unwrap().0;
+    for c in centre.split(", ") {
+        assert!(c.split_once('.').is_none_or(|(_, d)| d.len() == 1), "{note}");
+    }
+    assert!(note.ends_with("(approximate)"), "{note}");
+}
+
+#[cfg(test)]
+#[test]
+fn a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done() {
+    // The README's reader: once a density was set on a part, "Union 2 takes Fillet 1's density,
+    // 7.85 g/cm³; Extrude 4's 1 g/cm³ is not used" and its like came before or in place of every
+    // status, and "Created Linear Pattern 1" and "Depth 25 mm" were never shown.
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let pin = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, pin]).unwrap();
+    let cap = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(cap, [0., 25., 0.]);
+    let root = s.doc.combine(CombineMode::Union, &[cut, cap]).unwrap();
+    apply_field(&mut s.doc, root, Field::Density, "7.85");
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(root).unwrap());
+    s.accept_body(root, mesh);
+    s.cache_measure(cut, &MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap());
+    let union = s.doc.item(root).unwrap().name.clone();
+    // The panel keeps it.
+    assert!(s.combination_notice(root).is_some_and(|n| n.contains("7.85 g/cm³")), "{:?}", s.combination_notice(root));
+    // The status does not: not after a build, nor on selecting the row.
+    assert_eq!(s.change_notice(root), None);
+    s.selection = vec![root];
+    assert_eq!(s.selection_status(), format!("Selected {union}"));
+    // What a build found about the geometry is still the answer to the edit.
+    s.doc.set_position(pin, [0., 0., 200.]);
+    s.accept_body(root, MeshEngine::new().build(&s.doc.solid_of(root).unwrap()));
+    s.cache_measure(cut, &MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap());
+    assert_eq!(s.change_notice(cut).as_deref(), Some("The cut removes no material"));
+    // Joining two bodies of different densities says first what it made.
+    let a = s.doc.add(ShapeKind::Box);
+    let b = s.doc.add(ShapeKind::Box);
+    s.doc.set_density(b, 2.);
+    s.doc.set_position(b, [10., 0., 0.]);
+    s.selection = vec![a, b];
+    let made = s.combine_selected(CombineMode::Union);
+    assert!(made.starts_with("Union 2 of 2 bodies. Union 2 takes Box 3's density"), "{made}");
 }

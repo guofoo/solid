@@ -433,7 +433,12 @@ impl App {
                         (target, value.clone())
                     };
                     if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
-                        self.ui.widget(cx,&[button]).set_visible(cx,field_choices::Choices::for_field(&item.kind,target).is_some());
+                        let choices = field_choices::Choices::for_field(&item.kind,target);
+                        self.ui.widget(cx,&[button]).set_visible(cx,choices.is_some());
+                        if let Some(name) = choices.map(|c| c.button_name(&item.kind, target)) {
+                            let mut button = self.ui.button(cx,&[button]);
+                            script_apply_eval!(cx, button, { a11y_name: #(name) });
+                        }
                     }
                     self.show_field(cx, field, target, value);
                 }

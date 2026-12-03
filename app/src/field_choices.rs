@@ -37,6 +37,22 @@ impl Choices {
         })
     }
 
+    /// The name of the button that opens this list, as a screen reader and the scripts see it:
+    /// named for its field, never for the slot the field happens to sit in.
+    pub(super) fn button_name(self, kind: &Kind, field: Field) -> &'static str {
+        match (self, field) {
+            (Self::End(_), _) => "Choose end",
+            (Self::HoleDepth, _) => "Choose depth",
+            (Self::HoleKind, _) => "Choose hole kind",
+            (Self::Metric, _) => "Choose screw size",
+            (Self::Axis, Field::Size(3)) => "Choose second axis",
+            (Self::Axis, _) => "Choose axis",
+            (Self::Plane, _) if matches!(kind, Kind::Mirror { .. }) => "Choose mirror plane",
+            (Self::Plane, _) => "Choose base plane",
+            (Self::Revolve(_), _) => "Choose revolve axis",
+        }
+    }
+
     fn labels(self, doc: &Document, shown: &str) -> Vec<String> {
         use solid_model::{ExtrusionEnd, HoleKind, Metric};
         let mut labels: Vec<&str> = match self {
@@ -317,6 +333,33 @@ mod tests {
             );
         }
     }
+    #[test]
+    fn every_list_button_is_named_for_its_field_not_for_its_slot() {
+        // The README's reader: the button that opens a Hole's Depth list was named "Choose axis".
+        let mut doc = Document::default();
+        let plate = doc.add(ShapeKind::Box);
+        let hole = doc.hole(plate, 2., None, FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+        let row = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 3., count: 2 }).unwrap();
+        let mirror = doc.mirror(row, Plane3::Xy, 0., true).unwrap();
+        let stock = doc.add(ShapeKind::Box);
+        let tool = doc.add(ShapeKind::Cylinder);
+        let cut = doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+        let name = |id: ItemId, field: Field| {
+            let kind = &doc.item(id).unwrap().kind;
+            Choices::for_field(kind, field).map(|c| c.button_name(kind, field))
+        };
+        assert_eq!(name(hole, Field::Size(1)), Some("Choose depth"));
+        assert_eq!(name(hole, Field::Size(4)), Some("Choose hole kind"));
+        assert_eq!(name(hole, Field::Size(5)), Some("Choose screw size"));
+        assert_eq!(name(row, Field::Size(0)), Some("Choose axis"));
+        assert_eq!(name(mirror, Field::Size(0)), Some("Choose mirror plane"));
+        assert_eq!(name(cut, Field::ExtrusionEnd), Some("Choose end"));
+        // Every slot's names differ by field, so no two fields of one feature share a name.
+        let names: Vec<_> = (0..8).filter_map(|i| name(hole, Field::Size(i))).collect();
+        assert_eq!(names.len(), 3);
+        assert!(names.iter().all(|n| !n.contains("axis") && !n.contains("value")), "{names:?}");
+    }
+
     #[test]
     fn a_construction_plane_offers_standard_supports_only_when_its_from_field_is_editable() {
         use solid_engine::{FaceGrid, Plane};

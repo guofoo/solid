@@ -272,8 +272,8 @@ impl State {
         }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
-        } else if self.doc.sketch_stock(e.id).is_some() {
-            "Extrude adds to the support body. Choose Separate body for a new part"
+        } else if let Some((_, separate)) = self.doc.sketch_stock(e.id) {
+            separate_body_note(separate)
         } else if e.on_picked_face || self.last_face_sketch == Some((e.id, self.doc.revision())) {
             self.last_face_sketch = Some((e.id, self.doc.revision()));
             FACE_HINT
@@ -360,7 +360,7 @@ impl State {
             self.cache_measure(result, &mesh);
         }
         let mut note = self.extrusion_height_note(result, tool);
-        if let Some(notice) = self.combination_notice(result).or_else(|| self.combination_density_notice(result)) {
+        if let Some(notice) = self.change_notice(result) {
             note.push_str(&format!(". {notice}"));
         }
         Some(note)
@@ -494,6 +494,15 @@ impl State {
 /// Why an outline of a revolved sketch cannot go where it was put: the same words as the engine's
 /// refusal of a new revolve, without the "u" of the sketch's coordinates.
 pub const REVOLVE_SIDE: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
+
+/// What Extrude will do with a sketch on a part's face or plane, as Separate body says.
+pub fn separate_body_note(separate: bool) -> &'static str {
+    if separate {
+        "Extrude makes a separate body. Untick Separate body to add to the support body"
+    } else {
+        "Extrude adds to the support body. Choose Separate body for a new part"
+    }
+}
 
 pub fn outline_error(reason: String) -> String {
     if reason == "A revolved outline must stay on one side of its axis." {

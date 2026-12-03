@@ -2,6 +2,45 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.1: sketch habits from the fifth by-hand session, and what the README's reader found (2026-12-03)
+
+- A Hole can be patterned or mirrored when features follow it. Select **Hole 1** (on a face,
+  at a sketch's points, or from a plane) with a Fillet after it and press **Linear Pattern**,
+  **Circular Pattern** or **Mirror**: the copies go in right after the Hole and the Fillet
+  stays. A repeat of such a Hole can be repeated again. Where a repeat cannot go in (the Hole
+  is already repeated by a later feature) the status says why and where to insert it,
+  instead of "select a part of its own".
+- A feature inside a part reads its mass, area and centre from the same body as its volume.
+  A Linear Pattern of a pocket below a boss showed an exact volume beside an "about" mass and
+  area: the pattern's preview from when it was made stood in for its body. This was not the
+  change to how numbers are written (v0.32.1): the preview was published this way since
+  2026-12-01, before it. A body built from triangles now gives its mass to the digits of its
+  whole-mm3 volume and its centre to a tenth of a mm, all with "about".
+- The status answers the last thing done. Once a part had a density, every build put
+  "Union 2 takes Fillet 1's density, 7.85 g/cm³; Extrude 4's 1 g/cm³ is not used" and its
+  like in the status, in place of "Created Linear Pattern 1" or "Depth 25 mm". The density
+  stays in the panel. Union or Cut of bodies of different densities says first what it made.
+  Ticking **Separate body** says that Extrude will make a separate body.
+- Each list's arrow button is named for its field: "Choose end", "Choose depth", "Choose hole
+  kind", "Choose screw size", "Choose axis", "Choose second axis", "Choose mirror plane",
+  "Choose base plane", "Choose revolve axis". A Hole's Depth list was "Choose axis" and an
+  End list "Choose value". `demos/v0.33.sh` presses the Cut's End list by its new name.
+- The README names what a newcomer meets in the window: Duplicate, Shaded Edges, Marks,
+  Both sides, Separate body, Suppressed and Suppress, Remove Feature and New, each as seen
+  on the hidden window. Select Other and Replace or Release Reference were not tried and
+  are not yet named.
+- A test exports the tour's part to STEP, reads it back and builds it again: volume and area
+  agree to the digits the window writes (71563.157 mm3).
+
+**Known problems**
+
+- The README reader's 71563.183 mm3 for the tour's part in the window, against 71563.157 for
+  its STEP, was not reproduced: the saved part reads 71563.157 in the window, in the writer,
+  read back, and built again, also after an edit and its undo. What the reader's window had
+  built differently is not known.
+- A body built from triangles still writes its volume to the whole mm3 and its area to the
+  whole mm2, more digits than facets of 72 a turn can promise on a round part.
+
 ## v0.33.2: the seam between the window and the geometry (2026-12-02)
 
 - The window now shares pick, feature and placement rules with the document and engine. Nothing a person sees has changed.

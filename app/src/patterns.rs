@@ -648,7 +648,12 @@ impl State {
                 };
                 self.selection = vec![id];
                 self.picks.clear();
-                if let Some(error) = self.accept_body(id, result) {
+                // A repeat inserted inside a part is measured as a feature, as a new extrusion
+                // is: its preview is not the part's body and must not stand in for its own.
+                let inner = self.doc.parent_of(id).is_some() && self.rollback_body() != Some(id);
+                if let (true, Ok(mesh)) = (inner, &result) {
+                    self.cache_measure(id, mesh);
+                } else if let Some(error) = self.accept_body(id, result) {
                     if let Some(mesh) = fallback { self.accept_failed_preview(id, mesh); }
                     return Some(Progress::Status(format!("{}. Tick Whole body to copy the part", error.trim_end_matches('.'))));
                 }

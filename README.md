@@ -21,7 +21,8 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   extrusion row or a face it made to repeat that feature. Pick a straight edge before
   Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
   Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
-  units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`.
+  units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`. **Duplicate** copies
+  the selected body into a part of its own ("Box 1 copy").
 - **Planes**: choose **Plane** for a base-plane offset, select a named flat face for a face
   offset, or Shift-select two parallel faces for a midway plane. Pick the border or row for
   Sketch on Face, use it with a body for Mirror, or use Section’s On Face.
@@ -37,6 +38,7 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
   rebuilds. Sketch Mirror, Row, Ring and Offset make linked copies. Trim a piece between
   crossings to make a new outline. Escape keeps the completed segments of a Line gesture.
+  Untick **Marks** to hide the relation marks (H, V and the rest) drawn on the sketch.
   In a sketch on an exact face, **Convert** projects selected support edges as linked curves.
   Snap to a corner, edge or rim centre while drawing, or pick a straight support edge and
   Shift-click a sketch point, circle or parallel line for **Dimension**. Every sketch has
@@ -47,7 +49,9 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   edit **End** and **Depth** directly. Type **Through All** for a cut that follows the
   stock's thickness, **Up to Face** after picking a flat stock face, or **Up to Next**
   for a first material boundary. A numeric Depth sets Blind. **Reverse Direction**
-  switches the side of the sketch. Edit a sketch or a dimension
+  switches the side of the sketch. Tick **Both sides** on an extrusion to extrude it on both
+  sides of its sketch. Tick **Separate body** on a finished sketch on a part to make a new
+  part with Extrude; the status says which it will do. Edit a sketch or a dimension
   and everything built on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click, stays there when the part is resized, and can be moved by
@@ -65,19 +69,25 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
 - **The tree** lists each part’s features oldest first. Select its **Part 1** heading to rename,
   hide, colour or place the part. Click a named face to find its feature. Double-click the
   face or its feature row to show driving dimensions, then click a dimension and enter its
-  value. Right-click a face, edge, row or empty space for commands there. Right-drag pans.
+  value. Right-click a face, edge, row or empty space for commands there; **Select Other** in that
+  menu lists what lies under the pointer, front to back, to pick a face or an edge behind the
+  first. Right-drag pans.
 - **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
   that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
-  stock to the next feature. The tree names the failure and exports list omissions.
+  stock to the next feature. The tree names the failure and exports list omissions. Tick
+  **Suppressed** in a feature's panel, or choose **Suppress** on its row's right-button menu,
+  to build the part without it: the row reads "(suppressed)" until it is unticked. **Remove
+  Feature** in a pattern's panel removes it and puts back what it repeated.
 - **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
-  Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
-  display, distances between points, faces, straight edges and hole axes, and hole diameters.
+  Section shows a capped cut whose plane can be dragged or put on a face. **Shaded Edges** (as the
+  window opens), Shaded and Wireframe display, distances between points, faces, straight edges and hole axes, and hole diameters.
   The panel shows volume, surface area, centre of mass and mass at the entered density.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP exchange. Choose
   **Import STEP** on the file toolbar to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
   **Recent** reopens one of the last ten files. After an unexpected stop, use **Open Recovered** to resume an unsaved document, then **Save**.
-  Open also reports unfamiliar file fields that Save will drop.
+  Open also reports unfamiliar file fields that Save will drop. **New** starts an untitled
+  document; with unsaved changes, it asks for a second click first.
   When another copy has the file open, Open and Save As both ask before continuing.
 - **Toolbar**: every command has an icon over its name.
 

@@ -1495,3 +1495,116 @@ fn a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it() {
     assert!(app.command(&mut cx, Command::Pattern(PatternTool::Linear)));
     assert!(!app.ui.label(&cx, ids!(status)).text().contains("still being built"));
 }
+
+#[test]
+fn a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body() {
+    // The README's reader: a Linear Pattern of a pocket below a boss read its mass and area
+    // from the preview of when it was made, "about", beside an exact volume.
+    use solid_engine::{FaceGrid, Outline, Plane};
+    for tool in TOOLS {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(stock, Shape::Box { width: 90., height: 40., depth: 10. });
+        let mut engine = MeshEngine::new();
+        let base = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = base.face_at([0., 0., 5.], [0., 0., 1.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 0., 5.], u: [1., 0., 0.], normal: [0., 0., 1.] };
+        let pocket = s.doc.add_sketch(Plane::Xy);
+        s.doc.attach_sketch(pocket, stock, base.face_name(face).unwrap().clone(), grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(pocket, Outline::Circle { center: [-25., 6.], radius: 3. }).unwrap();
+        let (cut, _) = s.doc.extrude_on_body(CombineMode::Cut, stock, pocket, 4.).unwrap();
+        let boss = s.doc.add_sketch(Plane::Xy);
+        s.doc.attach_sketch(boss, stock, base.face_name(face).unwrap().clone(), grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(boss, Outline::Circle { center: [30., 0.], radius: 5. }).unwrap();
+        let (root, _) = s.doc.extrude_on_body(CombineMode::Union, cut, boss, 6.).unwrap();
+        assert_eq!(s.doc.parent_of(cut), Some(root));
+        s.selection = vec![cut];
+        let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
+        let id = loop {
+            match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
+                Progress::Build(next) => job = next,
+                Progress::Status(_) => break s.selection[0],
+            }
+        };
+        assert!(s.doc.parent_of(id).is_some(), "{tool:?}");
+        assert!(!s.bodies.contains_key(&id), "{tool:?}: a preview stands for the repeat");
+        let exact = s.nested_measures.get(&id).expect("the repeat is measured as a feature").exact;
+        let item = s.doc.item(id).unwrap().clone();
+        let about = |text: &str| text.contains("about");
+        let mass = s.body_mass(&item).unwrap();
+        assert_eq!(about(&s.measure(&item)), !exact, "{tool:?}");
+        assert_eq!(about(&mass), !exact, "{tool:?}: {mass}");
+    }
+}
+
+#[test]
+fn a_hole_with_a_fillet_after_it_is_repeated_where_it_stands_and_the_fillet_stays() {
+    // The README's reader: with Fillet 1 after Hole 1, Linear Pattern, Circular Pattern and
+    // Mirror of the Hole said "For Linear Pattern, select a part of its own".
+    for tool in TOOLS {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let hole = s.doc.hole(plate, 4., None, solid_engine::FacePick { point: [-8., 10., 2.], normal: [0., 1., 0.] }).unwrap();
+        let mut engine = MeshEngine::new();
+        let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+        let edge = drilled.edge_info.iter().position(|e| (e.middle[1] - 10.).abs() < 1e-6 && (e.middle[2] + 15.).abs() < 1e-6).unwrap();
+        let fillet = s.doc.fillet(hole, 1., vec![drilled.edge_info[edge].middle]).unwrap();
+        let filleted = engine.build(&s.doc.solid_of(fillet).unwrap()).unwrap();
+        assert!(filleted.exact);
+        s.selection = vec![hole];
+        let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz))
+            .unwrap_or_else(|e| panic!("{tool:?}: {e}"));
+        let row = loop {
+            match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
+                Progress::Build(next) => job = next,
+                Progress::Status(message) => { assert!(!message.contains("of its own"), "{message}"); break s.selection[0] }
+            }
+        };
+        assert_eq!(s.doc.inputs_of(row)[0].id, hole, "{tool:?}: the repeat stands right after the Hole");
+        assert_eq!(s.doc.parent_of(row), Some(fillet), "{tool:?}: the Fillet still follows");
+        let copies = match tool { PatternTool::Linear => 2., PatternTool::Circular => 5., PatternTool::Mirror => 1. };
+        let part = engine.build(&s.doc.solid_of(fillet).unwrap()).unwrap();
+        let bore = std::f64::consts::PI * 4. * 20.;
+        assert!(part.exact, "{tool:?}");
+        if tool != PatternTool::Circular {
+            assert!((filleted.volume - part.volume - copies * bore).abs() < 1e-3, "{tool:?}: {} then {}", filleted.volume, part.volume);
+        } else {
+            assert!(part.volume < filleted.volume - bore, "{tool:?}");
+        }
+    }
+}
+
+#[test]
+fn a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let hole = s.doc.hole(plate, 2., None, solid_engine::FacePick { point: [-9., 10., 3.], normal: [0., 1., 0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
+    s.doc.set_whole_body(row, false);
+    let last = s.doc.fillet(row, 1., vec![]).unwrap();
+    assert!(s.doc.repeats_in_place(row) && s.doc.repeats_in_place(hole));
+    s.selection = vec![row];
+    let mut engine = MeshEngine::new();
+    let mut job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+    let mirror = loop {
+        match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
+            Progress::Build(next) => job = next,
+            Progress::Status(_) => break s.selection[0],
+        }
+    };
+    assert_eq!(s.doc.inputs_of(mirror)[0].id, row);
+    assert_eq!(s.doc.parent_of(mirror), Some(last));
+    // Rolled back to Mirror 1, the row it repeats is shown; a second repeat of it there is
+    // refused in words that say why and what to do. Rolled back to the Fillet, Mirror 1 is shown
+    // and is repeated.
+    s.selection = vec![mirror];
+    s.roll_back();
+    s.selection = vec![row];
+    assert_eq!(s.pattern_job(PatternTool::Linear, None).err().as_deref(), Some("Mirror 1 repeats this feature. Insert before its seed or after Mirror 1"));
+    s.roll_forward();
+    s.selection = vec![last];
+    s.roll_back();
+    s.selection = vec![mirror];
+    let rolled = s.pattern_job(PatternTool::Linear, None);
+    assert!(rolled.is_ok(), "{:?}", rolled.err());
+}
