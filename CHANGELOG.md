@@ -41,6 +41,32 @@ One entry per version: what a user can now do, and what is known not to work yet
 - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
   part in a thousand: "about 5,752" for 5,759.6.
 
+## v0.33.11: the repairs for review H (2026-12-03)
+
+- Change your mind between commands safely. Press Fillet, click an edge, then press
+  Chamfer, Linear Pattern or any other command: the new command opens its own tool and asks
+  for its first pick, and nothing is built. Before, it built at once on the edge picked for
+  the Fillet (a Linear Pattern copied the whole part). The same holds for every command
+  pressed first, for Plane's Shift-picked faces, and for a Mirror waiting for its plane. What
+  you selected before pressing a command is still that command's input, as before.
+- Select Hole 1 on a part with a Fillet and a Chamfer after it, pick a direction edge, an
+  axis edge or a flat face, and press Linear Pattern, Circular Pattern or Mirror: the copies
+  go in right after the Hole. Before, this was refused with "select a part of its own". A
+  feature that cannot be repeated where it stands is refused by its name.
+- A round edge, such as a boss's rim or an arc, is refused as a Linear Pattern's direction or
+  a Circular Pattern's axis at the click: "Cylinder 1 edge (top / wall) is not a straight
+  edge." The tool stays open with what you picked.
+- Click a picked edge or face again in a tool to take it out of the picks: "Removed ... from
+  the picks". Return with nothing picked asks once for the first pick.
+
+**Known problems**
+
+- A Sketch Row whose direction is a Line still learns that the line is an arc only when it is
+  applied, not when it is clicked.
+- The source checks that keep the window from reading what a name says, and tests from
+  waiting on a clock, read the code a line at a time: text passed through a function or a
+  field before it is compared, or a deadline passed in from another file, is not caught.
+
 ## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
 
 - Changing a dimension keeps its reference and the centrelines still whenever the sketch

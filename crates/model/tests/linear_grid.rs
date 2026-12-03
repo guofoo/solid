@@ -78,7 +78,7 @@ fn an_edge_directed_grid_retains_its_named_first_direction_and_refuses_a_paralle
     let seed = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
     let point: P3 = [0., 5., 30.];
     let index = seed.edge_at(point).unwrap();
-    let name = seed.edge_name_at(index as usize, point).unwrap();
+    let name = seed.straight_edge_name(index as usize).unwrap();
     let row = doc.pattern_on_edge(stock, 100., 2, name).unwrap();
     let smaller = |second| PatternKind::LinearGrid { axis: None, spacing: 120., count: 2,
         second: PatternDirection { axis: second, spacing: -80., count: 2 } };
