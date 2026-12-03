@@ -1,4 +1,4 @@
-# By-hand session on Solid, the build of 2026-12-03 03:10 (v0.33.5, on `main`): the designer's seventh visit
+# By-hand session on Solid, the build of 2026-12-03 03:07 (v0.33.5, on `main`): the designer's seventh visit
 
 You are a mechanical designer with ten years of SolidWorks behind you. You are trying a CAD
 application called Solid by hand, as a user, and reporting what you find. Findings only: you
@@ -131,9 +131,10 @@ user judges by:
 - Bracket: width 80 to 100; wall 40 to 55 high; gussets 25 to 30; base 8 to 10 thick. Are
   the gussets still 10 in from each end, the four holes still 12 either side of the
   middle, the slot still centred and 22 above the base's top, the fillet still there?
-- Tray: 90 to 110 long and 20 to 25 high; wall 2 to 2.5; six vents by two to eight by
-  three. Are the standoffs still 8 from the inner walls, the grid still centred, the rib
-  still on the floor between the rows, the notch still in the middle of its wall?
+- Tray: 90 to 110 long and 20 to 25 high; wall 2 to 2.5; six vents in a row to eight, and
+  the two rows 20 apart to 24 apart. Are the standoffs still 8 from the inner walls, the
+  grid still centred, the vents still through the floor, the rib still on the floor
+  between the rows, the notch still in the middle of its wall?
 - In any part: Roll Back to before a hole, add a feature, Roll Forward; make a feature fail
   on purpose and see what the rest does and what the window shows you to repair it; undo
   and redo through it; save, quit, reopen; edit, do not save, `crash`, start again and take
