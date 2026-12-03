@@ -1129,3 +1129,40 @@ fn a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude() {
 
 #[cfg(test)]
 const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+
+#[test]
+fn an_annular_turn_preserves_its_cylinders_and_sector_volume_or_explains_the_preview() {
+    for height in [400., 4., 4000.] {
+        for radius in [2e-6, 1e-6, 1e-5, 1e-4, 1e-3, 0.05] {
+            for angle in [180., 90., 360.] {
+                let outline = Outline::Path {
+                    start: [radius, 0.],
+                    segments: [[10., 0.], [10., height], [radius, height]].map(|to| Segment::Line { to }).to_vec(),
+                };
+                let solid = Solid::Revolve { profile: Profile { outlines: vec![outline] }, plane: Plane::Xy, angle };
+                let mesh = display::final_mesh(solid);
+                let case = format!("R{radius}, h{height}, {angle} degrees");
+                if angle < 360. && radius == 2e-6 {
+                    assert_eq!(mesh.approximation_reason(), Some("the profile is too close to the axis for an exact partial revolve"), "{case}");
+                }
+                if (angle == 360. && !(height == 4000. && radius == 2e-6))
+                    || (height <= 400. && (radius <= 1e-6 || radius >= 1e-4)) {
+                    assert!(mesh.exact, "{case}: {:?}", mesh.approximation_reason());
+                }
+                if !mesh.exact {
+                    assert!(mesh.approximation_reason().is_some(), "{case}");
+                    continue;
+                }
+                let inner = if radius <= 1e-6 { 0. } else { radius };
+                let volume = angle.to_radians() * height * (100. - inner * inner) / 2.;
+                assert!((mesh.volume - volume).abs() < volume * 1e-9, "{case}: {} vs {volume}", mesh.volume);
+                let mut diameters: Vec<_> = (0..mesh.face_info.len()).filter_map(|i| mesh.round_face(i).map(|g| g.diameter)).collect();
+                diameters.sort_by(f64::total_cmp);
+                let expected = if inner == 0. { vec![20.] } else { vec![2.*inner, 20.] };
+                assert_eq!(diameters.len(), expected.len(), "{case}: {diameters:?}");
+                for (d, want) in diameters.iter().zip(expected) { assert!((d - want).abs() < want * 1e-9, "{case}"); }
+                assert_eq!(mesh.face_info.len(), 2 + diameters.len() + 2 * usize::from(angle < 360.), "{case}");
+            }
+        }
+    }
+}

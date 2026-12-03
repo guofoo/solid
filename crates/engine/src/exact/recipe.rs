@@ -456,9 +456,6 @@ pub(super) fn lower(
             angle,
             ..
         } if angle > 0. && angle <= 360. => {
-            if profile.simple_outlines(stop)?.outlines.len() != 1 {
-                return Err(explain("an exact revolve needs one outline"));
-            }
             if profile
                 .outlines
                 .iter()
@@ -470,8 +467,21 @@ pub(super) fn lower(
                 Solid::RevolveAbout { axis, .. } => *axis,
                 _ => [[0., 0.], [0., 1.]],
             };
-            let (sketch, at, rotate) = profile.revolve_sketch(plane, axis, stop)?;
+            let (sketch, at, rotate, radial) = profile.revolve_sketch(plane, axis, stop)?;
+            let [section] = radial.outlines.as_slice() else {
+                return Err(explain("an exact revolve needs one outline"));
+            };
             let source = node(graph, Op::Revolve { sketch, angle }, &[])?;
+            if angle < 360. {
+                let radius = section.bounds()[0][0];
+                if radius > 0. && radius < makepad_csg_brep::Tolerances::default().zone_tol_3d {
+                    return Err(explain("the profile is too close to the axis for an exact partial revolve"));
+                }
+                // Check the generator even when other features will trim its faces away.
+                let body = worker.display_properties(g::eval::brep_steps(graph, source), stop)?;
+                super::acceptance::partial_turn(section, angle, body.volume, body.faces.len(),
+                    body.cylinders.values().map(|&(_, _, r)| r).collect())?;
+            }
             placed(graph, source, at, rotate, [1.; 3])
         }
         Solid::Fillet {

@@ -626,7 +626,7 @@ fn lower(
                 Solid::RevolveAbout { axis, .. } => *axis,
                 _ => [[0., 0.], [0., 1.]],
             };
-            let (sketch, at, rotate) = profile.revolve_sketch(*plane, axis, stop)?;
+            let (sketch, at, rotate, _) = profile.revolve_sketch(*plane, axis, stop)?;
             let source = push(graph, csg::Op::Revolve { sketch, angle: *angle })?;
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
