@@ -152,7 +152,21 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A cylinder's rim is accepted as a Linear Pattern's direction and the pattern then fails.
   A part turned to 90 degrees about one axis reads differently while it is dragged and in
   its placement fields.
-- The repeat of a Hole that has features after it was checked by tests, not on the window.
+- Found by a review after the tag (review H, 2026-12-03), in repair:
+  - With a feature command pressed first and one pick made (Fillet and an edge), pressing
+    another feature command builds that command on the pick at once: Linear Pattern
+    copies the whole part three times, Chamfer chamfers the edge, Mirror after Shell
+    doubles the part. One Undo takes it back. (Since v0.33.)
+  - A Hole with features after it repeats with the default direction, axis or plane, as
+    this entry says, but not along a picked edge, about a picked axis or across a picked
+    face: those are refused with "select a part of its own". The reviewer checked the
+    repeats that work on the window, each volume against a hand figure.
+  - The test that guards the seam catches the window indexing a mesh's tables. It does
+    not catch most ways of matching a name's text, which the decision says it holds.
+  - A round rim is taken as a Linear Pattern's direction and refused only at Return, when
+    the tool closes and its picks are lost.
+  - One sketch (a version-31 file from a by-hand session) does not save to the same bytes
+    twice: its points move by about 0.000000009 mm at each open. Its volumes do not change.
 
 ## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
 
