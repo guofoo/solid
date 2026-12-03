@@ -62,7 +62,10 @@ fn a_draft_edit_uses_degrees_preserves_height_and_both_sides_and_undo_restores_t
     assert_eq!(s.doc.volume_of(id), None);
     let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(id).unwrap()).unwrap();
     s.accept_body(id, Ok(mesh));
-    assert!(s.measure(s.doc.item(id).unwrap()).contains("about 5240 mm3"));
+    // A frustum of 20 pi / 3 (100 + 82.502 + 68.066) = 5247.895; its facets alone hold 5240.312
+    // (N-088: written to the digits the facets bear out).
+    let measure = s.measure(s.doc.item(id).unwrap());
+    assert!(measure.contains("about 5250 mm3"), "{measure}");
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
     assert_eq!(s.doc.volume_of(id), exact);

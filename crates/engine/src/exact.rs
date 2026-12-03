@@ -345,6 +345,7 @@ impl Exact {
         if extrusion_next_faces {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
+        mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {

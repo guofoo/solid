@@ -537,6 +537,13 @@ impl SketchGeometry {
     }
 
     /// Inspect committed geometry, including coordinates stored by older versions.
+    /// The largest distance (mm) by which the pose as it stands, read or solved, misses its
+    /// dimensions and relations (N-088): within 0.000001 mm for a pose that was accepted. Reads
+    /// the pose; nothing is solved. Infinite for a sketch that cannot be set up.
+    pub fn miss(&self) -> f64 {
+        build_system(self, false).map_or(f64::INFINITY, |(adapter, _)| accuracy::miss(&adapter.system))
+    }
+
     pub fn inspect(&self, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
         solve(self, drag, Purpose::Inspect, Holds::default())
     }

@@ -9,22 +9,147 @@
 //! face trimmed by straight edges only is a polynomial the integrator takes exactly; it carries
 //! rounding alone. Measured against the same integral at 1e-11 on every part of the table of
 //! volumes and on tori, cones, spheres and spline faces, alone and cut (`tests/digits.rs`), the
-//! bounds below hold with ten times to spare.
-use crate::Mesh;
+//! bounds below hold with ten times to spare. Two things the integral cannot see are added:
+//! the edges the kernel fitted where two curved faces cross ([`fitted_trims`]), and how far the
+//! sketches a body is built from miss their own dimensions ([`Mesh::sketch_spread`]). A body
+//! built from triangles is held to what its facets bear out ([`Facets`]).
+use crate::{Mesh, P3};
 
 /// An exact volume's error, as a share of the area (mm2) of its faces that are curved or have
 /// a curved edge, times the body's size (mm).
 pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
 /// An exact volume's rounding, as a share of the body's whole area times its size.
 pub const EXACT_ROUNDING: f64 = 1e-14;
+/// How far an edge the kernel fitted (one that is not a line or a circle) is taken to lie from
+/// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm): the
+/// kernel's own zone tolerance, four times the most measured on the faces it can be
+/// (2.6e-6 mm, on a cylinder drilled across by another, `tests/fitted_edges.rs`).
+pub const ASSUMED_FIT: f64 = 1e-5;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
-/// A body built from triangles is written to the whole mm3 and the whole mm2, and says "about":
-/// its round faces are facets (72 a turn), so no decimal of its volume or area is true. Its
-/// mass carries no more digits than that volume (half a mm3 either way).
-pub const APPROXIMATE_VOLUME_ERROR: f64 = 0.5;
-/// A body built from triangles: its centre is written to a tenth of a mm, not to three decimals.
-pub const APPROXIMATE_CENTRE_ERROR: f64 = 0.05;
+/// A body built from triangles: its facets' shortfall from its round faces is worked out from
+/// the mesh ([`Facets`]) and added back when it agrees with how far the facets can stand off
+/// the surface (a facet cut evenly from a surface falls short by two thirds of that), and what
+/// is left is held to this share of it. Measured on primitives, revolves, cones with a point
+/// and bodies cut by round tools against their closed forms (`tests/facet_digits.rs`).
+pub const FACET_SPREAD: f64 = 0.4;
+/// A body built from triangles: what is left besides its round faces, as a share of its area
+/// times its size (welds and the sums' own rounding).
+pub const FACET_ROUNDING: f64 = 1e-12;
+
+/// One side of a body's round faces built from triangles: where they bulge out of the body, or
+/// into it (a bore). The volume (mm3) and first moment (mm4) its facets fall short by, and the
+/// most they can (`standoff`, mm3, without its sign).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct FacetSide {
+    pub(crate) volume: f64,
+    pub(crate) moment: P3,
+    pub(crate) standoff: f64,
+}
+
+impl FacetSide {
+    /// What to add to the facets' volume and moment, and how far that can be off. The estimate
+    /// when it is about two thirds of the most; else half the most, held to half the most.
+    fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
+        let share = if self.standoff > 0. { self.volume.abs() / self.standoff } else { 0. };
+        if self.standoff == 0. || (0.55..=0.8).contains(&share) {
+            return (self.volume, self.moment, FACET_SPREAD * self.volume.abs());
+        }
+        let half = self.standoff / 2. * self.volume.signum();
+        (half, centre.map(|c| c * half), self.standoff / 2.)
+    }
+}
+
+/// How far the facets of a body built from triangles fall short of the round faces they stand
+/// for: each side of them, the area (mm2) to add and how far that can be off. Worked out where
+/// the mesh is made (`display::facet_shortfall`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Facets {
+    pub(crate) sides: [FacetSide; 2],
+    pub(crate) area: f64,
+    pub(crate) area_size: f64,
+}
+
+impl Facets {
+    /// The volume and moment to add to the facets', and how far the result can be off.
+    fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
+        let [a, b] = self.sides.map(|s| s.shortfall(centre));
+        (a.0 + b.0, std::array::from_fn(|k| a.1[k] + b.1[k]), a.2 + b.2)
+    }
+}
+
+/// A measure as the window writes it (N-088): its value and how far that can be from the body
+/// it stands for. Written with [`rounded_within`]; a body built from triangles also says "about".
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Bounded {
+    pub value: f64,
+    pub error: f64,
+}
+
+impl Bounded {
+    /// The value rounded to the digits that are true.
+    pub fn shown(&self) -> f64 {
+        rounded_within(self.value, self.error)
+    }
+}
+
+/// What the edges the kernel fitted can move: the area of the strips by which they can move
+/// the faces they bound (mm2), and that area times how far each strip lies from the middle of
+/// the body (mm3).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Fitted {
+    pub(crate) area: f64,
+    pub(crate) volume: f64,
+}
+
+/// What the edges the kernel fitted can move ([`Fitted`]): for each edge that is not a line or
+/// a circle (where two cylinders cross, say), its length times how far its points lie from
+/// each of its two faces, measured on its samples where the face is known by formula (a plane,
+/// a cylinder), else [`ASSUMED_FIT`]; for the volume, times the farthest of its points from the
+/// middle of the body's box.
+///
+/// The kernel keeps such an edge as a curve fitted to the true intersection and trims each face
+/// by it, and the volume it integrates misses the true one by what such strips enclose. Drilled
+/// through a cylinder of radius 10 by one of radius 2, the samples miss the first by 9.5e-7 mm
+/// and the second by 2.5e-6, and the volume misses its closed form by 2.9e-4 mm3 when the drill
+/// runs along Z, 1.45e-4 at 45 degrees and 4e-8 along X: as the square of the drill's share
+/// along Z (`tests/fitted_edges.rs`). The miss does not change when the body is moved a metre;
+/// that the integral is taken about a point near the body's middle is an assumption, which the
+/// reviewer's family of hubs bears out with ten times to spare (`crates/model/tests/fitted_edges.rs`).
+pub(crate) fn fitted_trims(
+    edges: &[makepad_csg_graph::BrepEntity],
+    faces: &[makepad_csg_graph::BrepEntity],
+    cylinders: &std::collections::HashMap<u32, (P3, P3, f64)>,
+    [lo, hi]: [P3; 2],
+) -> Fitted {
+    use crate::display::{dot, sub};
+    let middle = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.);
+    let planes: std::collections::HashMap<u32, (P3, P3)> = faces.iter().filter_map(|f| Some((f.id, (f.at, f.normal?)))).collect();
+    let miss = |face: u32, points: &[P3]| -> f64 {
+        if let Some(&(centre, axis, radius)) = cylinders.get(&face) {
+            points.iter().map(|p| {
+                let d = sub(*p, centre);
+                let along = dot(d, axis);
+                let radial = sub(d, axis.map(|v| v * along));
+                (dot(radial, radial).sqrt() - radius).abs()
+            }).fold(0., f64::max)
+        } else if let Some(&(at, normal)) = planes.get(&face) {
+            points.iter().map(|p| dot(sub(*p, at), normal).abs()).fold(0., f64::max)
+        } else {
+            ASSUMED_FIT
+        }
+    };
+    let mut fitted = Fitted::default();
+    for e in edges.iter().filter(|e| e.kind != "line" && e.kind != "circle") {
+        let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
+        let reach = e.points.iter().map(|p| { let d = sub(*p, middle); dot(d, d).sqrt() }).fold(0., f64::max);
+        if strip.is_finite() && reach.is_finite() {
+            fitted.area += strip;
+            fitted.volume += strip * reach;
+        }
+    }
+    fitted
+}
 
 impl Mesh {
     /// The body's size: the diagonal of its box (mm).
@@ -51,12 +176,12 @@ impl Mesh {
     /// the body is exact. `None` for a body built from triangles.
     pub fn volume_error(&self) -> Option<f64> {
         let size = self.size();
-        self.exact.then(|| (EXACT_VOLUME_ERROR * self.integrated_area() + EXACT_ROUNDING * self.area.abs()) * size)
+        self.exact.then(|| (EXACT_VOLUME_ERROR * self.integrated_area() + EXACT_ROUNDING * self.area.abs()) * size + self.fitted.volume)
     }
 
     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
     pub fn area_error(&self) -> Option<f64> {
-        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs())
+        self.exact.then(|| EXACT_AREA_ERROR * self.area.abs() + self.fitted.area)
     }
 
     /// How far each coordinate of [`Mesh::centre`] can be off (mm), when the body is exact: the
@@ -66,6 +191,78 @@ impl Mesh {
         let volume = self.volume.abs();
         let error = self.volume_error()?;
         (volume > 0.).then(|| 2. * error * self.size() / volume)
+    }
+
+    /// The volume (mm3) as the window writes it, with how far it can be off, for a body built
+    /// from sketches that miss their own dimensions and relations by up to `sketch_miss` mm
+    /// (`Document::sketch_miss`): for an exact body the kernel's integral and
+    /// [`Mesh::volume_error`]; for one built from triangles the facets' volume with their
+    /// shortfall added back ([`FACET_SPREAD`]). Either way plus what the sketches' miss can move
+    /// ([`Mesh::sketch_spread`]).
+    pub fn shown_volume(&self, sketch_miss: f64) -> Bounded {
+        let (from_sketch, _) = self.sketch_spread(sketch_miss);
+        if let Some(error) = self.volume_error() {
+            return Bounded { value: self.volume, error: error + from_sketch };
+        }
+        let (volume, _, error) = self.facets.unwrap_or_default().shortfall(self.centre);
+        Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+    }
+
+    /// The area (mm2) as the window writes it, with how far it can be off ([`Mesh::shown_volume`]).
+    pub fn shown_area(&self, sketch_miss: f64) -> Bounded {
+        let (_, from_sketch) = self.sketch_spread(sketch_miss);
+        if let Some(error) = self.area_error() {
+            return Bounded { value: self.area, error: error + from_sketch };
+        }
+        let facets = self.facets.unwrap_or_default();
+        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
+    }
+
+    /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
+    /// the first moments carry the volume's error times the size, and the division by the
+    /// volume carries it once more.
+    pub fn shown_centre(&self, sketch_miss: f64) -> (P3, f64) {
+        let volume = self.shown_volume(sketch_miss);
+        let (added, moment, _) = if self.exact { (0., [0.; 3], 0.) } else { self.facets.unwrap_or_default().shortfall(self.centre) };
+        let centre = if added != 0. && volume.value != 0. {
+            std::array::from_fn(|k| (self.centre[k] * self.volume + moment[k]) / volume.value)
+        } else {
+            self.centre
+        };
+        let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
+        (centre, error)
+    }
+
+    /// One face's area (mm2) as the window writes it, with how far it can be off: what the whole
+    /// body's area can be off by ([`Mesh::shown_area`]) bounds what one of its faces can, and a
+    /// face of triangles is written as its facets hold it (their shortfall is the body's, not
+    /// known face by face). `None` for a face the body does not have.
+    pub fn shown_face_area(&self, face: u32, sketch_miss: f64) -> Option<Bounded> {
+        let area = self.face_info.get(face as usize)?.area;
+        let body = self.shown_area(sketch_miss);
+        let error = if self.exact { body.error } else { body.error + (body.value - self.area).abs() };
+        Some(Bounded { value: area, error })
+    }
+
+    /// How far a sketch that misses its dimensions by `miss` mm can move this body's volume
+    /// (mm3) and area (mm2). Every face made from a sketch (swept by an Extrude, turned by a
+    /// Revolve, cut, drilled at its points) is a rigid image of it, so it stands at most `miss`
+    /// from where the dimensions put it: the volume moves by at most `miss` times the area of
+    /// the body's faces. The area moves as each face's edges do, by at most `miss` along each
+    /// sharp edge on both its faces, and as a round face's radius does, by `miss / r` of its
+    /// area on a cylinder (twice that, for faces whose curvature is not known by formula, is
+    /// taken as `2 miss / r` with r the smallest cylinder's, or the body's size where none).
+    pub fn sketch_spread(&self, miss: f64) -> (f64, f64) {
+        if !(miss > 0.) {
+            return (0., 0.);
+        }
+        let edges: f64 = self.edge_info.iter().map(|e| e.length.abs()).sum();
+        let smallest = self.round_faces.iter().flatten().map(|r| r.diameter / 2.).filter(|r| *r > 0.).fold(self.size().max(1e-9), f64::min);
+        let curved: f64 = self.face_info.iter().enumerate().filter(|(_, f)| f.normal.is_none()).map(|(i, f)| {
+            let r = self.round_faces.get(i).copied().flatten().map_or(smallest, |r| r.diameter / 2.);
+            2. * f.area.abs() / r.max(1e-9)
+        }).sum();
+        (miss * self.area.abs(), miss * (2. * edges + curved))
     }
 }
 

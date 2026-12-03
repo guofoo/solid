@@ -95,10 +95,13 @@ def selected(w, name, field=None):
     w.press(name)
     w.expect(f'text_field ="{field or name}"')
 
-def exact_volume(w, expected):
+# Since v0.33.14 a part drilled across a cylinder is written to two decimals, one with four
+# holes (the kernel's fitted edges where the cylinders cross): within half that step of the
+# hand figure.
+def exact_volume(w, expected, tolerance=.006):
     def settled(tree):
         value = re.search(r'\bvolume ([0-9.]+) mm3', tree)
-        return value and abs(float(value[1])-expected) < .001 and 'checking exact geometry' not in tree
+        return value and abs(float(value[1])-expected) < tolerance and 'checking exact geometry' not in tree
     wait(w.ui, settled, f'exact volume {expected:.6f} mm3')
 
 def front(w, x, y, size, centre_y):
@@ -192,7 +195,7 @@ with opened(hub, 'hub') as w:
     w.press('Circular Pattern')
     selected(w, 'Circular Pattern 1')
     w.field(3, '4')
-    exact_volume(w, raised-to_slot-3*to_bore)
+    exact_volume(w, raised-to_slot-3*to_bore, .06)
     w.press('Section')
     w.expect('Section on')
     w.field(0, 'Top')

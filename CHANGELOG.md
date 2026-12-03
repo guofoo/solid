@@ -85,25 +85,55 @@ One entry per version: what a user can now do, and what is known not to work yet
   or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
   of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
-- Found by a review of the Hole's part of this version (review J, 2026-12-03), in repair:
-  - The error the window allows for an exact volume is too small for a part with two or
-    more holes drilled across each other's axes, or one drilled into a cylinder that was
-    turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
-    the window writes (three decimals) was seen to be wrong.
-  - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
-    part in a thousand: "about 5,752" for 5,759.6.
 
 **From the second review of the fix releases below (review I, 2026-12-03).** The faults
 that held this version's tag under decision N-095 are repaired (v0.33.12 to v0.33.16
 below). Still in repair, on this build:
 
-- In the mode that builds from triangles only, a cylinder shows its volume from its sizes
-  and its mass from its facets, 80 mm3 apart, and the volume without "about".
 - When the first feature of a part fails, sketches and planes that stand on it are counted
   as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.
   At the start of a round some rows have no "(checking)" yet.
 - Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
   part's name.
+
+## v0.33.17: the digits a body can bear (2026-12-03)
+
+- A body built from triangles ("about") is written to the digits its facets bear out, no
+  longer always to the whole mm3. A round face cut into flat facets falls a little short
+  of the surface; the window now works out by how much from the facets themselves, adds it
+  back, and writes the volume, the area, the mass and the centre only to the digits that
+  are left true. The Revolve whose profile touches its axis at one point read "about
+  5752 mm3" for 5,759.587; it reads "about 5760 mm3". A cylinder of radius 10 by 20 built
+  from triangles reads "about 6280 mm3" (6,283.185), not "about 6275".
+- Many bodies built from triangles therefore show a digit fewer than before: a round part
+  of a few thousand mm3 is written to the ten mm3, and its area to the ten mm2 where its
+  facets leave that much doubt.
+- The volume, area, mass and centre the panel shows for one body all come from that body.
+  In the mode that builds from triangles only (`SOLID_ENGINE=mesh`), a primitive showed the
+  volume of its sizes, without "about", beside the mass of its facets, 80 mm3 apart; it now
+  shows the facets' numbers, all with "about".
+- An exact part with a hole drilled across a cylinder is written to two decimals, no
+  longer three. Where two cylinders cross, the geometry kernel keeps the edge between them
+  as a curve fitted to the true one, and the volume it works out can be up to 0.0003 mm3
+  from the true volume (more on a large part); the window now measures how far each such
+  edge lies from its two faces and writes only the digits that leaves true. The hub with
+  three holes reads 50530.06 mm3 (50,530.055); with six or twelve holes, one decimal; the
+  hub ten times the size, the whole mm3.
+- A sketch kept as stored when it is within 0.000001 mm of its dimensions (v0.33.7) no
+  longer has its part written to more digits than those dimensions bear out: a block
+  labelled 400 x 200 x 100 with one corner 0.00000099 mm off in its file reads 8000000 mm3,
+  not 8000000.010. A sketch drawn or solved in Solid misses its dimensions by far less and
+  its part keeps its digits.
+- The area of a picked face ("Flat face ..., 1200 mm2") and the total of several picked
+  faces are written to the digits the body bears, as the panel's numbers are.
+
+Known problems:
+
+- The volume of a part drilled across a cylinder is still the kernel's, up to 0.0003 mm3
+  from the true one; only the digits written allow for it. A cylinder drilled along X is
+  right to 0.00000004 mm3, along Z it is 0.00029 off, and at 45 degrees 0.00015.
+- On a face that is neither flat nor a cylinder, how far a fitted edge lies from it is not
+  measured but taken as 0.00001 mm.
 
 ## v0.33.16: a tie is what it says (2026-12-03)
 
@@ -229,11 +259,6 @@ The repairs of review I's findings in the ties of v0.33.6 (decision N-095).
 **Known problems**
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
-- Found by a review after the merge (review J, 2026-12-03), in repair:
-  - A stored sketch that is within 0.000001 mm of its dimensions is kept as stored
-    (v0.33.7), and the volume is then written to more digits than the dimensions beside
-    it bear out: a block labelled 400 x 200 x 100 with one corner 0.00000099 mm off reads
-    8,000,000.010 mm3.
 
 ## v0.33.9: the status while a part is checked (2026-12-03)
 

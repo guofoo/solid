@@ -121,6 +121,10 @@ def fixture(path, items, version):
     path.write_text(json.dumps(dict(format='solid-document', version=version, units='mm',
                                     next_id=len(items)+1, items=items)))
 
+# Since v0.33.14 a part drilled across a cylinder is written to two decimals (the kernel's
+# fitted edge where the cylinders cross): within half that step of the hand figure.
+DRILLED = .006
+
 def equal_volume(w, value, tolerance=.002):
     measured = wait(w.volume, lambda v: abs(v-value) < tolerance, f'exact volume {value}')
     assert abs(measured-value) < tolerance, (measured, value)
@@ -188,7 +192,7 @@ with opened(boss, 'oil-boss') as w:
     w.enter(2, 'Up to Next')
     w.field(2, 'Up to Next')
     oil = steinmetz_half(20, r)-steinmetz_half(10, r)
-    equal_volume(w, tube(20, 10)-oil)
+    equal_volume(w, tube(20, 10)-oil, DRILLED)
     w.press('Front')
     w.frame('oil-hole')
     print('ok  1 oil hole 6 mm from Plane 1 Up to Next into the bore: %.3f mm3 (removed %.3f)' % (tube(20, 10)-oil, oil), flush=True)
@@ -200,7 +204,7 @@ with opened(boss, 'oil-boss') as w:
         w.field(1, value)
         selected(w, 'Hole 1')
         oil = steinmetz_half(R, r)-steinmetz_half(RB, r)
-        equal_volume(w, tube(R, RB)-oil)
+        equal_volume(w, tube(R, RB)-oil, DRILLED)
         print('ok  2 boss R %d, bore R %d: the oil hole still ends in the bore: %.3f mm3' % (R, RB, tube(R, RB)-oil), flush=True)
     w.frame('oil-hole-raised')
     w.press('Save')
@@ -212,7 +216,7 @@ assert any(i.get('hole', {}).get('end') == 'next' for i in saved['items']), save
 with opened(boss, 'oil-boss-reopened') as w:
     selected(w, 'Hole 1')
     w.field(2, 'Up to Next')
-    equal_volume(w, tube(33, 14)-(steinmetz_half(33, r)-steinmetz_half(14, r)))
+    equal_volume(w, tube(33, 14)-(steinmetz_half(33, r)-steinmetz_half(14, r)), DRILLED)
 print('ok  saved at version 33 and reopened to the same part', flush=True)
 
 # A noncylindrical round face still tells the Plane / Point workflow.

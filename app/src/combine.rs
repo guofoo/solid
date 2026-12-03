@@ -632,18 +632,14 @@ impl State {
         let (measures, builds) = if inner {
             (self.nested_measures.get(&item.id).cloned(), &self.nested_builds)
         } else {
-            (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
+            (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh, self.doc.sketch_miss(item.id))), &self.root_builds)
         };
         let Some(m) = measures else {
             return MeasureReadout::with_state(if retrying { Rechecking } else { Building });
         };
-        let mut line = m.size_and_volume();
-        if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
-            if let Some(shape) = item.shape() {
-                let [x,y,z] = shape.size().map(show_number);
-                line = format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
-            }
-        }
+        // The body shown is the one measured: a primitive built from triangles (SOLID_ENGINE=mesh)
+        // says "about" like any other, and its mass, area and centre agree with it (review I, 6).
+        let line = m.size_and_volume();
         let state = if retrying { Rechecking }
             else if builds.pending.contains(&item.id) { Checking }
             else { m.reason.map_or(Ready, About) };
@@ -1038,7 +1034,7 @@ impl State {
                 .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, mesh, &parent.mesh));
             self.hole_inputs.insert(id, source);
         }
-        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh));
+        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh, self.doc.sketch_miss(id)));
     }
 }
 

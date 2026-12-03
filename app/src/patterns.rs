@@ -600,17 +600,17 @@ impl State {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }
         let (exact, volume, report) = match self.bodies.get(&id) {
-            Some(body) if body.current => (body.mesh.exact, body.mesh.volume, body.mesh.combination),
+            Some(body) if body.current => (body.mesh.exact, body.mesh.shown_volume(0.).value, body.mesh.combination),
             Some(_) => return None,
             None => {
                 let m = self.nested_measures.get(&id)?;
-                (m.exact, m.volume, m.combination)
+                (m.exact, m.volume.value, m.combination)
             }
         };
         let seed = self.doc.inputs_of(id)[0];
         self.repeat_baseline(item).and_then(|baseline| self.nested_measures.get(&baseline))
             .filter(|measured| measured.exact == exact)
-            .and_then(|measured| material_notice(&self.doc, seed, measured.volume, volume))
+            .and_then(|measured| material_notice(&self.doc, seed, measured.volume.value, volume))
             .or_else(|| report.and_then(|report| copy_notice(&self.doc, seed, report)))
     }
 

@@ -327,6 +327,10 @@ any_volume() {
 }
 
 # Waits until the measure line reads a volume within $2 mm3 of $1 (it says "building" first).
+# Since v0.33.12 a body built from triangles is written to the digits its facets bear out, with
+# their shortfall added back: the handle to the mm3 (within 2 of the engine's facets), the longer
+# handle to the ten mm3 and the funnel's loft to the hundred mm3, so those are the steps compared.
+# The boss is exact.
 expect_volume_near() {
     deadline=$(demo_deadline)
     while demo_waiting "$deadline"; do
@@ -551,7 +555,7 @@ press Sweep
 expect_status "Sweep 1: Sketch 1 along Sketch 2"
 expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2" tree
 expect "the sweep's name" "Sweep 1" field 0
-expect_volume_near "$V_HANDLE" 1
+expect_volume_near "$V_HANDLE" 2
 expect_size "about 32 x 32 x 4 mm"
 HANDLE=$(any_volume)
 press Iso
@@ -604,7 +608,7 @@ expect_status "Selected 2 objects"
 press Loft
 expect_status "Loft 1: 2 sections: Sketch 3, Sketch 4"
 expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4" tree
-expect_volume_near "$V_FUNNEL" 1
+expect_volume_near "$V_FUNNEL" 100
 expect_size "about 20 x 40 x 20 mm"
 FUNNEL=$(any_volume)
 press Fit
@@ -672,7 +676,7 @@ expect_rows "$PATH_ROWS, Fix: Point 3, Length 1 = 30 mm"
 press "Finish Sketch"
 expect_status "Sketch 2: 1 path, no closed outline"
 press "Sweep 1"
-expect_volume_near "$V_HANDLE30" 1
+expect_volume_near "$V_HANDLE30" 10
 expect_size "about 32 x 42 x 4 mm"
 press Fit
 press Select
@@ -685,15 +689,15 @@ step "8 Edit Sketch 2, Length 1 to 30: the handle follows, 32 x 42 x 4 mm, about
 CHECK="9 undo and redo"
 press Undo
 press "Sweep 1"
-expect_volume_near "$V_HANDLE" 1
+expect_volume_near "$V_HANDLE" 2
 expect_size "about 32 x 32 x 4 mm"
 press Redo
 press "Sweep 1"
-expect_volume_near "$V_HANDLE30" 1
+expect_volume_near "$V_HANDLE30" 10
 expect_size "about 32 x 42 x 4 mm"
 expect "the object list" "$TREE_ALL" tree
 press "Loft 1"
-expect_volume_near "$V_FUNNEL" 1
+expect_volume_near "$V_FUNNEL" 100
 press "Extrude 1"
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
 expect_volume_near "$V_BOSS" 2
@@ -744,10 +748,10 @@ start_app "$FILE"
 expect "the title" "parts.solid - Solid" title
 expect "the object list" "$TREE_ALL" tree
 press "Sweep 1"
-expect_volume_near "$V_HANDLE30" 1
+expect_volume_near "$V_HANDLE30" 10
 expect_size "about 32 x 42 x 4 mm"
 press "Loft 1"
-expect_volume_near "$V_FUNNEL" 1
+expect_volume_near "$V_FUNNEL" 100
 expect_size "about 20 x 40 x 20 mm"
 press "Extrude 1"
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
