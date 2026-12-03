@@ -26,7 +26,26 @@ impl App {
         self.document_changed(cx);
     }
 
+    /// In an open sketch, Undo and Redo take back and do again that visit's own edits and
+    /// stop there (N-093): what came before waits for Finish Sketch.
+    fn sketch_history_stop(&mut self, cx: &mut Cx, redo: bool) -> bool {
+        let Some(e) = &self.s.editor else { return false };
+        let inside = if redo { self.s.doc.can_redo_after(e.history_mark) } else { self.s.doc.can_undo_after(e.history_mark) };
+        if inside { return false; }
+        let name = self.s.doc.item(e.id).map_or("The sketch".into(), |item| item.name.clone());
+        let more = if redo { self.s.doc.can_redo() } else { self.s.doc.can_undo() };
+        let message = match (redo, more) {
+            (false, true) => format!("{name} is as it was opened. Finish Sketch before undoing earlier steps"),
+            (false, false) => format!("{name} is as it was opened. Nothing to undo"),
+            (true, true) => format!("Nothing to redo in {name}. Finish Sketch before redoing other steps"),
+            (true, false) => "Nothing to redo".into(),
+        };
+        self.history_status(cx, message, false);
+        true
+    }
+
     pub(crate) fn undo(&mut self, cx: &mut Cx) {
+        if self.sketch_history_stop(cx, false) { return; }
         let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
         if done {
@@ -39,6 +58,7 @@ impl App {
     }
 
     pub(crate) fn redo(&mut self, cx: &mut Cx) {
+        if self.sketch_history_stop(cx, true) { return; }
         let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
         if done {

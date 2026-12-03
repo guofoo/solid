@@ -1545,6 +1545,13 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
     assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
     assert_eq!(summary(&s, &[other]), "Missing face");
+
+    // A nested feature can report a failure before the root's first result.
+    s.doc.set_suppressed(shell, false);
+    s.failures.remove(&fillet);
+    s.root_builds.pending.insert(fillet);
+    assert_eq!(summary(&s, &[shell]), "Hole 1 failed. The features after it are being checked");
+    assert_eq!(summary(&s, &[other]), "Missing face");
 }
 
 #[cfg(test)]

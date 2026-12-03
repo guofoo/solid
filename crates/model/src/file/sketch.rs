@@ -5,7 +5,7 @@ use crate::{
     Kind, Sketch, SketchPattern, SketchPatternLayout, SketchRowDirection,
 };
 use super::Value;
-use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
+use solid_engine::{Constraint, Curve, Outline, Plane, RoundDistance, RoundDistanceFrom, RoundMeasure, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
 pub(super) const PART_REFERENCES_SINCE: u64 = 23;
@@ -249,6 +249,19 @@ fn write_constraint(out: &mut String, c: Constraint) {
         DistanceToLine(p, c, v) => {
             write!(out, r#""type": "distance_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
         }
+        DistanceToRound(spec, v) => {
+            let (from, id) = match spec.from {
+                RoundDistanceFrom::Point(p) => ("point", p),
+                RoundDistanceFrom::Line(line) => ("line", line),
+            };
+            let mode = match spec.measure {
+                RoundMeasure::Centre => "centre",
+                RoundMeasure::Nearest if spec.inside => "nearest_inside",
+                RoundMeasure::Nearest => "nearest_outside",
+                RoundMeasure::Farthest => "farthest",
+            };
+            write!(out, r#""type": "distance_to_round", "{from}": {id}, "rim": {}, "measure": "{mode}", "value": {v:?}"#, spec.rim)
+        }
         DiameterToLine(p, c, v) => {
             write!(out, r#""type": "diameter_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
         }
@@ -309,13 +322,28 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
+        Some("distance_to_round") if version >= super::ROUND_EDGE_DIMENSIONS_SINCE => {
+            let from = match (v.get("point"), v.get("line")) {
+                (Some(p), None) => RoundDistanceFrom::Point(ids(p)?),
+                (None, Some(line)) => RoundDistanceFrom::Line(ids(line)?),
+                _ => return Err("a distance to a rim needs one sketch point or one sketch line".into()),
+            };
+            let (measure, inside) = match v.get("measure").and_then(Value::as_str) {
+                Some("centre") => (RoundMeasure::Centre, false),
+                Some("nearest_inside") => (RoundMeasure::Nearest, true),
+                Some("nearest_outside") => (RoundMeasure::Nearest, false),
+                Some("farthest") => (RoundMeasure::Farthest, false),
+                _ => return Err("a distance to a rim needs Centre, Nearest side, or Farthest side".into()),
+            };
+            DistanceToRound(RoundDistance { from, rim: field("rim")?, measure, inside }, value()?)
+        }
         Some("diameter_to_line") if version >= super::AXIS_DIAMETER_SINCE => DiameterToLine(field("point")?, field("curve")?, value()?),
         Some("angle") => Angle(field("a")?, field("b")?, value()?),
         _ => return Err("has an unknown constraint type".into()),
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -462,7 +490,6 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
     if version < super::SKETCH_EDITING_SINCE && needs_sketch_editing_version(&s) {
         return Err(format!("these sketch edits require file version {}", super::SKETCH_EDITING_SINCE));
     }
-    let stored = (s.points.clone(), s.curves.clone());
     if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {
         let geometry = s.geometry();
         for (_, constraint) in &mut s.constraints {
@@ -478,9 +505,12 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             }
         }
     }
+    if s.constraints.iter().any(|&(_, c)|
+        matches!(c, Constraint::DistanceToRound(spec, _) if !s.is_part_curve(spec.rim))) {
+        return Err("a distance to a rim needs a round support edge".into());
+    }
     s.upgrade_row_directions()?;
-    s.solve_with(true, |g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
-    let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
+    let movement = solve_stored(&mut s, version < 8)?;
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
             && (curves.len() != 4
@@ -494,8 +524,33 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
     }
-    Ok((Kind::Sketch(s), adjusted))
+    Ok((Kind::Sketch(s), movement))
 }
+
+pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<f64, String> {
+    let points = s.points.clone();
+    let curves = s.curves.clone();
+    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else { g.solve_stored() })?;
+
+    let point_motion = points.iter().zip(&s.points)
+        .map(|((_, a), (_, b))| (a[0] - b[0]).hypot(a[1] - b[1]))
+        .fold(0., f64::max);
+    // A circle can resize and translate in the same repair. Their sum bounds
+    // the movement of its rim.
+    let radius_change = curves.iter().zip(&s.curves).filter_map(|((_, a), (_, b))| match (a, b) {
+        (Curve::Circle { radius: a, .. }, Curve::Circle { radius: b, .. }) => Some((a - b).abs()),
+        _ => None,
+    }).fold(0., f64::max);
+    Ok(point_motion + radius_change)
+}
+
+pub(super) fn note_adjustment(notes: &mut Vec<String>, name: &str, movement: f64) {
+    if movement > 0. {
+        let upper = (movement * 1e6).ceil() / 1e6;
+        notes.push(format!("{name} was adjusted to meet its dimensions. It moved by at most {upper} mm"));
+    }
+}
+
 
 /// Older files have no high-water marks. Also accept hand-written files that omit them.
 pub(super) fn next_ids(v: &Value, s: &Sketch) -> Result<SketchIds, String> {

@@ -47,6 +47,8 @@ pub struct Drawing {
     pub tool: SketchTool,
     corners: Vec<P2>,
     pub(super) part_snaps: Vec<(usize, crate::part_sketch::Snap)>,
+    /// The curves each click landed on, by click (N-093).
+    ties: Vec<(usize, relations::Ties)>,
     placements: Vec<(P2, Placement)>,
     // Retain the draft until the document accepts the edit.
     completed: Option<Box<Drawing>>,
@@ -194,6 +196,16 @@ impl Drawing {
 
     pub fn in_progress(&self) -> bool {
         !self.corners.is_empty()
+    }
+    /// Whether the next click places a point of the sketch (a corner, an end or a centre), and
+    /// not an arc's middle, a circle's size, a slot's width or a pick.
+    pub fn next_click_places_point(&self) -> bool {
+        match self.tool {
+            SketchTool::Pick | SketchTool::Dimension | SketchTool::Trim => false,
+            SketchTool::Circle => self.corners.is_empty(),
+            SketchTool::Slot => self.corners.len() < 2,
+            _ => !matches!(self.arc_stage, ArcStage::Through(_)),
+        }
     }
     pub fn escape(&mut self) -> Effect {
         if self.tool == SketchTool::Line && !self.segments.is_empty() {
@@ -811,6 +823,9 @@ mod path;
 mod typed_line_tests;
 mod relations;
 pub use relations::Placement;
+pub mod on_curve;
+#[cfg(test)]
+mod habit_tests;
 #[cfg(test)]
 mod demo_tests;
 

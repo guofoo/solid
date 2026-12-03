@@ -1,3 +1,15 @@
+`sketch5` is on `main` as v0.33.7 (merge `a2fdd0e7`, file version 39, the table commit
+`dbc4733c` read and accepted line by line). Finding the race behind `demos/v0.11.sh` was
+worth more than the round: two engineers had seen that script stall tonight. Since you
+last merged, `main` also has v0.33.6 (`snaprel`: a point placed on a line, a centreline,
+an arc, a circle or a sketch axis is tied to it in the same step; Fix pressed first; Undo
+stays in an open sketch; Hole in the sketch toolbar): the first half of the finding
+below is done, and its changelog entry says in its known problems exactly what is left
+for you. One thing first, in a line of your hand-back and no code unless it is a fault
+of the product: your last report said "an earlier v0.14 run missed the checking state
+after the box became exact; its final run passed". What does `demos/v0.14.sh` wait for
+there, and can a state that passes quickly be missed again?
+
 A designer used `sketch4` (v0.33.4) an hour after it landed: the ear "started at 1 degree
 of freedom, with free curves drawn blue"; a repeated Tangent, an implied Parallel, an
 implied Horizontal and a Length that adds nothing were each refused in words; two points

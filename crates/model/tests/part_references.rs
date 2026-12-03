@@ -1010,3 +1010,33 @@ fn a_sketch_that_cannot_follow_a_resized_part_names_its_dimension_not_a_toleranc
     assert!(message.contains("Length 1"), "{message}");
     assert!(!message.contains("tolerance"), "{message}");
 }
+
+#[test]
+fn rebuilding_a_named_support_does_not_reseed_a_distance_within_tolerance() {
+    let (mut doc, stock, sketch, mut engine, edges) = attached_box();
+    let right = edges.iter().find(|e| {
+        e.boundary && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if a[0] == 40. && b[0] == 40.)
+    }).unwrap();
+    let edge = doc.convert_edges(sketch, std::slice::from_ref(right), true).unwrap()[0];
+    let point = doc.sketch_add_point(sketch, [20. + 0.00000008, 15.], &[]).unwrap();
+    doc.sketch_constrain(sketch, Constraint::DistanceToLine(point, edge, 20. - 0.00000008)).unwrap();
+    let before = doc.sketch_geometry(sketch).unwrap();
+
+    let evaluate = |doc: &Document, engine: &mut MeshEngine| {
+        let result = engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap();
+        result.sketch_geometry.as_ref().expect("resolved support").as_ref().clone()
+    };
+    assert_eq!(evaluate(&doc, &mut engine), before);
+    for width in [80. + 0.0000001, 90.] {
+        doc.set_shape(stock, Shape::Box { width, height: 10., depth: 60. });
+        let evaluated = evaluate(&doc, &mut engine);
+        if width < 81. {
+            assert_eq!(evaluated, before);
+        } else {
+            let at = evaluated.points.iter().find(|(id, _)| *id == point).unwrap().1;
+            assert!((at[0] - 25.).abs() < 1e-6);
+            assert_eq!(at[1], 15.);
+        }
+        assert_eq!(doc.sketch_geometry(sketch).unwrap(), before);
+    }
+}

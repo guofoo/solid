@@ -191,7 +191,7 @@ fn open_reports_adjustments_in_the_window_and_save_clears_the_modified_state() {
     wait_for_file(&mut cx, &mut app);
     let message = app.ui.label(&cx, ids!(status)).text();
     assert!(message.starts_with(&format!("Opened {}. ", path.file_name().unwrap().to_string_lossy())), "{message}");
-    assert!(message.contains("Sketch 1 was adjusted to meet its dimensions"));
+    assert!(message.contains("Sketch 1 was adjusted to meet its dimensions. It moved by at most 5 mm"), "{message}");
     assert!(app.s.doc.is_modified());
     app.save_to(&mut cx, path.clone());
     wait_for_file(&mut cx, &mut app);

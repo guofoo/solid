@@ -31,6 +31,7 @@ pub enum Constraint {
     Length(CurveId, f64),
     Distance(PointId, PointId, f64),
     DistanceToLine(PointId, CurveId, f64),
+    DistanceToRound(crate::RoundDistance, f64),
     /// A turned profile's diameter, twice the perpendicular distance to its axis.
     DiameterToLine(PointId, CurveId, f64),
     Radius(CurveId, f64),
@@ -149,7 +150,12 @@ impl Adapter {
             Curve::Arc { center, start, end, .. } => {
                 let (c, a, b) = (self.point(center)?, self.point(start)?, self.point(end)?);
                 let arc = self.system.arc(c, a, b);
-                Handle::Round(self.system.arcs[arc.0].circle, Some((a, b)))
+                let circle = self.system.arcs[arc.0].circle;
+                let (center, start) = (self.system.at(c), self.system.at(a));
+                // Use the radius reconstructed from the persisted endpoints.
+                self.system.x[self.system.circles[circle.0].r] =
+                    (start[0] - center[0]).hypot(start[1] - center[1]);
+                Handle::Round(circle, Some((a, b)))
             }
         };
         if self.curves.insert(id, handle).is_some() {
@@ -157,6 +163,12 @@ impl Adapter {
         }
         Ok(())
     }
+    fn verify_pose(&self, sketch: &SketchGeometry, implicit: usize) -> Result<(), SolveError> {
+        self.check_arc_contacts(sketch)?;
+        self.check_offsets(&sketch.constraints)?;
+        accuracy::verify(&self.system, &sketch.constraints, implicit)
+    }
+
     fn solve_pose(
         &mut self, holds: Holds<'_>, options: &cad::Options, fast: bool,
     ) -> Result<cad::Report, SolveError> {
@@ -266,6 +278,16 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            DistanceToRound(spec, value) => {
+                let round = self.round(spec.rim)?;
+                let centre = self.system.circles[round.0].center;
+                let target = spec.centre_gap(self.system.radius(round), value)?;
+                match spec.from {
+                    crate::RoundDistanceFrom::Point(p) if target == 0. => K::Coincident(self.point(p)?, centre),
+                    crate::RoundDistanceFrom::Point(p) => K::Distance(self.point(p)?, centre, target),
+                    crate::RoundDistanceFrom::Line(line) => K::PointLineDistance(centre, self.line(line)?, target),
+                }
+            }
             DiameterToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v * 0.5)?),
             HorizontalPoints(a, b) => K::DistanceY(self.point(a)?, self.point(b)?, 0.),
             VerticalPoints(a, b) => K::DistanceX(self.point(a)?, self.point(b)?, 0.),
@@ -466,6 +488,13 @@ impl SketchGeometry {
     /// fully redundant two-coordinate relations in a sketch-state report.
     pub fn solve_in_place(&mut self, drag: Option<(PointId, P2)>) -> Result<(), SolveError> {
         self.solve_edit(drag, u64::MAX)
+    }
+
+    /// Keep a valid stored pose. Repair out-of-tolerance geometry from its stored seed.
+    pub fn solve_stored(&mut self) -> Result<(), SolveError> {
+        let solved = solve(self, None, Purpose::ReadStored, Holds::default())?;
+        self.apply_solution(&solved);
+        Ok(())
     }
 
     /// Solve a candidate edit, refusing newly inserted driving dimensions that add no information.
@@ -673,6 +702,7 @@ enum Purpose {
     Inspect,
     Edit(u64),
     ExplainRepeat(u64),
+    ReadStored,
     ReadDirectedAngles,
 }
 
@@ -706,6 +736,16 @@ fn solve_using(
     };
     let mut report = match inspected {
         Some(report) => report,
+        // Iteration aims for a tighter residual than the document's absolute
+        // tolerances. Rank the accepted seed without taking a step toward it.
+        None if drag.is_none()
+            && matches!(purpose, Purpose::Inspect | Purpose::ReadStored | Purpose::ReadDirectedAngles)
+            && adapter.verify_pose(sketch, implicit).is_ok() =>
+        {
+            let mut report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
+            report.converged = true;
+            report
+        }
         None => adapter.solve_pose(holds, &options, fast)?,
     };
     if report.converged {
@@ -799,9 +839,7 @@ fn solve_using(
             radii.push((id, radius));
         }
     }
-    adapter.check_arc_contacts(sketch)?;
-    adapter.check_offsets(&sketch.constraints)?;
-    accuracy::verify(&adapter.system, &sketch.constraints, implicit)?;
+    adapter.verify_pose(sketch, implicit)?;
     Ok(Solved {
         points,
         radii,
@@ -824,7 +862,7 @@ fn redundant_ids(
     let dimensions_from = match purpose {
         Purpose::Inspect => None,
         Purpose::Edit(first) | Purpose::ExplainRepeat(first) => Some(first),
-        Purpose::ReadDirectedAngles => Some(u64::MAX),
+        Purpose::ReadStored | Purpose::ReadDirectedAngles => Some(u64::MAX),
     };
     // Fix and coincidence each have two scalar rows. The platform flags the whole
     // relation if either row is redundant. Only list it when both are implied.

@@ -205,3 +205,25 @@ fn rolled_back_the_chamfer_alone_reads_failed() {
     assert!(status.contains("Chamfer 1"), "{status}");
     assert_eq!(failed, ["Chamfer 1 (failed)"]);
 }
+
+#[test]
+fn an_approximate_feature_in_the_middle_of_a_failing_round_never_reads_failed() {
+    let (mut cx, mut app) = opened(include_str!("../../../samples/handle-and-funnel.solid"));
+    // Sweep 1 is approximate (a curved path); its Mirror in the middle is approximate too,
+    // and a Chamfer after it that cannot be built fails the round.
+    let mirror = app.s.doc.mirror_with_mode(3, solid_model::Plane3::Yz, 60., true, true).unwrap();
+    app.document_changed(&mut cx);
+    assert_round(&round(&mut app, &mut cx), &[]);
+    let approximate = app.s.bodies.get(&mirror).is_some_and(|b| !b.mesh.exact);
+    assert!(approximate, "the mirror of a swept handle is approximate");
+    let chamfer = app.s.doc.chamfer(mirror, 50., vec![]).unwrap();
+    app.document_changed(&mut cx);
+    let seen = round(&mut app, &mut cx);
+    let name = app.s.doc.item(chamfer).unwrap().name.clone();
+    assert_round(&seen, &[&name]);
+    let (status, failed) = last(&seen);
+    assert_eq!(failed, [format!("{name} (failed)")], "{status}");
+    let mirror_name = app.s.doc.item(mirror).unwrap().name.clone();
+    assert!(seen.iter().all(|(status, rows)| !status.contains(&format!("{mirror_name} failed"))
+        && !rows.iter().any(|r| r.starts_with(&format!("{mirror_name} (failed")))), "{seen:#?}");
+}

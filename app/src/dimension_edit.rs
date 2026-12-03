@@ -85,14 +85,14 @@ impl App {
         exit: &FieldExit,
     ) -> bool {
         let visible_field = field;
-        let use_pose = matches!(field, Field::Dimension(_));
+        let use_pose = matches!(field, Field::Dimension(_) | Field::RoundMeasure(_));
         let (id, field) = match field {
             Field::Driving(id, driver) => (id, driver.field()),
             field => (owner, field),
         };
-        let Field::Dimension(_) = field else {
+        if !matches!(field, Field::Dimension(_) | Field::RoundMeasure(_)) {
             return false;
-        };
+        }
         let (FieldExit::Blur(text) | FieldExit::Return(text)) = exit else {
             return false;
         };
