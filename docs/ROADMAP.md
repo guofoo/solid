@@ -581,7 +581,7 @@ Demo script:
 4. Click the round face of the boss and press **Hole**: the status says how a hole is put on
    a round face.
 
-### v0.33 "Command first" (in work; decision N-087)
+### v0.33 "Command first" (on `main`; decision N-087)
 
 **A user can** press a command and then pick, as in SolidWorks, for the sketch commands and
 the feature commands; make a grid with one pattern; choose Mid Plane as an End.
@@ -611,8 +611,8 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | The fourth grade, on v0.32: 78 of 100 (72, 66 before) | In the changelog under v0.32 |
 | v0.32.1: the repairs for the fifth by-hand session (N-088): a new feature's row at once, with Rebuild; numbers to the digits that are true; Revolve asks for its axis; a Hole from a plane drills from the plane's side; a reversed Hole's Up to Next | Tagged |
 | v0.32.2: the window stays quick on large parts (picking, section caps, Save, a dimension solved on a worker with input held and replayed in order) | On `main`, after two passes of review G; its release check is next |
-| v0.33: sketch and feature commands that work command first; patterns in two directions; Mid Plane (N-087) | In its last merge round (`habits2`, Codex) |
-| Sketch habits of the fifth session: a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer | After v0.33 (Codex) |
+| v0.33: sketch and feature commands that work command first; patterns in two directions; Mid Plane (N-087) | On `main` (Codex); its release check follows that of v0.32.2 |
+| Sketch habits of the fifth session: a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer | Starting (Codex) |
 | The sixth by-hand session and the fifth grade | After v0.33 |
 
 ## Later (pulled in by demand, order not fixed)
