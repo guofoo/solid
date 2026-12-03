@@ -1,8 +1,10 @@
 #!/bin/sh
 # The table of volumes (decision N-085): rebuild every sample, fixture and by-hand part on a
 # release build and compare with tools/gate/volumes.txt. Prints
-# "volumes: N bodies, all as recorded", or the lines that differ, old and new, with the
-# relative difference of each number. Exits non-zero on a difference.
+# "volumes: N bodies compared, M not compared, all as recorded", or the lines that differ, old
+# and new, with the relative difference of each number. Exits non-zero on a difference. A body
+# recorded as exact that is not exact now is a difference; only a body that ran out of time on
+# both sides is not compared.
 #
 #   tools/gate/volumes.sh                         # compare
 #   SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh   # write the table anew, after a difference is accepted

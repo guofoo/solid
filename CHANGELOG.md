@@ -25,6 +25,14 @@ One entry per version: what a user can now do, and what is known not to work yet
   them and asks you to Shift-select the part to cut.
 - Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
   its straight sides stay parallel.
+- The table of volumes (`tools/gate/volumes.sh`) fails when a body recorded as exact is
+  not exact now, whether it ran out of time, became approximate, failed or is gone. It
+  printed "all as recorded" and passed when an exact body ran out of time (review F,
+  finding 10). A body that ran out of time and now finishes is a difference too, to
+  accept; only one that still runs out is left out. The summary reads "N bodies compared,
+  M not compared". The comparator has its own tests on small made-up tables.
+- The sample sketches' parity test fails when its child process runs no test, as the
+  other self-running tests already did (review F, finding 11).
 
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
