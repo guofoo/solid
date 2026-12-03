@@ -88,8 +88,9 @@ version changed them. They were repaired and the check was run again before the 
     that is shown, not a feature that is being added.
   - A Hole with Reverse Direction and Up to Next into the round side of a bore runs out of
     time and leaves the part approximate; Blind builds at once.
-  - **A volume can be shown with digits that are not true**: after an edit an exact Revolve
-    read 38,288.16 mm3 for 38,288.271.
+  - (Withdrawn: the session reported an exact Revolve reading 38,288.16 mm3 "for
+    38,288.271". The hand figure was wrong: pi x 12187.5 is 38,288.160. Three independent
+    checks of the body agree with the window.)
   - **Revolve with no centreline takes the horizontal axis without asking**, which makes a
     different part. A Hole from a point on a plane drills from the side the sketch faces,
     whichever side of the part the plane is on.
@@ -110,13 +111,15 @@ version changed them. They were repaired and the check was run again before the 
   not parallel.
 - The other known problems of v0.31.2 stand.
 
-**Architect's grade, given on 2026-12-02 at 20:00 on this release: 77 of 100** (90 passes;
-decision N-046). The third grade, on v0.30.6, was 72; the second, on v0.30.5, was 66.
+**Architect's grade, given on 2026-12-02 at 20:00 on this release: 77 of 100, amended to 78
+at 21:00** (90 passes; decision N-046), when one of the session's three reasons under "it
+tells the truth" proved to be a mistake in the tester's arithmetic and not in the product.
+The third grade, on v0.30.6, was 72; the second, on v0.30.5, was 66.
 
 | For | Points | What it lost them |
 | --- | --- | --- |
 | It does what it says | 18 of 25 (the tester's mark) | All three parts were finished and kept their intent through hard changes; but new Holes, Cuts and Mirrors were dropped for time, against what v0.31.1 says, and one Hole end condition never builds |
-| It tells the truth | 20 of 25 (the tester's mark) | Volumes were right to the third decimal almost everywhere and every refusal was honest; but a dropped feature leaves only a line of status, one exact volume read 0.11 mm3 low, and Revolve took an axis without asking |
+| It tells the truth | 21 of 25 (the tester's 20, and one for the volume that was right after all) | Every volume was right to the third decimal and every refusal was honest; but a dropped feature leaves only a line of status, and Revolve took an axis without asking |
 | A SolidWorks user needs no guide | 13 of 20 (the tester's mark) | Sketching is close to habit now; over-defined typed outlines, labels that take the click, zoom about the origin, no ring of points and a hole on a round face in five steps each need a hint |
 | The code can be kept | 18 of 20 | The largest file is split, waits end on facts, and the kernel's changes are reviewed against a table of volumes; some modelling rules still live in `app`, and the UI thread's heavy paths are repaired on a branch that is not merged yet |
 | The record is honest | 8 of 10 | v0.31.1 said an exact build goes on in the background, which was too wide; two release checks failed and the changelog says why |
