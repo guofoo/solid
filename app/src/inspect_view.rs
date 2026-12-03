@@ -160,7 +160,7 @@ const DISPLAY_BUTTONS: [(&[LiveId], Display, &str); 3] = [
 ];
 
 impl App {
-    pub(super) fn sync_view_settings(&self, cx: &mut Cx) {
+    pub(super) fn sync_view_settings(&mut self, cx: &mut Cx) {
         self.sync_section(cx);
         self.sync_display(cx);
         self.sync_perspective(cx);

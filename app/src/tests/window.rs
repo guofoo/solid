@@ -74,7 +74,7 @@ fn alt_return_in_the_size_field_completes_a_free_rectangle() {
     app.size_action(&mut cx, &actions);
     let geometry = app.s.doc.sketch_geometry(id).unwrap();
     assert_eq!(geometry.curves.len(), 4);
-    assert_eq!(geometry.constraints, [(1, solid_engine::Constraint::Fix(1))]);
+    assert_eq!(geometry.constraints, [(1, solid_engine::Constraint::Fix(5)), (2, solid_engine::Constraint::Coincident(1, 5))]);
 }
 
 #[cfg(test)]

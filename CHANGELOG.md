@@ -2,6 +2,74 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+
+- In **Line**, type a length and optional angle, then press Return to place the next
+  segment. Keep typing or clicking along the same chain. Returning to the first
+  corner closes the outline and keeps each typed dimension. Escape or double-click
+  at the last corner to keep it as an open path.
+- The sketch origin, endpoints and centres take priority over curves when you pick.
+  A point snapped to the origin keeps a removable **Coincident** relation. This
+  also anchors a Centre Rectangle, a circle or either centre of a slot.
+- In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
+  in the last field to make the copies. Turn on **Second direction** to make a grid.
+  Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
+  geometry and relations. Selecting an older row's seed or copy explains why Count
+  and Spacing are unavailable. Sketches with editable patterns use file version 31.
+- Sketch Row and Sketch Ring explain what to pick if the selection includes a
+  free-standing hole position. A ring takes the sketch origin, a curve endpoint
+  or a curve centre as its centre.
+- A part's size, position and rotation fields are hidden while you edit a sketch.
+- **Extrude Cut** from a free reference plane finds the part by itself when there is
+  one part or the cut reaches only one. If it reaches several, the status names
+  them and asks you to Shift-select the part to cut.
+- Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
+  its straight sides stay parallel.
+- A countersink preset now fits its screw. The sizes come from ISO 15065:2005, Table 1:
+  M2 4.4, M2.5 5.5, M3 6.3, M3.5 8.2, M4 9.4, M5 10.4, M6 12.6, M8 17.3 and M10 20 mm
+  across at 90 degrees (the M4 used to be 8.3, smaller than an M4 screw's head). The
+  standard has none for M12 and the less common sizes, whose presets stay as they were.
+  A countersunk hole in a file made before this keeps the diameter it was made with; its
+  Size then reads "M4 custom", and choosing M4 again gives the new size. The counterbore
+  and tap-drill presets are unchanged and still unchecked against a standard.
+- The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
+  M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
+  or a typed size that names one still works.
+- A STEP file names each solid after its part, and its product after the part too (or
+  after the document when it holds several parts), instead of after the last feature
+  ("Chamfer 1") and "Solid". A part you have not named takes the document's file name
+  ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
+  stay two solids. A STEP made by Solid and imported again therefore arrives under the
+  part's name.
+- The offer to recover work gives its time as your clock shows it ("from less than a
+  minute ago (14:22:39)"), not in UTC.
+- A mirrored or patterned hole whose copy no longer lands on the part says "Hole copy 2
+  does not land on the part. Move the seed hole, change the mirror plane or the pattern,
+  or delete the repeat." It used to ask you to "Pick it again", which nothing in the
+  window lets you do for a copy.
+- The position fields of a feature name the part it is in ("Cut 2 position in Part 1
+  (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
+  position in Rib 1 (Part 1, mm)"). A tool still names its cut.
+- A patterned or mirrored copy is named as the copy it is, in the status and in Measure:
+  "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
+  of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
+  the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
+- Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
+  build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
+  window; a test now holds it.
+- Pressing Mirror again while a Mirror is being built no longer cancels the first with
+  "Feature cancelled because its document or selection changed". The press is ignored
+  with "Mirror is still being built. Wait for it to finish, then press the next feature",
+  and the same holds for Linear and Circular Pattern, Fillet, Chamfer, Shell and Hole
+  while any of them is being built.
+
+**Known problems**
+
+- A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
+  folder) is not yet cleared at the next start.
+- Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
+  above; what a press of one of them does to a feature being built was not checked.
+
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
 - Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
@@ -47,50 +115,26 @@ One entry per version: what a user can now do, and what is known not to work yet
   A hundred blind holes at the points of a sketch, which stayed approximate in v0.31, now
   end exact after about 19 s of CPU, and a hundred through holes no longer risk running
   out of time on a busy machine.
-- A countersink preset now fits its screw. The sizes come from ISO 15065:2005, Table 1:
-  M2 4.4, M2.5 5.5, M3 6.3, M3.5 8.2, M4 9.4, M5 10.4, M6 12.6, M8 17.3 and M10 20 mm
-  across at 90 degrees (the M4 used to be 8.3, smaller than an M4 screw's head). The
-  standard has none for M12 and the less common sizes, whose presets stay as they were.
-  A countersunk hole in a file made before this keeps the diameter it was made with; its
-  Size then reads "M4 custom", and choosing M4 again gives the new size. The counterbore
-  and tap-drill presets are unchanged and still unchecked against a standard.
-- The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
-  M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
-  or a typed size that names one still works.
-- A STEP file names each solid after its part, and its product after the part too (or
-  after the document when it holds several parts), instead of after the last feature
-  ("Chamfer 1") and "Solid". A part you have not named takes the document's file name
-  ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
-  stay two solids. A STEP made by Solid and imported again therefore arrives under the
-  part's name.
-- The offer to recover work gives its time as your clock shows it ("from less than a
-  minute ago (14:22:39)"), not in UTC.
-- A mirrored or patterned hole whose copy no longer lands on the part says "Hole copy 2
-  does not land on the part. Move the seed hole, change the mirror plane or the pattern,
-  or delete the repeat." It used to ask you to "Pick it again", which nothing in the
-  window lets you do for a copy.
-- The position fields of a feature name the part it is in ("Cut 2 position in Part 1
-  (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
-  position in Rib 1 (Part 1, mm)"). A tool still names its cut.
-- A patterned or mirrored copy is named as the copy it is, in the status and in Measure:
-  "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
-  of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
-  the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
-- Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
-  build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
-  window; a test now holds it.
-- Pressing Mirror again while a Mirror is being built no longer cancels the first with
-  "Feature cancelled because its document or selection changed". The press is ignored
-  with "Mirror is still being built. Wait for it to finish, then press the next feature",
-  and the same holds for Linear and Circular Pattern, Fillet, Chamfer, Shell and Hole
-  while any of them is being built.
 
 **Known problems**
 
-- A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
-  folder) is not yet cleared at the next start.
-- Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
-  above; what a press of one of them does to a feature being built was not checked.
+- Found by a review of this release and of v0.31 (eleven confirmed faults, all in repair):
+  - **A second Quit can still lose an edit**: when the recovery copy that a held Quit asks
+    for cannot be written, a second Quit ends the app and says the copy is kept.
+  - **Up to Next can take a sliver out of a round wall behind the first** and call the part
+    exact: 0.0018 mm3 from a sphere, where a second outline of the same cut needed more
+    depth than the gap allowed. It should have been refused.
+  - **A half or a quarter Revolve of a ring whose bore is a few millionths of a millimetre
+    wide** loses its inner face and reads exact with a volume too small by about one part
+    in ten million. A full turn is right.
+  - **A Hole at a sketch point** next to the opening of a round bore can drill a notch
+    though the point is in air, and a point just inside a round rim can be refused,
+    depending on where round the rim it is. On a part very far from the origin, two holes
+    close together can become one.
+  - A Hole added after a Mirror that needed its copies combined one at a time makes the
+    part approximate. A pattern that joins two pieces and leaves another loose does not
+    say so. Delete with a point and a line selected in a sketch removes only the line. A
+    build stopped by its watchdog says it used two minutes of processor time.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter

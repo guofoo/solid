@@ -435,8 +435,8 @@ V_CIRCLE=$(awk 'BEGIN { printf "%.3f", 3.141592653589793 * 25 * 10 }')
 V60=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 24000 - c }')
 V80=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 32000 - c }')
 V80x50=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 40000 - c }')
-RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4, Fix: Point 1"
-ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Diameter 1 = 10 mm, Distance Point 5 to Line 4 = 15 mm, Distance Point 5 to Line 1 = 15 mm"
+RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4, Coincident: Point 1, Origin"
+ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Diameter 1 = 10 mm, Distance Point 6 to Line 4 = 15 mm, Distance Point 6 to Line 1 = 15 mm"
 ROWS_80=$(printf '%s' "$ROWS_FULL" | sed 's/Length 1 = 60 mm/Length 1 = 80 mm/')
 ROWS_NO_HEIGHT=$(printf '%s' "$ROWS_80" | sed 's/Length 2 = 40 mm, //')
 
@@ -454,7 +454,7 @@ press Rectangle
 expect_status "Rectangle: click the first corner"
 view_click 0 0
 view_click 300 -200
-expect_status "Outline added: 2 horizontal, 2 vertical, 1 fixed at the origin"
+expect_status "Outline added: 2 horizontal, 2 vertical, 1 coincident with the origin"
 expect "the sketch" "1 closed outline, area 2400 mm2" outlines
 expect_state "Under-constrained: 2 degrees of freedom"
 expect_rows "$RELATIONS"
@@ -497,8 +497,8 @@ expect_picked "Circle 1, diameter 10 mm"
 press Dimension
 expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
 view_click 75 -75
-expect_status "Selected Point 5"
-expect_picked "Point 5 at (15, 15)"
+expect_status "Selected Point 6"
+expect_picked "Point 6 at (15, 15)"
 shift_view_click 0 -60
 expect_status "2 sketch items selected"
 press Dimension
@@ -589,7 +589,7 @@ expect_picked "Point 3 at (80, 50)"
 sketch_click 80 0
 expect_picked "Point 2 at (80, 0)"
 sketch_click 15 15
-expect_picked "Point 5 at (15, 15)"
+expect_picked "Point 6 at (15, 15)"
 frame dragged
 step "8 Point 3 dragged from (80, 40) to (80, 50): only the height changed (Point 2 and the circle stay)"
 

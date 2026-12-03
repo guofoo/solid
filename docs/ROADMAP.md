@@ -588,16 +588,15 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 
 | What | State |
 | --- | --- |
-| The third grade, on v0.30.6 and the split: 72 of 100 (66 before). "No, not without a guide"; 17 of 25, 19 of 25, 11 of 20 | In the changelog under v0.30.6 |
-| The repairs for review E (v0.30.7) | Done, on `main` |
-| The table of volumes: every sample, fixture and by-hand part, rebuilt and compared (`tools/gate/volumes.sh`) | Done, on `main` |
-| A part that can be exact stays exact: an edited profile, a Revolve on its axis (N-081) | Done, on `main`; its change to the facade reviewed by the architect (N-085) |
-| A pattern of cuts that runs out of time | Running (`exacttime`, Claude) |
-| v0.31: a Hole at the points of a sketch (N-080) | Done, on `main`; in its release check |
-| Up to Next along the tool's own profile, and into a bore (N-082) | Built; in its merge round with `main` (`upto`, Codex) |
-| Sketch habits: a Line that chains, the origin, a row that can be edited | Built; in its merge round with `main` (`sketchhabits`, Codex) |
-| Small true-ups: countersinks to ISO 15065, the recovery offer's time, a STEP solid's name, what a failure asks for | Running (`trueups`, Claude) |
+| The third grade, on v0.30.6 and the split: 72 of 100 (66 before) | In the changelog under v0.30.6 |
+| v0.30.7, the repairs for review E; v0.31, a Hole at the points of a sketch (N-080); v0.31.1: an edited profile and a Revolve on its axis stay exact, Up to Next along the tool's own profile (N-082), a pattern of cuts that does not run out of time (N-081) | On `main`. v0.31's first release check failed on one of its own tests under load; the check of v0.31.1 is running |
+| v0.31.2: sketch habits (Codex) | On `main` |
+| Review F (Codex): the afternoon's work read and run by someone who did not write it | Done: eleven confirmed faults, one of them a loss of work, four of wrong geometry or numbers |
+| The repairs for review F | Running: `upto2` and `fixf` (Codex), `fixfc` (Claude); the Hole's four with v0.32 |
+| Small true-ups: countersinks to ISO 15065, the recovery offer's time, a STEP solid's name | Finishing (`trueups`, Claude) |
+| A wrong "about" volume; a dimension stores what it shows (N-086) | Running (`truth2`, Claude) |
 | v0.32: holes on a round face and from any edge of the part (N-083) | Running (`v032`, Claude) |
+| The fifth by-hand session and the fourth grade | After these land |
 
 ## Later (pulled in by demand, order not fixed)
 

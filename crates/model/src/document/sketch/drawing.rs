@@ -24,6 +24,7 @@ pub enum DrawRelation {
     Vertical(usize),
     Tangent(usize, usize),
     Coincident(usize, PointId),
+    Origin(usize),
     PointOn(usize, CurveId),
     /// Reuse this existing point as an outline corner, by identity.
     Shared(usize, PointId),
@@ -72,6 +73,14 @@ impl Sketch {
                     let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
                     if self.curve(curve).is_none() { return Err("The referenced curve is missing.".into()); }
                     Constraint::PointOn(p,curve)
+                }
+                DrawRelation::Origin(i) => {
+                    let &point = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                    let origin = self.ensure_datum(SketchDatum::Origin, ids)?;
+                    if point == origin || self.constraints.iter().any(|(_, c)| {
+                        *c == Constraint::Coincident(point, origin) || *c == Constraint::Coincident(origin, point)
+                    }) { continue; }
+                    Constraint::Coincident(point, origin)
                 }
                 DrawRelation::Length(i, length) => Constraint::Length(edge(i)?, length),
                 DrawRelation::Heading(i, angle) => {
@@ -198,7 +207,7 @@ impl Document {
 
     /// Add a slot and its drawing relations in one solve. Segment indices follow the loop.
     /// Coincident indices 0 and 1 refer to the clicked centres at a and b.
-    /// keep_shape adds the four tangent joins and the parallel sides.
+    /// The tangent joins and parallel sides of a kept slot keep its cap radii equal.
     pub fn sketch_slot_with(&mut self, sketch: ItemId, a: P2, b: P2, width: f64, keep_shape: bool, relations: &[DrawRelation]) -> Result<OutlineId, String> {
         solid_engine::check_coordinate(a)?;
         solid_engine::check_coordinate(b)?;

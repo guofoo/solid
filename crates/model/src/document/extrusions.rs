@@ -9,7 +9,7 @@ pub const DEFAULT_EXTRUSION_DEPTH: f64 = 10.;
 pub struct DraftExtrusion {
     revision: u64,
     document: Document,
-    stock: ItemId,
+    stocks: Vec<ItemId>,
     sketch: ItemId,
     mode: CombineMode,
     omitted: HashSet<ItemId>,
@@ -39,14 +39,45 @@ impl DraftExtrusion {
     }
 
     pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
-        let Self { revision, document, stock, sketch, mode, omitted } = self;
+        if let [stock] = self.stocks.as_slice() {
+            return self.build_on(*stock, engine, stop, false)?
+                .ok_or_else(|| error("The cut removes no material. Move the sketch onto the body."));
+        }
+        let mut matches = Vec::new();
+        let mut unverified = Vec::new();
+        let mut prepared = None;
+        for &stock in &self.stocks {
+            if stop() { return Err(error("Build cancelled.")); }
+            let name = || self.document.part_name(stock).unwrap_or_else(|| self.document.item(stock).unwrap().name.clone());
+            match self.build_on(stock, engine, stop, true) {
+                Ok(Some(cut)) if cut.mesh.exact => {
+                    matches.push(name());
+                    if prepared.is_none() { prepared = Some(cut); }
+                }
+                Ok(None) => {}
+                _ => unverified.push(name()),
+            }
+        }
+        if stop() { return Err(error("Build cancelled.")); }
+        if matches.len() > 1 {
+            return Err(error(format!("The cut meets {}. Shift-select the part to cut and press Extrude Cut again.", matches.join(", "))));
+        }
+        if !unverified.is_empty() {
+            return Err(error(format!("Solid could not check whether the cut meets {}. Shift-select the part to cut and press Extrude Cut again.", unverified.join(", "))));
+        }
+        prepared.ok_or_else(|| error("The cut does not reach any part at its starting depth. Move the sketch closer to the part."))
+    }
+
+    fn build_on(&self, stock: ItemId, engine: &mut dyn Engine, stop: &dyn Fn() -> bool, automatic: bool) -> Result<Option<PreparedExtrusion>, BuildError> {
+        let Self { revision, document, sketch, mode, omitted, .. } = self;
+        let (revision, sketch, mode) = (*revision, *sketch, *mode);
         let depth = DEFAULT_EXTRUSION_DEPTH;
         let directions: &[f64] = if mode == CombineMode::Union {
             &[depth]
         } else if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
             &[-depth]
         } else {
-            match document.cut_material_sides(stock, sketch, &omitted, engine, stop) {
+            match document.cut_material_sides(stock, sketch, omitted, engine, stop) {
                 Some([true, false]) => &[-depth],
                 Some([false, true]) => &[depth],
                 _ => &[depth, -depth],
@@ -66,28 +97,30 @@ impl DraftExtrusion {
                     }
                 });
             }
-            let recipe = candidate.history_recipe(result.0, true, &omitted).ok_or_else(|| error("Invalid extrusion recipe"))?;
+            let recipe = candidate.history_recipe(result.0, true, omitted).ok_or_else(|| error("Invalid extrusion recipe"))?;
             let mesh = match engine.build_cancellable(&recipe, stop) {
                 Ok(mesh) => mesh,
                 Err(err) => { failure = Some(err); continue; }
             };
             if mode == CombineMode::Union {
-                return Ok(PreparedExtrusion { revision, document: candidate, result, mesh });
+                return Ok(Some(PreparedExtrusion { revision, document: candidate, result, mesh }));
             }
             let report = mesh.combination.ok_or_else(|| error("The engine could not verify how much material the cut removes"))?;
             built = true;
             if report.unchanged_tool.is_none() {
                 let cut = PreparedExtrusion { revision, document: candidate, result, mesh };
-                if cut.mesh.exact { return Ok(cut); }
+                if cut.mesh.exact { return Ok(Some(cut)); }
                 if approximate.is_none() { approximate = Some(cut); }
+            } else if automatic && !mesh.exact {
+                failure = Some(error("Solid could not verify that the cut misses this part."));
             }
         }
         if stop() { return Err(error("Build cancelled.")); }
-        if let Some(cut) = approximate { return Ok(cut); }
-        if !built {
+        if let Some(cut) = approximate { return Ok(Some(cut)); }
+        if !built || automatic {
             if let Some(failure) = failure { return Err(failure); }
         }
-        Err(error("The cut removes no material. Move the sketch onto the body."))
+        Ok(None)
     }
 }
 
@@ -157,7 +190,24 @@ impl Document {
         self.check_wrap(stock, sketch, true)?;
         if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
         Ok(DraftExtrusion {
-            revision: self.revision(), document: self.build_snapshot(), stock, sketch, mode, omitted: HashSet::new(),
+            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, omitted: HashSet::new(),
+        })
+    }
+
+    pub fn draft_automatic_cut(&self, sketch: ItemId, rolled_stock: Option<ItemId>) -> Result<DraftExtrusion, String> {
+        let stocks: Vec<_> = if let Some(stock) = rolled_stock {
+            vec![stock]
+        } else {
+            self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect()
+        };
+        match stocks.as_slice() {
+            [] => return Err("Add a part before making an Extrude Cut.".into()),
+            [stock] => return self.draft_extrusion(CombineMode::Cut, *stock, sketch),
+            _ => {}
+        }
+        Ok(DraftExtrusion {
+            revision: self.revision(), document: self.build_snapshot(), stocks, sketch,
+            mode: CombineMode::Cut, omitted: HashSet::new(),
         })
     }
 

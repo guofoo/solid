@@ -24,7 +24,7 @@ mod trim;
 mod intersections;
 mod offset;
 mod points;
-pub use copies::SketchRowDirection;
+pub use copies::{SketchPattern, SketchPatternLayout, SketchRowDirection};
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
@@ -60,6 +60,7 @@ pub struct Sketch {
     // point only as long as it describes that exact arc after solving.
     pub(crate) arc_through: BTreeMap<CurveId, P2>,
     pub(crate) explicit_closures: BTreeSet<OutlineId>,
+    pub(crate) patterns: Vec<SketchPattern>,
 }
 
 enum SketchEdit<'a> {
@@ -88,6 +89,7 @@ impl Sketch {
             dimension_numbers: Default::default(),
             arc_through: Default::default(),
             explicit_closures: Default::default(),
+            patterns: Vec::new(),
         }
     }
     pub(crate) fn minimum_ids(&self) -> SketchIds {
@@ -497,6 +499,7 @@ impl Document {
         let mut ids = self.sketch_next_ids(id, &sketch);
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
+        sketch.retain_patterns(prior);
         // External holds use the candidate's coordinates. A tool must never reseed
         // a surviving support edge through an ordinary curve that shares its point.
         for &(curve, _) in &prior.part_curves {

@@ -46,6 +46,7 @@ pub struct Editor {
     pub drag: Option<dimensions::Drag>,
     pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
     pub pending_copy: Option<sketch_copies::CopyTool>,
+    pub shown_pattern: Option<(u32, solid_model::SketchPatternLayout)>,
     pub last_fillet: Option<(u32, f64)>,
 }
 
@@ -136,8 +137,7 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
 
 pub(super) struct PendingExtrusion {
     pub revision: u64,
-    pub profile: ItemId,
-    pub stock: ItemId,
+    pub selection: Vec<ItemId>,
     pub mode: CombineMode,
     pub rollback: Option<ItemId>,
     pub omitted: HashSet<ItemId>,
@@ -156,8 +156,7 @@ impl PendingExtrusion {
     pub fn current(&self, state: &State) -> bool {
         self.revision == state.doc.revision() && state.editor.is_none()
             && self.rollback == state.rollback && self.omitted == state.history.omitted_items()
-            && state.doc.extrusion_inputs(self.mode, &state.selection, state.rollback_body())
-                .is_ok_and(|inputs| inputs == Some((self.profile, self.stock)))
+            && state.selection == self.selection
     }
 }
 
@@ -216,6 +215,7 @@ impl State {
             drag: None,
             last_fillet: None,
             pending_copy: None,
+            shown_pattern: None,
             angle_corners: None,
         });
         status
@@ -322,8 +322,8 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
-    fn start_extrusion(&mut self, mode: CombineMode, profile: ItemId, stock: ItemId) -> String {
-        let draft = match self.doc.draft_extrusion(mode, stock, profile) {
+    fn start_extrusion(&mut self, mode: CombineMode, profile: ItemId, draft: Result<solid_model::DraftExtrusion, String>) -> String {
+        let draft = match draft {
             Ok(draft) => draft,
             Err(reason) => return reason,
         };
@@ -332,7 +332,8 @@ impl State {
         let (send, prepared) = mpsc::sync_channel(1);
         let omitted = self.history.omitted_items();
         let draft = draft.with_history(omitted.clone());
-        let pending = PendingExtrusion { revision, profile, stock, mode, rollback: self.rollback, omitted, prepared };
+        let pending = PendingExtrusion { revision, selection: self.selection.clone(),
+            mode, rollback: self.rollback, omitted, prepared };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
         self.extrusion_worker.as_ref().unwrap().submit_task(move |_, stop| {
@@ -341,7 +342,7 @@ impl State {
                 let _ = send.send(cut);
                 mesh
             });
-            solid_engine::Built { revision, bodies: vec![(stock, answer)] }
+            solid_engine::Built { revision, bodies: vec![(profile, answer)] }
         });
         status
     }
@@ -411,9 +412,19 @@ impl State {
             };
         }
         let mode = if feature == Feature::Cut { CombineMode::Cut } else { CombineMode::Union };
+        if mode == CombineMode::Cut {
+            if let [profile] = self.selection[..] {
+                if self.root_sketch(profile).is_some() && self.doc.sketch_stock(profile).is_none()
+                    && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
+                {
+                    let draft = self.doc.draft_automatic_cut(profile, self.rollback_body());
+                    return self.start_extrusion(mode, profile, draft);
+                }
+            }
+        }
         match self.doc.extrusion_inputs(mode, &self.selection, self.rollback_body()) {
             Err(reason) => return reason,
-            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, stock),
+            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, self.doc.draft_extrusion(mode, stock, profile)),
             Ok(None) => {}
         }
         let &[id] = self.selection.as_slice() else {
@@ -792,6 +803,60 @@ mod tests {
             assert_eq!(s.doc.items(), before);
             assert!(s.doc.redo());
             assert!(s.doc.item(cut).is_some());
+        }
+    }
+
+    #[test]
+    fn a_reference_plane_cut_finds_one_part_and_names_two_candidates() {
+        use solid_model::{PlaneSupport, ReferencePlane};
+        for other_x in [None, Some(45.), Some(0.)] {
+            let mut s = State::default();
+            let stock = s.doc.add(ShapeKind::Box);
+            let shape = Shape::Box { width: 25., height: 10., depth: 25. };
+            s.doc.set_shape(stock, shape.clone());
+            s.doc.set_position(stock, [0., 5., 0.]);
+            let other = other_x.map(|x| {
+                let id = s.doc.add(ShapeKind::Box);
+                s.doc.set_shape(id, shape.clone());
+                s.doc.set_position(id, [x, 5., 0.]);
+                id
+            });
+            let plane = s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 11. }, vec![]).unwrap();
+            let sketch = s.doc.add_sketch_on_plane(plane).unwrap();
+            s.doc.sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+            s.selection = vec![sketch];
+            let before = s.doc.items().to_vec();
+            let status = s.build_cut_for_test();
+            if other_x == Some(0.) {
+                assert!(status.contains("Part 1") && status.contains("Part 2") && status.contains("Shift-select"), "{status}");
+                assert_eq!(s.doc.items(), &before);
+                assert_eq!(s.selection, [sketch]);
+                s.selection.push(other.unwrap());
+                let status = s.build_cut_for_test();
+                assert!(status.starts_with("Cut 1 is Blind"), "{status}");
+                assert_eq!(s.doc.inputs_of(s.selection[0])[0].id, other.unwrap());
+            } else {
+                assert!(status.starts_with("Cut 1 is Blind"), "{status}");
+                assert_eq!(s.doc.inputs_of(s.selection[0])[0].id, stock);
+            }
+            assert!(s.doc.undo());
+            assert_eq!(s.doc.items(), &before);
+        }
+    }
+
+    #[test]
+    fn an_automatic_cut_with_no_part_in_reach_keeps_the_unused_sketch_selected() {
+        let mut s = State::default();
+        let sketch = circle(&mut s, 500.);
+        assert_eq!(s.make_feature(Feature::Cut), "Add a part before making an Extrude Cut.");
+        s.doc.add(ShapeKind::Box);
+        for expected in ["The cut removes no material", "The cut does not reach any part"] {
+            let before = s.doc.revision();
+            let status = s.build_cut_for_test();
+            assert!(status.starts_with(expected), "{status}");
+            assert_eq!(s.doc.revision(), before);
+            assert_eq!(s.selection, [sketch]);
+            s.doc.add(ShapeKind::Box);
         }
     }
     #[test]
