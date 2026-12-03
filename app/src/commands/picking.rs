@@ -16,10 +16,20 @@ pub(crate) enum FeaturePicker {
     Sections(sections::Sections),
 }
 
+/// The selection and picks as they were before a pick a tool may refuse.
+pub(crate) struct PickState {
+    selection: Vec<ItemId>,
+    picks: Vec<PickedPart>,
+    part_owners: std::collections::HashSet<ItemId>,
+    headings: std::collections::HashSet<ItemId>,
+}
+
 #[derive(Clone, Copy)]
 pub(crate) struct FeaturePick {
     pub(crate) tool: FeaturePicker,
     revision: u64,
+    /// The first id a row made in this visit can have: what the tool made is the rows from it on.
+    first_made: ItemId,
 }
 
 impl FeaturePicker {
@@ -157,7 +167,7 @@ impl App {
     pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
         self.s.choose_tool(Tool::Select);
         if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
-        self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
+        self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision(), first_made: self.s.doc.next_item_id() });
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
@@ -179,6 +189,8 @@ impl App {
             self.status(cx, "There are not enough item ids to make another Hole.");
             return true;
         }
+        let before = self.s.pick_state();
+        let revision = self.s.doc.revision();
         let message = match command {
             Command::Pick(Some(id), _) | Command::PickHeading(id, _)
                 if self.s.doc.parent_of(id).is_none() && features::sketch(&self.s.doc, id).is_some() => {
@@ -198,6 +210,12 @@ impl App {
             _ => prompt.into(),
         };
         let building = self.s.feature_in_flight().is_some();
+        // A refused pick selects nothing and changes no selection (review I2, finding 1): only a
+        // sketch held while the person chooses which part to drill stays picked.
+        let held = self.s.selected_hole_sketch().is_some_and(|sketch| self.s.hole_sketch_waits_for_its_part(sketch));
+        if !building && !held && self.s.doc.revision() == revision {
+            self.s.restore_pick_state(before);
+        }
         let answer = if building || message == prompt { message } else { self.s.feature_pick_message(message) };
         self.status(cx, &answer);
         self.document_changed(cx);
@@ -214,10 +232,19 @@ impl App {
                 if self.s.doc.parent_of(id).is_none()
                     && features::sketch(&self.s.doc, id).is_some_and(|sketch| !sketch.outlines.is_empty()) =>
             {
+                let before = self.s.pick_state();
+                let revision = self.s.doc.revision();
                 self.pick(cx, Some(id), false);
                 if self.s.selection == [id] {
-                    self.s.feature_pick = None;
+                    let pick = self.s.feature_pick.take();
                     self.execute_command(cx, Command::Sketch(SketchCommand::Feature(feature)));
+                    // A refused sketch selects nothing, and the tool still asks (review I2, finding 1).
+                    let staged = self.s.pending_extrusion.is_some() || self.s.pending_sections.is_some();
+                    if self.s.doc.revision() == revision && !staged && self.s.editor.is_none() {
+                        self.s.restore_pick_state(before);
+                        self.s.feature_pick = pick;
+                        self.document_changed(cx);
+                    }
                 }
             }
             Command::Pick(..) | Command::PickHeading(..) | Command::Part(..) => {
@@ -349,13 +376,15 @@ impl App {
         }
     }
 
-    /// Close the tool and drop what was picked inside it. The Holes the Hole tool built stay
-    /// selected, as they did on Escape.
+    /// Close the tool and drop what was picked inside it. What the tool made in this visit
+    /// (the Holes the Hole tool drilled) stays selected; nothing else does (review I2, finding 1).
     fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
         let pick = self.s.feature_pick.take()?;
-        if self.s.drops_tool_picks(pick.tool) {
+        let made = self.s.made_in_visit(pick);
+        if !self.s.picks.is_empty() || made != self.s.selection {
             self.s.picks.clear();
             self.pick_item(cx, None, false, false);
+            for (index, &id) in made.iter().enumerate() { self.pick_item(cx, Some(id), index > 0, false); }
         }
         Some(pick.tool)
     }
@@ -465,12 +494,20 @@ impl State {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
     }
 
-    /// Whether leaving `tool` clears the selection: everything picked in a tool goes with it,
-    /// except the Holes the Hole tool has built, which are its result and not a pick.
-    fn drops_tool_picks(&self, tool: FeaturePicker) -> bool {
-        tool != FeaturePicker::Hole || self.selection.iter().any(|&id|
-            !self.doc.item(id).is_some_and(|item| matches!(item.kind, solid_model::Kind::Hole { .. })))
-            || !self.picks.is_empty() && self.selection.is_empty()
+    /// What is selected and picked, to put back when a tool refuses a pick.
+    pub(crate) fn pick_state(&self) -> PickState {
+        PickState { selection: self.selection.clone(), picks: self.picks.clone(),
+            part_owners: self.part_owners.clone(), headings: self.headings.clone() }
+    }
+
+    pub(crate) fn restore_pick_state(&mut self, before: PickState) {
+        PickState { selection: self.selection, picks: self.picks, part_owners: self.part_owners, headings: self.headings } = before;
+    }
+
+    /// The selected rows the tool made in this visit, known by their ids: a row made after the
+    /// tool opened, never one that was there before, whatever its kind.
+    fn made_in_visit(&self, pick: FeaturePick) -> Vec<ItemId> {
+        self.selection.iter().copied().filter(|&id| id >= pick.first_made && self.doc.item(id).is_some()).collect()
     }
 }
 

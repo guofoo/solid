@@ -328,17 +328,45 @@ const PRESSED_FIRST: [Command; 12] = [
     Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
 ];
 
-struct Fixture { body: ItemId, sketch: ItemId, mesh: std::sync::Arc<solid_engine::Mesh> }
+/// `body` is a block with a 4 mm through Hole (Hole 1, the part's last row); `bore` is a click
+/// on the inside of that bore, which every tool refuses (review I2, finding 1).
+struct Fixture { body: ItemId, sketch: ItemId, mesh: std::sync::Arc<solid_engine::Mesh>, bore: PickedPart }
 
 fn two_parts_and_a_point_sketch(app: &mut App) -> Fixture {
-    let body = app.s.doc.add(ShapeKind::Box);
+    let block = app.s.doc.add(ShapeKind::Box);
+    let body = app.s.doc.hole(block, 4., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
     let other = app.s.doc.add(ShapeKind::Box);
     let sketch = app.s.doc.add_sketch(Plane::Xz);
     app.s.doc.sketch_add_point(sketch, [0.; 2], &[]).unwrap();
     let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
     app.s.accept_body(body, Ok(mesh.clone()));
     app.s.accept_body(other, MeshEngine::new().build(&app.s.doc.tagged_solid_of(other).unwrap()));
-    Fixture { body, sketch, mesh }
+    let wall = (0..mesh.face_info.len()).find(|&i| mesh.round_face(i).is_some_and(|r| (r.diameter - 4.).abs() < 1e-6)).unwrap();
+    let bore = PickedPart { body, part: Part::Face(wall as u32), point: [2., 0., 0.], normal: [-1., 0., 0.] };
+    Fixture { body, sketch, mesh, bore }
+}
+
+/// Open `command`'s tool and make a first pick it refuses: the bore's inside for a tool that
+/// takes faces or edges, a click on empty space or a row it does not take for the others.
+/// Nothing is selected or picked afterwards, and the tool still asks.
+fn open_with_a_refused_pick(cx: &mut Cx, app: &mut App, f: &Fixture, command: Command) {
+    let before = app.s.doc.to_json();
+    if let Command::Sketch(SketchCommand::Sections(tool @ sections::Sections::Sweep)) = command {
+        app.begin_feature_pick(cx, FeaturePicker::Sections(tool));
+    } else {
+        app.command(cx, command);
+    }
+    match command {
+        Command::Finish(Finish::Fillet | Finish::Chamfer | Finish::Shell | Finish::Hole) => { app.command(cx, Command::Part(Some(f.bore), false)); }
+        Command::Plane => app.accept_pointer_part(cx, f.bore, false),
+        Command::Sketch(SketchCommand::Feature(Feature::Revolve)) => { app.command(cx, Command::Pick(Some(f.sketch), false)); }
+        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.body), false)); }
+        _ => { app.command(cx, Command::Part(None, false)); }
+    }
+    assert!(app.s.selection.is_empty() && app.s.picks.is_empty(), "{command:?}: a refused pick selected {:?}", app.s.selection);
+    assert_eq!(app.s.doc.to_json(), before, "{command:?}");
+    assert!(nothing_staged(app), "{command:?}");
+    assert!(app.s.feature_pick.is_some() || app.s.plane_waiting(), "{command:?} closed on a refused pick");
 }
 
 /// Open `command`'s tool and make one pick in it, as a person would.
@@ -378,10 +406,11 @@ fn a_command_pressed_in_another_tool_starts_with_nothing_picked_for_every_pair()
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let f = two_parts_and_a_point_sketch(&mut app);
     let before = app.s.doc.to_json();
-    for first in PRESSED_FIRST {
+    for (first, refused) in PRESSED_FIRST.into_iter().flat_map(|c| [(c, false), (c, true)]) {
         for next in PRESSED_FIRST {
             if format!("{first:?}") == format!("{next:?}") { continue; }
-            open_with_one_pick(&mut cx, &mut app, &f, first);
+            if refused { open_with_a_refused_pick(&mut cx, &mut app, &f, first); }
+            else { open_with_one_pick(&mut cx, &mut app, &f, first); }
             let handled = app.command(&mut cx, next);
             assert!(handled || matches!(next, Command::Sketch(SketchCommand::Sections(_))));
             let pair = format!("{first:?} then {next:?}");
@@ -453,19 +482,43 @@ fn select_first_still_applies_at_once_after_a_tool_was_left() {
     assert!(app.s.pending_pattern.is_some(), "{}", app.ui.label(&cx, ids!(status)).text());
 }
 
-/// The Hole tool's result is not a pick: a Hole it built stays selected when another command
-/// is pressed, as it does on Escape, and that command takes it select first.
+/// The Hole tool's result is not a pick: a Hole it made in this visit stays selected when the
+/// tool is left; a Hole that was there before, selected by a pick, does not (review I2, finding 1).
 #[test]
-fn a_hole_the_hole_tool_built_stays_the_selection_when_the_tool_is_left() {
+fn only_what_the_tool_made_in_this_visit_stays_selected_when_it_is_left() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-    let stock = app.s.doc.add(ShapeKind::Box);
+    let f = two_parts_and_a_point_sketch(&mut app);
     app.command(&mut cx, Command::Finish(Finish::Hole));
-    let hole = app.s.doc.hole(stock, 3., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
-    app.s.selection = vec![hole];
-    app.s.feature_pick = Some(FeaturePick { tool: FeaturePicker::Hole, revision: app.s.doc.revision() });
-    assert!(!app.s.drops_tool_picks(FeaturePicker::Hole));
-    app.s.selection = vec![stock];
-    assert!(app.s.drops_tool_picks(FeaturePicker::Hole));
+    let pick = app.s.feature_pick.unwrap();
+    app.s.selection = vec![f.body];
+    assert!(app.s.made_in_visit(pick).is_empty(), "the Hole that was there before is not the tool's");
+    let made = app.s.doc.hole(f.body, 3., None, solid_engine::FacePick { point: [5., 10., 5.], normal: [0., 1., 0.] }).unwrap();
+    app.s.selection = vec![made];
+    assert_eq!(app.s.made_in_visit(pick), [made]);
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    assert_eq!(app.s.selection, [made]);
+}
+
+/// Review I2, finding 1: a refused first pick, then Delete; or Escape, then Delete: nothing goes,
+/// for every command-first tool. Before, the inside of a bore clicked in the Hole tool selected
+/// Hole 1, and Delete removed it.
+#[test]
+fn a_refused_pick_then_delete_deletes_nothing_in_every_tool() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    let before = app.s.doc.to_json();
+    for tool in PRESSED_FIRST {
+        for escape_first in [false, true] {
+            open_with_a_refused_pick(&mut cx, &mut app, &f, tool);
+            if escape_first {
+                if app.s.plane_waiting() { app.plane_pick_key(&mut cx, KeyCode::Escape); }
+                else { app.feature_pick_key(&mut cx, KeyCode::Escape); }
+            }
+            app.command(&mut cx, Command::Delete);
+            assert_eq!(app.s.doc.to_json(), before, "{tool:?}, escape first {escape_first}: Delete removed something");
+            assert!(app.s.selection.is_empty() && app.s.feature_pick.is_none() && !app.s.plane_waiting(), "{tool:?}");
+        }
+    }
 }
 
 /// A feature tool left for a sketch command: the sketch starts on the plane it was given, not

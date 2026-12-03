@@ -18,6 +18,8 @@ pub(super) struct PendingPlane {
     intent: u64,
     replace: Option<ItemId>,
     ready: std::sync::mpsc::Receiver<Result<Vec<Captured>, String>>,
+    /// What was selected before Plane's click: put back if the faces are refused.
+    before: Option<crate::commands::picking::PickState>,
 }
 
 fn plane_name(plane: Plane) -> &'static str {
@@ -199,6 +201,16 @@ impl App {
         self.ui.view(cx, ids!(plane_choice)).set_visible(cx, self.s.plane_waiting());
     }
 
+    /// A face Plane refused selects nothing: the selection is put back and Plane waits again.
+    fn refuse_plane_pick(&mut self, cx: &mut Cx, before: crate::commands::picking::PickState, waiting: Option<u64>) {
+        self.s.restore_pick_state(before);
+        if waiting.is_some() {
+            self.s.plane_pick = Some(self.s.doc.revision());
+            self.sync_plane_pick(cx);
+        }
+        self.document_changed(cx);
+    }
+
     /// Leaves the wait for a plane's reference; true when there was one.
     pub(super) fn cancel_plane_pick(&mut self, cx: &mut Cx) -> bool {
         let waiting = self.s.plane_pick.take().is_some();
@@ -247,16 +259,25 @@ impl App {
     /// A face picked while Plane waits: a click makes the plane on it at once; Shift-clicks
     /// collect two parallel faces for a plane midway between them.
     pub(super) fn plane_face(&mut self, cx: &mut Cx, hit: PickedPart, additive: bool) {
-        if !matches!(hit.part, Part::Face(_)) {
+        // A face that is not flat is refused at the click and selects nothing (review I2,
+        // finding 1).
+        if self.s.bodies.get(&hit.body).and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_none() {
             self.status(cx, CHOOSE_PLANE);
             return;
         }
+        let before = self.s.pick_state();
         if !additive { self.s.picks.clear(); }
         let picked = self.s.pick_part(Some(hit), additive);
         let faces = self.s.picks.iter().filter(|p| matches!(p.part, Part::Face(_))).count();
         if !additive || faces >= 2 {
+            let waiting = self.s.plane_pick;
             self.cancel_plane_pick(cx);
             self.start_plane(cx, None);
+            match self.pending_plane.as_mut() {
+                Some(pending) => pending.before = Some(before),
+                // Refused at once: the selection is as it was and Plane still waits.
+                None => self.refuse_plane_pick(cx, before, waiting),
+            }
         } else {
             self.status(cx, &format!("{picked}. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face"));
             self.document_changed(cx);
@@ -327,6 +348,7 @@ impl App {
             intent: self.s.pick_intent,
             replace,
             ready,
+            before: None,
         });
         self.status(cx, "Finding the plane faces");
         self.ui
@@ -383,6 +405,9 @@ impl App {
         let captured = match answer {
             Ok(captured) => captured,
             Err(reason) => {
+                if let Some(before) = pending.before {
+                    self.refuse_plane_pick(cx, before, Some(self.s.doc.revision()));
+                }
                 self.status(cx, &reason);
                 return;
             }
