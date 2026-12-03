@@ -241,6 +241,7 @@ struct RowSelection {
 }
 
 struct HistoryStep {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     name: Option<String>,
     items: Vec<Item>,
     before: RowSelection,
@@ -1364,10 +1365,12 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.undo.pop_back() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.redo.push(step);
         self.structure_changed();
+        self.legacy_picks = observed;
         true
     }
 
@@ -1376,10 +1379,12 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.redo.pop() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.undo.push_back(step);
         self.structure_changed();
+        self.legacy_picks = observed;
         true
     }
 
@@ -1446,8 +1451,7 @@ impl Document {
                 self.structure_changed();
             } else {
                 let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
-                self.changed();
-                self.local_edits = Some((id, since));
+                if !self.changed() { self.local_edits = Some((id, since)); }
             }
             return true;
         }
@@ -1458,7 +1462,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { legacy_picks: self.legacy_picks.clone(), name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1471,11 +1475,12 @@ impl Document {
     }
 
     /// Call after changing the items.
-    fn changed(&mut self) {
-        self.adopt_observed_picks();
+    fn changed(&mut self) -> bool {
+        let adopted = self.adopt_observed_picks();
         self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
+        adopted
     }
 
     /// A sketch edit cannot change the support below it. Any edit elsewhere, including

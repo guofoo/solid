@@ -30,20 +30,24 @@ impl Document {
         }).map(|i| (i.id, solid_engine::LegacyPicks::default())).collect();
     }
 
-    pub(super) fn adopt_observed_picks(&mut self) {
+    pub(super) fn adopt_observed_picks(&mut self) -> bool {
+        let mut adopted = false;
         for (id, observation) in std::mem::take(&mut self.legacy_picks) {
             let Some(names) = observation.names() else { continue };
             let Some(&at) = self.index.locations.get(&id) else { continue };
             let item = &mut self.items[at];
-            let Some(original) = self.saved.iter().find(|i| i.id == id) else { continue };
+            let before = self.group_start.as_ref().or_else(|| self.undo.back());
+            let Some(original) = before.and_then(|step| step.items.iter().find(|i| i.id == id)) else { continue };
             if !same_picks(&original.kind, &item.kind) || original.pick_names != item.pick_names
                 || names.len() != slots(&item.kind) { continue; }
             for (slot, name) in names.iter().enumerate() {
-                if let Some(n) = name {
+                if let Some(n) = name.as_ref().filter(|_| item.pick_names.get(slot).is_none_or(Option::is_none)) {
+                    adopted = true;
                     item.pick_names.resize(names.len(), None);
                     item.pick_names[slot].get_or_insert_with(|| n.clone());
                 }
             }
         }
+        adopted
     }
 }

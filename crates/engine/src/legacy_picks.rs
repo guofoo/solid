@@ -72,3 +72,21 @@ impl Mesh {
         if anchor { self.name_at_entry(face,name,at.point) } else { Some(name.clone()) }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{Engine, MeshEngine, NodeTag};
+
+    #[test]
+    fn an_old_point_in_an_edge_interior_can_gain_a_name_but_a_shared_vertex_cannot() {
+        let solid = Solid::Box { size:[20.,10.,30.] }.tagged(NodeTag::new(7,"Stock"));
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(mesh.unique_legacy_edge([10.,5.,0.]).is_some());
+        assert!(mesh.unique_legacy_edge([10.,5.,15.]).is_none());
+        assert!(mesh.unique_legacy_edge([40.,5.,0.]).is_none());
+        let top = FacePick {point:[3.,5.,4.], normal:[0.,1.,0.]};
+        assert!(mesh.unique_legacy_face(top,true).unwrap().anchor().is_some());
+        assert!(mesh.unique_legacy_face(FacePick {normal:[0.,-1.,0.],..top}, false).is_none());
+    }
+}
