@@ -7,7 +7,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Face and edge picking stays responsive on large parts, including in Wireframe
   and Select Other. Large section cuts and highlights appear as they are ready.
 - The current sketch stays visible while a large dimension edit solves. The
-  solved drawing and its new value appear together.
+  solved drawing and its new value appear together. The window can still pause
+  when first selecting a sketch with hundreds of curves while Solid calculates
+  its constraint state.
 - Saving a document with embedded STEP keeps the view responsive while Solid
   writes the version of the document captured when you pressed Save.
 - A mirrored or patterned cut that builds exactly with separate cutters stays exact
