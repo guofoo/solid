@@ -262,25 +262,27 @@ impl App {
                         self.dimension_at(cx, at, additive);
                         continue;
                     }
-                    let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
+                    let project = |p| viewport.project_sketch_point(p);
+                    let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
+                    let datum = dimensions::hit_datum(at, 8., project);
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
                     let message = if let Some(message) = replacement { message } else if let Some(label) = label {
-                        self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
+                        self.s.pick_label_with(label as u32, additive, |g| {
+                            dimensions::prefer_point(Some(hit(g)?), datum)
+                        }).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        let datum = self.s.editor.as_ref().and_then(|_| {
-                            dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))
-                        });
-                        pick.is_none().then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
+                        let source = pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
+                        source.then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
                             self.s.pick_source_at(p, r, additive, datum.is_none())
-                        })).flatten().unwrap_or_else(|| self.s.select_sketch(pick.or(datum), additive))
+                        })).flatten().unwrap_or_else(|| self.s.select_sketch(dimensions::prefer_point(pick, datum), additive))
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
                 }
                 ViewportAction::SketchClick {
-                    point, reach, additive, snap,
+                    point, reach, additive, snap, double,
                 } => {
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
@@ -289,6 +291,12 @@ impl App {
                             self.status(cx, &message);
                             self.document_changed(cx);
                             continue;
+                        }
+                        if double {
+                            if let Some(effect) = e.drawing.double_click_line(point, reach) {
+                                self.drawing_effect(cx, effect);
+                                continue;
+                            }
                         }
                         let free = snap == solid_viewport::Snap::Free;
                         let existing = match snap {

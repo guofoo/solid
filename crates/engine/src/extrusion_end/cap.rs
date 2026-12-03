@@ -106,3 +106,58 @@ mod tests {
         assert!(cap.check(&input, &mesh, &|| false).is_ok());
     }
 }
+
+#[cfg(test)]
+#[test]
+fn a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop() {
+    use crate::{BoolMode, Engine, ExtrusionLimit, MeshEngine, Outline, Plane, Profile, Segment, Solid};
+    let at = |solid, position| Solid::Placed { solid: Box::new(solid), position, rotation: [0.; 3] };
+    let plate = at(Solid::Box { size: [100., 100., 2.] }, [0., 0., 1.]);
+    let angle = 13_f64.to_radians();
+    let sphere = at(
+        Solid::Revolve {
+            profile: Profile {
+                outlines: vec![Outline::Path {
+                    start: [0., -10.],
+                    segments: vec![Segment::Arc { through: [10., 0.], to: [0., 10.] }],
+                }],
+            },
+            plane: Plane::Xy,
+            angle: 360.,
+        },
+        [14.99 * angle.cos(), 14.99 * angle.sin(), 18.],
+    );
+    let stock = Solid::Boolean { mode: BoolMode::Union, a: Box::new(plate), tools: vec![sphere] };
+    let tool = |height| {
+        at(
+            Solid::Extrude {
+                plane: Plane::Xy,
+                both: false,
+                height,
+                profile: Profile { outlines: vec![Outline::Circle { center: [0.; 2], radius: 5. }] },
+            },
+            [0., 0., -3.],
+        )
+    };
+    let mut engine = MeshEngine::new();
+    let input = engine.build(&stock).unwrap();
+    // Deliberately supply the verified Boolean from the wrong depth. The entire
+    // nick is on the far sphere: there is no new planar floor to give it away.
+    let wrong = engine
+        .build(&Solid::Boolean { mode: BoolMode::Difference, a: Box::new(stock.clone()), tools: vec![tool(39.)] })
+        .unwrap();
+    assert!(input.exact && wrong.exact);
+    let nick = input.volume - 50. * std::f64::consts::PI - wrong.volume;
+    assert!((nick - 0.0018133).abs() < 0.00001, "{nick}");
+    let reason = super::resolve(
+        Box::new(stock),
+        tool(1.),
+        BoolMode::Difference,
+        &ExtrusionLimit::Next,
+        &input,
+        &|| false,
+        |_| Ok(Some(wrong.clone())),
+    )
+    .unwrap_err();
+    assert!(reason.message.contains("beyond the first wall"), "{reason}");
+}

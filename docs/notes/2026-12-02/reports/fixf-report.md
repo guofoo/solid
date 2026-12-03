@@ -1,0 +1,11 @@
+Can this be merged: No. One gate remains. The full v0.29 recovery demo deliberately sends remote `crash` and opens a window without a private data directory. That run needs an exception to the launch and quit rules. The other 30 demos passed. Separate probes recovered named and untitled snapshots after a clean quit.
+
+1. **Revolve.** The engine and facade preserve the 0.000002 mm radius, but the kernel’s partial sweep treats the inner edge as stationary and omits its cylinder. Closure, face coverage and the area-times-chord volume check compared the damaged B-rep with its own triangles, so they missed the absent face and the 1.3e-7 relative volume error. Acceptance now checks face count and cylinder radii against the sketch and requires swept volume to agree within 1e-9 relative. The 54-case annular-turn test covers all requested neighbours. At height 400, the half-turn shows “about 62752 mm3” with the near-axis reason instead of claiming 62,831.845 exact against 62,831.853. The full turn retains both cylinders. The knob stays exact at 25,564.710219 mm³.
+
+2. **Repeat history.** `repeat_history.rs` verifies Mirror, nested Mirror, pattern and rollback at 94,200.398495 mm³. The subsequent Hole stays exact at 94,186.261328 and exports one independently reopened STEP body. Fillet and Shell match their controls at 94,199.110884 and 17,078.283697 mm³.
+
+3. **Loose copies.** Pattern and Combine report the free copy at 288 mm³. The 240 and 264 mm³ controls stay quiet. The bridge and cavity regressions in `repeat_history.rs` and `exact.rs` cover both build paths, hollow stock and contact through another copy.
+
+4. **Watchdog.** `elapsed_time_and_cpu_exhaustion_give_distinct_final_answers` distinguishes 120 seconds of CPU from the 360-second watchdog. A worker waiting for CPU exercises the elapsed-time path. The row advises simplifying after CPU exhaustion and saving and reopening after elapsed-time expiry.
+
+The full release suite passed. All 32 volume-table entries matched. Shared files were `mesh_engine.rs`, `exact/recipe.rs` and `CHANGELOG.md`. No demo, kernel or facade changes. The separate facade suite was skipped. Branch `fixf` is clean at `469c25a`. All windows exited.

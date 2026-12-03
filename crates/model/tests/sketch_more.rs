@@ -698,3 +698,6 @@ fn mirror_about_a_drawing_line_follows_the_seed_and_preserves_the_axis() {
     assert!(!drawing(&d, s).is_construction(axis));
     roundtrip(&d);
 }
+
+#[path = "sketch_more/editable_patterns.rs"]
+mod editable_patterns;

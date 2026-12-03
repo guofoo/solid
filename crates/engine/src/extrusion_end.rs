@@ -2,6 +2,13 @@
 mod cap;
 mod cylinder;
 mod first_wall;
+mod sphere;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum NextSurface {
+    Plane(P3),
+    WholeSphere { center: P3, radius: f64, outer: bool },
+}
 use crate::display::{dot, sub};
 use crate::{BoolMode, BuildError, Mesh, P3, PickName, Profile, SketchFrame, Solid};
 
@@ -77,6 +84,7 @@ pub(crate) fn resolve(
     if sweep.both && !matches!(end, ExtrusionLimit::ThroughAll) {
         return Err(BuildError::new("Choose one side for Up to Face or Up to Next."));
     }
+    let mut first_wall = Vec::new();
     let clip = match end {
         ExtrusionLimit::ThroughAll => {
             if mode != BoolMode::Difference {
@@ -87,7 +95,11 @@ pub(crate) fn resolve(
         }
         ExtrusionLimit::Face(name) => to_face(&mut sweep, mesh, name)?,
         ExtrusionLimit::Next => {
-            let depth = next_layer(&sweep, mesh, mode, stop)?;
+            let depth = if mode == BoolMode::Difference {
+                layer(&sweep, mesh, mode, stop, Some(&mut first_wall))?
+            } else {
+                next_layer(&sweep, mesh, mode, stop)?
+            };
             sweep.set_depth(depth);
             None
         }
@@ -99,12 +111,15 @@ pub(crate) fn resolve(
         tool = Solid::Boolean { mode: BoolMode::Intersection, a: Box::new(tool), tools: vec![clip] };
     }
     let result = Solid::Boolean { mode, a: stock, tools: vec![tool] };
-    if let Some(cap) = cap {
+    if !first_wall.is_empty() {
         // If a faceted trim gave an end still inside material, the exact difference
         // has a planar floor cut by the tool cap. It must never pass as a through wall.
-        let output = built(&result)?
+        let output = built(&result)?.filter(|m| m.exact)
             .ok_or_else(|| BuildError::new("The exact build could not verify the Up to Next cut."))?;
-        cap.check(mesh, &output, stop)?;
+        if let Some(cap) = cap {
+            cap.check(mesh, &output, stop)?;
+        }
+        first_wall::check_faces(mesh, &output, &first_wall, stop)?;
     }
     Ok(result)
 }
@@ -167,6 +182,10 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
 }
 
 fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
+    layer(sweep, mesh, mode, stop, None)
+}
+
+fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: Option<&mut Vec<bool>>) -> Result<f64, BuildError> {
     if !mesh.exact {
         return Err(BuildError::new("Up to Next needs an exact body."));
     }
@@ -176,7 +195,11 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() ->
     let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
-    first_wall::depth(sweep, mesh, mode, |p| axes.map(|axis| dot(sub(p, origin), axis)), tolerance, stop)
+    let project = |p| axes.map(|axis| dot(sub(p, origin), axis));
+    match first {
+        Some(faces) => first_wall::depth_and_faces(sweep, mesh, mode, project, tolerance, stop, faces),
+        None => first_wall::depth(sweep, mesh, mode, project, tolerance, stop),
+    }
 }
 
 /// Up to Next for a round drill (N-082, N-083): the depth, from `start` along `drill`, at
@@ -184,7 +207,7 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() ->
 /// cut's Up to Next answers, for a circle swept from outside the part along the drill's axis.
 /// A drill that leaves the part altogether found no void: it is refused, since Through All
 /// says that.
-pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
+pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, stop: &dyn Fn() -> bool, check: &mut DrillCheck) -> Result<f64, BuildError> {
     let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min.map(f64::from), mesh.max.map(f64::from)]);
     // Back along the axis to outside the part's bounds, so the first wall is the one entered.
     let corners = (0..8).map(|k: usize| std::array::from_fn::<f64, 3, _>(|i| if k >> i & 1 == 1 { hi[i] } else { lo[i] }));
@@ -197,14 +220,46 @@ pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, s
     let center = [dot(sub(origin, position), u), dot(sub(origin, position), v)];
     let profile = Profile { outlines: vec![crate::Outline::Circle { center, radius }] };
     let mut height = 1.;
-    let sweep = Sweep { frame, profile: &profile, signed_height: &mut height, both: false };
-    let depth = next_layer(&sweep, mesh, BoolMode::Difference, stop)? - back;
+    let mut sweep = Sweep { frame, profile: &profile, signed_height: &mut height, both: false };
+    let mut first = Vec::new();
+    let reach = layer(&sweep, mesh, BoolMode::Difference, stop, Some(&mut first))?;
+    let depth = reach - back;
     // The drill leaves the part: past its far side along the axis there is nothing.
     let leaves = depth >= far - 1e-6 * (1. + far.abs()) || last_exit(mesh, start, drill).is_some_and(|exit| depth >= exit - 1e-6);
     if leaves {
         return Err(BuildError::new("Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth."));
     }
+    // The cut's own checks after the exact drill (N-082): no floor left inside material,
+    // and every face of the stock outside the first wall unchanged.
+    sweep.set_depth(reach);
+    check.caps.push(cap::EndCap::new(&sweep));
+    if check.first.is_empty() { check.first = first; } else {
+        for (a, b) in check.first.iter_mut().zip(first) { *a |= b; }
+    }
     Ok(depth)
+}
+
+/// What a Hole Up to Next is checked against once its drills are cut exactly, as a cut's
+/// Up to Next is: the stock faces each drill's first wall may change, and each drill's end.
+#[derive(Default)]
+pub(crate) struct DrillCheck {
+    first: Vec<bool>,
+    caps: Vec<cap::EndCap>,
+}
+
+impl DrillCheck {
+    pub(crate) fn check(&self, stock: &Mesh, result: &Mesh, stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+        if !result.exact {
+            return Err(BuildError::new("The exact build could not verify the Up to Next hole."));
+        }
+        for cap in &self.caps {
+            cap.check(stock, result, stop)?;
+        }
+        if !self.first.is_empty() {
+            first_wall::check_faces(stock, result, &self.first, stop)?;
+        }
+        Ok(())
+    }
 }
 
 /// How far along `drill` from `start` the axis last leaves the mesh.

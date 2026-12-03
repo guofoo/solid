@@ -48,6 +48,7 @@ that was merged, in a worktree kept for that.
 | `v0.29` | Recovery copies after an unclean end; a Recent list |
 | `v0.30.5` | The repairs for the second reviews (contains v0.30.3 and v0.30.4) |
 | `v0.30.6` | The repairs for the third by-hand session: eight branches |
+| `v0.31.1` | A Hole at the points of a sketch (v0.31, inside it); an edited profile and a Revolve on its axis stay exact; Up to Next along the tool's own profile; a pattern of cuts does not run out of time. Tagged at 17:13 on `fb5618c` |
 
 `v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
 on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
@@ -102,6 +103,7 @@ rest (N-084); the Codex session for the sketch habits is
 | By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
 | Review E: the repairs of v0.30.6 | Two passes (the first a reading of seven minutes, sent back to run things): 7 confirmed faults, 1 withdrawn; the exact Rib, the names under an approximate Rib, Select Other and the lists held | `review-e-repairs-of-v0.30.6.md`, probes in `review-e-probes/` |
 | By-hand 4, on v0.30.6 | "No: a SolidWorks user still needs a guide"; the tester's marks 17 of 25, 19 of 25 (truth) and 11 of 20; 10 of the morning's 12 repaired, 2 in part | `by-hand-4-on-v0.30.6.md`, the parts that show the faults in `by-hand-4/` |
+| Review F (Codex): the afternoon's work, v0.30.6 to `447eb81` | 11 confirmed faults (1 loss of work, 4 wrong geometry or numbers, 6 wrong behaviour), 1 suspected; every probe named in the prompt was run | `review-f-afternoon-of-v0.31.md`, probes in `review-f-probes/` |
 
 All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
 were merged by one engineer on one branch per pass (N-069), who found six more faults that no
@@ -159,6 +161,14 @@ Each is resumed from inside a worktree made for it.
   work (`trueups`). Its clearance holes agree with ISO 273 as that table quotes it. Its
   counterbores (DIN 974-1) and tap drills are still unchecked: those standards are not
   public, so they stay with the owner.
+
+- **For the platform's owner:** Makepad's mesh boolean (`csg_cad::difference`) fails when one
+  tool is two closed shells that touch along a line (two touching holes cut from a plate in
+  one operation): it drops the plate's whole top and bottom faces and leaves an open shell,
+  whose volume read 8,972 mm3 for 13,457.5. Found by the engineer of `truth2` on 2026-12-02;
+  the engine now cuts touching outlines group after group and checks every mesh result
+  against what its stock and tools allow, so Solid no longer shows it. The platform is
+  read-only for us (rule 6), so the repair of the boolean itself is the owner's to pass on.
 
 ## What is in this folder
 

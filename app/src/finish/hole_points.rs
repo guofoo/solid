@@ -155,4 +155,33 @@ mod tests {
         assert_eq!(d.commit(&mut doc, sketch, Effect::Point([5., 4.])), "Point added");
         assert_eq!(doc.sketch_hole_points(sketch), [(1, [5., 4.])]);
     }
+
+    #[test]
+    fn a_point_on_the_origin_is_a_pickable_hole_position_with_a_removable_snap() {
+        use crate::dimensions::Pick;
+        use solid_engine::{Constraint, Segment};
+        let mut state = State::default();
+        state.new_sketch(Plane::Xz);
+        let sketch = state.editor.as_ref().unwrap().id;
+        state.doc.sketch_add_path(sketch, [-10., 0.], &[Segment::Line { to: [10., 0.] }], &[]).unwrap();
+        let drawing = &mut state.editor.as_mut().unwrap().drawing;
+        drawing.choose(SketchTool::Point);
+        let effect = drawing.click([0., 0.], 0.1);
+        assert_eq!(drawing.commit(&mut state.doc, sketch, effect), "Point added: 1 coincident with the origin");
+        let [(point, at)] = state.doc.sketch_hole_points(sketch)[..] else { panic!("exactly one position") };
+        assert_eq!(at, [0.; 2]);
+        state.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+        state.pick_sketch_at([0., 0.], 0.1, false);
+        assert_eq!(state.editor.as_ref().unwrap().picked, [Pick::Point(point)]);
+        state.pick_sketch_at([5., 0.], 0.1, false);
+        assert_eq!(state.editor.as_ref().unwrap().picked, [Pick::Curve(1)]);
+        let geometry = state.doc.sketch_geometry(sketch).unwrap();
+        let relation = geometry.constraints.iter().find(|(_, c)| {
+            matches!(*c, Constraint::Coincident(p, _) if p == point)
+        }).unwrap().0;
+        assert!(state.doc.sketch_constraint_name(sketch, relation).unwrap().contains("Origin"));
+        assert!(state.doc.sketch_unconstrain(sketch, relation));
+        state.doc.sketch_move_point(sketch, point, [2., 4.]).unwrap();
+        assert_eq!(state.doc.sketch_hole_points(sketch), [(point, [2., 4.])]);
+    }
 }

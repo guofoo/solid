@@ -1268,7 +1268,7 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     s.selection = vec![body, id];
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
-        revision, profile: id, stock: body, mode: CombineMode::Cut,
+        revision, selection: vec![body, id], mode: CombineMode::Cut,
         rollback: None, omitted: Default::default(), prepared: std::sync::mpsc::sync_channel(1).1,
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));
@@ -1276,6 +1276,24 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     assert!(message.contains("Invalid cut"));
     assert_eq!(s.selection, [body, id]);
     assert_eq!(s.doc.revision(), revision);
+}
+
+#[test]
+fn the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    let line = s.doc.sketch_add_path(id, [-12., 0.], &[solid_engine::Segment::Line { to: [12., 0.] }], &[]).unwrap()[0];
+    let horizontal = s.doc.sketch_constrain(id, Constraint::Horizontal(line)).unwrap();
+    assert_eq!(s.pick_sketch_at([0., 0.], 0.1, false), "Selected Origin");
+    assert_eq!(s.pick_sketch_label(horizontal, Some(([0., 0.], 0.1)), false).unwrap(), "Selected Origin");
+    assert_eq!(s.pick_sketch_at([12., 0.], 0.1, false), "Selected Point 2");
+    assert!(s.pick_sketch_at([6., 0.], 0.1, false).starts_with("Selected Line"));
+    s.pick_sketch_at([0., 0.], 0.1, true);
+    let status = s.constrain_picked(Command::Midpoint);
+    assert!(status.contains("Midpoint"), "{status}");
+    let sketch = features::sketch(&s.doc, id).unwrap();
+    assert!(sketch.constraints.iter().any(|(_, c)| matches!(*c, Constraint::Midpoint(p, c) if sketch.is_datum_point(p) && c == line)));
 }
 
 #[test]

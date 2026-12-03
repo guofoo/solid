@@ -216,13 +216,13 @@ with opened(boss, 'oil-boss') as w:
     w.expect('Saved '+str(boss))
     print('ok  4 a round face and Hole: the status tells the way', flush=True)
 saved = json.loads(boss.read_text())
-assert saved['version'] == 33, saved['version']
+assert saved['version'] == 32, saved['version']
 assert any(i.get('hole', {}).get('end') == 'next' for i in saved['items']), saved
 with opened(boss, 'oil-boss-reopened') as w:
     selected(w, 'Hole 1')
     w.field(2, 'Up to Next')
     equal_volume(w, tube(33, 14)-(steinmetz_half(33, r)-steinmetz_half(14, r)))
-print('ok  saved at version 33 and reopened to the same part', flush=True)
+print('ok  saved at version 32 and reopened to the same part', flush=True)
 
 # 3. The cover: a plate 100 x 4 x 60 and a rim 2 wide and 3 high joined round its top.
 cover = out/'cover.solid'

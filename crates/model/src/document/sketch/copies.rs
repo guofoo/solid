@@ -3,7 +3,8 @@ use super::*;
 
 mod mirror;
 mod pattern;
-pub use pattern::SketchRowDirection;
+mod editable;
+pub use editable::{SketchPattern, SketchPatternLayout, SketchRowDirection};
 
 impl Document {
     fn sketch_copies(
@@ -19,22 +20,8 @@ impl Document {
             return Err("Enter a count from 2 to 200, including the original.".into());
         }
         let (copied, _) = self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
-            if curves.is_empty() {
-                return Err("Pick the curves to copy.".into());
-            }
-            let originals: Vec<_> = curves
-                .iter()
-                .copied()
-                .collect::<BTreeSet<_>>()
-                .into_iter()
-                .map(|id| {
-                    let curve = s.curve(id).ok_or("A picked curve is missing.")?;
-                    if s.is_construction(id) {
-                        return Err("Pick drawing curves to copy.".to_owned());
-                    }
-                    Ok((id, curve))
-                })
-                .collect::<Result<_, String>>()?;
+            let unique: Vec<_> = curves.iter().copied().collect::<BTreeSet<_>>().into_iter().collect();
+            let originals = s.pattern_originals(&unique)?;
             let mut copies = Vec::new();
             let vertices: BTreeSet<_> = originals.iter().flat_map(|(_, c)| loops::curve_points(*c)).collect();
             for i in 1..count {
@@ -52,6 +39,19 @@ impl Document {
 }
 
 impl Sketch {
+    fn pattern_originals(&self, curves: &[CurveId]) -> Result<Vec<(CurveId, Curve)>, String> {
+        if curves.is_empty() {
+            return Err("Pick the curves to copy.".into());
+        }
+        curves.iter().map(|&id| {
+            let curve = self.curve(id).ok_or("A picked curve is missing.")?;
+            if self.is_construction(id) {
+                return Err("Pick drawing curves to copy.".into());
+            }
+            Ok((id, curve))
+        }).collect()
+    }
+
     pub(super) fn guide(&mut self, a: PointId, b: PointId, ids: &mut SketchIds) -> Result<CurveId, String> {
         let id = self.add_curve(Curve::Line { a, b }, ids)?;
         self.construction.insert(id);

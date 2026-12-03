@@ -52,7 +52,7 @@ fn loose_geometry(state: &State, id: ItemId, sk: &solid_model::Sketch, matrix: M
 }
 
 impl App {
-    pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
+    pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
         self.sync_pattern_fields(cx);
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
@@ -161,7 +161,7 @@ impl App {
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Copy(tool) => self.open_sketch_copy(cx, tool, pending_copy),
-            SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool),
+            SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool, pending_copy == Some(tool)),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
                 let Some(e) = &mut self.s.editor else { return };
@@ -427,7 +427,7 @@ impl App {
             }
             let effect = e.drawing.typed(&text);
             e.drawing.record_return(modifiers.alt);
-            if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. }) {
+            if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview) {
                 input.set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }

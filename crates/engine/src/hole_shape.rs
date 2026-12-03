@@ -125,7 +125,10 @@ impl HoleShape {
         for (index, &at) in entries.iter().enumerate() {
             crate::mesh_engine::check_cancelled(stop)?;
             let (start, normal, mut clearance) = crate::finish::drill_entry(&mut surface_at, at, shift, index, radius).map_err(|e| {
-                if along && matches!(e.kind, crate::BuildErrorKind::General) { BuildError::new(format!("Hole copy {}: its axis misses the part.", index + 1)) } else { e }
+                if along && matches!(e.kind, crate::BuildErrorKind::General) { BuildError::new(format!(
+                    // The same words as a face Hole's copy that misses (the true-ups' wording).
+                    "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
+                    index + 1)) } else { e }
             })?;
             if along {
                 // An entry found along its axis (N-083) may be round and steep there: the

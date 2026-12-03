@@ -47,8 +47,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   longer waits for the points of a superseded build to be scanned. Sketch points takes the
   hole's face from what its placement already resolved, not from a search of the display
   triangles on the window's thread.
-- Files with a sketch Hole drilled from the other side, or a Hole Up to Next, are version 33
-  (31 and 32 are kept for work in progress elsewhere). Older files open as before.
+- Files with a sketch Hole drilled from the other side, or a Hole Up to Next, are version 32
+  (31 is v0.31.2's editable sketch patterns). Older files open as before.
 - `demos/v0.4.sh` reads a through Hole's Depth as "Through All" where it read "through".
 
 **Known problems**
@@ -57,12 +57,68 @@ One entry per version: what a user can now do, and what is known not to work yet
   are made by hand (the status says how).
 - A Counterbore or Countersink cannot seat on a round face; a spot face is not offered.
 - Up to Next needs the exact kernel; on a part that stays approximate it is refused.
-- A Mirror or pattern copy of a hole drilled from a plane that misses the part says "Hole
-  copy N: its axis misses the part", not the words of a face Hole's copy.
 - A vertical edge where two pieces of the part meet flush (the outside corner of a plate and
   a rim joined on it) is refused as "Pick a named straight edge of the part" rather than as
   not parallel.
-- The other known problems of v0.31.1 stand.
+- The other known problems of v0.31.2 stand.
+
+## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+
+- A mirrored or patterned cut that builds exactly with separate cutters stays exact
+  when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
+  the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.
+- A pattern or Combine reports a loose piece even when another copy joins two
+  islands of the original part.
+- A partial Revolve checks its faces and volume against the sketch. A bore too
+  close to the axis to preserve its inner wall now reads “about” and says why.
+- If an exact build stops at its elapsed time limit, the feature row tells you
+  to save and reopen the part to retry. Advice to simplify the feature appears
+  when the build has used its two minutes of processor time.
+- **Up to Next** leaves the next wall intact even where a circular cutter just grazes
+  a sphere. A whole sphere ahead of the sketch is measured by its radius. Where a
+  curved boundary needs triangles, the cut allows for their chord error and can ask
+  for Blind or Up to Face in a narrow gap. After cutting, Solid compares the other
+  stock faces with the exact result and names any face that changed.
+- In **Line**, type a length and optional angle, then press Return to place the next
+  segment. Keep typing or clicking along the same chain. Returning to the first
+  corner closes the outline and keeps each typed dimension. Escape or double-click
+  at the last corner to keep it as an open path.
+- The sketch origin, endpoints and centres take priority over curves when you pick.
+  A point snapped to the origin keeps a removable **Coincident** relation. This
+  also anchors a Centre Rectangle, a circle or either centre of a slot.
+- In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
+  in the last field to make the copies. Turn on **Second direction** to make a grid.
+  Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
+  geometry and relations. Selecting an older row's seed or copy explains why Count
+  and Spacing are unavailable. Sketches with editable patterns use file version 31.
+- Sketch Row and Sketch Ring explain what to pick if the selection includes a
+  free-standing hole position. A ring takes the sketch origin, a curve endpoint
+  or a curve centre as its centre.
+- A part's size, position and rotation fields are hidden while you edit a sketch.
+- **Extrude Cut** from a free reference plane finds the part by itself when there is
+  one part or the cut reaches only one. If it reaches several, the status names
+  them and asks you to Shift-select the part to cut.
+- Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
+  its straight sides stay parallel.
+- The table of volumes (`tools/gate/volumes.sh`) fails when a body recorded as exact is
+  not exact now, whether it ran out of time, became approximate, failed or is gone. It
+  printed "all as recorded" and passed when an exact body ran out of time (review F,
+  finding 10). A body that ran out of time and now finishes is a difference too, to
+  accept; only one that still runs out is left out. The summary reads "N bodies compared,
+  M not compared". The comparator has its own tests on small made-up tables.
+- A Quit (or a close) held by a Save says what became of the recovery copy it asks for, and
+  never calls it kept unless its write was confirmed (review F, finding 1: a second Quit
+  could end Solid with the edit in neither file while the log said "the recovery copy is
+  kept"). The status reads "Saving ... Solid will close when the file is written." and then
+  "Writing the recovery copy ...", "Your changes are in the recovery copy. Quit again to
+  close without waiting", or "Could not write the recovery copy: <the system's reason>.
+  Quitting now loses the changes since the last Save. Quit again to close without waiting"
+  (or "since the last recovery copy", or "this document, which has never been saved"). A
+  second Quit while the copy is still being written waits for that one write, then ends if
+  it was written, or stays to say it was not; the next Quit ends. A window that keeps no
+  recovery copies (a scripted run without a data folder) says so the same way.
+- The sample sketches' parity test fails when its child process runs no test, as the
+  other self-running tests already did (review F, finding 11).
 
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
@@ -112,6 +168,23 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Known problems**
 
+- Found by a review of this release and of v0.31 (eleven confirmed faults, all in repair):
+  - **A second Quit can still lose an edit**: when the recovery copy that a held Quit asks
+    for cannot be written, a second Quit ends the app and says the copy is kept.
+  - **Up to Next can take a sliver out of a round wall behind the first** and call the part
+    exact: 0.0018 mm3 from a sphere, where a second outline of the same cut needed more
+    depth than the gap allowed. It should have been refused.
+  - **A half or a quarter Revolve of a ring whose bore is a few millionths of a millimetre
+    wide** loses its inner face and reads exact with a volume too small by about one part
+    in ten million. A full turn is right.
+  - **A Hole at a sketch point** next to the opening of a round bore can drill a notch
+    though the point is in air, and a point just inside a round rim can be refused,
+    depending on where round the rim it is. On a part very far from the origin, two holes
+    close together can become one.
+  - A Hole added after a Mirror that needed its copies combined one at a time makes the
+    part approximate. A pattern that joins two pieces and leaves another loose does not
+    say so. Delete with a point and a line selected in a sketch removes only the line. A
+    build stopped by its watchdog says it used two minutes of processor time.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter

@@ -174,6 +174,12 @@ impl FieldExit {
     }
 
     pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        if state.editor.as_ref().is_some_and(|editor| {
+            matches!(field, Field::Position(_) | Field::Rotation(_))
+                || editor.id != id && matches!(field, Field::Size(_) | Field::ExtrusionEnd)
+        }) {
+            return None;
+        }
         if matches!(&self, Self::Blur(text) if text == shown) {
             return None;
         }

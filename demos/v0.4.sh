@@ -510,8 +510,8 @@ pick 68.57 27.43 "Flat face of Extrude 1"
 press "Sketch on Face"
 expect_status "Line: click the corners. Return closes the outline"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, Sketch 2" tree
-# In sketch mode the Size field comes first: then the name, position X Y Z, rotation X Y Z.
-expect_field 3 "position Y" 10
+# The empty sketch shows Size and Name. Placement fields return on Finish Sketch.
+expect "a placement field in the sketch" "" field_node 2
 expect "the plane" "Sketch on the top of Extrude 1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text=\"Sketch on the top of Extrude 1\"' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | head -n 1"
 press Rectangle
 view_click 0 152
@@ -530,6 +530,7 @@ expect_field 5 height 10
 frame face-sketch
 press "Finish Sketch"
 expect_status "Sketch 2: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part"
+expect_field 2 "position Y" 10
 step "4 pick the top face, Sketch on Face: Sketch 2 on Top at Y 10; a 20 x 10 rectangle at (50, 10)"
 
 CHECK="5 pocket"

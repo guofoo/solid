@@ -213,7 +213,7 @@ fn a_plane_below_the_part_drills_from_its_side_with_reverse_direction() {
     assert!(doc.redo());
     assert_eq!(doc.hole_reversed(hole), Some(true));
     let text = doc.to_json();
-    assert!(text.contains("\"version\": 33") && text.contains("\"reversed\": true"), "{text}");
+    assert!(text.contains("\"version\": 32") && text.contains("\"reversed\": true"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_reversed(hole), Some(true));
     assert!(close(exact(&reopened, hole).volume, tube_volume() - removed, 1e-7));
@@ -359,7 +359,7 @@ fn an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore() {
     }
     // Undo, Redo and the file keep it.
     let text = t.doc.to_json();
-    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 33"), "{text}");
+    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 32"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_to_next(hole), Some(true));
     assert!(t.doc.set_hole_to_next(hole, false));
@@ -512,4 +512,81 @@ fn two_points_apart_stay_two_holes_far_from_the_origin_along_each_axis() {
         let body = build(&doc, h).unwrap_or_else(|e| panic!("axis {axis}: {e}"));
         assert_eq!(body.hole_row.map(|r| r.entries), Some(2), "axis {axis} at {far}: two places, two holes; the third point is on the second");
     }
+}
+
+#[test]
+fn up_to_next_does_not_nick_a_spherical_wall_behind_the_first() {
+    // The cut's case from review F, finding 2, for a round tool: a 2 mm plate, a post over
+    // part of the drill that it must clear, and a ball whose silhouette overlaps the drill's
+    // circle by 0.01 mm and is met before the post is cleared. The hole is refused, naming
+    // the ball, and nothing is cut from it. With the ball 0.05 mm clear, the drill would
+    // leave the part beside the post: no void, refused in its own words.
+    for (delta, ball) in [(0.01, true), (-0.05, false)] {
+        let mut doc = Document::new();
+        let base = doc.add(ShapeKind::Box);
+        doc.set_shape(base, Shape::Box { width: 100., height: 100., depth: 2. });
+        doc.set_position(base, [0., 0., 1.]);
+        let post = doc.add(ShapeKind::Box);
+        doc.set_shape(post, Shape::Box { width: 10., height: 10., depth: 34. });
+        doc.set_position(post, [-7., 0., 19.]);
+        // A ball made as the designer makes one, by revolving a half circle.
+        let half = doc.add_sketch(Plane::Xy);
+        doc.try_sketch_add(half, solid_engine::Outline::Path { start: [0., -10.],
+            segments: vec![solid_engine::Segment::Arc { through: [10., 0.], to: [0., 10.] }] }).unwrap();
+        let sphere = doc.revolve(half, 360.).unwrap();
+        let t = 13f64.to_radians();
+        doc.set_position(sphere, [(15. - delta) * t.cos(), (15. - delta) * t.sin(), 18.]);
+        let stock = doc.combine(CombineMode::Union, &[base, post, sphere]).unwrap();
+        let datum = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xy), offset: -3. }, vec![]).unwrap();
+        let sketch = doc.add_sketch_on_plane(datum).unwrap();
+        doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
+        let hole = doc.hole_at_sketch_points(stock, sketch, HoleSpec::default(), 10., None).unwrap();
+        assert!(doc.set_hole_to_next(hole, true));
+        assert!(doc.set_hole_reversed(hole, true));
+        let err = build(&doc, hole).unwrap_err();
+        if ball {
+            assert!(err.contains("Up to Next meets") && err.contains("curved face"), "{delta}: {err}");
+        } else {
+            assert!(err.contains("Up to Next finds no void"), "{delta}: {err}");
+        }
+    }
+}
+
+#[test]
+fn files_of_version_30_and_31_open_to_the_same_parts() {
+    // Version 30: a Hole at sketch points (v0.31). Version 31: an editable sketch Row
+    // (v0.31.2). Version 32 is this version's; neither older file is written as 32.
+    use solid_model::SketchRowDirection;
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    doc.set_position(plate, [0., 5., 0.]);
+    let s = doc.add_sketch_placed(Plane::Xz, [0., 10., 0.], [0.; 3]).unwrap();
+    doc.sketch_add_point(s, [10., 10.], &[]).unwrap();
+    doc.sketch_add_point(s, [-20., 5.], &[]).unwrap();
+    let hole = doc.hole_at_sketch_points(plate, s, HoleSpec::default(), 5., None).unwrap();
+    let v30 = doc.to_json();
+    assert!(v30.contains("\"version\": 30"), "{v30}");
+    let expected = 60000. - 2. * PI * 6.25 * 10.;
+    let opened = Document::from_json(&v30).unwrap();
+    assert_eq!(opened.to_json(), v30);
+    assert!(close(exact(&opened, hole).volume, expected, 1e-9));
+    // An editable row of circles cut through the plate.
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    let s = doc.add_sketch_placed(Plane::Xz, [0., 5., 0.], [0.; 3]).unwrap();
+    let outline = doc.try_sketch_add(s, solid_engine::Outline::Circle { center: [-30., 0.], radius: 2. }).unwrap();
+    let seed = match &doc.item(s).unwrap().kind {
+        solid_model::Kind::Sketch(k) => k.outlines.iter().find(|o| o.0 == outline).map(|o| o.1[0]).unwrap(),
+        _ => unreachable!(),
+    };
+    doc.sketch_row(s, &[seed], 4, 12., SketchRowDirection::X).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, plate, s, -10.).unwrap();
+    let v31 = doc.to_json();
+    assert!(v31.contains("\"version\": 31"), "{v31}");
+    let opened = Document::from_json(&v31).unwrap();
+    assert_eq!(opened.to_json(), v31);
+    assert!(close(exact(&opened, cut).volume, exact(&doc, cut).volume, 1e-12));
+    assert!(exact(&opened, cut).volume < 60000. - PI * 4. * 10., "the row cuts more than its seed");
 }

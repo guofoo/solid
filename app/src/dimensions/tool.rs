@@ -83,7 +83,7 @@ impl State {
         }
         let previous = e.source_picks.len();
         // The support edge gets the pick where it coincides with an axis.
-        let support = if pick.is_none() {
+        let support = if pick.is_none() && datum != Some(Pick::Datum(SketchDatum::Origin)) {
             plane.and_then(|(at, reach)| self.pick_source_at(at, reach, true, false))
         } else {
             None
@@ -92,7 +92,7 @@ impl State {
             if self.editor.as_ref().unwrap().source_picks.len() <= previous {
                 return message;
             }
-        } else if let Some(pick) = pick.or(datum) {
+        } else if let Some(pick) = prefer_point(pick, datum) {
             let e = self.editor.as_mut().unwrap();
             if e.picked.contains(&pick) {
                 return "Dimension: click a different point or line".into();

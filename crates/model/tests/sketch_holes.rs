@@ -97,6 +97,27 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 #[test]
+fn a_sketch_hole_reopens_with_its_point_and_an_editable_pattern_in_version_31() {
+    use solid_engine::Outline;
+    use solid_model::{DrawRelation, SketchRowDirection};
+    let mut p = plate_with_sketch();
+    let point = p.doc.sketch_add_point(p.sketch, [0.; 2], &[DrawRelation::Origin(0)]).unwrap();
+    let outline = p.doc.try_sketch_add(p.sketch, Outline::Circle { center: [12., 0.], radius: 2. }).unwrap();
+    let seed = p.doc.item(p.sketch).and_then(|item| match &item.kind {
+        solid_model::Kind::Sketch(s) => s.outlines.iter().find(|o| o.0 == outline).map(|o| o.1[0]),
+        _ => None,
+    }).unwrap();
+    p.doc.sketch_row(p.sketch, &[seed], 3, 12., SketchRowDirection::Y).unwrap();
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 5., None).unwrap();
+    let saved = p.doc.to_json();
+    assert!(saved.contains("\"version\": 31"));
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.to_json(), saved);
+    assert_eq!(reopened.hole_sketch(hole), Some(p.sketch));
+    assert_eq!(reopened.sketch_hole_points(p.sketch), [(point, [0.; 2])]);
+}
+
+#[test]
 fn four_points_dimensioned_to_the_edges_make_one_counterbored_hole_feature() {
     let mut p = plate_with_sketch();
     let mut dims = Vec::new();

@@ -441,7 +441,7 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     let done = d.close();
     assert_eq!(
         d.commit(&mut s.doc, path, done),
-        "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 fixed at the origin"
+        "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 coincident with the origin"
     );
     d.choose(SketchTool::Pick);
     s.pick_sketch_at([30., 10.], 0.1, false);

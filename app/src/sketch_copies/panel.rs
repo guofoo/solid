@@ -1,38 +1,99 @@
 use super::*;
 
+fn layout_tool(layout: SketchPatternLayout) -> CopyTool {
+    match layout {
+        SketchPatternLayout::Row { .. } => CopyTool::Row,
+        SketchPatternLayout::Ring { .. } => CopyTool::Ring,
+    }
+}
+
+fn count(text: &str) -> Result<usize, String> {
+    read_value(text, Quantity::Count).map(|n| n as usize)
+        .map_err(|e| e.explain(text, || "Enter a whole number for Count.".into()))
+}
+
 impl App {
     fn pending_pattern(&self) -> Option<CopyTool> {
         self.s.editor.as_ref()?.pending_copy.filter(|tool| matches!(tool, CopyTool::Row | CopyTool::Ring))
     }
 
-    pub(crate) fn sync_pattern_fields(&self, cx: &mut Cx) {
-        let pattern = self.pending_pattern();
+    fn selected_pattern(&self) -> Option<(u32, SketchPatternLayout)> {
+        let e = self.s.editor.as_ref().filter(|e| e.drawing.tool == SketchTool::Pick)?;
+        let [Pick::Curve(curve)] = e.picked.as_slice() else { return None; };
+        let pattern = features::sketch(&self.s.doc, e.id)?.sketch_pattern(*curve)?;
+        Some((pattern.id(), pattern.layout))
+    }
+
+    pub(crate) fn sync_pattern_fields(&mut self, cx: &mut Cx) {
+        let pending = self.pending_pattern();
+        let editing = pending.is_none().then(|| self.selected_pattern()).flatten();
+        let pattern = pending.or_else(|| editing.map(|(_, layout)| layout_tool(layout)));
         self.ui.view(cx, ids!(sketch_pattern_fields)).set_visible(cx, pattern.is_some());
+        let legacy_row = pattern.is_none() && self.s.editor.as_ref().is_some_and(|e| {
+            matches!(e.picked.as_slice(), [Pick::Curve(curve)] if
+                features::sketch(&self.s.doc, e.id).is_some_and(|s| s.is_legacy_row_curve(*curve)))
+        });
+        self.ui.widget(cx, ids!(legacy_row_note)).set_visible(cx, legacy_row);
         // Keep a refused compact entry available for correction.
         let size = self.ui.text_input(cx, ids!(sketch_size));
         let show_size = pattern.is_none() || !size.text().trim().is_empty();
         self.ui.widget(cx, ids!(sketch_size_label)).set_visible(cx, show_size);
         self.ui.widget(cx, ids!(sketch_size)).set_visible(cx, show_size);
+        if let Some(e) = &mut self.s.editor {
+            if e.shown_pattern != editing {
+                e.shown_pattern = editing;
+                if let Some((_, layout)) = editing {
+                    self.fill_pattern_fields(cx, layout);
+                }
+            }
+        }
         let Some(tool) = pattern else { return };
         let row = tool == CopyTool::Row;
         self.ui.view(cx, ids!(copy_row_fields)).set_visible(cx, row);
-        let (heading, hint, apply) = if row {
-            ("Sketch Row", "Shift-click curves to copy. Direction takes X, Y or Line. For Line, pick the direction line last.", "Apply Row")
-        } else {
-            ("Sketch Ring", "Shift-click the curves and a centre point. Count includes the original.", "Apply Ring")
+        self.ui.view(cx, ids!(copy_grid_fields)).set_visible(cx, row && self.ui.check_box(cx, ids!(copy_grid)).active(cx));
+        self.ui.widget(cx, ids!(copy_direction)).set_disabled(cx, editing.is_some());
+        self.ui.widget(cx, ids!(choose_copy_direction)).set_visible(cx, editing.is_none());
+        let (heading, hint, apply) = match (row, editing.is_some()) {
+            (true, false) => ("Sketch Row", "Shift-click curves to copy. For Line, pick the direction line last.", "Apply Row"),
+            (false, false) => ("Sketch Ring", "Shift-click the curves and a centre point. Count includes the original.", "Apply Ring"),
+            (true, true) => ("Edit Sketch Row", "Counts include the original. Second direction runs perpendicular to the first.", "Apply Row"),
+            (false, true) => ("Edit Sketch Ring", "Count includes the original.", "Apply Ring"),
         };
         self.ui.label(cx, ids!(copy_heading)).set_text(cx, heading);
         self.ui.label(cx, ids!(copy_help)).set_text(cx, hint);
         self.ui.button(cx, ids!(copy_apply)).set_text(cx, apply);
     }
 
+    fn fill_pattern_fields(&self, cx: &mut Cx, layout: SketchPatternLayout) {
+        match layout {
+            SketchPatternLayout::Row { count, spacing, direction } => {
+                let direction = match direction {
+                    SketchRowDirection::X => "X",
+                    SketchRowDirection::Y => "Y",
+                    SketchRowDirection::Line(_) => "Line",
+                };
+                self.ui.text_input(cx, ids!(copy_count)).set_text(cx, &count[0].to_string());
+                self.ui.text_input(cx, ids!(copy_spacing)).set_text(cx, &spacing[0].to_string());
+                self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, direction);
+                self.ui.text_input(cx, ids!(copy_second_count)).set_text(cx, &count[1].max(2).to_string());
+                self.ui.text_input(cx, ids!(copy_second_spacing)).set_text(cx, &spacing[1].to_string());
+                self.ui.check_box(cx, ids!(copy_grid)).set_active(cx, count[1] > 1, Animate::No);
+            }
+            SketchPatternLayout::Ring { count, .. } => {
+                self.ui.text_input(cx, ids!(copy_count)).set_text(cx, &count.to_string());
+            }
+        }
+    }
+
     pub(crate) fn open_sketch_copy(&mut self, cx: &mut Cx, tool: CopyTool, previous: Option<CopyTool>) -> String {
         let size = self.ui.text_input(cx, ids!(sketch_size)).text();
         if matches!(tool, CopyTool::Row | CopyTool::Ring) {
             if previous != Some(tool) {
-                self.ui.text_input(cx, ids!(copy_count)).set_text(cx, if tool == CopyTool::Row { "2" } else { "4" });
-                self.ui.text_input(cx, ids!(copy_spacing)).set_text(cx, "10");
-                self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, "X");
+                let layout = match tool {
+                    CopyTool::Row => SketchPatternLayout::Row { direction: SketchRowDirection::X, count: [2, 1], spacing: [10., 10.] },
+                    _ => SketchPatternLayout::Ring { count: 4, pivot: 0 },
+                };
+                self.fill_pattern_fields(cx, layout);
             }
             if size.trim().is_empty() {
                 if let Some(e) = &mut self.s.editor {
@@ -45,36 +106,145 @@ impl App {
         self.s.copy_sketch_picks(tool, &size)
     }
 
-    pub(crate) fn apply_pattern_fields(&mut self, cx: &mut Cx, tool: CopyTool) -> String {
-        let count = self.ui.text_input(cx, ids!(copy_count)).text();
-        if tool == CopyTool::Ring {
-            return self.s.copy_sketch_picks(tool, &count);
+    fn second_direction(&self, cx: &Cx) -> Result<(usize, f64), String> {
+        let step = self.ui.text_input(cx, ids!(copy_second_spacing)).text();
+        if !self.ui.check_box(cx, ids!(copy_grid)).active(cx) {
+            return Ok((1, read_value(&step, Quantity::Length).unwrap_or(10.)));
         }
-        let spacing = self.ui.text_input(cx, ids!(copy_spacing)).text();
-        let direction = self.ui.text_input(cx, ids!(copy_direction)).text();
-        self.s.apply_copy(tool, CopyInput::RowFields { count: &count, spacing: &spacing, direction: &direction })
+        let count_text = self.ui.text_input(cx, ids!(copy_second_count)).text();
+        let second = count(&count_text)?;
+        if second < 2 {
+            return Err("Enter a Second Count of at least 2, or turn off Second direction.".into());
+        }
+        let spacing = read_value(&step, Quantity::Length)
+            .map_err(|e| e.explain(&step, || "Enter a length for Second Spacing.".into()))?;
+        Ok((second, spacing))
+    }
+
+    pub(crate) fn apply_pattern_fields(&mut self, cx: &mut Cx, tool: CopyTool, creating: bool) -> String {
+        let count_text = self.ui.text_input(cx, ids!(copy_count)).text();
+        let edit = (!creating).then(|| self.selected_pattern()).flatten();
+        if creating {
+            // A parse refusal keeps the creation form and its picks available.
+            self.s.editor.as_mut().unwrap().pending_copy = Some(tool);
+        }
+        let input = if tool == CopyTool::Row {
+            let (second, second_spacing) = match self.second_direction(cx) {
+                Ok(settings) => settings,
+                Err(message) => return message,
+            };
+            Some((self.ui.text_input(cx, ids!(copy_spacing)).text(),
+                self.ui.text_input(cx, ids!(copy_direction)).text(), second, second_spacing))
+        } else { None };
+        if let Some((id, layout)) = edit {
+            let prior = layout;
+            let layout = match (layout, input) {
+                (SketchPatternLayout::Row { direction, .. }, Some((spacing, _, second, second_spacing))) => {
+                    let input = CopyInput::RowFields { count: &count_text, spacing: &spacing,
+                        direction: "", second, second_spacing };
+                    match input.row() {
+                        Ok((count, spacing, _)) => SketchPatternLayout::Row {
+                            direction, count: [count, second], spacing: [spacing, second_spacing],
+                        },
+                        Err(message) => return message,
+                    }
+                }
+                (SketchPatternLayout::Ring { pivot, .. }, _) => match count(&count_text) {
+                    Ok(count) => SketchPatternLayout::Ring { count, pivot },
+                    Err(message) => return message,
+                },
+                _ => return "Select a sketch pattern to edit.".into(),
+            };
+            if prior == layout {
+                return "The sketch pattern already has these settings.".into();
+            }
+            let e = self.s.editor.as_ref().unwrap();
+            let sketch = e.id;
+            let pose = self.s.display_pose(sketch);
+            let edit = |doc: &mut Document| doc.edit_sketch_pattern(sketch, id, layout);
+            let result = if let Some(pose) = pose {
+                self.s.doc.edit_on_part(sketch, Some(&pose), edit)
+            } else { edit(&mut self.s.doc) };
+            return match result {
+                Ok(_) => {
+                    let e = self.s.editor.as_mut().unwrap();
+                    let sk = features::sketch(&self.s.doc, sketch).unwrap();
+                    if !e.picked.iter().all(|pick| pick.exists(sk)) {
+                        e.picked = vec![Pick::Curve(id)];
+                    }
+                    format!("Updated the sketch {}.", if tool == CopyTool::Row { "row" } else { "ring" })
+                }
+                Err(message) => message,
+            };
+        }
+        if !creating {
+            return "Select a sketch pattern to edit.".into();
+        }
+        if let Some((spacing, direction, second, second_spacing)) = input {
+            self.s.apply_copy(tool, CopyInput::RowFields {
+                count: &count_text, spacing: &spacing, direction: &direction, second, second_spacing,
+            })
+        } else {
+            self.s.copy_sketch_picks(tool, &count_text)
+        }
     }
 
     pub(crate) fn cancel_sketch_pattern(&mut self, cx: &mut Cx) -> bool {
-        let Some(tool) = self.pending_pattern() else { return false };
-        self.s.editor.as_mut().unwrap().pending_copy = None;
+        let pending = self.pending_pattern();
+        let Some(tool) = pending.or_else(|| self.selected_pattern().map(|(_, layout)| layout_tool(layout))) else {
+            return false;
+        };
+        let e = self.s.editor.as_mut().unwrap();
+        e.pending_copy = None;
+        if pending.is_none() {
+            e.picked.clear();
+        }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.sync_pattern_fields(cx);
+        if pending.is_none() {
+            self.refresh_selection_panels(cx);
+            self.refresh_edited_sketch(cx);
+        }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, if tool == CopyTool::Row { "Sketch Row cancelled" } else { "Sketch Ring cancelled" });
         true
     }
 
     pub(crate) fn sketch_pattern_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
-        let Some(tool) = self.pending_pattern() else { return false };
-        let fields = [ids!(copy_count), ids!(copy_spacing), ids!(copy_direction)];
+        let pending = self.pending_pattern();
+        let Some(tool) = pending.or_else(|| self.selected_pattern().map(|(_, layout)| layout_tool(layout))) else {
+            return false;
+        };
+        let grid = self.ui.check_box(cx, ids!(copy_grid));
+        if let Some(active) = grid.changed(actions) {
+            self.ui.view(cx, ids!(copy_grid_fields)).set_visible(cx, active);
+        }
+        let mut fields: Vec<&[LiveId]> = vec![ids!(copy_count)];
+        if tool == CopyTool::Row {
+            fields.push(ids!(copy_spacing));
+            if pending.is_some() { fields.push(ids!(copy_direction)); }
+            if grid.active(cx) {
+                fields.push(ids!(copy_second_count));
+                fields.push(ids!(copy_second_spacing));
+            }
+        }
         if self.ui.button(cx, ids!(copy_cancel)).clicked(actions)
-            || fields.into_iter().any(|id| self.ui.text_input(cx, id).escaped(actions)) {
+            || fields.iter().any(|id| self.ui.text_input(cx, id).escaped(actions)) {
             return self.cancel_sketch_pattern(cx);
         }
-        if self.ui.button(cx, ids!(copy_apply)).clicked(actions)
-            || fields.into_iter().any(|id| self.ui.text_input(cx, id).returned(actions).is_some()) {
+        if self.ui.button(cx, ids!(copy_apply)).clicked(actions) {
             self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+            return true;
+        }
+        for (i, field) in fields.iter().enumerate() {
+            if self.ui.text_input(cx, field).returned(actions).is_none() { continue; }
+            if let Some(next) = fields.get(i + 1) {
+                let input = self.ui.text_input(cx, next);
+                input.take_key_focus_from_user(cx);
+                if let Some(mut widget) = input.borrow_mut() { widget.select_all(cx); };
+            } else {
+                self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+            }
             return true;
         }
         false

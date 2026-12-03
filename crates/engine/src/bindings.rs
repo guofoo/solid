@@ -833,13 +833,17 @@ fn hole_to_next(
             let (_, start) = mesh.hole_entry(*at)
                 .ok_or_else(|| BuildError::about_feature(label, "The face is no longer at the stored point. Pick it again."))?;
             let drill = crate::finish::normal(*at)?.map(|v| -v);
-            *depth = Some(crate::extrusion_end::drill_next_depth(&mesh, start.point, drill, *diameter / 2., stop).map_err(refuse)?);
-            Ok(())
+            let mut check = crate::extrusion_end::DrillCheck::default();
+            *depth = Some(crate::extrusion_end::drill_next_depth(&mesh, start.point, drill, *diameter / 2., stop, &mut check).map_err(refuse)?);
+            let output = build(s, ResolveInput::Exact)?
+                .ok_or_else(|| BuildError::about_feature(label, "The exact build could not verify the Up to Next hole."))?;
+            check.check(&mesh, &output, stop).map_err(refuse)
         }
         Solid::Holes { solid, diameter, picks, seed, ends, .. } => {
             let mesh = build(solid, ResolveInput::ExtrusionNext)?
                 .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;
             let mut found = Vec::with_capacity(picks.len());
+            let mut check = crate::extrusion_end::DrillCheck::default();
             for &at in picks.iter() {
                 let drill = crate::finish::normal(at)?.map(|v| -v);
                 let start = if seed.is_none() {
@@ -847,10 +851,12 @@ fn hole_to_next(
                 } else {
                     mesh.hole_entry(at).map(|(_, entry)| entry.point)
                 }.ok_or_else(|| BuildError::about_feature(label, "The hole axis no longer meets the body."))?;
-                found.push(crate::extrusion_end::drill_next_depth(&mesh, start, drill, *diameter / 2., stop).map_err(refuse)?);
+                found.push(crate::extrusion_end::drill_next_depth(&mesh, start, drill, *diameter / 2., stop, &mut check).map_err(refuse)?);
             }
             *ends = found;
-            Ok(())
+            let output = build(s, ResolveInput::Exact)?
+                .ok_or_else(|| BuildError::about_feature(label, "The exact build could not verify the Up to Next hole."))?;
+            check.check(&mesh, &output, stop).map_err(refuse)
         }
         _ => Err(BuildError::about_feature(label, "Up to Next is for a Hole.")),
     }
