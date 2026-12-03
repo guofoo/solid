@@ -961,6 +961,11 @@ impl App {
             .reset_camera(cx, true, true);
         self.refresh_working_files(cx);
         let mut message = "Opened recovered document with unsaved changes".to_owned();
+        // Two rows of one name are said once, as on any open (N-090).
+        if let Some(note) = crate::file_commands::repeated_names_note(&self.s.doc) {
+            message.push_str(". ");
+            message.push_str(&note);
+        }
         if self.s.path.is_some() { self.note_missing_lease(&mut message); }
         self.status(cx, &message);
     }

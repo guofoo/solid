@@ -26,7 +26,7 @@ mod extrusion_tests;
 mod revolve_cut_tests;
 
 pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, FixedFace, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
-pub use document::{Dropped, PlacedOn, SketchTie, RevolveAxis, SketchEditResult, SketchPattern, SketchPatternLayout, SketchPatternMember};
+pub use document::{Dropped, PlacedOn, SketchTie, RowName, RevolveAxis, SketchEditResult, SketchPattern, SketchPatternLayout, SketchPatternMember};
 pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use document::{DeletePlan, FinishEdges, PickedSurface, PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{publish_checked, CheckedOutput, FileVersion, PreparedSave, WriteMode};
