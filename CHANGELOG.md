@@ -74,6 +74,23 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Known problems**
 
+- Found by a review of this release and of v0.31 (eleven confirmed faults, all in repair):
+  - **A second Quit can still lose an edit**: when the recovery copy that a held Quit asks
+    for cannot be written, a second Quit ends the app and says the copy is kept.
+  - **Up to Next can take a sliver out of a round wall behind the first** and call the part
+    exact: 0.0018 mm3 from a sphere, where a second outline of the same cut needed more
+    depth than the gap allowed. It should have been refused.
+  - **A half or a quarter Revolve of a ring whose bore is a few millionths of a millimetre
+    wide** loses its inner face and reads exact with a volume too small by about one part
+    in ten million. A full turn is right.
+  - **A Hole at a sketch point** next to the opening of a round bore can drill a notch
+    though the point is in air, and a point just inside a round rim can be refused,
+    depending on where round the rim it is. On a part very far from the origin, two holes
+    close together can become one.
+  - A Hole added after a Mirror that needed its copies combined one at a time makes the
+    part approximate. A pattern that joins two pieces and leaves another loose does not
+    say so. Delete with a point and a line selected in a sketch removes only the line. A
+    build stopped by its watchdog says it used two minutes of processor time.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter
