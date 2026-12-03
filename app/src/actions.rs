@@ -64,6 +64,7 @@ impl App {
             }
             self.size_action(cx, actions);
         }
+        if self.delete_question_actions(cx, actions) { return; }
         if self.mirror_choice_actions(cx, actions) { return; }
         if self.plane_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }

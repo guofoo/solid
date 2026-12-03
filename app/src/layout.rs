@@ -245,6 +245,11 @@ script_mod! {
                         mirror_right := Button{text: "Right plane"}
                         cancel_mirror := Button{text: "Cancel Mirror"}
                     }
+                    delete_prompt := Bar{visible: false
+                        delete_question := Label{text: ""}
+                        delete_confirm := Button{text: "Delete"}
+                        delete_cancel := Button{text: "Cancel"}
+                    }
                     plane_choice := Bar{visible: false
                         Label{text: "Plane from"}
                         plane_front := Button{text: "Front plane" a11y_name: "Plane from Front"}

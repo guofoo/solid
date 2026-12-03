@@ -785,7 +785,8 @@ mod delete_picks {
         let (mut s, plate, tool, union) = boss();
         s.pick_part(Some(face(&s, union, plate)), false);
         let revision = s.doc.revision();
-        assert!(s.delete_selection().contains("Box 1 was not deleted: Union 1 is built on it"));
+        assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+        assert!(s.delete_question.take().unwrap().question().starts_with("Delete Box 1 and what is built on it: Union 1?"));
         assert_eq!(revision, s.doc.revision());
         s.pick_part(Some(face(&s, union, tool)), false);
         assert!(s.delete_selection().contains("Removed Union 1 with its tool Cylinder 1"));

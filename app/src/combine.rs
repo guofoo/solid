@@ -274,6 +274,10 @@ impl State {
     }
 
     pub(super) fn tree_selection(&self) -> Vec<(ItemId, bool)> {
+        // While Delete asks, the tree marks every row that would go.
+        if let Some(plan) = &self.delete_question {
+            return plan.rows.iter().map(|&id| (id, false)).collect();
+        }
         let mut rows: Vec<_> = self.selection.iter().filter(|id| !self.picks.iter().any(|p| p.body == **id))
             .map(|id| (*id, self.headings.contains(id))).collect();
         for pick in &self.picks {
@@ -389,6 +393,16 @@ impl State {
             return "Select something to delete".into();
         }
         let targets = match self.delete_targets() { Ok(ids) => ids, Err(reason) => return reason.into() };
+        // What is built on the rows is named first, and goes only on yes (N-091).
+        match self.doc.delete_plan(&targets, &self.headings) {
+            Err(reason) => return reason,
+            Ok(plan) if plan.asks() => {
+                let answer = format!("Nothing is deleted yet: answer {} or Cancel above", plan.confirm_label());
+                self.delete_question = Some(plan);
+                return answer;
+            }
+            Ok(_) => {}
+        }
         match self.doc.delete_rows(&targets,&self.headings) {
             Err(reason) => reason,
             Ok((selection, mut message, feature)) => {
@@ -400,6 +414,21 @@ impl State {
                     self.delete_hint_shown = true;
                     message.push_str(". Shift+Delete removes the whole part");
                 }
+                message
+            }
+        }
+    }
+
+    /// Yes to Delete's question: every row it named goes, in one step; nothing else does.
+    pub(super) fn delete_planned(&mut self, plan: &solid_model::DeletePlan) -> String {
+        match self.doc.delete_planned(plan) {
+            Err(reason) => reason,
+            Ok((selection, message)) => {
+                self.selection = selection;
+                self.picks.clear();
+                self.part_owners.clear();
+                self.unmapped_view_rows.clear();
+                if self.rollback.is_some_and(|id| self.doc.item(id).is_none()) { self.rollback = None; }
                 message
             }
         }
@@ -1117,9 +1146,12 @@ mod tests {
         s.selection = vec![a, b, c];
         let message = s.delete_selection();
         assert_eq!(s.doc.items().len(), 4);
-        assert!(message.contains("Box 1 was not deleted: Cut 1 is built on it. Press Shift+Delete to delete the whole part"), "{message}");
-        assert!(message.contains("Box 3 was not deleted: Cut 1 is built on it. Press Shift+Delete to delete the whole part"), "{message}");
+        // v0.34: Delete names what is built on the inputs and asks once (N-091).
+        assert_eq!(message, "Nothing is deleted yet: answer Delete 4 or Cancel above");
+        assert_eq!(s.delete_question.as_ref().unwrap().question(),
+            "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete");
         assert_eq!(s.selection, [a, b, c]);
+        s.delete_question = None;
         s.selection = vec![root, a];
         assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
         assert!(s.selection.is_empty());
@@ -1277,14 +1309,15 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
     s.doc.extrude(sketch, 10.).unwrap();
     let stock = s.doc.add(solid_model::ShapeKind::Box);
     s.doc.fillet(stock, 1., vec![]).unwrap();
+    // v0.34: what was a refusal is a question that names what is built on it (N-091).
     for (item, expected) in [
-        (sketch, "Sketch 1 was not deleted: Extrude 1 is built on it. Delete Extrude 1 to delete both"),
-        // Finding N11 of the fifth by-hand session: what was not done comes first.
-        (stock, "Box 1 was not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to delete the whole part"),
+        (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete"),
+        (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete"),
     ] {
         s.selection = vec![item];
         let before = s.doc.revision();
-        assert_eq!(s.delete_selection(), expected);
+        assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+        assert_eq!(s.delete_question.take().unwrap().question(), expected);
         assert_eq!(s.doc.revision(), before);
         assert_eq!(s.selection, [item]);
     }
@@ -1305,12 +1338,13 @@ fn every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done() {
     let plane = s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 20. }, vec![]).unwrap();
     let on_plane = s.doc.add_sketch_on_plane(plane).unwrap();
     for (item, expected) in [
-        (revolve, "Revolve 1 was not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to delete the whole part"),
-        (plane, "Plane 1 was not deleted: Sketch 2 refers to it. Delete Sketch 2 first, or change what it refers to"),
+        (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete"),
+        (plane, "Delete Plane 1 and what is built on it: Sketch 2?"),
     ] {
         s.selection = vec![item];
         let before = s.doc.revision();
-        assert_eq!(s.delete_selection(), expected);
+        assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+        assert_eq!(s.delete_question.take().unwrap().question(), expected);
         assert_eq!(s.doc.revision(), before, "nothing was deleted");
     }
     s.selection = vec![revolve];
@@ -1422,7 +1456,9 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
     s.selection=vec![h];
     let rev=s.doc.revision();
-    assert_eq!(s.delete_selection(),"Hole 1 was not deleted: Linear Pattern 1 repeats it. Delete Linear Pattern 1 first");
+    // v0.34: the repeat goes with its seed, after the question (N-091).
+    assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+    assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1?");
     assert_eq!(s.doc.revision(),rev);
     s.selection=vec![row];
     assert!(s.delete_selection().contains("Shift+Delete"));

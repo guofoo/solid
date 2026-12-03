@@ -89,6 +89,8 @@ pub(crate) enum Command {
     Duplicate,
     Delete,
     DeletePart,
+    /// The answer to Delete's question: yes removes every row it named.
+    AnswerDelete(bool),
     SelectAll,
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
@@ -185,6 +187,8 @@ pub(crate) struct State {
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
     pub(crate) mirror_pick: Option<patterns::MirrorPick>,
+    /// Delete asks before it removes what is built on the selection (N-091).
+    pub(crate) delete_question: Option<solid_model::DeletePlan>,
     /// Plane pressed with nothing picked waits for its reference (N-087, N-090): the revision.
     pub(crate) plane_pick: Option<u64>,
     pub(crate) section_worker: Option<TaskWorker<sections::SectionReply>>,
@@ -572,6 +576,7 @@ impl Default for State {
             pending_extrusion: None,
             pending_pattern: None,
             mirror_pick: None,
+            delete_question: None,
             plane_pick: None,
             section_worker: None,
             section_request: 0,

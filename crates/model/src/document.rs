@@ -11,6 +11,8 @@ mod rib;
 mod sketch_holes;
 pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
+mod delete_plan;
+pub use delete_plan::DeletePlan;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
