@@ -46,6 +46,23 @@ impl Document {
         BuildError::waiting_for(&item.name, cause, result.rows[&id].failure.as_ref())
     }
 
+    /// What failed under the face or plane this item stands on, through planes on planes:
+    /// the failed row's own cause where it waits too.
+    fn failed_support(&self, item: &super::Item, result: &HistoryBuild) -> Option<ItemId> {
+        let mut seen = HashSet::new();
+        let mut supports: Vec<ItemId> = item.reference_ids().collect();
+        while let Some(id) = supports.pop() {
+            if !seen.insert(id) { continue; }
+            if let Some(row) = result.rows.get(&id).filter(|row| row.mesh.is_none() && row.failure.is_some()) {
+                return Some(row.waiting_for.unwrap_or(id));
+            }
+            if let Some(support) = self.item(id).filter(|i| i.reference_plane().is_some()) {
+                supports.extend(support.reference_ids());
+            }
+        }
+        None
+    }
+
     fn history_inputs(&self, item: &super::Item) -> Vec<&super::Item> {
         let mut children = self.inputs_of(item.id);
         if item.suppressed { children.truncate(1); }
@@ -98,6 +115,13 @@ impl Document {
                 // A sketch on a base datum already has its frame. Only a
                 // face-backed sketch needs a drawing recipe evaluated here.
                 if self.base_plane_sketch_frame(item.id).is_some() { continue; }
+                // A sketch on a face or a plane whose part did not build waits for what
+                // failed; it has not failed itself (review I, finding 7).
+                if let Some(cause) = self.failed_support(item, &result) {
+                    let reason = self.waiting_reason(item, cause, &result);
+                    result.rows.insert(item.id, HistoryRow { mesh: None, failure: Some(reason), waiting_for: Some(cause) });
+                    continue;
+                }
                 let Some(plane) = self.drawing_plane_in_history(item.id, &result.omitted) else {
                     result.rows.insert(item.id, HistoryRow::failed(BuildError::new(format!("{} has no support plane", item.name))));
                     continue;

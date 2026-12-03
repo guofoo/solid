@@ -425,23 +425,71 @@ mod tests {
 
     #[test]
     fn replace_reference_onto_another_part_is_refused_at_every_door_and_changes_nothing() {
-        for fixed in [false, true] {
+        // Attached, "(fixed)", and attached with its face gone (Use Pick's repair).
+        for (fixed, gone) in [(false, false), (true, false), (false, true)] {
             let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-            let (_, other, sk) = two_parts(&mut app, fixed, true);
+            let (stock, other, sk) = two_parts(&mut app, fixed, true);
+            if gone { app.s.doc.set_shape(stock, solid_model::Shape::Sphere { radius: 10. }); }
             let (items, undo) = (app.s.doc.items().to_vec(), app.s.doc.undo_description());
-            let words = "Extrude 1 is a boss of Part 1. Pick a flat face of Part 1.";
+            let words = "Extrude 1 is a boss of Box 1, in Part 1. Pick a flat face of Box 1.";
             let (mesh, i, pick) = use_pick_on_top(&mut cx, &mut app, sk, other);
-            if fixed {
-                // A "(fixed)" sketch's repair shows only its stock: Part 2 cannot be clicked.
-                assert!(!app.s.scene_bodies().iter().any(|b| b.id == other));
-                assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Pick a named flat face, then press Replace Reference");
-            } else {
-                assert_eq!(app.ui.label(&cx, ids!(status)).text(), words);
-            }
+            // Attached or "(fixed)", Replace Reference shows only the stock below the boss:
+            // Part 2 cannot be clicked, and the second press asks again for a face.
+            assert!(!app.s.scene_bodies().iter().any(|b| b.id == other), "fixed {fixed}");
+            assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Pick a"), "fixed {fixed}");
             assert!(app.pending_face_sketch.is_none());
             // The face found by the worker is refused again where the sketch is attached.
             assert_eq!(app.s.apply_face_sketch(other, Some(sk), Prepared::new(&mesh,i,pick)).unwrap_err(), words);
             assert_eq!((app.s.doc.items().to_vec(), app.s.doc.undo_description()), (items, undo));
+        }
+    }
+
+    /// Review I2, finding 18: under a healthy joined boss an attached sketch is shown, and
+    /// given, the stock below its feature, as a "(fixed)" one is; a face of it is taken.
+    #[test]
+    fn an_attached_sketch_under_a_joined_boss_is_shown_its_stock_and_takes_a_face_of_it() {
+        for fixed in [false, true] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let (stock, _, sk) = two_parts(&mut app, fixed, true);
+            let joined = app.s.doc.parent_of(stock).unwrap();
+            let (mesh, i, pick) = use_pick_on_top(&mut cx, &mut app, sk, stock);
+            assert_eq!(app.s.repair_input(), Some(stock), "fixed {fixed}");
+            assert_eq!(app.s.scene_bodies().iter().map(|b| b.id).collect::<Vec<_>>(), [stock], "fixed {fixed}");
+            assert!(app.pending_face_sketch.is_some(), "fixed {fixed}: {}", app.ui.label(&cx, ids!(status)).text());
+            let status = app.s.apply_face_sketch(stock, Some(sk), Prepared::new(&mesh,i,pick)).unwrap();
+            assert!(status.starts_with("Updated Sketch 1"), "{status}");
+            assert_eq!(app.s.doc.parent_of(stock), Some(joined));
+            assert_eq!(app.s.doc.sketch_attachment(sk).map(|a| a.target), Some(stock));
+        }
+    }
+
+    /// Review I2, finding 6: a cut in Box 1, a Fillet on Box 2 and a Union of the two. Rolled
+    /// back before the Union, the cut's sketch is not given the top of Box 2, and the part keeps
+    /// its cut.
+    #[test]
+    fn a_cut_inside_a_later_union_keeps_its_sketch_on_the_body_it_cuts() {
+        for order in [false, true] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let (stock, other, sk) = two_parts(&mut app, false, false);
+            let (cut, _) = app.s.doc.extrude_on_body(solid_model::CombineMode::Cut, stock, sk, -4.).unwrap();
+            let rounded = app.s.doc.fillet(other, 1., vec![[0.,10.,15.]]).unwrap();
+            let inputs = if order { [rounded, cut] } else { [cut, rounded] };
+            let combined = app.s.doc.combine(solid_model::CombineMode::Union, &inputs).unwrap();
+            let mut engine = MeshEngine::new();
+            let volume = |app: &App, e: &mut MeshEngine| e.build(&app.s.doc.tagged_solid_of(combined).unwrap()).unwrap().volume;
+            let before = (app.s.doc.to_json(), volume(&app, &mut engine));
+            assert!((before.1 - 47941.150444).abs() < 1e-5, "{}", before.1);
+            app.command(&mut cx, Command::Pick(Some(combined), false));
+            app.command(&mut cx, Command::RollBack);
+            let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(rounded).unwrap()).unwrap();
+            let i = mesh.face_at([0.,10.,0.],[0.,1.,0.]).unwrap() as usize;
+            let pick = FacePick { point:[0.,10.,0.], normal:[0.,1.,0.] };
+            assert_eq!(app.s.doc.check_sketch_move(sk, rounded).unwrap_err(),
+                "Extrude 1 is a cut in Box 1, in Part 1. Pick a flat face of Box 1.".replace("Part 1", &app.s.doc.part_name(combined).unwrap()));
+            assert!(app.s.apply_face_sketch(rounded, Some(sk), Prepared::new(&mesh,i,pick)).is_err());
+            app.command(&mut cx, Command::RollForward);
+            assert_eq!(app.s.doc.to_json(), before.0);
+            assert!((volume(&app, &mut engine) - before.1).abs() < 1e-9);
         }
     }
 
