@@ -77,3 +77,4 @@ message=export(save('failure',[box,left,right,failed]),'failure')
 assert 'Exported 1 body to ' in message and 'Empty intersection' in message and 'share no volume' in message,message
 print('PASS v0.18: four samples, exact and omitted roots, failed feature, and preservation of older output.')
 PY
+demo_passed

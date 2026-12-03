@@ -702,7 +702,7 @@ impl State {
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
         solid_engine::sketch_trace::mark("drag-move");
         d.target = target;
-        let message = match geometry.inspect(Some((d.point, target))) {
+        let message = match sk.preview_point_move(&geometry, d.point, target) {
             Ok(solved) => {
                 geometry.apply_solution(&solved);
                 held.restore(&mut geometry);

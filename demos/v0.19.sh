@@ -418,3 +418,4 @@ for offset in (0,10**9,-10**9):
         print(f'ok   fitted and picked the box at X={offset} mm in both projections',flush=True)
 print('PASS')
 PY
+demo_passed

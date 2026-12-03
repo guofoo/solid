@@ -398,3 +398,4 @@ with opened(plate,'row-reopened') as w:
 print('ok  support distance and five bosses selected from a face and a named edge',flush=True)
 print('PASS v0.30')
 PY
+demo_passed

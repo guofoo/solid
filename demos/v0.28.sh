@@ -241,3 +241,4 @@ with window(gauge) as w:
     w.press('Fit');w.frame('12-imported-heading')
 print('PASS v0.28',flush=True)
 PY
+demo_passed

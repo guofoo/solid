@@ -418,7 +418,7 @@ impl App {
                 if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
                     let id = e.id;
                     let mut drawing = Box::new(e.drawing.clone());
-                    self.spawn_sketch_edit(cx, id, None, move |doc| {
+                    self.spawn_sketch_edit(cx, id, None, None, move |doc| {
                         let message = match pose {
                             Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
                             None => drawing.commit(doc, id, effect),

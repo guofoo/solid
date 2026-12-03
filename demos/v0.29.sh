@@ -215,3 +215,4 @@ print(f'Frames and private data: {out}', flush=True)
 PY
 TMPDIR=$(cd "$out" && pwd) CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4} cargo test --release --offline -p solid --bin solid working_files::tests::recovered_untitled_save_uses_the_picker_reply_and_retires_only_after_publication -- --exact
 echo "PASS   untitled Save used the window controller with a substitute picker reply"
+demo_passed
