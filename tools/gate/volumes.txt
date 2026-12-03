@@ -1,7 +1,12 @@
 # The table of volumes (decision N-085). Written by SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh; never by hand.
 # file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its "about" volume.
-# "ran out of time": the exact build ran out of the app's CPU allowance (120 s). Never compared.
+# "ran out of time": the exact build ran out of the app's CPU allowance (120 s). Not compared while it still does.
 crates/model/tests/fixtures/bracket-slots.solid | Cut 1 #11 | exact | 94200.398495 mm3 | 34806.0309 mm2 | 17 faces | 35 edges
+crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942336 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15 | failed: Hole copy 5 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15 | exact | 61755.921457 mm3 | 36645.7770 mm2 | 56 faces | 102 edges
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15 | exact | 61755.921457 mm3 | 36645.7770 mm2 | 56 faces | 102 edges
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13 | failed: Hole 1: Up to Next meets the side of Extrude 1 along Arc 1 again before the whole profile clears the curved face (the side of Revolve 1 along Line 2). Choose Blind or Up to Face.
 crates/model/tests/fixtures/coincident-label.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
 crates/model/tests/fixtures/cover-6x4.solid | - | opened with a note: Sketch 3 was adjusted to meet its dimensions
 crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14 | exact | 90936.681205 mm3 | 38887.5382 mm2 | 59 faces | 108 edges
