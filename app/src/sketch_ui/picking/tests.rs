@@ -1,4 +1,32 @@
 use super::*;
+
+#[test]
+fn alignment_applies_on_a_line_or_the_second_point_then_stays_ready() {
+    use solid_engine::Constraint;
+    for (tool, along) in [(Relation::Horizontal, 1), (Relation::Vertical, 0)] {
+        let (mut cx, mut app, sketch) = scene();
+        let first = app.s.doc.sketch_add_point(sketch, [8., 9.], &[]).unwrap();
+        let second = app.s.doc.sketch_add_point(sketch, [18., 19.], &[]).unwrap();
+        let Pick::Curve(segment) = line(&mut app.s.doc, sketch, [-20., -10.], [-5., -3.]) else { unreachable!() };
+        press(&mut app, &mut cx, SketchCommand::Constrain(tool));
+        let before = app.s.doc.revision();
+        click(&mut app, &mut cx, Pick::Point(first));
+        assert_eq!(app.s.doc.revision(), before);
+        assert!(app.sketch_pick_prompt().unwrap().contains("second point"));
+        click(&mut app, &mut cx, Pick::Point(second));
+        assert!(app.s.doc.revision() > before);
+        let geometry = app.s.doc.sketch_geometry(sketch).unwrap();
+        let at = |id| dimensions::lookup(&geometry.points, id).unwrap();
+        assert!((at(first)[along] - at(second)[along]).abs() < 1e-6);
+        assert!(app.sketch_pick_prompt().unwrap().contains("Click a line"));
+        click(&mut app, &mut cx, Pick::Curve(segment));
+        assert!(app.s.doc.sketch_geometry(sketch).unwrap().constraints.iter().any(|(_, c)|
+            *c == if along == 1 { Constraint::Horizontal(segment) } else { Constraint::Vertical(segment) }));
+        let text = app.s.doc.to_json();
+        assert!(text.contains(r#""version": 35"#));
+        assert_eq!(Document::from_json(&text).unwrap().to_json(), text);
+    }
+}
 use dimensions::Pick;
 use solid_engine::{Curve, Engine, MeshEngine, Outline, Segment};
 use solid_model::{SketchDatum, SketchPatternLayout};

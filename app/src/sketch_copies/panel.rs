@@ -17,10 +17,14 @@ impl App {
         self.s.editor.as_ref()?.pending_copy.filter(|tool| matches!(tool, CopyTool::Row | CopyTool::Ring))
     }
 
-    fn selected_pattern(&self) -> Option<(u32, SketchPatternLayout)> {
+    fn selected_pattern(&self) -> Option<(SketchPatternMember, SketchPatternLayout)> {
         let e = self.s.editor.as_ref().filter(|e| e.drawing.tool == SketchTool::Pick)?;
-        let [Pick::Curve(curve)] = e.picked.as_slice() else { return None; };
-        let pattern = features::sketch(&self.s.doc, e.id)?.sketch_pattern(*curve)?;
+        let member = match e.picked.as_slice() {
+            [Pick::Curve(curve)] => SketchPatternMember::Curve(*curve),
+            [Pick::Point(point)] => SketchPatternMember::Point(*point),
+            _ => return None,
+        };
+        let pattern = features::sketch(&self.s.doc, e.id)?.pattern_for_member(member)?;
         Some((pattern.id(), pattern.layout))
     }
 
@@ -55,10 +59,10 @@ impl App {
         self.ui.widget(cx, ids!(choose_copy_direction)).set_visible(cx, editing.is_none());
         let command_first = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         let (heading, hint, apply) = match (row, editing.is_some()) {
-            (true, false) if command_first => ("Sketch Row", "Pick curves to copy. For Line, pick the direction line last.", "Apply Row"),
-            (false, false) if command_first => ("Sketch Ring", "Pick curves and a centre point. Count includes the original.", "Apply Ring"),
-            (true, false) => ("Sketch Row", "Shift-click curves to copy. For Line, pick the direction line last.", "Apply Row"),
-            (false, false) => ("Sketch Ring", "Shift-click the curves and a centre point. Count includes the original.", "Apply Ring"),
+            (true, false) if command_first => ("Sketch Row", "Pick curves to copy or free-standing points. For Line, pick the direction line last.", "Apply Row"),
+            (false, false) if command_first => ("Sketch Ring", "Pick curves or free-standing points, then the centre point. Count includes the original.", "Apply Ring"),
+            (true, false) => ("Sketch Row", "Shift-click curves to copy or free-standing points. For Line, pick the direction line last.", "Apply Row"),
+            (false, false) => ("Sketch Ring", "Shift-click curves or free-standing points, then the centre point. Count includes the original.", "Apply Ring"),
             (true, true) => ("Edit Sketch Row", "Counts include the original. Second direction runs perpendicular to the first.", "Apply Row"),
             (false, true) => ("Edit Sketch Ring", "Count includes the original.", "Apply Ring"),
         };
@@ -164,7 +168,7 @@ impl App {
             let e = self.s.editor.as_ref().unwrap();
             let sketch = e.id;
             let pose = self.s.display_pose(sketch);
-            let edit = |doc: &mut Document| doc.edit_sketch_pattern(sketch, id, layout);
+            let edit = |doc: &mut Document| doc.edit_sketch_pattern_members(sketch, id, layout);
             let result = if let Some(pose) = pose {
                 self.s.doc.edit_on_part(sketch, Some(&pose), edit)
             } else { edit(&mut self.s.doc) };
@@ -173,7 +177,7 @@ impl App {
                     let e = self.s.editor.as_mut().unwrap();
                     let sk = features::sketch(&self.s.doc, sketch).unwrap();
                     if !e.picked.iter().all(|pick| pick.exists(sk)) {
-                        e.picked = vec![Pick::Curve(id)];
+                        e.picked = vec![member_pick(id)];
                     }
                     format!("Updated the sketch {}.", if tool == CopyTool::Row { "row" } else { "ring" })
                 }

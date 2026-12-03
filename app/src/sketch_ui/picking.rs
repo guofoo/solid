@@ -33,9 +33,11 @@ impl PickCommand {
         match self {
             Self::Convert => e.source_picks.is_empty(),
             Self::Fillet => !e.picked.iter().any(|pick| matches!(pick, dimensions::Pick::Point(_))),
-            Self::Copy(CopyTool::Ring) => !e.picked.iter().any(|pick| matches!(pick, dimensions::Pick::Curve(_)))
+            Self::Copy(CopyTool::Ring) => e.picked.len() < 2
                 || !e.picked.iter().any(|pick| matches!(pick, dimensions::Pick::Point(_) |
                     dimensions::Pick::Datum(solid_model::SketchDatum::Origin))),
+            Self::Relation(Relation::Horizontal | Relation::Vertical)
+                if matches!(e.picked.as_slice(), [Pick::Point(_) | Pick::Datum(SketchDatum::Origin)]) => true,
             Self::Copy(CopyTool::Mirror)
             | Self::Relation(Relation::Parallel | Relation::Perpendicular | Relation::Equal
                 | Relation::Coincident | Relation::Midpoint | Relation::Tangent) => e.picked.len() < 2,
@@ -54,9 +56,11 @@ impl PickCommand {
         self != Self::Copy(CopyTool::Mirror) && self.pattern().is_none()
     }
 
-    fn is_pair(self) -> bool {
+    fn is_pair(self, picks: &[Pick]) -> bool {
         matches!(self, Self::Relation(Relation::Parallel | Relation::Perpendicular | Relation::Equal
             | Relation::Coincident | Relation::Midpoint | Relation::Tangent))
+            || matches!(self, Self::Relation(Relation::Horizontal | Relation::Vertical))
+                && matches!(picks.first(), Some(Pick::Point(_) | Pick::Datum(SketchDatum::Origin)))
     }
 
     fn ready_on_pick(self, e: &Editor, sketch: &solid_model::Sketch) -> bool {
@@ -79,21 +83,26 @@ impl PickCommand {
             Some(Pick::Datum(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis)) => true,
             _ => false,
         };
-        let has_curve = picks.iter().any(|p| matches!(p, Pick::Curve(_)));
-        let has_centre = picks.iter().any(|p| matches!(p, Pick::Point(_) | Pick::Datum(SketchDatum::Origin)));
+        let has_centre = picks.iter().any(|p| match p {
+            Pick::Datum(SketchDatum::Origin) => true,
+            Pick::Point(p) => !sketch.free_points().iter().any(|(id, _)| id == p),
+            _ => false,
+        });
         match self {
             Self::Fillet => "Pick a corner to round it. Enter a Radius to change the size.",
             Self::Copy(CopyTool::Mirror) => "Pick curves to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.",
             Self::Copy(CopyTool::Offset) if !picks.is_empty() => "Enter the signed distance in Size and press Return to offset the chain.",
             Self::Copy(CopyTool::Offset) => "Enter a signed distance in Size. Click a curve to offset its chain.",
-            Self::Copy(CopyTool::Row) => "Pick curves to copy. For Line, pick the direction line last. Press Return or Apply Row.",
-            Self::Copy(CopyTool::Ring) if has_centre && has_curve => "Pick another curve to copy, or press Return or Apply Ring.",
-            Self::Copy(CopyTool::Ring) if has_curve => "Pick a centre point and any remaining curves, then press Return or Apply Ring.",
-            Self::Copy(CopyTool::Ring) if has_centre => "Pick the curves to copy around the centre, then press Return or Apply Ring.",
-            Self::Copy(CopyTool::Ring) => "Pick curves to copy and one centre point. Press Return or Apply Ring.",
+            Self::Copy(CopyTool::Row) => "Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.",
+            Self::Copy(CopyTool::Ring) if has_centre && picks.len() > 1 => "Pick more curves or free-standing points to copy, or press Return or Apply Ring.",
+            Self::Copy(CopyTool::Ring) if has_centre => "Pick the curves or free-standing points to copy around the centre.",
+            Self::Copy(CopyTool::Ring) if !picks.is_empty() => "Pick more seeds, then click the origin or a curve point as the centre.",
+            Self::Copy(CopyTool::Ring) => "Pick curves or free-standing points to copy, then click the origin or a curve point as the centre.",
             Self::Convert => "Click an edge of the support to convert it.",
-            Self::Relation(Relation::Horizontal) => "Click a line to make it horizontal.",
-            Self::Relation(Relation::Vertical) => "Click a line to make it vertical.",
+            Self::Relation(Relation::Horizontal) if !picks.is_empty() => "Click the second point to put them level.",
+            Self::Relation(Relation::Vertical) if !picks.is_empty() => "Click the second point to line them up vertically.",
+            Self::Relation(Relation::Horizontal) => "Click a line to make it horizontal, or click two points to put them level.",
+            Self::Relation(Relation::Vertical) => "Click a line to make it vertical, or click two points to put one above the other.",
             Self::Relation(Relation::Parallel | Relation::Perpendicular) if !picks.is_empty() => "Click the second line to add the relation.",
             Self::Relation(Relation::Parallel | Relation::Perpendicular) => "Click the first of two lines.",
             Self::Relation(Relation::Equal) if !picks.is_empty() && first_is_line => "Click another line to make their lengths equal.",
@@ -123,7 +132,8 @@ impl PickCommand {
         match self {
             Self::Fillet => matches!(pick, Pick::Point(_)),
             Self::Copy(CopyTool::Offset) => matches!(pick, Pick::Curve(id) if !sketch.is_construction(id)),
-            Self::Relation(Relation::Horizontal | Relation::Vertical | Relation::Parallel | Relation::Perpendicular) => line,
+            Self::Relation(Relation::Horizontal | Relation::Vertical) => point || line,
+            Self::Relation(Relation::Parallel | Relation::Perpendicular) => line,
             Self::Relation(Relation::Midpoint) => point || line,
             Self::Relation(Relation::Coincident) => point || line || matches!(pick, Pick::Curve(_)),
             Self::Relation(Relation::Equal | Relation::Tangent) => line || matches!(pick, Pick::Curve(_)),
@@ -243,7 +253,7 @@ impl App {
         if !edited || command.immediate() {
             if command.pattern().is_none() { e.pending_copy = None; }
             if command.immediate() {
-                if !edited && command.is_pair() {
+                if !edited && command.is_pair(&e.picked) {
                     e.picked.truncate(1);
                 } else if edited || command != PickCommand::Copy(CopyTool::Offset) {
                     e.picked.clear();

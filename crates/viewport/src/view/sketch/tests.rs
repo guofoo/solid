@@ -777,6 +777,25 @@ fn zooming_into_an_offset_face_sketch_keeps_its_plane_in_front_of_the_pointer_ra
 }
 
 #[test]
+fn sketch_wheel_keeps_an_off_centre_point_under_the_pointer_at_any_view_angle() {
+    for orbit in [false, true] {
+        let mut state = viewport();
+        let mut plane = planes()[0];
+        plane.origin[2] = 50.;
+        state.enter_sketch(plane);
+        if orbit { state.camera.orbit(21., -36.); }
+        let position = plane.world([24., 15.]);
+        let cursor = window(&state, position);
+        for factor in [0.4, 2., 0.25, 1.5] {
+            state.zoom_at_pointer(factor, cursor);
+            assert!((window(&state, position) - cursor).length() < 1e-7);
+            let (point, _) = state.sketch_plane_hit(cursor).unwrap();
+            assert!((point[0] - 24.).hypot(point[1] - 15.) < 1e-7);
+        }
+    }
+}
+
+#[test]
 fn sketch_pick_preserves_the_release_cursor_and_works_even_when_the_plane_is_edge_on() {
     let mut s = viewport();
     s.enter_sketch(planes()[0]);
@@ -790,6 +809,25 @@ fn sketch_pick_preserves_the_release_cursor_and_works_even_when_the_plane_is_edg
         s.pointer_up(at, at, true, true, &mut |a| actions.push(a));
         assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { at: p, label: None, additive: false, .. }] if *p == [at.x, at.y]));
         assert_eq!(s.sketch.as_ref().unwrap().pointer, Some((at, true)));
+    }
+}
+
+#[test]
+fn sketch_label_gestures_keep_the_label_and_double_click_in_the_pick_action() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.label_picking = true;
+    s.point_dragging = true;
+    let at = window(&s, s.sketch.as_ref().unwrap().plane.origin);
+    s.label_plates.push((42, Rect { pos: at - dvec2(15., 6.), size: dvec2(30., 12.) }));
+    for second in [false, true] {
+        if second { s.label_plates.clear(); }
+        s.pointer_tap_down(at, true, false, false, second);
+        let mut actions = vec![];
+        s.pointer_up(at, at, true, true, &mut |action| actions.push(action));
+        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick {
+            label: Some(42), double, ..
+        }] if *double == second));
     }
 }
 

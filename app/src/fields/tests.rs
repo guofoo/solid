@@ -247,14 +247,12 @@ mod dimensions_from_geometry {
         }
     }
 
-    /// A point on a part's edge, dimensioned to the parallel edge 60.0000001234 away: the
-    /// rounded 60 would disagree with the part by more than the solver allows, so the distance
-    /// keeps its measure, as it did before, and nothing moves.
+    /// A point on a part edge already follows a parallel edge offset by 60.0000001234 mm.
+    /// Refuse the new driver even if the solver attributes the redundancy to a support hold.
     #[test]
-    fn a_distance_the_part_already_fixes_is_added_with_its_measure_and_nothing_moves() {
+    fn a_distance_the_part_already_fixes_is_refused_without_moving_the_point() {
         let (message, moved, added) = point_on_a_part_edge();
-        assert!(message.starts_with("Added Distance") && message.ends_with("= 60 mm"), "{message}");
-        assert_eq!(added, 1);
-        assert!(moved <= solid_engine::SMALLEST_LENGTH, "{moved}");
+        assert!(message.starts_with("The driving dimension is redundant"), "{message}");
+        assert_eq!((moved, added), (0., 0));
     }
 }

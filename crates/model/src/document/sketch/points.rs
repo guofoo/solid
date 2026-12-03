@@ -8,7 +8,11 @@ impl Sketch {
     /// included), not a datum, not the corner kept by a sketch fillet and not the centre of a
     /// centre rectangle. In id order, which is the order they were made in.
     pub fn free_points(&self) -> Vec<(PointId, P2)> {
-        let mut used: HashSet<PointId> = self.curves.iter().flat_map(|&(_, c)| curve_points(c)).collect();
+        let patterned: HashSet<_> = self.patterns.iter().flat_map(|p| p.hole_points()).collect();
+        let patterned = &patterned;
+        let mut used: HashSet<PointId> = self.curves.iter().flat_map(|&(id, c)| {
+            curve_points(c).filter(move |p| !self.guides.contains(&id) || !patterned.contains(p))
+        }).collect();
         for &(_, c) in &self.constraints {
             match c {
                 solid_engine::Constraint::FilletCorner(p, _, _) => { used.insert(p); }

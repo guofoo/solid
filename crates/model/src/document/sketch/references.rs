@@ -138,6 +138,8 @@ impl Sketch {
             }
             *relation = match *relation {
                 Coincident(a, b) => Coincident(point(a), point(b)),
+                HorizontalPoints(a, b) => HorizontalPoints(point(a), point(b)),
+                VerticalPoints(a, b) => VerticalPoints(point(a), point(b)),
                 PointOn(p, c) => PointOn(point(p), line(c)),
                 ArcContact(p, c) => ArcContact(point(p), line(c)),
                 DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),

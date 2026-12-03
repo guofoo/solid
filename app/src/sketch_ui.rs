@@ -302,11 +302,11 @@ impl App {
             self.sketch_frame = frame;
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
+        let dimension = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension);
         let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
         viewport.set_free_placement(cx, self.s.editor.is_some());
-        viewport.set_label_picking(picking && !gathering || self.inspector.is_some());
-        viewport.set_projected_sketch_picking(self.s.editor.as_ref()
-            .is_some_and(|e| e.drawing.tool == SketchTool::Dimension || gathering && picking));
+        viewport.set_label_picking((picking || dimension) && !gathering || self.inspector.is_some());
+        viewport.set_projected_sketch_picking(dimension || gathering && picking);
         viewport.set_point_dragging(cx, picking && !gathering);
         self.update_snap_points(cx);
     }

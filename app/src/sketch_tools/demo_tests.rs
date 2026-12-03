@@ -94,9 +94,10 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     assert!(s.constrain_picked(Command::Fix).contains("already fixed"));
     assert_eq!(dof(&s), 0);
     draw(&mut s, SketchTool::Circle, &[[15., 15.]], Some("10"));
-    assert_eq!(dof(&s), 3);
+    assert_eq!(dof(&s), 2);
+    s.select_sketch(Some(Pick::Curve(5)), false);
+    assert!(s.constrain_picked(Command::Dimension).starts_with("The driving dimension is redundant"));
     for (picks, left) in [
-        (vec![Pick::Curve(5)], 2),
         (vec![Pick::Point(6), Pick::Curve(4)], 1),
         (vec![Pick::Point(6), Pick::Curve(1)], 0),
     ] {

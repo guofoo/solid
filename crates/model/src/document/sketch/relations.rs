@@ -6,7 +6,7 @@ impl Sketch {
     ) -> Option<(Self, Profile)> {
         use Constraint::*;
         if !added.iter().any(|c| matches!(c,
-            Coincident(..) | PointOn(..) | Horizontal(_) | Vertical(_) | Parallel(..)
+            Coincident(..) | PointOn(..) | Horizontal(_) | Vertical(_) | HorizontalPoints(..) | VerticalPoints(..) | Parallel(..)
             | Perpendicular(..) | Tangent(..) | Equal(..)
         )) {
             return None;

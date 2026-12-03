@@ -4,7 +4,8 @@ use super::*;
 mod mirror;
 mod pattern;
 mod editable;
-pub use editable::{SketchPattern, SketchPatternLayout, SketchRowDirection};
+pub use editable::{SketchPattern, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
+pub(crate) use editable::PatternEntities;
 
 impl Document {
     fn sketch_copies(

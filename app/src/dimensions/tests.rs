@@ -68,14 +68,14 @@ fn each_relation_checks_its_operands_and_reports_what_the_button_needs() {
             vec![C(1), C(3)],
             vec![Constraint::Horizontal(1), Constraint::Horizontal(3)],
             vec![C(5)],
-            "Horizontal needs one or more lines",
+            "Horizontal needs a line or two points. Pick both points to put them level.",
         ),
         (
             Vertical,
             vec![C(2), C(4)],
             vec![Constraint::Vertical(2), Constraint::Vertical(4)],
             vec![C(1), P(1)],
-            "Vertical needs one or more lines",
+            "Vertical needs a line or two points. Pick both points to put one above the other.",
         ),
         (
             Parallel,
@@ -859,8 +859,8 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         let before = app.s.doc.sketch_geometry(id).unwrap();
         let rev = app.s.doc.revision();
         let hint = match button {
-            "Horizontal" => "Click a line to make it horizontal.",
-            "Vertical" => "Click a line to make it vertical.",
+            "Horizontal" => "Click a line to make it horizontal, or click two points to put them level.",
+            "Vertical" => "Click a line to make it vertical, or click two points to put one above the other.",
             "Parallel" | "Perpendicular" => "Click the first of two lines.",
             "Tangent" => "Click a line or a round curve for the Tangent relation.",
             "Equal" => "Click the first of two lines or two round curves.",
@@ -1314,14 +1314,17 @@ fn the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint() {
 }
 
 #[test]
-fn geometry_under_a_relation_plate_wins_but_a_dimension_plate_keeps_its_click() {
+fn geometry_wins_over_a_label_and_the_label_can_be_selected_directly() {
     let (mut s, _) = rectangle();
     press(&mut s, Command::Dimension, &[C(1)]);
     for (label, point, want) in [(1, [0., 0.], P(1)), (1, [30., 0.], C(1)),
-        (1, [30., 2.], K(1)), (5, [0., 0.], K(5))] {
+        (1, [30., 2.], K(1)), (5, [0., 0.], P(1)), (5, [30., 0.], C(1)),
+        (5, [30., 2.], K(5))] {
         s.pick_sketch_label(label, Some((point, 1.)), false).unwrap();
         assert_eq!(s.editor.as_ref().unwrap().picked, [want]);
     }
+    s.pick_sketch_label(5, None, false).unwrap();
+    assert_eq!(s.editor.as_ref().unwrap().picked, [K(5)]);
 }
 
 #[test]
