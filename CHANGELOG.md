@@ -38,8 +38,6 @@ One entry per version: what a user can now do, and what is known not to work yet
   the window writes (three decimals) was seen to be wrong.
 - Replace Reference onto a face of another part moves the sketch and leaves its boss in
   the first part, standing on the second (since v0.33.5 for a sketch on a named face).
-- An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
-  part in a thousand: "about 5,752" for 5,759.6.
 
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
@@ -56,8 +54,6 @@ releases below found faults that must be repaired first. Until they are, on this
   point goes on Arc 1". A click exactly where two lines cross, off the grid, is tied to
   one of them only. Far from the sketch's origin (a million mm) a click can tie two lines
   that are 0.0008 mm apart and pull them together.
-- In the mode that builds from triangles only, a cylinder shows its volume from its sizes
-  and its mass from its facets, 80 mm3 apart, and the volume without "about".
 - When the first feature of a part fails, sketches and planes that stand on it are counted
   as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.
   At the start of a round some rows have no "(checking)" yet.
@@ -66,6 +62,36 @@ releases below found faults that must be repaired first. Until they are, on this
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.12: the digits a body can bear (2026-12-03)
+
+- A body built from triangles ("about") is written to the digits its facets bear out, no
+  longer always to the whole mm3. A round face cut into flat facets falls a little short
+  of the surface; the window now works out by how much from the facets themselves, adds it
+  back, and writes the volume, the area, the mass and the centre only to the digits that
+  are left true. The Revolve whose profile touches its axis at one point read "about
+  5752 mm3" for 5,759.587; it reads "about 5760 mm3". A cylinder of radius 10 by 20 built
+  from triangles reads "about 6280 mm3" (6,283.185), not "about 6275".
+- Many bodies built from triangles therefore show a digit fewer than before: a round part
+  of a few thousand mm3 is written to the ten mm3, and its area to the ten mm2 where its
+  facets leave that much doubt.
+- The volume, area, mass and centre the panel shows for one body all come from that body.
+  In the mode that builds from triangles only (`SOLID_ENGINE=mesh`), a primitive showed the
+  volume of its sizes, without "about", beside the mass of its facets, 80 mm3 apart; it now
+  shows the facets' numbers, all with "about".
+
+Known problems:
+
+- The error the window allows for an exact volume is still too small for a part with holes
+  drilled across a cylinder in some directions. The cause is in the geometry kernel: the
+  same cylinder drilled across by a plain round tool gives a body whose volume, however
+  finely it is summed, is 0.00029 mm3 from its closed form when the drill runs along Z and
+  0.0000002 along X. No digit the window writes (three decimals) was seen to be wrong.
+- A stored sketch within 0.000001 mm of its dimensions still has its volume written to
+  more digits than the dimensions beside it bear out (8,000,000.010 mm3 for a block
+  labelled 400 x 200 x 100). Not repaired in this release.
+- The Measure tool's face areas and the area of a picked face are written by their own
+  rules, not yet by the one that writes the panel's numbers.
 
 ## v0.33.11: the repairs for review H (2026-12-03)
 
