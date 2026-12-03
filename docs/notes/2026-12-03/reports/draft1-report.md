@@ -14,7 +14,7 @@ Shared edits touched `refresh.rs` (`show_field`, `refresh_selection_panels`, `re
 
 Architect's note (2026-12-03, 11:23). Merged as v0.33.14 (one conflict, the changelog's
 heading, numbered in landing order); every target compiled; the app's whole suite on the
-merged tree: 797 passed, 0 failed (the first number below is the unit tests). The cause,
+merged tree: 807 passed (800 unit tests and 7 in the integration tests), 0 failed. The cause,
 in the engineer's words: the answer for the failed build of the 15 mm revision made the
 window fill the panel again from the document, over the focused Size field's 1; Return
 then captured 15, so 1 was never committed and Save wrote 15. Fifty runs in a row on the
