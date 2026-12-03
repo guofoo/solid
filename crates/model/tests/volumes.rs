@@ -7,8 +7,10 @@
 //!
 //! The allowance is the app's own, in CPU time: one build of up to 120 s, which tells the
 //! window when it has used the first 5 s and goes on (N-081; this test cannot change it). A
-//! body that runs out of it is recorded as `approximate (ran out of time)` without numbers and
-//! never compared: it is listed at the end. Those that needed more than 5 s are listed too.
+//! body that runs out of it is recorded as `approximate (ran out of time)` without numbers. One
+//! that still runs out is the only body not compared: it is listed at the end. Every other
+//! change is a difference, a body recorded as exact that is not exact now above all (review F,
+//! finding 10). Those that needed more than 5 s are listed too.
 use solid_engine::{DisplayWorker, Job};
 use solid_model::Document;
 use std::collections::BTreeMap;
@@ -23,7 +25,7 @@ const STUCK: &str = "the exact build did not finish";
 const RAN_OUT: &str = "approximate (ran out of time)";
 const HEADER: &str = "# The table of volumes (decision N-085). Written by SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh; never by hand.\n\
 # file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its \"about\" volume.\n\
-# \"ran out of time\": the exact build ran out of the app's CPU allowance (120 s). Never compared.\n";
+# \"ran out of time\": the exact build ran out of the app's CPU allowance (120 s). Not compared while it still does.\n";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
@@ -212,6 +214,91 @@ fn key(line: &str) -> String {
     line.splitn(3, " | ").take(2).collect::<Vec<_>>().join(" | ")
 }
 
+/// What a comparison of the recorded table with this build found.
+struct Comparison {
+    /// Each line that differs, recorded and now.
+    differences: Vec<String>,
+    /// How many bodies were compared (a line on either side that is not a file's note).
+    compared: usize,
+    /// The bodies left out of the comparison: only those that ran out of time, as recorded.
+    not_compared: Vec<String>,
+}
+
+/// Compares the recorded table (the file's text) with the lines of this build. Every line that
+/// is not the same is a difference: a body that was exact and is not now (out of time,
+/// approximate, failed or gone), a body that ran out of time and now finishes, a body added. A
+/// body that ran out of time on both sides is the only one left out.
+fn compare(recorded: &str, built: &[String]) -> Comparison {
+    let old: BTreeMap<String, &str> = recorded
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+        .map(|l| (key(l), l))
+        .collect();
+    let new: BTreeMap<String, &str> = built.iter().map(|l| (key(l), l.as_str())).collect();
+    let mut differences = Vec::new();
+    let mut not_compared = Vec::new();
+    let mut compared = 0;
+    let keys: std::collections::BTreeSet<_> = old.keys().chain(new.keys()).collect();
+    for k in keys {
+        let (was, is) = (old.get(k).copied(), new.get(k).copied());
+        let ran_out = |line: Option<&str>| line.is_some_and(|l| l.ends_with(RAN_OUT));
+        if was == is && ran_out(is) {
+            not_compared.push(format!("  {k}: ran out of time, as recorded"));
+            continue;
+        }
+        if !k.ends_with(" | -") {
+            compared += 1;
+        }
+        if was == is {
+            continue;
+        }
+        let exact = |line: Option<&str>| line.is_some_and(|l| l.split(" | ").nth(2) == Some("exact"));
+        let what = match (was, is) {
+            (None, _) => "a body added",
+            (_, None) if exact(was) => "an exact body is gone",
+            (_, None) => "a body gone",
+            _ if exact(was) && !exact(is) => "an exact body is no longer exact",
+            _ if ran_out(was) => "a body that ran out of time now finishes (an improvement to accept)",
+            _ => "changed",
+        };
+        let mut text = format!(
+            "  {k}: {what}\n    recorded: {}\n    now:      {}",
+            was.unwrap_or("(no line)"),
+            is.unwrap_or("(no line)")
+        );
+        if let (Some(was), Some(is)) = (was, is) {
+            let (a, b) = (numbers(was), numbers(is));
+            if a.len() == b.len() && !a.is_empty() {
+                let rel: Vec<_> = a.iter().zip(&b).map(|(x, y)| relative(*x, *y)).collect();
+                text.push_str(&format!("\n    relative: {}", rel.join(" | ")));
+            }
+        }
+        differences.push(text);
+    }
+    Comparison { differences, compared, not_compared }
+}
+
+/// The comparison's report, and whether the build is as recorded. Its first line is the
+/// summary: how many bodies were compared and how many were not.
+fn report(c: &Comparison, slow: &[String]) -> (bool, String) {
+    let counts = format!("{} bodies compared, {} not compared", c.compared, c.not_compared.len());
+    let mut text = if c.differences.is_empty() {
+        format!("volumes: {counts}, all as recorded")
+    } else {
+        format!("volumes: {counts}; {} differ from {TABLE}:\n{}", c.differences.len(), c.differences.join("\n"))
+    };
+    if !c.not_compared.is_empty() {
+        text += &format!(
+            "\nvolumes: not compared (ran out of the CPU allowance, as recorded):\n{}",
+            c.not_compared.join("\n")
+        );
+    }
+    if !slow.is_empty() {
+        text += &format!("\nvolumes: needed more than the first 5 s of CPU (this run):\n{}", slow.join("\n"));
+    }
+    (c.differences.is_empty(), text)
+}
+
 #[test]
 fn every_part_builds_to_the_recorded_table_of_volumes() {
     assert_ne!(
@@ -231,67 +318,127 @@ fn every_part_builds_to_the_recorded_table_of_volumes() {
     }
     let recorded = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("{TABLE}: {e}. Write it with {WRITE}=1."));
-    let old: BTreeMap<String, &str> = recorded
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
-        .map(|l| (key(l), l))
-        .collect();
-    let new: BTreeMap<String, &str> = built.iter().map(|l| (key(l), l.as_str())).collect();
-    let mut differences = Vec::new();
-    let mut not_compared = Vec::new();
-    let keys: std::collections::BTreeSet<_> = old.keys().chain(new.keys()).collect();
-    for k in keys {
-        let (was, is) = (old.get(k).copied(), new.get(k).copied());
-        if was == is {
-            if is.is_some_and(|l| l.ends_with(RAN_OUT)) {
-                not_compared.push(format!("  {k}: ran out of time, as recorded"));
-            }
-            continue;
-        }
-        if was.is_some_and(|l| l.ends_with(RAN_OUT)) || is.is_some_and(|l| l.ends_with(RAN_OUT)) {
-            not_compared.push(format!(
-                "  {k}: ran out of time on one side\n    recorded: {}\n    now:      {}",
-                was.unwrap_or("(no line)"),
-                is.unwrap_or("(no line)")
-            ));
-            continue;
-        }
-        let mut text = format!(
-            "  recorded: {}\n  now:      {}",
-            was.unwrap_or("(no line)"),
-            is.unwrap_or("(no line)")
-        );
-        if let (Some(was), Some(is)) = (was, is) {
-            let (a, b) = (numbers(was), numbers(is));
-            if a.len() == b.len() && !a.is_empty() {
-                let rel: Vec<_> = a.iter().zip(&b).map(|(x, y)| relative(*x, *y)).collect();
-                text.push_str(&format!("\n  relative: {}", rel.join(" | ")));
-            }
-        }
-        differences.push(text);
-    }
-    let bodies = built.iter().filter(|l| !l.contains(" | - | ")).count();
-    let mut tail = String::new();
-    if !not_compared.is_empty() {
-        tail += &format!(
-            "\nvolumes: not compared (ran out of the CPU allowance):\n{}",
-            not_compared.join("\n")
-        );
-    }
-    if !slow.is_empty() {
-        tail += &format!(
-            "\nvolumes: needed more than the first 5 s of CPU (this run):\n{}",
-            slow.join("\n")
-        );
-    }
-    if differences.is_empty() {
-        println!("volumes: {bodies} bodies, all as recorded{tail}");
+    let (same, text) = report(&compare(&recorded, &built), &slow);
+    if same {
+        println!("{text}");
     } else {
-        panic!(
-            "volumes: {} of {} lines differ from {TABLE}:\n{}{tail}",
-            differences.len(),
-            built.len(),
-            differences.join("\n")
-        );
+        panic!("{text}");
+    }
+}
+
+/// The comparator alone, on small made-up tables (review F, finding 10): a body recorded as
+/// exact that is not exact now is a difference whatever it became, and only a body that ran
+/// out of time on both sides is left out.
+mod comparator {
+    use super::*;
+
+    const EXACT: &str = "a.solid | Box 1 #1 | exact | 1000.000000 mm3 | 600.0000 mm2 | 6 faces | 12 edges";
+    const OTHER: &str = "b.solid | Box 1 #1 | exact | 8.000000 mm3 | 24.0000 mm2 | 6 faces | 12 edges";
+
+    fn run(recorded: &[&str], now: &[&str]) -> Comparison {
+        let table = format!("{HEADER}{}\n", recorded.join("\n"));
+        compare(&table, &now.iter().map(|l| l.to_string()).collect::<Vec<_>>())
+    }
+
+    /// The one difference found, which must show the recorded line and the new one.
+    fn one_difference(c: &Comparison, was: &str, is: &str) -> String {
+        assert_eq!(c.differences.len(), 1, "{:?}", c.differences);
+        let text = c.differences[0].clone();
+        assert!(text.contains(was) && text.contains(is), "{text}");
+        text
+    }
+
+    #[test]
+    fn the_same_table_is_all_as_recorded() {
+        let c = run(&[EXACT, OTHER], &[EXACT, OTHER]);
+        assert!(c.differences.is_empty() && c.not_compared.is_empty());
+        let (same, text) = report(&c, &[]);
+        assert!(same, "{text}");
+        assert_eq!(text, "volumes: 2 bodies compared, 0 not compared, all as recorded");
+    }
+
+    #[test]
+    fn the_summary_of_a_lost_exact_body_is_a_difference_and_counts_both() {
+        let out = format!("b.solid | Box 1 #1 | {RAN_OUT}");
+        let was = format!("c.solid | Box 1 #1 | {RAN_OUT}");
+        let c = run(&[EXACT, OTHER, &was], &[EXACT, &out, &was]);
+        let (same, text) = report(&c, &[]);
+        assert!(!same, "{text}");
+        assert!(!text.contains("all as recorded"), "{text}");
+        assert!(text.starts_with("volumes: 2 bodies compared, 1 not compared; 1 differ from"), "{text}");
+        assert!(text.contains("b.solid | Box 1 #1: an exact body is no longer exact"), "{text}");
+        assert!(text.contains(&format!("recorded: {OTHER}")) && text.contains(&format!("now:      {out}")), "{text}");
+    }
+
+    #[test]
+    fn a_note_on_opening_is_compared_but_not_counted_as_a_body() {
+        let note = "a.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions";
+        let c = run(&[note, EXACT], &[note, EXACT]);
+        assert_eq!((c.compared, c.differences.len()), (1, 0));
+        one_difference(&run(&[note, EXACT], &[EXACT]), note, "(no line)");
+    }
+
+    #[test]
+    fn an_exact_body_with_another_digit_differs_and_says_by_how_much() {
+        let now = EXACT.replace("1000.000000", "1000.000001");
+        let text = one_difference(&run(&[EXACT, OTHER], &[&now, OTHER]), EXACT, &now);
+        assert!(text.contains("relative: +1.000e-9 | same | same | same"), "{text}");
+    }
+
+    #[test]
+    fn an_exact_body_that_runs_out_of_time_differs() {
+        let now = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        let c = run(&[EXACT, OTHER], &[&now, OTHER]);
+        one_difference(&c, EXACT, &now);
+        assert!(c.not_compared.is_empty(), "{:?}", c.not_compared);
+    }
+
+    #[test]
+    fn an_exact_body_that_becomes_approximate_differs() {
+        let now = "a.solid | Box 1 #1 | approximate (the exact kernel could not verify this shape) | about 1000.100000 mm3 | 600.0000 mm2";
+        one_difference(&run(&[EXACT, OTHER], &[now, OTHER]), EXACT, now);
+    }
+
+    #[test]
+    fn an_exact_body_that_fails_differs() {
+        let now = "a.solid | Box 1 #1 | failed: Box 1: the size must be positive";
+        one_difference(&run(&[EXACT, OTHER], &[now, OTHER]), EXACT, now);
+    }
+
+    #[test]
+    fn a_body_that_ran_out_of_time_and_now_finishes_differs() {
+        let was = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        let c = run(&[&was, OTHER], &[EXACT, OTHER]);
+        one_difference(&c, &was, EXACT);
+        assert!(c.not_compared.is_empty(), "{:?}", c.not_compared);
+    }
+
+    #[test]
+    fn a_body_that_still_runs_out_of_time_is_the_only_one_not_compared() {
+        let out = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        let c = run(&[&out, OTHER], &[&out, OTHER]);
+        assert!(c.differences.is_empty(), "{:?}", c.differences);
+        assert_eq!(c.not_compared.len(), 1, "{:?}", c.not_compared);
+    }
+
+    #[test]
+    fn an_approximate_body_that_runs_out_of_time_differs() {
+        let was = "a.solid | Box 1 #1 | approximate (no reason given) | about 1000.100000 mm3 | 600.0000 mm2";
+        let now = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        one_difference(&run(&[was, OTHER], &[&now, OTHER]), was, &now);
+    }
+
+    #[test]
+    fn a_body_added_differs_whether_it_finishes_or_not() {
+        one_difference(&run(&[OTHER], &[EXACT, OTHER]), "(no line)", EXACT);
+        let out = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        one_difference(&run(&[OTHER], &[&out, OTHER]), "(no line)", &out);
+    }
+
+    #[test]
+    fn a_body_gone_differs_whether_it_finished_or_not() {
+        one_difference(&run(&[EXACT, OTHER], &[OTHER]), EXACT, "(no line)");
+        let out = format!("a.solid | Box 1 #1 | {RAN_OUT}");
+        one_difference(&run(&[&out, OTHER], &[OTHER]), &out, "(no line)");
     }
 }

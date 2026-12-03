@@ -473,8 +473,12 @@ fn native_quit_checks_unsaved_changes_and_waits_for_file_work() {
     // A quit during a Save is held, says so, and closes once the file is written (N-078).
     app.save_to(&mut cx, path.clone());
     assert!(quit_is_held(&mut cx, &mut app));
+    // This window keeps no recovery copies, and says what quitting now would lose (review F,
+    // finding 1).
     assert_eq!(app.ui.label(&cx, ids!(status)).text(),
-        "Saving ... Solid will close when the file is written. Quit again to close without waiting");
+        "Saving ... Solid will close when the file is written. Could not write the recovery copy: \
+         Solid is not keeping recovery copies in this window. Quitting now loses this document, \
+         which has never been saved. Quit again to close without waiting");
     tests::wait_for_file(&mut cx, &mut app);
     assert!(cx.take_platform_ops().contains(&CxOsOp::Quit), "Solid did not close once the file was written");
     assert!(!quit_is_held(&mut cx, &mut app));

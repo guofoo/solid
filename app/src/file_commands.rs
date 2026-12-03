@@ -1,6 +1,8 @@
 //! Files: New, Open, Save, Save As and Export, the file worker's results, and closing.
 
 use super::*;
+use crate::working_files::HeldCopy;
+use std::path::Path;
 
 pub(crate) fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
@@ -19,18 +21,27 @@ impl App {
 
     pub(crate) fn allow_close(&mut self, cx: &mut Cx, kind: Discard) -> bool {
         // Solid does not end while a file is being written: it says so and closes when
-        // the write is confirmed. Asking again ends it at once, a discard like any other
-        // that keeps the recovery copy (N-078).
+        // the write is confirmed (N-078). The first request also asks for a recovery copy
+        // of the document as it is, and the status says what became of it. Asking again
+        // ends at once once that copy is written, or once the person has been told it
+        // could not be; while the copy is still being written, the second request waits
+        // for that one small write and then acts on it (review F, finding 1). A request
+        // after that ends at once.
         if self.s.file.as_ref().is_some_and(|f| f.operation == FileOperation::Save) {
             self.clean_close = false;
-            if matches!(self.closing, Closing::AfterSave(_)) {
-                self.closing = Closing::Now;
-                return true;
+            match self.closing {
+                Closing::No => {
+                    self.closing = Closing::AfterSave(kind);
+                    self.request_held_copy();
+                }
+                Closing::AfterSave(_) if matches!(self.held_copy(), HeldCopy::Pending(_)) => {
+                    self.closing = Closing::AfterCopy(kind);
+                }
+                Closing::AfterSave(_) | Closing::AfterCopy(_) | Closing::Now => {
+                    self.closing = Closing::Now;
+                    return true;
+                }
             }
-            self.closing = Closing::AfterSave(kind);
-            // Bring the recovery copy up to date now: a second Quit ends at once, and the
-            // copy was asked for at this first one.
-            self.update_working_copy();
             self.show_status(cx, ""); // the status names the held close while the file is written
             return false;
         }
@@ -260,7 +271,7 @@ impl App {
         self.apply_file_result(cx, operation, path, result);
         // A quit held for this write: close now that it is confirmed. Anything else
         // (a failure, a decision to make) keeps the window open to say so.
-        if let Closing::AfterSave(kind) = std::mem::take(&mut self.closing) {
+        if let Closing::AfterSave(kind) | Closing::AfterCopy(kind) = std::mem::take(&mut self.closing) {
             if !written {
                 let message = self.ui.label(cx, ids!(status)).text();
                 self.status(cx, &format!("{message}. Solid did not close"));
@@ -376,6 +387,47 @@ impl App {
         self.document_changed(cx);
     }
 
+    /// What the log says when the person ended Solid without waiting for a Save: a recovery
+    /// copy is called kept only when its write was confirmed.
+    pub(crate) fn closed_without_waiting(&self, path: &Path) -> String {
+        let path = path.display();
+        let lost = self.lost_without_copy();
+        match self.held_copy() {
+            HeldCopy::Written => format!("Closed without waiting for {path}; the recovery copy is kept"),
+            HeldCopy::NotNeeded => format!("Closed without waiting for {path}; there were no unsaved changes"),
+            HeldCopy::Failed(e) => format!(
+                "Closed without waiting for {path}; the recovery copy could not be written ({e}), and quitting lost {lost}"
+            ),
+            HeldCopy::Pending(_) => format!(
+                "Closed without waiting for {path}; the recovery copy was not confirmed, and quitting may have lost {lost}"
+            ),
+        }
+    }
+
+    /// The status while a Quit or a close waits for a Save (N-078; review F, finding 1).
+    pub(crate) fn held_close_notice(&self, kind: Discard) -> String {
+        let (again, ending) = if kind == Discard::Quit { ("Quit", "Quitting") } else { ("Close", "Closing") };
+        let saving = "Saving ... Solid will close when the file is written.";
+        let lost = self.lost_without_copy();
+        match (self.closing, self.held_copy()) {
+            (Closing::AfterCopy(_), HeldCopy::Pending(_)) => format!(
+                "Saving ... Writing the recovery copy; Solid will close when it is written. \
+                 {again} again to close now: {ending} now loses {lost}"
+            ),
+            (_, HeldCopy::Pending(_)) => format!("{saving} Writing the recovery copy ..."),
+            (_, HeldCopy::Written) => {
+                format!("{saving} Your changes are in the recovery copy. {again} again to close without waiting")
+            }
+            (_, HeldCopy::NotNeeded) => {
+                format!("{saving} There are no unsaved changes. {again} again to close without waiting")
+            }
+            (_, HeldCopy::Failed(e)) => format!(
+                "{saving} Could not write the recovery copy: {e}. {ending} now loses {lost}. \
+                 {again} again to close without waiting"
+            ),
+        }
+    }
+
     /// What `handle_shutdown` does: finish or keep the file work in flight, then the working files.
     pub(crate) fn finish_at_shutdown(&mut self, _cx: &mut Cx) {
         // Shutdown is the final notification, after the event loop has decided to exit.
@@ -386,7 +438,7 @@ impl App {
             // not replaced this document. Preserve its checkpoint at shutdown.
             discard = false;
             if file.operation == FileOperation::Save && self.closing == Closing::Now {
-                eprintln!("Closed without waiting for {}; the recovery copy is kept", file.path.display());
+                eprintln!("{}", self.closed_without_waiting(&file.path));
             } else if file.operation == FileOperation::Save {
                 // The wait ends on a fact, not on a clock (N-078): the write is confirmed,
                 // or the writer has ended (a panic or a disconnection is a reply too).
