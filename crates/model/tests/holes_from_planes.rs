@@ -543,7 +543,21 @@ fn up_to_next_does_not_nick_a_spherical_wall_behind_the_first() {
         let hole = doc.hole_at_sketch_points(stock, sketch, HoleSpec::default(), 10., None).unwrap();
         assert!(doc.set_hole_to_next(hole, true));
         assert!(doc.set_hole_reversed(hole, true));
-        let err = build(&doc, hole).unwrap_err();
+        // A preview can time out on the sphere. Check the Hole's final refusal, as shown on Open.
+        use solid_engine::{DisplayWorker, Job};
+        const GATE_WAIT: std::time::Duration =
+            std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+        let (send, wake) = std::sync::mpsc::channel();
+        let worker = DisplayWorker::new(move || { let _ = send.send(()); });
+        worker.submit(Job { revision: 1, bodies: vec![(hole, doc.tagged_solid_of(hole).unwrap())] });
+        let err = loop {
+            if let Some((built, true)) = worker.poll() {
+                let [(id, result)] = built.bodies.try_into().expect("one Hole result");
+                assert_eq!(id, hole);
+                break result.unwrap_err().message;
+            }
+            wake.recv_timeout(GATE_WAIT).expect("waiting for the final Hole result behind the first wall");
+        };
         if ball {
             assert!(err.contains("Up to Next meets") && err.contains("curved face"), "{delta}: {err}");
         } else {
