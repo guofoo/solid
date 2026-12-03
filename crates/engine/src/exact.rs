@@ -108,11 +108,12 @@ impl Exact {
         match self.build_once(solid, batch, stop, extrusion_next_faces, false) {
             // The kernel could not fuse a feature repeat's copies into one tool. Combine
             // the part with each copy in turn: the same body, through the same checks.
-            Err(fused) if !stop() && solid.any_node(|s| matches!(s, Solid::Tagged { tag, .. } if tag.repeat_tool)) && match &fused.kind {
+            Err(fused) if match &fused.kind {
                 General => true,
                 Refused(reason) => *reason != Approximation::TimedOut,
                 InvalidFeature(_) | MissingPick | Cancelled => false,
-            } => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
+            } && solid.any_node(|s| matches!(s, Solid::Boolean { .. }) && s.has_feature_copies())
+                && !stop() => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
                 Err(e) if !matches!(e.kind, Cancelled) => Err(fused),
                 separate => separate,
             },

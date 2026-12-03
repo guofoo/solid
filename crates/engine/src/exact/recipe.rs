@@ -207,10 +207,11 @@ pub(super) fn lower(
             let mut base = lower(graph, worker, a, stop, depth + 1, origins)?;
             let mut steps = vec![base];
             for tool in tools {
-                let copies = match origins.separate_copies {
-                    true => feature_copies(graph, worker, tool, stop, depth + 1, origins)?,
-                    false => None,
-                };
+                // Difference and union distribute over a union of tool copies.
+                // Intersection with their union must keep that union intact.
+                let copies = if origins.separate_copies && mode != g::BoolMode::Intersection {
+                    feature_copies(graph, worker, tool, stop, depth + 1, origins)?
+                } else { None };
                 for b in match copies {
                     Some(copies) => copies,
                     None => vec![lower(graph, worker, tool, stop, depth + 1, origins)?],
@@ -845,6 +846,12 @@ fn feature_copies(
             Some(copies) => copies,
             None => vec![lower(graph, worker, seed, stop, depth + 1, origins)?],
         };
+        let factor = match core {
+            Solid::Pattern { count, .. } => *count as usize,
+            Solid::Mirror { keep, .. } => 1 + usize::from(*keep),
+            _ => unreachable!("checked above"),
+        };
+        if sources.len() > 4096 / factor { return Err(explain("more than 4096 feature copies")); }
         let identity = || Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
         match core {
             Solid::Mirror { plane, offset, keep, .. } => {

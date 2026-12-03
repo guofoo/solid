@@ -107,3 +107,22 @@ fn a_loose_copy_is_reported_even_when_another_copy_bridges_a_gap() {
         }
     }
 }
+
+#[test]
+fn retrying_the_stock_keeps_an_intersection_with_the_union_of_copies() {
+    use solid_engine::{BoolMode, PatternStep, Repeat, RepeatOperation, Solid};
+    let (doc, _, mirror) = bracket();
+    let tool = Solid::Placed { solid: Box::new(Solid::Box { size: [2.; 3] }),
+        position: [30., 3., 0.], rotation: [0.; 3] };
+    let intersection = Solid::Boolean {
+        mode: BoolMode::Intersection,
+        a: Box::new(doc.tagged_solid_of(mirror).unwrap()),
+        tools: vec![tool],
+    };
+    let row = Repeat { operation: RepeatOperation::Pattern {
+        step: PatternStep::Linear([1., 0., 0.]), count: 2,
+    }, position: [0.; 3], rotation: [0.; 3], whole_body: false };
+    // Intersect the bracket with a 3 x 2 x 2 tool. Intersecting with its
+    // two overlapping cubes one at a time would keep only their 1 mm overlap.
+    exact(&display::final_mesh(row.solid_for(intersection, Some(42)).unwrap()), 12.);
+}
