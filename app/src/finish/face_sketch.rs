@@ -6,6 +6,7 @@ struct Prepared {
     position: P3,
     rotation: P3,
     support: Option<(solid_engine::PickName, solid_engine::FaceGrid, Plane)>,
+    unnamed: solid_model::FixedFace,
     corners: Vec<P2>,
     projected: Option<crate::part_sketch::Support>,
 }
@@ -19,13 +20,15 @@ impl Prepared {
             let frame = mesh.resolve_sketch_plane(name, grid, *base).ok()?;
             crate::part_sketch::Support::on_face(mesh, name, frame)
         });
+        let corners = if support.is_some() { face_corners(mesh, frame) } else { vec![] };
         Self {
             projected,
             plane,
             position,
             rotation,
             support,
-            corners: face_corners(mesh, frame),
+            unnamed: if mesh.exact { solid_model::FixedFace::Ambiguous } else { solid_model::FixedFace::Triangles },
+            corners,
         }
     }
 }
@@ -42,8 +45,7 @@ impl State {
     fn apply_face_sketch(&mut self, body: ItemId, sketch: Option<ItemId>, at: Prepared) -> Result<String, String> {
         let local = (at.position, at.rotation);
         if let Some(id) = sketch {
-            let (name, grid, plane) = at
-                .support
+            let (name, grid, plane) = at.support
                 .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
             self.picks.clear();
@@ -52,11 +54,11 @@ impl State {
         }
         let pose = solid_engine::placement_from_matrix(self.doc.world_matrix(body));
         let (p, r) = compose_placements(pose, local);
-        let fixed = at.support.is_none();
+        let fixed = at.support.is_none().then_some(at.unnamed);
         self.doc.begin_group();
         let added = self
             .doc
-            .add_sketch_placed(at.plane, p, r)
+            .add_face_sketch_placed(at.plane, p, r, fixed)
             .ok_or_else(|| "The sketch placement is invalid".to_string())
             .and_then(|id| {
                 if let Some((name, grid, plane)) = at.support {
@@ -74,13 +76,14 @@ impl State {
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
-        if fixed {
-            Ok(format!(
-                "{message}. This face has no lasting name. Its sketch plane is fixed."
-            ))
-        } else {
-            Ok(message)
+        if let Some(reason) = fixed {
+            let why = match reason {
+                solid_model::FixedFace::Triangles => "its body is built from triangles",
+                solid_model::FixedFace::Ambiguous => "this piece cannot be told from another",
+            };
+            return Ok(format!("Sketch fixed where the face is now. The face has no lasting name because {why}. It will not follow the part. Use Replace Reference when the face can be named."));
         }
+        Ok(message)
     }
 
     #[cfg(test)]
@@ -172,7 +175,7 @@ impl App {
                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            self.document_changed(cx);
+            if answer.is_ok() { self.document_changed(cx); }
             self.status(cx, &answer.unwrap_or_else(|e| e));
         } else {
             let mesh = current.mesh.clone();
@@ -226,6 +229,121 @@ mod tests {
         assert!(app.pending_face_sketch.is_none() && app.s.doc.items().len() == 1);
     }
     #[test]
+    fn an_unnamed_flat_face_creates_one_fixed_sketch_at_the_hit_height() {
+        let mut state = State::default();
+        let body = state.doc.add(ShapeKind::Box);
+        state.doc.set_position(body, [0.; 3]);
+        let mesh = MeshEngine::new().build(&state.doc.solid_of(body).unwrap()).unwrap();
+        let i = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+        let point = mesh.face_info[i].middle;
+        state.accept_body(body, Ok(mesh));
+        state.pick_part(Some(PickedPart { body, part: Part::Face(i as u32), point, normal: [0., 1., 0.] }), false);
+        let before = state.doc.items().to_vec();
+        let status = state.sketch_on_face().unwrap();
+        assert!(status.contains("fixed") && status.contains("Replace Reference"), "{status}");
+        let id = state.editor.as_ref().unwrap().id;
+        let item = state.doc.item(id).unwrap();
+        assert!((item.position[1] - point[1]).abs() < 1e-8);
+        assert!(state.size_heading(item).contains("Parallel to Top"));
+        assert!(state.tree_rows().iter().any(|r| r.id == id && r.name.ends_with("(fixed)")));
+        let saved = state.doc.to_json();
+        assert!(state.doc.undo());
+        assert_eq!(before, state.doc.items());
+        state.doc = Document::from_json(&saved).unwrap();
+        assert!(state.size_heading(state.doc.item(id).unwrap()).contains("does not follow"));
+        assert_eq!(saved, state.doc.to_json());
+
+    }
+
+    #[test]
+    fn either_flat_end_of_the_sample_sweep_and_loft_takes_a_fixed_sketch() {
+        let sample = include_str!("../../../samples/handle-and-funnel.solid");
+        let source = Document::from_json(sample).unwrap();
+        for body in [3, 6] {
+            let mesh = MeshEngine::new().build(&source.tagged_solid_of(body).unwrap()).unwrap();
+            assert!(!mesh.exact);
+
+            let mut ends = 0;
+            for (i, f) in mesh.face_info.iter().enumerate() {
+                let Some(n) = f.normal else { continue };
+                let cap = if body == 3 {
+                    (n[0] < -0.999 || n[1] > 0.999) && (f.area - 9.*std::f64::consts::PI).abs() < 0.5
+                } else { n[1].abs() > 0.999 };
+                if !cap { continue; }
+                let mut state = State::default();
+                state.doc = Document::from_json(sample).unwrap();
+                let at = Prepared::new(&mesh, i, FacePick { point: f.middle, normal: n });
+                assert!(at.support.is_none());
+                let status = state.apply_face_sketch(body, None, at).unwrap();
+                assert!(status.contains("triangles"));
+                let id = state.selection[0];
+                let m = state.doc.world_matrix(body);
+                let click = m.map(|row| row[3] + (0..3).map(|k| row[k]*f.middle[k]).sum::<f64>());
+                let frame = features::sketch_plane(state.doc.world_matrix(id), features::sketch(&state.doc, id).unwrap().plane);
+                let normal = solid_engine::placed_plane_axes(state.doc.world_matrix(id), features::sketch(&state.doc,id).unwrap().plane).2;
+                let distance: f64 = (0..3).map(|k| (click[k]-frame.origin[k])*normal[k]).sum();
+                assert!(distance.abs()<1e-5, "{body} {distance}");
+                ends += 1;
+            }
+            assert_eq!(ends, 2, "body {body}");
+        }
+    }
+
+    #[test]
+    fn a_new_cap_of_a_bent_rib_takes_a_fixed_sketch_while_its_stock_keeps_its_name() {
+        use solid_engine::{NodeTag, Segment, SketchFrame, Solid, SweepPath};
+        let mut state = State::default();
+        state.doc = Document::from_json(include_str!("../../../tools/gate/parts/bracket.solid")).unwrap();
+        let rib = Solid::Rib {
+            solid: Box::new(state.doc.tagged_solid_of(3).unwrap()),
+            path: Box::new(SweepPath {
+                frame: SketchFrame { plane: Plane::Xy, position: [0.,0.,30.], rotation: [0.;3] },
+                start: [6.,36.], segments: vec![Segment::Line {to:[20.,25.]}, Segment::Line {to:[36.,6.]}],
+                closed: false,
+            }), thickness: 6., flipped: false, include_stock: true,
+        }.tagged(NodeTag::new(6, "Rib 1"));
+        let mesh = MeshEngine::new().build(&rib).unwrap();
+        assert!(!mesh.exact);
+        let stock = mesh.face_at([40.,0.,-10.], [0.,-1.,0.]).unwrap();
+        assert!(mesh.sketch_support(stock as usize).is_some());
+        let pick = FacePick {point:[20.,17.,33.], normal:[0.,0.,1.]};
+        let cap = mesh.face_at(pick.point,pick.normal).unwrap();
+        let at = Prepared::new(&mesh,cap as usize,pick);
+        assert!(state.apply_face_sketch(6,None,at).unwrap().contains("triangles"));
+        let id = state.selection[0];
+        assert_eq!(state.size_heading(state.doc.item(id).unwrap()), "Parallel to Front, 33 mm from it; fixed, does not follow the part");
+        assert!(state.editor.as_ref().unwrap().face_snaps.is_empty());
+        assert!(state.dimension_click(None, Some(([20.,17.],1.)), None, false).contains("This sketch is fixed"));
+        assert!(state.part_command(crate::part_sketch::Action::Convert).contains("This sketch is fixed"));
+    }
+
+    #[test]
+    fn indistinguishable_middle_pieces_each_start_on_the_clicked_plane_without_a_reference() {
+        use solid_engine::{BoolMode, NodeTag, Solid};
+        let base = Solid::Box { size: [80., 10., 40.] }.tagged(NodeTag::new(1, "Plate"));
+        // Three anonymous tools leave two middle pieces with identical named borders.
+        let slots = [-20., 0., 20.].map(|x| Solid::Placed {
+            solid: Box::new(Solid::Box { size: [4.,20.,60.] }), position: [x,0.,0.], rotation: [0.;3],
+        });
+        let mesh = MeshEngine::new().build(&Solid::Boolean {
+            mode: BoolMode::Difference, a: Box::new(base), tools: slots.into(),
+        }).unwrap();
+        assert!(mesh.exact);
+        for x in [-10.,10.] {
+            let pick = FacePick {point:[x,5.,0.],normal:[0.,1.,0.]};
+            let face = mesh.face_at(pick.point,pick.normal).unwrap();
+            let at = Prepared::new(&mesh,face as usize,pick);
+            assert!(at.support.is_none());
+            let mut state = State::default();
+            let id = state.doc.add(ShapeKind::Box);
+            state.doc.set_position(id,[0.;3]);
+            let message = state.apply_face_sketch(id,None,at).unwrap();
+            assert!(message.contains("this piece cannot be told from another"));
+            assert!(state.size_heading(state.doc.item(state.selection[0]).unwrap()).contains("5 mm"));
+        }
+    }
+
+    #[test]
     fn a_new_face_sketch_can_snap_to_its_first_corner_before_the_scene_worker_returns() {
         let mut s=State::default();
         let body=s.doc.add(ShapeKind::Box);
@@ -243,4 +361,28 @@ mod tests {
         assert!(!support.fill.is_empty());
     }
 
+}
+
+#[cfg(test)]
+#[test]
+fn the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-6/fins-v1.solid")).unwrap();
+    let mut engine = MeshEngine::new();
+    let before = s.doc.to_json();
+    s.selection = vec![8];
+    s.roll_back();
+    let mut top = |id| {
+        let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        let face = mesh.face_at([28.,5.,18.],[0.,1.,0.]).unwrap() as usize;
+        mesh.face_name(face).unwrap().clone()
+    };
+    let name = top(s.rollback_body().unwrap());
+    assert_eq!(name.description, "the top of Extrude 1");
+    let above = top(12);
+    s.roll_forward();
+    assert_eq!(s.selection, [12]);
+    assert_eq!(name.faces, above.faces);
+    assert_eq!(before,s.doc.to_json());
 }
