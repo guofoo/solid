@@ -4,12 +4,20 @@
 //! read as passed (review I, second pass, finding 19). This reads every demo script and every
 //! helper under `demos/lib/` and fails when any other line prints text that begins with PASS,
 //! or when a demo does not end with `demo_passed`.
+//!
+//! The one exception is `demos/manual/`: the check of the macOS file panels, run by hand only. It
+//! raises real Open, Save As and Import panels on the screen it runs on, so no script or agent
+//! runs it, the release check does not read it, and its "PASS ..." lines are for the person who
+//! watches it. It is not read here.
 
 use std::path::Path;
 
 /// The two places that print the agreed line: `demo_passed`, and the wrapper of a bare run
 /// that says it again after it has removed the demo's folder.
 const ALLOWED: &[(&str, &str)] = &[("demos/lib/gate.sh", "echo \"PASS $demo_name\"")];
+
+/// The folder of the check that is run by hand only (see above), not read here.
+const BY_HAND: &str = "demos/manual";
 
 /// A line that prints text beginning with PASS (shell or Python).
 fn prints_a_pass(line: &str) -> bool {
@@ -88,6 +96,8 @@ fn only_demo_passed_prints_the_agreed_line_and_every_demo_ends_with_it() {
         }
     }
     assert!(demos > 30, "the demos were not read ({demos})");
+    // The exception stays a folder of its own, out of the release check's demos/*.sh.
+    assert!(root.join(BY_HAND).is_dir() && !files.iter().any(|f| f.starts_with(root.join(BY_HAND))));
     assert!(found.is_empty(),
         "only demo_passed (demos/lib/gate.sh) prints the line a demo passes with, as its last act; say \"ok ...\" for a step:\n{}",
         found.join("\n"));
