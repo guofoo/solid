@@ -631,4 +631,4 @@ cmp -s "$FILE" "$OUT/parts-saved.solid" || fail "the reopened document saves dif
 step "9 reopen: the same tree, volumes and pattern and mirror fields; saved again byte for byte"
 
 stop_app
-echo "PASS"
+demo_passed

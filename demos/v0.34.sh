@@ -8,3 +8,4 @@ mkdir -p "$out"
 export SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX")
 export SOLID_DATA_DIR=$(mktemp -d "$(cd "$out" && pwd)/data.XXXXXX")
 python3 -I "$root/demos/lib/v034-cylinder-hole.py" "$root" "$out"
+demo_passed

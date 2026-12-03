@@ -707,4 +707,4 @@ cmp -s "$STL" "$OUT/before.stl" || fail "the STL after the demo differs from the
 step "12 Section off; not modified, nothing to undo; saved byte for byte as opened; the same STL as before the demo"
 
 stop_app
-echo "PASS"
+demo_passed

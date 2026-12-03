@@ -356,3 +356,4 @@ with opened(repair,'repair') as w:
 print('ok   a deleted face is named, and Use Pick repairs the plane',flush=True)
 print('PASS')
 PY
+demo_passed

@@ -360,4 +360,4 @@ cmp -s "$FILE" "$OUT/saved-first.solid" || fail "the reopened document saves dif
 step "5 reopen: Box 1 and Cylinder 1 come back as saved (radius 22.5, X 23, rotation 90), file identical"
 
 stop_app
-echo "PASS"
+demo_passed
