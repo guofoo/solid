@@ -92,6 +92,28 @@ version changed them. They were repaired and the check was run again before the 
 
 **Known problems**
 
+- From the fifth by-hand session, on this build (of the sixteen earlier findings nine are
+  repaired, six in part, one could not be checked), all in repair or ordered (N-088):
+  - **A new feature can be lost to time.** On a busy machine a Hole, a Cut or a Mirror
+    added to a part of about ten features is dropped after 5 to 16 seconds with "Exact
+    geometry timed out. Try the build again": no row is made and nothing in the window
+    tries again. The exact build that goes on in the background (v0.31.1) covers a part
+    that is shown, not a feature that is being added.
+  - A Hole with Reverse Direction and Up to Next into the round side of a bore runs out of
+    time and leaves the part approximate; Blind builds at once.
+  - **A volume can be shown with digits that are not true**: after an edit an exact Revolve
+    read 38,288.16 mm3 for 38,288.271.
+  - **Revolve with no centreline takes the horizontal axis without asking**, which makes a
+    different part. A Hole from a point on a plane drills from the side the sketch faces,
+    whichever side of the part the plane is on.
+  - In a sketch: a closed outline typed segment by segment keeps two dimensions too many,
+    and its first resize is refused; Sketch Ring will not copy a Point, so hole positions
+    cannot be put on a pitch circle; a dimension's label takes the click meant for the
+    point under it; the wheel zooms about the origin, not the pointer; Horizontal between
+    two points is refused; a typed size of a circle or a slot is not a dimension.
+  - Delete on a feature that others use says which is kept in words that read backwards.
+    The view is empty for some seconds after a file opens. A clean close can leave a
+    working file of the Recent list behind until the next start.
 - Hole does not make the plane over a round face itself; the plane, the sketch and the point
   are made by hand (the status says how).
 - A Counterbore or Countersink cannot seat on a round face; a spot face is not offered.
@@ -100,6 +122,18 @@ version changed them. They were repaired and the check was run again before the 
   a rim joined on it) is refused as "Pick a named straight edge of the part" rather than as
   not parallel.
 - The other known problems of v0.31.2 stand.
+
+**Architect's grade, given on 2026-12-02 at 20:00 on this release: 77 of 100** (90 passes;
+decision N-046). The third grade, on v0.30.6, was 72; the second, on v0.30.5, was 66.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 18 of 25 (the tester's mark) | All three parts were finished and kept their intent through hard changes; but new Holes, Cuts and Mirrors were dropped for time, against what v0.31.1 says, and one Hole end condition never builds |
+| It tells the truth | 20 of 25 (the tester's mark) | Volumes were right to the third decimal almost everywhere and every refusal was honest; but a dropped feature leaves only a line of status, one exact volume read 0.11 mm3 low, and Revolve took an axis without asking |
+| A SolidWorks user needs no guide | 13 of 20 (the tester's mark) | Sketching is close to habit now; over-defined typed outlines, labels that take the click, zoom about the origin, no ring of points and a hole on a round face in five steps each need a hint |
+| The code can be kept | 18 of 20 | The largest file is split, waits end on facts, and the kernel's changes are reviewed against a table of volumes; some modelling rules still live in `app`, and the UI thread's heavy paths are repaired on a branch that is not merged yet |
+| The record is honest | 8 of 10 | v0.31.1 said an exact build goes on in the background, which was too wide; two release checks failed and the changelog says why |
+
 ## v0.31.3: what the window shows is true (2026-12-02)
 
 This release has no tag of its own: it is inside the tag that follows it.

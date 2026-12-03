@@ -118,6 +118,7 @@ on a build of `3e775d6`, stands. From now on every merge is followed by
 | By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
 | Review E: the repairs of v0.30.6 | Two passes (the first a reading of seven minutes, sent back to run things): 7 confirmed faults, 1 withdrawn; the exact Rib, the names under an approximate Rib, Select Other and the lists held | `review-e-repairs-of-v0.30.6.md`, probes in `review-e-probes/` |
 | By-hand 4, on v0.30.6 | "No: a SolidWorks user still needs a guide"; the tester's marks 17 of 25, 19 of 25 (truth) and 11 of 20; 10 of the morning's 12 repaired, 2 in part | `by-hand-4-on-v0.30.6.md`, the parts that show the faults in `by-hand-4/` |
+| By-hand 5, on v0.32 (18:43 to 19:52 by the clock) | "No, a SolidWorks user still needs a guide"; the tester's marks 18 of 25, 20 of 25 and 13 of 20; of sixteen earlier findings 9 repaired, 6 in part, 1 not checked; all three parts finished; fourteen new findings, the worst a feature dropped for time | `by-hand-5-on-v0.32.md`, parts in `by-hand-5/` |
 | Review F (Codex): the afternoon's work, v0.30.6 to `447eb81` | 11 confirmed faults (1 loss of work, 4 wrong geometry or numbers, 6 wrong behaviour), 1 suspected; every probe named in the prompt was run | `review-f-afternoon-of-v0.31.md`, probes in `review-f-probes/` |
 | Review G (Claude): the UI thread branch of a Codex engineer, before its merge | "Merge after two repairs": 2 confirmed faults of behaviour in the new dimension worker (a held Save dropped, input during a solve dropped), 1 cosmetic, 3 suspected; the indexed pick agreed with a plain scan at 50,964 positions | `review-g-ui-thread.md`, probes in `review-g-probes/` |
 
@@ -132,6 +133,7 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
 | 01:55 | v0.14.5 | 75 of 100 | The first grade; in the changelog under v0.14.5. Too generous in its first and third rows: its testers had followed the tour, not built parts |
 | 10:50 | main with v0.30.4 | 66 of 100 | It does what it says 15, tells the truth 17, needs no guide 10, the code can be kept 15 (an estimate, not re-audited), the record is honest 9 |
 | 14:30 | v0.30.6 and the split | 72 of 100 | It does what it says 17, tells the truth 19, needs no guide 11 (the tester's marks), the code can be kept 17, the record is honest 8 |
+| 20:00 | v0.32 | 77 of 100 | It does what it says 18, tells the truth 20, needs no guide 13 (the tester's marks), the code can be kept 18, the record is honest 8 |
 
 ## Things on the way worth remembering
 
@@ -139,6 +141,9 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
   Numbers are given in landing order (N-056), and a branch that lands second merges.
 - With twelve branches open, each landing cost the others a merge round and a 25 minute gate.
   One integrator and one gate per pass (N-069) ended that.
+- The architect's brief for the fifth by-hand session described three parts with clashes in
+  them (slots that touch end to end, counterbores that break into a groove, a grease hole
+  above the end of its bore); the tester changed the sizes and said so.
 - The architect's mistakes of the day: a gate that built in the main checkout and replaced the
   binary under a tester; a launcher script edited while six runs started from it were alive;
   a "passed on rerun" from an engineer that was noted and not assigned, which later failed the
