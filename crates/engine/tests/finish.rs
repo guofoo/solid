@@ -874,3 +874,16 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
     // A copy that lands still builds.
     assert!(MeshEngine::new().build(&recipe(top(2., 5.))).unwrap().exact);
 }
+
+#[test]
+fn a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain() {
+    let marker = |item, slot: u32| SurfaceName { item, role: format!("instance {slot}"), curve: None, parents: vec![] };
+    let wall = |parents| SurfaceName { item: 2, role: "wall".into(), curve: None, parents };
+    let name = |id| Some(match id { 3 => "Circular Pattern 1", 4 => "Mirror 1", _ => return None }.to_owned());
+    assert_eq!(wall(vec![marker(3, 0)]).copy_label("Hole 1", name), "Hole 1");
+    assert_eq!(wall(vec![marker(3, 2)]).copy_label("Hole 1", name), "Hole 1, copy 3 of Circular Pattern 1");
+    // A mirror of the pattern: both copies are named, the pattern's first.
+    let nested = wall(vec![marker(4, 1), SurfaceName { parents: vec![marker(3, 1)], ..marker(99, 0) }]);
+    assert_eq!(nested.copies(), [(3, 2), (4, 2)]);
+    assert_eq!(nested.copy_label("Hole 1", name), "Hole 1, copy 2 of Circular Pattern 1, copy 2 of Mirror 1");
+}

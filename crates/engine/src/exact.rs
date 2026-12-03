@@ -216,7 +216,8 @@ impl Exact {
         }
         let explain = |name: &mut crate::PickName| {
             if let Some(words) = name.words(|f,curve| Some(crate::FaceWords::new(
-                f, (*owners.get(&f.item)?).clone(), curve.map(str::to_owned), vertical.get(f).copied()
+                f, f.copy_label(owners.get(&f.item)?, |r| owners.get(&r).map(|l| (*l).clone())),
+                curve.map(str::to_owned), vertical.get(f).copied()
             ))) { name.description = words; }
         };
         let mut ids = HashMap::new();

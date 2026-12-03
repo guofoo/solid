@@ -45,6 +45,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The position fields of a feature name the part it is in ("Cut 2 position in Part 1
   (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
   position in Rib 1 (Part 1, mm)"). A tool still names its cut.
+- A patterned or mirrored copy is named as the copy it is, in the status and in Measure:
+  "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
+  of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
+  the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
 
 **Known problems**
 
