@@ -262,7 +262,8 @@ pub struct BuiltHoleRow {
 pub(crate) struct FaceBoundary {
     centroid: P3,
     edges: usize,
-    curved_trim: bool,
+    // A curved trim lies on its adjacent plane, when that face is planar.
+    curved_trims: Vec<Option<(P3, P3)>>,
 }
 
 /// A body ready to draw: f32, indexed triangles, per-vertex unit normals (vertices are split along

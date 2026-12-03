@@ -87,11 +87,16 @@ pub(super) struct TrimEdges {
 }
 
 impl TrimEdges {
-    pub fn record(&mut self, tri: [P3; 3], face: usize, [lo, hi]: [[f64; 2]; 2], senses: [bool; 2]) {
+    pub fn record(&mut self, tri: [P3; 3], face: usize, [lo, hi]: [[f64; 2]; 2], senses: [bool; 2],
+        could_curve: impl Fn(usize, usize) -> bool,
+    ) {
         let error = crate::exact::DISPLAY_CHORD;
-        for (a, b) in tri.iter().zip(tri.iter().cycle().skip(1)) {
+        for i in 0..3 {
+            let j = (i + 1) % 3;
+            let (a, b) = (&tri[i], &tri[j]);
             if a[2].max(b[2]) + error <= 0.
                 || (0..2).any(|i| a[i].max(b[i]) + error < lo[i] || a[i].min(b[i]) - error > hi[i])
+                || !could_curve(i, j)
             {
                 continue;
             }
@@ -125,6 +130,20 @@ impl TrimEdges {
     }
 }
 
+/// Only a trim on the same branch can shorten an analytic cylindrical exit.
+fn trim_may_cover(exit: &Patch, trim: &Patch, tol: f64) -> bool {
+    if (0..2).any(|i| exit.bounds[1][i] < trim.bounds[0][i] || trim.bounds[1][i] < exit.bounds[0][i]) {
+        return false;
+    }
+    let super::Surface::Cylinder(c) = exit.surface else { return true };
+    // The plane through the two silhouette generators divides the branches.
+    // The largest signed distance over the entire chord band is at a corner.
+    let [x, y, z] = c.axis;
+    let n = [-x * z, -y * z, x * x + y * y].map(|v| v * c.branch);
+    let farthest = [0, 1, 2].map(|i| trim.bounds[usize::from(n[i] > 0.)][i] - c.center[i]);
+    crate::display::dot(n, farthest) >= -tol
+}
+
 pub(super) fn constrain_gap(
     mesh: &super::Mesh,
     footprint: &super::Footprint,
@@ -147,8 +166,17 @@ pub(super) fn constrain_gap(
         super::Surface::ChordBand { .. } => false,
         _ => true,
     };
-    let trimmed: std::collections::HashSet<_> = bands.iter().map(|b| b.patch.face).collect();
-    let certain = Shadows::new(exits.iter().filter(|p| analytic(p) && !trimmed.contains(&p.face)).collect());
+    // A band casts doubt only on the trim it encloses. In particular the
+    // other branch of a cylindrical bore can have exactly the same projection
+    // while lying across the void, several millimetres away along the drill.
+    let mut by_face = std::collections::HashMap::<_, Vec<_>>::new();
+    for band in bands {
+        by_face.entry(band.patch.face).or_default().push(&band.patch);
+    }
+    let certain = Shadows::new(exits.iter().filter(|p| {
+        analytic(p) && !by_face.get(&p.face).is_some_and(|edges|
+            edges.iter().any(|edge| trim_may_cover(p, edge, tol)))
+    }).collect());
     for exit in exits.iter().filter(|p| analytic(p)).chain(bands.iter().filter(|b| b.outward).map(|b| &b.patch)) {
         if exit.range[1] <= *leave {
             continue;
@@ -200,6 +228,25 @@ pub(super) fn constrain_gap(
 mod tests {
     use super::*;
     use crate::{sketch::footprint::Footprint, Outline, Profile};
+
+    #[test]
+    fn a_trim_band_can_obscure_only_its_own_branch_unless_it_reaches_the_silhouette() {
+        let bounds = [[-1.; 2], [1.; 2]];
+        let band = |z| Band::new(
+            [[0., 0., z], [0.1, 0., z], [0., 0.1, z]], 0, bounds, [true, true], 1e-8,
+        ).unwrap().patch;
+        for axis in [[1., 0., 0.], [0.8, 0., 0.6]] {
+            for branch in [-1., 1.] {
+                let mut exit = band(5.);
+                exit.surface = super::super::Surface::Cylinder(super::super::Cylinder {
+                    center: [0., 0., 5.], radius: 3., axis, branch,
+                });
+                assert!(trim_may_cover(&exit, &band(5. + branch), 1e-8));
+                assert!(!trim_may_cover(&exit, &band(5. - branch), 1e-8));
+                assert!(trim_may_cover(&exit, &band(5.01), 1e-8));
+            }
+        }
+    }
 
     #[test]
     fn a_curved_face_can_be_reached_to_the_side_of_a_chord_and_before_its_depth() {

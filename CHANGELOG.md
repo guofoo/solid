@@ -4,6 +4,14 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
 
+- A reversed M4 Hole with End **Up to Next** drills through the round neck of the designer's knob
+  into its D bore. There is 5.005494 mm of clear space across the whole drill before the flat
+  on the far side. The finished knob is exact at 21,954.235 mm³. A cut with the same circular
+  profile follows the same wall. A trim on the far side of a bore used to hide the near exit
+  from the check. Chord allowances still protect a wall behind the opening, and the finished
+  cut is checked against the stock faces outside the first wall. On v0.32, building the cold
+  stock took 25.6 s of CPU and the mistaken re-entry refusal took a further 9 ms.
+
 - Time no longer decides whether a new feature exists (N-088). A new Hole, Fillet, Chamfer,
   Shell, pattern, Mirror or Extrude Cut was checked by a command worker of its own that had
   built nothing yet: it built the whole part again exactly (6 to 7 s of CPU on the vented
@@ -25,13 +33,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   The words "Try the build again" and "Save and reopen the part to try again" now name Rebuild.
 - An Extrude Cut from a plane over one part is checked on the preview too; over several
   parts it still needs exact bodies to choose its part, as before.
-- Known problems: N2 (a Hole's Up to Next with Reverse Direction into the knob's bore) is not
-  repaired in this branch. Measured: the knob's stock costs 25.6 s of CPU on a cold engine
-  (the unreversed hole then ends exact at 21,950.969); given that, the reversed hole is not a
-  search that does not end: it is refused in 9 ms by Up to Next's re-entry check ("meets the
-  side of Extrude 1 along Arc 1 again before the whole profile clears the curved face"),
-  which looks wrong for a drill entering a 12.5 mm round wall over a 3 mm bore; the window's
-  "timed out" came from a build with a 5 s allowance over that 25.6 s stock. Rebuild is in the row's menu only, not yet as a button beside the
+- Known problems: Rebuild is in the row's menu only, not yet as a button beside the
   row's state in the panel. A new row does not say "(building)" in the tree; the panel's
   mass line does. A cut over several parts still runs its exact check on the command worker,
   which can run out of its 5 s and say so in words.
