@@ -365,12 +365,13 @@ fn press(cx: &mut Cx, app: &mut App, path: &[LiveId]) {
 }
 
 #[test]
-fn sweep_and_loft_buttons_refuse_sketch_mode_and_exhausted_item_ids_before_starting() {
+fn sweep_and_loft_buttons_keep_an_empty_sketch_open_and_report_exhaustion() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     press(&mut cx, &mut app, ids!(sketch_front));
     for path in [ids!(sweep), ids!(loft)] {
         press(&mut cx, &mut app, path);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("no closed outline"));
+        assert!(app.s.editor.is_some());
     }
     press(&mut cx, &mut app, ids!(finish_sketch));
     let json = app
@@ -438,7 +439,7 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     d.choose(SketchTool::Pick);
     s.pick_sketch_at([30., 10.], 0.1, false);
     assert_eq!(s.doc.sketch_state(path).unwrap().freedom, 3);
-    assert_eq!(s.constrain_picked(dimensions::Command::Fix), "Fix added. Sketch 2 has 1 degree of freedom left");
+    assert_eq!(s.constrain_picked(dimensions::Command::Fix), "Fix added. Sketch 2 has 1 degree of freedom left. Point 4 can still move");
     s.pick_sketch_at([30., 20.], 0.1, false);
     assert_eq!(s.constrain_picked(dimensions::Command::Dimension), "Dimension added. Sketch 2 is fully constrained");
     let [dimensions::Pick::Label(length)] = s.editor.as_ref().unwrap().picked[..] else {

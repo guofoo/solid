@@ -15,7 +15,7 @@ pub(super) fn dimension_kind(c: Constraint) -> Option<&'static str> {
         Distance(..) => "Distance",
         DistanceToLine(..) => "Distance to line",
         Radius(..) => "Radius",
-        Diameter(..) => "Diameter",
+        Diameter(..) | DiameterToLine(..) => "Diameter",
         Angle(..) => "Angle",
         _ => return None,
     })

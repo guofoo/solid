@@ -7,38 +7,6 @@ mod editable;
 pub use editable::{SketchPattern, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
 pub(crate) use editable::PatternEntities;
 
-impl Document {
-    fn sketch_copies(
-        &mut self,
-        sketch: ItemId,
-        curves: &[CurveId],
-        count: usize,
-        name: &str,
-        reflected: bool,
-        mut place: impl FnMut(&mut Sketch, PointId, usize, &mut SketchIds) -> Result<PointId, String>,
-    ) -> Result<Vec<CurveId>, String> {
-        if !(2..=200).contains(&count) {
-            return Err("Enter a count from 2 to 200, including the original.".into());
-        }
-        let (copied, _) = self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
-            let unique: Vec<_> = curves.iter().copied().collect::<BTreeSet<_>>().into_iter().collect();
-            let originals = s.pattern_originals(&unique)?;
-            let mut copies = Vec::new();
-            let vertices: BTreeSet<_> = originals.iter().flat_map(|(_, c)| loops::curve_points(*c)).collect();
-            for i in 1..count {
-                let mut points = BTreeMap::new();
-                for &p in &vertices {
-                    points.insert(p, place(s, p, i, ids)?);
-                }
-                copies.extend(s.copy_curves(&originals, &points, reflected, ids)?);
-            }
-            Ok(copies)
-        })?;
-        self.name_last_edit(name);
-        Ok(copied)
-    }
-}
-
 impl Sketch {
     fn pattern_originals(&self, curves: &[CurveId]) -> Result<Vec<(CurveId, Curve)>, String> {
         if curves.is_empty() {

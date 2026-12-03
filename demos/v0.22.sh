@@ -308,10 +308,19 @@ with opened(snapped) as w:
 with opened(snapped) as w: w.volume('Cut 1',target)
 print('ok  corner, edge and concentric snaps follow the part; missing rim, undo, redo and reopen',flush=True)
 
-# The wall example is fully located by D1 and D2. Fixing the centre at its
-# current value agrees until changing the wall makes D1 impossible.
+# Use the wall example with only its D1 locating dimension. Fix can still
+# hold the other coordinate. A later wall change makes D1 impossible.
 conflict=out/'contradiction.solid'
-conflict.write_bytes((out/'edge-dimensions.solid').read_bytes())
+contradiction=json.loads((out/'edge-dimensions.solid').read_text())
+sketch=next(i['sketch'] for i in contradiction['items'] if i['name']=='Sketch 1')
+targets=[c for c in sketch['constraints'] if c['type']=='distance_to_line' and c['number']==2]
+assert len(targets)==1
+sketch['constraints'].remove(targets[0])
+# The source has been resized since the points were saved. Start from the
+# centre shown by the two dimensions at that size.
+centre=next(p for p in sketch['points'] if p['id']==targets[0]['point'])
+centre['at']=[40.,30.]
+conflict.write_text(json.dumps(contradiction))
 with opened(conflict) as w:
     w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
     w.edit();w.press('Pick');w.key('KeyF');w.expect('Pick a support edge or face')

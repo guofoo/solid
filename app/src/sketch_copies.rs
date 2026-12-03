@@ -15,7 +15,7 @@ impl CopyTool {
     fn hint(self) -> &'static str {
         match self {
             Self::Offset => "Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return",
-            Self::Mirror => "Pick curves and a sketch axis or centreline, or pick a straight mirror line last",
+            Self::Mirror => "Pick curves or free-standing points, then pick a sketch axis or centreline, or pick a straight mirror line last",
             Self::Row => "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last",
             Self::Ring => "Pick curves or free-standing points, then pick the origin or a curve point as the centre. Choose Apply Ring",
         }
@@ -113,7 +113,7 @@ impl State {
                 (CopyTool::Offset, CopyInput::Size(size)) if points.is_empty() => {
                     curve_copies(doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?))
                 }
-                (CopyTool::Mirror, _) if points.is_empty() && !curves.is_empty() => {
+                (CopyTool::Mirror, _) if !curves.is_empty() => {
                     let sk = features::sketch(doc, e.id).unwrap();
                     let mut axes = curves.iter().copied().filter(|&id| sk.is_construction(id));
                     let axis = match (axes.next(), axes.next()) {
@@ -121,7 +121,7 @@ impl State {
                         (Some(axis), None) => { curves.retain(|&id| id != axis); axis }
                         _ => return Err("Pick one mirror axis".into()),
                     };
-                    curve_copies(doc.sketch_mirror(e.id, &curves, axis))
+                    doc.sketch_mirror_members(e.id, &members(curves, points), axis)
                 }
                 (CopyTool::Row, _) => {
                     let (count, spacing, axis) = input.row()?;

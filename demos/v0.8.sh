@@ -528,35 +528,35 @@ fit_click 0 0
 expect_status "Selected Point 1"
 expect_picked "Point 1 at (0, 0)"
 press Fix
-expect_status "Point 1 is already fixed. Sketch 1 has 6 degrees of freedom left"
+expect_status "Point 1 is already fixed. Sketch 1 has 6 degrees of freedom left. Arc 1 still has a free centre"
 fit_click 0 10
 expect_picked "Line 4, 40 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 5 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 has 5 degrees of freedom left. Arc 1 still has a free centre"
 expect_picked "Length 1 = 40 mm"
 fit_click 0 0
 shift_fit_click 60 20
 expect_status "2 sketch items selected"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 4 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 has 4 degrees of freedom left. Arc 3 can still change radius"
 expect_picked "Distance Point 1 to Line 2 = 60 mm"
 # The right cap at 45 degrees below its middle: (40 + 2.12, 20 - 2.12).
 fit_click 42.12 17.88
 expect_picked "Arc 3, radius 3 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 3 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 has 3 degrees of freedom left. Arc 3 still has a free centre"
 expect_picked "Radius 3 = 3 mm"
 fit_click 20 20
 expect_picked "Point 17 at (20, 20)"
 shift_fit_click 40 20
 expect_status "2 sketch items selected"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left. Arc 3 still has a free centre"
 expect_picked "Distance 1 = 20 mm"
 fit_click 20 20
 shift_fit_click 0 10
 press Dimension
-expect_status "Dimension added. Sketch 1 has 1 degree of freedom left"
+expect_status "Dimension added. Sketch 1 has 1 degree of freedom left. Arc 3 still has a free centre"
 expect_picked "Distance Point 17 to Line 4 = 20 mm"
 fit_click 20 20
 shift_fit_click 10 0

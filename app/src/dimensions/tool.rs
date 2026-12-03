@@ -1,7 +1,8 @@
 //! Command-first dimension gestures use the same constraints as selected operands.
 use super::*;
+use solid_model::RevolveAxis;
 
-pub(crate) const TOOL_HINT: &str = "Dimension: click a curve for size or a point for distance. Pick support edges in pairs, or one edge then empty space for length.";
+pub(crate) const TOOL_HINT: &str = "Dimension: click a round curve for size, or pick a point or line for distance or angle. Click a line then empty space for length.";
 
 pub(super) fn parallel_distance(g: &SketchGeometry, picks: &[Pick]) -> Option<Vec<Constraint>> {
     let [Pick::Curve(a), Pick::Curve(b)] = *picks else {
@@ -67,14 +68,81 @@ pub(super) fn axis_relation(
         .collect()
 }
 
+struct AxisPlacement {
+    point: u32,
+    guide: Pick,
+    line: Option<u32>,
+    axis: [P2; 2],
+}
+
 impl State {
+    fn axis_placement(&self) -> Option<AxisPlacement> {
+        let e = self.editor.as_ref()?;
+        let [source, guide] = *e.picked.as_slice() else { return None };
+        let sketch = features::sketch(&self.doc, e.id)?;
+        let axis = match guide {
+            Pick::Datum(SketchDatum::HorizontalAxis) => RevolveAxis::Horizontal,
+            Pick::Datum(SketchDatum::VerticalAxis) => RevolveAxis::Vertical,
+            Pick::Curve(id) => self.doc.revolve_axis_named(e.id, Some(id)),
+            _ => return None,
+        };
+        if !self.doc.is_axis_dimension_guide(e.id, axis) || !e.source_picks.is_empty() { return None; }
+        let g = self.display_geometry(e.id)?;
+        let axis = match axis {
+            RevolveAxis::Line(curve) => {
+                let Curve::Line { a, b } = lookup(&g.curves, curve)? else { return None };
+                [lookup(&g.points, a)?, lookup(&g.points, b)?]
+            }
+            axis => self.doc.revolve_axis_line(e.id, axis).ok()?,
+        };
+        let (point, line) = match source {
+            Pick::Point(p) if !sketch.is_datum_point(p) => (p, None),
+            Pick::Curve(c) if !sketch.is_construction(c) => {
+                (g.axis_dimension_endpoint(c, axis)?, Some(c))
+            }
+            _ => return None,
+        };
+        Some(AxisPlacement { point, guide, line, axis })
+    }
+
+    fn place_axis_dimension(&mut self, place: AxisPlacement, label: P2) -> String {
+        let id = self.editor.as_ref().unwrap().id;
+        let g = self.display_geometry(id).unwrap();
+        let Some((radius, diameter)) = g.axis_dimension_measure(place.point, place.axis, label) else {
+            return "Pick a point or a parallel line and a centreline.".into();
+        };
+        let value = crate::fields::without_noise(if diameter { radius * 2. } else { radius });
+        let pose = self.display_pose(id);
+        let added = self.doc.edit_on_part(id, pose.as_deref(), |doc| {
+            let Pick::Curve(axis) = place.guide.materialize(doc, id)? else { return Err("Pick a centreline.".into()); };
+            let c = if diameter { Constraint::DiameterToLine(place.point, axis, value) }
+                else { Constraint::DistanceToLine(place.point, axis, value) };
+            doc.sketch_constrain_dimension(id, c, place.line.map(|line| (line, axis)))
+        });
+        let message = match added {
+            Ok(label) => {
+                self.editor.as_mut().unwrap().picked = vec![Pick::Label(label)];
+                self.doc.sketch_constraint_name(id, label).unwrap()
+            }
+            Err(reason) => {
+                self.editor.as_mut().unwrap().picked.clear();
+                reason
+            }
+        };
+        with_state(&self.doc, id, message)
+    }
+
     pub(crate) fn dimension_click(
         &mut self,
         pick: Option<Pick>,
         plane: Option<(P2, f64)>,
         datum: Option<Pick>,
-        pair: bool,
+        _additive: bool,
     ) -> String {
+        if let Some(place) = self.axis_placement() {
+            return plane.map_or_else(|| "Click to place the label, across the axis for Diameter or on the near side for Radius.".into(),
+                |(at, _)| self.place_axis_dimension(place, at));
+        }
         let Some(e) = &mut self.editor else {
             return "Edit a sketch first".into();
         };
@@ -99,8 +167,8 @@ impl State {
             if e.source_picks.len() == previous.len() {
                 return message;
             }
-            if e.picked.is_empty() && e.source_picks.len() == 1 && (pair ||
-                matches!(e.source_picks[0].curve, Some(solid_engine::ProjectedCurve::Line { .. })))
+            if e.picked.is_empty() && e.source_picks.len() == 1 &&
+                matches!(e.source_picks[0].curve, Some(solid_engine::ProjectedCurve::Line { .. }))
             {
                 return "Dimension: click a sketch point, a parallel edge, or empty space for length.".into();
             }
@@ -116,8 +184,17 @@ impl State {
                 return "Dimension: click a different point or line".into();
             }
             e.picked.push(pick);
-        } else if !self.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.len() == 1) {
+        } else {
+            let e = self.editor.as_ref().unwrap();
+            let line = matches!(e.picked.as_slice(), [Pick::Curve(id)] if self.display_geometry(e.id)
+                .is_some_and(|g| matches!(lookup(&g.curves, *id), Some(Curve::Line { .. }))));
+            if line || e.picked.is_empty() && e.source_picks.len() == 1 {
+                return self.finish_dimension_picks();
+            }
             return TOOL_HINT.into();
+        }
+        if self.axis_placement().is_some() {
+            return "Click to place the label, across the axis for Diameter or on the near side for Radius. Change it with Measure as.".into();
         }
         let e = self.editor.as_ref().unwrap();
         if e.picked.is_empty() && e.source_picks.is_empty() {
@@ -139,16 +216,20 @@ impl State {
         {
             return "Dimension: click a point or line".into();
         }
-        if pair && e.source_picks.is_empty() {
+        if e.source_picks.is_empty() {
             if let [Pick::Curve(id)] = e.picked.as_slice() {
                 if self
                     .display_geometry(e.id)
                     .is_some_and(|g| matches!(lookup(&g.curves, *id), Some(Curve::Line { .. })))
                 {
-                    return "Dimension: click the second line, a point or a support edge".into();
+                    return "Dimension: click another line, a point, a support edge or empty space for length.".into();
                 }
             }
         }
+        self.finish_dimension_picks()
+    }
+
+    fn finish_dimension_picks(&mut self) -> String {
         let msg = self.constrain_picked(Command::Dimension);
         let e = self.editor.as_mut().unwrap();
         if !matches!(e.picked.as_slice(), [Pick::Label(_)]) {
@@ -160,7 +241,7 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &solid_viewport::view::SketchProjection, at: P2, pair: bool) {
+    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &solid_viewport::view::SketchProjection, at: P2) {
         let pick = self
             .s
             .editor
@@ -168,10 +249,10 @@ impl App {
             .and_then(|e| self.s.pick_geometry(e.id))
             .and_then(|g| hit_projected(&g, at, |p| projection.project(p)));
         let revision = self.s.doc.revision();
-        let datum = hit_datum(at, 8., |p| projection.project(p));
+        let datum = hit_datum_projected(at, |p| projection.project(p));
         let message = self
             .s
-            .dimension_click(pick, projection.hit(at), datum, pair);
+            .dimension_click(pick, projection.hit(at), datum, false);
         self.status(cx, &message);
         self.document_changed(cx);
         self.dimension_value_focus = revision != self.s.doc.revision();

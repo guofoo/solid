@@ -52,6 +52,13 @@ impl Sketch {
         })
     }
 
+    pub fn point_datum(&self, id: PointId) -> Option<SketchDatum> {
+        if self.datums.origin == Some(id) { return Some(SketchDatum::Origin); }
+        self.datums.axes.iter().enumerate().find_map(|(i, axis)| {
+            axis.filter(|(_, ends)| ends.contains(&id)).map(|_| SketchDatum::ALL[i + 1])
+        })
+    }
+
     pub fn datum_fix(&self, constraint: Constraint) -> bool {
         matches!(constraint, Constraint::Fix(id) if self.is_datum_point(id))
     }
@@ -234,6 +241,10 @@ mod tests {
             Constraint::Vertical(edges[1]),
             Constraint::Horizontal(edges[2]),
             Constraint::Vertical(left),
+        ] {
+            assert!(doc.sketch_constrain(id, c).unwrap_err().contains("redundant"));
+        }
+        for c in [
             Constraint::Length(bottom, 100.),
             Constraint::Length(left, 70.),
             Constraint::DistanceToLine(origin, left, 50.),

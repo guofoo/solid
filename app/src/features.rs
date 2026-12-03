@@ -284,8 +284,6 @@ impl State {
         format!("{name}: {n} closed {noun}{paths}. {next}")
     }
     pub fn blocks_in_sketch(&self, cmd: Command) -> bool {
-        // Revolve about the line picked last finishes the sketch itself (N-088).
-        if matches!(cmd, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) && self.revolve_from_editor() { return false; }
         self.editor.is_some()
             && matches!(
                 cmd,
@@ -295,7 +293,6 @@ impl State {
                     | Command::Combine(_)
                     | Command::Finish(_)
                     | Command::Pattern(_)
-                    | Command::Sketch(SketchCommand::Feature(_) | SketchCommand::Sections(_))
                     | Command::Sketch(SketchCommand::New(_))
                     | Command::Sketch(SketchCommand::Edit)
                     | Command::Tool(_)
@@ -303,6 +300,42 @@ impl State {
                     | Command::SelectAll
                     | Command::Discard(Discard::New | Discard::Open | Discard::Recent(_) | Discard::Recover)
             )
+    }
+
+    /// A solid feature cannot close an unfinished contour on the person's behalf.
+    /// A path is a valid input for a rib, or the path side of a sweep.
+    pub(super) fn finish_sketch_for_feature(&mut self, allow_path: bool, need_path: bool) -> Result<(), String> {
+        let Some(e) = self.editor.as_mut() else { return Ok(()); };
+        let id = e.id;
+        let item = self.doc.item(id).ok_or("The sketch no longer exists.")?;
+        let name = item.name.clone();
+        if self.doc.parent_of(id).is_some() {
+            return Err(format!("{name} is already used by a feature. Finish its edit or start a new sketch."));
+        }
+        if e.drawing.in_progress() {
+            if !allow_path {
+                return Err(format!("{name} has an unfinished outline. Close it before making the feature."));
+            }
+            let message = e.drawing.finish_chain(&mut self.doc, id);
+            if e.drawing.in_progress() {
+                return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the feature.".into()));
+            }
+        }
+        let closed = sketch(&self.doc, id).is_some_and(Sketch::has_closed_profile);
+        let path = allow_path && self.doc.sketch_paths(id).len() == 1;
+        if need_path && !path {
+            return Err(format!("{name} needs one connected open path for Rib. Draw or repair the path."));
+        }
+        if !closed && !path {
+            return Err(format!("{name} has no closed outline. Close the outline before making the feature."));
+        }
+        if closed && !need_path {
+            self.doc.sketch_buildable(id)?;
+        }
+        self.finish_sketch();
+        self.sketch_face_query = None;
+        self.selection = vec![id];
+        Ok(())
     }
     pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {
         sketch(&self.doc, id)?;
@@ -399,13 +432,13 @@ impl State {
     }
 
     pub(super) fn make_feature_at_depth(&mut self, feature: Feature, depth: f64) -> String {
+        let axis_pick = self.editor.as_ref().and_then(|e| {
+            let axis = (feature == Feature::Revolve).then(|| e.picked.last()).flatten()?;
+            self.picked_revolve_axis(e.id, *axis).map(|axis| (e.id, axis))
+        });
+        if let Err(reason) = self.finish_sketch_for_feature(false, false) { return reason; }
         if feature == Feature::Revolve {
-            if self.revolve_from_editor() {
-                // A line picked last in the sketch is the axis: finish the sketch and turn it.
-                let e = self.editor.as_ref().unwrap();
-                let (id, axis) = (e.id, e.picked.last().and_then(|p| self.picked_revolve_axis(e.id, *p)).unwrap());
-                self.finish_sketch();
-                self.selection = vec![id];
+            if let Some((id, axis)) = axis_pick {
                 self.revolve_chosen = Some((self.doc.revision(), id, axis));
             }
             if let [id] = self.selection[..] {
@@ -674,8 +707,6 @@ mod tests {
             Command::Tool(Tool::Rotate),
             Command::Discard(Discard::New),
             Command::Discard(Discard::Open),
-            Command::Sketch(SketchCommand::Feature(Feature::Extrude)),
-            Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
         ] {
             assert!(s.blocks_in_sketch(cmd), "{cmd:?}");
         }
@@ -686,6 +717,8 @@ mod tests {
             Command::Pick(Some(id), true),
             Command::Fit,
             Command::View(StandardView::Front),
+            Command::Sketch(SketchCommand::Feature(Feature::Extrude)),
+            Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
         ] {
             assert!(!s.blocks_in_sketch(cmd));
         }

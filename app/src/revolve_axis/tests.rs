@@ -134,7 +134,10 @@ fn a_line_picked_last_in_the_sketch_is_the_axis_and_a_stale_choice_is_refused() 
     s.enter_editor(id, SketchTool::Pick, Vec::new());
     let edge = crate::features::sketch(&s.doc, id).unwrap().outlines[0].1[0];
     s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(edge)];
-    assert!(s.blocks_in_sketch(Command::Sketch(SketchCommand::Feature(Feature::Revolve))));
+    assert!(!s.blocks_in_sketch(Command::Sketch(SketchCommand::Feature(Feature::Revolve))));
+    assert!(s.make_feature(Feature::Revolve).starts_with("Revolve needs an axis"));
+    assert!(s.editor.is_none() && s.revolve_waiting());
+    s.enter_editor(id, SketchTool::Pick, Vec::new());
     s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(edge), dimensions::Pick::Datum(SketchDatum::VerticalAxis)];
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert_eq!(build(&mut s), "Created Revolve 1 about Vertical axis");

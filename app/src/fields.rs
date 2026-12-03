@@ -45,6 +45,7 @@ pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engi
         Length(a, v) => Length(a, without_noise(v)),
         Distance(a, b, v) => Distance(a, b, without_noise(v)),
         DistanceToLine(a, b, v) => DistanceToLine(a, b, without_noise(v)),
+        DiameterToLine(a, b, v) => DiameterToLine(a, b, without_noise(v)),
         Diameter(a, v) => Diameter(a, without_noise(v)),
         Radius(a, v) => Radius(a, without_noise(v)),
         Angle(a, b, v) => Angle(a, b, without_noise(v)),
@@ -63,6 +64,7 @@ pub(crate) enum Field {
     Outline(solid_model::OutlineId, usize),
     Point(u32, usize),
     Dimension(u32),
+    AxisMeasure(u32),
     Density,
     ExtrusionEnd,
 }
@@ -71,6 +73,18 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
     let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
     let text = text.trim();
+    if let Field::AxisMeasure(k) = field {
+        let diameter = match text {
+            "Radius" => false,
+            "Diameter" => true,
+            _ => return "Choose Radius or Diameter.".into(),
+        };
+        let message = match doc.sketch_set_axis_measure(id, k, diameter) {
+            Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
+            Err(reason) => reason,
+        };
+        return dimensions::with_state(doc, id, message);
+    }
     if matches!(field, Field::PartName) {
         if text.is_empty() { return format!("Name cannot be empty. Kept {}", doc.part_name(id).unwrap_or_default()); }
         doc.rename_part(id, text);
@@ -200,7 +214,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             doc.set_density(id, value);
             format!("Density {shown} g/cm³")
         }
-        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName => unreachable!(),
+        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName | Field::AxisMeasure(_) => unreachable!(),
     }
 }
 

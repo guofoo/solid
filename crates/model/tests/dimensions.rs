@@ -186,26 +186,29 @@ fn every_constraint_kind_round_trips_with_its_ids_values_and_geometry() {
     d.sketch_add(s, circle).unwrap();
     // The second circle centre is a separate point at the first corner.
     d.sketch_add(s, Outline::Circle { center: [0., 0.], radius: 5. }).unwrap();
-    // A free line supplies an independent angle. Insert the two driving round measurements
-    // before the tangency that they imply so every dimension adds information.
+    // A free line supplies an independent angle and length. Release the
+    // rectangle's bottom and right orientation before adding relations to them.
     let angled = d
         .sketch_add_curve(s, LooseCurve::Line { a: SketchPoint::At([80., 10.]), b: SketchPoint::At([80., 15.]) })
         .unwrap();
+    let p = d.sketch_add_point(s, [80., 0.], &[]).unwrap();
+    assert!(d.sketch_unconstrain(s, 1));
+    assert!(d.sketch_unconstrain(s, 2));
     for c in [
         Fix(1),
         Coincident(1, 6),
-        PointOn(1, 1),
+        PointOn(p, 1),
         Parallel(1, 3),
         Perpendicular(1, 2),
-        Equal(2, 4),
+        Equal(2, angled),
         Length(1, 60.),
         Distance(1, 4, 40.),
-        DistanceToLine(5, 1, 10.),
+        DistanceToLine(5, 4, 10.),
         Radius(5, 10.),
         Tangent(1, 5),
         Angle(1, angled, 90.),
     ] {
-        d.sketch_constrain(s, c).unwrap();
+        d.sketch_constrain(s, c).unwrap_or_else(|why| panic!("{c:?}: {why}"));
     }
     let f = d.to_json();
     assert!(f.contains(r#""version": 10"#));

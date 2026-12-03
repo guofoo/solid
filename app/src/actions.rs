@@ -165,6 +165,12 @@ impl App {
             (ids!(rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
             (ids!(loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
+            (ids!(sketch_extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
+            (ids!(sketch_extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
+            (ids!(sketch_revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
+            (ids!(sketch_rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
+            (ids!(sketch_sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+            (ids!(sketch_loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(new_doc), Command::Discard(Discard::New)),
             (ids!(open_doc), Command::Discard(Discard::Open)),
             (ids!(import_step), Command::Discard(Discard::Import)),
@@ -308,7 +314,7 @@ impl App {
                 }
                 ViewportAction::SketchPick { at, label, additive, double, projection } => {
                     if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
-                        self.dimension_at(cx, &projection, at, additive);
+                        self.dimension_at(cx, &projection, at);
                         continue;
                     }
                     let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
@@ -322,7 +328,7 @@ impl App {
                     }
                     let project = |p| projection.project(p);
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
-                    let datum = dimensions::hit_datum(at, 8., project);
+                    let datum = dimensions::hit_datum_projected(at, project);
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
                     let mut picked = false;
