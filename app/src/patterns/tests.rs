@@ -1455,3 +1455,33 @@ fn a_repeat_on_a_part_already_in_two_pieces_warns_only_of_a_piece_it_adds() {
         assert_eq!(notice.contains("pieces that do not touch"), loose, "{repeat}, loose {loose}: {notice:?}");
     }
 }
+
+#[test]
+fn a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let box_id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![box_id];
+    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(Plane3::Xz));
+    assert!(app.s.pending_pattern.is_some(), "the mirror is being built");
+    // The same button, another pattern and a finish all wait for it.
+    for again in [Command::Pattern(PatternTool::Mirror), Command::Pattern(PatternTool::Linear), Command::Finish(crate::Finish::Fillet)] {
+        assert!(app.command(&mut cx, again));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+            "Mirror is still being built. Wait for it to finish, then press the next feature", "{again:?}");
+        assert!(app.s.pending_pattern.is_some(), "{again:?} cancelled the mirror");
+        assert!(!app.ui.view(&cx, ids!(mirror_choice)).visible());
+    }
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < until, "{}", app.ui.label(&cx, ids!(status)).text());
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(!app.ui.label(&cx, ids!(status)).text().contains("cancelled"));
+    let mirrors = app.s.doc.items().iter().filter(|i| matches!(i.kind, Kind::Mirror { .. })).count();
+    assert_eq!(mirrors, 1);
+    // Once it is built, the next press is a new feature.
+    assert!(app.command(&mut cx, Command::Pattern(PatternTool::Linear)));
+    assert!(!app.ui.label(&cx, ids!(status)).text().contains("still being built"));
+}

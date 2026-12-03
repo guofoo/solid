@@ -52,9 +52,18 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
   build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
   window; a test now holds it.
+- Pressing Mirror again while a Mirror is being built no longer cancels the first with
+  "Feature cancelled because its document or selection changed". The press is ignored
+  with "Mirror is still being built. Wait for it to finish, then press the next feature",
+  and the same holds for Linear and Circular Pattern, Fillet, Chamfer, Shell and Hole
+  while any of them is being built.
 
 **Known problems**
 
+- A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
+  folder) is not yet cleared at the next start.
+- Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
+  above: pressing one of them while a pattern or finish is being built still cancels it.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter
