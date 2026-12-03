@@ -430,3 +430,86 @@ fn a_hole_on_a_face_up_to_next_stops_in_the_cavity_under_it() {
     assert!(close(body.volume, solid - PI * 4. * 7., 1e-9), "{}", body.volume);
 }
 
+
+// Review F, findings 4 and 5: whether a point's hole meets the part is decided by the exact
+// faces, the same at every azimuth; two points are one only where they are, wherever the part is.
+
+#[test]
+fn a_point_just_inside_a_round_cap_drills_at_every_azimuth_and_just_outside_is_refused() {
+    let mut doc = Document::new();
+    let cap = doc.add(ShapeKind::Cylinder);
+    doc.set_shape(cap, Shape::Cylinder { radius: 50., height: 10. });
+    doc.set_position(cap, [0.; 3]);
+    let base = doc.to_json();
+    for degrees in [0., 1., 2.5, 5., 13.] {
+        for (r, inside) in [(49.98, true), (49.999, true), (50.001, false)] {
+            let mut d = Document::from_json(&base).unwrap();
+            let s = d.add_sketch_placed(Plane::Xz, [0., 5., 0.], [0.; 3]).unwrap();
+            let (sin, cos) = f64::to_radians(degrees).sin_cos();
+            d.sketch_add_point(s, [r * cos, r * sin], &[]).unwrap();
+            let h = d.hole_at_sketch_points(cap, s, HoleSpec::default(), 3., Some(2.)).unwrap();
+            match build(&d, h) {
+                Ok(body) if inside => {
+                    assert!(body.exact, "{degrees} {r}");
+                    // The drill's rim runs past the cap's edge: less than a whole D3 x 2 is removed.
+                    let whole = PI * 2500. * 10.;
+                    assert!(body.volume < whole && body.volume > whole - PI * 2.25 * 2. - 1e-9, "{degrees} {r}: {}", body.volume);
+                }
+                Err(e) if !inside => assert_eq!(e, "Hole 1: Point 1 of Sketch 1 is not over the part: its axis misses it.", "{degrees} {r}"),
+                other => panic!("{degrees} degrees, r {r}: {:?}", other.map(|b| b.volume)),
+            }
+        }
+    }
+}
+
+#[test]
+fn a_point_in_the_opening_of_a_bore_is_in_the_air_at_every_azimuth() {
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(plate, Shape::Box { width: 50., height: 50., depth: 10. });
+    doc.set_position(plate, [0.; 3]);
+    let s = doc.add_sketch_placed(Plane::Xy, [0., 0., 5.], [0.; 3]).unwrap();
+    doc.sketch_add_point(s, [0., 0.], &[]).unwrap();
+    let bored = doc.hole_at_sketch_points(plate, s, HoleSpec::default(), 20., None).unwrap();
+    let base = doc.to_json();
+    for degrees in [0., 3., 17.] {
+        for (r, inside) in [(9.99, false), (9.999, false), (10.001, true)] {
+            let mut d = Document::from_json(&base).unwrap();
+            let s = d.add_sketch_placed(Plane::Xy, [0., 0., 5.], [0.; 3]).unwrap();
+            let (sin, cos) = f64::to_radians(degrees).sin_cos();
+            d.sketch_add_point(s, [r * cos, r * sin], &[]).unwrap();
+            let h = d.hole_at_sketch_points(bored, s, HoleSpec::default(), 3., Some(2.)).unwrap();
+            match build(&d, h) {
+                Ok(body) if inside => assert!(body.exact, "{degrees} {r}"),
+                Err(e) if !inside => assert_eq!(e, "Hole 2: Point 1 of Sketch 2 is not over the part: its axis misses it.", "{degrees} {r}"),
+                other => panic!("{degrees} degrees, r {r}: {:?}", other.map(|b| b.volume)),
+            }
+        }
+    }
+}
+
+#[test]
+fn two_points_apart_stay_two_holes_far_from_the_origin_along_each_axis() {
+    for (axis, far) in [(0usize, 1e6), (1, 1e7), (2, 1e8)] {
+        let mut doc = Document::new();
+        let near = doc.add(ShapeKind::Box);
+        doc.set_shape(near, Shape::Box { width: 40., height: 40., depth: 40. });
+        doc.set_position(near, [0.; 3]);
+        let away = doc.add(ShapeKind::Box);
+        doc.set_shape(away, Shape::Box { width: 40., height: 40., depth: 40. });
+        let mut at = [0.; 3];
+        at[axis] = far;
+        doc.set_position(away, at);
+        let part = doc.combine(CombineMode::Union, &[near, away]).unwrap();
+        // A sketch on the far block's face square to this axis.
+        let (plane, mut position) = match axis { 0 => (Plane::Yz, at), 1 => (Plane::Xz, at), _ => (Plane::Xy, at) };
+        position[axis] += 20.;
+        let s = doc.add_sketch_placed(plane, position, [0.; 3]).unwrap();
+        doc.sketch_add_point(s, [0., 0.], &[]).unwrap();
+        doc.sketch_add_point(s, [0.08, 0.], &[]).unwrap();
+        doc.sketch_add_point(s, [0.08, 0.], &[]).unwrap();
+        let h = doc.hole_at_sketch_points(part, s, HoleSpec::default(), 0.04, Some(2.)).unwrap();
+        let body = build(&doc, h).unwrap_or_else(|e| panic!("axis {axis}: {e}"));
+        assert_eq!(body.hole_row.map(|r| r.entries), Some(2), "axis {axis} at {far}: two places, two holes; the third point is on the second");
+    }
+}

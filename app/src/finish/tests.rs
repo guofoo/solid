@@ -1977,3 +1977,28 @@ fn a_hole_depth_is_chosen_from_blind_and_through_all() {
     assert_eq!(apply_field(&mut s.doc, id, Field::Size(1), "Through All"), "Depth Through All");
     assert!(matches!(s.doc.item(id).unwrap().kind, Kind::Hole { depth: None, .. }));
 }
+
+#[test]
+fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
+    // Review F (UI thread): Sketch points used to search every display triangle in the
+    // command handler. It now takes the face the hole's placement resolved.
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+    s.hole_inputs.insert(1, mesh);
+    s.shown_hole_face = s.hole_face(2);
+    let face = s.shown_hole_face.as_ref().unwrap().0.face();
+    s.selection = vec![2];
+    s.props_item = Some(2);
+    let message = s.hole_points();
+    assert!(message.contains("now drills at the points of"), "{message}");
+    let sketch = s.doc.hole_sketch(2).unwrap();
+    assert_eq!(s.doc.sketch_hole_points(sketch).len(), 1);
+    // Without a resolved placement and without a saved name it waits, and searches nothing.
+    let _ = face;
+    assert!(s.doc.undo());
+    s.shown_hole_face = None;
+    s.selection = vec![2];
+    s.doc.set_pick_names(2, vec![None]);
+    assert_eq!(s.hole_points(), "Wait until the hole's face is measured, then press Sketch points again");
+}

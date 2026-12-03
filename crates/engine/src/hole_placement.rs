@@ -109,6 +109,11 @@ impl HolePlacement {
             .map(|anchor| (self.entry, anchor))
     }
 
+    /// The input face this placement resolved, as an index of its mesh.
+    pub fn face(&self) -> usize {
+        self.face as usize
+    }
+
     pub fn coordinates(&self, at: FacePick) -> P2 {
         let at = if self.named_entry { self.entry } else { at };
         let shift =

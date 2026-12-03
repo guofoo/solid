@@ -1677,3 +1677,23 @@ fn the_sketch_axes_take_relations_and_keep_their_fixed_coordinates() {
     let [a, b] = ends(&geometry, lookup(&geometry.curves, line).unwrap()).unwrap();
     assert!((a[0] - b[0]).abs() < 1e-8);
 }
+
+#[test]
+fn a_free_point_and_a_line_picked_together_go_in_one_delete_and_come_back_in_one_undo() {
+    // Review F, finding 8: the point stayed and went on supplying a hole position.
+    let (mut s, id) = rectangle();
+    let point = s.doc.sketch_add_point(id, [12., -4.], &[]).unwrap();
+    s.edit_sketch();
+    let line = s.doc.sketch_geometry(id).unwrap().curves[0].0;
+    s.editor.as_mut().unwrap().picked = vec![P(point), C(line)];
+    let before = s.doc.sketch_geometry(id).unwrap();
+    let message = s.delete_sketch_picks();
+    assert!(message.contains("Point 1"), "{message}");
+    let after = s.doc.sketch_geometry(id).unwrap();
+    assert!(s.doc.sketch_hole_points(id).is_empty(), "the point is gone");
+    assert!(!after.curves.iter().any(|c| c.0 == line), "the line is gone");
+    assert!(s.doc.undo());
+    let back = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(back.curves.len(), before.curves.len());
+    assert_eq!(s.doc.sketch_hole_points(id).len(), 1, "one Undo brings both back");
+}

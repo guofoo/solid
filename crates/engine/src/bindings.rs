@@ -543,7 +543,7 @@ impl Bindings {
                     shape: Default::default(), diameter: 0., depth: None,
                     feature: String::new(), sketch: String::new(), points: vec![], frame: None, reversed: false,
                 });
-                let (solid, ids) = holes.resolved(&mesh)?;
+                let (solid, ids) = holes.resolved(&mesh, stop)?;
                 self.sketch_hole_points = Some(ids);
                 *s = solid;
             }
