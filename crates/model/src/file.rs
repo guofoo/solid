@@ -233,7 +233,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = ROUND_EDGE_DIMENSIONS_SINCE;
+pub(crate) const VERSION: u64 = PLANE_PROJECTIONS_SINCE;
+const PLANE_PROJECTIONS_SINCE: u64 = 40;
 const ROUND_EDGE_DIMENSIONS_SINCE: u64 = 39;
 const CYLINDER_HOLE_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
@@ -310,7 +311,9 @@ impl Document {
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
         let round_edge_dimensions = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
-        let version = if round_edge_dimensions { ROUND_EDGE_DIMENSIONS_SINCE }
+        let plane_projections = self.sketches().filter_map(Item::sketch).any(|s| !s.projected_sources.is_empty());
+        let version = if plane_projections { PLANE_PROJECTIONS_SINCE }
+            else if round_edge_dimensions { ROUND_EDGE_DIMENSIONS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind,
                 Kind::Hole { radial: Some(_), .. } | Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. })) {
                 CYLINDER_HOLE_SINCE
@@ -971,8 +974,13 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         return Err("needs the name of the Up to Face target".into());
     }
     if let Kind::Sketch(sk)=&mut kind {
-        if !sk.part_curves.is_empty() && (sk.attachment.is_none() || !matches!(pick_names.first(),Some(Some(_)))) {
+        if !sk.part_curves.is_empty() && sk.attachment.is_none() {
+            if pick_names.len() != sk.part_curves.len() + 1 || pick_names[1..].iter().any(Option::is_none) {
+                return Err("needs a name for each projected part edge".into());
+            }
+        } else if !sk.part_curves.is_empty() && !matches!(pick_names.first(), Some(Some(_))) {
             sk.part_curves.clear();
+            sk.projected_sources.clear();
             sk.attachment = None;
             pick_names.clear();
             open_notes.push(format!("{name} uses its saved curves because its support face could not be read"));
@@ -1009,7 +1017,8 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             Kind::Mirror { .. } => !link.separate,
             _ => false,
         };
-        if version < planes::SINCE || !valid || !pick_names.is_empty() {
+        let projected = matches!(&kind, Kind::Sketch(sk) if !sk.projected_sources.is_empty());
+        if version < planes::SINCE || !valid || !pick_names.is_empty() && !projected {
             return Err("has an invalid plane link".into());
         }
     }

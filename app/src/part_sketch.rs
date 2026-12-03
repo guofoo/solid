@@ -55,6 +55,7 @@ fn compare_hits(p: P2, a: (&ProjectedEdge, f64), b: (&ProjectedEdge, f64)) -> st
     }
     b.0.boundary
         .cmp(&a.0.boundary)
+        .then_with(|| a.0.seen_edge_on.cmp(&b.0.seen_edge_on))
         .then_with(|| b.0.depth_at(p).total_cmp(&a.0.depth_at(p)))
 }
 
@@ -237,7 +238,7 @@ impl State {
     }
     pub(super) fn part_command(&mut self, action: Action) -> String {
         let Some(e) = &self.editor else {
-            return "Edit a sketch on a face first.".into();
+            return "Edit a sketch first.".into();
         };
         let id = e.id;
         if self.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {

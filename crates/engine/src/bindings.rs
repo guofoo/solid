@@ -514,6 +514,7 @@ impl Bindings {
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
+            Solid::OnPlane(on) => *s = self.prepare_plane_projection(on, hints, stop, build)?,
             Solid::OnFace(on) => {
                 use crate::SketchPlaneUse;
                 let face = self.resolve_face(on, hints, stop, build)?;
