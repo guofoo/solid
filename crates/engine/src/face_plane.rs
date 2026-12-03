@@ -187,6 +187,22 @@ impl Mesh {
         Some((name, grid, plane))
     }
 
+    /// A sketch only consumes a plane. A stored piece may now be the single
+    /// undivided face of the same generator (including its outline and copy).
+    pub(crate) fn sketch_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
+        self.face_index(name, "Sketch face", "Pick a flat face, then press Use Pick.").or_else(|reason| {
+            if !self.exact || name.ends.is_empty() { return Err(reason); }
+            let mut same = self.face_names.iter().enumerate().filter_map(|(i, n)| {
+                let n = n.as_ref()?;
+                (n.faces == name.faces).then_some((i, n))
+            });
+            match (same.next(), same.next()) {
+                (Some((i, n)), None) if n.ends.is_empty() => Ok(i),
+                _ => Err(reason),
+            }
+        })
+    }
+
     pub fn resolve_sketch_plane(
         &self,
         name: &PickName,
@@ -214,7 +230,7 @@ impl Mesh {
         // A plane chosen before a split follows all its coplanar pieces. A new
         // pick on a particular piece carries its border and must still find it.
         let piece = if self.exact && !name.ends.is_empty() {
-            Some(self.face_index(name, "Sketch face", "Pick a flat face, then press Use Pick.")?)
+            Some(self.sketch_face_index(name)?)
         } else { None };
         let mut support = None;
         for (i, face) in self.face_info.iter().enumerate() {

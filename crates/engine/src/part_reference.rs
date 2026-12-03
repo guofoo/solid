@@ -258,7 +258,7 @@ impl Mesh {
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        let selected = self.named_face_index(face).ok().map(|i| i as u32);
+        let selected = self.sketch_face_index(face).ok().map(|i| i as u32);
         if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }

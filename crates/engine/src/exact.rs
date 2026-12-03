@@ -330,11 +330,15 @@ impl Exact {
                 }
             }
         }
+        let curve_labels: HashMap<_, _> = named_faces.values().filter_map(|p| {
+            Some((p.faces.first()?, p.curve_labels.first()?.as_deref()?))
+        }).collect();
+        let face_words = |f: &crate::SurfaceName, curve: Option<&str>| Some(crate::FaceWords::new(
+            f, owners.get(&f.item)?, curve.or_else(|| curve_labels.get(f).copied()).map(str::to_owned),
+            vertical.get(f).copied(), |repeat| owners.get(&repeat).map(|label| (*label).clone()),
+        ));
         let explain = |name: &mut crate::PickName| {
-            if let Some(words) = name.words(|f,curve| Some(crate::FaceWords::new(
-                f, owners.get(&f.item)?, curve.map(str::to_owned), vertical.get(f).copied(),
-                |repeat| owners.get(&repeat).map(|label| (*label).clone()),
-            ))) { name.description = words; }
+            if let Some(words) = name.words(face_words) { name.description = words; }
         };
         let mut ids = HashMap::new();
         if extrusion_next_faces {
@@ -516,12 +520,25 @@ impl Exact {
         }
         // An original, unqualified face still reports a split. A new pick on a
         // piece can distinguish it by the generating surfaces along its boundary.
-        for (id, border) in names::piece_borders(&properties.edges, &named_faces, &face_origins) {
-            if let Some(n) = &mut mesh.face_names[ids[&id] as usize] {
-                n.ends = vec![border];
+        let borders = names::piece_borders(&properties.edges, &named_faces, &face_origins);
+        let mut uses = HashMap::new();
+        for (id, border) in &borders {
+            for side in border {
+                *uses.entry((&named_faces[id].faces, side)).or_insert(0usize) += 1;
             }
         }
         for name in mesh.face_names.iter_mut().chain(&mut mesh.edge_names).flatten() { explain(name); }
+        for (id, border) in &borders {
+            if let Some(n) = &mut mesh.face_names[ids[id] as usize] {
+                // For display prefer one border of the original stock unique to this piece.
+                // Matching always uses the complete border, regardless of its description.
+                let side = border.iter().filter(|f| uses[&(&n.faces, *f)] == 1)
+                    .min_by_key(|f| f.item != n.faces[0].item);
+                let visible = side.map(std::slice::from_ref).unwrap_or(border);
+                if let Some(words) = n.words_at_border(visible, face_words) { n.description = words; }
+                n.ends = vec![border.clone()];
+            }
+        }
         for edge in &mut mesh.part_edges { explain(&mut edge.name); }
         mesh.volume = volume;
         mesh.area = area;

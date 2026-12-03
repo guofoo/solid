@@ -57,6 +57,14 @@ impl PickName {
 
     pub fn words(
         &self,
+        face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
+    ) -> Option<String> {
+        self.words_at_border(self.ends.first().map(Vec::as_slice).unwrap_or_default(), face)
+    }
+
+    pub(crate) fn words_at_border(
+        &self,
+        border: &[SurfaceName],
         mut face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
     ) -> Option<String> {
         let mut words = self
@@ -73,6 +81,11 @@ impl PickName {
             return Some(format!("the corner where {} meet", labels.join(", ")));
         }
         match words.as_slice() {
+            [one] if !border.is_empty() => {
+                let sides = border.iter().filter_map(|f| face(f, None)).map(|w| w.full()).collect::<Vec<_>>();
+                if sides.is_empty() { Some(one.full()) }
+                else { Some(format!("{}, the piece beside {}", one.full(), sides.join(" and "))) }
+            }
             [one] => Some(one.full()),
             [a, b] if self.faces[0].item == self.faces[1].item => {
                 Some(format!("{} edge ({} / {})", a.owner, a.short(), b.short()))
