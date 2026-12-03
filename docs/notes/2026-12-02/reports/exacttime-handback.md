@@ -136,3 +136,28 @@ The kernel crate's own tests were not run: no kernel module was touched.
 - Test: `tests/kept_answer.rs` builds 70 cubes joined (139 steps), then reads bounds and a
   mesh and asserts no `step.*` cost stage ran. Without the change it fails (94 booleans
   rebuilt).
+
+## The merge round (about 16:34), from the engineer's last message, and the fourth facade commit
+
+`exacttime` at `9febf57`, with `main` merged in. **Can this be merged: Yes.**
+
+- The hole groups of v0.31 and the balanced union now build one way: each group of 32 holes
+  is joined by `recipe::unite` (through `cut_tools`), as the separate outlines of a sketch
+  are, and every build has one allowance of 120 s of CPU.
+- A hundred blind holes: exact in 20 s of CPU, 28 to 29 s under load; now part of the
+  `many_holes` test.
+- `many_holes` under load (load 9 to 25, a full run of the model's tests beside it), three
+  of three passed: a hundred through 14.2, 21.3, 15.6 s; a hundred blind 20.1, 29.0, 28.4 s;
+  forty blind 5.8, 8.8, 8.3 s.
+- By the engineer's estimate 120 s on an efficiency core fits about 280 blind or 380
+  through holes. A sketch still takes at most 256 separate outlines.
+- The table of volumes against `main`: the branch's nine lines and nothing else; on the
+  merged build, "32 bodies, all as recorded".
+- All 31 demo scripts; the whole suite, 1,584 passed, 0 failed, 6 ignored (one is a timing
+  printout); the facade's tests, 23 passed.
+
+**The architect's review of `65b2865`** (the stamp asked for in the first review): eight
+lines in `Worker::run`; on the path that skips the steps, the clock is advanced and the
+answer's body is stamped as used, as the loop did. Its test (`tests/kept_used.rs`) fails
+without it. Read in full. Accepted. Merged into `main` as `fb5618c`, after `upto`
+(`f094521`); the merged tree builds, and the release check runs on it.
