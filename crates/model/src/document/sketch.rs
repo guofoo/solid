@@ -272,8 +272,6 @@ impl Sketch {
         use Constraint::*;
         let reference = match dimension {
             Distance(_, point, _) => vec![point],
-            Length(line, _) => self.rectangle_side_start(line)
-                .or_else(|| self.curve(line)?.ends().map(|(start, _)| start)).into_iter().collect(),
             DistanceToLine(_, line, _) | DiameterToLine(_, line, _) | Angle(_, line, _) => {
                 self.curve(line).into_iter().flat_map(loops::curve_points).collect()
             }
