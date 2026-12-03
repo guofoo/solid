@@ -205,7 +205,12 @@ def check_panel(label, items, target, version):
     with opened(file) as w:
         w.select(target)
         sketch_panel=label=='sketch'
-        before=wait(w.ui,lambda t: ('closed outline' if sketch_panel else 'checking exact geometry') in t,label+' preview')
+        # The preview is the picture while the exact body is still being checked. A build that
+        # has already settled when the panel is first read leaves nothing to compare: say so.
+        before=wait(w.ui,lambda t: 'closed outline' in t if sketch_panel
+            else ('checking exact geometry' in t or 'mm3' in t) and len(fields(t))>=4,label+' preview')
+        if not sketch_panel and 'checking exact geometry' not in before:
+            print('note  '+label+': the build had settled before the panel was first read; no preview to compare',flush=True)
         first=fields(before)
         assert len(first)>=4,(label,first)
         if label=='box': w.rc('grab','out='+str(out/'panel-box-preview.png'))

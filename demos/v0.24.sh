@@ -244,6 +244,7 @@ with opened(bracket,'bracket') as w:
     w.expect('text_field ="Plane 1"')
     w.press('Sketch on Face')
     w.expect('Finish Sketch')
+    w.expect('Pick a support edge or face')
     w.frame('sketch-frame')
     make_triangle(w,bounds)
     w.press('Extrude')
@@ -283,7 +284,9 @@ with opened(bracket,'bracket') as w:
     equal_volume(w,87480)
     w.press('Save')
     w.expect('Saved ')
-    assert json.loads(bracket.read_bytes())['version']==19
+    saved=json.loads(bracket.read_bytes())
+    assert saved['version']==41
+    assert any(i.get('sketch',{}).get('part_curves') for i in saved['items'])
 with opened(bracket,'bracket-reopen') as w:
     selected(w,'Mirror 1')
     equal_volume(w,87480)
@@ -317,6 +320,7 @@ with opened(base,'base') as w:
     w.expect(', 25,')
     w.press('Save')
     w.expect('Saved ')
+    assert json.loads(base.read_bytes())['version']==19
 with opened(base,'base-reopen') as w:
     selected(w,'Extrude 1')
     equal_volume(w,v)

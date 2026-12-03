@@ -71,6 +71,8 @@ pub struct Sketch {
     pub(crate) arc_through: BTreeMap<CurveId, P2>,
     pub(crate) explicit_closures: BTreeSet<OutlineId>,
     pub(crate) patterns: Vec<SketchPattern>,
+    /// Projected references saved by curve. None means an edge-on projection on the attached face's body.
+    pub(crate) projected_sources: BTreeMap<CurveId, Option<ItemId>>,
 }
 
 enum SketchEdit<'a> {
@@ -102,6 +104,7 @@ impl Sketch {
             arc_through: Default::default(),
             explicit_closures: Default::default(),
             patterns: Vec::new(),
+            projected_sources: Default::default(),
         }
     }
     pub(crate) fn minimum_ids(&self) -> SketchIds {
@@ -221,16 +224,18 @@ impl Sketch {
             [Constraint::Length(line, _)] => self.rectangle_side_start(*line),
             _ => None,
         };
-        let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
+        let (reference, construction) = match edit {
+            Some(SketchEdit::Dimension(_)) => self.dimension_anchors(relations[0]),
+            _ => (Vec::new(), Vec::new()),
+        };
+        let anchors: Vec<_> = reference.iter().chain(&construction).copied().collect::<BTreeSet<_>>().into_iter().collect();
+        let held: Vec<_> = self.points.iter().map(|&(p, _)| p)
+            .filter(|p| !moving.contains(p) || anchors.binary_search(p).is_ok()).collect();
+        let still = [&held[..], &anchors, &construction, &reference, rectangle_start.as_slice()];
         if linked.len() > 1 {
-            // Prefer leaving other points still. An attached endpoint may need to
-            // follow an Equal arc too. Keep the tangent guides for either solve.
-            let mut trial = self.clone();
-            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius)) {
-                *self = trial;
-                return Ok(profile);
-            }
-            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &[], radius));
+            // A shared radius may need to move an attached endpoint. Keep the tangent
+            // guides even when none of the temporary point holds can be kept.
+            return self.solve_prefer_points(first[2], &still, radius, radius);
         }
         if let Some(SketchEdit::Relations(added)) = edit {
             if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
@@ -238,19 +243,46 @@ impl Sketch {
                 return Ok(profile);
             }
         }
-        // Validate the profile on the candidate too. A rejected trial must not change
-        // even a stored arc through-point used by the subsequent free solve.
-        for points in [&held[..], rectangle_start.as_slice()] {
-            if points.is_empty() {
+        self.solve_prefer_points(first[2], &still, radius, None)
+    }
+
+    fn solve_prefer_points(
+        &mut self, first: u64, holds: &[&[PointId]], radius: Option<CurveId>, final_radius: Option<CurveId>,
+    ) -> Result<Profile, String> {
+        // Validate each candidate before accepting it. A failed attempt leaves the
+        // pose, including any stored arc through-point, available to the next one.
+        for (i, &points) in holds.iter().enumerate() {
+            if points.is_empty() || holds[..i].contains(&points) {
                 continue;
             }
             let mut trial = self.clone();
-            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first[2], points, radius)) {
+            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first, points, radius)) {
                 *self = trial;
                 return Ok(profile);
             }
         }
-        self.solve_with(false, |g| g.solve_edit(None, first[2]))
+        self.solve_with(false, |g| if final_radius.is_some() {
+            g.solve_edit_holding(first, &[], final_radius)
+        } else {
+            g.solve_edit(None, first)
+        })
+    }
+
+    fn dimension_anchors(&self, dimension: Constraint) -> (Vec<PointId>, Vec<PointId>) {
+        use Constraint::*;
+        let reference = match dimension {
+            Distance(_, point, _) => vec![point],
+            DistanceToLine(_, line, _) | DiameterToLine(_, line, _) | Angle(_, line, _) => {
+                self.curve(line).into_iter().flat_map(loops::curve_points).collect()
+            }
+            _ => Vec::new(),
+        };
+        let construction = self.construction.iter()
+            .filter(|&&id| !self.guides.contains(&id))
+            .filter_map(|&id| self.curve(id))
+            .flat_map(loops::curve_points)
+            .collect::<BTreeSet<_>>().into_iter().collect();
+        (reference, construction)
     }
 
     fn rectangle_side_start(&self, line: CurveId) -> Option<PointId> {
@@ -608,7 +640,10 @@ impl Document {
         }
         // Removed curves lose their source names in the same undo step.
         let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();
-        for &i in removed.iter().rev() { sketch.part_curves.remove(i); }
+        for &i in removed.iter().rev() {
+            let (curve, _) = sketch.part_curves.remove(i);
+            sketch.projected_sources.remove(&curve);
+        }
         let changed = self.change(id, |item| {
             item.kind = Kind::Sketch(sketch);
             for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}

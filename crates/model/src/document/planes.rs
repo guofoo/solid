@@ -167,6 +167,7 @@ impl Document {
 
     pub fn sketch_has_support(&self, id: ItemId) -> bool {
         self.sketch_attachment(id).is_some()
+            || self.has_projected_part_references(id)
             || self
                 .item(id)
                 .is_some_and(|item| item.sketch().is_some() && item.plane_link.is_some())

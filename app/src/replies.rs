@@ -128,7 +128,11 @@ impl App {
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
         let mut checked = Vec::new();
+        let previous_revolve_notices = self.s.doc.revolve_notices().len();
         let (mut scene_changed, mut changed) = self.take_root_display(cx, &mut failures, &mut build_errors, &mut checked);
+        let revolve_notices: Vec<_> = self.s.doc.revolve_notices().iter().skip(previous_revolve_notices)
+            .filter_map(|&(id, note)| Some(format!("{}: {note}", self.s.doc.item(id)?.name))).collect();
+        changed |= !revolve_notices.is_empty();
         let update_history = scene_changed;
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
@@ -211,7 +215,10 @@ impl App {
         let has_failure = !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
         if has_failure {
+            failures.extend(revolve_notices);
             self.build_status(cx, failures.join(" "));
+        } else if !revolve_notices.is_empty() {
+            self.build_status(cx, revolve_notices.join(". "));
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
             self.show_status(cx, &failures.join(" "));
         }
@@ -339,6 +346,10 @@ impl App {
                 // Validation may already have supplied a current mesh for this recipe.
                 if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
                 if let Ok(mesh) = &result {
+                    if final_answer && !mesh.referenced_revolves().is_empty() {
+                        let rolled = self.s.rolled_rows();
+                        self.s.doc.observe_referenced_revolves(mesh, &rolled);
+                    }
                     let old = self.s.bodies.get(&id);
                     let large = solid_viewport::view::PreparedBody::needs_worker(mesh.indices.len() / 3, mesh.edges.len());
                     let has_pick = self.s.picks.iter().any(|p| p.body == id)

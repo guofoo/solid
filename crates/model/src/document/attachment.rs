@@ -40,6 +40,7 @@ pub(super) fn inverse(pose: Pose) -> Pose {
 impl Item {
     pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
         self.sketch().and_then(|s| s.attachment.as_ref()).map(|a| a.target).into_iter()
+            .chain(self.sketch().into_iter().flat_map(|s| s.projected_sources.values().copied().flatten()))
             .chain(self.sketch().and_then(|s| s.fixed_stock).map(|(stock, _)| stock))
             .chain(self.plane_link.map(|link| link.plane))
             .chain(self.reference_plane().into_iter().flat_map(|p| p.support.faces()).map(|f| f.target))
@@ -59,7 +60,7 @@ impl Document {
         std::iter::successors(Some(id), |&id| self.item(id).and_then(|_| self.parent_of(id)))
     }
 
-    fn root_and_pose(&self, id: ItemId) -> (ItemId, Pose) {
+    pub(super) fn root_and_pose(&self, id: ItemId) -> (ItemId, Pose) {
         self.ancestor_ids(id).fold((id, IDENTITY), |(_, pose), ancestor| {
             let pose = self.item(ancestor).map_or(pose, |item| {
                 compose_placements((item.position, item.rotation), pose)
@@ -124,6 +125,9 @@ impl Document {
         local: Pose,
     ) -> Result<String, String> {
         self.check_sketch_support(id, target)?;
+        if self.has_projected_part_references(id) {
+            return Err("Release the projected part edges before moving this sketch onto a face.".into());
+        }
         if self.item(id).and_then(Item::sketch).is_none() || !self.item(target).is_some_and(Item::is_body) {
             return Err("Select a sketch and pick a flat face.".into());
         }
@@ -217,10 +221,18 @@ impl Document {
     }
 
     pub fn sketch_plane_query(&self, id: ItemId) -> Option<Solid> {
+        let rolled = HashSet::new();
+        let bodies = self.projection_bodies(id, &rolled);
+        if !bodies.is_empty() {
+            return self.sketch_projection_query(id, &bodies, &rolled, &HashSet::new());
+        }
         self.on_sketch_support(id, SketchPlaneUse::Draw, &mut Sources::default())
     }
 
     pub(super) fn on_sketch_support(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
+        if self.has_projected_part_references(id) {
+            return self.on_sketch_projection(id, &[], &HashSet::new(), usage, sources);
+        }
         if let Some(link) = self.item(id)?.plane_link {
             return self.on_reference_plane(link.plane, self.parent_of(id), usage, sources);
         }
@@ -308,7 +320,7 @@ impl Document {
         // resolved by the worker, so their recipes must wrap the populated feature.
         let mut deferred = Vec::new();
         for (index, &id) in sketches.iter().enumerate() {
-            if let Some(frame) = self.base_plane_sketch_frame(id) {
+            if let Some(frame) = self.base_plane_sketch_frame(id).filter(|_| !self.has_projected_part_references(id)) {
                 feature = match frame.place_feature(SketchPlaneUse::Section { index, feature: Box::new(feature) }) {
                     Ok(placed) => placed,
                     Err(error) => return Solid::Invalid(error.message),

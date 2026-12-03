@@ -37,6 +37,7 @@ pub(crate) struct Bindings {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
     pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
+    pub referenced_revolves: Vec<(u64, bool)>,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub hole_command_input: Option<Arc<Mesh>>,
@@ -117,6 +118,11 @@ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
 }
 
 impl Mesh {
+    /// Whether the solved profile of each Revolve driven by part references reaches its axis.
+    pub fn referenced_revolves(&self) -> &[(u64, bool)] {
+        &self.referenced_revolves
+    }
+
     /// Last successfully resolved entry in the finishing feature's own frame.
     pub fn resolved_hole_entries(&self) -> impl Iterator<Item = (u64, FacePick, FacePick)> + '_ {
         self.resolved.iter().filter_map(|hint| {
@@ -525,6 +531,7 @@ impl Bindings {
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
+            Solid::OnPlane(on) => *s = self.prepare_plane_projection(on, hints, stop, build)?,
             Solid::OnFace(on) => {
                 use crate::SketchPlaneUse;
                 let face = self.resolve_face(on, hints, stop, build)?;
@@ -589,7 +596,24 @@ impl Bindings {
                 *s = solid;
             }
             Solid::Tagged { tag, solid } => {
+                let referenced_sketch = match solid.as_ref() {
+                    Solid::OnFace(on) => on.references.is_some(),
+                    Solid::OnPlane(on) => on.references.is_some(),
+                    _ => false,
+                };
                 self.prepare(solid, hints, stop, build)?;
+                if referenced_sketch {
+                    let mut feature = solid.as_ref();
+                    while let Solid::Placed { solid, .. } = feature { feature = solid; }
+                    let touching = match feature {
+                        Solid::Revolve { profile, plane, .. } =>
+                            profile.touches_revolve_axis(*plane, [[0., 0.], [0., 1.]]),
+                        Solid::RevolveAbout { profile, plane, axis, .. } =>
+                            profile.touches_revolve_axis(*plane, *axis),
+                        _ => None,
+                    };
+                    if let Some(touching) = touching { self.referenced_revolves.push((tag.item, touching)); }
+                }
                 // Each hole of a sketch is named by its point, so a reference to one hole
                 // stays on it when another point is added or deleted.
                 if let Some(ids) = self.sketch_hole_points.take() {

@@ -117,7 +117,9 @@ impl App {
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
-        let nested = if plan { s.nested_job() } else { s.selected_nested_job() };
+        let projecting = s.editor.as_ref().is_some_and(|e| !s.plane_projection_requested(e.id)
+            && !s.doc.projection_bodies(e.id, &s.rolled_rows()).is_empty());
+        let nested = if plan || projecting { s.nested_job() } else { s.selected_nested_job() };
         if let Some(mut job) = nested {
             job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
             if !job.bodies.is_empty() || s.nested_worker.is_some() {
@@ -171,6 +173,12 @@ impl App {
             if editor_changed { self.refresh_title(cx); }
         }
         self.show_revolve_question(cx);
+        if edited && !self.s.doc.revolve_notices().is_empty() {
+            let notice = self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
+                Some(format!("{}: {words}", self.s.doc.item(id)?.name))
+            }).collect::<Vec<_>>().join(". ");
+            self.build_status(cx, notice);
+        }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }
         self.cancel_stale_hole_points(cx);
@@ -245,7 +253,8 @@ impl App {
     }
 
     pub(crate) fn refresh_part_ready(&self, cx: &mut Cx) {
-        let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some());
+        let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some()
+            || self.s.plane_projection_requested(e.id));
         self.ui.widget(cx, ids!(part_ready)).set_visible(cx, attached.is_some());
         if let Some(editor) = attached {
             let help = if self.s.doc.item(editor.id).is_some_and(|item| item.is_fixed_face_sketch()) {
@@ -279,7 +288,8 @@ impl App {
         self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
-        self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
+        self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e| e.on_picked_face
+            || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {

@@ -60,7 +60,7 @@ mod mesh_pick;
 mod edge_set;
 pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{RoundDistance, RoundDistanceFrom, RoundMeasure, ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
-pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
+pub use face_plane::{FaceGrid, OnFace, OnPlane, ProjectionFrame, ProjectionStock, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
 pub mod sketch_trace;
@@ -201,6 +201,7 @@ pub enum Solid {
     /// Resolve a stocked extrusion end on the worker before evaluating its Boolean.
     ExtrudeUntil { stock: Box<Solid>, tool: Box<Solid>, mode: BoolMode, end: ExtrusionLimit },
     OnFace(Box<OnFace>),
+    OnPlane(Box<OnPlane>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
     Invalid(String),
@@ -333,6 +334,7 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    pub(crate) referenced_revolves: Vec<(u64, bool)>,
     pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,

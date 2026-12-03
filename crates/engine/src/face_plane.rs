@@ -76,6 +76,47 @@ impl OnFace {
     }
 }
 
+/// A sketch projected from one or more named bodies, with an independent drawing plane.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OnPlane {
+    pub revision: u64,
+    pub frame: ProjectionFrame,
+    pub stocks: Vec<ProjectionStock>,
+    pub usage: SketchPlaneUse,
+    pub sketch: String,
+    pub references: Option<Arc<crate::ReferenceSketch>>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ProjectionFrame {
+    Fixed(SketchFrame),
+    Reference(Box<OnFace>),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ProjectionStock {
+    /// The body originally chosen, even when a later operation supplies today's surface.
+    pub owner: u64,
+    pub source: SketchSource,
+    pub placement: (P3, P3),
+}
+
+impl OnPlane {
+    pub fn same_projection(&self, other: &Self) -> bool {
+        let same_frame = match (&self.frame, &other.frame) {
+            (ProjectionFrame::Fixed(a), ProjectionFrame::Fixed(b)) => a == b,
+            (ProjectionFrame::Reference(a), ProjectionFrame::Reference(b)) => {
+                a.same_support_grid(b) && a.usage == b.usage
+            }
+            _ => false,
+        };
+        same_frame && self.stocks.len() == other.stocks.len() && self.stocks.iter().zip(&other.stocks).all(|(a, b)| {
+            a.owner == b.owner && a.source.body == b.source.body && a.source.omitted == b.source.omitted
+                && a.placement == b.placement
+        })
+    }
+}
+
 /// Which input of a recipe receives the evaluated sketch frame.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum SketchPlaneUse {
