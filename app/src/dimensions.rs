@@ -98,6 +98,13 @@ pub(super) fn hit_datum(at: P2, reach: f64, project: impl Fn(P2) -> Option<P2>) 
     }), reach)
 }
 
+pub(super) fn prefer_point(hit: Option<Pick>, datum: Option<Pick>) -> Option<Pick> {
+    match (hit, datum) {
+        (Some(Pick::Curve(_)), Some(Pick::Datum(SketchDatum::Origin))) => datum,
+        _ => hit.or(datum),
+    }
+}
+
 pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
     if !additive || hit.is_none() {
         picked.clear();
@@ -164,7 +171,9 @@ impl State {
         }
     }
     pub fn pick_sketch_label(&mut self, label: u32, plane_hit: Option<(P2, f64)>, shift: bool) -> Result<String, &'static str> {
-        self.pick_label_with(label, shift, |g| plane_hit.and_then(|(p, reach)| hit(g, p, reach)))
+        self.pick_label_with(label, shift, |g| plane_hit.and_then(|(p, reach)| {
+            prefer_point(Some(hit(g, p, reach)?), hit_datum(p, reach, Some))
+        }))
     }
 
     pub fn pick_label_with(&mut self, label: u32, shift: bool, hit: impl FnOnce(&SketchGeometry) -> Option<Pick>) -> Result<String, &'static str> {
@@ -182,8 +191,10 @@ impl State {
             .and_then(|e| self.pick_geometry(e.id))
             .and_then(|g| hit(&g, p, reach));
         let datum = hit_datum(p, reach, Some);
-        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift,datum.is_none()) { return msg } }
-        self.select_sketch(pick.or(datum), shift)
+        if pick.is_none() && datum != Some(Pick::Datum(SketchDatum::Origin)) {
+            if let Some(msg) = self.pick_source_at(p, reach, shift, datum.is_none()) { return msg; }
+        }
+        self.select_sketch(prefer_point(pick, datum), shift)
     }
 }
 
@@ -255,6 +266,17 @@ impl Command {
             let mut fixed: std::collections::HashSet<_> = g.constraints.iter().filter_map(|(_, c)| {
                 if let Constraint::Fix(id) = c { Some(*id) } else { None }
             }).collect();
+            loop {
+                let before = fixed.len();
+                for (_, constraint) in &g.constraints {
+                    if let Constraint::Coincident(a, b) = *constraint {
+                        if fixed.contains(&a) || fixed.contains(&b) {
+                            fixed.extend([a, b]);
+                        }
+                    }
+                }
+                if fixed.len() == before { break; }
+            }
             let mut add = Vec::new();
             for pick in picks {
                 let P(id) = *pick else { return Err(self.need().into()) };

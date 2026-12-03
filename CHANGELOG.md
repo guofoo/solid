@@ -2,6 +2,30 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+
+- In **Line**, type a length and optional angle, then press Return to place the next
+  segment. Keep typing or clicking along the same chain. Returning to the first
+  corner closes the outline and keeps each typed dimension. Escape or double-click
+  at the last corner to keep it as an open path.
+- The sketch origin, endpoints and centres take priority over curves when you pick.
+  A point snapped to the origin keeps a removable **Coincident** relation. This
+  also anchors a Centre Rectangle, a circle or either centre of a slot.
+- In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
+  in the last field to make the copies. Turn on **Second direction** to make a grid.
+  Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
+  geometry and relations. Selecting an older row's seed or copy explains why Count
+  and Spacing are unavailable. Sketches with editable patterns use file version 31.
+- Sketch Row and Sketch Ring explain what to pick if the selection includes a
+  free-standing hole position. A ring takes the sketch origin, a curve endpoint
+  or a curve centre as its centre.
+- A part's size, position and rotation fields are hidden while you edit a sketch.
+- **Extrude Cut** from a free reference plane finds the part by itself when there is
+  one part or the cut reaches only one. If it reaches several, the status names
+  them and asks you to Shift-select the part to cut.
+- Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
+  its straight sides stay parallel.
+
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
 - Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
@@ -75,6 +99,23 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Known problems**
 
+- Found by a review of this release and of v0.31 (eleven confirmed faults, all in repair):
+  - **A second Quit can still lose an edit**: when the recovery copy that a held Quit asks
+    for cannot be written, a second Quit ends the app and says the copy is kept.
+  - **Up to Next can take a sliver out of a round wall behind the first** and call the part
+    exact: 0.0018 mm3 from a sphere, where a second outline of the same cut needed more
+    depth than the gap allowed. It should have been refused.
+  - **A half or a quarter Revolve of a ring whose bore is a few millionths of a millimetre
+    wide** loses its inner face and reads exact with a volume too small by about one part
+    in ten million. A full turn is right.
+  - **A Hole at a sketch point** next to the opening of a round bore can drill a notch
+    though the point is in air, and a point just inside a round rim can be refused,
+    depending on where round the rim it is. On a part very far from the origin, two holes
+    close together can become one.
+  - A Hole added after a Mirror that needed its copies combined one at a time makes the
+    part approximate. A pattern that joins two pieces and leaves another loose does not
+    say so. Delete with a point and a line selected in a sketch removes only the line. A
+    build stopped by its watchdog says it used two minutes of processor time.
 - Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
   its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
   the build says "the exact surface failed its triangle check". A full turn or a quarter

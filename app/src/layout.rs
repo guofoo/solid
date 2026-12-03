@@ -275,11 +275,17 @@ script_mod! {
                                 copy_row_fields := View{width: Fill height: Fit flow: Down spacing: 4
                                     Row{copy_spacing_label := Caption{text: "Spacing"} copy_spacing := Field{}}
                                     Row{copy_direction_label := Caption{text: "Direction"} copy_direction := Field{empty_text: "X, Y or Line"} choose_copy_direction := ChoiceButton{visible: true a11y_name: "Choose direction"}}
+                                    copy_grid := CheckBox{text: "Second direction"}
+                                    copy_grid_fields := View{visible: false width: Fill height: Fit flow: Down spacing: 4
+                                        Row{Caption{text: "Second Count"} copy_second_count := Field{}}
+                                        Row{Caption{text: "Second Spacing"} copy_second_spacing := Field{}}
+                                    }
                                 }
                                 Row{copy_apply := Button{text: "Apply Row"} copy_cancel := Button{text: "Cancel"}}
                             }
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
+                            legacy_row_note := PropertyNote{visible: false text: "This older row has no saved Count or Spacing. Its copies still follow the original."}
                             note_row := View{
                                 width: Fill height: 42
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
@@ -337,14 +343,16 @@ script_mod! {
                                         build_state := PropertyNote{}
                                     }
                                 }
-                                position_heading := Heading{width: Fill text: "Position (mm)"}
-                                Row{Caption{text: "X"} pos_x := Field{}}
-                                Row{Caption{text: "Y"} pos_y := Field{}}
-                                Row{Caption{text: "Z"} pos_z := Field{}}
-                                Heading{text: "Rotation (degrees)"}
-                                Row{Caption{text: "X"} rot_x := Field{}}
-                                Row{Caption{text: "Y"} rot_y := Field{}}
-                                Row{Caption{text: "Z"} rot_z := Field{}}
+                                placement_fields := View{width: Fill height: Fit flow: Down spacing: 4
+                                    position_heading := Heading{width: Fill text: "Position (mm)"}
+                                    Row{Caption{text: "X"} pos_x := Field{}}
+                                    Row{Caption{text: "Y"} pos_y := Field{}}
+                                    Row{Caption{text: "Z"} pos_z := Field{}}
+                                    Heading{text: "Rotation (degrees)"}
+                                    Row{Caption{text: "X"} rot_x := Field{}}
+                                    Row{Caption{text: "Y"} rot_y := Field{}}
+                                    Row{Caption{text: "Z"} rot_z := Field{}}
+                                }
                                 density_row := Row{Label{text: "Density (g/cm³)"} density := Field{}}
                                 density_source := PropertyNote{visible: false}
                                 colour_heading := Heading{text: "Colour"}

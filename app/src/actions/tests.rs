@@ -3,6 +3,36 @@ use crate::tests;
 use crate::tests::widget_tree_without_a_window;
 
 #[test]
+fn part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after_finish() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![body];
+    app.document_changed(&mut cx);
+    assert!(app.ui.view(&cx, ids!(placement_fields)).visible());
+    let shown = app.s.shown_fields.clone();
+    app.s.new_sketch(solid_engine::Plane::Xy);
+    app.s.selection = vec![body];
+    app.refresh_selection_panels(&mut cx);
+    assert!(!app.ui.view(&cx, ids!(placement_fields)).visible());
+    assert!(!app.ui.view(&cx, ids!(param0_row)).visible());
+    assert!(!app.s.shown_fields.iter().any(|(_, field, _)| matches!(field, Field::Position(_) | Field::Rotation(_) | Field::Size(_))));
+    let before = app.s.doc.item(body).cloned().unwrap();
+    for (_, field, shown) in shown {
+        if matches!(field, Field::Position(_) | Field::Rotation(_) | Field::Size(_)) {
+            assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, field, &shown).is_none());
+        }
+    }
+    assert_eq!(app.s.doc.item(body), Some(&before));
+    app.s.finish_sketch();
+    app.s.selection = vec![body];
+    app.document_changed(&mut cx);
+    assert!(app.ui.view(&cx, ids!(placement_fields)).visible());
+    assert!(app.ui.view(&cx, ids!(param0_row)).visible());
+    assert!(FieldExit::Return("150".into()).finish_displayed(&mut app.s, body, Field::Position(0), "0").is_some());
+    assert_eq!(app.s.doc.item(body).unwrap().position[0], 150.);
+}
+
+#[test]
 fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch_mode() {
     use solid_viewport::Snap;
     let (mut cx, mut app) = widget_tree_without_a_window();
@@ -17,7 +47,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(
                 view.widget_uid(),
-                ViewportAction::SketchClick { point, reach: 0.5, snap: Snap::Free, additive: false },
+                ViewportAction::SketchClick { point, reach: 0.5, snap: Snap::Free, additive: false, double: false },
             )
         });
         app.handle_actions(cx, &actions);
