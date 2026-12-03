@@ -81,7 +81,7 @@ fn a_new_hole_on_the_vented_cover_makes_its_row_and_ends_exact() {
 
 #[test]
 fn a_mirror_of_a_hole_on_the_cover_makes_its_row() {
-    let (mut cx, mut app, dir) = open("cover-mirror-timeout");
+    let (mut cx, mut app, dir) = open_edited("cover-mirror-timeout", "-mirror", |text| text);
     until(&mut cx, &mut app, "the cover is exact", exact);
     let hole = named(&app, "Hole 2").unwrap();
     app.s.selection = vec![hole];
