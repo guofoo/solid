@@ -33,7 +33,7 @@ impl Profile {
     }
 
     pub(crate) fn revolve_sketch(&self, plane: Plane, axis: [P2; 2], stop: &dyn Fn() -> bool)
-        -> Result<(cad::Sketch, P3, P3), BuildError>
+        -> Result<(cad::Sketch, P3, P3, Profile), BuildError>
     {
         let simple = self.simple_outlines(stop)?;
         let (issue, anchors) = simple.mesh_contacts(stop)?;
@@ -44,7 +44,7 @@ impl Profile {
             o.contour(false, stop).map(|(shape, _)| shape)
         }).collect::<Result<Vec<_>, BuildError>>()?;
         if shapes.is_empty() { return Err(BuildError::new("The sketch is empty")); }
-        Ok((cad::Sketch::new(shapes), at, rotate))
+        Ok((cad::Sketch::new(shapes), at, rotate, radial))
     }
 
     fn radial_geometry(&self, plane: Plane, [a, b]: [P2; 2], anchors: Option<&[Vec<Anchor>]>, stop: &dyn Fn() -> bool)
@@ -104,5 +104,38 @@ impl Profile {
             [side * (dy * u[i] - dx * v[i]), dx * u[i] + dy * v[i], side * n[i], a[0] * u[i] + a[1] * v[i]]
         }));
         Ok((Profile { outlines }, at, rotate))
+    }
+}
+
+impl Outline {
+    /// The radial first moment of the section times its angle is the swept volume.
+    /// Integrate each chord exactly, then add each signed circular segment's moment.
+    /// A straight edge on the axis sweeps no face; every other edge sweeps one.
+    pub(crate) fn partial_turn(&self, angle: f64) -> (f64, usize, Vec<f64>) {
+        let mut moment = 0.;
+        let mut faces = 2; // end caps
+        let mut cylinders = Vec::new();
+        for edge in super::boundary(self) {
+            let [a, b] = match edge {
+                super::Boundary::Line(a, b) => {
+                    if a[0] == b[0] {
+                        if a[0] == 0. { continue; }
+                        cylinders.push(a[0]);
+                    }
+                    [a, b]
+                }
+                super::Boundary::Round(arc) => {
+                    let half = 0.5 * arc.sweep;
+                    let area = 0.5 * arc.radius.powi(2) * (arc.sweep - arc.sweep.sin());
+                    let half_chord = arc.radius * half.sin();
+                    moment += arc.center[0] * area
+                        + (2. / 3.) * half_chord.powi(3) * (arc.start + half).cos();
+                    arc.endpoints
+                }
+            };
+            faces += 1;
+            moment += (b[1] - a[1]) * (a[0]*a[0] + a[0]*b[0] + b[0]*b[0]) / 6.;
+        }
+        (moment.abs() * angle.to_radians(), faces, cylinders)
     }
 }

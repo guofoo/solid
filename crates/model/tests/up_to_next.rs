@@ -13,7 +13,13 @@ fn final_build(doc: &Document, id: ItemId) -> Result<Arc<Mesh>, BuildError> {
     let worker = DisplayWorker::new(move || {
         let _ = wake.send(());
     });
-    worker.submit(Job { revision: 1, bodies: vec![(id, doc.tagged_solid_of(id).unwrap())] });
+    build_on(&worker, &events, 1, doc, id)
+}
+
+fn build_on(worker: &DisplayWorker, events: &mpsc::Receiver<()>, revision: u64, doc: &Document, id: ItemId)
+    -> Result<Arc<Mesh>, BuildError>
+{
+    worker.submit(Job { revision, bodies: vec![(id, doc.tagged_solid_of(id).unwrap())] });
     let deadline = Instant::now() + Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
     loop {
         while let Some((mut built, finished)) = worker.poll() {
@@ -295,4 +301,171 @@ fn a_round_backing_that_the_tool_just_grazes_cannot_be_cut_as_a_second_wall() {
         let after = exact(&doc, cut).volume;
         assert!((before - after - (32. + 32. * std::f64::consts::PI)).abs() < 0.0005);
     }
+}
+
+#[test]
+fn a_tool_grazing_a_spherical_second_wall_never_nicks_it() {
+    use solid_engine::Segment;
+    use std::f64::consts::PI;
+    let mut doc = Document::new();
+    let base = block(&mut doc, [100., 100., 2.], [0., 0., 1.]);
+    let step = block(&mut doc, [10., 10., 34.], [-30., 0., 19.]);
+    let profile = doc.add_sketch(Plane::Xy);
+    let hemisphere =
+        |r: f64| Outline::Path { start: [0., -r], segments: vec![Segment::Arc { through: [r, 0.], to: [0., r] }] };
+    let arc = doc.try_sketch_add(profile, hemisphere(10.)).unwrap();
+    let sphere = doc.revolve(profile, 360.).unwrap();
+    doc.set_position(sphere, [15., 0., 18.]);
+    let stock = doc.combine(CombineMode::Union, &[base, step, sphere]).unwrap();
+    let sketch = doc.add_sketch_placed(Plane::Xy, [0., 0., -3.], [0.; 3]).unwrap();
+    let drill = |center| Outline::Circle { center, radius: 5. };
+    let hole = doc.try_sketch_add(sketch, drill([0.; 2])).unwrap();
+    doc.try_sketch_add(sketch, Outline::Circle { center: [-30., 0.], radius: 2. }).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, 1.).unwrap();
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+    let (wake, events) = mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = wake.send(());
+    });
+    let mut revision = 0;
+    // Keep the stock in the exact worker's cache while the drill moves around
+    // the silhouette. At 13 degrees and 0.01 overlap this is the reviewer's part.
+    let theta = 13_f64.to_radians();
+    let (x, y) = (14.99 * theta.cos(), 14.99 * theta.sin());
+    doc.set_position(sphere, [x, y, 18.]);
+    for r in [10., 12.] {
+        doc.sketch_set(profile, arc, hemisphere(r));
+        for angle in [0_f64, 13., 45., 90.] {
+            let (s, c) = angle.to_radians().sin_cos();
+            for overlap in [0.001, 0.01, 0.03, -0.001, -0.01, -0.05] {
+                doc.sketch_set(sketch, hole, drill([x - (r + 5. - overlap) * c, y - (r + 5. - overlap) * s]));
+                revision += 1;
+                let actual = build_on(&worker, &events, revision, &doc, cut);
+                if overlap > 0. {
+                    let reason = actual
+                        .err()
+                        .unwrap_or_else(|| panic!("sphere R{r}, {angle}°, overlap {overlap} was cut"))
+                        .message;
+                    assert!(
+                        reason.contains("Revolve 1")
+                            && reason.contains("again")
+                            && reason.contains("Blind or Up to Face"),
+                        "{reason}"
+                    );
+                } else {
+                    let body = actual.unwrap();
+                    let volume = 23400. + 4. / 3. * PI * r.powi(3) - 194. * PI;
+                    assert!(
+                        body.exact && (body.volume - volume).abs() < 0.0005,
+                        "sphere R{r}, {angle}°, clearance {}: {}, expected {volume}",
+                        -overlap,
+                        body.volume
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_second_cone_torus_or_spline_wall_is_protected_with_one_or_two_outlines() {
+    use solid_engine::Segment;
+    use std::f64::consts::PI;
+    for shape in ["cone", "torus", "spline loft", "transverse cylinder"] {
+        let mut doc = Document::new();
+        let plate = block(&mut doc, [100., 100., 2.], [0., 0., 1.]);
+        let step = block(&mut doc, [10., 10., 34.], [-30., 0., 19.]);
+        let (rear, rear_volume, x) = if shape == "spline loft" {
+            // Offset circular sections: the kernel skins a rational spline side.
+            let mut sections = Vec::new();
+            for (y, x, radius) in [(0., 0., 8.), (8., 2., 6.)] {
+                let sk = doc.add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3]).unwrap();
+                doc.try_sketch_add(sk, Outline::Circle { center: [x, 0.], radius }).unwrap();
+                sections.push(sk);
+            }
+            (doc.loft(&sections).unwrap(), 8. * PI * (64. + 48. + 36.) / 3., 6.)
+        } else if shape == "transverse cylinder" {
+            let sk = doc.add_sketch(Plane::Xz);
+            doc.try_sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 10. }).unwrap();
+            (doc.extrude(sk, 8.).unwrap(), 800. * PI, 14.999)
+        } else if shape == "torus" {
+            let sk = doc.add_sketch(Plane::Xy);
+            doc.try_sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 10. }).unwrap();
+            let cylinder = doc.extrude(sk, 8.).unwrap();
+            let rounded = doc.fillet(cylinder, 2., vec![[10., 0., 0.]]).unwrap();
+            // Revolve the quarter-circle on the lower rim. The tool reaches its
+            // toroidal blend while missing the flat end of radius 8 entirely.
+            let lost = PI * (72. - 16. / 3. - 16. * PI);
+            (rounded, 800. * PI - lost, 14.)
+        } else {
+            let sk = doc.add_sketch(Plane::Xy);
+            let outline = Outline::Path {
+                start: [0., -4.],
+                segments: [[10., -4.], [6., 4.], [0., 4.]].map(|to| Segment::Line { to }).into(),
+            };
+            doc.try_sketch_add(sk, outline).unwrap();
+            (doc.revolve(sk, 360.).unwrap(), 8. * PI * (100. + 60. + 36.) / 3., 8.)
+        };
+        doc.set_position(rear, [x, 0., 18.]);
+        let stock = doc.combine(CombineMode::Union, &[plate, step, rear]).unwrap();
+        let input = exact(&doc, stock);
+        let original = input.volume;
+        let rear_faces: Vec<_> = input
+            .face_info
+            .iter()
+            .enumerate()
+            .filter(|(_, face)| face.normal.is_none())
+            .map(|(i, _)| input.face_description(i).map(str::to_owned).unwrap_or_else(|| format!("face {}", i + 1)))
+            .collect();
+        assert!((original - 23400. - rear_volume).abs() < 0.0005, "{shape}, stock {original}");
+        let sk = doc.add_sketch_placed(Plane::Xy, [0., 0., -3.], [0.; 3]).unwrap();
+        doc.try_sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+        let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, 1.).unwrap();
+        doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+        let removed = original - exact(&doc, cut).volume;
+        assert!((removed - 50. * PI).abs() < 0.0005, "{shape}, one outline removed {removed}");
+        doc.try_sketch_add(sk, Outline::Circle { center: [-30., 0.], radius: 2. }).unwrap();
+        if shape == "torus" {
+            // The top of the lower fillet approaches the cylindrical silhouette.
+            doc.set_position(rear, [14.999, 0., 18.]);
+        }
+        let reason = final_build(&doc, cut).err().unwrap_or_else(|| panic!("{shape}: re-entry accepted")).message;
+        assert!(
+            reason.contains("Blind or Up to Face")
+                && rear_faces.iter().any(|face| reason.contains(&format!("({face})"))),
+            "{shape}: {reason}"
+        );
+        doc.set_position(rear, [30., 0., 18.]);
+        let removed = original - exact(&doc, cut).volume;
+        assert!((removed - 194. * PI).abs() < 0.0005, "{shape}, two outlines removed {removed}");
+    }
+}
+
+#[test]
+fn a_tilted_round_end_cannot_hide_a_second_wall_between_its_rim_chords() {
+    use std::f64::consts::PI;
+    let mut doc = Document::new();
+    let floor = block(&mut doc, [100., 100., 2.], [0., 0., 1.]);
+    let step = block(&mut doc, [10., 10., 34.], [-30., 0., 19.]);
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 10. }).unwrap();
+    let round = doc.extrude(sk, 8.).unwrap();
+    doc.set_rotation(round, [0., 23., 0.]);
+    let tilt = 23_f64.to_radians().cos();
+    let (y, x) = 13_f64.to_radians().sin_cos();
+    let span = (tilt * x).hypot(y);
+    let place = |overlap| [(5. - overlap) * x + 10. * tilt * tilt * x / span, (5. - overlap) * y + 10. * y / span, 18.];
+    doc.set_position(round, place(0.001));
+    let stock = doc.combine(CombineMode::Union, &[floor, step, round]).unwrap();
+    let tool = doc.add_sketch_placed(Plane::Xy, [0., 0., -3.], [0.; 3]).unwrap();
+    for (center, radius) in [([0.; 2], 5.), ([-30., 0.], 2.)] {
+        doc.try_sketch_add(tool, Outline::Circle { center, radius }).unwrap();
+    }
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, tool, 1.).unwrap();
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+    let reason = final_build(&doc, cut).err().expect("the profile reaches the tilted rim").message;
+    assert!(reason.contains("again") && reason.contains("Extrude 1"), "{reason}");
+    doc.set_position(round, place(-0.1));
+    let result = exact(&doc, cut);
+    assert!((result.volume - (23400. + 606. * PI)).abs() < 0.0005, "{}", result.volume);
 }

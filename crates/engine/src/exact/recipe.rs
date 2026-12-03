@@ -207,10 +207,11 @@ pub(super) fn lower(
             let mut base = lower(graph, worker, a, stop, depth + 1, origins)?;
             let mut steps = vec![base];
             for tool in tools {
-                let copies = match origins.separate_copies {
-                    true => feature_copies(graph, worker, tool, stop, depth + 1, origins)?,
-                    false => None,
-                };
+                // Difference and union distribute over a union of tool copies.
+                // Intersection with their union must keep that union intact.
+                let copies = if origins.separate_copies && mode != g::BoolMode::Intersection {
+                    feature_copies(graph, worker, tool, stop, depth + 1, origins)?
+                } else { None };
                 for b in match copies {
                     Some(copies) => copies,
                     None => vec![lower(graph, worker, tool, stop, depth + 1, origins)?],
@@ -456,9 +457,6 @@ pub(super) fn lower(
             angle,
             ..
         } if angle > 0. && angle <= 360. => {
-            if profile.simple_outlines(stop)?.outlines.len() != 1 {
-                return Err(explain("an exact revolve needs one outline"));
-            }
             if profile
                 .outlines
                 .iter()
@@ -470,8 +468,21 @@ pub(super) fn lower(
                 Solid::RevolveAbout { axis, .. } => *axis,
                 _ => [[0., 0.], [0., 1.]],
             };
-            let (sketch, at, rotate) = profile.revolve_sketch(plane, axis, stop)?;
+            let (sketch, at, rotate, radial) = profile.revolve_sketch(plane, axis, stop)?;
+            let [section] = radial.outlines.as_slice() else {
+                return Err(explain("an exact revolve needs one outline"));
+            };
             let source = node(graph, Op::Revolve { sketch, angle }, &[])?;
+            if angle < 360. {
+                let radius = section.bounds()[0][0];
+                if radius > 0. && radius < makepad_csg_brep::Tolerances::default().zone_tol_3d {
+                    return Err(explain("the profile is too close to the axis for an exact partial revolve"));
+                }
+                // Check the generator even when other features will trim its faces away.
+                let body = worker.display_properties(g::eval::brep_steps(graph, source), stop)?;
+                super::acceptance::partial_turn(section, angle, body.volume, body.faces.len(),
+                    body.cylinders.values().map(|&(_, _, r)| r).collect())?;
+            }
             placed(graph, source, at, rotate, [1.; 3])
         }
         Solid::Fillet {
@@ -803,6 +814,16 @@ fn feature_copies(
     depth: usize,
     origins: &mut super::names::Origins,
 ) -> Result<Option<Vec<NodeId>>, BuildError> {
+    if depth > super::MAX_DEPTH { return Err(explain(format!("more than {} modelling steps", super::MAX_DEPTH))); }
+    if let Solid::Placed { solid, position, rotation } = tool {
+        if let Some(mut copies) = feature_copies(graph, worker, solid, stop, depth + 1, origins)? {
+            for copy in &mut copies {
+                *copy = placed(graph, *copy, *position, *rotation, [1.; 3])?;
+            }
+            return Ok(Some(copies));
+        }
+        return Ok(None);
+    }
     let Solid::Tagged { tag, solid } = tool else { return Ok(None) };
     if !tag.repeat_tool { return Ok(None); }
     let mut places = Vec::new();
@@ -812,31 +833,43 @@ fn feature_copies(
         places.push((*position, *rotation));
         core = solid;
     }
-    match core {
-        Solid::Mirror { offset, keep: true, .. } if offset.is_finite() => {}
-        Solid::Pattern { count, .. } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(count) => {}
+    let seed = match core {
+        Solid::Mirror { solid, offset, .. } if offset.is_finite() => solid,
+        Solid::Pattern { solid, count, .. } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(count) => solid,
         _ => return Ok(None),
-    }
+    };
     let owner = tag.item;
     let first = graph.len();
     let outer = origins.current_item.replace(owner);
     let mut copies = (|| -> Result<Vec<NodeId>, BuildError> {
+        let sources = match feature_copies(graph, worker, seed, stop, depth + 1, origins)? {
+            Some(copies) => copies,
+            None => vec![lower(graph, worker, seed, stop, depth + 1, origins)?],
+        };
+        let factor = match core {
+            Solid::Pattern { count, .. } => *count as usize,
+            Solid::Mirror { keep, .. } => 1 + usize::from(*keep),
+            _ => unreachable!("checked above"),
+        };
+        if sources.len() > 4096 / factor { return Err(explain("more than 4096 feature copies")); }
         let identity = || Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
         match core {
-            Solid::Mirror { solid, plane, offset, .. } => {
-                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+            Solid::Mirror { plane, offset, keep, .. } => {
                 let (plane, center) = match plane {
                     Plane3::Xy => (g::MirrorPlane::Xy, [0., 0., *offset]),
                     Plane3::Xz => (g::MirrorPlane::Xz, [0., *offset, 0.]),
                     Plane3::Yz => (g::MirrorPlane::Yz, [*offset, 0., 0.]),
                 };
-                let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
                 origins.copy_counts.insert(owner, 2);
-                origins.instance(graph, image, owner, 1, worker);
-                Ok(vec![source, image])
+                let mut copies = if *keep { sources.clone() } else { Vec::new() };
+                for source in sources {
+                    let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
+                    origins.instance(graph, image, owner, 1, worker);
+                    copies.push(image);
+                }
+                Ok(copies)
             }
-            Solid::Pattern { solid, step, count } => {
-                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+            Solid::Pattern { step, count, .. } => {
                 origins.copy_counts.insert(owner, *count);
                 let mut copies = Vec::new();
                 for i in 0..*count {
@@ -845,9 +878,11 @@ fn feature_copies(
                         let (at, rotate) = step.placement(i);
                         Op::Place { at, rotate, scale: [1.; 3] }
                     };
-                    let copy = node(graph, op, &[source])?;
-                    origins.instance(graph, copy, owner, i, worker);
-                    copies.push(copy);
+                    for &source in &sources {
+                        let copy = node(graph, op.clone(), &[source])?;
+                        origins.instance(graph, copy, owner, i, worker);
+                        copies.push(copy);
+                    }
                 }
                 Ok(copies)
             }

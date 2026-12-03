@@ -36,8 +36,9 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 struct BuildPicks {
     repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
-    /// The stock of the last cut or join, and the pieces each of its tools went in as.
-    combination: Option<(csg::NodeId, Vec<Vec<csg::NodeId>>)>,
+    /// The last cut or join as built: its result, its stock, and for each tool (one per
+    /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
+    combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
     hole_row: Option<crate::BuiltHoleRow>,
 }
 
@@ -68,8 +69,50 @@ enum Refinement {
     TimedOut,
 }
 
-pub(crate) fn timeout_error() -> BuildError {
-    BuildError::refused("Exact geometry timed out. Try the build again.", Approximation::TimedOut)
+/// Keep the first observed stop reason. Building the triangle fallback or waiting for
+/// the kernel to retire can consume more time after the exact work has already stopped.
+struct BuildBudget {
+    clock: WorkTime,
+    cause: std::cell::OnceCell<Approximation>,
+}
+
+impl BuildBudget {
+    fn new(allowance: Duration) -> Self {
+        Self { clock: WorkTime::new(allowance), cause: Default::default() }
+    }
+
+    fn expired(&self) -> bool {
+        if self.cause.get().is_some() { return true; }
+        if !self.clock.expired() { return false; }
+        self.cause.get_or_init(|| expired_reason(self.clock.spent(), self.clock.allowance()));
+        true
+    }
+
+    fn timeout(&self) -> Approximation {
+        // A first attempt can also defer while a retired worker is stopping.
+        self.cause.get().cloned().unwrap_or(Approximation::TimedOut)
+    }
+}
+
+fn expired_reason(spent: Duration, allowance: Duration) -> Approximation {
+    if spent < allowance { Approximation::Watchdog }
+    else if allowance == LAST_ALLOWANCE { Approximation::Stuck }
+    else { Approximation::TimedOut }
+}
+
+fn timeout_error(cause: Approximation) -> BuildError {
+    if cause == Approximation::TimedOut {
+        BuildError::refused("Exact geometry timed out. Try the build again.", cause)
+    } else {
+        cause.into()
+    }
+}
+
+fn timed_out(preview: Result<Arc<Mesh>, BuildError>, cause: Approximation) -> Result<Arc<Mesh>, BuildError> {
+    match preview {
+        Ok(mesh) => Ok(settled(mesh, cause)),
+        Err(_) => Err(timeout_error(cause)),
+    }
 }
 
 impl MeshEngine {
@@ -84,7 +127,7 @@ impl MeshEngine {
         &mut self,
         solid: &Solid,
         mesh: &mut Arc<Mesh>,
-        deadline: &WorkTime,
+        deadline: &BuildBudget,
         stop: &dyn Fn() -> bool,
     ) -> Result<(), BuildError> {
         if deadline.expired() {
@@ -101,22 +144,22 @@ impl MeshEngine {
         check_cancelled(stop)
     }
 
-    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &BuildBudget, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
         while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
-            if deadline.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
+            if deadline.clock.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
             check_cancelled(stop)?;
             std::thread::sleep(Duration::from_millis(5));
         }
         self.retired_wait = None;
-        let long = self.long_build.clone().filter(|_| deadline.allowance() > self.first_allowance);
+        let long = self.long_build.clone().filter(|_| deadline.clock.allowance() > self.first_allowance);
         let first = self.first_allowance;
         let bounded_stop = || {
-            if let Some(notice) = long.as_ref().filter(|_| deadline.spent() >= first) { notice(); }
+            if let Some(notice) = long.as_ref().filter(|_| deadline.clock.spent() >= first) { notice(); }
             stop() || deadline.expired()
         };
-        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
+        let result = deadline.clock.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
@@ -152,7 +195,7 @@ impl MeshEngine {
             if stop() { return Err(BuildError::cancelled()); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
-            if let (Some((mode, _)), Some((base, tools))) = (solid.combination(), picks.combination) {
+            if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
                 let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
                 let mut volumes = vec![f64::NAN; tools.len()+1];
                 volumes[0] = makepad_csg_mesh::volume::mesh_volume(&stock).abs();
@@ -177,8 +220,14 @@ impl MeshEngine {
                         bounds = bounds.union(tool_bounds);
                     }
                 }
-                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, false);
-                report.compare_pieces(&mesh, || display_mesh_with_box(&stock, None))?;
+                let mut report = crate::CombinationReport::measured(mode, &volumes, false);
+                if mode == BoolMode::Union {
+                    let result = self.evaluator.mesh(&graph, joined, Some(stop)).map_err(|e| build_error(&graph, e))?;
+                    report.separate_pieces = crate::combination::loose_copies(solid, &result, || Ok(stock), |tool| {
+                        let id = lower(&mut graph, tool, self, stop, &mut BuildPicks::default())?;
+                        self.evaluator.mesh(&graph, id, Some(stop)).map_err(|e| build_error(&graph, e))
+                    })?;
+                }
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
                     report.ineffective_copy = crate::combination::ineffective_copy(
@@ -223,7 +272,7 @@ impl MeshEngine {
     fn build_named(&mut self, solid: &Solid, verified_preview: Option<Arc<Mesh>>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let mut prepared = solid.clone();
         let mut bindings = crate::bindings::Bindings::default();
-        let deadline = WorkTime::new(allowance);
+        let deadline = BuildBudget::new(allowance);
         let mut timed_out = false;
         let mut reason = None;
         let mut exact = |s: &Solid, input| {
@@ -250,8 +299,8 @@ impl MeshEngine {
         timed_out |= deadline.expired();
         let result = match final_build {
             Ok(Some(mesh)) => mesh,
-            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
-            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, Approximation::TimedOut)).ok_or_else(timeout_error),
+            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { e })?,
+            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
             Err(e) => return Err(e),
         };
         let mut result = result;
@@ -260,7 +309,7 @@ impl MeshEngine {
         }
         let mut mesh = (*result).clone();
         if !mesh.exact {
-            if timed_out { reason = Some(Approximation::TimedOut); }
+            if timed_out { reason = Some(deadline.timeout()); }
             if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
@@ -294,7 +343,7 @@ impl MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        let deadline = WorkTime::new(allowance);
+        let deadline = BuildBudget::new(allowance);
         match self.exact_until(solid, stop, &deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
@@ -303,7 +352,7 @@ impl MeshEngine {
                 Ok(settled(mesh, reason))
             },
             Refinement::Unsupported(None) => preview,
-            Refinement::TimedOut => preview.map(|m| settled(m, Approximation::TimedOut)).map_err(|_| timeout_error()),
+            Refinement::TimedOut => timed_out(preview, deadline.timeout()),
         }
     }
 
@@ -374,7 +423,7 @@ impl Engine for MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        let deadline = WorkTime::new(FIRST_ALLOWANCE);
+        let deadline = BuildBudget::new(FIRST_ALLOWANCE);
         let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_until(solid, stop, &deadline, false)? };
         if let Refinement::Ready(mesh) = refinement {
             trace(&mesh, started);
@@ -387,14 +436,14 @@ impl Engine for MeshEngine {
                         self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
                         settled(mesh, reason)
                     },
-                    Refinement::TimedOut => settled(mesh, Approximation::TimedOut),
+                    Refinement::TimedOut => settled(mesh, deadline.timeout()),
                     _ if !crate::exact::enabled() => settled(mesh, Approximation::MeshOnly),
                     _ => mesh,
                 };
                 trace(&mesh, started);
                 Ok(mesh)
             }
-            Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error()),
+            Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error(deadline.timeout())),
             Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
             Err(e) => Err(e),
         }
@@ -627,7 +676,7 @@ fn lower(
                 Solid::RevolveAbout { axis, .. } => *axis,
                 _ => [[0., 0.], [0., 1.]],
             };
-            let (sketch, at, rotate) = profile.revolve_sketch(*plane, axis, stop)?;
+            let (sketch, at, rotate, _) = profile.revolve_sketch(*plane, axis, stop)?;
             let source = push(graph, csg::Op::Revolve { sketch, angle: *angle })?;
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
@@ -758,10 +807,10 @@ fn lower(
             let a = lower(graph, a, engine, stop, picks)?;
             let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
             let b = pieces.concat();
-            picks.combination = Some((a, pieces));
-            let result = push(graph, csg::Op::Boolean { mode, a, b: b.clone() })?;
-            check_boolean(graph, engine, mode, a, &b, result, stop)?;
-            return Ok(result);
+            let joined = push(graph, csg::Op::Boolean { mode, a, b: b.clone() })?;
+            check_boolean(graph, engine, mode, a, &b, joined, stop)?;
+            picks.combination = Some((joined, a, pieces));
+            return Ok(joined);
         }
     };
     push(graph, op)
@@ -826,6 +875,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn elapsed_time_and_cpu_exhaustion_give_distinct_final_answers() {
+        let preview = MeshEngine::mesh_only().build(&Solid::Box { size: [4.; 3] }).unwrap();
+        for (spent, allowance, expected) in [
+            (LAST_ALLOWANCE / 10, LAST_ALLOWANCE, Approximation::Watchdog),
+            (LAST_ALLOWANCE, LAST_ALLOWANCE, Approximation::Stuck),
+            (LAST_ALLOWANCE * 2, LAST_ALLOWANCE, Approximation::Stuck),
+            (FIRST_ALLOWANCE / 2, FIRST_ALLOWANCE, Approximation::Watchdog),
+            (FIRST_ALLOWANCE, FIRST_ALLOWANCE, Approximation::TimedOut),
+        ] {
+            let reason = expired_reason(spent, allowance);
+            assert_eq!(reason, expected);
+            let result = timed_out(Ok(preview.clone()), reason.clone()).unwrap();
+            assert!(!result.exact);
+            assert_eq!(result.approximation_reason(), Some(expected.reason()));
+            let error = timed_out(Err(BuildError::new("no preview")), reason).unwrap_err();
+            match expected {
+                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("reopen")),
+                Approximation::Stuck => assert!(error.message.contains("processor time") && error.message.contains("Suppress")),
+                _ => assert!(error.message.contains("timed out")),
+            }
+        }
+    }
+
+    #[test]
     fn a_retired_exact_worker_keeps_a_verified_named_preview() {
         let mut engine = MeshEngine::new();
         let plate = Solid::Box { size: [60.,10.,40.] }.tagged(crate::NodeTag::new(1, "Plate"));
@@ -840,7 +913,7 @@ mod tests {
         assert!(Arc::ptr_eq(&preview, &reply));
         assert_eq!(reply.approximation_reason(), Some(approximation::TIMEOUT));
         let no_preview = Err(BuildError::new("Checking the named edge."));
-        assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error().message);
+        assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error(Approximation::TimedOut).message);
     }
 
     #[test]

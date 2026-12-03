@@ -448,17 +448,7 @@ pub(crate) fn refine_body(
     }));
     let result = engine.refine_for(solid, preview, crate::mesh_engine::LAST_ALLOWANCE, cancelled);
     engine.long_build = None;
-    cut_off(result)
-}
-
-/// A build that ran out of its last allowance is stuck, not merely slow.
-pub(crate) fn cut_off(result: BodyResult) -> BodyResult {
-    match result {
-        Ok(mesh) if mesh.exact_build_timed_out() => Ok(crate::approximation::settled(mesh, crate::approximation::Approximation::Stuck)),
-        Err(e) if matches!(e.kind, crate::BuildErrorKind::Refused(crate::approximation::Approximation::TimedOut)) =>
-            Err(crate::approximation::Approximation::Stuck.into()),
-        other => other,
-    }
+    result
 }
 
 #[cfg(test)]
@@ -494,19 +484,12 @@ mod retry_tests {
     }
 
     #[test]
-    fn a_build_cut_off_at_the_last_allowance_says_what_to_do() {
-        let solid = crate::Solid::Box { size: [4., 5., 6.] };
-        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
-        let timed_out = crate::approximation::settled(preview, crate::approximation::Approximation::TimedOut);
-        for result in [Ok(timed_out), Err(crate::mesh_engine::timeout_error())] {
-            let reason = match cut_off(result) {
-                Ok(mesh) => { assert!(!mesh.exact); mesh.approximation_reason().unwrap().to_owned() }
-                Err(e) => e.message,
-            };
-            assert!(reason.contains("did not finish") && reason.contains("Suppress"), "{reason}");
-        }
-        let other = cut_off(Err(crate::BuildError::new("Invalid outline."))).unwrap_err();
-        assert_eq!(other.message, "Invalid outline.");
+    fn a_refused_outline_keeps_its_error_at_the_last_allowance() {
+        let invalid = crate::Solid::Invalid("Invalid outline.".into());
+        let mut engine = MeshEngine::new();
+        let preview = MeshEngine::mesh_only().build(&invalid);
+        let error = refine_body(&mut engine, &invalid, preview, &|| false, || {}).unwrap_err();
+        assert_eq!(error.message, "Invalid outline.");
     }
 }
 

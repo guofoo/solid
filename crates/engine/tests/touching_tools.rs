@@ -104,3 +104,18 @@ fn a_pattern_of_touching_cylinders_joins_them() {
     let row = Solid::Pattern { solid: Box::new(rod), step: PatternStep::Linear([10., 0., 0.]), count: 3 };
     holds(&row, 3. * PI * 25. * 6.);
 }
+
+/// The loose-piece notice counts a tool split for the mesh boolean as one copy: a boss of two
+/// touching circles on the plate is attached, the same boss standing clear of it is loose.
+#[test]
+fn a_split_boss_is_one_copy_for_the_loose_piece_notice() {
+    let boss = || Solid::Extrude { profile: Profile { outlines: vec![circle(-5., 0.), circle(5., 0.)] }, plane: Plane::Xz, height: 10., both: false };
+    let clear = Solid::Placed { solid: Box::new(boss()), position: [0., 20., 0.], rotation: [0.; 3] };
+    for (tool, loose, volume) in [(boss(), false, PLATE + 2. * PI * 25. * 7.), (clear, true, PLATE + 2. * PI * 25. * 10.)] {
+        let solid = combine(BoolMode::Union, tool);
+        holds(&solid, volume);
+        for body in [build(&solid).unwrap(), MeshEngine::mesh_only().build(&solid).unwrap()] {
+            assert_eq!(body.combination.as_ref().unwrap().separate_pieces, loose, "exact={}", body.exact);
+        }
+    }
+}

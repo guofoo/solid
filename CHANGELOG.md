@@ -4,6 +4,21 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
+- A mirrored or patterned cut that builds exactly with separate cutters stays exact
+  when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
+  the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.
+- A pattern or Combine reports a loose piece even when another copy joins two
+  islands of the original part.
+- A partial Revolve checks its faces and volume against the sketch. A bore too
+  close to the axis to preserve its inner wall now reads “about” and says why.
+- If an exact build stops at its elapsed time limit, the feature row tells you
+  to save and reopen the part to retry. Advice to simplify the feature appears
+  when the build has used its two minutes of processor time.
+- **Up to Next** leaves the next wall intact even where a circular cutter just grazes
+  a sphere. A whole sphere ahead of the sketch is measured by its radius. Where a
+  curved boundary needs triangles, the cut allows for their chord error and can ask
+  for Blind or Up to Face in a narrow gap. After cutting, Solid compares the other
+  stock faces with the exact result and names any face that changed.
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
   corner closes the outline and keeps each typed dimension. Escape or double-click

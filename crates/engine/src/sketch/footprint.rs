@@ -50,6 +50,10 @@ pub(crate) struct Area<'a> {
 }
 
 impl Area<'_> {
+    pub(crate) fn contains(&self, p: P2) -> bool {
+        self.tool.contains(p) && self.masks.iter().all(|(mask, inside)| mask.contains(p) == *inside)
+    }
+
     pub(crate) fn range(&self, polygon: &[P3], gradient: P2, value: impl Fn(P2) -> f64) -> Option<[f64; 2]> {
         let angle = gradient[1].atan2(gradient[0]);
         self.range_with(
