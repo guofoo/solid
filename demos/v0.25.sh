@@ -191,6 +191,5 @@ with opened(keyhole) as w:
     assert len(s['outlines'])==1 and len(curves(s,'arc'))==1 and len(curves(s,'line'))==5
 with opened(keyhole) as w: w.volume(volume)
 print(f'ok   circle and rectangle trimmed at shared crossings, extruded and reopened at {volume:.3f} mm3',flush=True)
-print('PASS')
 PY
 demo_passed

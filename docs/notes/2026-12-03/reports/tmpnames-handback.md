@@ -69,3 +69,30 @@ merge was clean and every target compiled.
 The architect's release check (`run/gate4.sh` in the session's scratch folder) now calls
 `tools/gate/demos.sh` and reads its last line, and runs the solver comparison and the
 table of volumes in the same script. The rule is in `AGENTS.md`.
+
+## Third round, `tmpnames3`, for the second pass's findings 4, 5, 19 and 22 (hand-backs at 14:57 and 15:07, merged at 15:14)
+
+**Can this be merged: Yes** (second message; the first came while its checks were still
+running). `tools/gate/demos.sh` 34 of 34; 2,070 tests, 0 failed, no `solid-*` entry left
+behind; the table of volumes 38 bodies as recorded (both before its last small merge of
+`main`; every target built after it). The architect's merge was clean; on the merged tree
+every target compiled, the guards' tests passed (15) and `v0.16`, `v0.12` and `v0.34`
+passed through the release check.
+
+- **Where the two conditions are decided**: one function, `demo_verdict` in
+  `demos/lib/verdict.sh`: status 0 and the last line `PASS <name>`, both. The wrapper
+  for a bare run and the release check both call it. The release check gives each run a
+  folder of its own from `mktemp`, so a pass removes only its own.
+- **Older PASS prints**: 16 deleted and 5 reworded to "ok". `tests::demo_lines` reads
+  every demo and `demos/lib/*` and checks that each demo ends with `demo_passed`;
+  `demos/manual` is the one exception it names, and is never run.
+- **The two 34-script proofs**, each through the release check and bare: 34 of 34 failed
+  and kept a folder that exists, in all four runs (a helper that cannot be sourced: 23
+  exited 0 and 11 exited 1, no line; a PASS line followed by exit 3).
+- **A place knows its own process**: it stores its maker's process id; a forked child has
+  another and leaves the folder alone (the fork test failed before); after an exec the
+  place no longer exists and its handle was closed.
+- **The guard**: its sentences are in `docs/ARCHITECTURE.md`, written by the architect
+  from the engineer's.
+- Not done: the trap for an interrupt from the keyboard is untested (the engineer sends
+  no signals).

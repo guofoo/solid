@@ -312,6 +312,5 @@ with opened(fixture('narrow-neck')) as w:
         return 'about 4104 mm3' in tree and reason in tree
     wait(fallback,'two remaining cavities and the reason exact offset failed')
     print('ok   narrow neck: about 4104 mm3; '+reason,flush=True)
-print('PASS')
 PY
 demo_passed

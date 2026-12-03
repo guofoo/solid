@@ -396,6 +396,5 @@ with opened(plate,'row-reopened') as w:
     selected(w,'Linear Pattern 1')
     equal_volume(w,60000+5*math.pi*250)
 print('ok  support distance and five bosses selected from a face and a named edge',flush=True)
-print('PASS v0.30')
 PY
 demo_passed

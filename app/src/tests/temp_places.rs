@@ -53,10 +53,13 @@ fn lex(text: &str) -> Vec<Line> {
     let mut string = String::new();
     let mut string_line = 0;
     let mut string_before = String::new();
+    let mut continued = false;
     for raw in text.lines() {
         let mut line = Line::default();
         let chars: Vec<char> = raw.chars().collect();
         let mut i = 0;
+        // A string continued with `\` at the end of a line goes on after the next one's spaces.
+        if std::mem::take(&mut continued) { i = chars.iter().take_while(|c| c.is_whitespace()).count(); }
         while i < chars.len() {
             let c = chars[i];
             let next = chars.get(i + 1).copied();
@@ -67,7 +70,17 @@ fn lex(text: &str) -> Vec<Line> {
                     i += 1;
                 }
                 State::Str => {
-                    if c == '\\' { string.push(c); if let Some(n) = next { string.push(n); } i += 2; continue; }
+                    if c == '\\' {
+                        // The string as it reads once its escapes are decoded (`\x2f` is `/`).
+                        let (decoded, used) = escape(&chars[i + 1..]);
+                        match decoded {
+                            Some(decoded) => string.push(decoded),
+                            None if i + 1 == chars.len() => continued = true,
+                            None => {}
+                        }
+                        i += 1 + used;
+                        continue;
+                    }
                     if c == '"' {
                         state = State::Code;
                         let finished = (std::mem::take(&mut string), std::mem::take(&mut string_before));
@@ -124,10 +137,29 @@ fn lex(text: &str) -> Vec<Line> {
                 }
             }
         }
-        if let State::Str | State::Raw(_) = state { string.push('\n'); }
+        if matches!(state, State::Raw(_)) || (matches!(state, State::Str) && !continued) { string.push('\n'); }
         lines.push(line);
     }
     lines
+}
+
+/// The character an escape stands for, from the characters after its `\\`, and how many of
+/// them it used; none for a `\\` at the end of a line (the string goes on on the next).
+fn escape(after: &[char]) -> (Option<char>, usize) {
+    let hex = |digits: &[char]| u32::from_str_radix(&digits.iter().collect::<String>(), 16).ok().and_then(char::from_u32);
+    match after.first() {
+        None => (None, 0),
+        Some('x') => (hex(&after[1..after.len().min(3)]), after.len().min(3)),
+        Some('u') if after.get(1) == Some(&'{') => match after.iter().position(|&c| c == '}') {
+            Some(close) => (hex(&after[2..close]), close + 1),
+            None => (None, after.len()),
+        },
+        Some('n') => (Some('\n'), 1),
+        Some('t') => (Some('\t'), 1),
+        Some('r') => (Some('\r'), 1),
+        Some('0') => (Some('\0'), 1),
+        Some(&other) => (Some(other), 1),
+    }
 }
 
 /// Code with the spaces around `::` and before `(` taken out (`std :: env :: temp_dir ()`).
@@ -223,6 +255,11 @@ fn the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alike
         "let site = \"http://example\"; let base = std::env::temp_dir();",
         "let quote = '\"'; let base = std::env::temp_dir();",
         "let tab = '\\t'; let path = PathBuf::from(\"/tmp/x\");",
+        "let path = Path::new(\"\\x2ftmp/canary\");",
+        "let path = Path::new(\"\\u{2f}tmp/canary\");",
+        "let path = Path::new(\"\\x2fvar\\x2ftmp\");",
+        "let path = Path::new(b\"\\x2ftmp\");",
+        "let base = std::env::var(\"TMP\\x44IR\");",
     ] {
         assert!(names_the_temporary_directory(line), "not found: {line}");
     }
@@ -260,6 +297,12 @@ fn the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alike
         "let quote = '\"'; let place = TempPlace::new(\"x\"); // temp_dir()",
         "fn f<'a>(p: &'a Path) -> &'a Path { p }",
     ] {
+        assert!(!names_the_temporary_directory(line), "found, but allowed: {line}");
+    }
+    // A string continued over two lines with `\\` reads as one: \"\\<newline>    /tmp/x\".
+    let continued = "let path = Path::new(\"\\\n        /tmp/x\");";
+    assert_eq!(lines_naming_the_temporary_directory(continued), [1]);
+    for line in ["let words = \"a\\\\tmp\";", "let p = PathBuf::from(\"\\\\tmp\");"] {
         assert!(!names_the_temporary_directory(line), "found, but allowed: {line}");
     }
     let block = "/* A block comment\n   that mentions std::env::temp_dir()\n   and \"/tmp/x\" */\nlet x = 1;";
@@ -342,6 +385,36 @@ fn a_place_removes_only_the_folder_it_made() {
     std::os::unix::fs::symlink(&elsewhere, &linked).unwrap();
     drop(place);
     assert_eq!(std::fs::read_to_string(elsewhere.join("result")).unwrap(), "kept");
+}
+
+/// Review I, second pass, finding 5: a child made by `fork` inherits a place and its open
+/// folder; dropping it there must not remove the parent's live folder.
+#[test]
+fn a_child_process_never_removes_its_parents_folder() {
+    unsafe extern "C" {
+        fn fork() -> i32;
+        fn waitpid(pid: i32, status: *mut i32, options: i32) -> i32;
+        fn _exit(status: i32) -> !;
+    }
+    let parent = TempPlace::new("forked");
+    let place = TempPlace::inside(&parent, "parents");
+    std::fs::write(place.join("result"), "the parent's").unwrap();
+    let child = unsafe { fork() };
+    assert!(child >= 0, "fork failed");
+    if child == 0 {
+        // The child drops what it inherited and ends at once, running nothing else.
+        drop(place);
+        drop(parent);
+        unsafe { _exit(0) }
+    }
+    let mut status = -1;
+    assert_eq!(unsafe { waitpid(child, &mut status, 0) }, child);
+    assert_eq!(status, 0, "the child did not end cleanly");
+    assert_eq!(std::fs::read_to_string(place.join("result")).unwrap(), "the parent's");
+    // The parent still removes its own.
+    let folder = place.to_path_buf();
+    drop(place);
+    assert!(!folder.exists());
 }
 
 #[test]
