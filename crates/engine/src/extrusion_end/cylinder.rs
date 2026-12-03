@@ -12,6 +12,7 @@ pub(super) struct Cylinder {
     pub(super) center: P3,
     pub(super) axis: P3,
     pub(super) radius: f64,
+    pub(super) taper: f64,
     pub(super) branch: f64,
 }
 
@@ -41,7 +42,7 @@ impl Cylinder {
         }
         let world = |p: P3| {
             [0, 1, 2]
-                .map(|i| self.center[i] + p[1] * self.axis[i] + self.radius * (p[0].cos() * e[i] + p[0].sin() * v[i]))
+                .map(|i| self.center[i] + p[1] * self.axis[i] + (self.radius + self.taper * p[1]) * (p[0].cos() * e[i] + p[0].sin() * v[i]))
         };
         let mut pieces = Vec::new();
         for sign in [-1., 1.] {
@@ -63,9 +64,18 @@ impl Cylinder {
         };
         if z.abs() <= 16. * f64::EPSILON {
             let [lo, hi] = tool.range(poly, across, |p| relative(p, across))?;
-            let chord = |d: f64| ((self.radius - d.abs()).max(0.) * (self.radius + d.abs())).sqrt() / span;
-            let short = chord(lo.abs().max(hi.abs()));
-            let long = chord(lo.max(-hi).max(0.));
+            let radii = if self.taper == 0. { [self.radius; 2] } else {
+                // Bound r(s) and the transverse offset over this clipped cell. The
+                // independent extrema enclose every exact square root, including
+                // a partial tool over the silhouette of a cone.
+                let along = [x/span,y/span];
+                let [a,b] = tool.range(poly, along, |p| relative(p,along))?
+                    .map(|s| self.radius + self.taper*s/span);
+                [if a*b <= 0. { 0. } else { a.abs().min(b.abs()) }, a.abs().max(b.abs())]
+            };
+            let chord = |r: f64, d: f64| ((r - d.abs()).max(0.) * (r + d.abs())).sqrt() / span;
+            let short = chord(radii[0], lo.abs().max(hi.abs()));
+            let long = chord(radii[1], lo.max(-hi).max(0.));
             let [low, high] = if self.branch > 0. { [short, long] } else { [-long, -short] };
             return Some([self.center[2] + low, self.center[2] + high]);
         }
@@ -106,9 +116,10 @@ impl Cylinder {
         let span = x.hypot(y);
         let [u, v] = [p[0] - self.center[0], p[1] - self.center[1]];
         let d = (-y * u + x * v) / span;
+        let radius = (self.radius + self.taper * (x*u+y*v)/(span*span)).abs();
         self.center[2]
             + z * (x * u + y * v) / (span * span)
-            + self.branch * ((self.radius - d.abs()).max(0.) * (self.radius + d.abs())).sqrt() / span
+            + self.branch * ((radius - d.abs()).max(0.) * (radius + d.abs())).sqrt() / span
     }
 }
 
@@ -119,7 +130,7 @@ mod tests {
 
     #[test]
     fn a_tilted_bore_measures_its_height_on_the_tool_instead_of_its_bounding_box() {
-        let surface = Cylinder { center: [0.; 3], axis: [0.8, 0., 0.6], radius: 12., branch: 1. };
+        let surface = Cylinder { center: [0.; 3], axis: [0.8, 0., 0.6], radius: 12., taper: 0., branch: 1. };
         let tool = Footprint::new(&Profile { outlines: vec![Outline::Circle { center: [0., 7.], radius: 2. }] });
         let cell = [[-3., 4., 0.], [3., 4., 0.], [3., 10., 0.], [-3., 10., 0.]];
         let measured = surface.depth_range(&tool.area(&[]), &cell).unwrap();

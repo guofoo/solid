@@ -7,6 +7,7 @@ mod sphere;
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum NextSurface {
     Plane(P3),
+    Cone { center: P3, axis: P3, radius: f64, taper: f64 },
     WholeSphere { center: P3, radius: f64, outer: bool },
 }
 use crate::display::{dot, sub};

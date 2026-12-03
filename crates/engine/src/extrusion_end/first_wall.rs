@@ -234,11 +234,16 @@ pub(super) fn depth_and_faces(
     }
     let cylinders: Vec<_> = (0..mesh.face_info.len())
         .map(|i| {
-            mesh.round_face(i).map(|c| Cylinder {
-                center: project(c.center),
-                axis: [u, v, direction].map(|d| dot(d, c.axis)),
-                radius: c.diameter / 2.,
-                branch: 0.,
+            let (center, axis, radius, taper) = if let Some(c) = mesh.round_face(i) {
+                (c.center, c.axis, c.diameter / 2., 0.)
+            } else if let Some(NextSurface::Cone {center, axis, radius, taper}) = mesh.extrusion_next_faces.get()?.get(i)? {
+                // In a radial cut each tool ray stays at one axial station.
+                // Other incidence angles retain the complete chord-band check.
+                if dot(*axis, direction).abs() > 16. * f64::EPSILON { return None; }
+                (*center, *axis, *radius, *taper)
+            } else { return None };
+            Some(Cylinder {
+                center: project(center), axis: [u, v, direction].map(|d| dot(d, axis)), radius, taper, branch: 0.,
             })
         })
         .collect();

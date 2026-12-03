@@ -654,6 +654,21 @@ fn read_next_faces(
                         outer: normal.dot(point-center) > 0. });
                 }
             }
+            let recognised;
+            let cone = match surface.kind() {
+                SurfaceKind::Cone(c) => Some(c.as_ref()),
+                SurfaceKind::SurfOfRevolution(_) => {
+                    let SurfaceKind::SurfOfRevolution(rev) = surface.kind_with_nurb(kernel).ok()? else { return None };
+                    recognised = makepad_csg_brep::surface::cone::Cone::is_nurb_surface_cone(kernel, rev.base(), 1.).ok()?;
+                    recognised.as_ref()
+                }
+                _ => None,
+            };
+            if let Some(c) = cone.filter(|c| !c.is_cylinder()) {
+                let frame = c.rev().position();
+                return Some(NextSurface::Cone { center: frame.origin().to_array(), axis: frame.z_axis().to_array(),
+                    radius: c.base_radius(), taper: c.semi_angle_deg().to_radians().tan() });
+            }
             while let SurfaceKind::OffsetSurface(offset) = surface.kind() {
                 surface = offset.base_surface();
             }

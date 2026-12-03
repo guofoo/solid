@@ -256,7 +256,7 @@ mod tests {
             for branch in [-1., 1.] {
                 let mut exit = band(5.);
                 exit.surface = super::super::Surface::Cylinder(super::super::Cylinder {
-                    center: [0., 0., 5.], radius: 3., axis, branch,
+                    center: [0., 0., 5.], radius: 3., taper: 0., axis, branch,
                 });
                 assert!(trim_may_cover(&exit, &band(5. + branch), 1e-8));
                 assert!(!trim_may_cover(&exit, &band(5. - branch), 1e-8));
