@@ -6,7 +6,7 @@ part moved and turned and then resized; a version-38 file round trip; the STEP e
 against the window: all held. Four things did not, and they are yours.
 
 **You are in another folder this time**: your old worktree is in use by another engineer.
-Work only in /Users/edwardtan/git/solid-new/.worktrees/reviewB , which is on a new branch,
+Work only in /Users/edwardtan/git/solid-new/.worktrees/v017 , which is on a new branch,
 `hole2`, cut from today's `main`. Never write in `.worktrees/v019` again.
 
 The review: docs/notes/2026-12-03/review-j-solver-names-hole.md (findings 2, 4b, 5 and 8).
@@ -104,13 +104,13 @@ The digits (`crates/engine/src/digits.rs`, `app/src/mass_properties.rs`); the sk
 solver; Replace Reference (`crates/model/src/document/attachment.rs`); Revolve Cut (in
 your old worktree: `app/src/features.rs`, the Revolve's code, `demos/v0.34.sh`); Delete
 with what is built on it and a Fillet's edges; review H's repairs
-(`app/src/commands/picking.rs`, `app/src/patterns/`). A reviewer, read-only, in
+(`app/src/commands/picking.rs`, `app/src/patterns/`). The sketch's tools and ties (`app/src/sketch_tools/`), in
 `.worktrees/v015`. Where you must change a file one of them lives in, make the smallest
 change and name it.
 
 ## The rules, as before (read them again)
 
-Edit files only in /Users/edwardtan/git/solid-new/.worktrees/reviewB and in your report
+Edit files only in /Users/edwardtan/git/solid-new/.worktrees/v017 and in your report
 folder (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v019 ).
 No network, no installs, no external crates; builds offline with `CARGO_BUILD_JOBS=6`. The
 app only with its window hidden and folders of your own; stopped with the remote client's
