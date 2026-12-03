@@ -116,6 +116,8 @@ mod tests {
                         app.s.extrusion_worker = Some(worker);
                         Command::Sketch(SketchCommand::Feature(Feature::Cut))
                     } else {
+                        // One centreline: Revolve takes it without asking (N-088).
+                        app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap();
                         app.s.selection = vec![sketch];
                         app.s.revolve_worker = Some(worker);
                         Command::Sketch(SketchCommand::Feature(Feature::Revolve))

@@ -2,6 +2,11 @@
 use super::{CombineMode, Document, ItemId, Kind};
 use solid_engine::compose_placements;
 
+/// A plane that something refers to is not deleted.
+fn plane_refusal(name: &str, user: &str) -> String {
+    format!("{name} was not deleted: {user} refers to it. Delete {user} first, or change what it refers to")
+}
+
 impl Document {
     /// Remove whole trees and use their visible headings in both the receipt and Undo.
     pub fn remove_parts(&mut self, ids: &[ItemId]) -> Vec<String> {
@@ -52,25 +57,22 @@ impl Document {
                 if owner != id { continue; }
                 if !item.is_body() { return Err("Select a part heading".into()); }
             } else if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
-                refusals.push(format!("{} is used by {}. Remove its reference first", item.name, user.name));
-            } else if let Some(reason) = self.repeated_feature_refusal(id) {
+                refusals.push(plane_refusal(&item.name, &user.name));
+            } else if let Some(reason) = self.repeated_feature_refusal(id, false) {
                 refusals.push(reason);
             } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
                 if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
+                    // Nothing is deleted: say so first, then why, then what would delete it (N-088).
                     let action = if p.kind.is_modifier() && self.repeated_by(p.id).is_none() {
-                        format!(
-                            "Remove Feature takes {} off and keeps {}",
-                            p.name,
-                            self.inputs_of(p.id)[0].name
-                        )
+                        format!("Delete {} first, or press Shift+Delete to delete the whole part", p.name)
                     } else if self.parent_of(p.id).is_none()
                         && !matches!(p.kind, Kind::Combine { .. })
                     {
-                        format!("Delete {} to remove both", p.name)
+                        format!("Delete {} to delete both", p.name)
                     } else {
-                        "Shift+Delete removes the whole part".into()
+                        "Press Shift+Delete to delete the whole part".into()
                     };
-                    refusals.push(format!("{} is used by {}. {action}", item.name, p.name));
+                    refusals.push(format!("{} was not deleted: {} is built on it. {action}", item.name, p.name));
                 }
             }
             if !order.iter().any(|&(_, i)| i == id) {
@@ -102,7 +104,7 @@ impl Document {
             if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                 if item.reference_plane().is_some() {
                     if let Some(user) = work.plane_dependent(id) {
-                        return Err(format!("{name} is used by {}. Remove its reference first", user.name));
+                        return Err(plane_refusal(&name, &user.name));
                     }
                 }
                 work.remove(&[id]);

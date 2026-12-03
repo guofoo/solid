@@ -189,31 +189,32 @@ fn a_point_over_the_edge_of_the_boss_drills_with_half_the_drill_in_the_air() {
 }
 
 #[test]
-fn a_plane_below_the_part_drills_from_its_side_with_reverse_direction() {
+fn a_plane_below_the_part_drills_from_its_side_and_reverse_direction_from_the_other() {
     let r = 3.;
     let blind = 6.;
     let removed = steinmetz_half(R, r) - PI * r * r * (R - blind);
     let t = tube_under_plane(-R - 10., &[[0., 0.]]);
     let mut doc = t.doc;
     let hole = doc.hole_at_sketch_points(t.tube, t.sketch, HoleSpec::default(), 2. * r, Some(blind)).unwrap();
-    // Without Reverse Direction it comes from the side the plane faces, from above.
+    // Without Reverse Direction it comes from the side of the part the plane is on, from
+    // below (N-088; until v0.32 it came from the side the plane faces, from above).
     let body = exact(&doc, hole);
     assert!(close(body.volume, tube_volume() - removed, 1e-7));
-    assert!(rims(&body, 2. * r).iter().any(|c| (c[1] - (R - blind)).abs() < 1e-6));
+    let floors = rims(&body, 2. * r);
+    assert!(floors.iter().any(|c| (c[1] + (R - blind)).abs() < 1e-6), "from below: {floors:?}");
     assert_eq!(doc.hole_reversed(hole), Some(false));
     assert!(doc.set_hole_reversed(hole, true));
     assert!(!doc.set_hole_reversed(hole, true));
     let body = exact(&doc, hole);
     assert!(close(body.volume, tube_volume() - removed, 1e-7));
-    let floors = rims(&body, 2. * r);
-    assert!(floors.iter().any(|c| (c[1] + (R - blind)).abs() < 1e-6), "from below: {floors:?}");
+    assert!(rims(&body, 2. * r).iter().any(|c| (c[1] - (R - blind)).abs() < 1e-6), "from above");
     // Undo and Redo go through it; the file keeps it.
     assert!(doc.undo());
     assert_eq!(doc.hole_reversed(hole), Some(false));
     assert!(doc.redo());
     assert_eq!(doc.hole_reversed(hole), Some(true));
     let text = doc.to_json();
-    assert!(text.contains("\"version\": 32") && text.contains("\"reversed\": true"), "{text}");
+    assert!(text.contains("\"version\": 33") && text.contains("\"reversed\": true"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_reversed(hole), Some(true));
     assert!(close(exact(&reopened, hole).volume, tube_volume() - removed, 1e-7));
@@ -359,7 +360,7 @@ fn an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore() {
     }
     // Undo, Redo and the file keep it.
     let text = t.doc.to_json();
-    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 32"), "{text}");
+    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 33"), "{text}");
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.hole_to_next(hole), Some(true));
     assert!(t.doc.set_hole_to_next(hole, false));
@@ -542,7 +543,7 @@ fn up_to_next_does_not_nick_a_spherical_wall_behind_the_first() {
         doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
         let hole = doc.hole_at_sketch_points(stock, sketch, HoleSpec::default(), 10., None).unwrap();
         assert!(doc.set_hole_to_next(hole, true));
-        assert!(doc.set_hole_reversed(hole, true));
+        // From below, the side of the part the plane is on (N-088; Reverse Direction until v0.32).
         let err = build(&doc, hole).unwrap_err();
         if ball {
             assert!(err.contains("Up to Next meets") && err.contains("curved face"), "{delta}: {err}");
@@ -565,7 +566,8 @@ fn files_of_version_30_and_31_open_to_the_same_parts() {
     doc.sketch_add_point(s, [10., 10.], &[]).unwrap();
     doc.sketch_add_point(s, [-20., 5.], &[]).unwrap();
     let hole = doc.hole_at_sketch_points(plate, s, HoleSpec::default(), 5., None).unwrap();
-    let v30 = doc.to_json();
+    // The same Hole as a file of version 30 wrote it, before a Hole kept its plane's side.
+    let v30 = doc.to_json().replace("\"version\": 33", "\"version\": 30").replace(", \"from\": \"plane\"", "");
     assert!(v30.contains("\"version\": 30"), "{v30}");
     let expected = 60000. - 2. * PI * 6.25 * 10.;
     let opened = Document::from_json(&v30).unwrap();

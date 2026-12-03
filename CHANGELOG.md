@@ -2,6 +2,47 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
+
+- **Revolve asks for its axis** (N-088, finding N5). With one centreline in the sketch it is
+  the axis, as before. With none, or several, Revolve changes nothing, says "Revolve needs an
+  axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or
+  pick a line in the sketch and press Revolve" (or "... has 2 centrelines. Choose one from
+  the list, or Vertical axis or Horizontal axis"), and opens the list under Revolve. Where
+  the profile crosses one of the sketch's axes, the other comes first and the status says
+  why. A straight line or axis picked last in the sketch being edited is taken: Revolve
+  finishes the sketch and turns it about that line. The Axis field reads "Vertical axis" and
+  "Horizontal axis" alike (it read "vertical"); typing "vertical" still works. Choosing the
+  Horizontal axis adds it to the sketch in the same undo step. An older file's Revolve
+  opens as it was: no axis is still the vertical axis.
+- **A Hole from a point on a plane drills from the side of the part the plane is on**
+  (N-088, finding N6), with Reverse Direction from the other side. Where the plane is inside
+  the part it drills from the side the plane was on when the Hole was made, or the side the
+  sketch faces if that was not known (the part was still being built). **File version 33**:
+  such a Hole is written with `"from": "plane"` (or `"front"`/`"back"`, the side kept). A
+  file of version 32 or before keeps drilling from the side the sketch faces, and is saved
+  with that meaning.
+- **Delete and Remove Feature say first what they did not do** (finding N11): "Revolve 1 was
+  not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to
+  delete the whole part". The same order for a sketch under a feature, a tool, a plane that
+  a sketch refers to, a repeated seed ("Hole 1 was not deleted: Linear Pattern 1 repeats it.
+  Delete Linear Pattern 1 first"; Remove Feature: "... was not removed: ... Remove ...
+  first") and Remove Feature on what is not a finishing feature.
+- **No working file is left behind** (finding N13). A Recent list being written when Solid
+  ends finishes first, and none is begun after; a working file `.solid.<pid>.<n>.saving` left
+  by an unclean end is removed at the next start once the recovery offered then has been
+  answered, only when the process named in it has ended.
+- **A sketch's position label names its part** (F14): "Sketch 1 position in Part 1 (mm)",
+  for a sketch, a plane or a tool as for a feature, wherever the frames between it and the
+  part are the part's own. Moved inside the part, the label still names the feature whose
+  frame the numbers are in.
+- **A Fit pressed before the part is shown fits it when it arrives** (finding N12): "Fit to
+  view when the part is shown".
+
+Known problems: the side a new Hole keeps is read from the part on the screen at the moment
+it is made; a part still being built gives none. A sketch line can be the Revolve axis only
+from inside that sketch (lines are not picked in the 3D view).
+
 ## v0.32 "Holes where a designer puts them" (2026-12-02)
 
 The first release check of this version passed all 32 demo scripts and did not compile its

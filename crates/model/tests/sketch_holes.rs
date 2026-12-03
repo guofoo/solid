@@ -361,7 +361,7 @@ fn rolled_back_mirrored_undone_and_deleted() {
 
     // The sketch cannot be deleted while the Hole uses it; deleting the Hole keeps it, in place.
     let err = p.doc.delete_features(&[p.sketch]).unwrap_err();
-    assert!(err.contains("Sketch 1 is used by Hole 1"), "{err}");
+    assert_eq!(err, "Sketch 1 was not deleted: Hole 1 is built on it. Delete Hole 1 first, or press Shift+Delete to delete the whole part");
     p.doc.delete_features(&[mirror]).unwrap();
     let (_, message, _) = p.doc.delete_features(&[hole]).unwrap();
     assert!(message.contains("Sketch 1 stay"), "{message}");

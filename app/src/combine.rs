@@ -394,8 +394,18 @@ impl State {
             child = parent.id;
             shown_in = self.doc.parent_of(child).and_then(|up| self.doc.item(up)).or(Some(root));
         }
+        // Where every frame between the item and its part is the part's own, the numbers are
+        // in the part and the label names it, for a sketch, a plane or a tool as for a
+        // feature (N-088, F14 of the fifth by-hand session).
+        let mut up = self.doc.parent_of(id);
+        let mut in_part = true;
+        while let Some(frame) = up.filter(|&p| p != root.id).and_then(|p| self.doc.item(p)) {
+            in_part &= frame.position == [0.; 3] && frame.rotation == [0.; 3];
+            up = self.doc.parent_of(frame.id);
+        }
         match shown_in {
-            Some(parent) if parent.id != root.id => format!("{} position in {} ({}, mm)",item.name,parent.name,part.as_deref().unwrap_or(&root.name)),
+            Some(parent) if parent.id != root.id && !in_part => format!("{} position in {} ({}, mm)",item.name,parent.name,part.as_deref().unwrap_or(&root.name)),
+            Some(_) if in_part => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&root.name)),
             Some(parent) => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&parent.name)),
             None => format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)),
         }
@@ -1053,8 +1063,8 @@ mod tests {
         s.selection = vec![a, b, c];
         let message = s.delete_selection();
         assert_eq!(s.doc.items().len(), 4);
-        assert!(message.contains("Box 1 is used by Cut 1. Shift+Delete removes the whole part"));
-        assert!(message.contains("Box 3 is used by Cut 1. Shift+Delete removes the whole part"));
+        assert!(message.contains("Box 1 was not deleted: Cut 1 is built on it. Press Shift+Delete to delete the whole part"), "{message}");
+        assert!(message.contains("Box 3 was not deleted: Cut 1 is built on it. Press Shift+Delete to delete the whole part"), "{message}");
         assert_eq!(s.selection, [a, b, c]);
         s.selection = vec![root, a];
         assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
@@ -1089,11 +1099,32 @@ mod tests {
         assert_eq!(s.position_heading(cut), "Cut 1 position in Part 1 (mm)");
         assert_eq!(s.position_heading(round), "Fillet 1 position in Part 1 (mm)");
         assert_eq!(s.position_heading(plate), "Box 1 position in Part 1 (mm)");
-        // The tool is shown under its cut.
+        // The tool is shown under its cut, and its numbers are in the part while the cut has
+        // not been moved in it (N-088); once it has, the label names the cut.
+        assert_eq!(s.position_heading(tool), "Cylinder 1 position in Part 1 (mm)");
+        s.doc.set_position(cut, [5., 0., 0.]);
         assert_eq!(s.position_heading(tool), "Cylinder 1 position in Cut 1 (Part 1, mm)");
+        s.doc.set_position(cut, [0.; 3]);
         assert!(s.doc.rename_part(hole, "Plate"));
         assert_eq!(s.position_heading(cut), "Cut 1 position in Plate (mm)");
-        assert_eq!(s.position_heading(tool), "Cylinder 1 position in Cut 1 (Plate, mm)");
+        assert_eq!(s.position_heading(tool), "Cylinder 1 position in Plate (mm)");
+    }
+
+    #[test]
+    fn a_sketch_under_a_feature_is_placed_in_its_part_as_a_feature_is() {
+        // F14 of the fifth by-hand session: "Sketch 1 position in Revolve 1 (Part 1, mm)".
+        use solid_engine::{Outline, Plane};
+        let mut s = State::default();
+        let profile = s.doc.add_sketch(Plane::Xy);
+        s.doc.sketch_add(profile, Outline::Rect { center: [10., 0.], size: [10.; 2] }).unwrap();
+        let revolve = s.doc.revolve(profile, 360.).unwrap();
+        assert_eq!(s.position_heading(profile), "Sketch 1 position in Part 1 (mm)");
+        s.doc.fillet(revolve, 1., vec![]).unwrap();
+        assert_eq!(s.position_heading(profile), "Sketch 1 position in Part 1 (mm)");
+        assert_eq!(s.position_heading(revolve), "Revolve 1 position in Part 1 (mm)");
+        // Moved inside its part, the Revolve's frame is not the part's: the label says so.
+        s.doc.set_position(revolve, [0., 3., 0.]);
+        assert_eq!(s.position_heading(profile), "Sketch 1 position in Revolve 1 (Part 1, mm)");
     }
 
     #[test]
@@ -1193,8 +1224,9 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
     let stock = s.doc.add(solid_model::ShapeKind::Box);
     s.doc.fillet(stock, 1., vec![]).unwrap();
     for (item, expected) in [
-        (sketch, "Sketch 1 is used by Extrude 1. Delete Extrude 1 to remove both"),
-        (stock, "Box 1 is used by Fillet 1. Remove Feature takes Fillet 1 off and keeps Box 1"),
+        (sketch, "Sketch 1 was not deleted: Extrude 1 is built on it. Delete Extrude 1 to delete both"),
+        // Finding N11 of the fifth by-hand session: what was not done comes first.
+        (stock, "Box 1 was not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to delete the whole part"),
     ] {
         s.selection = vec![item];
         let before = s.doc.revision();
@@ -1202,6 +1234,40 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
         assert_eq!(s.doc.revision(), before);
         assert_eq!(s.selection, [item]);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done() {
+    // Finding N11 of the fifth by-hand session, and its neighbours: a Revolve under a Fillet,
+    // a plane a sketch is on, a Hole's sketch, and Remove Feature on what is not a finish.
+    use solid_engine::{Outline, Plane};
+    use solid_model::{PlaneSupport, ReferencePlane};
+    let mut s = State::default();
+    let profile = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(profile, Outline::Rect { center: [10., 0.], size: [10.; 2] }).unwrap();
+    let revolve = s.doc.revolve(profile, 360.).unwrap();
+    let fillet = s.doc.fillet(revolve, 1., vec![]).unwrap();
+    let plane = s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 20. }, vec![]).unwrap();
+    let on_plane = s.doc.add_sketch_on_plane(plane).unwrap();
+    for (item, expected) in [
+        (revolve, "Revolve 1 was not deleted: Fillet 1 is built on it. Delete Fillet 1 first, or press Shift+Delete to delete the whole part"),
+        (plane, "Plane 1 was not deleted: Sketch 2 refers to it. Delete Sketch 2 first, or change what it refers to"),
+    ] {
+        s.selection = vec![item];
+        let before = s.doc.revision();
+        assert_eq!(s.delete_selection(), expected);
+        assert_eq!(s.doc.revision(), before, "nothing was deleted");
+    }
+    s.selection = vec![revolve];
+    assert_eq!(s.remove_feature(), "Revolve 1 was not removed: it is not a finishing feature. Select a finishing feature on it");
+    // What the refusal says to do works: Delete Fillet 1, and then Revolve 1 goes.
+    s.selection = vec![fillet];
+    assert!(!s.delete_selection().contains("not deleted"));
+    s.selection = vec![on_plane];
+    assert!(!s.delete_selection().contains("not deleted"));
+    s.selection = vec![plane];
+    assert!(!s.delete_selection().contains("not deleted"));
 }
 
 #[cfg(test)]
@@ -1239,7 +1305,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         let other = s.doc.add(ShapeKind::Sphere);
         s.selection = vec![other, a];
         let before = s.doc.items().to_vec();
-        assert!(s.delete_selection().contains("Box 1 is used by"));
+        assert!(s.delete_selection().contains("Box 1 was not deleted"));
         assert_eq!(s.doc.items(), before);
         let x = s.doc.item(b).unwrap().position[0];
         s.selection = vec![c, other];
@@ -1302,7 +1368,7 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
     s.selection=vec![h];
     let rev=s.doc.revision();
-    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove Linear Pattern 1 first");
+    assert_eq!(s.delete_selection(),"Hole 1 was not deleted: Linear Pattern 1 repeats it. Delete Linear Pattern 1 first");
     assert_eq!(s.doc.revision(),rev);
     s.selection=vec![row];
     assert!(s.delete_selection().contains("Shift+Delete"));

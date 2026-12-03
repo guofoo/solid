@@ -703,7 +703,7 @@ fn removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row() 
         let seed = s.doc.hole(input, 4., Some(3.), at).unwrap();
         let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
         let name = &s.doc.item(seed).unwrap().name;
-        let expected = format!("{name} is repeated by Linear Pattern 1. Remove Linear Pattern 1 first");
+        let expected = format!("{name} was not removed: Linear Pattern 1 repeats it. Remove Linear Pattern 1 first");
         let before = s.doc.to_json();
         let revision = s.doc.revision();
         s.selection = vec![seed];
@@ -743,7 +743,7 @@ fn repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_patter
         let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
         s.doc.set_whole_body(row, false);
         s.selection = vec![seed];
-        assert!(s.remove_feature().contains("is repeated by Linear Pattern 1"));
+        assert!(s.remove_feature().contains("was not removed: Linear Pattern 1 repeats it"));
         assert!(s.doc.set_suppressed(seed, true));
         let opened = Document::from_json(&s.doc.to_json()).unwrap();
         assert!(opened.item(seed).unwrap().suppressed);
@@ -1058,9 +1058,8 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
     s.doc.rename(mirror, "Far side");
     s.selection = vec![row];
     let revision = s.doc.revision();
-    let expected = "Linear Pattern 1 is repeated by Far side. Remove Far side first";
-    assert_eq!(s.delete_selection(), expected);
-    assert_eq!(s.remove_feature(), expected);
+    assert_eq!(s.delete_selection(), "Linear Pattern 1 was not deleted: Far side repeats it. Delete Far side first");
+    assert_eq!(s.remove_feature(), "Linear Pattern 1 was not removed: Far side repeats it. Remove Far side first");
     assert_eq!(s.doc.revision(), revision);
 }
 
