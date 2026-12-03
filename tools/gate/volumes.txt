@@ -28,14 +28,14 @@ tools/gate/parts/enclosure.solid | Chamfer 1 #17 | exact | 77973.774294 mm3 | 53
 tools/gate/parts/f1.solid | Hole 1 #8 | exact | 61265.376788 mm3 | 20986.7109 mm2 | 14 faces | 31 edges
 tools/gate/parts/f9.solid | Cut 1 #5 | exact | 60000.000000 mm3 | 15200.0000 mm2 | 6 faces | 12 edges
 tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376008 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
-tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | approximate (the exact kernel could not verify this shape) | about 25532.274838 mm3 | 5242.4038 mm2
-tools/gate/parts/knob.solid | Revolve 1 #2 | approximate (the exact kernel could not verify this shape) | about 25532.274838 mm3 | 5242.4038 mm2
+tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
 tools/gate/parts/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265483 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
 tools/gate/parts/pb2.solid | Chamfer 1 #15 | exact | 248503.238908 mm3 | 42856.9523 mm2 | 34 faces | 74 edges
 tools/gate/parts/pillow-160-approx.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
-tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.
+tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397848 mm3 | 37939.6870 mm2 | 34 faces | 76 edges
 tools/gate/parts/pillow-h60-approx.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
-tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.
+tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666257 mm3 | 36277.6826 mm2 | 33 faces | 72 edges
 tools/gate/parts/pillow-v1.solid | Chamfer 1 #15 | exact | 191555.397846 mm3 | 32979.6870 mm2 | 34 faces | 74 edges
 tools/gate/parts/pillow.solid | - | opened with a note: Sketch 1 was adjusted to meet its dimensions
-tools/gate/parts/pillow.solid | Chamfer 1 #15 | failed: Fillet 1: could not verify Extrude 1 edge (Line 1 / Line 2) on its input.
+tools/gate/parts/pillow.solid | Chamfer 1 #15 | exact | 215555.397848 mm3 | 37939.6870 mm2 | 34 faces | 76 edges

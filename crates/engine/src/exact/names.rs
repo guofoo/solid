@@ -17,6 +17,8 @@ pub(super) struct Origins {
     pub imported: HashSet<u64>,
     pub hole_instances: HashMap<u64, Vec<Vec<(u64,u32)>>>,
     pub hole_row: Option<crate::BuiltHoleRow>,
+    /// The entry of the first circle of a later group of drills cut in one extrusion.
+    pub drill_offsets: HashMap<g::Key, usize>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
     pub whole_profiles: HashSet<usize>,
@@ -229,7 +231,8 @@ impl Origins {
             if matches!(role, "top" | "bottom") { face.set_cap_outline(*id); }
         }
         if let Role::Side(i) = name.role {
-            if let Some(path) = tag.hole_instances.get(i as usize) {
+            let i = i as usize + self.drill_offsets.get(&name.origin).copied().unwrap_or(0);
+            if let Some(path) = tag.hole_instances.get(i) {
                 for &(item,slot) in path { face.add_instance(item,slot); }
             }
         }

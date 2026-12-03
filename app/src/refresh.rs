@@ -304,7 +304,13 @@ impl App {
                 extrusion_ends::fields(settings)
             } else {
                 let mut params = sketch_ui::body_params(&self.s.doc,item);
-                if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
+                if let solid_model::Kind::Hole { spec, diameter, sketch: Some(sketch), .. } = item.kind {
+                    // Two rows keep the size fields in their places; the points are in the sketch.
+                    let points = self.s.doc.sketch_hole_points(sketch).len();
+                    params.push(("Points", points.to_string()));
+                    params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
+                    params.extend(finish::hole_spec::fields(spec, diameter));
+                } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     let edges=self.s.doc.hole_edge_distances(item.id);
                     let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
@@ -347,7 +353,10 @@ impl App {
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, !heading && matches!(item.kind, solid_model::Kind::Hole { .. }));
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
+            let sketch_hole = self.s.doc.hole_sketch(item.id).is_some();
+            self.ui.widget(cx, ids!(from_edges)).set_visible(cx, !sketch_hole);
+            self.ui.button(cx, ids!(hole_points)).set_text(cx, if sketch_hole { "Edit points" } else { "Sketch points" });
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, !sketch_hole && (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
             self.ui.widget(cx,ids!(rib_flip)).set_visible(cx,!heading && matches!(item.kind,solid_model::Kind::Rib {..}));
             if let solid_model::Kind::Rib {flipped,..} = item.kind { self.ui.check_box(cx,ids!(rib_flip)).set_active(cx,flipped,Animate::No); }
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
@@ -373,7 +382,8 @@ impl App {
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
-                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id);
+                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)
+                        || self.s.doc.hole_sketch(item.id).is_some();
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }

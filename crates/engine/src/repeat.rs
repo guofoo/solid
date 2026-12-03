@@ -30,7 +30,7 @@ impl Repeat {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_)))
+            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
         }

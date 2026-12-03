@@ -2,7 +2,115 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
+## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
+
+- Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
+  base from 120 to 160 (or to 150), or raising the boss from 45 to 60, made Extrude 1
+  "about 217581 mm3 ... approximate" and failed the Fillet, the slot cut, the Mirror and
+  the Chamfer after it. It now reads 217,580.197 mm3 exact, and the whole part 215,555.398
+  exact, which exports to STEP. The cause was an arc over the top of the profile that
+  started a hair past its half turn after the edit, which the exact kernel refused. A
+  freshly drawn arc of more than half a turn starting near the left of its circle was
+  refused the same way and is now exact too.
+- A Revolve whose profile has an edge on its axis is exact. The knob (a neck and a head
+  turned about the Y axis) reads 25,564.710 mm3 exact instead of "about 25,532", and takes
+  a Fillet on its top edge and a Hole down its axis. A point of the profile that the
+  sketch puts on the axis, within 0.000001 mm, is now on it; one a hair off it used to
+  turn the edge along the axis into a sliver the kernel could not close, or have the
+  profile refused as crossing the axis. Steps, tapers, a cone's tip, a half circle (a
+  ball), fillet arcs and partial angles are exact. A profile that crosses the axis is
+  still refused with the reason.
+
+- A pattern of cuts no longer runs out of time. The knob's twelve flutes round its
+  filleted head built for 20 s of processor time and were given up at 15 ("approximate:
+  the exact build timed out", every time, and after reopening); they now build exact at
+  22,036.266 mm3 in about 9.5 s, and 16 and 24 flutes build exact too. Most of the time
+  went to checking that each copy removes material: the whole part was measured once per
+  copy, and now each copy's own piece is. The check is the same and says the same.
+- A sketch of many separate holes cuts much faster: the vented cover's 6 x 4 grid of
+  holes built in 3.9 s and now in 2.0 s, and the whole cover in 6.5 s instead of 8.7 s.
+  A sketch of up to 256 separate outlines now builds exact (it was 32): a plate of a
+  hundred holes is exact at its volume.
+- An exact build that needs more than its first 5 seconds goes on in the background.
+  The row says "checking exact geometry: the exact body is still being built", and the
+  exact body replaces the approximate one when it is done, in the session that made the
+  edit as after reopening the file. Only a build that has not finished after two minutes
+  of processor time is given up; it then says so and asks you to suppress the last
+  feature or make it simpler. Export to STEP builds the same way: the knob, which could
+  not be exported ("No exact bodies to export"), now exports from the command line.
+  A hundred blind holes at the points of a sketch, which stayed approximate in v0.31, now
+  end exact after about 19 s of CPU, and a hundred through holes no longer risk running
+  out of time on a busy machine.
+
+**Known problems**
+
+- Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
+  its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
+  the build says "the exact surface failed its triangle check". A full turn or a quarter
+  turn is exact.
+- In the pillow block, a centred base of 100 puts the slots past its ends, and the slot
+  sketch says it "could not verify the side of Extrude 1" it stands on. At 110 and above,
+  and off centre from 100, the part builds exactly.
+- The knob's twelve flutes still take about 9.5 s of processor time (16 flutes 13 s, 24
+  flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
+  shows "the exact body is still being built" for that time. Most of it is the kernel
+  measuring the filleted head's curved faces, and joining and naming many holes.
+- Two holes of one sketch that touch each other make the part approximate, as before, and
+  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
+  reads about 8,972 mm3, where it is 13,457.5).
+
+## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
+
+- A Hole can drill at the points of a sketch, as the Hole Wizard's Positions do. In a
+  sketch, **Point** places free-standing points; each takes dimensions and relations like
+  any other point, including to the edges of the part and a snap to the centre of a round
+  edge. Select the sketch and press **Hole**: one Hole drills at every point ("At the 4
+  points of Sketch 2" in the panel), with the kinds and sizes a Hole has (Simple,
+  Counterbore, Countersink, Tapped, metric sizes, Depth or through), one row in the tree.
+- From a Hole made on a face: **Sketch points** in its panel turns it into a Hole at the
+  points of a new sketch on that face, with the hole that is there as its first point, and
+  opens the sketch with the Point tool. **Edit points** opens the sketch of a Hole at sketch
+  points.
+- The holes are where the points are when the part is built: edit a dimension and one
+  hole moves, add or delete a point (Pick, then Delete) and there is one more or one fewer,
+  make the part longer and each hole keeps its distances to its own edges, move a boss and
+  a hole snapped to the centre of its rim stays on its axis. Ends and centres of lines,
+  circles and arcs, rectangle corners and centres and construction geometry are not
+  positions.
+- A point that is not on the part, or a sketch on a plane that does not touch the part
+  there, fails the Hole and names the point ("Hole 1: Point 2 of Sketch 2 is not on the
+  part"); no hole is left out silently, and the body is passed on. A sketch with no points
+  says so. Two points in one place make one hole.
+- Each hole's faces are named by its point: a Measure, a dimension or a Fillet on one hole
+  stays on it when another point is added or deleted, and says the face is gone when its
+  own point is deleted.
+- A row of drilled holes, from a sketch or from a pattern of a Hole, stays exact beyond 32
+  holes: the holes are cut 32 at a time. Forty blind holes built exactly in 3.7 s of CPU
+  on a quiet machine (8.8 s, on the 10-second retry, on a busy one); a hundred through
+  holes in 8.2 s (12.4 s, on the 15-second retry, when busy).
+- Files with such a Hole are version 30. Older files open as before.
+
+**Known problems**
+
+- A hundred blind holes do not finish exactly within 15 s of CPU: the body stays
+  approximate (and out of STEP) and says "the exact build timed out". Through holes and
+  counterbores through the part are cut 32 to an extrusion and are much faster.
+- A hundred through holes need most of the last (15 s) exact allowance on a busy machine
+  and may then stay approximate.
+- The kernel can lose every face name of a part drilled by one extrusion of several
+  circles (seen on a 140 mm plate with five holes). A Hole at sketch points now gives each
+  hole its own cutter up to 32 holes; beyond 32 through holes the groups are still
+  extrusions, and a Hole made from a pattern without names (an unsaved preview) too.
+- More than 4096 positions in one Hole are refused.
+- The rows Points and Sketch in a sketch Hole's panel are read-only; the points are moved
+  in the sketch.
+- Hole with a sketch on a base plane (not on the part) drills the only part in the
+  document, or the part selected with the sketch.
+- The other known problems of v0.30.7 stand.
+
+## v0.30.7: the repairs for review E (2026-12-02)
+
+This release has no tag of its own: it is inside `v0.31`.
 
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
   the bracket's slots about the face they pass through used to make the whole part
@@ -33,35 +141,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   finished, with its notice, while another process held the lock. A test reads the
   sources and fails on a wait with a literal number of seconds outside four places it
   names. A test that runs itself in a second process fails if that process ran no test.
-- A pattern of cuts no longer runs out of time. The knob's twelve flutes round its
-  filleted head built for 20 s of processor time and were given up at 15 ("approximate:
-  the exact build timed out", every time, and after reopening); they now build exact at
-  22,036.266 mm3 in about 9.5 s, and 16 and 24 flutes build exact too. Most of the time
-  went to checking that each copy removes material: the whole part was measured once per
-  copy, and now each copy's own piece is. The check is the same and says the same.
-- A sketch of many separate holes cuts much faster: the vented cover's 6 x 4 grid of
-  holes built in 3.9 s and now in 2.0 s, and the whole cover in 6.5 s instead of 8.7 s.
-  A sketch of up to 256 separate outlines now builds exact (it was 32): a plate of a
-  hundred holes is exact at its volume.
-- An exact build that needs more than its first 5 seconds goes on in the background.
-  The row says "checking exact geometry: the exact body is still being built", and the
-  exact body replaces the approximate one when it is done, in the session that made the
-  edit as after reopening the file. Only a build that has not finished after two minutes
-  of processor time is given up; it then says so and asks you to suppress the last
-  feature or make it simpler. Export to STEP builds the same way: the knob, which could
-  not be exported ("No exact bodies to export"), now exports from the command line.
-
-**Known problems**
-
 - Four tests still hold a lock or a write for one to four seconds to stand for a slow
   disk. They never end a wait: a busy machine can only make them weaker, not fail them.
-- The knob's twelve flutes still take about 9.5 s of processor time (16 flutes 13 s, 24
-  flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
-  shows "the exact body is still being built" for that time. Most of it is the kernel
-  measuring the filleted head's curved faces, and joining and naming many holes.
-- Two holes of one sketch that touch each other make the part approximate, as before, and
-  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
-  reads about 8,972 mm3, where it is 13,457.5).
 - The other known problems of v0.30.6 stand, except those repaired above.
 
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
@@ -215,7 +296,6 @@ it: 72 of 100** (90 passes; decision N-046). The second grade, on v0.30.5, was 6
 | A SolidWorks user needs no guide | 11 of 20 (the tester's mark) | Sketching is slow (typed lengths, the origin, rows); holes do not go where a designer puts them; patterns cannot be edited |
 | The code can be kept | 17 of 20 | `app/src/main.rs` is split (N-079) and waits end on facts; about 25 pending fields of the app are still written from every area, and some modelling rules still live in `app` |
 | The record is honest | 8 of 10 | Two claims of this entry were too wide and were corrected only after the review; the architect's notes carried guessed times |
-
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
