@@ -569,7 +569,15 @@ fn solve_using(
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
-    let mut report = adapter.solve_pose(holds, &options, fast)?;
+    let inspected = if fast && drag.is_none() && matches!(purpose, Purpose::Inspect) {
+        round_sizes::inspect_exact(&adapter.system)
+    } else {
+        None
+    };
+    let mut report = match inspected {
+        Some(report) => report,
+        None => adapter.solve_pose(holds, &options, fast)?,
+    };
     if report.converged {
         if let Some((p, to)) = drag.filter(|(p, _)| !adapter.system.point_determined(&report, *p)) {
             let mut session = adapter.system.start_drag(p, &options);

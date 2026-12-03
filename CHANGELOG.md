@@ -2,6 +2,16 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.32.1: the window stays quick on large parts (2026-12-02)
+
+- Keep working while a sketch dimension solves. Edits, picks, Undo, Finish Sketch, Save and
+  Quit take effect in the order you asked for them. You can orbit, pan and zoom meanwhile.
+- Selecting a large sketch leaves the window responsive while Solid prepares its drawing
+  and checks its constraints. Editing a large sketch can still pause during other sketch tools.
+- The view keeps showing the previous body while its new display mesh is prepared. Fit frames
+  the body that is visible.
+- Sketch points on a Hole tells you if a selection or document change cancels it.
+
 ## v0.32 "Holes where a designer puts them" (2026-12-02)
 
 - A Hole drills into a round face from a point on a plane over it (N-083). Make a Plane over

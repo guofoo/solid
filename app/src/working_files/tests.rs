@@ -329,6 +329,33 @@ fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destinati
 }
 
 #[test]
+fn a_second_save_waits_for_confirmation_and_can_write_the_later_revision() {
+    let root = Temp::new();
+    let path = root.join("part.solid");
+    let mut doc = Document::new();
+    let id = doc.add(ShapeKind::Box);
+    fs::write(&path, doc.to_json()).unwrap();
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    app.s.doc.rename(id, "First");
+    app.document_changed(&mut cx);
+    assert!(app.command(&mut cx, Command::Save));
+    assert!(app.s.file.is_some());
+    app.s.doc.rename(id, "Second");
+    app.document_changed(&mut cx);
+    assert!(!app.command(&mut cx, Command::Save));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Saving"));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&path).unwrap().item(id).unwrap().name, "First");
+    assert!(app.s.is_modified());
+    assert!(app.command(&mut cx, Command::Save));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&path).unwrap().item(id).unwrap().name, "Second");
+    assert!(!app.s.is_modified());
+}
+
+#[test]
 fn window_tests_leave_inherited_working_files_alone() {
     const CHILD: &str = "SOLID_TEST_INHERITED_DATA";
     if std::env::var_os(CHILD).is_some() {

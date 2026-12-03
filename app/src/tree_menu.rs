@@ -299,9 +299,8 @@ impl App {
         }
         let escape = matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape);
         if escape || matches!(event, Event::MouseDown(m) if !menu.popup.menu_contains_pos(cx,m.abs)) {
-            menu.target = None;
             drop(menu);
-            self.ui.redraw(cx);
+            self.close_tree_menu(cx);
             return true;
         }
         if matches!(
@@ -312,6 +311,14 @@ impl App {
             return true;
         }
         false
+    }
+
+    pub(super) fn close_tree_menu(&mut self, cx: &mut Cx) {
+        if self.hold_input(deferred_input::After::DismissMenu) { return; }
+        if let Some(mut menu) = self.ui.widget(cx, ids!(tree_menu)).borrow_mut::<TreeMenu>() {
+            menu.target = None;
+        }
+        self.ui.redraw(cx);
     }
 
     pub(super) fn take_menu_command(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
@@ -328,6 +335,10 @@ impl App {
                 menu.at,
             ))
         }) else {
+            if self.replaying_input() {
+                self.status(cx, "The menu is no longer open. Open it again");
+                return true;
+            }
             return false;
         };
         if self.s.doc.revision() != revision
@@ -339,11 +350,14 @@ impl App {
         }
         self.ui.redraw(cx);
         if let Operation::Other = entry.1 {
-            let hits = self.ui.solid_viewport(cx,ids!(viewport)).parts_under_pointer(at);
+            let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+            let hits = viewport.parts_under_pointer(at);
             let entries: Vec<_> = hits.into_iter().filter_map(|h| {
                 let hit = PickedPart {body:h.body,part:h.part,point:h.point,normal:h.normal};
+                let body = self.s.bodies.get(&hit.body)?;
+                if viewport.drawn_mesh(hit.body).is_some_and(|drawn| !Arc::ptr_eq(&drawn, &body.view)) { return None; }
                 let (mut label,_) = self.s.part_caption(&hit).ok()?;
-                let mesh = &self.s.bodies.get(&hit.body)?.mesh;
+                let mesh = &body.mesh;
                 let name = match hit.part {
                     Part::Face(i) => mesh.face_description(i as usize),
                     Part::Edge(i) => mesh.edge_description(i as usize),

@@ -1,6 +1,6 @@
 //! Publication decisions belong to the file worker. Only the response to a conflict touches the UI.
 use super::{claim_version, publish, OpenClaim};
-use crate::{dialog_destination, dimension_edit, App, Command, Discard, Elsewhere, FileOperation, FileResult};
+use crate::{deferred_input, dialog_destination, App, Command, Discard, Elsewhere, FileOperation, FileResult};
 use makepad_widgets::*;
 use solid_model::{FileVersion, WriteMode};
 use std::path::{Path, PathBuf};
@@ -38,8 +38,12 @@ impl SaveFailure {
 
 impl App {
     pub(crate) fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, request: SaveRequest) {
+        if self.input_is_held() {
+            self.hold_input(deferred_input::After::Save(path, mode, request));
+            return;
+        }
         if self.commit_reply_field(cx) == Some(false) {
-            self.wait_for_dimension(dimension_edit::After::Save(path, mode, request));
+            self.hold_input(deferred_input::After::Save(path, mode, request));
             return;
         }
         let before = self.s.doc.revision();

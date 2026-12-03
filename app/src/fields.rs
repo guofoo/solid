@@ -46,7 +46,7 @@ pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engi
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Field {
     Name,
     PartName,

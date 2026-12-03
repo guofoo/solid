@@ -2,6 +2,22 @@
 
 use super::*;
 
+pub(super) fn part_pick_body(action: &ViewportAction) -> Option<ItemId> {
+    match action {
+        ViewportAction::PickPart { body, .. } | ViewportAction::PickSurface { body, .. } => Some(*body),
+        ViewportAction::Inspect(hit) => Some(hit.body),
+        ViewportAction::Context { hit: Some(hit), .. } => Some(hit.body),
+        _ => None,
+    }
+}
+
+pub(super) enum TreeInput {
+    Context(ItemId, bool, Vec2d),
+    Pick(ItemId, bool, bool, bool),
+    Name(ItemId, bool, bool, bool),
+    Visibility(ItemId, bool),
+}
+
 /// The colours of the properties panel's swatches, in order.
 pub(crate) const SWATCHES: [[u8; 3]; 8] = [
     [0xa8, 0xb2, 0xc0],
@@ -17,10 +33,11 @@ pub(crate) const SWATCHES: [[u8; 3]; 8] = [
 impl App {
     /// What `handle_actions` does.
     pub(crate) fn apply_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        if self.dimension_edit.is_some() {
-            self.toolbar_actions(cx, actions);
-            return;
-        }
+        if self.hold_action_batch(cx, actions, false) { return; }
+        self.apply_action_batch(cx, actions, false, None);
+    }
+
+    pub(super) fn apply_action_batch(&mut self, cx: &mut Cx, actions: &Actions, fields_done: bool, tree: Option<Vec<TreeInput>>) {
         if self.close_prompt_actions(cx, actions) { return; }
         if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
@@ -36,16 +53,16 @@ impl App {
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
             let revision = self.s.doc.revision();
-            if self.commit_fields(cx, Some(actions)) {
+            if !fields_done && self.commit_fields(cx, Some(actions)) {
                 if let Some((command, original, selection)) = self.waiting_for_field.take() {
                     if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
                 }
             }
-            if self.dimension_edit.is_none() { self.size_action(cx, actions); }
-        }
-        if self.dimension_edit.is_some() {
-            self.toolbar_actions(cx, actions);
-            return;
+            if self.input_is_held() {
+                self.defer_action_batch(cx, actions, true, tree);
+                return;
+            }
+            self.size_action(cx, actions);
         }
         if self.mirror_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
@@ -76,7 +93,9 @@ impl App {
             return;
         }
 
-        self.tree_actions(cx, actions);
+        for input in tree.unwrap_or_else(|| self.read_tree_actions(cx, actions)) {
+            self.apply_tree_input(cx, input);
+        }
         self.property_actions(cx, actions);
         self.file_dialog_actions(cx, actions);
     }
@@ -194,6 +213,20 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
+            if let ViewportAction::PickSurface { body, cap: Some(cap), .. } = &action {
+                if self.replaying_input() && viewport.drawn_cap_section(*body) != Some(*cap) {
+                    self.status(cx, "The section changed. Pick the section again");
+                    continue;
+                }
+            }
+            if let Some(id) = part_pick_body(&action) {
+                if viewport.drawn_mesh(id).is_some_and(|mesh| {
+                    self.s.bodies.get(&id).is_none_or(|body| !Arc::ptr_eq(&mesh, &body.view))
+                }) {
+                    self.status(cx, parts::UPDATING_PICK);
+                    continue;
+                }
+            }
             match action {
                 ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
@@ -265,16 +298,16 @@ impl App {
                 ViewportAction::Navigated(message) => {
                     self.view_status(cx, message);
                 }
-                ViewportAction::SketchPick { at, label, additive } => {
+                ViewportAction::SketchPick { at, label, additive, projection } => {
                     if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
-                        self.dimension_at(cx, at, additive);
+                        self.dimension_at(cx, &projection, at, additive);
                         continue;
                     }
-                    let project = |p| viewport.project_sketch_point(p);
+                    let project = |p| projection.project(p);
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
                     let datum = dimensions::hit_datum(at, 8., project);
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
-                        .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                        .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
                     let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, |g| {
                             dimensions::prefer_point(Some(hit(g)?), datum)
@@ -282,7 +315,7 @@ impl App {
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
                         let source = pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
-                        source.then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
+                        source.then(|| projection.hit(at).and_then(|(p, r)| {
                             self.s.pick_source_at(p, r, additive, datum.is_none())
                         })).flatten().unwrap_or_else(|| self.s.select_sketch(dimensions::prefer_point(pick, datum), additive))
                     };
@@ -290,12 +323,11 @@ impl App {
                     self.document_changed(cx);
                 }
                 ViewportAction::SketchClick {
-                    point, reach, additive, snap, double,
+                    point, raw, reach, additive, snap, double,
                 } => {
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
-                            let click = viewport.unsnapped_sketch_pointer().unwrap_or(point);
-                            let message = self.s.pick_sketch_at(click, reach, additive);
+                            let message = self.s.pick_sketch_at(raw, reach, additive);
                             self.status(cx, &message);
                             self.document_changed(cx);
                             continue;
@@ -312,7 +344,7 @@ impl App {
                                 .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
                             _ => None,
                         };
-                        let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
+                        let point = if e.drawing.tool == SketchTool::Trim { raw } else { point };
                         let at_origin = matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2];
                         if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
                             && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
@@ -321,18 +353,17 @@ impl App {
                             continue;
                         }
                         let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
-                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
+                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(raw,reach))
                         };
                         let placement=sketch_tools::Placement {point:existing,free};
                         let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place(point,reach,placement)};
                         self.drawing_effect(cx, effect);
+                    } else if self.replaying_input() {
+                        self.status(cx, "The sketch has been closed. Edit it to use the sketch click");
                     }
                 }
                 ViewportAction::SketchHover { point,snap,reach } => {
-                    let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
-                        .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
-                        .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
-                    self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
+                    self.sketch_hover_action(cx, point, snap, reach);
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
@@ -356,18 +387,27 @@ impl App {
         }
     }
 
+    pub(super) fn sketch_hover_action(&mut self, cx: &mut Cx, point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let target = self.s.editor.as_ref().and_then(|e| self.s.part_sketches.get(&e.id))
+            .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
+            .and_then(|s| s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point), reach));
+        self.hover_sketch(cx, target.as_ref().map_or(point, |s| s.at));
+    }
+
     /// The object list's rows: menus, picks and the visibility boxes.
-    fn tree_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+    pub(super) fn read_tree_actions(&self, cx: &Cx, actions: &Actions) -> Vec<TreeInput> {
         // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
+        let mut inputs = Vec::new();
         for action in list.item_actions(actions) {
             if let PortalListAction::ItemContextMenu { item_id, abs } = action {
-                if let Some((id,heading)) = object_list.target(item_id) { self.open_tree_menu(cx,abs,tree_menu::Target::Row(id,heading)); }
+                if let Some((id, heading)) = object_list.target(item_id) { inputs.push(TreeInput::Context(id, heading, abs)); }
             }
             if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, taps, .. } = action {
                 if let Some((id, heading)) = object_list.target(index) {
-                    self.pick_tree_row(cx, id, heading, modifiers.shift, taps == 2);
+                    inputs.push(TreeInput::Pick(id, heading, modifiers.shift, taps == 2));
                 }
             }
         }
@@ -376,14 +416,33 @@ impl App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                if !self.mirror_reference(cx, id) {
-                    self.cancel_mirror_pick(cx);
-                    self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
-                }
+                inputs.push(TreeInput::Name(id, heading, modifiers.shift, object_list.name_double_clicked(id)));
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
-                self.command(cx, Command::Visibility(id, visible));
+                inputs.push(TreeInput::Visibility(id, visible));
             }
+        }
+        inputs
+    }
+
+    fn apply_tree_input(&mut self, cx: &mut Cx, input: TreeInput) {
+        let id = match input {
+            TreeInput::Context(id, ..) | TreeInput::Pick(id, ..) | TreeInput::Name(id, ..) | TreeInput::Visibility(id, ..) => id,
+        };
+        if self.s.doc.item(id).is_none() {
+            self.status(cx, "The object is no longer in the tree");
+            return;
+        }
+        match input {
+            TreeInput::Context(id, heading, at) => self.open_tree_menu(cx, at, tree_menu::Target::Row(id, heading)),
+            TreeInput::Pick(id, heading, shift, double) => self.pick_tree_row(cx, id, heading, shift, double),
+            TreeInput::Name(id, heading, shift, double) => {
+                if !self.mirror_reference(cx, id) {
+                    self.cancel_mirror_pick(cx);
+                    self.pick_tree_row(cx, id, heading, shift, double);
+                }
+            }
+            TreeInput::Visibility(id, show) => { self.command(cx, Command::Visibility(id, show)); }
         }
     }
 
@@ -473,7 +532,7 @@ impl App {
     }
 
     /// Answers of the file dialogs.
-    fn file_dialog_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+    pub(super) fn file_dialog_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         // Answers of the file dialogs.
         for action in actions {
             let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
@@ -482,8 +541,12 @@ impl App {
             if !matches!((answer, &self.s.asked),
                 (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
                 (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(..)))) {
+                if self.replaying_input() { self.status(cx, "The file dialog no longer applies"); }
                 continue;
             }
+            let field_waiting = matches!(answer, FileDialogAction::FileSelected { .. } | FileDialogAction::SaveFileSelected { .. })
+                && self.commit_reply_field(cx) == Some(false);
+            if self.hold_input(deferred_input::After::FileDialog(answer.clone())) { continue; }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
             let kind = if matches!(asked, Some(Asked::Import(_))) { Discard::Import } else { Discard::Open };
@@ -491,7 +554,7 @@ impl App {
                 (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision) | Asked::Import(approved_revision))) => {
                     if let Some(path) = paths.first() {
                         let open = Command::Discard(kind);
-                        if self.commit_reply_field(cx) == Some(false) {
+                        if field_waiting {
                             self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
@@ -510,7 +573,7 @@ impl App {
                 }
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
-                    if self.commit_reply_field(cx) == Some(false) { continue; }
+                    if field_waiting { continue; }
                     if let Some(reason) = self.s.export_view_refusal() {
                         self.status(cx, reason);
                     } else if revision == self.s.doc.revision() {
@@ -525,7 +588,7 @@ impl App {
                     }
                 }
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
-                    if self.commit_reply_field(cx) != Some(false) {
+                    if !field_waiting {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
                         self.write_document(cx, destination, mode, SaveRequest::SaveAs);
                     } else {

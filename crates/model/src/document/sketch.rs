@@ -98,7 +98,7 @@ impl Sketch {
         }
         [next(&self.points), next(&self.curves), next(&self.constraints)]
     }
-    pub(crate) fn geometry(&self) -> SketchGeometry {
+    pub fn geometry(&self) -> SketchGeometry {
         SketchGeometry {
             points: self.points.clone(),
             curves: self.curves.clone(),
@@ -142,7 +142,7 @@ impl Sketch {
         !self.outlines.is_empty() && self.open_caps.is_empty()
     }
 
-    pub(crate) fn profile(&self) -> Profile {
+    pub fn profile(&self) -> Profile {
         if !self.has_closed_profile() {
             return Profile { outlines: vec![] };
         }
@@ -472,6 +472,10 @@ impl Document {
     /// Current degrees of freedom, movable points and redundant constraints.
     pub fn sketch_state(&self, sketch: ItemId) -> Option<&Solved> {
         self.sketch(sketch)?.inspect()
+    }
+    /// An inspection already completed for this pose. The inner option is empty if it failed.
+    pub fn cached_sketch_state(&self, sketch: ItemId) -> Option<Option<&Solved>> {
+        self.sketch(sketch)?.cached_inspection()
     }
     pub fn sketch_curve_name(&self, sketch: ItemId, id: CurveId) -> Option<String> {
         self.sketch(sketch)?.curve_name(id)

@@ -183,7 +183,7 @@ fn a_primary_sketch_click_reports_the_hover_point_and_shift_and_other_buttons_do
         s.pointer_up(at, at, false, true, &mut |a| actions.push(a));
     }
     assert!(
-        matches!(actions.as_slice(), [ViewportAction::SketchClick {point: p, snap: Snap::Grid, reach: r, additive: true, double: false},
+        matches!(actions.as_slice(), [ViewportAction::SketchClick {point: p, snap: Snap::Grid, reach: r, additive: true, double: false, ..},
             ViewportAction::Context { at: menu, body: None, hit: None }] if *p == point && *r == reach && *menu == at)
     );
 }
@@ -788,7 +788,28 @@ fn sketch_pick_preserves_the_release_cursor_and_works_even_when_the_plane_is_edg
         s.pointer_down(at, true, false, false);
         let mut actions = vec![];
         s.pointer_up(at, at, true, true, &mut |a| actions.push(a));
-        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { at: p, label: None, additive: false }] if *p == [at.x, at.y]));
+        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { at: p, label: None, additive: false, .. }] if *p == [at.x, at.y]));
         assert_eq!(s.sketch.as_ref().unwrap().pointer, Some((at, true)));
     }
+}
+
+#[test]
+fn a_pick_waiting_behind_an_edit_keeps_its_projection_during_navigation() {
+    let mut state = viewport();
+    let plane = planes()[0];
+    state.enter_sketch(plane);
+    state.point_dragging = true;
+    state.label_picking = true;
+    let point = [6., 3.];
+    let at = window(&state, plane.world(point));
+    state.pointer_down(at, true, false, false);
+    let mut actions = Vec::new();
+    state.pointer_up(at, at, true, true, &mut |action| actions.push(action));
+    let [ViewportAction::SketchPick { projection, at: hit, .. }] = actions.as_slice() else { panic!("expected a sketch pick"); };
+    let before = state.sketch_plane_hit(at);
+    state.camera.orbit(32., 25.);
+    state.camera.zoom(1.6);
+    assert_ne!(state.sketch_plane_hit(at), before);
+    assert_eq!(projection.hit(*hit), before);
+    assert_eq!(projection.project(point), Some([at.x, at.y]));
 }

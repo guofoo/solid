@@ -22,13 +22,23 @@ mod picking;
 pub use parts::{Part, PartHit};
 use parts::PartOverlay;
 mod sketch;
-pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
+pub use sketch::{SceneSketch, SketchLook, SketchPlane, SketchProjection, Snap};
 use sketch::{DragPoint, SketchMode, ShownSketch};
 
 use crate::camera::{OrbitCamera, StandardView};
 use crate::math::*;
 use makepad_widgets::*;
 use std::sync::Arc;
+
+fn window_ray(camera: &OrbitCamera, rect: Rect, aspect: f64, abs: Vec2d) -> (V3, V3) {
+    let nx = (abs.x - rect.pos.x) / rect.size.x.max(1.0) * 2.0 - 1.0;
+    let ny = 1.0 - (abs.y - rect.pos.y) / rect.size.y.max(1.0) * 2.0;
+    camera.ray(nx, ny, aspect)
+}
+
+fn window_xy(rect: Rect, ndc: [f64; 2]) -> [f64; 2] {
+    [rect.pos.x + (ndc[0] * 0.5 + 0.5) * rect.size.x, rect.pos.y + (0.5 - ndc[1] * 0.5) * rect.size.y]
+}
 
 script_mod! {
     use mod.prelude.widgets.*
@@ -287,9 +297,9 @@ pub enum ViewportAction {
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A sketch Pick in layout points, including any label plate under the release.
-    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool },
+    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool, projection: SketchProjection },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
-    SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
+    SketchClick { point: [f64; 2], raw: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
     LabelClick { id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)> },
     /// Index in the snap-point list at press. Emitted when the drag crosses the click threshold.
@@ -824,9 +834,7 @@ impl State {
 
     /// The ray under a pointer position given in window coordinates.
     fn ray_at(&self, abs: Vec2d) -> (V3, V3) {
-        let nx = (abs.x - self.rect.pos.x) / self.rect.size.x.max(1.0) * 2.0 - 1.0;
-        let ny = 1.0 - (abs.y - self.rect.pos.y) / self.rect.size.y.max(1.0) * 2.0;
-        self.camera.ray(nx, ny, self.aspect())
+        window_ray(&self.camera, self.rect, self.aspect(), abs)
     }
 
     /// A world point in window coordinates.
@@ -836,10 +844,7 @@ impl State {
     }
 
     fn window_xy(&self, ndc: [f64; 2]) -> [f64; 2] {
-        [
-            self.rect.pos.x + (ndc[0] * 0.5 + 0.5) * self.rect.size.x,
-            self.rect.pos.y + (0.5 - ndc[1] * 0.5) * self.rect.size.y,
-        ]
+        window_xy(self.rect, ndc)
     }
 
     fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
@@ -1161,7 +1166,10 @@ impl State {
                 if label.is_none() {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                 }
-                emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift });
+                if let Some(mode) = &self.sketch {
+                    let projection = SketchProjection::new(self, mode.plane);
+                    emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift, projection });
+                }
                 return;
             }
         }
@@ -1181,7 +1189,8 @@ impl State {
                 } else if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                     if let Some(hit) = self.sketch_hit(abs, free) {
-                        emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
+                        let raw = self.unsnapped_sketch_pointer().unwrap_or(hit.point);
+                        emit(ViewportAction::SketchClick { point: hit.point, raw, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
                     }
                 }
             }
@@ -1347,8 +1356,14 @@ impl SolidViewport {
 
     fn publish_scene(&mut self, cx: &mut Cx) {
         self.state.prepare_scene_buffers(cx);
+        let previous: std::collections::HashMap<_, _> = self.state.shown.iter().map(|shown| (shown.body.id, shown)).collect();
         let shown: Vec<_> = self.state.scene_wanted.iter().filter_map(|body| {
-            Some(Shown { body: body.clone(), render: self.state.cached_render(&body.mesh)? })
+            if let Some(render) = self.state.cached_render(&body.mesh) {
+                Some(Shown { body: body.clone(), render })
+            } else {
+                let old = previous.get(&body.id)?;
+                Some(Shown { body: old.body.clone(), render: old.render.clone() })
+            }
         }).collect();
         let same_placement = |body: &SceneBody, shown: &Shown| {
             body.id == shown.body.id && body.matrix == shown.body.matrix && Arc::ptr_eq(&body.mesh, &shown.body.mesh)
@@ -1658,9 +1673,14 @@ impl Widget for SolidViewport {
             added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
         });
         let complete_scene = !self.state.shown.is_empty()
-            && self.state.scene_wanted.len() == self.state.shown.len();
+            && self.state.scene_wanted.len() == self.state.shown.len()
+            && self.state.scene_wanted.iter().zip(&self.state.shown).all(|(wanted, shown)| {
+                wanted.id == shown.body.id && Arc::ptr_eq(&wanted.mesh, &shown.body.mesh)
+            });
         if self.state.should_frame_layout(clipped, complete_scene) {
-            self.state.fit_sketch_on_layout = false;
+            if self.in_sketch() || !self.state.sketches.is_empty() {
+                self.state.fit_sketch_on_layout = false;
+            }
             if complete_scene { self.state.fit_pending = false; }
             self.state.fit_scene(self.in_sketch());
             self.state.refresh_hover |= self.state.parts_active();
@@ -1935,6 +1955,15 @@ impl SolidViewportRef {
     /// A root prepared during Open should participate in the first Fit.
     pub fn awaiting_open_fit(&self) -> bool {
         self.borrow().is_some_and(|inner| inner.state.fit_pending)
+    }
+
+    /// Part identifiers emitted by picking refer to this generation.
+    pub fn drawn_mesh(&self, id: u64) -> Option<Arc<MeshData>> {
+        self.borrow()?.state.shown.iter().find(|shown| shown.body.id == id).map(|shown| shown.body.mesh.clone())
+    }
+
+    pub fn drawn_cap_section(&self, body: u64) -> Option<Section> {
+        Some(self.borrow()?.state.sections.get(&body)?.section)
     }
 
     pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool, frame_sketches: bool) {

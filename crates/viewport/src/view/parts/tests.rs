@@ -1,5 +1,8 @@
 use super::*;
 
+#[path = "scan_tests.rs"]
+mod scan_tests;
+
 fn cube() -> MeshData {
     let positions = vec![
         [-10., -10., 10.],
@@ -710,10 +713,22 @@ fn the_first_large_scene_packs_on_the_worker_and_rejects_an_old_mesh() {
     assert_eq!(PREPARATIONS.get(), before, "the window packed the large scene");
     let obsolete = SceneBody { mesh: Arc::new(cube_grid(64, 16)), ..large.clone() };
     view.set_scene(&mut cx, vec![obsolete]);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    view.fit(&mut cx);
+    assert!(view.state.shown[0].body.wholly_inside(&view.state.camera, view.state.aspect()));
     // A newer edit can supply the same body's new generation during preparation.
     view.set_scene(&mut cx, vec![large]);
     publish(&mut cx, &mut view);
     assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    assert_eq!(PREPARATIONS.get(), before);
+
+    let replacement = Arc::new(cube_grid(64, 16));
+    view.set_scene(&mut cx, vec![SceneBody { id: 7, mesh: replacement.clone(), matrix: IDENTITY, color: [1; 3] }]);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &mesh));
+    publish(&mut cx, &mut view);
+    assert!(Arc::ptr_eq(&view.state.shown[0].body.mesh, &replacement));
+    view.set_scene(&mut cx, Vec::new());
+    assert!(view.state.shown.is_empty());
     assert_eq!(PREPARATIONS.get(), before);
 }
 

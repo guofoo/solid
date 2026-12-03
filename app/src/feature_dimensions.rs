@@ -5,7 +5,7 @@ use solid_viewport::{math::apply, LabelLook, SceneLabel};
 
 const FIRST_LABEL: u64 = 1 << 60;
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Driver {
     Size(usize),
     Constraint(u32),

@@ -20,6 +20,7 @@ impl App {
     // Files.
 
     pub(crate) fn allow_close(&mut self, cx: &mut Cx, kind: Discard) -> bool {
+        if self.hold_input(deferred_input::After::Close(kind)) { return false; }
         // Solid does not end while a file is being written: it says so and closes when
         // the write is confirmed (N-078). The first request also asks for a recovery copy
         // of the document as it is, and the status says what became of it. Asking again
@@ -48,7 +49,7 @@ impl App {
         if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
             self.commit_fields(cx, None);
         }
-        if self.wait_for_dimension(dimension_edit::After::Close(kind)) { return false; }
+        if self.hold_input(deferred_input::After::Close(kind)) { return false; }
         self.clean_close = self.command(cx, Command::Discard(kind));
         self.clean_close
     }
@@ -58,6 +59,7 @@ impl App {
         self.switched_working_file(cx, None, false);
         self.s.added.clear();
         self.s.clear_builds();
+        self.sketch_presentation = Default::default();
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.initial_link_target = None;
@@ -328,6 +330,7 @@ impl App {
             Ok(FileResult::Recovered(doc, version, lease, record, original)) => {
                 self.close_save_choices(cx);
                 self.s.editor = None;
+                self.sketch_presentation = Default::default();
                 self.s.doc = doc;
                 self.s.disk_version = version;
                 self.s.open_document = lease;
@@ -357,6 +360,7 @@ impl App {
                 self.switched_working_file(cx, Some(&path), true);
                 self.s.disk_version = Some(version);
                 self.s.editor = None;
+                self.sketch_presentation = Default::default();
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());

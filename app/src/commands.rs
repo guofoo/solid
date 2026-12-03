@@ -32,7 +32,7 @@ impl App {
 
     /// A field of the panel lost the focus or took Return: applies what it holds.
     pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> bool {
-        if self.dimension_edit.is_some() { return false; }
+        if self.input_is_held() { return self.hold_field_exits(cx, actions); }
         let Some(id) = self.s.props_item else {
             return false;
         };
@@ -111,6 +111,14 @@ impl App {
     }
 
     pub(crate) fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.input_is_held() && matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
+            return self.view_command(cx, command);
+        }
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective)
+            && self.hold_input(deferred_input::After::Command(command))
+        {
+            return true;
+        }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             self.cancel_mirror_pick(cx);
         }
@@ -143,7 +151,7 @@ impl App {
             other => other,
         };
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective)
-            && self.wait_for_dimension(dimension_edit::After::Command(command))
+            && self.hold_input(deferred_input::After::Execute(command))
         {
             return true;
         }
@@ -159,6 +167,7 @@ impl App {
         if !self.s.command_allowed(command) {
             if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl | Command::ExportStep) {
                 self.status(cx, "Release the handle to use this command");
+                return false;
             }
             if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
                 let what = match kind {
@@ -172,6 +181,8 @@ impl App {
                     Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
+            } else if self.replaying_input() {
+                self.status(cx, "That command no longer applies to the current selection");
             }
             return false;
         }
@@ -190,7 +201,7 @@ impl App {
             Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
             self.commit_fields(cx, None);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-            if self.wait_for_dimension(dimension_edit::After::Command(command)) { return true; }
+            if self.hold_input(deferred_input::After::Execute(command)) { return true; }
         }
         match command {
             Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),

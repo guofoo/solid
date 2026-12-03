@@ -59,6 +59,10 @@ impl DerefMut for Sketch {
 }
 
 impl Sketch {
+    pub(super) fn cached_inspection(&self) -> Option<Option<&Solved>> {
+        self.inputs.report.get().map(Option::as_ref)
+    }
+
     pub(super) fn inspect(&self) -> Option<&Solved> {
         self.inputs
             .report

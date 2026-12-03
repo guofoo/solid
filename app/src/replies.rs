@@ -37,7 +37,10 @@ impl App {
     // Commit a dirty field to its rendered owner. Some(false) means the field
     // still holds a draft or an equivalent spelling and must remain visible.
     pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
-        if self.dimension_edit.is_some() { return Some(false); }
+        if self.input_is_held() {
+            self.hold_field_exits(cx, None);
+            return Some(false);
+        }
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
         for (key, field, ref shown) in self.s.shown_fields.clone() {
@@ -61,7 +64,7 @@ impl App {
                 false
             }
             Some(false) => {
-                if !self.wait_for_dimension(dimension_edit::After::Command(command)) {
+                if !self.hold_input(deferred_input::After::Execute(command)) {
                     self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
                 }
                 false
@@ -111,7 +114,7 @@ impl App {
 
     /// Takes what the worker has finished.
     pub(crate) fn take_built(&mut self, cx: &mut Cx) {
-        if self.dimension_edit.is_some() { return; }
+        if self.input_is_held() { return; }
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
@@ -120,6 +123,7 @@ impl App {
         failures.extend(self.s.worker.iter().chain(&self.s.nested_worker).filter_map(DisplayWorker::take_failure));
         let edge_worker_stopped = self.take_edge_hole(cx);
         self.take_feature_replies(cx);
+        if self.hold_input(deferred_input::After::Replies) { return; }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
         let mut changed = false;

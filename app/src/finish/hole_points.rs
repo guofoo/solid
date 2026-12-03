@@ -168,6 +168,7 @@ impl App {
     }
 
     pub(crate) fn start_hole_points(&mut self, cx: &mut Cx) {
+        if self.hold_input(deferred_input::After::HolePoints) { return; }
         let [hole] = self.s.selection[..] else { self.status(cx, "Select a Hole"); return };
         let Some(Kind::Hole { at, source, sketch, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
             self.status(cx, "Select a Hole");
@@ -191,12 +192,18 @@ impl App {
         });
     }
 
-    pub(crate) fn take_hole_points(&mut self, cx: &mut Cx) {
-        let Some(pending) = &self.pending_hole_points else { return };
-        if pending.revision != self.s.doc.revision() || self.s.selection != [pending.hole] {
+    pub(crate) fn cancel_stale_hole_points(&mut self, cx: &mut Cx) {
+        if self.pending_hole_points.as_ref().is_some_and(|pending| {
+            pending.revision != self.s.doc.revision() || self.s.selection != [pending.hole]
+        }) {
             self.pending_hole_points = None;
-            return;
+            self.status(cx, "Sketch points cancelled because the selection or document changed");
         }
+    }
+
+    pub(crate) fn take_hole_points(&mut self, cx: &mut Cx) {
+        self.cancel_stale_hole_points(cx);
+        let Some(pending) = &self.pending_hole_points else { return };
         let result = match pending.ready.try_recv() {
             Ok(result) => result,
             Err(std::sync::mpsc::TryRecvError::Empty) => return,
@@ -219,10 +226,9 @@ impl App {
 mod tests {
     use super::*;
 
-    #[test]
-    fn sketch_points_resolves_the_single_holes_face_on_the_worker() {
+    fn single_hole() -> (Cx, App, ItemId, ItemId) {
         use solid_engine::Engine;
-        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (cx, mut app) = crate::tests::widget_tree_without_a_window();
         let stock = app.s.doc.add(ShapeKind::Box);
         app.s.doc.set_position(stock, [0.; 3]);
         let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
@@ -232,6 +238,12 @@ mod tests {
         app.s.doc.set_pick_names(hole, vec![mesh.face_name(face).cloned()]);
         app.s.hole_inputs.insert(stock, mesh);
         app.s.selection = vec![hole];
+        (cx, app, stock, hole)
+    }
+
+    #[test]
+    fn sketch_points_resolves_the_single_holes_face_on_the_worker() {
+        let (mut cx, mut app, _, hole) = single_hole();
         let revision = app.s.doc.revision();
         let count = FACE_LOOKUPS.get();
         app.start_hole_points(&mut cx);
@@ -250,6 +262,31 @@ mod tests {
         assert!(app.s.doc.undo());
         assert!(app.s.doc.item(sketch).is_none());
         assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole { sketch: None, .. }));
+    }
+
+    #[test]
+    fn sketch_points_says_why_a_new_selection_or_edit_cancelled_it() {
+        for selects_other in [false, true] {
+            let (mut cx, mut app, stock, hole) = single_hole();
+            let (release, blocked) = std::sync::mpsc::channel();
+            app.ui.solid_viewport(&cx, ids!(viewport)).prepare_replacement(move || {
+                blocked.recv_timeout(crate::worker_failures::GATE_WAIT).expect("waiting for the Hole points test gate");
+            });
+            app.start_hole_points(&mut cx);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finding the sketch face");
+            if selects_other {
+                app.s.selection = vec![stock];
+            } else {
+                app.s.doc.rename(hole, "Renamed Hole");
+            }
+            app.document_changed(&mut cx);
+            assert!(app.pending_hole_points.is_none());
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Sketch points cancelled because the selection or document changed");
+            release.send(()).unwrap();
+            app.take_hole_points(&mut cx);
+            assert!(app.s.doc.hole_sketch(hole).is_none());
+            assert!(app.s.editor.is_none());
+        }
     }
 
     #[test]
