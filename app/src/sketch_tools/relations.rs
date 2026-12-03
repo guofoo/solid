@@ -251,6 +251,7 @@ impl Drawing {
         let by_click = self.completed_by_click;
         *self = draft;
         self.free_return = false;
+        self.typed_size = false;
         self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
         if by_click {
             self.placements.pop();

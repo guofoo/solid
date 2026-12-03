@@ -248,3 +248,17 @@ fn typed_rectangle_circle_and_slot_sizes_are_drivers_but_click_sizes_are_free() 
         }
     }
 }
+
+#[test]
+fn clicking_after_a_refused_typed_size_does_not_add_a_dimension() {
+    let mut doc = Document::new();
+    let mut drawing = Drawing::default();
+    drawing.choose(SketchTool::Circle);
+    drawing.click([10., 10.], 0.1);
+    let typed = drawing.typed("6");
+    assert!(drawing.commit(&mut doc, 100, typed).contains("not a sketch"));
+    let sketch = doc.add_sketch(Plane::Xy);
+    let clicked = drawing.click([15., 10.], 0.1);
+    drawing.commit(&mut doc, sketch, clicked);
+    assert!(doc.sketch_geometry(sketch).unwrap().constraints.is_empty());
+}

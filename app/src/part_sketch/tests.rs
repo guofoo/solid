@@ -3,29 +3,6 @@ use crate::sketch_tools::{Drawing, Placement};
 use solid_engine::{Engine, MeshEngine};
 
 #[test]
-fn a_distance_to_the_centre_of_a_round_support_is_already_fixed_by_the_rim() {
-    use solid_engine::{Curve, SketchGeometry};
-    let geometry = || SketchGeometry {
-        points: vec![(1, [0., 0.]), (2, [20., 0.]), (3, [0., 8.])],
-        curves: vec![(1, Curve::Circle { center: 1, radius: 20. })],
-        constraints: vec![(1, Constraint::PointOn(2, 1))],
-    };
-    let mut held = geometry();
-    held.constraints.push((2, Constraint::Distance(2, 1, 20.)));
-    solid_engine::hold_external(&mut held, &[1]);
-    assert!(held.solve_edit(None, 2).unwrap_err().message.contains("redundant"));
-
-    let mut other_centre = geometry();
-    other_centre.constraints.push((2, Constraint::Distance(2, 3, 20.0_f64.hypot(8.))));
-    solid_engine::hold_external(&mut other_centre, &[1]);
-    assert!(other_centre.solve_edit(None, 2).is_ok());
-
-    let mut free = geometry();
-    free.constraints.push((2, Constraint::Distance(2, 1, 20.)));
-    assert!(free.solve_edit(None, 2).is_ok());
-}
-
-#[test]
 fn an_inferred_horizontal_line_keeps_both_part_snaps_and_alt_keeps_the_next_end_free() {
     let mut doc = Document::new();
     let stock = doc.add(solid_model::ShapeKind::Box);

@@ -1314,6 +1314,23 @@ fn the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint() {
 }
 
 #[test]
+fn two_point_alignment_can_use_the_fixed_sketch_origin() {
+    for (command, expected) in [(Command::Horizontal, [18., 0.]), (Command::Vertical, [0., 7.])] {
+        let mut state = State::default();
+        state.new_sketch(Plane::Xy);
+        let sketch = state.selection[0];
+        let point = state.doc.sketch_add_point(sketch, [18., 7.], &[]).unwrap();
+        state.select_sketch(Some(Pick::Point(point)), false);
+        state.select_sketch(Some(Pick::Datum(SketchDatum::Origin)), true);
+        assert!(state.constrain_picked(command).contains("added"));
+        let geometry = state.doc.sketch_geometry(sketch).unwrap();
+        let actual = lookup(&geometry.points, point).unwrap();
+        assert!((actual[0] - expected[0]).hypot(actual[1] - expected[1]) < 1e-6);
+        assert_eq!(state.doc.sketch_state(sketch).unwrap().freedom, 1);
+    }
+}
+
+#[test]
 fn geometry_wins_over_a_label_and_the_label_can_be_selected_directly() {
     let (mut s, _) = rectangle();
     press(&mut s, Command::Dimension, &[C(1)]);
