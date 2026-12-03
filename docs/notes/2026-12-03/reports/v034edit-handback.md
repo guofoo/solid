@@ -65,3 +65,50 @@ order); and the changelog (the Hole's bullets, then these, one list of known pro
 then the list "Not tagged yet"). Because `fixh`'s rule about a tool's picks and this
 branch's Edges mode meet there, the architect ran the app's whole suite on the merged
 tree before committing: 782 passed, 0 failed.
+
+## Second round, `delete2`, for the second pass's findings 2, 9, 11, 12, 13, 14 and 15 (hand-back at 15:36, merged at 15:57)
+
+**Can this be merged: Yes.** Head `e7cad799` (`main` merged at 15:18). Its whole check
+on `3946f144` (14:20): 34 of 34 demo scripts, 2,079 tests, the table of volumes 38 as
+recorded, every target built; after the merge of `main`: every target built, the model's
+and the app's 1,518 tests, `v0.34`, `v0.22`, `v0.24`. The architect's merge was clean;
+on the merged tree the app's and the model's suites (1,518 passed, 0 failed) and
+`tools/gate/demos.sh` on `v0.34`, `v0.22`, `v0.24` and `v0.16` (4 passed).
+
+**The ways a row stands on another** are a table at the head of
+`crates/model/src/document/delete_plan.rs` and the type `Reference`:
+- a row goes when the other row goes: a repeat's seed; a tool, with everything under it;
+  a sketch; a face in a lasting name and its parents; an edge's end faces (a face's piece
+  borders are left out, because the face reunites); a plane's link;
+- a row goes only when the other's body is gone, and is re-pointed when a finish is taken
+  out: a stock, a face attachment, a plane's support, a fixed sketch's stock (40), a
+  projection onto a plane (41);
+- a dimension to a round edge (39) counts through the converted edge's name;
+- a Hole on a round face (38, 42) is named with "measured from an end ...";
+- never named: a point tied to a curve (inside one sketch) and a point picked without a
+  name (it cannot be known).
+
+1. A filleted cutter goes with its Cut and is named; "all of Part 1" only when every row
+   goes (on the window: Delete 4, and the file is empty).
+2. A row left on its own keeps its pose in the world: the Intersect's cylinder stays at
+   X = 52 and the bar says "Cylinder 1 stays as a part of its own, where it is". A Hole
+   measured from an end is named, and "Delete ... only" is not offered then.
+3. A fixed sketch on a body that is gone is named and goes.
+4. A projection through a deleted finish is re-pointed.
+5. An edge's end faces count.
+6. A row and its own sketch go together; the selection is read by
+   `Document::delete_rows_of`.
+
+**"Waits for" and "built on" use one list** (`Item::supports`), with a test that reads it
+both ways. They differ on purpose for one pair: a sketch on a finish's face waits when
+the finish fails and is re-pointed when the finish is deleted. `deletion.rs`
+(`delete_rows`) still runs a delete that needs no question, and "Delete ... only".
+
+Tests: `crates/model/tests/delete_references.rs` and the tests in `delete_plan.rs`, the
+walk of the list among them; each case saved, deleted, undone and compared byte for byte.
+Shared files: `app/src/combine.rs` (one line), `app/src/parts.rs`,
+`crates/model/src/document/attachment.rs`, `crates/model/src/document/finish.rs`.
+
+Not done: a Hole is named even when the deleted feature makes neither of its ends; not
+tested as asked: "the first feature is another part's tool" and a sketch in another part
+on a Pattern (a Fillet was tested).
