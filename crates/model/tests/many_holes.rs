@@ -109,7 +109,10 @@ fn grid_of_holes(columns: u32, rows: u32, spacing: [f64; 2], depth: Option<f64>)
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 3., depth).unwrap();
     assert_eq!(p.doc.hole_positions_text(hole).unwrap(), format!("At the {n} points of Sketch 1"));
     // The display worker's final answer: one exact build of up to 120 s of CPU.
-    let body = final_body(&p.doc, hole);
+    let (body, cost) = solid_engine::exact_cost(|| final_body(&p.doc, hole));
+    eprintln!("{n} {} holes: exact={} cpu_s={:.1} booleans={} integrals={} faces={}",
+        if depth.is_some() { "blind" } else { "through" }, body.exact, cost.cpu.as_secs_f64(),
+        cost.booleans, cost.volume_integrals, cost.faces_integrated);
     let expected = W * H * D - n * PI * 1.5f64.powi(2) * depth.unwrap_or(H);
     assert!(body.exact, "{:?}", body.approximation_reason());
     assert!(close(body.volume, expected), "{} {expected}", body.volume);
