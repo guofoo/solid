@@ -1,7 +1,7 @@
 //! Placed sketch frames and loft sections. The graph loft works in one XY frame.
 use crate::mesh_engine::check_cancelled;
 use crate::display::{cross, dot, sub};
-use crate::{placed_plane_axes, placement_matrix, BuildError, Plane, Profile, Segment, P2, P3};
+use crate::{placed_plane_axes, placement_matrix, BuildError, PlacementMatrix, Plane, Profile, Segment, P2, P3};
 use makepad_csg_graph as csg;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -25,6 +25,15 @@ impl SketchFrame {
 pub struct ProfileSection {
     pub frame: SketchFrame,
     pub profile: Profile,
+}
+
+/// Order command candidates along the first selected sketch's displayed normal.
+pub fn order_loft_sections(sections: &mut [(u64, ProfileSection)], first: PlacementMatrix, plane: Plane) {
+    let (u, v, _) = placed_plane_axes(first, plane);
+    let normal = cross(u, v);
+    let origin = first.map(|row| row[3]);
+    let height = |section: &ProfileSection| dot(sub(section.frame.position, origin), normal);
+    sections.sort_by(|a, b| height(&a.1).total_cmp(&height(&b.1)));
 }
 
 /// Lines and three-point arcs in sketch coordinates. For a closed chain the final segment returns to start.

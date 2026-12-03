@@ -75,7 +75,7 @@ pub use placement::{
 pub use mesh_engine::{placement_matrix, MeshEngine};
 pub use sketch::*;
 pub use sweep::{sweep_bounds, validate_sweep};
-pub use sections::{ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
+pub use sections::{order_loft_sections, ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
 pub use stl::write_stl;
 pub use worker::{Built, Job, TaskWorker, Worker};
 

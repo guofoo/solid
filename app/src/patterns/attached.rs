@@ -21,38 +21,10 @@ impl State {
         &self,
         row: ItemId,
     ) -> Result<(ItemId, Option<PickedPart>), String> {
-        if let Some(owner) = self.doc.attached_extrusion_result(row) {
-            return Ok((owner, None));
-        }
-        let faces = self
-            .picks
-            .iter()
-            .copied()
-            .filter_map(|pick| match pick.part {
-                Part::Face(index) if pick.body == row => Some((pick, index as usize)),
-                _ => None,
-            });
-        if faces.clone().next().is_none() {
-            return Ok((row, None));
-        }
-        let Some(mesh) = self.bodies.get(&row).filter(|b| b.current && b.mesh.exact) else {
-            let mut inputs = vec![row];
-            while let Some(id) = inputs.pop() {
-                if self.doc.is_attached_repeat(id) {
-                    return Err("Wait for exact faces, or select the feature’s row".into());
-                }
-                inputs.extend(self.doc.inputs_of(id).into_iter().map(|item| item.id));
-            }
-            return Ok((row, None));
-        };
-        // The first generated face identifies the feature and leaves subsequent picks as references.
-        Ok(faces
-            .filter_map(|(pick, index)| {
-                let owner = mesh.mesh.face_owner(index)?;
-                Some((self.doc.sketch_feature_result(owner)?, Some(pick)))
-            })
-            .next()
-            .unwrap_or((row, None)))
+        let mesh = self.bodies.get(&row).filter(|b| b.current).map(|b| b.mesh.as_ref());
+        let hits = self.picks.iter().filter(|hit| hit.body == row).map(|hit| hit.mesh_hit());
+        let (seed, hit) = self.doc.attached_repeat_seed_from_picks(row, mesh, hits)?;
+        Ok((seed, hit.map(|hit| PickedPart::from_mesh_hit(row, hit))))
     }
 
     pub(super) fn can_repeat(&self, body: ItemId) -> bool {

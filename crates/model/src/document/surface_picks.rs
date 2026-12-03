@@ -1,6 +1,6 @@
 //! Interpret display topology in the document's history.
 use super::*;
-use solid_engine::{Mesh, MeshHit, PartDetails};
+use solid_engine::{Mesh, MeshHit, MeshPart, PartDetails};
 
 pub struct PickedSurface<'a> {
     pub details: PartDetails<'a>,
@@ -24,6 +24,33 @@ impl Document {
         let details = mesh.picked_part(hit)?;
         let origin = self.surface_origin(item, &details);
         Ok(PickedSurface { details, origin, doc: self, body: item.id, mesh, hit })
+    }
+
+    /// A generated face can select its attached feature and leave subsequent picks as references.
+    pub fn attached_repeat_seed_from_picks(
+        &self,
+        row: ItemId,
+        mesh: Option<&Mesh>,
+        hits: impl IntoIterator<Item = MeshHit>,
+    ) -> Result<(ItemId, Option<MeshHit>), &'static str> {
+        if let Some(owner) = self.attached_extrusion_result(row) { return Ok((owner, None)); }
+        let mut faces = hits.into_iter().filter_map(|hit| match hit.part {
+            MeshPart::Face(face) => Some((hit, face)),
+            MeshPart::Edge(_) => None,
+        }).peekable();
+        if faces.peek().is_none() { return Ok((row, None)); }
+        let Some(mesh) = mesh.filter(|mesh| mesh.exact) else {
+            let mut inputs = vec![row];
+            while let Some(id) = inputs.pop() {
+                if self.is_attached_repeat(id) { return Err("Wait for exact faces, or select the feature’s row"); }
+                inputs.extend(self.inputs_of(id).into_iter().map(|item| item.id));
+            }
+            return Ok((row, None));
+        };
+        Ok(faces.find_map(|(hit, face)| {
+            let maker = mesh.face_owner(face as usize)?;
+            Some((self.sketch_feature_result(maker)?, Some(hit)))
+        }).unwrap_or((row, None)))
     }
 
     pub fn feature_faces<'a>(&self, body: ItemId, row: ItemId, mesh: &'a Mesh)

@@ -45,7 +45,9 @@ fn production_lines(source: &str) -> String {
         }) {
             test_indent = Some(indent);
         } else if let Some(test) = test_indent {
-            if indent == test && trimmed.starts_with('}') { test_indent = None; }
+            if indent == test && (trimmed.starts_with('}') || trimmed.starts_with("mod ") && trimmed.ends_with(';')) {
+                test_indent = None;
+            }
         } else if !trimmed.starts_with("//") {
             code.push_str(line);
         }
@@ -111,6 +113,8 @@ fn the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text() {
     }
     assert!(violations("app/src/replies.rs", "mesh.face_of.clone()").is_empty());
     assert!(!violations(path, "mesh.face_of[3]").is_empty());
+    assert!(!violations(path, "#[cfg(test)]\nmod tests;\nfn model() { mesh.face_info[3]; }").is_empty());
+    assert!(violations(path, "#[cfg(test)]\nmod tests {\n    fn fixture() { mesh.face_info[3]; }\n}").is_empty());
 }
 
 #[test]

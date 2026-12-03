@@ -34,6 +34,56 @@ impl Document {
         let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
         self.sketch(id).unwrap().single_path(&self.item(id).unwrap().name, frame)
     }
+
+    pub fn sweep_candidates(&self, a: ItemId, b: ItemId) -> Result<Vec<(Kind, Solid)>, String> {
+        self.check_sketch_inputs(&[a, b])?;
+        let candidate = |profile, path| {
+            let section = self.section(profile).filter(|s| !s.profile.outlines.is_empty())
+                .ok_or("Sweep needs a profile with a closed outline.")?;
+            let rail = self.rail(path)?;
+            Ok((
+                Kind::Sweep { profile, path },
+                self.section_candidate(&[profile, path], Solid::Sweep {
+                    profile: Box::new(section),
+                    path: Box::new(rail),
+                }),
+            ))
+        };
+        match (candidate(a, b), candidate(b, a)) {
+            (Ok(first), Ok(other)) => Ok(vec![first, other]),
+            (Ok(only), _) | (_, Ok(only)) => Ok(vec![only]),
+            (Err(first), Err(other)) => {
+                if self.sketch(a).unwrap().outlines.is_empty() && !self.sketch(b).unwrap().outlines.is_empty() {
+                    Err(other)
+                } else {
+                    Err(first)
+                }
+            }
+        }
+    }
+
+    pub fn loft_candidate(
+        &self,
+        selected: &[ItemId],
+        resolved: impl Fn(ItemId) -> Option<SketchFrame>,
+    ) -> Result<(Kind, Solid), String> {
+        let &[first, _, ..] = selected else { return Err("Loft needs at least two sections.".into()) };
+        self.check_sketch_inputs(selected)?;
+        let frame = |id| self.base_plane_sketch_frame(id)
+            .or_else(|| resolved(id).filter(|_| self.sketch_has_support(id)));
+        let mut sections: Vec<_> = selected.iter().map(|&id| {
+            let mut section = self.section(id).expect("checked sketch input");
+            if let Some(frame) = frame(id) { section.frame = frame; }
+            (id, section)
+        }).collect();
+        solid_engine::order_loft_sections(&mut sections,
+            self.world_matrix_with_sketch_frame(first, frame(first).as_ref()),
+            self.sketch(first).expect("checked sketch input").plane);
+        let (ids, profiles): (Vec<_>, Vec<_>) = sections.into_iter().unzip();
+        let solid = self.section_candidate(&ids, Solid::Loft { sections: profiles });
+        Ok((Kind::Loft { sections: ids }, solid))
+    }
+
     /// Validate distinct, unused sketch inputs before a command prepares its geometry.
     pub fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
         self.check_feature_inputs(ids)?;

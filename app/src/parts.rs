@@ -22,6 +22,14 @@ impl PickedPart {
     pub(super) fn mesh_hit(self) -> MeshHit {
         MeshHit { part: mesh_part(self.part), point: self.point, normal: self.normal }
     }
+
+    pub(super) fn from_mesh_hit(body: ItemId, hit: MeshHit) -> Self {
+        let part = match hit.part {
+            MeshPart::Face(i) => Part::Face(i),
+            MeshPart::Edge(i) => Part::Edge(i),
+        };
+        Self { body, part, point: hit.point, normal: hit.normal }
+    }
 }
 
 pub(super) const UPDATING_PICK: &str = "Picked on the displayed body. Updating the pick when the body rebuilds";
@@ -32,12 +40,7 @@ pub(super) struct ReboundPicks {
 }
 
 pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
-    let MeshHit { part, point, normal } = mesh.rebind_pick(previous, hit.mesh_hit())?;
-    let part = match part {
-        MeshPart::Face(i) => Part::Face(i),
-        MeshPart::Edge(i) => Part::Edge(i),
-    };
-    Some(PickedPart { part, point, normal, ..hit })
+    Some(PickedPart::from_mesh_hit(hit.body, mesh.rebind_pick(previous, hit.mesh_hit())?))
 }
 
 impl ReboundPicks {
