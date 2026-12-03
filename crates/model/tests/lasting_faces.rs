@@ -304,7 +304,7 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
         sk
     });
     let bytes = doc.to_json();
-    assert!(bytes.contains("\"version\": 39"));
+    assert!(bytes.contains("\"version\": 40"));
     assert!(bytes.contains("\"beside\":"));
     let opened = Document::from_json(&bytes).unwrap();
     assert_eq!(opened.to_json(), bytes);
@@ -313,7 +313,7 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
         opened.item(sketches[1]).unwrap().pick_names
     );
     // Version 37 stored the complete border, without a preferred side for its label.
-    let mut legacy = bytes.replace("\"version\": 39", "\"version\": 37");
+    let mut legacy = bytes.replace("\"version\": 40", "\"version\": 37");
     for index in 0..16 { legacy = legacy.replace(&format!(",\"beside\":{index}"), ""); }
     let legacy = Document::from_json(&legacy).unwrap();
     for sk in sketches {

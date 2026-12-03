@@ -7,7 +7,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it
   was drawn on. Extrude and Revolve add to that part by default. Tick **Separate body**
   for a separate boss. Extrude Cut, Rib and holes at sketch points use the sketch’s stock.
-  File version 39 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
+  File version 40 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
 - **Replace Reference** selects faces on the stock below an existing boss. Attaching a
   version 37 fixed sketch can also join its standalone boss to the selected part in one Undo.
 - Pick a divided face to see which border distinguishes its piece. When the pieces rejoin,

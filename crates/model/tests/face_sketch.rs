@@ -548,7 +548,7 @@ fn a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock() {
         };
         assert!(d.item(other).is_some() && d.parent_of(other).is_none());
         let file = d.to_json();
-        assert!(file.contains("\"version\": 39"));
+        assert!(file.contains("\"version\": 40"));
         let d = Document::from_json(&file).unwrap();
         assert_eq!(d.sketch_stock(s), Some((stock, false)));
         assert!(d.sketch_plane_query(s).is_none());
@@ -599,7 +599,7 @@ fn replacing_a_version_37_fixed_plane_attaches_its_existing_boss_and_undo_restor
     let sk = d.add_face_sketch_placed(Plane::Xz, [0.,10.,0.], [0.;3], Some((solid_model::FixedFace::Triangles,stock))).unwrap();
     d.sketch_add(sk, Outline::Circle {center:[8.,0.], radius:3.}).unwrap();
     let boss = d.extrude(sk,3.).unwrap();
-    let old = d.to_json().replace("\"version\": 39", "\"version\": 37")
+    let old = d.to_json().replace("\"version\": 40", "\"version\": 37")
         .replace(&format!("\"fixed_stock\": {{\"body\": {stock}, \"separate\": false}}, "), "");
     let mut d = Document::from_json(&old).unwrap();
     assert!(d.sketch_stock(sk).is_none());

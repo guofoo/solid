@@ -212,7 +212,7 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = FIXED_STOCK_SINCE;
-const FIXED_STOCK_SINCE: u64 = 39;
+const FIXED_STOCK_SINCE: u64 = 40;
 const CYLINDER_HOLE_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
 const AXIS_DIAMETER_SINCE: u64 = 36;
