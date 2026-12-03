@@ -231,7 +231,7 @@ impl SpatialCurve {
         if reversed {
             std::mem::swap(&mut a, &mut b);
         }
-        if edge.kind == "line" {
+        if crate::repeat::straight_edge(edge) {
             return Self::Line(a, b);
         }
         let Some(radius) = edge.radius.filter(|r| *r > 0.) else {

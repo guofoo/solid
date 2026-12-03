@@ -54,6 +54,7 @@ mod worker_failures;
 mod layout;
 mod state;
 mod fields;
+mod panel_text;
 mod dimension_edit;
 mod deferred_input;
 mod refresh;
@@ -126,6 +127,8 @@ pub struct App {
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust]
     pending_hole_points: Option<finish::PendingHolePoints>,
+    #[rust]
+    pending_other_end: Option<(ItemId, u64)>,
     #[rust]
     dimension_edit: Option<dimension_edit::Pending>,
     #[rust]

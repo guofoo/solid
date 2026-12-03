@@ -243,6 +243,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
     }
 }
 
+#[derive(Clone)]
 pub(crate) enum FieldExit {
     Return(String),
     Blur(String),
@@ -278,6 +279,14 @@ impl FieldExit {
                 extrusion_ends::edit_end(&mut state.doc, id, text, face)
             });
         }
+        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if state.doc.cylinder_hole(id).is_some() && text != shown {
+                let Some(guide) = state.cylinder_hole_guide(id) else {
+                    return Some("Wait for the cylindrical Hole’s input before changing its position".into());
+                };
+                return finish::edit_cylinder_hole_position(&mut state.doc, id, i, text.trim(), guide.measured);
+            }
+        }
         self.finish_on_face(
             &mut state.doc,
             id,
@@ -310,9 +319,7 @@ impl FieldExit {
                 if shown == text {
                     return None;
                 }
-                if let Some(message) = finish::edit_cylinder_hole_position(doc, id, i, text.trim()) {
-                    return Some(message);
-                }
+
                 if sketch.is_some() {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }

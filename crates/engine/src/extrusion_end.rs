@@ -7,6 +7,7 @@ mod sphere;
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum NextSurface {
     Plane(P3),
+    Cone { center: P3, axis: P3, radius: f64, taper: f64 },
     WholeSphere { center: P3, radius: f64, outer: bool },
 }
 use crate::display::{dot, sub};
@@ -96,7 +97,7 @@ pub(crate) fn resolve(
         ExtrusionLimit::Face(name) => to_face(&mut sweep, mesh, name)?,
         ExtrusionLimit::Next => {
             let depth = if mode == BoolMode::Difference {
-                layer(&sweep, mesh, mode, stop, Some(&mut first_wall))?
+                layer(&sweep, mesh, mode, stop, &mut first_wall)?.depth
             } else {
                 next_layer(&sweep, mesh, mode, stop)?
             };
@@ -182,10 +183,10 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
 }
 
 fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
-    layer(sweep, mesh, mode, stop, None)
+    Ok(layer(sweep, mesh, mode, stop, &mut Vec::new())?.depth)
 }
 
-fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: Option<&mut Vec<bool>>) -> Result<f64, BuildError> {
+fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool, first: &mut Vec<bool>) -> Result<first_wall::WallEnd, BuildError> {
     if !mesh.exact {
         return Err(BuildError::new("Up to Next needs an exact body."));
     }
@@ -196,10 +197,7 @@ fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
     let project = |p| axes.map(|axis| dot(sub(p, origin), axis));
-    match first {
-        Some(faces) => first_wall::depth_and_faces(sweep, mesh, mode, project, tolerance, stop, faces),
-        None => first_wall::depth(sweep, mesh, mode, project, tolerance, stop),
-    }
+    first_wall::depth_and_faces(sweep, mesh, mode, project, tolerance, stop, first)
 }
 
 /// Up to Next for a round drill (N-082, N-083): the depth, from `start` along `drill`, at
@@ -222,10 +220,13 @@ pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, s
     let mut height = 1.;
     let mut sweep = Sweep { frame, profile: &profile, signed_height: &mut height, both: false };
     let mut first = Vec::new();
-    let reach = layer(&sweep, mesh, BoolMode::Difference, stop, Some(&mut first))?;
+    let end = layer(&sweep, mesh, BoolMode::Difference, stop, &mut first)?;
+    let reach = end.depth;
     let depth = reach - back;
     // The drill leaves the part: past its far side along the axis there is nothing.
-    let leaves = depth >= far - 1e-6 * (1. + far.abs()) || last_exit(mesh, start, drill).is_some_and(|exit| depth >= exit - 1e-6);
+    let leaves = !end.has_reentry && (depth >= far - 1e-6 * (1. + far.abs())
+        || crate::sketch_holes::first_entry(mesh, start, drill.map(|x| -x)).is_some_and(|exit|
+            depth >= dot(sub(exit.point, start), drill) - 1e-6 && !opens_into_bore(mesh, exit, drill)));
     if leaves {
         return Err(BuildError::new("Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth."));
     }
@@ -262,16 +263,31 @@ impl DrillCheck {
     }
 }
 
-/// How far along `drill` from `start` the axis last leaves the mesh.
-fn last_exit(mesh: &Mesh, start: P3, drill: P3) -> Option<f64> {
-    use crate::display::cross;
-    mesh.face_triangles().filter_map(|(_, [a, b, c])| {
-        let face = cross(sub(b, a), sub(c, a));
-        let denom = dot(face, drill);
-        if denom <= 0. { return None; }
-        let t = dot(face, sub(a, start)) / denom;
-        let hit: P3 = std::array::from_fn(|i| start[i] + t * drill[i]);
-        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face))
-            .then_some(t)
-    }).reduce(f64::max)
+/// A clearance hole or a slot can open the entire far wall under the new drill.
+/// At an inward-facing cylindrical exit the rest of the bore still identifies
+/// the cavity: at the same axial station its surface continues onto the far
+/// half. A half-revolved shell opening straight to the outside has no such rim.
+fn opens_into_bore(mesh: &Mesh, exit: crate::sketch_holes::Hit, drill: P3) -> bool {
+    let Some(bore) = mesh.round_face(exit.face as usize) else { return false };
+    let along = dot(drill, bore.axis);
+    let across = std::array::from_fn(|i| drill[i] - along * bore.axis[i]);
+    let station = dot(sub(exit.point, bore.center), bore.axis);
+    if dot(sub(exit.point, bore.center), across) >= -1e-8 { return false; }
+    mesh.face_triangles().any(|(id, tri)| {
+        let Some(face) = mesh.round_face(id as usize) else { return false };
+        if (face.diameter - bore.diameter).abs() > 1e-8
+            || dot(face.axis, bore.axis).abs() < 1. - 1e-12
+            || crate::display::cross(sub(face.center, bore.center), bore.axis).iter().any(|v| v.abs() > 1e-8)
+        { return false; }
+        // Intersect each edge of this bore patch with the drill's axial station.
+        (0..3).any(|i| {
+            let a = sub(tri[i], bore.center);
+            let b = sub(tri[(i+1)%3], bore.center);
+            let u = dot(a, bore.axis) - station;
+            let v = dot(b, bore.axis) - station;
+            if u.abs() <= 1e-9 { return dot(a, across) > 1e-8; }
+            if u * v > 0. || u == v { return false; }
+            dot(a, across) + (u / (u - v)) * dot(sub(b, a), across) > 1e-8
+        })
+    })
 }

@@ -113,7 +113,9 @@ fn demo_sketches_agree_with_the_reference_solver() {
             status
         );
         // Two workers can append their outcome text before either writes its newline.
-        if !status.success() || records.contains("mismatch") {
+        // A demo passed only if it said so as its last line (N-095).
+        let said = fs::read_to_string(case.join("result.log")).unwrap();
+        if said.lines().last() != Some(format!("PASS {}", name.to_string_lossy()).as_str()) || records.contains("mismatch") {
             failed.push(name.to_owned());
         }
     }

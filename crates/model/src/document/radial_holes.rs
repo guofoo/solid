@@ -77,9 +77,10 @@ impl Document {
     }
 
     pub fn use_other_cylinder_end(&mut self, id: ItemId, guide: &CylinderHoleGuide) -> bool {
-        let Some(mut location) = self.cylinder_hole(id) else {
+        let Some(_) = self.cylinder_hole(id) else {
             return false;
         };
+        let mut location = guide.measured;
         location.from_end = (guide.span - location.from_end).max(0.);
         location.upper = !location.upper;
         self.set_cylinder_hole(id, location)

@@ -115,6 +115,13 @@ pub(super) struct DeferredInput {
     waiting_for_edit: bool,
 }
 
+#[cfg(test)]
+impl DeferredInput {
+    pub(super) fn with_item(item: After) -> Self {
+        Self { queue: VecDeque::from([item]), ..Default::default() }
+    }
+}
+
 #[derive(Debug)]
 struct ResumeInput;
 
@@ -124,8 +131,9 @@ impl App {
     }
 
     pub(super) fn input_is_held(&self) -> bool {
-        self.dimension_edit.is_some()
-            || (!self.deferred_input.replaying && !self.deferred_input.queue.is_empty())
+        self.dimension_edit.is_some() || self.deferred_input.waiting_for_edit
+            || (!self.deferred_input.replaying
+                && (self.pending_other_end.is_some() || !self.deferred_input.queue.is_empty()))
     }
 
     pub(super) fn hold_input(&mut self, after: After) -> bool {
@@ -168,7 +176,7 @@ impl App {
             return 0;
         }
         let mut applied = 0;
-        while self.dimension_edit.is_none()
+        while self.dimension_edit.is_none() && self.pending_other_end.is_none()
             && !self.deferred_input_waits_for_file()
             && !self.dimension_value_focus
             && !self.deferred_input.queue.is_empty()
@@ -189,6 +197,19 @@ impl App {
         applied
     }
 
+    // Planar and radial Hole coordinates can be typed while their input is
+    // rebuilding. Commit them in order on the current coordinate frame.
+    pub(super) fn defer_hole_coordinate(&mut self, owner: ItemId, key: LiveId, field: Field,
+        shown: &str, exit: &FieldExit) -> bool
+    {
+        let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
+        if text == shown || !self.hole_coordinate_pending(owner, field) { return false; }
+        self.deferred_input.waiting_for_edit = true;
+        self.hold_input(After::Field(owner, key, field, exit.clone()));
+        SignalToUI::set_ui_signal();
+        true
+    }
+
     fn command_edit_pending(&self) -> bool {
         let s = &self.s;
         let feature = self.waiting_for_field.is_none()
@@ -200,22 +221,26 @@ impl App {
                     revision == s.doc.revision() && s.editor.is_none() && s.selection == [id]
                 }));
         feature
+            || matches!(self.deferred_input.queue.front(), Some(After::Field(id, _, field, _))
+                if self.hole_coordinate_pending(*id, *field))
             || self.pending_plane.is_some()
             || self.pending_face_sketch.is_some()
             || self.pending_hole_points.is_some()
+            || self.pending_other_end.is_some()
     }
 
     pub(super) fn service_waited_edit(&mut self, cx: &mut Cx) -> bool {
-        if !self.deferred_input.waiting_for_edit || self.dimension_edit.is_some() {
+        if (!self.deferred_input.waiting_for_edit && self.pending_other_end.is_none()) || self.dimension_edit.is_some() {
             return false;
         }
         // This answer belongs to an input already applied by the drain. Let
         // it finish ahead of the unplayed input, like a Save confirmation.
         self.deferred_input.replaying = true;
         self.deferred_input.before_backlog = 0;
+        self.deferred_input.waiting_for_edit = false;
         self.service_model_replies(cx);
         self.deferred_input.replaying = false;
-        self.deferred_input.waiting_for_edit = self.command_edit_pending();
+        self.deferred_input.waiting_for_edit |= self.command_edit_pending();
         true
     }
 
@@ -550,6 +575,9 @@ impl App {
             {
                 continue;
             }
+            // Once captured, the queue owns this value. An earlier queued Save
+            // must see its own revision, even if this widget still shows a later Return.
+            self.end_panel_input(cx, key, &exit);
             held |= self.hold_input(After::Field(owner, key, field, exit));
         }
         held
@@ -581,7 +609,7 @@ impl App {
         if exit.focuses_view() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
-        if self.start_dimension_edit(cx, owner, field, &shown, &exit) {
+        if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
             return;
         }
         if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {

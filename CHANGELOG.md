@@ -67,24 +67,10 @@ One entry per version: what a user can now do, and what is known not to work yet
   or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
   of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
-- Found by a review of the Hole's part of this version (review J, 2026-12-03), in repair:
-  - A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
-    from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
-    the pair.
-  - On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
-    from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
-    where the number puts it and stays there.
-  - A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
-    where the same hole into a cylinder is exact.
 
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
 
-- **A size typed while a part is still being rebuilt can be lost.** Change a chamfer from
-  1 to 15, and while the part is being checked change it back to 1 and press Return: in
-  one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
-  the field, and Save wrote 15. This is older than this version; it is in every release
-  that builds in the background.
 - **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
   over a free centreline and let go: the point stays, the status says it is fully
   constrained, and the centreline jumps to the point and is tied to it.
@@ -99,9 +85,8 @@ releases below found faults that must be repaired first. Until they are, on this
   part's name.
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
-- Up to Next is refused, safely, into a clear conical bore.
 
-## v0.33.14: the digits a body can bear (2026-12-03)
+## v0.33.16: the digits a body can bear (2026-12-03)
 
 - A body built from triangles ("about") is written to the digits its facets bear out, no
   longer always to the whole mm3. A round face cut into flat facets falls a little short
@@ -139,6 +124,45 @@ Known problems:
   right to 0.00000004 mm3, along Z it is 0.00029 off, and at 45 degrees 0.00015.
 - On a face that is neither flat nor a cylinder, how far a fitted edge lies from it is not
   measured but taken as 0.00001 mm.
+
+## v0.33.15: a Hole opposite a hole (2026-12-03)
+
+- Drill a second **Up to Next** Hole opposite the first on a hub. It stops in the bore
+  even when the other hole or a keyway opens the far wall. A drill that reaches the
+  outside without finding a void still asks for Through All or Blind.
+- **From end** measures from the named flat shoulder, including the shoulder beyond a
+  fillet. For a slanted or rounded end it measures from the outermost point of the
+  actual rim along the cylinder axis. The panel names the end. An older Hole keeps its
+  seat. A Hole stored from the exact rim uses file version 42. **Other end** waits for
+  the current length if the cylinder is rebuilding.
+- A deep blind or through Hole in either round end of an extruded slot stays exact.
+  A radial Up to Next cut into a clear conical bore now stops in the bore, including
+  on a half-revolved sleeve. Oblique cuts still use the conservative curved-face check.
+- The straight-trim check uses an absolute tolerance of 0.00000001 mm. A bowed edge
+  goes through the curved-trim check even on a very long part.
+
+## v0.33.14: what you typed is what is saved (2026-12-03)
+
+- You can correct a size while the part is rebuilding. The field keeps your text and
+  cursor when the build answers. Press Return to apply the correction, then Save.
+- The cause: when the answer for a build that had failed came in, the window filled the
+  panel again from the document, over a field that had the focus and held a newer value;
+  Return then committed the older one, and Save wrote it. A field that a person is typing
+  in is now left alone by every refresh, its selection and caret too; Escape puts back the
+  newest committed value. An answer for an older revision of the document does not change
+  the document.
+
+## v0.33.13: the centreline stays for every value (2026-12-03)
+
+- Changing a radius or diameter keeps its centreline still whenever the sketch can
+  take the value that way. If a reference must move, Solid names it and shows how
+  far it moved. Fix the reference to hold it. A Revolve also reports a bore that
+  changes size when its centreline moves.
+- Moving a point keeps the line or centre used by Sketch Mirror, Row or Ring
+  still whenever the point can reach its new position. Move that line or centre
+  itself to move the copies with it.
+- Typing a previous dimension value can recover from tiny rounding errors around
+  a fixed sketch datum, as when returning the channel's distance to 12 mm.
 
 ## v0.33.12: Replace Reference stays in its part (2026-12-03)
 
@@ -199,16 +223,6 @@ Known problems:
 **Known problems**
 
 - A tilted rim projects to an ellipse and cannot drive these dimensions.
-- Found by a review after the merge (review J, 2026-12-03), in repair:
-  - **The centreline still moves for some typed values.** A diameter changed by 2.6 to 3.9
-    mm (a radius by 1.3 to 1.95), up or down, is solved by moving the centreline as well
-    as the profile, where a smaller or a larger change leaves it still. On an older
-    profile that is not tied to its centreline the Revolve then gains a bore (a notice
-    says so), or a bore it already had changes size with nothing said: a diameter from 30
-    to 33 read 30,057.188 mm3 where 31,070.351 is right. A profile drawn since v0.33.6 is
-    tied to its centreline and stays solid.
-  - Moving a point that Sketch Mirror copied tilts a mirror line that nothing fixes: the
-    copy follows, about a line that moved.
 
 ## v0.33.9: the status while a part is checked (2026-12-03)
 

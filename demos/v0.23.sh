@@ -280,3 +280,4 @@ with opened(next_wall, 'first-wall-reopened') as w:
 
 print(f'v0.23 demo passed. Frames in {out}')
 PY
+demo_passed

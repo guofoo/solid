@@ -100,6 +100,7 @@ struct Holds<'a> {
     points: &'a [PointId],
     sizes: &'a [CurveId],
     fillet: Option<CurveId>,
+    refine_fixed: bool,
 }
 
 #[derive(Default)]
@@ -219,17 +220,34 @@ impl Adapter {
         if !slid && !trial.solve(options).converged {
             return Err("The edit requires other points to move.".to_owned().into());
         }
-        for p in anchors {
-            let x = trial.points[p.0];
-            trial.x[x..x + 2].copy_from_slice(&self.system.at(p));
-        }
         // A circle stores its radius directly. Restore it exactly, like a held point,
         // before checking the pose against the permanent constraints alone.
-        for curve in sized {
-            if let Handle::Round(r, None) = curve {
-                trial.x[trial.circles[r.0].r] = self.system.radius(r);
+        let restore = |trial: &mut cad::System, seed: &cad::System| {
+            for &p in &anchors {
+                let x = trial.points[p.0];
+                trial.x[x..x + 2].copy_from_slice(&seed.at(p));
             }
+            for &curve in &sized {
+                if let Handle::Round(r, None) = curve {
+                    trial.x[trial.circles[r.0].r] = seed.radius(r);
+                }
+            }
+        };
+        restore(&mut trial, &self.system);
+        self.system.x.clone_from(&trial.x);
+        let report = self.system.solve(&inspect);
+        // A fully fixed sketch has no placement preference to recover. Keep
+        // its existing solve order, except for an explicit retry of an old value.
+        if report.converged || slid || (initial.dof == 0 && !holds.refine_fixed) {
+            return Ok(report);
         }
+        // The temporary Fix rows converge to tolerance, not bitwise equality.
+        // Restoring their exact coordinates can put another row just outside
+        // the residual threshold. Polish with those same Fix rows still present.
+        if !trial.solve(&polish_options(options)).converged {
+            return Ok(report);
+        }
+        restore(&mut trial, &self.system);
         self.system.x = trial.x;
         Ok(self.system.solve(&inspect))
     }
@@ -530,6 +548,11 @@ impl SketchGeometry {
         solve(self, drag, Purpose::Inspect, Holds::default())
     }
 
+    /// Preview a drag with exact anchors. Its freedom describes the underlying sketch.
+    pub fn inspect_drag_holding(&self, drag: (PointId, P2), points: &[PointId]) -> Result<Solved, SolveError> {
+        solve(self, Some(drag), Purpose::Inspect, Holds { points, ..Holds::default() })
+    }
+
     /// Commit a solved pose atomically. Skip the extra diagnostic solves used to identify
     /// fully redundant two-coordinate relations in a sketch-state report.
     pub fn solve_in_place(&mut self, drag: Option<(PointId, P2)>) -> Result<(), SolveError> {
@@ -610,11 +633,19 @@ impl SketchGeometry {
         self.finish_edit(None, first_new, Holds { points: held, fillet: radius, ..Holds::default() })
     }
 
+    /// A value the sketch recently held merits a tighter retry when rounding
+    /// the permanent anchors back to their exact positions spoils convergence.
+    pub fn solve_returning_dimension(
+        &mut self, first_new: u64, points: &[PointId], fillet: Option<CurveId>,
+    ) -> Result<(), SolveError> {
+        self.finish_edit(None, first_new, Holds { points, fillet, refine_fixed: true, ..Holds::default() })
+    }
+
     /// Try a relation with point positions and curve sizes held for this solve only.
     pub fn solve_relation_holding(
         &mut self, first_new: u64, points: &[PointId], sizes: &[CurveId],
     ) -> Result<(), SolveError> {
-        self.finish_edit(None, first_new, Holds { points, sizes, fillet: None })
+        self.finish_edit(None, first_new, Holds { points, sizes, ..Holds::default() })
     }
 
     fn finish_edit(
@@ -796,6 +827,12 @@ fn solve_using(
     };
     if report.converged {
         if let Some((p, to)) = drag.filter(|(p, _)| !adapter.system.point_determined(&report, *p)) {
+            let anchor_rows = adapter.system.constraints.len();
+            let anchors = holds.points.iter().map(|&id| {
+                let point = adapter.point(id)?;
+                Ok((point, adapter.system.at(point)))
+            }).collect::<Result<Vec<_>, String>>()?;
+            for &(point, at) in &anchors { adapter.system.constrain(cad::Constraint::Fix(point, at)); }
             let mut session = adapter.system.start_drag(p, &options);
             let start = adapter.system.at(p);
             let mut moved = session.to(&mut adapter.system, to);
@@ -817,6 +854,16 @@ fn solve_using(
             if moved.converged && moved.outcome == cad::DragOutcome::NotReached {
                 return Err("The drag could not reach a constrained position.".to_owned().into());
             }
+            if !anchors.is_empty() && report.converged {
+                adapter.system.constraints.truncate(anchor_rows);
+                for (point, at) in anchors {
+                    let x = adapter.system.points[point.0];
+                    adapter.system.x[x..x + 2].copy_from_slice(&at);
+                }
+                adapter.verify_pose(sketch, implicit)?;
+                report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
+                report.converged = true;
+            }
         }
     }
     let user_ids = |indices: &[usize]| {
@@ -835,7 +882,6 @@ fn solve_using(
     if !report.residual.is_finite() || !adapter.system.x.iter().all(|v| v.is_finite()) {
         return Err("The solve produced invalid coordinates.".to_owned().into());
     }
-    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, purpose);
     let fixed: HashSet<_> = sketch
         .constraints
         .iter()
@@ -844,6 +890,29 @@ fn solve_using(
             _ => None,
         })
         .collect();
+    if holds.refine_fixed {
+        let displaced: Vec<_> = sketch.points.iter().filter_map(|&(id, seed)| {
+            let p = adapter.points[&id];
+            (fixed.contains(&id) && adapter.system.at(p) != seed).then_some((p, seed))
+        }).collect();
+        if !displaced.is_empty() {
+            let pose = adapter.system.x.clone();
+            for (p, seed) in displaced {
+                let index = adapter.system.points[p.0];
+                adapter.system.x[index..index + 2].copy_from_slice(&seed);
+            }
+            let exceeds_after_restore = adapter.verify_pose(sketch, implicit).is_err();
+            let clamped = std::mem::replace(&mut adapter.system.x, pose);
+            if exceeds_after_restore && adapter.verify_pose(sketch, implicit).is_ok() {
+                // A small tilt of a short fixed datum can magnify roundoff in a
+                // remote measurement. Refine from the clamped, nearly solved pose.
+                adapter.system.x = clamped;
+                report = adapter.solve_pose(holds, &polish_options(&options), fast)?;
+                if !report.converged { adapter.verify_pose(sketch, implicit)?; }
+            }
+        }
+    }
+    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, purpose);
     let mut points = Vec::new();
     let mut free_points = Vec::new();
     for &(id, seed) in &sketch.points {
@@ -895,6 +964,10 @@ fn solve_using(
         redundant,
         state: if report.dof == 0 { SketchState::Full } else { SketchState::Under },
     })
+}
+
+fn polish_options(options: &cad::Options) -> cad::Options {
+    cad::Options { tolerance: options.tolerance * 0.01, ..*options }
 }
 
 fn redundant_ids(

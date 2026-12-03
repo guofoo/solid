@@ -303,3 +303,4 @@ with opened(cover, 'cover') as w:
     print('ok  3 the plate 160 long: the hole is 8 from both edges: %.3f mm3' % (solid(160, 60)-countersink), flush=True)
 print('PASS v0.32')
 PY
+demo_passed

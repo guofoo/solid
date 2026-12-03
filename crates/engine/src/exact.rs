@@ -1,5 +1,6 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
+mod cylinder_ends;
 mod chains;
 mod drill;
 mod names;
@@ -469,19 +470,20 @@ impl Exact {
         // Display, Measure, patterns and sketch references share the individual
         // topological edge. The finish selector alone expands it to a tangent chain.
         for (member, edge) in properties.edges.iter().enumerate() {
+            let straight = crate::repeat::straight_edge(edge);
             for (side, id) in edge.faces.iter().enumerate() {
                 if edge.faces[..side].contains(id) { continue; }
                 if let Some(&i) = ids.get(id) {
                     let boundary = &mut mesh.face_boundaries[i as usize];
                     boundary.edges += 1;
-                    if edge.kind != "line" && (edge.faces.len() != 2 || edge.faces[0] != edge.faces[1]) {
+                    if !straight && (edge.faces.len() != 2 || edge.faces[0] != edge.faces[1]) {
                         let plane = edge.faces.iter().filter(|other| *other != id)
                             .filter_map(|other| ids.get(other)).find_map(|&j| {
                                 let f = &mesh.face_info[j as usize];
                                 f.normal.map(|n| (f.middle, n))
                             });
                         boundary.curved_trims.push(plane);
-                    } else if edge.kind == "line" && edge.points.len() >= 2 && crate::repeat::is_straight(&edge.points) {
+                    } else if straight {
                         boundary.straight_trims.push([edge.points[0], *edge.points.last().unwrap()]);
                     }
                 }
@@ -504,7 +506,7 @@ impl Exact {
             let last = *edge.points.last().unwrap();
             let delta = crate::display::sub(first,last);
             let closed = crate::display::dot(delta,delta) < 1e-12;
-            let straight = edge.kind == "line" && !closed && crate::repeat::is_straight(&edge.points);
+            let straight = straight && !closed;
             let segment = straight.then(|| {
                 let mut segment = [first, last];
                 let direction = named_members.get(&member).and_then(|&i| mesh.part_edges[i].repeat_direction());
@@ -556,6 +558,7 @@ impl Exact {
                 }
             }
             mesh.cylinder_frames = crate::radial_hole::frames(&mesh, &adjacent, stop)?;
+            cylinder_ends::complete(&mut mesh.cylinder_frames, worker, steps, stop)?;
         }
         mesh.volume = volume;
         mesh.area = area;
@@ -652,6 +655,21 @@ fn read_next_faces(
                     return Some(NextSurface::WholeSphere { center: center.to_array(), radius: s.radius(),
                         outer: normal.dot(point-center) > 0. });
                 }
+            }
+            let recognised;
+            let cone = match surface.kind() {
+                SurfaceKind::Cone(c) => Some(c.as_ref()),
+                SurfaceKind::SurfOfRevolution(_) => {
+                    let SurfaceKind::SurfOfRevolution(rev) = surface.kind_with_nurb(kernel).ok()? else { return None };
+                    recognised = makepad_csg_brep::surface::cone::Cone::is_nurb_surface_cone(kernel, rev.base(), 1.).ok()?;
+                    recognised.as_ref()
+                }
+                _ => None,
+            };
+            if let Some(c) = cone.filter(|c| !c.is_cylinder()) {
+                let frame = c.rev().position();
+                return Some(NextSurface::Cone { center: frame.origin().to_array(), axis: frame.z_axis().to_array(),
+                    radius: c.base_radius(), taper: c.semi_angle_deg().to_radians().tan() });
             }
             while let SurfaceKind::OffsetSurface(offset) = surface.kind() {
                 surface = offset.base_surface();

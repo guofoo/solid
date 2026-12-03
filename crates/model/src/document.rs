@@ -348,8 +348,17 @@ impl FileSnapshot {
     /// Run an edit that changes one sketch on a worker. Its result can be
     /// committed against the original revision as one ordinary undo step.
     pub fn edit_sketch<T>(self, id: ItemId, edit: impl FnOnce(&mut Document) -> T) -> (T, Option<SketchEditResult>) {
+        self.edit_sketch_with_values(id, None, edit)
+    }
+
+    /// Also make the selected dimension's earlier values available to the worker.
+    pub fn edit_sketch_with_values<T>(
+        self, id: ItemId, dimension_values: Option<(solid_engine::ConstraintId, Vec<f64>)>,
+        edit: impl FnOnce(&mut Document) -> T,
+    ) -> (T, Option<SketchEditResult>) {
         let revision = self.revision;
         let mut candidate = self.into_document();
+        candidate.sketch_edit_values = dimension_values.map(|(dimension, values)| (id, dimension, values));
         let before = candidate.revision();
         let answer = edit(&mut candidate);
         let solved = (before != candidate.revision()).then(|| {
@@ -417,6 +426,9 @@ pub struct Document {
     // First revision before a consecutive run of edits to the same item.
     local_edits: Option<(ItemId, u64)>,
     revolve_notices: Vec<(ItemId, &'static str)>,
+    sketch_motion_notices: Vec<String>,
+    // A sketch worker receives the earlier values of the one dimension it edits.
+    sketch_edit_values: Option<(ItemId, solid_engine::ConstraintId, Vec<f64>)>,
     referenced_revolves: HashMap<ItemId, bool>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
@@ -465,7 +477,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -574,7 +586,26 @@ impl Document {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
         doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
+        doc.sketch_edit_values.clone_from(&self.sketch_edit_values);
         doc
+    }
+
+    /// Read previously committed values for the same driving dimension.
+    pub fn previous_dimension_values(&self, sketch: ItemId, id: solid_engine::ConstraintId) -> Vec<f64> {
+        if let Some((item, driver, values)) = &self.sketch_edit_values {
+            if *item == sketch && *driver == id { return values.clone(); }
+        }
+        if self.group_start.is_none() && self.undo.is_empty() { return Vec::new(); }
+        let Some((_, current)) = self.item(sketch).and_then(Item::sketch).and_then(|s|
+            s.constraints.iter().find(|&&(k, _)| k == id)) else { return Vec::new() };
+        let kind = std::mem::discriminant(current);
+        let operands = current.operands();
+        self.group_start.iter().chain(self.undo.iter().rev()).filter_map(|step| {
+            let previous = step.items.iter().find(|i| i.id == sketch)?.sketch()?;
+            let &(_, constraint) = previous.constraints.iter().find(|&&(k, _)| k == id)?;
+            (std::mem::discriminant(&constraint) == kind && constraint.operands() == operands)
+                .then(|| constraint.dimension_value()).flatten()
+        }).collect()
     }
 
     /// Native file inputs for a background writer. Excludes undo history and build state.
@@ -1466,6 +1497,36 @@ impl Document {
         &self.revolve_notices
     }
 
+    /// Temporary anchors that moved during a successful dimension edit in this revision.
+    pub fn sketch_motion_notices(&self) -> &[String] {
+        &self.sketch_motion_notices
+    }
+
+    fn sketch_motion(&self, previous: &Item, current: &Item) -> Option<(String, Option<ItemId>)> {
+        let old = previous.sketch()?;
+        let new = current.sketch()?;
+        let words = new.dimension_movement(old)?;
+        let resized_bore = self.parent_of(current.id).and_then(|id| {
+            let Kind::Revolve { axis, .. } = self.item(id).filter(|item| !item.suppressed)?.kind else { return None };
+            let before = old.axis_line(old.named_axis(axis)).ok()?;
+            let after = new.axis_line(new.named_axis(axis)).ok()?;
+            if before.into_iter().zip(after).all(|(a, b)|
+                (a[0] - b[0]).hypot(a[1] - b[1]) <= solid_engine::SMALLEST_LENGTH) { return None; }
+            let a = old.profile().revolve_inner_radius(old.plane, before)?;
+            let b = new.profile().revolve_inner_radius(new.plane, after)?;
+            let tolerance = solid_engine::SMALLEST_LENGTH;
+            (a > tolerance && b > tolerance && (a - b).abs() > tolerance).then_some(id)
+        });
+        Some((words, resized_bore))
+    }
+
+    fn note_sketch_motion(&mut self, (words, bore): (String, Option<ItemId>)) {
+        self.sketch_motion_notices.push(words);
+        if let Some(id) = bore {
+            self.revolve_notices.push((id, "The centreline moved. This revolve's bore changed size"));
+        }
+    }
+
     fn note_revolve(&mut self, id: ItemId, before: bool) {
         if let Some(after) = self.revolve_touching(id) { self.note_revolve_change(id, before, after); }
     }
@@ -1492,8 +1553,9 @@ impl Document {
     }
 
     fn note_revolved_history(&mut self, previous: &[Item]) {
-        if !self.items.iter().any(|i| matches!(i.kind, Kind::Revolve { .. })) { return; }
         let prior: HashMap<_, _> = previous.iter().map(|i| (i.id, i)).collect();
+        let motions: Vec<_> = self.items.iter().filter_map(|item| self.sketch_motion(prior.get(&item.id)?, item)).collect();
+        for motion in motions { self.note_sketch_motion(motion); }
         let changed: Vec<_> = self.items.iter().filter_map(|feature| {
             let Kind::Revolve { sketch, axis, .. } = feature.kind else { return None };
             let before = prior.get(&feature.id).filter(|item| !item.suppressed)?;
@@ -1530,6 +1592,7 @@ impl Document {
         if item != self.items[index] {
             self.record();
             let old = &self.items[index];
+            let motion = self.sketch_motion(old, &item);
             let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
                 || !old.input_ids().eq(item.input_ids());
             let revolve = match (&old.kind, &item.kind) {
@@ -1547,6 +1610,7 @@ impl Document {
                 if !self.changed() { self.local_edits = Some((id, since)); }
             }
             if let Some((feature, before)) = touching { self.note_revolve(feature, before); }
+            if let Some(motion) = motion { self.note_sketch_motion(motion); }
             return true;
         }
         false
@@ -1575,6 +1639,7 @@ impl Document {
         self.revision = next_revision();
         self.local_edits = None;
         self.revolve_notices.clear();
+        self.sketch_motion_notices.clear();
         adopted
     }
 

@@ -555,4 +555,4 @@ press Undo
 expect "the object list" "Part 1, Box 1" list_names
 ok "Escape restores the placement before release and leaves history intact"
 
-echo "PASS"
+demo_passed

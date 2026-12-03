@@ -17,6 +17,10 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
+- **At most five engineers at once** (owner, 2026-12-03, decision N-096): engineers,
+  reviewers and by-hand testers together, with a release check counting as one. Seven to
+  nine at once on this machine's 18 cores made every job two to three times slower. What
+  is waiting waits for a place; nothing running is stopped to make one.
 - **Two Codex agents at a time, and Claude subagents for the rest** (owner, 2026-12-02,
   decision N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
@@ -122,6 +126,8 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
   `SOLID_LOCK_DIR` for an app a test starts. A test takes its temporary folder from
   `TempPlace`, never from `temp_dir()`, `/tmp` or `TMPDIR`; `tests::temp_places` enforces
   it (decision N-092).
+- A demo script passed only if its last line is `PASS <name>`, whatever its exit status;
+  `tools/gate/demos.sh` runs them and reads it (decision N-095).
 
 ## Commands
 
@@ -144,6 +150,14 @@ MAKEPAD_HIDE_WINDOWS=1 ./target/release/solid --remote demo.solid &   # prints "
 ./target/release/solid-remote N click x=300 y=20       # layout points, window-local
 ./target/release/solid-remote N grab out=frame.png     # the window as a picture
 ./target/release/solid-remote N quit
+```
+
+The release check of the demo scripts, each in a folder of its own, and of the volumes:
+
+```sh
+tools/gate/demos.sh                    # every demos/*.sh; ends with "demos: N passed, M did not"
+tools/gate/demos.sh demos/v0.34.sh     # these
+tools/gate/volumes.sh                  # every part's volume against tools/gate/volumes.txt
 ```
 
 `demos/` holds each version's demo as such a script.

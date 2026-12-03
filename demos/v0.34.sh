@@ -19,3 +19,4 @@ for step in v034-cylinder-hole v034-edges-delete; do
     mkdir -p "$out/$step"
     python3 -I "$root/demos/lib/$step.py" "$root" "$out/$step"
 done
+demo_passed

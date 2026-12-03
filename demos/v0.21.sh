@@ -314,3 +314,4 @@ with opened(fixture('narrow-neck')) as w:
     print('ok   narrow neck: about 4104 mm3; '+reason,flush=True)
 print('PASS')
 PY
+demo_passed

@@ -9,6 +9,7 @@ pub struct CylinderLocation {
     pub from_end: f64,
     pub angle: f64,
     pub upper: bool,
+    pub exact_end: bool,
 }
 
 impl CylinderLocation {
@@ -51,6 +52,7 @@ pub struct CylinderHolePick {
 #[derive(Clone, Debug)]
 pub struct CylinderHoleGuide {
     pub span: f64,
+    pub measured: CylinderLocation,
     pub end: String,
     pub zero_direction: &'static str,
     /// From the axis to the rim at 0 degrees and at the drill centre, respectively.
@@ -81,10 +83,24 @@ pub(crate) struct CylinderFrame {
     low: f64,
     high: f64,
     datum: [f64; 2],
+    exact_datum: Option<[f64; 2]>,
     ends: [Option<usize>; 2],
 }
 
 impl CylinderFrame {
+    pub(crate) fn missing_limits(&self) -> Option<(P3, P3)> {
+        self.ends.contains(&None).then_some((self.axis, self.center))
+    }
+
+    pub(crate) fn use_limits(&mut self, limits: [f64; 2]) {
+        self.exact_datum = Some([0, 1].map(|i| if self.ends[i].is_some() { self.datum[i] } else { limits[i] }));
+        [self.low, self.high] = limits;
+    }
+
+    fn chosen_datum(&self, location: CylinderLocation) -> [f64; 2] {
+        if location.exact_end { self.exact_datum.unwrap_or(self.datum) } else { self.datum }
+    }
+
     fn height(&self, p: P3) -> f64 {
         dot(sub(p, self.center), self.axis)
     }
@@ -99,10 +115,11 @@ impl CylinderFrame {
         let (sin, cos) = location.angle.to_radians().sin_cos();
         let quarter = cross(self.axis, self.zero);
         let outward = std::array::from_fn(|i| cos * self.zero[i] + sin * quarter[i]);
+        let datum = self.chosen_datum(location);
         let height = if location.upper {
-            self.datum[1] - location.from_end
+            datum[1] - location.from_end
         } else {
-            self.datum[0] + location.from_end
+            datum[0] + location.from_end
         };
         let axis = std::array::from_fn(|i| self.center[i] + self.axis[i] * height);
         (
@@ -119,15 +136,22 @@ impl CylinderFrame {
         let end = self.ends[upper]
             .and_then(|i| mesh.face_description(i))
             .unwrap_or(if location.upper {
-                "the positive axial end of the round face"
+                "the positive axial extreme of the round face’s rim"
             } else {
-                "the negative axial end of the round face"
+                "the negative axial extreme of the round face’s rim"
             });
         let (axis, drill) = self.entry(location);
         let height = self.height(axis);
+        let datum = self.exact_datum.unwrap_or(self.datum);
+        let measured = CylinderLocation {
+            from_end: if location.upper { datum[1] - height } else { height - datum[0] },
+            exact_end: self.missing_limits().is_some() && self.exact_datum.is_some(),
+            ..location
+        }.rounded();
         CylinderHoleGuide {
+            measured,
             axial_room: [height - self.low, self.high - height],
-            span: self.datum[1] - self.datum[0],
+            span: datum[1] - datum[0],
             end: end.into(),
             zero_direction: self.direction,
             rays: [
@@ -173,12 +197,14 @@ impl Mesh {
             return Err(BuildError::new("A Hole straight on a cylinder starts on its outside. To drill from the inside of a bore, make a plane in the bore and use Extrude Cut."));
         }
         let perpendicular = cross(frame.axis, frame.zero);
+        let datum = frame.exact_datum.ok_or_else(|| BuildError::new("The exact axial limits of this cylindrical face could not be measured. Use a plane and a sketch point."))?;
         let location = CylinderLocation {
-            from_end: (frame.height(hit.point) - frame.datum[0]).max(0.),
+            from_end: (frame.height(hit.point) - datum[0]).max(0.),
             angle: dot(radial, perpendicular)
                 .atan2(dot(radial, frame.zero))
                 .to_degrees(),
             upper: false,
+            exact_end: frame.missing_limits().is_some(),
         }
         .rounded();
         Ok(Some(CylinderHolePick {
@@ -224,8 +250,12 @@ impl RadialHole {
             return Err(BuildError::about_feature(&self.label,
                 format_args!("a {seat} needs a flat face to seat on. Make it a Simple or Tapped hole, or place the hole on a flat face.")));
         }
+        if self.location.exact_end && frame.exact_datum.is_none() {
+            return Err(BuildError::about_feature(&self.label, "the exact axial limits of the cylindrical face could not be measured."));
+        }
+        let datum = frame.chosen_datum(self.location);
         if !self.location.is_valid()
-            || self.location.from_end > frame.datum[1] - frame.datum[0] + 1e-6
+            || self.location.from_end > datum[1] - datum[0] + 1e-6
         {
             return Err(BuildError::about_feature(
                 &self.label,
@@ -322,6 +352,7 @@ pub(crate) fn frames(
                 low: f64::INFINITY,
                 high: f64::NEG_INFINITY,
                 datum: [0.; 2],
+                exact_datum: None,
                 ends: [None; 2],
             })
         })
@@ -341,7 +372,7 @@ pub(crate) fn frames(
         let planar_height = |id: usize| {
             let normal = mesh.face_info[id].normal?;
             (dot(normal, frame.axis).abs() > 1. - 1e-9)
-                .then(|| frame.height(mesh.face_info[id].middle))
+                .then(|| frame.height(mesh.face_boundaries[id].centroid))
         };
         let mut datum = [frame.low, frame.high];
         let mut ends = [None; 2];
@@ -382,6 +413,7 @@ pub(crate) fn frames(
         }
         frame.datum = datum;
         frame.ends = ends;
+        frame.exact_datum = ends.iter().all(Option::is_some).then_some(datum);
     }
     Ok(frames)
 }

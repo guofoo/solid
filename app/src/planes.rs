@@ -482,7 +482,7 @@ impl App {
         self.s.selection = vec![id];
         self.s.picks.clear();
         let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
-        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+        self.publish_panel_text(cx, ids!(sketch_size), None, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &message);
         self.document_changed(cx);
