@@ -147,6 +147,7 @@ pub(super) fn read(
             if !(1..=2).contains(&arity) { return Err(bad()); }
             (1, arity)
         }
+        Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. } => (1, 1),
         Kind::Pattern { pattern, .. } if pattern.uses_edge() => (1, 2),
         Kind::Hole{..} if list.len()==3 && version>=super::sketch::PART_REFERENCES_SINCE=>(3,1),
         Kind::Hole { .. } => (1, 1),

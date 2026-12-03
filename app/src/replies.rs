@@ -198,6 +198,9 @@ impl App {
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
+            if self.s.editor.is_none() && self.s.props_item.is_some_and(|id| self.s.doc.cylinder_hole(id).is_some()) {
+                self.refresh_measure_overlay(cx);
+            }
             self.refresh_pick_labels(cx);
             self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK

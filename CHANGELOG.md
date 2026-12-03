@@ -46,6 +46,26 @@ One entry per version: what a user can now do, and what is known not to work yet
   carrying the tied profile with it: the part stays solid, but the axis can move. That is
   the second half of decision N-093, in the sketch's solver.
 
+## v0.34 "Straight on the part" (2026-12-03)
+
+- Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
+  goes square to the cylinder's axis, at the picked position. Change **From end** or
+  **Angle** in Properties. **Other end** changes the datum while keeping the drill in
+  place. Angle zero is local −Z of the face's maker projected perpendicular to the
+  cylinder axis, or local +X if −Z is parallel. The view marks the zero ray and the drill.
+- Simple and tapped Holes support **Blind**, **Up to Next** and **Through All**. The
+  designer's M5 removes 173.608485 mm³ into the round bore, and 134.048105 mm³ into the
+  keyway. A Hole follows the named cylinder as it is moved or resized. If the face is
+  missing, the Hole reports it and the part continues from its input. Pick a new cylinder
+  on the input and press **Replace Reference**. The two coordinates and the end choice
+  save in file version 38.
+- Circular Pattern about the cylinder's axis, Linear Pattern along it, and Mirror can
+  repeat a cylindrical Hole in place in the history. An Up to Next copy finds its own
+  stopping gap.
+- Counterbores and countersinks need a flat seat. A cone, ball or torus uses Plane,
+  Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
+  A spot face and picking a different face for the From end datum are left out.
+
 ## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still

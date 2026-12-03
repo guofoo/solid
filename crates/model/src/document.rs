@@ -9,6 +9,7 @@ mod sketch;
 mod finish;
 mod rib;
 mod sketch_holes;
+mod radial_holes;
 pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
 mod history;
@@ -72,7 +73,7 @@ pub enum Kind {
     /// (N-083); a Hole on a face always drills into its face.
     /// `to_next`: Up to Next, through the wall each drill first enters and no further (N-082);
     /// `depth` is then kept for Blind.
-    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool, side: solid_engine::DrillSide },
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool, side: solid_engine::DrillSide, radial: Option<solid_engine::CylinderLocation> },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
@@ -143,6 +144,15 @@ impl Item {
     }
 
     fn place(&self, solid: Solid) -> Solid {
+        // A suppressed operation contributes only its pose. Consecutive poses
+        // can be composed before the UI clones the display recipe.
+        if self.suppressed {
+            if let Solid::Placed { solid, position, rotation } = solid {
+                let (position, rotation) = solid_engine::compose_placements(
+                    (self.position, self.rotation), (position, rotation));
+                return Solid::Placed { solid, position, rotation };
+            }
+        }
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
 
@@ -729,6 +739,19 @@ impl Document {
                     let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
                     self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
                 }
+                Kind::Hole { source, radial: Some(location), spec, diameter, depth, .. } if !pass_stock => {
+                    let stock = Box::new(placed(source)?);
+                    Some(match item.pick_names.first().and_then(Clone::clone) {
+                        Some(mut face) => {
+                            self.describe_pick(&mut face);
+                            Solid::RadialHole(Box::new(solid_engine::RadialHole {
+                                stock, face, location: *location, shape: spec.shape, diameter: *diameter,
+                                depth: *depth, label: item.name.clone(),
+                            }))
+                        }
+                        None => Solid::Invalid(format!("{} has lost its cylindrical face. Pick a replacement.", item.name)),
+                    })
+                }
                 Kind::Hole { source, sketch: Some(_), .. } if pass_stock => placed(source),
                 Kind::Hole { source, sketch: Some(sketch), .. } => {
                     let body = placed(source)?;
@@ -805,7 +828,7 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
-                if !matches!(item.kind, Kind::Combine { .. }) {
+                if !matches!(item.kind, Kind::Combine { .. } | Kind::Hole { radial: Some(_), .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
                 }

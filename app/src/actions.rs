@@ -573,6 +573,14 @@ impl App {
                 self.document_changed(cx);
             }
         }
+        if clicked(&self.ui, cx, ids!(cylinder_other_end)) {
+            if let Some((id, guide)) = self.s.props_item.and_then(|id| Some((id, self.s.cylinder_hole_guide(id)?))) {
+                if self.s.doc.use_other_cylinder_end(id, &guide) {
+                    self.status(cx, "Measuring From end from the other end of the cylinder");
+                    self.document_changed(cx);
+                }
+            }
+        }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
         if clicked(&self.ui,cx,ids!(hole_points)) {
             self.commit_fields(cx, None);

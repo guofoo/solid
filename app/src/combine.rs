@@ -497,7 +497,8 @@ impl State {
                 if let Some(positions) = self.doc.hole_positions_text(item.id) {
                     return format!("{size} · {positions}");
                 }
-                let mode = if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
+                let mode = if self.doc.cylinder_hole(item.id).is_some() { "On cylindrical face" }
+                    else if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
                     else if item.pick_names.first().and_then(Option::as_ref).is_some_and(|n|n.is_centred()) { "Centred on face" }
                     else { "X and Y" };
                 format!("{size} · {mode}")
@@ -505,7 +506,7 @@ impl State {
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } => "Size (mm)".into(),
-            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. } | solid_model::PatternKind::LinearGrid { .. }, .. } => "Linear Pattern".into(),
+            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. } | solid_model::PatternKind::LinearCylinder { .. } | solid_model::PatternKind::LinearGrid { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),
