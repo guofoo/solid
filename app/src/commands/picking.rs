@@ -274,6 +274,20 @@ impl App {
                     .and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_some() => {
                     Command::Pick(Some(hit.body), true)
                 }
+                // A direction or axis edge is refused at the click when it is not straight, and
+                // the tool keeps its picks (review H, finding 5).
+                FeaturePicker::Pattern(pattern @ (PatternTool::Linear | PatternTool::Circular)) if matches!(hit.part, Part::Edge(_)) => {
+                    let mesh = self.s.bodies.get(&hit.body).map(|b| b.mesh.as_ref());
+                    match pattern.reference_kind().candidate(mesh, hit.mesh_hit().part) {
+                        Ok(()) => Command::Part(Some(hit), true),
+                        // With nothing picked yet, the click picks the part to copy.
+                        Err(_) if self.s.selection.is_empty() => Command::Pick(Some(hit.body), true),
+                        Err(reason) => {
+                            self.status(cx, &format!("{reason} {}", tool.next_pick(&self.s)));
+                            return None;
+                        }
+                    }
+                }
                 _ => Command::Part(Some(hit), true),
             },
             other => other,

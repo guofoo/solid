@@ -483,3 +483,51 @@ fn a_feature_tool_left_for_a_sketch_drops_its_picks() {
     assert!(features::sketch(&app.s.doc, editor).is_some());
     assert!(nothing_staged(&app));
 }
+
+/// Review H, finding 5: a boss's round rim is refused as a direction or axis at the click; the
+/// tool stays open with its picks, and a straight edge is still taken.
+#[test]
+fn a_round_rim_is_refused_at_the_click_and_the_tool_keeps_its_picks() {
+    use solid_model::CombineMode;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let plate = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    app.s.doc.set_position(plate, [0.; 3]);
+    let boss = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_shape(boss, Shape::Cylinder { radius: 8., height: 10. });
+    app.s.doc.set_position(boss, [20., 10., 0.]);
+    let part = app.s.doc.combine(CombineMode::Union, &[plate, boss]).unwrap();
+    let hole = app.s.doc.hole(part, 4., None, solid_engine::FacePick { point: [-40., 5., -18.], normal: [0., 1., 0.] }).unwrap();
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    app.s.accept_body(hole, Ok(mesh.clone()));
+    app.document_changed(&mut cx);
+    let at = |point: [f64; 3]| PickedPart { body: hole, part: Part::Edge(mesh.edge_at(point).unwrap()), point, normal: [0.; 3] };
+    let (rim, straight) = (at([28., 15., 0.]), at([50., 5., 0.]));
+    let rim_name = mesh.edge_name_at(mesh.edge_at([28., 15., 0.]).unwrap() as usize, [28., 15., 0.]).unwrap().description;
+    let before = app.s.doc.to_json();
+    for tool in [PatternTool::Linear, PatternTool::Circular] {
+        app.command(&mut cx, Command::Pattern(tool));
+        // A row, then the rim: the rim is refused at once, by name, and the row stays picked.
+        app.s.selection = vec![hole];
+        app.command(&mut cx, Command::Part(Some(rim), false));
+        let status = app.ui.label(&cx, ids!(status)).text();
+        let picker = FeaturePicker::Pattern(tool);
+        assert_eq!(status, format!("{rim_name} is not a straight edge. {}", picker.next_pick(&app.s)), "{tool:?}");
+        assert!(app.s.feature_pick.is_some_and(|p| p.tool == picker), "{tool:?}: the tool closed");
+        assert_eq!(app.s.selection, [hole]);
+        assert!(app.s.picks.is_empty());
+        // A straight edge is taken.
+        app.command(&mut cx, Command::Part(Some(straight), false));
+        assert_eq!(app.s.picks.len(), 1, "{tool:?}");
+        assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+        assert_eq!(app.s.doc.to_json(), before);
+    }
+    // Select first: the Hole, the rim Shift-clicked, Linear Pattern pressed: refused at the press
+    // with the rim's name, and nothing is built.
+    app.s.selection = vec![hole];
+    app.command(&mut cx, Command::Part(Some(rim), true));
+    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.start_pattern(PatternTool::Linear), format!("{rim_name} is not a straight edge."));
+    assert!(app.s.pending_pattern.is_none());
+    assert_eq!(app.s.doc.to_json(), before);
+}

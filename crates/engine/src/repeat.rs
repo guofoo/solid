@@ -14,12 +14,39 @@ pub enum RepeatReferenceKind {
 
 #[derive(Debug)]
 pub enum RepeatReference {
-    AlongEdge { name: PickName, spacing: f64 },
+    AlongEdge { edge: StraightEdge, spacing: f64 },
     AboutAxis(PickName),
     AcrossFace(PickName),
 }
 
+/// The name of an edge that the engine found straight on an exact body: a Linear Pattern's
+/// direction. Only the engine makes one, so a round edge cannot reach the document as a
+/// direction (review H, finding 5).
+#[derive(Clone, Debug, PartialEq)]
+pub struct StraightEdge(PickName);
+
+impl StraightEdge {
+    pub fn name(&self) -> &PickName { &self.0 }
+    pub fn into_name(self) -> PickName { self.0 }
+}
+
 impl RepeatReferenceKind {
+    /// Whether a click on `part` can be this reference, answered at the click (N-089). A body
+    /// that is not exact does not know which of its edges are straight, so its open edges wait
+    /// for `resolve`; a closed edge is never straight. Mirror planes are `mirror_face_candidate`.
+    pub fn candidate(self, mesh: Option<&Mesh>, part: MeshPart) -> Result<(), String> {
+        let (Self::LinearDirection | Self::CircularAxis, MeshPart::Edge(edge), Some(mesh)) = (self, part, mesh) else {
+            return Ok(());
+        };
+        let edge = edge as usize;
+        let known = mesh.exact && mesh.straight_segments.len() == mesh.edge_info.len();
+        let closed = mesh.edge_info.get(edge).is_some_and(|info| info.closed);
+        if !closed && (!known || mesh.straight_edge(edge).is_some()) { return Ok(()); }
+        let what = mesh.edge_info.get(edge).and_then(|info| mesh.edge_name_at(edge, info.middle))
+            .map_or_else(|| "That edge".to_owned(), |name| name.description);
+        Err(format!("{what} is not a straight edge."))
+    }
+
     /// Whether the pick can be submitted; resolving the exact reference may still refuse it.
     pub fn takes(self, part: MeshPart) -> bool {
         match self {
@@ -73,18 +100,20 @@ impl RepeatReferenceKind {
                 Ok(RepeatReference::AboutAxis(name)),
             (Self::CircularAxis, MeshPart::Face(i)) if mesh.round_face(i as usize).is_some() =>
                 Ok(RepeatReference::AboutAxis(name)),
-            (Self::LinearDirection, MeshPart::Edge(i)) => {
-                // The named recipe verifies straightness on its evaluated input.
+            (Self::LinearDirection, MeshPart::Edge(i)) if mesh.straight_edge(i as usize).is_some() => {
+                // The named recipe checks straightness again on its evaluated input.
                 let spacing = if whole_body {
                     let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
                     (span.map(|width| width * width).sum::<f64>().sqrt() + 10.).ceil()
                 } else {
                     (mesh.edge_info[i as usize].length / 6.).round().max(1.)
                 };
-                Ok(RepeatReference::AlongEdge { name, spacing })
+                Ok(RepeatReference::AlongEdge { edge: StraightEdge(name), spacing })
             }
             (Self::MirrorPlane, _) => Err(BuildError::new("Pick a flat face to set the mirror plane.")),
             (Self::CircularAxis, _) => Err(BuildError::new("Pick a straight edge or a cylindrical face for the pattern axis.")),
+            (Self::LinearDirection, MeshPart::Edge(_)) =>
+                Err(BuildError::new(format!("{} is not a straight edge. Pick a straight edge for the pattern direction.", name.description))),
             (Self::LinearDirection, _) => Err(BuildError::new("Pick a straight edge for the pattern direction.")),
         }
     }
@@ -401,6 +430,15 @@ pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a m
 impl crate::Mesh {
     pub fn straight_edge(&self, edge: usize) -> Option<[P3; 2]> {
         self.straight_segments.get(edge).copied().flatten()
+    }
+    /// The name of `edge` as a Linear Pattern's direction: refused, with the edge's name, when
+    /// the edge is not straight or this body is not exact.
+    pub fn straight_edge_name(&self, edge: usize) -> Result<StraightEdge, String> {
+        let middle = self.edge_info.get(edge).ok_or("There is no such edge.")?.middle;
+        let name = self.edge_name_at(edge, middle).filter(|_| self.exact)
+            .ok_or("Pick a part with a unique name on an exact body.")?;
+        if self.straight_edge(edge).is_none() { return Err(format!("{} is not a straight edge.", name.description)); }
+        Ok(StraightEdge(name))
     }
     pub fn round_edge(&self, edge: usize) -> Option<crate::RoundGeometry> {
         self.round_edges.get(edge).copied().flatten()

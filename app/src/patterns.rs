@@ -18,7 +18,7 @@ pub(super) enum PatternTool {
 }
 
 impl PatternTool {
-    fn reference_kind(self) -> RepeatReferenceKind {
+    pub(crate) fn reference_kind(self) -> RepeatReferenceKind {
         match self {
             Self::Linear => RepeatReferenceKind::LinearDirection,
             Self::Circular => RepeatReferenceKind::CircularAxis,
@@ -82,7 +82,7 @@ fn copy_notice<'a>(doc: &'a Document, mut seed: &'a Item, report: solid_engine::
 #[derive(Clone)]
 enum Creation {
     Linear { axis: Axis, spacing: f64, count: u32 },
-    LinearEdge { name: PickName, spacing: f64, count: u32 },
+    LinearEdge { edge: solid_engine::StraightEdge, spacing: f64, count: u32 },
     Circular { on_axis: bool, angle: f64, count: u32 },
     Mirror { plane: Plane3, whole_body: bool },
     OnFace(PickName),
@@ -139,8 +139,8 @@ impl Creation {
             }, Some(name)),
             Self::AboutPick { ref name, angle, count } => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::CircularPick { angle, count } }, Some(name)),
-            Self::LinearEdge { spacing, count, ref name } => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::LinearEdge { spacing, count } }, Some(name)),
+            Self::LinearEdge { spacing, count, ref edge } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::LinearEdge { spacing, count } }, Some(edge.name())),
             Self::Linear { axis, spacing, count } => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Linear { axis, spacing, count } }, None),
             Self::Circular { angle, count, .. } => (Kind::Pattern { source: item.id, whole_body,
@@ -157,7 +157,7 @@ impl Creation {
             Self::OnFace(ref name) => doc.mirror_on_face(body, name.clone()),
             Self::OnPlane(plane) => doc.mirror_on_plane(body, plane),
             Self::AboutPick { ref name, angle, count } => doc.pattern_about_pick(body, angle, count, name.clone()),
-            Self::LinearEdge { ref name, spacing, count } => doc.pattern_on_edge(body, spacing, count, name.clone()),
+            Self::LinearEdge { ref edge, spacing, count } => doc.pattern_on_edge(body, spacing, count, edge.clone()),
             Self::Linear { axis, spacing, count } => {
                 doc.pattern(body, PatternKind::Linear { axis, spacing, count })
             }
@@ -405,8 +405,8 @@ impl State {
                                 RepeatReference::AcrossFace(name) => Creation::OnFace(name),
                                 RepeatReference::AboutAxis(name) =>
                                     Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
-                                RepeatReference::AlongEdge { name, spacing } =>
-                                    Creation::LinearEdge { name, spacing, count: LINEAR_COUNT },
+                                RepeatReference::AlongEdge { edge, spacing } =>
+                                    Creation::LinearEdge { edge, spacing, count: LINEAR_COUNT },
                             };
                             let creation = creation.with_start(start);
                             let recipe = creation.preview(seed, &item, whole_body, tag);
@@ -505,6 +505,7 @@ impl State {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
             let displayed = self.bodies.get(&shown).filter(|built| built.current && (RepeatReferenceKind::can_use_displayed(&built.mesh, shown == body)))
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
+            tool.reference_kind().candidate(Some(&displayed), hit.mesh_hit().part)?;
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed });
             return Ok(self.stage_pattern(body, stage, source, start));
