@@ -239,11 +239,17 @@ impl State {
         let [id] = self.selection[..] else { return None };
         if self.headings.contains(&id) { return None; }
         let item = self.doc.item(id)?;
-        if self.repair_view == Some(id) && (item.is_fixed_face_sketch() || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
+        if self.repair_view == Some(id) && (self.repairs_on_stock(id) || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
             solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
+    }
+
+    /// Replace Reference on this sketch shows the body it may move on: a "(fixed)" sketch,
+    /// and any sketch whose feature works on a body (the document says which).
+    pub(crate) fn repairs_on_stock(&self, id: ItemId) -> bool {
+        self.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) || self.doc.sketch_feature_stock(id).is_some()
     }
 
     pub(crate) fn repair_input(&self) -> Option<ItemId> {
@@ -252,6 +258,9 @@ impl State {
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
         }
+        // A sketch whose feature works on a body is shown that body, as it stands where the
+        // feature is (review I2, findings 6 and 18): attached or "(fixed)", one path.
+        if let Some((stock, ..)) = self.doc.sketch_feature_stock(id) { return Some(stock); }
         if self.doc.item(id)?.is_fixed_face_sketch() {
             // An already joined boss cannot supply its own sketch. Show the stock
             // below it. A legacy sketch without a stock may pick any visible part.

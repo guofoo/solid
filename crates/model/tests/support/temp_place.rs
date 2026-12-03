@@ -17,8 +17,14 @@
 //! its device and inode number cannot be given to another folder while the place lives; if the
 //! path names a folder with that device and inode when the place is dropped, it is this folder,
 //! and otherwise (removed, replaced by another folder or a link) the place leaves it alone.
-//! A process that ends with `process::exit` drops nothing: a child process that does so makes
-//! its places inside its parent's (give it the parent's folder as its `TMPDIR`).
+//! A place is removed only by the process that made it: it keeps that process's id, and a
+//! place dropped in any other process is left alone. A child made by `fork` inherits the place
+//! and its open folder, so the folder's identity alone would let the child remove its parent's
+//! live folder; the child has another process id, so it does not. After an `exec` the place no
+//! longer exists to be dropped, and its open folder was closed (Rust opens files close-on-exec).
+//! A child that runs a test again (`run_test_in_child`) makes places of its own. A process that
+//! ends with `process::exit` drops nothing: a child process that does so makes its places
+//! inside its parent's (give it the parent's folder as its `TMPDIR`).
 
 #![allow(dead_code)]
 
@@ -31,6 +37,8 @@ pub struct TempPlace {
     path: PathBuf,
     /// The folder, held open, so that its identity on disk stays its own while the place lives.
     held: std::fs::File,
+    /// The process that made the place, the only one that removes it.
+    maker: u32,
 }
 
 /// The number of the next place this process makes; it never goes back.
@@ -51,7 +59,7 @@ impl TempPlace {
                 Ok(()) => {
                     let held = std::fs::File::open(&path)
                         .unwrap_or_else(|error| panic!("cannot hold the test's folder {}: {error}", path.display()));
-                    return TempPlace { path, held };
+                    return TempPlace { path, held, maker: std::process::id() };
                 }
                 Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
                 Err(error) => panic!("cannot make the test's folder {}: {error}", path.display()),
@@ -69,8 +77,9 @@ impl TempPlace {
         &self.path
     }
 
-    /// Whether the path still names the folder this place made.
+    /// Whether this process made the place and the path still names the folder it made.
     pub fn is_still_its_own(&self) -> bool {
+        if std::process::id() != self.maker { return false; }
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;

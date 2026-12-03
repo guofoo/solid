@@ -256,3 +256,13 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 
 - `reports/`: engineers' reports and hand-backs of this date.
 - `rulings/`: briefs and follow-ups of this date.
+
+## The release check of v0.34's tree before the second-pass repairs (14:20)
+
+`run/gate4.sh v0.34 v0.34 4` on `0e5fbcf3`, 13:13 to 14:20 at a load of about 10: the demo
+scripts 34 passed and 0 did not; 2,062 tests passed, 0 failed, 8 ignored; `demos/v0.34.sh`
+four more times, all passed; the solver comparison 674 passed; the table of volumes 38
+bodies, all as recorded; no app left running. **Not tagged**: decision N-097 holds the tag
+for the repairs of Delete, Edges and a tool's picks, and the check will be run again on
+the tree that has them. It shows that the tree those repairs start from is sound by every
+check we have, which is what the reviews found not to be enough.

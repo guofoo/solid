@@ -126,27 +126,33 @@ impl Document {
         self.ancestor_ids(item).last()
     }
 
-    /// The part a sketch's feature is joined to, cut from, drilled into or ribbed onto, the
-    /// feature, and the words for how. `None` for a sketch with nothing built from it, or whose
-    /// feature is a body of its own: a separate body, or the first feature of a part.
-    pub fn sketch_held_by_part(&self, sketch: ItemId) -> Option<(ItemId, ItemId, &'static str)> {
+    /// The body a sketch's feature works on, as it stands where the feature is in the
+    /// history, with the feature and the words for how (review I2, finding 6). Going up from
+    /// the sketch, the first item that applies its branch to another body decides:
+    /// - a boss, a cut or an intersection (a Combine whose base is not the sketch's branch):
+    ///   the Combine's base, its first input;
+    /// - a Hole at the sketch's points or a Rib: the Hole's or the Rib's source.
+    /// A later Union, Cut or Intersect of that result with another body, either operand,
+    /// does not widen it. `None` for a sketch with nothing built from it, or whose feature
+    /// is a body of its own: a separate body, or the first feature of a part.
+    pub fn sketch_feature_stock(&self, sketch: ItemId) -> Option<(ItemId, ItemId, &'static str)> {
         let feature = self.parent_of(sketch)?;
-        let (mut child, mut how) = (sketch, None);
+        let mut child = sketch;
         for id in self.ancestor_ids(feature) {
             let held = match &self.item(id)?.kind {
-                Kind::Combine { mode, inputs, .. } if inputs.first() != Some(&child) => Some(match mode {
+                Kind::Combine { mode, inputs, .. } if inputs.first() != Some(&child) => inputs.first().map(|&base| (base, match mode {
                     CombineMode::Union => "a boss of",
                     CombineMode::Cut => "a cut in",
                     CombineMode::Intersect => "an intersection with",
-                }),
-                Kind::Hole { sketch: Some(s), .. } if *s == child => Some("a hole in"),
-                Kind::Rib { sketch: s, .. } if *s == child => Some("a rib of"),
+                })),
+                Kind::Hole { source, sketch: Some(s), .. } if *s == child => Some((*source, "a hole in")),
+                Kind::Rib { source, sketch: s, .. } if *s == child => Some((*source, "a rib of")),
                 _ => None,
             };
-            how = how.or(held);
+            if let Some((stock, how)) = held { return Some((stock, feature, how)); }
             child = id;
         }
-        how.map(|how| (child, feature, how))
+        None
     }
 
     fn part_words(&self, part: ItemId) -> String {
@@ -154,16 +160,18 @@ impl Document {
     }
 
     /// Whether Replace Reference may move this sketch onto a face of `target`: never onto a
-    /// face that depends on the sketch, and never off the part its feature is joined to, cut
-    /// from or drilled into. Every door into Replace Reference asks this before it changes
-    /// anything, and [`Document::attach_sketch`] asks it again.
+    /// face that depends on the sketch, and, while its feature works on a body, only onto a
+    /// face of that body ([`Document::sketch_feature_stock`]) or of an item inside it. Every
+    /// door into Replace Reference asks this before it changes anything, and
+    /// [`Document::attach_sketch`] asks it again.
     pub fn check_sketch_move(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {
         self.check_sketch_support(sketch, target)?;
-        let Some((part, feature, how)) = self.sketch_held_by_part(sketch) else { return Ok(()) };
-        if self.part_of(target) == Some(part) { return Ok(()); }
-        let name = self.part_words(part);
+        let Some((stock, feature, how)) = self.sketch_feature_stock(sketch) else { return Ok(()) };
+        if self.item(target).is_some() && self.ancestor_ids(target).any(|id| id == stock) { return Ok(()); }
+        let body = self.item(stock).map(|i| i.name.as_str()).unwrap_or_default();
+        let part = self.part_of(stock).map(|p| self.part_words(p)).unwrap_or_default();
         let feature = self.item(feature).map(|i| i.name.as_str()).unwrap_or_default();
-        Err(format!("{feature} is {how} {name}. Pick a flat face of {name}."))
+        Err(format!("{feature} is {how} {body}, in {part}. Pick a flat face of {body}."))
     }
 
     pub(crate) fn check_reference(&self, user: ItemId, target: ItemId, reason: &str) -> Result<(), String> {
@@ -252,7 +260,7 @@ impl Document {
         if let Some(part) = new_part {
             let part = self.part_words(part);
             let separate = self.sketch_stock(id).is_some_and(|(_, separate)| separate);
-            match (self.parent_of(id), self.sketch_held_by_part(id)) {
+            match (self.parent_of(id), self.sketch_feature_stock(id)) {
                 (None, _) if separate => text.push_str(&format!(" A feature made from it is a separate body on {part}.")),
                 (None, _) => text.push_str(&format!(" It now belongs to {part}: a boss, a cut or a Hole made from it goes into {part}.")),
                 (Some(feature), None) => {

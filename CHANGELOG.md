@@ -108,9 +108,6 @@ are, on this build:
   edges are being chosen, Finish says "nothing changed" and keeps the old set. On a
   Fillet of all edges, adding one edge makes it a Fillet of that one edge. A Fillet whose
   edge is lost can have it bound to another body's edge when a different edge is added.
-- Replace Reference between the two bodies of a later Union leaves the cut where it was
-  and the cutter elsewhere, so the cut does nothing. Use Pick refuses a face of the same
-  part under a joined boss.
 - A pattern of a Hole at two points says "repeated 3 times" for one added copy.
 
 **From the first pass of that review**, the faults that held the tag under decision N-095
@@ -256,12 +253,18 @@ The repairs of review I's findings in the ties of v0.33.6 (decision N-095).
 
 ## v0.33.12: Replace Reference stays in its part (2026-12-03)
 
-- **Replace Reference** (and **Use Pick**) on a sketch whose boss, cut, Hole or rib belongs
-  to a part now keeps the sketch on that part. A face of another part is refused, and
-  nothing changes: "Extrude 2 is a boss of Part 1. Pick a flat face of Part 1." Before, the
-  sketch moved and its boss went with it, standing on the other part as a lump of the
-  first (review J). A face of the same part, a copy made by its own Pattern included, is
-  taken as before. A copy made by **Duplicate** is another part.
+- **Replace Reference** (and **Use Pick**) on a sketch whose boss, cut, Hole or rib works
+  on a body now keeps the sketch on that body: the body the feature is joined to, cut from,
+  drilled into or ribbed onto, as it stands where the feature is in the history. The window
+  shows that body alone, for an attached sketch as for a "(fixed)" one, and a face of it is
+  taken, a copy made by its own Pattern included. Any other face is refused, and nothing
+  changes: "Extrude 2 is a boss of Extrude 1, in Part 1. Pick a flat face of Extrude 1."
+  That holds for another part, a copy made by **Duplicate**, and the other body of a later
+  Union, Cut or Intersect, whichever comes first, also suppressed and also a copy of a
+  pattern in it (review I, second pass). Before, the sketch moved and its boss went with
+  it, standing on the other part as a lump of the first (review J); inside a later Union
+  the cut stayed where it was and its cutter went to the other body, so the cut did nothing
+  (47,991.416 mm3 for 47,941.150).
 - A sketch with nothing built from it may still move to any part, and then belongs to it:
   the status says "It now belongs to Part 2", and a boss, a cut or a Hole made from it
   goes into Part 2. A sketch whose boss is a separate body takes its body along, and the

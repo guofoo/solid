@@ -416,6 +416,5 @@ for offset in (0,10**9,-10**9):
                     w.expect('800 mm2')
                     w.rc('key','c=Escape','wait=1')
         print(f'ok   fitted and picked the box at X={offset} mm in both projections',flush=True)
-print('PASS')
 PY
 demo_passed

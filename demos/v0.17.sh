@@ -212,6 +212,5 @@ with opened(lines) as w:
     assert len(w.save()['items'])==2
 with opened(lines) as w: w.volume('Extrude 1',8000)
 print('ok   rectangle from four separately committed Line gestures, extrude, undo/redo and reopen')
-print('PASS')
 PY
 demo_passed
