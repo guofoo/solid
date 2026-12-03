@@ -427,7 +427,9 @@ fn a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_kee
             assert_eq!(built_id, id);
             assert_eq!(s.accept_measure(id, result), Some(format!("Linear Pattern 1 could not be built: {reason}")));
         }
-        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == "Linear Pattern 1 (failed)"));
+        // The exact build of 1e308 runs out of its allowance, and the row says so (N-088).
+        let failed = if reason.contains("timed out") { "Linear Pattern 1 (failed: out of CPU time)" } else { "Linear Pattern 1 (failed)" };
+        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == failed), "{reason} {:?}", s.tree_rows().iter().map(|r| r.name.clone()).collect::<Vec<_>>());
         assert!(!s.bodies[&root].current);
         assert!(std::sync::Arc::ptr_eq(&s.bodies[&root].mesh, &good));
         assert!(s.doc.undo());

@@ -62,15 +62,16 @@ impl Drop for PhaseTrace {
     }
 }
 
-/// Exact bodies already built and accepted by any engine of this process, newest last, so
+/// Exact bodies already built and accepted by the engines of this process, newest last, so
 /// that a command's worker finds the stock that the display worker keeps instead of
 /// building it again (N-088). The key is the recipe itself: lowering a recipe can already
-/// cost kernel work (a drill's entries are found on its uncut stock).
+/// cost kernel work (a drill's entries are found on its uncut stock). A body is held here
+/// only while someone else holds it (the window, or an engine's own cache).
 mod kept {
     use super::{Arc, Mesh, Solid};
-    use std::sync::Mutex;
-    const KEEP: usize = 48;
-    static KEPT: Mutex<Vec<(Solid, Arc<Mesh>)>> = Mutex::new(Vec::new());
+    use std::sync::{Mutex, Weak};
+    const KEEP: usize = 64;
+    static KEPT: Mutex<Vec<(Solid, Weak<Mesh>)>> = Mutex::new(Vec::new());
 
     /// A placement that moves nothing is lowered to nothing: the body is the same.
     fn core(mut solid: &Solid) -> &Solid {
@@ -81,20 +82,22 @@ mod kept {
     pub(super) fn find(solid: &Solid) -> Option<Arc<Mesh>> {
         let solid = core(solid);
         let kept = KEPT.lock().unwrap_or_else(|p| p.into_inner());
-        kept.iter().rev().find(|(s, _)| s == solid).map(|(_, mesh)| mesh.clone())
+        kept.iter().rev().find(|(s, _)| s == solid).and_then(|(_, mesh)| mesh.upgrade())
     }
 
     pub(super) fn keep(solid: &Solid, mesh: &Arc<Mesh>) {
         let solid = core(solid);
         let mut kept = KEPT.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(i) = kept.iter().position(|(s, _)| s == solid) { kept.remove(i); }
+        kept.retain(|(s, mesh)| mesh.strong_count() > 0 && s != solid);
         if kept.len() >= KEEP { kept.remove(0); }
-        kept.push((solid.clone(), mesh.clone()));
+        kept.push((solid.clone(), Arc::downgrade(mesh)));
     }
 }
 
 #[derive(Default)]
 pub(crate) struct Exact {
+    /// A command's engine takes the bodies other engines have built (see `kept`).
+    pub(crate) reuse_kept: bool,
     pub(crate) exchange_steps: Option<Vec<graph::BrepStep>>,
     worker: makepad_csg_brep_model::engine::Engine,
     meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>, Option<(crate::BoolMode,usize)>), (Arc<Mesh>, u64)>,
@@ -139,7 +142,7 @@ impl Exact {
     ) -> Result<Arc<Mesh>, BuildError> {
         // Another engine of this process built and accepted this same body: take it, unless
         // this build has to read more from the kernel than the body holds.
-        if self.exchange_steps.is_none() {
+        if self.reuse_kept && self.exchange_steps.is_none() {
             if let Some(mesh) = kept::find(solid).filter(|m| !extrusion_next_faces || m.extrusion_next_faces.get().is_some()) {
                 if std::env::var_os("SOLID_ENGINE_TRACE").is_some() { eprintln!("[solid-exact] kept body reused"); }
                 return Ok(mesh);

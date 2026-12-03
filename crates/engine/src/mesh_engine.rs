@@ -120,7 +120,11 @@ impl MeshEngine {
     pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
 
     /// For feature commands that need a usable body before committing the edit.
-    pub fn for_command() -> Self { Self { preview_first: true, ..Self::new() } }
+    pub fn for_command() -> Self {
+        let mut engine = Self { preview_first: true, ..Self::new() };
+        if let Some(exact) = &mut engine.exact { exact.reuse_kept = true; }
+        engine
+    }
 
     /// Only the named stock underneath a settled, additive Rib may supply references.
     fn inherit_rib_references(
@@ -163,6 +167,7 @@ impl MeshEngine {
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
+            exact.reuse_kept = self.preview_first;
             check_cancelled(stop)?;
             return Ok(Refinement::TimedOut);
         }
@@ -910,7 +915,7 @@ mod tests {
             assert_eq!(result.approximation_reason(), Some(expected.reason()));
             let error = timed_out(Err(BuildError::new("no preview")), reason).unwrap_err();
             match expected {
-                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("reopen")),
+                Approximation::Watchdog => assert!(error.message.contains("elapsed") && error.message.contains("Rebuild")),
                 Approximation::Stuck => assert!(error.message.contains("processor time") && error.message.contains("Suppress")),
                 _ => assert!(error.message.contains("timed out")),
             }
