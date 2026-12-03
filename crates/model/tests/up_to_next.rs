@@ -469,3 +469,25 @@ fn a_tilted_round_end_cannot_hide_a_second_wall_between_its_rim_chords() {
     let result = exact(&doc, cut);
     assert!((result.volume - (23400. + 606. * PI)).abs() < 0.0005, "{}", result.volume);
 }
+
+#[test]
+fn a_clear_conical_bore_has_a_stopping_gap_at_the_seam_and_the_exposed_generator() {
+    use solid_engine::Segment;
+    for turn in [360., 180.] {
+        let mut doc = Document::new();
+        let section = doc.add_sketch(Plane::Xy);
+        doc.try_sketch_add(section, Outline::Path { start: [5., 0.], segments: vec![
+            Segment::Line { to: [12., 0.] }, Segment::Line { to: [12., 10.] }, Segment::Line { to: [7., 10.] },
+        ]}).unwrap();
+        let sleeve = doc.revolve(section, turn).unwrap();
+        let tool = doc.add_sketch_placed(Plane::Yz, [20., 5., 0.], [0.;3]).unwrap();
+        doc.try_sketch_add(tool, Outline::Rect { center: [0.;2], size: [1.,2.] }).unwrap();
+        let (cut, _) = doc.extrude_on_body(CombineMode::Cut, sleeve, tool, -20.).unwrap();
+        // Annular frustum less the radial slice. Integrate the circular strip
+        // sqrt(R²-z²) at R = 12 and R = 5+0.2y for z = ±0.5 and y = 4..6.
+        let want = 3370.4411280466707 * turn / 360.;
+        assert!((exact(&doc, cut).volume - want).abs() < 0.000005);
+        doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+        assert!((exact(&doc, cut).volume - want).abs() < 0.000005);
+    }
+}

@@ -184,3 +184,4 @@ with opened(part) as w:
 print('ok   groove inserted before named hole and round, undo/redo, fresh edge pick, base/tool refusals and reopen',flush=True)
 print('PASS v0.16',flush=True)
 PY
+demo_passed

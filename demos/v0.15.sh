@@ -207,3 +207,4 @@ with opened(old) as w:
     w.save(old)
 print('ok  older sketch keeps its saved placement until Use Pick attaches it',flush=True)
 PY
+demo_passed

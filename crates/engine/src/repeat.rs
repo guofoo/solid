@@ -374,7 +374,12 @@ fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
     FacePick { point: std::array::from_fn(|i| point[i] + position[i]), normal: turn(at.normal) }
 }
 
-/// Check that every sample lies on the line between the two ends.
+/// A nominal line whose samples disagree is a curved (uncertain) trim.
+pub(crate) fn straight_edge(edge: &makepad_csg_graph::BrepEntity) -> bool {
+    edge.kind == "line" && is_straight(&edge.points)
+}
+
+/// The trim's geometric tolerance in millimetres, independent of edge length.
 pub(crate) fn is_straight(points: &[P3]) -> bool {
     use crate::display::{dot, sub};
     let (Some(&origin), Some(&end)) = (points.first(), points.last()) else { return false };
@@ -382,11 +387,12 @@ pub(crate) fn is_straight(points: &[P3]) -> bool {
     let length = dot(delta, delta).sqrt();
     if length <= 1e-12 { return false; }
     let direction = delta.map(|x| x / length);
+    const TOL: f64 = 1e-8;
     points.iter().all(|&point| {
         let offset = sub(point, origin);
         let along = dot(offset, direction);
         let remainder = std::array::from_fn(|i| offset[i] - along * direction[i]);
-        dot(remainder, remainder) < 1e-16 * length * length
+        (-TOL..=length+TOL).contains(&along) && dot(remainder, remainder) <= TOL*TOL
     })
 }
 
@@ -446,5 +452,16 @@ impl crate::Mesh {
     }
     pub fn round_face(&self, face: usize) -> Option<crate::RoundGeometry> {
         self.round_faces.get(face).copied().flatten()
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_straight_trim_has_the_same_absolute_chord_tolerance_at_every_length() {
+    for length in [10., 1_000_000.] {
+        for (bow, straight) in [(0., true), (0.5e-8, true), (2e-8, false), (0.0001, false), (0.005, false)] {
+            let line = [[0.;3], [0.5*length,bow,0.], [length,0.,0.]];
+            assert_eq!(is_straight(&line), straight, "length {length}, bow {bow}");
+        }
     }
 }

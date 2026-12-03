@@ -19,6 +19,7 @@ fn cylinder(doc: &mut Document, radius: f64, height: f64) -> ItemId {
     id
 }
 
+#[track_caller]
 fn pick(mesh: &Mesh, point: P3, outward: P3) -> CylinderHolePick {
     let face = mesh
         .face_at(point, outward)
@@ -474,4 +475,253 @@ fn the_drill_can_cross_the_seam_between_two_cylindrical_side_faces() {
     assert!(doc.set_hole(hole, 4., Some(6.)));
     let removed = half_steinmetz(radius, 2.) + PI * 4. * (6. - radius);
     near(build(&mut engine, &doc, hole).volume, stock.volume - removed);
+}
+
+#[test]
+fn separate_radial_holes_stop_in_the_bore_even_opposite_an_open_drill() {
+    let wall = half_steinmetz(22.5, 2.1) - half_steinmetz(10., 2.1);
+    for angles in [
+        vec![0., 180.], vec![0., 179.], vec![0., 175.], vec![0., 170.],
+        vec![0., 135.], vec![0., 90.], vec![0., 120., 240.],
+    ] {
+        let (mut doc, hub) = plain_hub();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, hub);
+        let mut input = hub;
+        for &angle in &angles {
+            let mesh = build(&mut engine, &doc, input);
+            let anchor = pick(&mesh, [22.5, -5., 0.], [1., 0., 0.]);
+            let hole = doc.hole_on_cylinder(input, anchor, 4.2).unwrap();
+            let mut location = doc.cylinder_hole(hole).unwrap();
+            location.angle = angle;
+            doc.set_cylinder_hole(hole, location);
+            assert!(doc.set_hole_to_next(hole, true));
+            input = hole;
+        }
+        near(build(&mut engine, &doc, input).volume, stock.volume - angles.len() as f64 * wall);
+    }
+}
+
+#[test]
+fn an_opening_wider_than_the_second_drill_does_not_take_away_the_bore() {
+    let (mut doc, hub) = plain_hub();
+    let mut engine = MeshEngine::new();
+    let stock = build(&mut engine, &doc, hub);
+    let mut input = hub;
+    for (diameter, angle) in [(8., 0.), (4.2, 180.)] {
+        let mesh = build(&mut engine, &doc, input);
+        let hole = doc.hole_on_cylinder(input, pick(&mesh, [22.5, -5., 0.], [1., 0., 0.]), diameter).unwrap();
+        let mut loc = doc.cylinder_hole(hole).unwrap();
+        loc.angle = angle;
+        doc.set_cylinder_hole(hole, loc);
+        assert!(doc.set_hole_to_next(hole, true));
+        input = hole;
+    }
+    let removed: f64 = [4., 2.1].iter().map(|&r| half_steinmetz(22.5, r) - half_steinmetz(10., r)).sum();
+    near(build(&mut engine, &doc, input).volume, stock.volume - removed);
+}
+
+#[test]
+fn a_pattern_or_a_through_hole_can_precede_another_bore_entry() {
+    let wall = half_steinmetz(22.5, 2.1) - half_steinmetz(10., 2.1);
+    for pattern in [true, false] {
+        let (mut doc, hub) = plain_hub();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, hub);
+        let clicked = pick(&stock, [22.5, -5., 0.], [1., 0., 0.]);
+        let axis = clicked.face.clone();
+        let seed = doc.hole_on_cylinder(hub, clicked, 4.2).unwrap();
+        let input = if pattern {
+            doc.set_hole_to_next(seed, true);
+            doc.pattern_about_pick(seed, 90., 2, axis).unwrap()
+        } else { seed };
+        let mesh = build(&mut engine, &doc, input);
+        let second = doc.hole_on_cylinder(input, pick(&mesh, [0., -5., 22.5], [0., 0., 1.]), 4.2).unwrap();
+        let mut location = doc.cylinder_hole(second).unwrap();
+        location.angle = if pattern { 90. } else { 0. };
+        doc.set_cylinder_hole(second, location);
+        assert!(doc.set_hole_to_next(second, true));
+        near(build(&mut engine, &doc, second).volume, stock.volume - 3.*wall);
+    }
+}
+
+#[test]
+fn a_slanted_cylinder_end_is_measured_to_the_extreme_of_its_true_ellipse() {
+    for scale in [1., 10.] {
+        let mut doc = Document::new();
+        let r = 10. * scale;
+        let c = cylinder(&mut doc, r, 60. * scale);
+        let slab = doc.add(ShapeKind::Box);
+        doc.set_shape(slab, Shape::Box { width: 20.*r, height: 10.*r, depth: 20.*r });
+        let turn = [11., 0., 23.];
+        let m = solid_engine::placement_matrix([0.;3], turn);
+        let n = m.map(|row| row[1]);
+        doc.set_rotation(slab, turn);
+        doc.set_position(slab, [-5.*r*n[0], -2.*r-5.*r*n[1], -5.*r*n[2]]);
+        let body = doc.combine(CombineMode::Cut, &[c, slab]).unwrap();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, body);
+        let anchor = pick(&stock, [0., 0., r], [0., 0., 1.]);
+        let distance = 2.*r + r*n[0].hypot(n[2])/n[1];
+        assert!((anchor.location.from_end-distance).abs() <= 0.5e-6, "{} versus {distance}", anchor.location.from_end);
+        assert!(anchor.guide.end.contains("extreme"), "{}", anchor.guide.end);
+        let hole = doc.hole_on_cylinder(body, anchor, 2.).unwrap();
+        doc.set_hole(hole, 2., Some(3.));
+        let saved = doc.to_json();
+        assert!(saved.contains(r#""version": 42"#));
+        let opened = Document::from_json(&saved).unwrap();
+        let guide = opened.cylinder_hole_guide(hole, &stock).unwrap();
+        assert!(guide.rays[1][1][1].abs() <= 0.5e-6);
+        assert!(opened.unknown_fields().is_none());
+        let old_distance = if scale == 1. { 24.740762 } else { 247.40762 };
+        let old_bytes = saved.replace(r#""version": 42"#, r#""version": 38"#)
+            .replace(r#", "exact_end": true"#, "")
+            .replace(&format!(r#""from_end": {:?}"#, guide.measured.from_end), &format!(r#""from_end": {old_distance}"#));
+        let mut old = Document::from_json(&old_bytes).unwrap();
+        let before = old.cylinder_hole_guide(hole, &stock).unwrap();
+        // Version 38 used the lowest tessellated vertex. Reconstruct that original
+        // physical seat, independently of the new trim-curve calculation.
+        let face = stock.face_at([0., 0., r], [0., 0., 1.]).unwrap();
+        let legacy_low = stock.face_triangles().filter(|(id, _)| *id == face)
+            .flat_map(|(_, tri)| tri).map(|p| p[1]).fold(f64::INFINITY, f64::min);
+        assert!((before.rays[1][1][1] - (legacy_low + old_distance)).abs() < 1e-10);
+        assert!((before.measured.from_end - before.rays[1][1][1] - distance).abs() <= 0.5e-6);
+        assert!(old.use_other_cylinder_end(hole, &before));
+        let after = old.cylinder_hole_guide(hole, &stock).unwrap();
+        assert!((after.rays[1][1][1] - before.rays[1][1][1]).abs() < 1.1e-6);
+    }
+}
+
+#[test]
+fn from_end_between_two_fillets_uses_the_named_shoulders() {
+    let mut doc = Document::new();
+    let part = cylinder(&mut doc, 12., 40.);
+    let fillets = doc.fillet(part, 2., vec![[12.,-20.,0.],[12.,20.,0.]]).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = build(&mut engine, &doc, fillets);
+    let p = pick(&stock,[12., -5., 0.], [1., 0., 0.]);
+    assert_eq!(p.location.from_end,15.);
+    assert!((p.guide.span - 40.).abs() < 1e-9);
+    let h = doc.hole_on_cylinder(fillets,p.clone(),2.).unwrap();
+    assert!(doc.use_other_cylinder_end(h,&p.guide));
+    let g = doc.cylinder_hole_guide(h,&stock).unwrap();
+    assert_eq!(g.measured.from_end,25.);
+    assert_ne!(g.end,p.guide.end);
+}
+
+fn obround(doc: &mut Document, height: f64) -> ItemId {
+    use solid_engine::{Outline, Plane, Segment};
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Path { start: [-10., -3.], segments: vec![
+        Segment::Line { to: [10., -3.] }, Segment::Arc { through: [13., 0.], to: [10., 3.] },
+        Segment::Line { to: [-10., 3.] }, Segment::Arc { through: [-13., 0.], to: [-10., -3.] },
+    ]}).unwrap();
+    doc.extrude(sk, height).unwrap()
+}
+
+#[test]
+fn a_deep_drill_from_either_round_end_of_an_extruded_slot_stays_exact() {
+    for side in [1., -1.] {
+        let mut doc = Document::new();
+        let body = obround(&mut doc, 10.);
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, body);
+        let hole = doc.hole_on_cylinder(body, pick(&stock,[side*13.,0.,5.],[side,0.,0.]), 2.).unwrap();
+        for depth in [Some(3.), Some(10.), Some(20.), None] {
+            doc.set_hole(hole, 2., depth);
+            let end = half_steinmetz(3., 1.);
+            let removed = depth.map_or(20.*PI + 2.*end, |d| (d-3.)*PI + end);
+            near(stock.volume-build(&mut engine, &doc, hole).volume,removed);
+        }
+    }
+}
+
+#[test]
+fn drilling_to_the_concave_slot_end_and_picking_it_from_inside_have_distinct_results() {
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(plate,Shape::Box {width:60.,height:20.,depth:10.});
+    doc.set_position(plate,[0.,0.,4.]);
+    let slot = obround(&mut doc,20.);
+    let stock = doc.combine(CombineMode::Cut,&[plate,slot]).unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = build(&mut engine,&doc,stock);
+    let point = [13.,0.,4.5];
+    let normal = [-1.,0.,0.];
+    let face = mesh.face_at(point,normal).unwrap();
+    let err = mesh.cylinder_hole_pick(MeshHit{part:MeshPart::Face(face),point,normal}).unwrap_err();
+    assert!(err.message.contains("inside of a bore"), "{err}");
+    let h = doc.hole(stock,2.,None,solid_engine::FacePick{point:[30.,0.,4.5],normal:[1.,0.,0.]}).unwrap();
+    doc.set_hole_to_next(h,true);
+    near(mesh.volume-build(&mut engine,&doc,h).volume, 20.*PI-half_steinmetz(3.,1.));
+}
+
+#[test]
+fn a_keyway_can_open_the_far_wall_and_an_exterior_flat_still_ends_the_part() {
+    let (mut doc, hub) = plain_hub();
+    let opening = doc.add(ShapeKind::Box);
+    doc.set_shape(opening, Shape::Box { width: 6., height: 12., depth: 30. });
+    doc.set_position(opening, [0.,-5.,-15.]);
+    let opened = doc.combine(CombineMode::Cut,&[hub,opening]).unwrap();
+    let mut e = MeshEngine::new();
+    let stock = build(&mut e,&doc,opened);
+    let strip = |r: f64| 3.*(r*r-9.).sqrt()+r*r*(3./r).asin();
+    near(stock.volume,PI*40.*(22.5*22.5-100.)-12.*(strip(22.5)-strip(10.)));
+    let h = doc.hole_on_cylinder(opened,pick(&stock,[0.,-5.,22.5],[0.,0.,1.]),4.2).unwrap();
+    doc.set_hole_to_next(h,true);
+    near(stock.volume-build(&mut e,&doc,h).volume,half_steinmetz(22.5,2.1)-half_steinmetz(10.,2.1));
+
+    let mut doc = Document::new();
+    let shaft = cylinder(&mut doc, 22.5,40.);
+    let slab = doc.add(ShapeKind::Box);
+    doc.set_shape(slab,Shape::Box{width:60.,height:60.,depth:40.});
+    doc.set_position(slab,[0.,0.,-30.]);
+    let flat = doc.combine(CombineMode::Cut,&[shaft,slab]).unwrap();
+    let stock = build(&mut e,&doc,flat);
+    // The flat splits the shaft's cylindrical skin into two faces of one maker.
+    // A sketch point on a plane picks the positive side unambiguously.
+    let plane = doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(solid_engine::Plane::Xy), offset: 30.,
+    }, vec![]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add_point(sketch, [0.,0.], &[]).unwrap();
+    let h = doc.hole_at_sketch_points(flat,sketch,Default::default(),4.2,None).unwrap();
+    assert!(stock.volume < PI*40.*22.5*22.5);
+    doc.set_hole_to_next(h,true);
+    let reason = e.build_within(&doc.tagged_solid_of(h).unwrap(),CPU).unwrap_err();
+    assert!(reason.message.contains("finds no void"), "{reason}");
+}
+
+#[test]
+fn a_through_seed_rejects_an_absent_entry_and_only_new_wall_material_is_removed() {
+    let wall = half_steinmetz(22.5,2.1)-half_steinmetz(10.,2.1);
+    for angle in [180_f64,179.,175.,170.,135.,90.] {
+        let (mut doc,hub) = plain_hub();
+        let mut e = MeshEngine::new();
+        let stock = build(&mut e,&doc,hub);
+        let h = doc.hole_on_cylinder(hub,pick(&stock,[0.,-5.,-22.5],[0.,0.,-1.]),4.2).unwrap();
+        let opened = build(&mut e,&doc,h);
+        near(opened.volume,stock.volume-2.*wall);
+        let second = doc.hole_on_cylinder(h,pick(&opened,[22.5,-5.,0.],[1.,0.,0.]),4.2).unwrap();
+        let mut p = doc.cylinder_hole(second).unwrap();
+        p.angle=angle;
+        doc.set_cylinder_hole(second,p);
+        doc.set_hole_to_next(second,true);
+        if 22.5*angle.to_radians().sin() < 2.1 {
+            let reason = e.build_within(&doc.tagged_solid_of(second).unwrap(), CPU).unwrap_err();
+            assert!(reason.message.contains("drill centre misses"), "{angle}: {reason}");
+        } else if angle == 170. {
+            // One ray misses the entire near wall through the previous drill.
+            // It has yet to leave the far wall when the centre ray re-enters it.
+            let a = (180.-angle).to_radians();
+            let old_drill_distance = |s: f64, u: f64| (s*a.sin()+u*a.cos()).abs();
+            for s in [10.,22.5] { assert!(old_drill_distance(s,-2.08) < 2.1); }
+            assert!(old_drill_distance(-15.,0.) > 2.1);
+            assert!(old_drill_distance(-15.,-2.08) > 2.1);
+            let reason = e.build_within(&doc.tagged_solid_of(second).unwrap(), CPU).unwrap_err();
+            assert!(reason.message.contains("again before the whole profile clears"), "{reason}");
+        } else {
+            near(build(&mut e,&doc,second).volume, opened.volume-wall);
+        }
+    }
 }

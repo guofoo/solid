@@ -45,8 +45,8 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                             DrillSide::PlaneSide(Some(false)) => r#", "from": "back""#,
                         }),
                     None => match radial {
-                        Some(place) => format!(r#""cylinder": {{"from_end": {:?}, "angle": {:?}, "upper": {}}}"#,
-                            place.from_end, place.angle, place.upper),
+                        Some(place) => format!(r#""cylinder": {{"from_end": {:?}, "angle": {:?}, "upper": {}{}}}"#,
+                            place.from_end, place.angle, place.upper, if place.exact_end { r#", "exact_end": true"# } else { "" }),
                         None => format!(r#""at": {}"#, pick_text(*at)),
                     },
                 },
@@ -136,6 +136,11 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                     return Err("has two placements for one Hole".into()),
                 Some(c) => {
                     let location = solid_engine::CylinderLocation {
+                        exact_end: match c.get("exact_end") {
+                            None => false,
+                            Some(_) if version < super::EXACT_CYLINDER_END_SINCE => return Err(format!("needs file version {} for the exact cylindrical end", super::EXACT_CYLINDER_END_SINCE)),
+                            Some(v) => v.as_bool().ok_or("needs true or false for the exact cylindrical end")?,
+                        },
                         from_end: c.get("from_end").and_then(number).ok_or("needs a number for From end")?,
                         angle: c.get("angle").and_then(number).ok_or("needs a number for Angle")?,
                         upper: c.get("upper").and_then(Value::as_bool).ok_or("needs the chosen end of the cylinder")?,

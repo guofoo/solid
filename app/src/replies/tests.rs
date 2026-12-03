@@ -58,3 +58,25 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     assert_eq!(app.s.doc.item(id).unwrap().name, "Base plate");
     assert_eq!(app.s.doc.parent_of(id), Some(app.s.selection[0]), "Mirror must still complete");
 }
+
+#[test]
+fn a_feature_reply_waits_for_the_focused_property_to_be_committed() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.pick(&mut cx, Some(body), false);
+    let name = app.ui.text_input(&cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Base");
+    let revision = app.s.doc.revision();
+    let command = Command::Pattern(patterns::PatternTool::Mirror);
+    assert!(!app.ready_for_reply(&mut cx, command));
+    assert_eq!(app.s.doc.revision(), revision);
+    assert_eq!(app.s.doc.item(body).unwrap().name, "Box 1");
+    assert_eq!(name.text(), "Base");
+    let actions = cx.capture_actions(|cx| cx.widget_action(name.widget_uid(),
+        TextInputAction::Returned(name.text(), Default::default())));
+    app.handle_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.item(body).unwrap().name, "Base");
+    assert!(app.waiting_for_field.is_none());
+    assert!(app.s.mirror_waiting());
+}

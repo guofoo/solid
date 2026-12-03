@@ -594,7 +594,7 @@ press "Distance Point 1 to Line 2 = 60 mm"
 expect_status "Distance Point 1 to Line 2 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 enter_field "$VALUE_FIELD" 70
-expect_status "Distance Point 1 to Line 2 = 70 mm. Sketch 1 is fully constrained"
+expect_status "Distance Point 1 to Line 2 = 70 mm. Sketch 1 is fully constrained. Line 2 moved 10 mm to make room for Distance Point 1 to Line 2. Fix it to hold it."
 expect_rows "$ROWS_70"
 expect_outlines "2 closed outlines, area 2624.257 mm2"
 press "Finish Sketch"
@@ -722,4 +722,4 @@ cmp -s "$FILE" "$OUT/plate-saved.solid" || fail "the reopened document saves dif
 step "12 reopen: the same tree, volumes, fully constrained sketch with the same dimensions, the revolve about Line 5; saved again byte for byte"
 
 stop_app
-echo "PASS"
+demo_passed

@@ -29,7 +29,7 @@ impl Sketch {
         }).map(|(id, _)| *id).collect()
     }
 
-    fn axis_line(&self, axis: RevolveAxis) -> Result<[P2; 2], String> {
+    pub(in crate::document) fn axis_line(&self, axis: RevolveAxis) -> Result<[P2; 2], String> {
         match axis {
             RevolveAxis::Vertical => Ok([[0., 0.], [0., 1.]]),
             RevolveAxis::Horizontal => Ok(SketchDatum::HorizontalAxis.line().unwrap()),
@@ -37,7 +37,7 @@ impl Sketch {
         }
     }
 
-    fn named_axis(&self, axis: Option<CurveId>) -> RevolveAxis {
+    pub(in crate::document) fn named_axis(&self, axis: Option<CurveId>) -> RevolveAxis {
         match axis.map(|id| (id, self.datum_axis(id))) {
             None | Some((_, Some(SketchDatum::VerticalAxis))) => RevolveAxis::Vertical,
             Some((_, Some(_))) => RevolveAxis::Horizontal,
