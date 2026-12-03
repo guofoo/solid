@@ -226,3 +226,9 @@ impl State {
         Some(format!("{}: {}", self.doc.item(id)?.name, description(&self.doc, &kind)))
     }
 }
+
+#[cfg(test)]
+mod tests;
+
+#[cfg(test)]
+mod draft_tests;
