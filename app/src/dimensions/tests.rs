@@ -1286,10 +1286,10 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
         revision, selection: vec![body, id], mode: CombineMode::Cut,
-        rollback: None, omitted: Default::default(), prepared: std::sync::mpsc::sync_channel(1).1,
+        rollback: None, omitted: Default::default(),
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));
-    let message = s.finish_extrusion(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
+    let message = s.finish_extrusion(crate::features::ExtrusionReply { revision, result }).unwrap();
     assert!(message.contains("Invalid cut"));
     assert_eq!(s.selection, [body, id]);
     assert_eq!(s.doc.revision(), revision);

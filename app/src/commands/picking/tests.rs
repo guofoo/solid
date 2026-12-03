@@ -75,7 +75,7 @@ fn command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth() {
     assert_eq!(app.s.doc.extrusion_settings(app.s.selection[0]).unwrap().height.abs(), 6.);
 }
 
-fn next_reply(worker: &Worker, purpose: &str) -> solid_engine::Built {
+fn next_reply<R: Send + 'static>(worker: &TaskWorker<R>, purpose: &str) -> R {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
         if let Some(reply) = worker.poll() { return reply; }

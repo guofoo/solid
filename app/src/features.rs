@@ -1,9 +1,8 @@
 //! Sketch editing sessions, feature commands and the world frame shared by drawing and input.
 use super::*;
-use solid_engine::{Job, Outline, Solid};
+use solid_engine::{BuildError, Engine, Outline, Solid};
 use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, RevolveAxis, Sketch};
 use std::collections::HashSet;
-use std::sync::mpsc::{self, Receiver};
 use solid_viewport::{
     math::{IDENTITY, M34},
     SketchLook, SketchPlane,
@@ -142,7 +141,36 @@ pub(super) struct PendingExtrusion {
     pub mode: CombineMode,
     pub rollback: Option<ItemId>,
     pub omitted: HashSet<ItemId>,
-    pub prepared: Receiver<PreparedExtrusion>,
+}
+
+pub(super) struct ExtrusionReply {
+    pub revision: u64,
+    pub result: Result<PreparedExtrusion, BuildError>,
+}
+
+pub(super) struct RevolveJob {
+    pub revision: u64,
+    pub sketch: ItemId,
+    axis: RevolveAxis,
+    recipe: Solid,
+}
+
+pub(super) struct RevolveReply {
+    pub revision: u64,
+    pub sketch: ItemId,
+    axis: RevolveAxis,
+    result: Result<(), BuildError>,
+}
+
+impl RevolveJob {
+    pub(super) fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> RevolveReply {
+        let result = engine.build_cancellable(&self.recipe, stop);
+        self.finish(result)
+    }
+
+    fn finish(self, result: Result<Arc<Mesh>, BuildError>) -> RevolveReply {
+        RevolveReply { revision: self.revision, sketch: self.sketch, axis: self.axis, result: result.map(|_| ()) }
+    }
 }
 
 impl PendingExtrusion {
@@ -326,39 +354,32 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
-    fn start_extrusion(&mut self, mode: CombineMode, profile: ItemId, draft: Result<solid_model::DraftExtrusion, String>) -> String {
+    fn start_extrusion(&mut self, mode: CombineMode, draft: Result<solid_model::DraftExtrusion, String>) -> String {
         let draft = match draft {
             Ok(draft) => draft,
             Err(reason) => return reason,
         };
         if let Err(reason) = ensure_build_worker(&mut self.extrusion_worker) { return reason; }
         let revision = self.doc.revision();
-        let (send, prepared) = mpsc::sync_channel(1);
         let omitted = self.history.omitted_items();
         let draft = draft.with_history(omitted.clone());
         let pending = PendingExtrusion { revision, selection: self.selection.clone(),
-            mode, rollback: self.rollback, omitted, prepared };
+            mode, rollback: self.rollback, omitted };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
         self.extrusion_worker.as_ref().unwrap().submit_task(move |_, stop| {
             let mut engine = if draft.needs_exact() { MeshEngine::new() } else { MeshEngine::for_command() };
-            let answer = draft.build(&mut engine, stop).map(|cut| {
-                let mesh = cut.mesh().clone();
-                let _ = send.send(cut);
-                mesh
-            });
-            solid_engine::Built { revision, bodies: vec![(profile, answer)] }
+            ExtrusionReply { revision, result: draft.build(&mut engine, stop) }
         });
         status
     }
 
-    pub(super) fn finish_extrusion(&mut self, reply: solid_engine::Built) -> Option<String> {
+    pub(super) fn finish_extrusion(&mut self, reply: ExtrusionReply) -> Option<String> {
         if self.pending_extrusion.as_ref()?.revision != reply.revision { return None; }
         let pending = self.pending_extrusion.take()?;
         if !pending.current(self) { return None; }
-        let (_, built) = reply.bodies.into_iter().next()?;
-        let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
-        let edit = pending.prepared.try_recv().ok()?;
+        let edit = match reply.result { Ok(edit) => edit, Err(error) => return Some(error.message) };
+        let mesh = edit.mesh().clone();
         let (result, tool) = match self.doc.commit_extrusion(edit) {
             Ok(ids) => ids,
             Err(reason) => return Some(reason),
@@ -426,8 +447,8 @@ impl State {
             return match self.revolve_job() {
                 Ok(job) => {
                     if let Err(reason) = ensure_build_worker(&mut self.revolve_worker) { return reason; }
-                    self.pending_revolve = Some((job.revision, job.bodies[0].0));
-                    self.revolve_worker.as_ref().unwrap().submit_first(job);
+                    self.pending_revolve = Some((job.revision, job.sketch));
+                    self.revolve_worker.as_ref().unwrap().submit_task(move |engine, stop| job.build(engine, stop));
                     "Building revolve".into()
                 }
                 Err(reason) => reason,
@@ -440,13 +461,13 @@ impl State {
                     && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
                 {
                     let draft = self.doc.draft_automatic_cut(profile, self.rollback_body()).and_then(|draft| draft.with_depth(depth));
-                    return self.start_extrusion(mode, profile, draft);
+                    return self.start_extrusion(mode, draft);
                 }
             }
         }
         match self.doc.extrusion_inputs(mode, &self.selection, self.rollback_body()) {
             Err(reason) => return reason,
-            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, self.doc.draft_extrusion(mode, stock, profile).and_then(|draft| draft.with_depth(depth))),
+            Ok(Some((profile, stock))) => return self.start_extrusion(mode, self.doc.draft_extrusion(mode, stock, profile).and_then(|draft| draft.with_depth(depth))),
             Ok(None) => {}
         }
         let &[id] = self.selection.as_slice() else {
@@ -462,7 +483,7 @@ impl State {
 
     // Validate the turn on a worker before recording any undo step. A reply belongs
     // only to that revision, selected sketch and editing mode.
-    pub fn revolve_job(&self) -> Result<Job, String> {
+    pub(super) fn revolve_job(&self) -> Result<RevolveJob, String> {
         let need = "To revolve, select an unused sketch with a closed outline".to_string();
         let &[id] = self.selection.as_slice() else {
             return Err(need);
@@ -476,20 +497,19 @@ impl State {
             axis => Solid::RevolveAbout { profile, plane: s.plane, angle: 360., axis: self.doc.revolve_axis_line(id, axis)? },
         };
         let solid = self.doc.placed_sketch_feature(id, turn).ok_or("The sketch has lost its support face.")?;
-        Ok(Job { revision: self.doc.revision(), bodies: vec![(id, solid)] })
+        Ok(RevolveJob { revision: self.doc.revision(), sketch: id, axis, recipe: solid })
     }
-    pub fn finish_revolve(&mut self, built: solid_engine::Built) -> Option<String> {
-        let id = built.bodies.first()?.0;
-        if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
+    pub(super) fn finish_revolve(&mut self, reply: RevolveReply) -> Option<String> {
+        let id = reply.sketch;
+        if self.doc.revision() != reply.revision || self.selection != [id] || self.editor.is_some() {
             return None;
         }
         self.pending_revolve = None;
         self.root_sketch(id)?;
-        let axis = self.revolve_axis_given(id)?;
+        let axis = reply.axis;
         let chosen = self.revolve_chosen.take().is_some();
         let name = self.doc.revolve_axis_name(id, axis);
-        let (_, result) = built.bodies.into_iter().next()?;
-        if let Err(e) = result {
+        if let Err(e) = reply.result {
             return Some(if chosen { format!("{} (axis: {name})", e.message) } else { e.message });
         }
         let result = match self.doc.revolve_on(id, axis, 360.) {
@@ -911,13 +931,10 @@ mod tests {
             // No centreline: the person chose the sketch's vertical axis (N-088).
             s.revolve_chosen = Some((rev, a, RevolveAxis::Vertical));
             let job = s.revolve_job().unwrap();
-            let result = engine.build(&job.bodies[0].1);
+            let result = engine.build(&job.recipe);
             let reason = result.as_ref().err().map(ToString::to_string);
             let msg = s
-                .finish_revolve(solid_engine::Built {
-                    revision: job.revision,
-                    bodies: vec![(a, result)],
-                })
+                .finish_revolve(job.finish(result))
                 .unwrap();
             if let Some(reason) = reason {
                 assert!(msg.contains(&reason));
@@ -988,11 +1005,11 @@ mod drawn_axis_tests {
                 s.revolve_chosen = Some((s.doc.revision(), id, axes.first().map_or(RevolveAxis::Vertical, |&l| RevolveAxis::Line(l))));
             }
             let job = s.revolve_job().unwrap();
-            let built = MeshEngine::new().build(&job.bodies[0].1).unwrap();
+            let built = MeshEngine::new().build(&job.recipe).unwrap();
             let r = if n == 0 { 0. } else { 2. };
             let volume = std::f64::consts::PI * ((20_f64-r).powi(2) - (10_f64-r).powi(2)) * 10.;
             assert!((built.volume / volume - 1.).abs() < 0.002);
-            let msg = s.finish_revolve(solid_engine::Built { revision: job.revision, bodies: vec![(id, Ok(built))] }).unwrap();
+            let msg = s.finish_revolve(job.finish(Ok(built))).unwrap();
             if n > 1 { assert!(msg.contains("Line 5"), "{msg}"); }
             let f = s.selection[0];
             assert_eq!(s.doc.item(f).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: axes.first().copied() });
@@ -1027,8 +1044,8 @@ mod drawn_axis_tests {
         s.revolve_chosen = Some((s.doc.revision(), id, RevolveAxis::Line(s.doc.revolve_centrelines(id)[0])));
         let job = s.revolve_job().unwrap();
         let rev = s.doc.revision();
-        let result = MeshEngine::new().build(&job.bodies[0].1);
-        let msg = s.finish_revolve(solid_engine::Built { revision: rev, bodies: vec![(id, result)] }).unwrap();
+        let result = MeshEngine::new().build(&job.recipe);
+        let msg = s.finish_revolve(job.finish(result)).unwrap();
         assert!(msg.contains("one side") && msg.contains("Line 5"), "{msg}");
         assert_eq!(s.doc.revision(), rev);
         assert_eq!(s.selection, [id]);

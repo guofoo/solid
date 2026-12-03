@@ -307,7 +307,10 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     app.s.selection = vec![id];
     app.s.start_pattern(patterns::PatternTool::Linear);
     assert!(app.s.pending_pattern.is_some());
-    let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
+    let reply = features::ExtrusionReply {
+        revision: app.s.doc.revision(),
+        result: Err(solid_engine::BuildError::new("Invalid cut")),
+    };
     app.apply_feature_reply(&mut cx, reply, State::finish_extrusion);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
 }

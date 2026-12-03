@@ -4,12 +4,12 @@ use super::*;
 
 pub(crate) fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
 
-pub(crate) fn build_worker() -> std::io::Result<Worker> {
-    Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
+fn build_worker<R: Send + 'static>() -> std::io::Result<TaskWorker<R>> {
+    TaskWorker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
 }
 
-pub(crate) fn ensure_build_worker(worker: &mut Option<Worker>) -> Result<(), String> {
-    if worker.is_none() || worker.as_ref().and_then(Worker::failure).is_some() {
+pub(crate) fn ensure_build_worker<R: Send + 'static>(worker: &mut Option<TaskWorker<R>>) -> Result<(), String> {
+    if worker.is_none() || worker.as_ref().and_then(TaskWorker::failure).is_some() {
         *worker = Some(build_worker().map_err(|error| format!("The engine worker could not start: {error}"))?);
     }
     Ok(())
@@ -72,11 +72,11 @@ impl App {
         }
     }
 
-    pub(crate) fn apply_feature_reply(
+    pub(crate) fn apply_feature_reply<R>(
         &mut self,
         cx: &mut Cx,
-        reply: solid_engine::Built,
-        finish: fn(&mut State, solid_engine::Built) -> Option<String>,
+        reply: R,
+        finish: fn(&mut State, R) -> Option<String>,
     ) {
         let revision = self.s.doc.revision();
         let request = self.s.modifier_request;
@@ -285,9 +285,9 @@ impl App {
                 if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }
             } else { self.stale_feature_reply(cx); }
         }
-        if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
+        if let Some(reply) = self.s.section_worker.as_ref().and_then(TaskWorker::poll) {
             let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
-            if reply.revision != self.s.section_request {
+            if reply.request != self.s.section_request {
                 self.status(cx, "Feature result superseded by a newer command");
             } else if let Some(cmd) = command {
                 if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))) {
@@ -295,7 +295,7 @@ impl App {
                 }
             } else { self.stale_feature_reply(cx); }
         }
-        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(Worker::poll) {
+        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(TaskWorker::poll) {
             let feature = self.s.pending_extrusion.as_ref()
                 .filter(|pending| pending.revision == reply.revision && pending.current(&self.s))
                 .map(features::PendingExtrusion::feature);
@@ -305,10 +305,10 @@ impl App {
                 }
             } else { self.stale_feature_reply(cx); }
         }
-        if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
-            let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
+        if let Some(reply) = self.s.revolve_worker.as_ref().and_then(TaskWorker::poll) {
+            let apply = self.s.pending_revolve == Some((reply.revision, reply.sketch))
                 && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
+                && self.s.selection == [reply.sketch];
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);

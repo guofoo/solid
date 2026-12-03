@@ -78,6 +78,7 @@ use makepad_widgets::makepad_platform::event::finger::TouchState;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
+use solid_engine::TaskWorker;
 use solid_engine::{DisplayWorker, Mesh, MeshEngine, Plane, Worker};
 #[cfg(test)]
 use solid_model::Shape;
@@ -294,12 +295,7 @@ impl App {
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() {
                 if let Some(name) = self.s.pending_feature_name() {
                     let s = &mut self.s;
-                    for worker in [
-                        s.modifier_worker.as_ref().filter(|_| s.pending_modifier.is_some() || s.pending_pattern.is_some()),
-                        s.section_worker.as_ref().filter(|_| s.pending_sections.is_some()),
-                        s.extrusion_worker.as_ref().filter(|_| s.pending_extrusion.is_some()),
-                        s.revolve_worker.as_ref().filter(|_| s.pending_revolve.is_some()),
-                    ].into_iter().flatten() { worker.cancel(); }
+                    s.cancel_feature_builds();
                     s.pending_modifier = None;
                     s.pending_pattern = None;
                     s.pending_sections = None;

@@ -171,13 +171,12 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     near(mesh_volume(&s, s.selection[0]), area * 10., 3.);
 
     s.new_sketch(Plane::Xy);
-    let ring = s.selection[0];
     draw(&mut s, SketchTool::Line, &[[12., 0.], [22., 0.], [22., 10.], [12., 10.], [12., 0.]], None);
     assert_eq!(draw(&mut s, SketchTool::Centreline, &[[2., 0.], [2., 10.]], None), "Centreline added: 1 vertical");
     s.finish_sketch();
     let job = s.revolve_job().unwrap();
-    let built = MeshEngine::new().build(&job.bodies[0].1);
-    let msg = s.finish_revolve(solid_engine::Built { revision: job.revision, bodies: vec![(ring, built)] }).unwrap();
+    let reply = job.build(&mut MeshEngine::new(), &|| false);
+    let msg = s.finish_revolve(reply).unwrap();
     assert!(msg.starts_with("Created"), "{msg}");
     let ring_volume = PI * (20. * 20. - 10. * 10.) * 10.;
     near(mesh_volume(&s, s.selection[0]), ring_volume, 0.002 * ring_volume);

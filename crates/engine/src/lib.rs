@@ -73,7 +73,7 @@ pub use sketch::*;
 pub use sweep::{sweep_bounds, validate_sweep};
 pub use sections::{ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
 pub use stl::write_stl;
-pub use worker::{Built, Job, Worker};
+pub use worker::{Built, Job, TaskWorker, Worker};
 
 use std::sync::Arc;
 
@@ -452,7 +452,8 @@ impl BuildError {
         Self { kind: BuildErrorKind::MissingPick, ..Self::new(message) }
     }
 
-    fn cancelled() -> Self {
+    /// A command was superseded or cancelled before evaluation completed.
+    pub fn cancelled() -> Self {
         Self { kind: BuildErrorKind::Cancelled, ..Self::new("Build cancelled.") }
     }
 

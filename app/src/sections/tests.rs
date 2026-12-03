@@ -21,16 +21,8 @@ fn lines(s: &mut State, path: ItemId, start: [f64; 2], corners: &[[f64; 2]]) {
     s.doc.sketch_add_path(path, start, &segments, &[]).unwrap();
 }
 
-fn build(job: Job) -> Built {
-    let mut engine = MeshEngine::new();
-    Built {
-        revision: job.revision,
-        bodies: job
-            .bodies
-            .into_iter()
-            .map(|(id, solid)| (id, engine.build(&solid)))
-            .collect(),
-    }
+fn build(job: SectionJob) -> SectionReply {
+    job.build(&mut MeshEngine::new(), &|| false)
 }
 
 fn run(s: &mut State, command: Sections) -> String {

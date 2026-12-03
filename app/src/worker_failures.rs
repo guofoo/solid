@@ -1,13 +1,23 @@
-use super::{State, Worker};
+use super::{State, TaskWorker};
 use solid_worker::Exit;
 
-pub(super) fn retire(worker: &mut Option<Worker>) -> Option<Exit> {
+pub(super) fn retire<R: Send + 'static>(worker: &mut Option<TaskWorker<R>>) -> Option<Exit> {
     let exit = worker.as_ref()?.failure()?;
     *worker = None;
     Some(exit)
 }
 
 impl State {
+    pub(super) fn cancel_feature_builds(&self) {
+        fn cancel<R: Send + 'static>(worker: &Option<TaskWorker<R>>, pending: bool) {
+            if let Some(worker) = worker.as_ref().filter(|_| pending) { worker.cancel(); }
+        }
+        cancel(&self.modifier_worker, self.pending_modifier.is_some() || self.pending_pattern.is_some());
+        cancel(&self.section_worker, self.pending_sections.is_some());
+        cancel(&self.extrusion_worker, self.pending_extrusion.is_some());
+        cancel(&self.revolve_worker, self.pending_revolve.is_some());
+    }
+
     pub(super) fn take_command_worker_failures(&mut self) -> Vec<String> {
         let mut notices = Vec::new();
         if let Some(exit) = retire(&mut self.modifier_worker) {
@@ -65,9 +75,9 @@ mod tests {
         }
     }
 
-    fn blocked_worker() -> (Worker, mpsc::Sender<()>, mpsc::Receiver<()>) {
+    fn blocked_worker<R: Send + 'static>(slot: &mut Option<TaskWorker<R>>) -> (mpsc::Sender<()>, mpsc::Receiver<()>) {
         let (wake, ready) = mpsc::channel();
-        let worker = Worker::new(
+        let worker = TaskWorker::new(
             Box::new(MeshEngine::new()),
             Box::new(move || {
                 let _ = wake.send(());
@@ -82,7 +92,8 @@ mod tests {
             panic!("test: active worker panicked with a command queued");
         });
         running.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
-        (worker, release, ready)
+        *slot = Some(worker);
+        (release, ready)
     }
 
     #[test]
@@ -92,12 +103,10 @@ mod tests {
             let stock = app.s.doc.add(ShapeKind::Box);
             let recipe = app.s.doc.tagged_solid_of(stock).unwrap();
             app.s.accept_body(stock, MeshEngine::new().build(&recipe));
-            let (worker, release, woke) = blocked_worker();
-            let command = match index {
+            let (command, (release, woke)) = match index {
                 0 => {
                     app.s.selection = vec![stock];
-                    app.s.modifier_worker = Some(worker);
-                    Command::Finish(Finish::Fillet)
+                    (Command::Finish(Finish::Fillet), blocked_worker(&mut app.s.modifier_worker))
                 }
                 1 | 2 => {
                     let sketch = app.s.doc.add_sketch(Plane::Xy);
@@ -113,14 +122,12 @@ mod tests {
                         .unwrap();
                     if index == 1 {
                         app.s.selection = vec![stock, sketch];
-                        app.s.extrusion_worker = Some(worker);
-                        Command::Sketch(SketchCommand::Feature(Feature::Cut))
+                        (Command::Sketch(SketchCommand::Feature(Feature::Cut)), blocked_worker(&mut app.s.extrusion_worker))
                     } else {
                         // One centreline: Revolve takes it without asking (N-088).
                         app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap();
                         app.s.selection = vec![sketch];
-                        app.s.revolve_worker = Some(worker);
-                        Command::Sketch(SketchCommand::Feature(Feature::Revolve))
+                        (Command::Sketch(SketchCommand::Feature(Feature::Revolve)), blocked_worker(&mut app.s.revolve_worker))
                     }
                 }
                 _ => {
@@ -143,8 +150,7 @@ mod tests {
                         sketch
                     });
                     app.s.selection = sections.to_vec();
-                    app.s.section_worker = Some(worker);
-                    Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))
+                    (Command::Sketch(SketchCommand::Sections(sections::Sections::Loft)), blocked_worker(&mut app.s.section_worker))
                 }
             };
             app.document_changed(&mut cx);
@@ -209,8 +215,7 @@ mod tests {
             state.accept_body(root, Err(failed));
         };
         failed(&mut app.s);
-        let (worker, release, woke) = blocked_worker();
-        app.s.failed_worker = Some(worker);
+        let (release, woke) = blocked_worker(&mut app.s.failed_worker);
         app.s.request_failed_previews().unwrap();
         assert!(app.s.history.receive.is_some());
         release.send(()).unwrap();
