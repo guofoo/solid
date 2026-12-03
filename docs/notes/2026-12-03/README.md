@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 11:30 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 13:47 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -224,6 +224,33 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 - Next: merge `snaprel2` and `revcut`; the release check and the tag of v0.34; the eighth
   by-hand session and the seventh grade; a second pass of review I on `fixh`, `v034edit`
   and `revcut`.
+
+## State at 13:47
+
+- On `main` since 11:30, each merged by the architect with every target compiled, and the
+  app's suite (and where the solver was touched, the solver comparison) run on the merged
+  tree: v0.33.15 (`hole2`, Codex; facade commit `7c6f2e6c` read by the architect and the
+  facade's 23 tests run on the merged tree), v0.33.16 (`snaprel2`), the third part of
+  v0.34 (`revcut`, Revolve Cut), v0.33.17 (`digits2`), v0.33.18 (`words5`). File versions
+  now run to 42.
+- **The second pass of review I** (Codex, 12:21 to 13:24;
+  `review-i2-delete-edges-and-repairs.md`, probes in `review-i2-probes/`): 22 confirmed
+  faults, most in v0.34's Delete and Edges; five are loss of work. **Decision N-097: v0.34
+  stays untagged and the eighth by-hand session waits.** Who has what:
+  `rulings/review-i2-assignments.md`.
+- The owner's cap of five engineers at once (N-096) is kept. Running at 13:47: the release
+  check of v0.34 (started 13:13 on `0e5fbcf3`; its 34 demo scripts passed; its result is
+  wanted although the tag waits), `delete2` (Claude, `.worktrees/v016`), `edges2` (Claude,
+  `.worktrees/reviewA`; `rulings/edges2-brief.md`), `fixh2` (Claude, `.worktrees/v017`),
+  `replaceref2` (Claude, `.worktrees/fixhist`). Waiting for a place: the release check's
+  and `TempPlace`'s edge cases (findings 4, 5, 22; the `tmpnames` engineer).
+- `tools/gate/demos.sh` needs exit status 0 and the last line (the architect's edit,
+  after finding 19). The eighth by-hand session's brief is written
+  (`rulings/by-hand-8-brief.md`; work folder `tester8`) and not started.
+- For the owner: the kernel's fitted edge where two cylinders cross
+  (`reports/digits2-handback.md`).
+- Next: merge the four repairs; a release check on that tree; tag v0.34; the eighth
+  by-hand session and the seventh grade.
 
 ## What is in this folder
 
