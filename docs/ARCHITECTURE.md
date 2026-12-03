@@ -97,7 +97,7 @@ found, by kind, is in `docs/notes/2026-12-03/reports/seam-list.md`; what is left
 pattern defaults and field bounds, Delete over a whole selection, and the tolerances for a
 repair's face.
 
-What the three source guards hold, and what they do not (as of v0.33.11, after a reviewer
+What the source guards hold, and what they do not (as of v0.33.11, after a reviewer
 injected violations and found each catching one form in seven):
 
 - `tests::seam`: no line of `app/src` or `crates/viewport/src` reads a mesh's naming
@@ -109,13 +109,20 @@ injected violations and found each catching one form in seven):
   bound in the same file, and none compares elapsed time with a number. It cannot hold a
   value that comes from another file. The deliberate short waits of `disk.rs` and
   `display_worker.rs` are listed in it by name.
-- `tests::temp_places`: no Rust file of the repository (every one but `vendor/`, `docs/`,
-  `target/` and hidden folders, so a new crate is read without being listed) names
-  `std::env::temp_dir` in code however it is spelt or imported, a string that is a path under
-  `/tmp`, `/var/tmp`, `/private/tmp` or `/var/folders`, or a read of `TMPDIR`, comments and
-  other strings aside; a test takes its folder from `TempPlace` (decisions N-092, N-095). It
-  cannot hold a path put together from pieces, or a temporary folder reached through another
-  library, a macro or a child program.
+- `tests::temp_places`: in every Rust file of the repository but those under `vendor/`,
+  `docs/`, `target/` and hidden folders (so a new crate is read without being listed, and
+  every workspace member must be among what was read), no code names
+  `std::env::temp_dir` however it is spelt or imported, holds a string that, with its
+  escapes decoded, starts with `/tmp`, `/var/tmp`, `/private/tmp` or `/var/folders` (or
+  follows an `=` with one), or reads `TMPDIR`, comments and other strings aside; a test
+  takes its folder from `TempPlace` (decisions N-092, N-095). It cannot hold a path put
+  together from pieces or found elsewhere inside a string, or the temporary directory
+  reached through a library, a macro of our own or a child program; and it takes a
+  function of our own called `temp_dir` for the standard one.
+- `tests::demo_lines`: every demo script and every helper under `demos/lib/` prints the
+  agreed last line only through `demo_passed`, and every demo ends with it;
+  `demos/manual`, which is run by hand and raises real file panels, is the one exception
+  it names.
 
 Each guard has a self-test that gives it the forbidden forms as text. A guard is a net
 with holes of a known shape, not a proof: a review still reads for what it cannot hold.
