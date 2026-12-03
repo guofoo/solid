@@ -33,13 +33,15 @@ One entry per version: what a user can now do, and what is known not to work yet
   Cut's does. **Angle** (360 by default) and **Axis** are edited on the Cut's row or on the
   Revolve's; Edit Sketch, Roll Back, Undo, Redo and Delete work as for an Extrude Cut. A
   cut across its axis, off the part, from an open sketch or over the whole part is refused
-  and changes nothing; a cut that leaves the part in pieces says so.
+  and changes nothing.
 - **Revolve** of a sketch made on a part (Sketch on Face, or a plane made from the part)
   now adds to that part, as Extrude of the same sketch does, and **Separate body** makes a
   part of its own. Until now such a Revolve always made a new part. Files are unchanged:
   a Revolve Cut is a Cut of the part and a Revolve, which every file version holds.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
-  turns one way from the sketch), and a Revolve from a "(fixed)" sketch joining its part.
+  turns one way from the sketch), a Revolve from a "(fixed)" sketch joining its part, and
+  a notice when a Revolve Cut or an Extrude Cut leaves the part in two pieces (it is made
+  and nothing is said, as before).
 
 ## v0.33.5: a face keeps its name (2026-12-03)
 

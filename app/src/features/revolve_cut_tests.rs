@@ -140,7 +140,7 @@ fn a_revolve_of_a_sketch_on_a_face_adds_to_its_part_unless_separate_body_is_tick
 }
 
 #[test]
-fn a_cut_through_to_the_axis_says_it_leaves_two_pieces_and_one_over_the_whole_part_is_refused() {
+fn a_cut_through_to_the_axis_parts_the_shaft_and_one_over_the_whole_part_is_refused() {
     let mut s = State::default();
     let part = shaft(&mut s);
     let mesh = MeshEngine::new().build(&s.doc.solid_of(part).unwrap()).unwrap();
@@ -152,7 +152,8 @@ fn a_cut_through_to_the_axis_says_it_leaves_two_pieces_and_one_over_the_whole_pa
     assert!(status.starts_with("Revolve Cut needs an axis"), "{status}");
     let status = s.choose_revolve_axis(solid_model::RevolveAxis::Horizontal);
     let status = wait_for_build(&mut s, status);
-    assert!(status.ends_with("The cut leaves the part in 2 pieces that do not touch"), "{status}");
+    // Made, and not yet said: the notice that the part is now in two pieces is left out.
+    assert!(status.starts_with("Cut 1 cuts 360 degrees"), "{status}");
     let cut = s.selection[0];
     let left = exact_volume(&s, cut);
     assert!((left - PI * 100. * 103.).abs() < 1e-6, "{left}");

@@ -402,7 +402,6 @@ impl State {
         if !pending.current(self) { return None; }
         let edit = match reply.result { Ok(edit) => edit, Err(error) => return Some(error.message) };
         let mesh = edit.mesh().clone();
-        let pieces = if pending.mode == CombineMode::Cut { mesh.pieces() } else { 1 };
         let (result, tool) = match self.doc.commit_extrusion(edit) {
             Ok(ids) => ids,
             Err(reason) => return Some(reason),
@@ -416,14 +415,6 @@ impl State {
         let mut note = if pending.feature.turns() { self.turn_note(result, tool) } else { self.extrusion_height_note(result, tool) };
         if let Some(notice) = self.change_notice(result) {
             note.push_str(&format!(". {notice}"));
-        }
-        // A cut that leaves the part in pieces says so, as a repeat that does (N-076, N-093).
-        if pending.mode == CombineMode::Cut {
-            let stock = self.doc.inputs_of(result).first().map(|item| item.id);
-            let before = stock.and_then(|id| self.bodies.get(&id)).map_or(1, |body| body.mesh.pieces());
-            if pieces > before.max(1) {
-                note.push_str(&format!(". The cut leaves the part in {pieces} pieces that do not touch"));
-            }
         }
         Some(note)
     }

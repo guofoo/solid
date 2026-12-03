@@ -227,38 +227,3 @@ mod tests {
         assert!(!same_volume(cube, cube - 10., true));
     }
 }
-
-impl crate::Mesh {
-    /// How many pieces that do not touch this body is made of: its triangles joined where they
-    /// share a corner, to a millionth of the body's size. A cut that leaves a part in two says so
-    /// (decision N-076, for every kind of feature; N-093).
-    pub fn pieces(&self) -> usize {
-        fn root(parent: &mut [usize], mut i: usize) -> usize {
-            while parent[i] != i {
-                parent[i] = parent[parent[i]];
-                i = parent[i];
-            }
-            i
-        }
-        if self.indices.is_empty() { return 0; }
-        let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);
-        let tolerance = (span * 1e-6).max(f64::MIN_POSITIVE);
-        let mut points = HashMap::new();
-        let mut parent = Vec::new();
-        let ids: Vec<usize> = self.positions.iter().map(|p| {
-            let key = [0, 1, 2].map(|i| ((f64::from(p[i]) - f64::from(self.min[i])) / tolerance).round() as i64);
-            *points.entry(key).or_insert_with(|| { parent.push(parent.len()); parent.len() - 1 })
-        }).collect();
-        for t in self.indices.chunks_exact(3) {
-            let a = root(&mut parent, ids[t[0] as usize]);
-            for &i in &t[1..] {
-                let b = root(&mut parent, ids[i as usize]);
-                parent[b] = a;
-            }
-        }
-        let used: std::collections::HashSet<_> = self.indices.iter().map(|&i| ids[i as usize]).collect();
-        let mut roots = std::collections::HashSet::new();
-        for i in used { roots.insert(root(&mut parent, i)); }
-        roots.len()
-    }
-}
