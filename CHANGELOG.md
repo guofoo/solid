@@ -7,6 +7,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A mirrored or patterned cut that builds exactly with separate cutters stays exact
   when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
   the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.
+- A pattern or Combine reports a loose piece even when another copy joins two
+  islands of the original part.
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
   corner closes the outline and keeps each typed dimension. Escape or double-click

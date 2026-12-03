@@ -69,3 +69,41 @@ fn finishes_on_the_mirrored_slots_match_the_same_finishes_on_the_cut() {
         exact(&displayed(&doc, id), before.volume);
     }
 }
+
+#[test]
+fn a_loose_copy_is_reported_even_when_another_copy_bridges_a_gap() {
+    use solid_model::{CombineMode, Shape, ShapeKind};
+    fn cuboid(doc: &mut Document, x: f64, width: f64, side: f64) -> ItemId {
+        let id = doc.add(ShapeKind::Box);
+        doc.set_shape(id, Shape::Box { width, height: side, depth: side });
+        doc.set_position(id, [x, 0., 0.]);
+        id
+    }
+    for (count, loose) in [(4, true), (3, false), (2, false)] {
+        for pattern in [true, false] {
+            let mut doc = Document::new();
+            let cubes = [0., 10., 20.].map(|x| cuboid(&mut doc, x, 4., 4.));
+            let stock = doc.combine(CombineMode::Union, &cubes).unwrap();
+            let bridge = cuboid(&mut doc, 5., 6., 2.);
+            let id = if pattern {
+                let seed = doc.combine(CombineMode::Union, &[stock, bridge]).unwrap();
+                let row = doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count }).unwrap();
+                doc.set_whole_body(row, false);
+                row
+            } else {
+                let mut inputs = vec![stock, bridge];
+                inputs.extend((1..count).map(|i| cuboid(&mut doc, 5. + 10.*f64::from(i), 6., 2.)));
+                doc.combine(CombineMode::Union, &inputs).unwrap()
+            };
+            let mesh = displayed(&doc, id);
+            exact(&mesh, 192. + f64::from(count) * 24.);
+            let recipe = doc.tagged_solid_of(id).unwrap();
+            use solid_engine::{Engine, MeshEngine};
+            let preview = MeshEngine::mesh_only().build(&recipe).unwrap();
+            for mesh in [mesh, preview] {
+                assert_eq!(mesh.combination.unwrap().separate_pieces, loose,
+                    "pattern={pattern}, count={count}, exact={}", mesh.exact);
+            }
+        }
+    }
+}

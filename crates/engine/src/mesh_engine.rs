@@ -36,7 +36,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 struct BuildPicks {
     repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
-    combination: Option<(csg::NodeId, Vec<csg::NodeId>)>,
+    combination: Option<(csg::NodeId, csg::NodeId, Vec<csg::NodeId>)>,
     hole_row: Option<crate::BuiltHoleRow>,
 }
 
@@ -151,7 +151,7 @@ impl MeshEngine {
             if stop() { return Err(BuildError::cancelled()); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
-            if let (Some((mode, _)), Some((base, tools))) = (solid.combination(), picks.combination) {
+            if let (Some((mode, _)), Some((joined, base, tools))) = (solid.combination(), picks.combination) {
                 let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
                 let mut volumes = vec![f64::NAN; tools.len()+1];
                 volumes[0] = makepad_csg_mesh::volume::mesh_volume(&stock).abs();
@@ -173,8 +173,11 @@ impl MeshEngine {
                         bounds = bounds.union(tool_bounds);
                     }
                 }
-                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, false);
-                report.compare_pieces(&mesh, || display_mesh_with_box(&stock, None))?;
+                let mut report = crate::CombinationReport::measured(mode, &volumes, false);
+                if mode == BoolMode::Union {
+                    let result = self.evaluator.mesh(&graph, joined, Some(stop)).map_err(|e| build_error(&graph, e))?;
+                    report.separate_pieces = crate::combination::loose_copies(&result, || Ok::<_, BuildError>(stock))?;
+                }
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
                     report.ineffective_copy = crate::combination::ineffective_copy(
@@ -747,8 +750,9 @@ fn lower(
             };
             let a = lower(graph, a, engine, stop, picks)?;
             let b = tools.iter().map(|tool| lower(graph, tool, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
-            picks.combination = Some((a,b.clone()));
-            csg::Op::Boolean { mode, a, b }
+            let joined = push(graph, csg::Op::Boolean { mode, a, b: b.clone() })?;
+            picks.combination = Some((joined, a, b));
+            return Ok(joined);
         }
     };
     push(graph, op)

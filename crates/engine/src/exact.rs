@@ -216,12 +216,18 @@ impl Exact {
                 if mode == crate::BoolMode::Difference { break; }
             }
             volumes.push(volume);
-            let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, true);
-            report.compare_pieces(&mesh, || -> Result<Mesh, BuildError> {
-                let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
-                let stock = worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?;
-                crate::display::exact_vertices(&stock)
-            })?;
+            let mut report = crate::CombinationReport::measured(mode, &volumes, true);
+            if mode == crate::BoolMode::Union {
+                // Compare in the Boolean's own frame, before any enclosing placement.
+                let joined = *origins.combination_steps.last().unwrap();
+                let result = if joined == root { source.clone() } else {
+                    worker.mesh_diagnostic(graph::eval::brep_steps(&graph, joined), recipe::CHORD, Some(stop))?
+                };
+                report.separate_pieces = crate::combination::loose_copies(&result, || {
+                    let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
+                    worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))
+                })?;
+            }
             PhaseTrace::mark(&mut trace, "combination");
             if solid.has_feature_copies() {
                 let operation = if mode == crate::BoolMode::Union {

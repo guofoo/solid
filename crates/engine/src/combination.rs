@@ -1,5 +1,6 @@
-use crate::display::{cross, dot, sub};
-use crate::{BoolMode, Mesh, Solid};
+use makepad_csg_math::Vec3d;
+use makepad_csg_mesh::{bvh::Bvh, TriMesh};
+use crate::{BoolMode, Solid};
 use std::collections::HashMap;
 
 /// Measurements of the result of a Boolean operation, in tool order.
@@ -27,7 +28,7 @@ impl Solid {
 }
 
 impl CombinationReport {
-    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh, exact: bool) -> Self {
+    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], exact: bool) -> Self {
         let same = |a, b| same_volume(a, b, exact);
         let unchanged_tool = if mode == BoolMode::Union {
             volumes.windows(2).position(|v| same(v[0], v[1]))
@@ -36,20 +37,9 @@ impl CombinationReport {
         };
         Self {
             unchanged_tool,
-            separate_pieces: mode == BoolMode::Union && pieces(mesh) > 1,
+            separate_pieces: false,
             ineffective_copy: false,
         }
-    }
-}
-
-impl CombinationReport {
-    /// Pieces that do not touch are reported only when the tools made one: a part that was
-    /// already in pieces says nothing new. `stock` is read only when the result is apart.
-    pub(crate) fn compare_pieces<E>(&mut self, result: &Mesh, stock: impl FnOnce() -> Result<Mesh, E>) -> Result<(), E> {
-        if self.separate_pieces {
-            self.separate_pieces = pieces(result) > pieces(&stock()?);
-        }
-        Ok(())
     }
 }
 
@@ -96,9 +86,74 @@ pub(crate) fn boxes_meet(a: ([f64; 3], [f64; 3]), b: ([f64; 3], [f64; 3]), margi
     (0..3).all(|i| a.0[i] - margin <= b.1[i] && b.0[i] - margin <= a.1[i])
 }
 
-// Count outward shells only. Inner cavity shells have negative oriented volume.
-// Work in feature coordinates and weld tessellation seams below modelling precision.
-pub(crate) fn pieces(mesh: &Mesh) -> usize {
+/// Each copy belongs to one or more connected pieces of the finished union. A copy is
+/// loose wherever its piece contains no stock, including when other copies joined stock
+/// islands. Copies touching through another copy share its piece regardless of tool order.
+/// Only the stock needs tracing: union can neither remove nor split a stock island, and
+/// every other island must have come from a tool.
+pub(crate) fn loose_copies<E>(result: &TriMesh, stock: impl FnOnce() -> Result<std::sync::Arc<TriMesh>, E>) -> Result<bool, E> {
+    let mut result_shells = outward_shells(result);
+    if result_shells.len() < 2 { return Ok(false); }
+    let stock = stock()?;
+    let stock_shells = outward_shells(&stock);
+    if stock_shells.len() == 1 { return Ok(true); }
+
+    // A loose boss can sit inside an enclosed cavity. Its outer shell is nested
+    // inside the stock's outer shell; the smallest enclosing shell owns the point.
+    result_shells.sort_by(|a, b| a.volume.total_cmp(&b.volume));
+    let shells: Vec<_> = result_shells.iter().map(|s| s.surface(result)).collect();
+    let stock_surface = Bvh::build(&stock);
+    let mut has_stock = vec![false; shells.len()];
+    for source in stock_shells {
+        let point = source.material_point(&stock, &stock_surface);
+        let mut nearest = (0, f64::INFINITY);
+        for (i, shell) in shells.iter().enumerate() {
+            let distance = shell.signed_distance(point);
+            if distance <= 0. {
+                nearest.0 = i;
+                break;
+            }
+            // The same curved face can be tessellated differently after a union.
+            if distance < nearest.1 { nearest = (i, distance); }
+        }
+        has_stock[nearest.0] = true;
+    }
+    Ok(has_stock.contains(&false))
+}
+
+struct OuterShell {
+    volume: f64,
+    triangles: Vec<usize>,
+}
+
+impl OuterShell {
+    fn surface(&self, mesh: &TriMesh) -> Bvh {
+        let mut shell = TriMesh::new();
+        for &i in &self.triangles {
+            let triangle = mesh.triangles[i].map(|v| shell.add_vertex(mesh.vertices[v as usize]));
+            shell.triangles.push(triangle);
+        }
+        Bvh::build(&shell)
+    }
+
+    /// Pick material inside the stock, including thin hollow stock. Starting on
+    /// a broad face, go halfway to the first boundary along its inward normal.
+    fn material_point(&self, mesh: &TriMesh, surface: &Bvh) -> Vec3d {
+        let i = *self.triangles.iter().max_by(|&&i, &&j|
+            mesh.triangle_area(i).total_cmp(&mesh.triangle_area(j))).unwrap();
+        let [a, b, c] = mesh.triangles[i].map(|v| mesh.vertices[v as usize]);
+        let face = a + ((b - a) + (c - a)) / 3.;
+        let inward = (c - a).cross(b - a).normalize();
+        match surface.ray(face, inward, f64::INFINITY, Some(i as u32)) {
+            Some((thickness, _)) => face + inward * (thickness / 2.),
+            None => face,
+        }
+    }
+}
+
+// Weld the seams below modelling precision and keep only outward shells.
+// Inner cavity shells have negative signed volume.
+fn outward_shells(mesh: &TriMesh) -> Vec<OuterShell> {
     fn root(parent: &mut [usize], mut i: usize) -> usize {
         while parent[i] != i {
             parent[i] = parent[parent[i]];
@@ -106,48 +161,37 @@ pub(crate) fn pieces(mesh: &Mesh) -> usize {
         }
         i
     }
-    let span = (0..3)
-        .map(|i| f64::from(mesh.max[i]) - f64::from(mesh.min[i]))
-        .fold(0., f64::max);
-    if span == 0. {
-        return 0;
-    }
-    let origin = mesh.source_positions[0];
+    if mesh.triangles.is_empty() { return Vec::new(); }
+    let bounds = mesh.bounding_box();
+    let span = bounds.max - bounds.min;
+    let tolerance = span.x.max(span.y).max(span.z) * 1e-12;
     let mut points = HashMap::new();
     let mut parent = Vec::new();
-    let ids: Vec<_> = mesh
-        .source_positions
-        .iter()
-        .map(|&p| {
-            let key = sub(p, origin).map(|v| (v / (span * 1e-12)).round() as i64);
-            *points.entry(key).or_insert_with(|| {
-                let i = parent.len();
-                parent.push(i);
-                i
-            })
+    let ids: Vec<_> = mesh.vertices.iter().map(|p| {
+        let d = (*p - bounds.min) / tolerance;
+        let key = [d.x, d.y, d.z].map(|v| v.round() as i64);
+        *points.entry(key).or_insert_with(|| {
+            let i = parent.len();
+            parent.push(i);
+            i
         })
-        .collect();
-    for t in mesh.indices.chunks_exact(3) {
+    }).collect();
+    for t in &mesh.triangles {
         let a = root(&mut parent, ids[t[0] as usize]);
         for &i in &t[1..] {
             let b = root(&mut parent, ids[i as usize]);
             parent[b] = a;
         }
     }
-    let mut volumes = HashMap::new();
-    for t in mesh.indices.chunks_exact(3) {
+    let mut shells = HashMap::new();
+    for (i, t) in mesh.triangles.iter().enumerate() {
         let r = root(&mut parent, ids[t[0] as usize]);
-        let a = mesh.source_positions[t[0] as usize];
-        let (o, v) = volumes.entry(r).or_insert((a, 0.));
-        *v += dot(
-            sub(a, *o),
-            cross(
-                sub(mesh.source_positions[t[1] as usize], *o),
-                sub(mesh.source_positions[t[2] as usize], *o),
-            ),
-        );
+        let [a, b, c] = t.map(|v| mesh.vertices[v as usize]);
+        let (origin, shell) = shells.entry(r).or_insert_with(|| (a, OuterShell { volume: 0., triangles: Vec::new() }));
+        shell.volume += (a - *origin).dot((b - *origin).cross(c - *origin)) / 6.;
+        shell.triangles.push(i);
     }
-    volumes.values().filter(|(_, v)| *v > 0.).count()
+    shells.into_values().filter_map(|(_, shell)| (shell.volume > 0.).then_some(shell)).collect()
 }
 
 #[cfg(test)]
