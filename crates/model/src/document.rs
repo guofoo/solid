@@ -320,6 +320,7 @@ pub struct FileSnapshot {
     sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
     original_hole_rows: HashMap<ItemId, String>,
+    original_file: Option<crate::file::OriginalFile>,
 }
 
 impl FileSnapshot {
@@ -329,6 +330,7 @@ impl FileSnapshot {
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids = self.sketch_ids;
         doc.original_hole_rows = self.original_hole_rows;
+        doc.original_file = self.original_file;
         doc
     }
 
@@ -406,6 +408,7 @@ pub struct Document {
     saved: Vec<Item>,
     /// Byte-preserving output for an untouched file with version 13 Hole offsets.
     pub(crate) original_hole_rows: HashMap<ItemId, String>,
+    pub(crate) original_file: Option<crate::file::OriginalFile>,
     recovered: bool,
     pub(crate) open_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
@@ -442,6 +445,7 @@ impl Document {
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             original_hole_rows: HashMap::new(),
+            original_file: None,
             index: ItemIndex::new(&items),
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
@@ -560,15 +564,16 @@ impl Document {
     /// Native file inputs for a background writer. Excludes undo history and build state.
     pub fn file_snapshot(&self) -> FileSnapshot {
         FileSnapshot { items: self.items.clone(), part_numbers: self.part_numbers.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
-            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new() }
+            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new(), original_file: None }
     }
 
-    /// Native Save can preserve the authored offsets of an untouched v13
-    /// document. Recovery snapshots always carry the current representation.
+    /// Native Save can preserve the original file of an unchanged document.
+    /// Recovery snapshots always carry the current representation.
     pub fn save_snapshot(&self) -> FileSnapshot {
         let mut snapshot = self.file_snapshot();
-        if !self.original_hole_rows.is_empty() && !self.is_modified() {
+        if !self.is_modified() {
             snapshot.original_hole_rows = self.original_hole_rows.clone();
+            snapshot.original_file = self.original_file.clone();
         }
         snapshot
     }
@@ -1436,7 +1441,10 @@ impl Document {
 
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
-        if !self.original_hole_rows.is_empty() && self.is_modified() { self.original_hole_rows.clear(); }
+        if self.is_modified() {
+            self.original_hole_rows.clear();
+            self.original_file = None;
+        }
         self.recovered = false;
         self.open_notes.clear();
         self.unknown_fields = None;

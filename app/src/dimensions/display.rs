@@ -138,6 +138,10 @@ impl<'a> Curves<'a> {
             }
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
+            DistanceToRound(spec, v) => {
+                let [a, b] = self.geometry.round_distance_witnesses(spec).unwrap();
+                distance(a, b, v)
+            }
             DiameterToLine(p, axis, v) => {
                 let near = at(p);
                 let centre = foot(near, self.line(axis));

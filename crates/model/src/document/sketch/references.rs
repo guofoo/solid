@@ -1,8 +1,21 @@
 //! External curves have ordinary sketch ids. Their exact source names follow the face name in the item.
 use super::*;
-use solid_engine::{ProjectedCurve, ProjectedEdge, ReferenceSketch};
+use solid_engine::{PickName, ProjectedCurve, ProjectedEdge, ReferenceSketch, RoundDistance, RoundDistanceFrom, RoundMeasure};
 
 impl Sketch {
+    pub(super) fn round_distance_label(&self, spec: RoundDistance, value: f64, rim: &str) -> String {
+        let from = match spec.from {
+            RoundDistanceFrom::Point(p) => self.point_name(p),
+            RoundDistanceFrom::Line(line) => self.curve_name(line).unwrap_or_else(|| format!("Line {line}")),
+        };
+        let locus = match spec.measure {
+            RoundMeasure::Centre => format!("the centre of {rim}"),
+            RoundMeasure::Nearest => format!("the nearest side of {rim}"),
+            RoundMeasure::Farthest => format!("the farthest side of {rim}"),
+        };
+        format!("Distance {from} to {locus} = {} mm", shown(value))
+    }
+
     pub fn is_reference_dimension(&self, c: Constraint) -> bool {
         c.dimension_value().is_some() && self.operands_are_external(c)
     }
@@ -41,6 +54,8 @@ impl Sketch {
                     Constraint::PointOn(p, c) | Constraint::ArcContact(p, c) | Constraint::DistanceToLine(p, c, _) | Constraint::DiameterToLine(p, c, _) => {
                         c == id && point.is_none_or(|hit| hit == p)
                     }
+                    Constraint::DistanceToRound(spec, _) =>
+                        spec.rim == id && point.is_none_or(|hit| spec.from == RoundDistanceFrom::Point(hit)),
                     Constraint::Coincident(a, b) => {
                         (owns(curve, a) && point.is_none_or(|p| p == b))
                             || (owns(curve, b) && point.is_none_or(|p| p == a))
@@ -148,6 +163,14 @@ impl Sketch {
                 DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),
                 DiameterToLine(p, c, v) => DiameterToLine(point(p), line(c), v),
                 Distance(a, b, v) => Distance(point(a), point(b), v),
+                DistanceToRound(mut spec, v) => {
+                    spec.rim = line(spec.rim);
+                    spec.from = match spec.from {
+                        RoundDistanceFrom::Point(p) => RoundDistanceFrom::Point(point(p)),
+                        RoundDistanceFrom::Line(id) => RoundDistanceFrom::Line(line(id)),
+                    };
+                    DistanceToRound(spec, v)
+                }
                 Parallel(a, b) => Parallel(line(a), line(b)),
                 Perpendicular(a, b) => Perpendicular(line(a), line(b)),
                 Tangent(a, b) => Tangent(line(a), line(b)),
@@ -228,14 +251,18 @@ impl Document {
                 )
             });
             if !name.faces.is_empty() {
-                self.describe_pick(&mut name);
+                name.description = if sk.constraints.iter().any(|&(_, c)| matches!(c, Constraint::DistanceToRound(spec, _) if spec.rim == curve)) {
+                    self.round_edge_description(&name)
+                } else {
+                    self.pick_description(&name)
+                };
             }
             curves.push((curve, first, name));
         }
         let dimensions = sk
             .dimension_numbers
             .keys()
-            .filter_map(|id| Some((*id, sk.constraint_name(*id)?)))
+            .filter_map(|id| Some((*id, self.sketch_constraint_name(item.id, *id)?)))
             .collect();
         let axis = self
             .parent_of(item.id)
@@ -253,6 +280,69 @@ impl Document {
             path: if rib_path { sk.rib_curve_order() } else { sk.path_curve_order() },
             outlines: sk.outlines.iter().map(|r| r.1.clone()).collect(),
         }))
+    }
+
+    fn round_edge_description(&self, name: &PickName) -> String {
+        for face in &name.faces {
+            let Some(item) = self.item(face.item) else { continue };
+            let label = || face.copy_label(&item.name, |id| self.item(id).map(|i| i.name.clone()));
+            match item.kind {
+                Kind::Hole { .. } if matches!(face.role.as_str(), "wall" | "counterbore wall" | "countersink cone") =>
+                    return format!("the rim of {}", label()),
+                Kind::Revolve { sketch, .. } => {
+                    let bore = (|| {
+                        let axis = self.revolve_axis_line(sketch, self.revolve_axis(item.id)?).ok()?;
+                        let s = self.sketch(sketch)?;
+                        Some(s.geometry().is_revolve_bore_wall(&s.profile(), face.curve?, axis))
+                    })();
+                    if bore == Some(true) {
+                        return format!("the rim of {}'s bore", label());
+                    }
+                }
+                _ => {}
+            }
+        }
+        format!("the round rim at {}", self.pick_description(name))
+    }
+
+    /// Use the part's current name even when the dimension is shown in a rebuilt pose.
+    pub fn sketch_constraint_label(&self, id: ItemId, key: ConstraintId, c: Constraint) -> Option<String> {
+        let item = self.item(id)?;
+        let sk = item.sketch()?;
+        if let Constraint::DistanceToRound(spec, value) = c {
+            let rim = sk.part_curves.iter().position(|r| r.0 == spec.rim)
+                .and_then(|i| item.pick_names.get(i + 1)).and_then(Option::as_ref);
+            if let Some(rim) = rim {
+                return Some(sk.round_distance_label(spec, value, &self.round_edge_description(rim)));
+            }
+        }
+        sk.constraint_label(key, c)
+    }
+
+    pub fn sketch_round_measure(&self, sketch: ItemId, id: ConstraintId) -> Option<RoundMeasure> {
+        let s = self.sketch(sketch)?;
+        let (_, Constraint::DistanceToRound(spec, _)) = *s.constraints.iter().find(|row| row.0 == id)? else { return None };
+        Some(spec.measure)
+    }
+
+    /// Re-express the measured gap at the current pose, preserving the dimension's ID.
+    pub fn sketch_set_round_measure(
+        &mut self, sketch: ItemId, id: ConstraintId, measure: RoundMeasure, round: impl FnOnce(f64) -> f64,
+    ) -> Result<(), String> {
+        if self.sketch_round_measure(sketch, id).ok_or("Pick a distance to a round support edge.")? == measure {
+            return Ok(());
+        }
+        self.edit_sketch(sketch, None, |s, _| {
+            let index = s.constraints.iter().position(|row| row.0 == id).unwrap();
+            let Constraint::DistanceToRound(spec, _) = s.constraints[index].1 else { unreachable!() };
+            let Some(Constraint::DistanceToRound(next, value)) = s.geometry().dimension_to_round(spec.from, spec.rim, measure) else {
+                return Err("Pick a round support edge in a plane parallel to the sketch.".into());
+            };
+            s.constraints[index].1 = Constraint::DistanceToRound(next, round(value));
+            Ok(())
+        })?;
+        self.name_last_edit("Change Measure to");
+        Ok(())
     }
 
     /// A selection is validated on a single candidate and adds one undo step.
@@ -318,6 +408,10 @@ impl Document {
             .sketch(id)
             .and_then(|s| s.part_curves.iter().position(|r| r.0 == curve))
             .ok_or("Select a referenced sketch curve first.")?;
+        if self.sketch(id).unwrap().constraints.iter().any(|&(_, c)|
+            matches!(c, Constraint::DistanceToRound(spec, _) if spec.rim == curve)) {
+            return Err("Release the dimension to the rim first, then release the support edge.".into());
+        }
         self.change(id, |item| {
             let Kind::Sketch(sk) = &mut item.kind else {
                 unreachable!()
