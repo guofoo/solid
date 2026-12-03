@@ -26,7 +26,12 @@ One entry per version: what a user can now do, and what is known not to work yet
 - An Extrude Cut from a plane over one part is checked on the preview too; over several
   parts it still needs exact bodies to choose its part, as before.
 - Known problems: N2 (a Hole's Up to Next with Reverse Direction into the knob's bore) is not
-  repaired in this branch. Rebuild is in the row's menu only, not yet as a button beside the
+  repaired in this branch. Measured: the knob's stock costs 25.6 s of CPU on a cold engine
+  (the unreversed hole then ends exact at 21,950.969); given that, the reversed hole is not a
+  search that does not end: it is refused in 9 ms by Up to Next's re-entry check ("meets the
+  side of Extrude 1 along Arc 1 again before the whole profile clears the curved face"),
+  which looks wrong for a drill entering a 12.5 mm round wall over a 3 mm bore; the window's
+  "timed out" came from a build with a 5 s allowance over that 25.6 s stock. Rebuild is in the row's menu only, not yet as a button beside the
   row's state in the panel. A new row does not say "(building)" in the tree; the panel's
   mass line does. A cut over several parts still runs its exact check on the command worker,
   which can run out of its 5 s and say so in words.
