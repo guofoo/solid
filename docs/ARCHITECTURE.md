@@ -67,6 +67,36 @@ or the first verified planar material boundary. Files with non-Blind ends use ve
 
 Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 
+### What the window asks, and never works out for itself (v0.33.2, decision N-089)
+
+The window asks the engine and the document what things mean, and each answer is a type that
+says what it is:
+
+- **What a pick is.** A click gives the engine a hit on the drawn mesh; the engine and the
+  document answer with a picked surface: which feature made it, which part it is of, what it
+  is called in words a person reads, and which row Delete would act on. The window does not
+  index a mesh's face, edge, identity or capture tables to decide any of that, and does not
+  read the text of a name.
+- **What may be used for what.** Whether a pick can be a mirror's plane, a pattern's
+  direction or axis, an opening of a Shell or the face of an Up to Face is answered by the
+  engine, with the reference or with the words of the refusal.
+- **What a command built.** Each command's reply from the worker is a type of its own (an
+  extrusion's validated edit, a Revolve's axis, a section's winning candidate, a finish's
+  captured picks, a pattern's reference, hole row or body). No number in a reply has a
+  second meaning, and no result depends on the order in which attempts succeeded.
+- **One owner for what is both shown and committed.** The words for a name come from the
+  engine. Parent placements and a slot's outline come from the document. Euler angles are
+  converted by the engine.
+- The viewport's ids are its own, for drawing and picking, and carry no meaning outside it.
+
+`app/src/tests/seam.rs` reads the sources of `app/src` and `crates/viewport/src` and fails
+when they reach behind this again, with a short list of allowed places (moving draw
+buffers, the viewport's own membership for drawing and picking, a projected sketch's fill,
+render and accessibility fields, test fixtures). The list of the 57 places as they were
+found, by kind, is in `docs/notes/2026-12-03/reports/seam-list.md`; what is left of it:
+pattern defaults and field bounds, Delete over a whole selection, and the tolerances for a
+repair's face.
+
 ## Document
 
 - A document is a flat list of items. An item has an id, a name, a kind, a position and rotation,
