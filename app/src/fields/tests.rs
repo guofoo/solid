@@ -282,3 +282,26 @@ fn a_depth_typed_for_a_cut_names_the_end_that_is_set() {
     assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Blind depth 4 mm");
     assert_eq!(doc.extrusion_settings(id).unwrap().end, ExtrusionEnd::Blind);
 }
+
+#[test]
+fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    assert_eq!(apply_field(&mut doc, b, Field::Name, "Box 1"), "Another row is named Box 1. Each row needs a name of its own. Kept Box 2");
+    assert_eq!(doc.item(b).unwrap().name, "Box 2");
+    assert_eq!(apply_field(&mut doc, b, Field::Name, "Lid"), "Renamed to Lid");
+    assert_eq!(crate::file_commands::repeated_names_note(&doc), None);
+    doc.rename(b, "Box 1");
+    let c = doc.add(ShapeKind::Cylinder);
+    assert_eq!(crate::file_commands::repeated_names_note(&doc).unwrap(),
+        "More than one row is named Box 1: rename one so each name says which row it is");
+    doc.rename(c, "Box 1");
+    let d = doc.add(ShapeKind::Cylinder);
+    doc.rename(d, "Cylinder 1");
+    let e = doc.add(ShapeKind::Sphere);
+    doc.rename(e, "Cylinder 1");
+    assert_eq!(crate::file_commands::repeated_names_note(&doc).unwrap(),
+        "More than one row is named Box 1 or Cylinder 1: rename them so each name says which row it is");
+    let _ = a;
+}

@@ -80,11 +80,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         return extrusion_ends::edit_end(doc, id, text, None);
     }
     if matches!(field, Field::Name) {
-        if text.is_empty() {
-            return format!("Name cannot be empty. Kept {}", item.name);
-        }
-        doc.rename(id, text);
-        return format!("Renamed to {text}");
+        return match doc.rename_row(id, text) {
+            Ok(()) => format!("Renamed to {}", text.trim()),
+            Err(reason) => reason,
+        };
     }
     if let Field::Outline(outline, i) = field {
         return features::edit_outline(doc, id, outline, i, text);
