@@ -857,8 +857,9 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
     let recipe = |copy| Solid::Holes {
         shape: Default::default(),
         solid: Box::new(Solid::Box { size: [10.; 3] }),
-        seed: top(0., 5.),
+        seed: Some(top(0., 5.)),
         picks: vec![top(0., 5.), copy],
+        ends: vec![],
         diameter: 1.,
         depth: None,
     };
