@@ -8,6 +8,41 @@ pub struct SketchPlane {
     pub v: V3,
 }
 
+/// The projection a sketch click used, even if the camera moves before it is replayed.
+#[derive(Clone, Debug)]
+pub struct SketchProjection {
+    camera: OrbitCamera,
+    rect: Rect,
+    aspect: f64,
+    plane: SketchPlane,
+}
+
+impl SketchProjection {
+    pub(super) fn new(state: &State, plane: SketchPlane) -> Self {
+        Self { camera: state.camera.clone(), rect: state.rect, aspect: state.aspect(), plane }
+    }
+
+    pub fn project(&self, point: [f64; 2]) -> Option<[f64; 2]> {
+        let (ndc, _) = self.camera.project(self.plane.world(point), self.aspect)?;
+        Some(window_xy(self.rect, ndc))
+    }
+
+    pub fn hit(&self, at: [f64; 2]) -> Option<([f64; 2], f64)> {
+        plane_hit(self.plane, dvec2(at[0], at[1]), |p| window_ray(&self.camera, self.rect, self.aspect, p))
+    }
+}
+
+fn plane_hit(plane: SketchPlane, abs: Vec2d, ray: impl Fn(Vec2d) -> (V3, V3)) -> Option<([f64; 2], f64)> {
+    let raw = plane.intersect(ray(abs))?;
+    // With an oblique view the footprint is directional. Use the largest of the
+    // horizontal and vertical eight-point offsets that still intersect the plane.
+    let r = SNAP_RADIUS;
+    let offsets = [dvec2(r, 0.), dvec2(-r, 0.), dvec2(0., r), dvec2(0., -r)];
+    let reach = offsets.into_iter().filter_map(|offset| plane.intersect(ray(abs + offset)))
+        .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1])).fold(0., f64::max);
+    Some((raw, reach))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Snap {
     Free,
@@ -261,8 +296,10 @@ impl State {
 
     pub(super) fn fit_scene(&mut self, entering: bool) {
         let aspect = self.aspect();
+        let shown_ids: std::collections::HashSet<_> = self.shown.iter().map(|s| s.body.id).collect();
+        let unshown = self.scene_wanted.iter().filter(|body| !shown_ids.contains(&body.id));
         let bounds = framing_bounds(
-            self.shown.iter().flat_map(|s| s.body.corners()),
+            self.shown.iter().map(|s| &s.body).chain(unshown).flat_map(SceneBody::corners),
             // Guide geometry in a finished scene is a loose curve. Editing also emits
             // dimension guides, and the edited sketch already supplies its defining points.
             self.sketches.iter().map(|s| &s.sketch).filter(|s| self.sketch.is_none() || s.look != SketchLook::Guide),
@@ -285,26 +322,14 @@ impl State {
         }
     }
 
-    fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
+    pub(super) fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         let mode = self.sketch.as_ref()?;
         let (abs, _) = mode.pointer?;
         mode.plane.intersect(self.ray_at(abs))
     }
 
     pub(super) fn sketch_plane_hit(&self, abs: Vec2d) -> Option<([f64; 2], f64)> {
-        let plane = self.sketch.as_ref()?.plane;
-        let raw = plane.intersect(self.ray_at(abs))?;
-        // With an oblique view the footprint is directional. Use the largest of the
-        // horizontal and vertical eight-point offsets that still intersect the plane.
-        let r = SNAP_RADIUS;
-        let offsets = [dvec2(r, 0.0), dvec2(-r, 0.0), dvec2(0.0, r), dvec2(0.0, -r)];
-        let reach = offsets
-            .into_iter()
-            .filter_map(|offset| plane.intersect(self.ray_at(abs + offset)))
-            .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1]))
-            .fold(0.0, f64::max);
-
-        Some((raw, reach))
+        plane_hit(self.sketch.as_ref()?.plane, abs, |p| self.ray_at(p))
     }
 
     pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {

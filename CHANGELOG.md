@@ -2,6 +2,15 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.32.2: the window stays quick on large parts (2026-12-02)
+
+- Keep working while a sketch dimension solves. Edits, picks, Undo, Finish Sketch, Save and
+  Quit take effect in the order you asked for them. You can orbit, pan and zoom meanwhile.
+- Selecting a large sketch leaves the window responsive while Solid prepares its drawing
+  and checks its constraints. Editing a large sketch can still pause during other sketch tools.
+- The view keeps showing the previous body while its new display mesh is prepared. Fit frames
+  the body that is visible.
+- Sketch points on a Hole tells you if a selection or document change cancels it.
 ## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
 
 - A reversed M4 Hole with End **Up to Next** drills through the round neck of the designer's knob
@@ -238,6 +247,14 @@ This release has no tag of its own: it is inside the tag that follows it.
 
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
+- Face and edge picking stays responsive on large parts, including in Wireframe
+  and Select Other. Large section cuts and highlights appear as they are ready.
+- The current sketch stays visible while a large dimension edit solves. The
+  solved drawing and its new value appear together. The window can still pause
+  when first selecting a sketch with hundreds of curves while Solid calculates
+  its constraint state.
+- Saving a document with embedded STEP keeps the view responsive while Solid
+  writes the version of the document captured when you pressed Save.
 - A mirrored or patterned cut that builds exactly with separate cutters stays exact
   when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
   the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.

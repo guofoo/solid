@@ -37,11 +37,17 @@ impl App {
     // Commit a dirty field to its rendered owner. Some(false) means the field
     // still holds a draft or an equivalent spelling and must remain visible.
     pub(crate) fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+        if self.input_is_held() {
+            self.hold_field_exits(cx, None);
+            return Some(false);
+        }
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = FieldExit::Blur(text).finish_displayed(&mut self.s, id, field, shown) {
+            let exit = FieldExit::Blur(text);
+            if self.start_dimension_edit(cx, id, field, shown, &exit) { return Some(false); }
+            if let Some(message) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -58,7 +64,9 @@ impl App {
                 false
             }
             Some(false) => {
-                self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+                if !self.hold_input(deferred_input::After::Execute(command)) {
+                    self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+                }
                 false
             }
         }
@@ -106,6 +114,7 @@ impl App {
 
     /// Takes what the worker has finished.
     pub(crate) fn take_built(&mut self, cx: &mut Cx) {
+        if self.input_is_held() { return; }
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
@@ -114,6 +123,7 @@ impl App {
         failures.extend(self.s.worker.iter().chain(&self.s.nested_worker).filter_map(DisplayWorker::take_failure));
         let edge_worker_stopped = self.take_edge_hole(cx);
         self.take_feature_replies(cx);
+        if self.hold_input(deferred_input::After::Replies) { return; }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
         let mut changed = false;
@@ -185,6 +195,7 @@ impl App {
         }
         self.announce_edge_input(cx);
         self.take_face_sketch(cx);
+        self.take_hole_points(cx);
         self.take_plane(cx);
         self.take_sketch_hint(cx);
         if scene_changed { self.queue_missing_hole_fields(cx); }
@@ -287,13 +298,17 @@ impl App {
             for (id, result) in built.bodies {
                 // Validation may already have supplied a current mesh for this recipe.
                 if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
-                if let (Some(old), Ok(mesh)) = (self.s.bodies.get(&id), &result) {
+                if let Ok(mesh) = &result {
+                    let old = self.s.bodies.get(&id);
+                    let large = solid_viewport::view::PreparedBody::needs_worker(mesh.indices.len() / 3, mesh.edges.len());
                     let has_pick = self.s.picks.iter().any(|p| p.body == id)
                         || self.s.measurement.anchors(id).iter().any(Option::is_some);
-                    if (old.current || has_pick) && !Arc::ptr_eq(&old.mesh, mesh) {
+                    if (large || has_pick || old.is_some_and(|b| b.current))
+                        && old.is_none_or(|old| !Arc::ptr_eq(&old.mesh, mesh))
+                    {
                         // A newly picked named face can move in the edited recipe. Keep its
                         // picture until the named result can resolve it unambiguously.
-                        if !final_answer && old.mesh.named_root.is_some() { continue; }
+                        if !final_answer && old.is_some_and(|b| b.mesh.named_root.is_some()) { continue; }
                         self.queue_replacement(cx, id, mesh.clone(), final_answer);
                         continue;
                     }

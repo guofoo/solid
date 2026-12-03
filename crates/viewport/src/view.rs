@@ -18,16 +18,27 @@ pub use section::{Display, Section};
 mod replacement;
 pub use replacement::PreparedBody;
 mod parts;
+mod picking;
 pub use parts::{Part, PartHit};
 use parts::PartOverlay;
 mod sketch;
-pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
+pub use sketch::{SceneSketch, SketchLook, SketchPlane, SketchProjection, Snap};
 use sketch::{DragPoint, SketchMode, ShownSketch};
 
 use crate::camera::{OrbitCamera, StandardView};
 use crate::math::*;
 use makepad_widgets::*;
 use std::sync::Arc;
+
+fn window_ray(camera: &OrbitCamera, rect: Rect, aspect: f64, abs: Vec2d) -> (V3, V3) {
+    let nx = (abs.x - rect.pos.x) / rect.size.x.max(1.0) * 2.0 - 1.0;
+    let ny = 1.0 - (abs.y - rect.pos.y) / rect.size.y.max(1.0) * 2.0;
+    camera.ray(nx, ny, aspect)
+}
+
+fn window_xy(rect: Rect, ndc: [f64; 2]) -> [f64; 2] {
+    [rect.pos.x + (ndc[0] * 0.5 + 0.5) * rect.size.x, rect.pos.y + (0.5 - ndc[1] * 0.5) * rect.size.y]
+}
 
 script_mod! {
     use mod.prelude.widgets.*
@@ -286,9 +297,9 @@ pub enum ViewportAction {
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A sketch Pick in layout points, including any label plate under the release.
-    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool },
+    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool, projection: SketchProjection },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
-    SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
+    SketchClick { point: [f64; 2], raw: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
     LabelClick { id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)> },
     /// Index in the snap-point list at press. Emitted when the drag crosses the click threshold.
@@ -372,8 +383,7 @@ impl DrawSolidEdge {
 /// A body as the view holds it: the app's description and its buffers on the GPU.
 struct Shown {
     body: SceneBody,
-    faces: Geometry,
-    edges: Geometry,
+    render: Arc<replacement::RenderMesh>,
 }
 
 /// The parts of a handle. Axes are 0 X, 1 Y, 2 Z.
@@ -412,6 +422,10 @@ struct State {
     section_scene: Arc<[SceneBody]>,
     section_worker: Option<section::SectionWorker>,
     sections: std::collections::HashMap<u64, section::BodySection>,
+    scene_wanted: Vec<SceneBody>,
+    scene_reply: Option<replacement::SceneReply>,
+    overlay_reply: Option<parts::OverlayReply>,
+    render_cache: replacement::RenderCache,
     display: Display,
     sketch: Option<SketchMode>,
     sketches: Vec<ShownSketch>,
@@ -820,9 +834,7 @@ impl State {
 
     /// The ray under a pointer position given in window coordinates.
     fn ray_at(&self, abs: Vec2d) -> (V3, V3) {
-        let nx = (abs.x - self.rect.pos.x) / self.rect.size.x.max(1.0) * 2.0 - 1.0;
-        let ny = 1.0 - (abs.y - self.rect.pos.y) / self.rect.size.y.max(1.0) * 2.0;
-        self.camera.ray(nx, ny, self.aspect())
+        window_ray(&self.camera, self.rect, self.aspect(), abs)
     }
 
     /// A world point in window coordinates.
@@ -832,10 +844,7 @@ impl State {
     }
 
     fn window_xy(&self, ndc: [f64; 2]) -> [f64; 2] {
-        [
-            self.rect.pos.x + (ndc[0] * 0.5 + 0.5) * self.rect.size.x,
-            self.rect.pos.y + (0.5 - ndc[1] * 0.5) * self.rect.size.y,
-        ]
+        window_xy(self.rect, ndc)
     }
 
     fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
@@ -890,7 +899,11 @@ impl State {
                 continue;
             }
             let section = self.sections.get(&shown.body.id);
-            for (i, tri) in mesh.indices.chunks_exact(3).enumerate() {
+            let candidates = shown.render.picking.triangles.query(|bounds| bounds.ray(lo, ld, far));
+            #[cfg(test)]
+            picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+            for i in candidates {
+                let tri = &mesh.indices[3 * i..3 * i + 3];
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
                 let [a, b, c] = [tri[0], tri[1], tri[2]].map(p);
                 let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) else { continue };
@@ -902,7 +915,11 @@ impl State {
                 }
             }
             if let Some(section) = section {
-                for &[a, b, c] in &section.triangles {
+                let candidates = section.picking.query(|bounds| bounds.ray(lo, ld, far));
+                #[cfg(test)]
+                picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+                for i in candidates {
+                    let [a, b, c] = section.triangles[i];
                     if let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) {
                         if self.camera.draws_depth(t * forward_component) && t < far {
                             far = visit(SurfaceHit { body: &shown.body, triangle: None, distance: t });
@@ -1149,7 +1166,10 @@ impl State {
                 if label.is_none() {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                 }
-                emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift });
+                if let Some(mode) = &self.sketch {
+                    let projection = SketchProjection::new(self, mode.plane);
+                    emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift, projection });
+                }
                 return;
             }
         }
@@ -1169,7 +1189,8 @@ impl State {
                 } else if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                     if let Some(hit) = self.sketch_hit(abs, free) {
-                        emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
+                        let raw = self.unsnapped_sketch_pointer().unwrap_or(hit.point);
+                        emit(ViewportAction::SketchClick { point: hit.point, raw, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
                     }
                 }
             }
@@ -1329,34 +1350,39 @@ impl SolidViewport {
 
     /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
     pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
+        self.state.scene_wanted = bodies;
+        self.publish_scene(cx);
+    }
+
+    fn publish_scene(&mut self, cx: &mut Cx) {
+        self.state.prepare_scene_buffers(cx);
+        let previous: std::collections::HashMap<_, _> = self.state.shown.iter().map(|shown| (shown.body.id, shown)).collect();
+        let shown: Vec<_> = self.state.scene_wanted.iter().filter_map(|body| {
+            if let Some(render) = self.state.cached_render(&body.mesh) {
+                Some(Shown { body: body.clone(), render })
+            } else {
+                let old = previous.get(&body.id)?;
+                Some(Shown { body: old.body.clone(), render: old.render.clone() })
+            }
+        }).collect();
         let same_placement = |body: &SceneBody, shown: &Shown| {
             body.id == shown.body.id && body.matrix == shown.body.matrix && Arc::ptr_eq(&body.mesh, &shown.body.mesh)
         };
-        let changed = bodies.len() != self.state.shown.len()
-            || !bodies.iter().zip(&self.state.shown).all(|(body, shown)| same_placement(body, shown));
+        let changed = shown.len() != self.state.shown.len()
+            || !shown.iter().zip(&self.state.shown).all(|(body, shown)| same_placement(&body.body, shown));
         if changed {
             self.state.overlays_dirty = true;
             self.state.refresh_hover |= self.state.parts_active();
             if let Some(hit) = self.state.pressed_part {
                 let old = self.state.shown.iter().find(|s| s.body.id == hit.body);
-                let new = bodies.iter().find(|b| b.id == hit.body);
-                if !old.zip(new).is_some_and(|(shown, body)| same_placement(body, shown)) {
+                let new = shown.iter().find(|b| b.body.id == hit.body);
+                if !old.zip(new).is_some_and(|(shown, body)| same_placement(&body.body, shown)) {
                     self.state.pressed_part = None;
                 }
             }
         }
-        let mut old = std::mem::take(&mut self.state.shown);
-        for body in bodies {
-            let reuse = old.iter().position(|s| Arc::ptr_eq(&s.body.mesh, &body.mesh));
-            let (faces, edges) = match reuse {
-                Some(i) => {
-                    let s = old.swap_remove(i);
-                    (s.faces, s.edges)
-                }
-                None => (face_geometry(cx, &body.mesh), line_geometry(cx, &body.mesh.edges)),
-            };
-            self.state.shown.push(Shown { body, faces, edges });
-        }
+        self.state.shown = shown;
+        self.state.render_cache.retain(|_, (mesh, _)| mesh.strong_count() != 0);
         if changed && self.state.section.is_some() {
             self.state.sync_sections(cx);
             self.state.refresh_hover = true;
@@ -1445,7 +1471,7 @@ impl SolidViewport {
                 self.draw_body.tint = style.tint;
                 self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
                 self.draw_body.clip_plane = plane;
-                self.draw_body.draw(cx, &shown.faces);
+                self.draw_body.draw(cx, &shown.render.faces);
                 if let Some(cap) = section.and_then(|s| s.geometry.as_ref()) {
                     self.draw_body.color = draw.cap;
                     self.draw_body.tune.y = 1.0;
@@ -1459,14 +1485,14 @@ impl SolidViewport {
                 self.draw_body.tint = vec4(0.0, 0.0, 0.0, 0.0);
                 self.draw_body.tune = vec4(1.0, 0.0, 1.0, 0.0);
                 self.draw_body.clip_plane = plane;
-                self.draw_body.draw(cx, &shown.faces);
+                self.draw_body.draw(cx, &shown.render.faces);
             }
             if draw.outlines {
                 self.draw_edge.model = model;
                 self.draw_edge.color = draw.edge;
                 self.draw_edge.params = vec4(style.width * px, 1., w, h);
                 self.draw_edge.clip_plane = plane;
-                self.draw_edge.draw(cx, &shown.edges);
+                self.draw_edge.draw(cx, &shown.render.edges);
                 // The cut's outline lies on the plane: it is not clipped by it.
                 if let Some(outline) = section.and_then(|s| s.outline.as_ref()) {
                     self.draw_edge.clip_plane = Vec4f::default();
@@ -1646,9 +1672,16 @@ impl Widget for SolidViewport {
         let clipped = self.state.shown.iter().any(|s| {
             added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
         });
-        if self.state.should_frame_layout(clipped, !self.state.shown.is_empty()) {
-            self.state.fit_sketch_on_layout = false;
-            if !self.state.shown.is_empty() { self.state.fit_pending = false; }
+        let complete_scene = !self.state.shown.is_empty()
+            && self.state.scene_wanted.len() == self.state.shown.len()
+            && self.state.scene_wanted.iter().zip(&self.state.shown).all(|(wanted, shown)| {
+                wanted.id == shown.body.id && Arc::ptr_eq(&wanted.mesh, &shown.body.mesh)
+            });
+        if self.state.should_frame_layout(clipped, complete_scene) {
+            if self.in_sketch() || !self.state.sketches.is_empty() {
+                self.state.fit_sketch_on_layout = false;
+            }
+            if complete_scene { self.state.fit_pending = false; }
             self.state.fit_scene(self.in_sketch());
             self.state.refresh_hover |= self.state.parts_active();
         }
@@ -1692,7 +1725,11 @@ impl Widget for SolidViewport {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
-        if matches!(event, Event::Signal) && self.state.receive_section(cx) { self.area.redraw(cx); }
+        if matches!(event, Event::Signal) {
+            if self.state.take_scene_buffers(cx) { self.publish_scene(cx); }
+            if self.state.receive_section(cx) { self.area.redraw(cx); }
+            if self.state.receive_overlays(cx) { self.area.redraw(cx); }
+        }
         if matches!(event, Event::KeyDown(_) | Event::A11yAction(_) | Event::Scroll(_))
             || matches!(event, Event::MouseDown(m) if !self.area.rect(cx).contains(m.abs)) {
             self.state.last_click_body = None;
@@ -1915,6 +1952,20 @@ impl SolidViewportRef {
         }
     }
 
+    /// A root prepared during Open should participate in the first Fit.
+    pub fn awaiting_open_fit(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.state.fit_pending)
+    }
+
+    /// Part identifiers emitted by picking refer to this generation.
+    pub fn drawn_mesh(&self, id: u64) -> Option<Arc<MeshData>> {
+        self.borrow()?.state.shown.iter().find(|shown| shown.body.id == id).map(|shown| shown.body.mesh.clone())
+    }
+
+    pub fn drawn_cap_section(&self, body: u64) -> Option<Section> {
+        Some(self.borrow()?.state.sections.get(&body)?.section)
+    }
+
     pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool, frame_sketches: bool) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.state.reset_camera(frame_bodies);
@@ -1983,8 +2034,7 @@ mod tests {
         let mut s = State { marked: vec![1], tool: Tool::Move, ..Default::default() };
         s.shown.push(Shown {
             body: SceneBody { id: 1, color: [0; 3], matrix: IDENTITY, mesh: Arc::new(MeshData::default()) },
-            faces: Geometry::new(&mut cx),
-            edges: Geometry::new(&mut cx),
+            render: Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx)),
         });
         assert!(s.highlighted(1));
         assert!(s.pivot().is_none());
@@ -2013,8 +2063,7 @@ mod tests {
                 id: 1, color: [0; 3], matrix: IDENTITY,
                 mesh: Arc::new(MeshData { min: [-10.; 3], max: [10.; 3], ..Default::default() }),
             },
-            faces: Geometry::new(&mut cx),
-            edges: Geometry::new(&mut cx),
+            render: Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx)),
         });
         s.camera.target = [0.; 3];
         assert!(s.toggle_perspective());

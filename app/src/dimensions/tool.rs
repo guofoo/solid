@@ -145,19 +145,18 @@ impl State {
 }
 
 impl App {
-    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, at: P2, pair: bool) {
-        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+    pub(crate) fn dimension_at(&mut self, cx: &mut Cx, projection: &solid_viewport::view::SketchProjection, at: P2, pair: bool) {
         let pick = self
             .s
             .editor
             .as_ref()
             .and_then(|e| self.s.pick_geometry(e.id))
-            .and_then(|g| hit_projected(&g, at, |p| viewport.project_sketch_point(p)));
+            .and_then(|g| hit_projected(&g, at, |p| projection.project(p)));
         let revision = self.s.doc.revision();
-        let datum = hit_datum(at, 8., |p| viewport.project_sketch_point(p));
+        let datum = hit_datum(at, 8., |p| projection.project(p));
         let message = self
             .s
-            .dimension_click(pick, viewport.sketch_plane_hit(at), datum, pair);
+            .dimension_click(pick, projection.hit(at), datum, pair);
         self.status(cx, &message);
         self.document_changed(cx);
         self.dimension_value_focus = revision != self.s.doc.revision();

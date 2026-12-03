@@ -3,6 +3,33 @@
 //! including its damping, independent of unrelated held point coordinates.
 use super::{cad, cartesian::Classes};
 
+/// At an already satisfied pose, each distinct driving radius fixes exactly one
+/// variable. The centres and undimensioned radii remain free.
+pub(super) fn inspect_exact(s: &cad::System) -> Option<cad::Report> {
+    let mut determined = vec![false; s.x.len()];
+    let mut distinct = 0;
+    let mut redundant = Vec::new();
+    for (row, &constraint) in s.constraints.iter().enumerate() {
+        let cad::Constraint::Radius(circle, target) = constraint else { return None };
+        let variable = s.circles[circle.0].r;
+        if s.x[variable] != target { return None; }
+        if std::mem::replace(&mut determined[variable], true) {
+            redundant.push(row);
+        } else {
+            distinct += 1;
+        }
+    }
+    Some(cad::Report {
+        converged: true,
+        iterations: 0,
+        residual: 0.0,
+        dof: s.x.len() - distinct,
+        determined,
+        redundant,
+        failing: Vec::new(),
+    })
+}
+
 pub(super) fn try_size(
     s: &mut cad::System,
     seed: cad::CircleId,
@@ -58,6 +85,23 @@ pub(super) fn try_size(
 mod tests {
     use super::*;
     use cad::Constraint::*;
+
+    #[test]
+    fn exact_round_inspection_agrees_with_qr_for_free_and_duplicate_radii() {
+        let mut s = cad::System::new();
+        let a = s.point([0., 0.]);
+        let b = s.point([10., 0.]);
+        let r = s.circle(a, 2.);
+        let _ = s.circle(b, 3.);
+        s.constrain(Radius(r, 2.));
+        s.constrain(Radius(r, 2.));
+        assert_eq!(inspect_exact(&s), Some(s.solve(&cad::Options::default())));
+        s.constrain(Radius(r, 3.));
+        assert!(inspect_exact(&s).is_none());
+        s.constraints.pop();
+        s.constrain(Fix(a, [0., 0.]));
+        assert!(inspect_exact(&s).is_none());
+    }
 
     #[test]
     fn equal_radii_use_full_sketch_damping_and_leave_unrelated_points_still() {

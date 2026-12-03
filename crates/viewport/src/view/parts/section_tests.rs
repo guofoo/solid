@@ -106,6 +106,7 @@ fn a_ray_through_a_sectioned_shell_hits_the_kept_inner_wall_or_the_wall_thicknes
         mesh.indices.extend([8 + tri[2], 8 + tri[1], 8 + tri[0]]);
     }
     mesh.face_of.extend(inner.face_of.iter().map(|id| id + 6));
+    repack(&mut s.shown[0]);
     cut(&mut s, [0.; 3], axis(2));
     let h = s.pointer_target(window(&s, [1., 2., -7.])).1.unwrap();
     assert_eq!(h.part, Part::Face(7));
@@ -392,6 +393,41 @@ fn dragging_keeps_the_last_complete_section_until_the_worker_publishes_the_new_p
     s.queue_section_offset(Section { point: [0.;3], normal: axis(2) });
     s.change_section(&mut cx, None);
     assert!(s.sections.is_empty() && s.section_scene.is_empty());
+}
+
+#[test]
+fn large_sections_turn_and_drag_without_scanning_triangles_in_the_callback() {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let mut s = scene();
+    s.shown.clear();
+    show(&mut s, 1, cube_grid(64, 16), IDENTITY);
+    let on = Section { point: [0.; 3], normal: axis(0) };
+    let turned = Section { point: [0., 2., 0.], normal: axis(1) };
+    let dragged = Section { point: [0., 4., 0.], ..turned };
+    let count = crate::view::section::CUTS.get();
+    let accept = |s: &mut State, cx: &mut Cx, section: Section| {
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+        while s.sections.get(&1).map(|cut| cut.section) != Some(section) {
+            assert!(std::time::Instant::now() < deadline, "waiting for {section:?} cap");
+            s.receive_section(cx);
+            std::thread::yield_now();
+        }
+        let cut = &s.sections[&1];
+        assert!(Arc::ptr_eq(&cut.mesh, &s.shown[0].body.mesh));
+        assert!(!cut.triangles.is_empty());
+        assert!(cut.triangles.iter().flatten().all(|p| cut.plane.distance(*p).abs() < 1e-8));
+    };
+    s.change_section(&mut cx, Some(on));
+    assert!(s.sections.is_empty());
+    accept(&mut s, &mut cx, on);
+    s.queue_section_offset(Section { point: [3., 0., 0.], ..on });
+    s.change_section(&mut cx, Some(turned));
+    assert!(s.sections.is_empty(), "the previous orientation is still pickable");
+    accept(&mut s, &mut cx, turned);
+    s.queue_section_offset(dragged);
+    assert_eq!(s.sections[&1].section, turned);
+    accept(&mut s, &mut cx, dragged);
+    assert_eq!(crate::view::section::CUTS.get(), count);
 }
 
 #[test]

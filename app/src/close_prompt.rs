@@ -11,6 +11,7 @@ pub(super) enum ClosePrompt {
 
 impl App {
     pub(super) fn request_window_close(&mut self, cx: &mut Cx) -> bool {
+        if self.hold_input(crate::deferred_input::After::Close(Discard::Close)) { return false; }
         // A click on the caption disarms any unrelated discard confirmation.
         if self.s.begin_interaction(Interaction::Request(Discard::Close)) { self.sync_section(cx); }
         self.s.confirm_discard = None;
@@ -28,6 +29,7 @@ impl App {
             return false;
         }
         if cx.key_focus_takes_text() { self.commit_fields(cx, None); }
+        if self.hold_input(crate::deferred_input::After::Close(Discard::Close)) { return false; }
         if !self.s.is_modified() {
             self.clean_close = true;
             return true;

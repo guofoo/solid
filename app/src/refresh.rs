@@ -172,6 +172,7 @@ impl App {
         self.show_revolve_question(cx);
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }
+        self.cancel_stale_hole_points(cx);
     }
 
     /// Only visible roots with a preview can be drawn or picked.
@@ -275,7 +276,19 @@ impl App {
         } else {
             None
         };
-        let panel = single.as_ref().map(|item| s.sketch_panel(item.id)).unwrap_or_default();
+        let panel = single.as_ref().map(|item| {
+            let large_idle = !sketching && features::sketch(&s.doc, item.id).is_some_and(sketch_presentation::large);
+            if large_idle && s.doc.cached_sketch_state(item.id).is_none() {
+                let state = if self.sketch_presentation.inspect(&s.doc, item.id) {
+                    "Inspecting sketch constraints"
+                } else {
+                    "Sketch constraints could not be inspected"
+                };
+                dimensions::Panel { state: state.into(), ..Default::default() }
+            } else {
+                s.sketch_panel(item.id)
+            }
+        }).unwrap_or_default();
         for (path, text) in [(ids!(sketch_state), &panel.state), (ids!(sketch_picks), &panel.picked)] {
             self.ui.widget(cx, path).set_visible(cx, !text.is_empty());
             self.ui.label(cx, path).set_text(cx, text);

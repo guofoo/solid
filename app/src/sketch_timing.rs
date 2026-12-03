@@ -12,9 +12,13 @@ thread_local! { static PENDING: Cell<bool> = const { Cell::new(false) }; }
 pub fn dimension() {
     if solid_engine::sketch_trace::enabled() {
         solid_engine::sketch_trace::mark("dimension");
-        PENDING.set(true);
+        arm_frame();
     }
 }
+
+pub(super) fn arm_frame() { PENDING.set(true); }
+
+pub(super) fn take_frame_request() -> bool { PENDING.replace(false) }
 
 impl App {
     pub(super) fn trace_sketch_frame(&self, cx: &Cx) {
@@ -28,7 +32,7 @@ impl App {
                 );
             }
         }
-        if !PENDING.replace(false) {
+        if !take_frame_request() {
             return;
         }
         if let Some((_, at)) = self
