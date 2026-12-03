@@ -261,6 +261,7 @@ impl Document {
                 sketch: item.name.clone(),
                 usage: SketchPlaneUse::Draw,
                 references: None,
+                outline_bounds: None,
             })
         };
         let mut first = match face(0) {

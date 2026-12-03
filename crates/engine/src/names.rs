@@ -17,6 +17,8 @@ pub struct PickName {
     pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
+    /// A descriptive member of a piece's full sorted border. Never used for matching.
+    pub piece_beside: Option<usize>,
     pub curve_labels: Vec<Option<String>>,
     // Bitwise storage gives finite millimetre coordinates an exact cache key.
     location: PickLocation,
@@ -99,6 +101,7 @@ impl PickName {
             description,
             removed_owners: Default::default(),
             ends: vec![],
+            piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
         }

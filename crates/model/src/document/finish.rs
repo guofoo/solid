@@ -222,7 +222,9 @@ impl Document {
                     }
                 } else if !old.ends.is_empty() && !new.ends.is_empty() && old.ends != new.ends {
                     // A changed boundary can also mean the old piece was trimmed again.
-                    message.push_str(&format!(". It now uses the selected piece of {}.", words(new)));
+                    let mut whole = new.clone();
+                    whole.ends.clear();
+                    message.push_str(&format!(". It now uses the selected piece of {}.", words(&whole)));
                 }
             }
             _ if previous.is_none() || next.is_none() => {

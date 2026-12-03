@@ -59,7 +59,9 @@ impl PickName {
         &self,
         face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
     ) -> Option<String> {
-        self.words_at_border(self.ends.first().map(Vec::as_slice).unwrap_or_default(), face)
+        let border = self.ends.first().map(Vec::as_slice).unwrap_or_default();
+        let side = self.piece_beside.and_then(|index| border.get(index));
+        self.words_at_border(side.map(std::slice::from_ref).unwrap_or(border), face)
     }
 
     pub(crate) fn words_at_border(

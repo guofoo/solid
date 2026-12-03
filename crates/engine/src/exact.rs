@@ -534,9 +534,9 @@ impl Exact {
                 // Matching always uses the complete border, regardless of its description.
                 let side = border.iter().filter(|f| uses[&(&n.faces, *f)] == 1)
                     .min_by_key(|f| f.item != n.faces[0].item);
-                let visible = side.map(std::slice::from_ref).unwrap_or(border);
-                if let Some(words) = n.words_at_border(visible, face_words) { n.description = words; }
+                n.piece_beside = side.and_then(|f| border.binary_search(f).ok());
                 n.ends = vec![border.clone()];
+                explain(n);
             }
         }
         for edge in &mut mesh.part_edges { explain(&mut edge.name); }

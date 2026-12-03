@@ -269,6 +269,12 @@ impl Document {
         };
         Some(Solid::OnFace(Box::new(OnFace {
             source,
+            outline_bounds: if name.ends.is_empty() || !sketch.part_curves.is_empty() {
+                None
+            } else {
+                sketch.free_points().into_iter().map(|(_,p)| [p,p]).chain(sketch.profile().outline_bounds())
+                    .reduce(|[lo, hi], [a, b]| [std::array::from_fn(|i| lo[i].min(a[i])), std::array::from_fn(|i| hi[i].max(b[i]))])
+            },
             name,
             grid: a.grid,
             plane: sketch.plane,

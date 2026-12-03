@@ -634,7 +634,7 @@ impl Document {
                 sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
                     .unwrap_or_else(||format!("Curve {id}"))
             });
-            let up = face_up.or_else(|| {
+            let up = face_up.filter(|_| pick.faces.contains(face)).or_else(|| {
                 let item = owner?;
                 let sign = face.cap_outward_sign()?;
                 let (id,axis) = match &item.kind {
@@ -1111,7 +1111,9 @@ impl Document {
         for f in &mut n.faces { Self::remap_surface(f, ids); }
         for end in &mut n.ends {
             for f in end.iter_mut() { Self::remap_surface(f,ids); }
+            let beside = n.piece_beside.and_then(|index| end.get(index)).cloned();
             end.sort();
+            n.piece_beside = beside.and_then(|side| end.binary_search(&side).ok());
         }
         n.ends.sort();
         if n.faces.len()==2 && n.faces[1]<n.faces[0] {

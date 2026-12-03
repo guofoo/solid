@@ -2,6 +2,21 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.7: a sketch belongs to its part (2026-12-03)
+
+- A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it
+  was drawn on. Extrude and Revolve add to that part by default. Tick **Separate body**
+  for a separate boss. Extrude Cut, Rib and holes at sketch points use the sketch’s stock.
+  File version 39 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
+- **Replace Reference** selects faces on the stock below an existing boss. Attaching a
+  version 37 fixed sketch can also join its standalone boss to the selected part in one Undo.
+- Pick a divided face to see which border distinguishes its piece. When the pieces rejoin,
+  an attached sketch follows the whole face. When the cut returns, the sketch shows the border under its outline.
+  An outline spanning the slot shows both borders and stays on the common plane.
+- When an older file is built, a point-only finish pick can gain a name on the next edit.
+  The original exact stock must identify a single edge or flat face at the saved point.
+  A corner shared by several edges stays a point. Opening or building alone leaves the file as saved.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill

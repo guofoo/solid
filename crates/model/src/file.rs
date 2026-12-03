@@ -286,7 +286,8 @@ impl Document {
         });
         let axis_diameter = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
-        let version = if self.sketches().filter_map(Item::sketch).any(|s| s.fixed_stock.is_some()) { FIXED_STOCK_SINCE }
+        let version = if self.items().iter().any(|i| i.sketch().is_some_and(|s| s.fixed_stock.is_some())
+            || i.pick_names.iter().flatten().any(|n| n.piece_beside.is_some())) { FIXED_STOCK_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind,
             Kind::Hole { radial: Some(_), .. } | Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. })) {
             CYLINDER_HOLE_SINCE
