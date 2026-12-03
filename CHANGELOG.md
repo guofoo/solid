@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.33.1: sketch habits from the fifth by-hand session, and what the README's reader found (2026-12-03)
+## v0.33.2: what the README's reader found, and the seam between the window and the geometry (2026-12-03)
 
 - A Hole can be patterned or mirrored when features follow it. Select **Hole 1** (on a face,
   at a sketch's points, or from a plane) with a Fillet after it and press **Linear Pattern**,
@@ -27,10 +27,14 @@ One entry per version: what a user can now do, and what is known not to work yet
   End list "Choose value". `demos/v0.33.sh` presses the Cut's End list by its new name.
 - The README names what a newcomer meets in the window: Duplicate, Shaded Edges, Marks,
   Both sides, Separate body, Suppressed and Suppress, Remove Feature and New, each as seen
-  on the hidden window. Select Other and Replace or Release Reference were not tried and
-  are not yet named.
+  on the hidden window, and **Select Other** in the right-click menu. Replace Reference and
+  Release Reference were not tried and are not yet named.
 - A test exports the tour's part to STEP, reads it back and builds it again: volume and area
   agree to the digits the window writes (71563.157 mm3).
+- The window now asks the engine and the document what a pick is, what may be a Mirror's
+  plane or a pattern's direction, and what a command built, and no longer works these out
+  for itself (decision N-089); a test fails when it does. Nothing a person sees has changed
+  by this.
 
 **Known problems**
 
@@ -40,10 +44,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   built differently is not known.
 - A body built from triangles still writes its volume to the whole mm3 and its area to the
   whole mm2, more digits than facets of 72 a turn can promise on a round part.
-
-## v0.33.2: the seam between the window and the geometry (2026-12-02)
-
-- The window now shares pick, feature and placement rules with the document and engine. Nothing a person sees has changed.
+- The window still holds some rules of its own: a pattern's default counts and the bounds
+  of its fields, Delete over a selection of several things, and the tolerances of a
+  repaired face.
+- A cylinder's rim is accepted as a Linear Pattern's direction and the pattern then fails.
+  A part turned to 90 degrees about one axis reads differently while it is dragged and in
+  its placement fields.
+- The repeat of a Hole that has features after it was checked by tests, not on the window.
 
 ## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
 
