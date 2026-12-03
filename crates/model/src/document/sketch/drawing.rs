@@ -155,7 +155,7 @@ impl Sketch {
             }
         }
         if inferred.iter().any(|(rank, _)| *rank == 0) {
-            self.leave_out_what_adds_nothing(inferred);
+            self.leave_out_what_adds_nothing(inferred)?;
         }
         for (p, datum) in axis_ties {
             self.tie_to_axis(p, datum, ids)?;
@@ -187,18 +187,23 @@ impl Sketch {
         let id = trial.add_constraint(Constraint::PointOn(p, axis), &mut trial_ids)?;
         let mut g = trial.geometry();
         trial.hold_part(&mut g);
-        if g.check_added_constraints(&[id]).is_ok() {
-            *self = trial;
-            *ids = trial_ids;
+        match g.check_added_constraints(&[id]) {
+            Ok(()) => {
+                *self = trial;
+                *ids = trial_ids;
+                Ok(())
+            }
+            // "Adds nothing" and "could not be made" are two answers (N-095).
+            Err(e) if adds_nothing(&e) => Ok(()),
+            Err(e) => Err(e.message),
         }
-        Ok(())
     }
 
     /// Leave out an inferred relation that the sketch already holds (N-093): a point tied to a
     /// curve is kept before a direction it makes redundant. A tie to a sketch axis is decided
     /// after both, by `tie_to_axis`. Each is checked at the pose as
     /// drawn, against everything else but the inferred relations not yet kept.
-    fn leave_out_what_adds_nothing(&mut self, mut inferred: Vec<(u8, ConstraintId)>) {
+    fn leave_out_what_adds_nothing(&mut self, mut inferred: Vec<(u8, ConstraintId)>) -> Result<(), String> {
         inferred.sort_by_key(|(rank, _)| *rank);
         let mut undecided: HashSet<ConstraintId> = inferred.iter().map(|(_, id)| *id).collect();
         let mut dropped = HashSet::new();
@@ -207,12 +212,21 @@ impl Sketch {
             let mut trial = self.geometry();
             trial.constraints.retain(|(k, _)| !undecided.contains(k) && !dropped.contains(k));
             self.hold_part(&mut trial);
-            if trial.check_added_constraints(&[id]).is_err() {
-                dropped.insert(id);
+            match trial.check_added_constraints(&[id]) {
+                Ok(()) => {}
+                Err(e) if adds_nothing(&e) => { dropped.insert(id); }
+                // A relation the tool promised and could not make is said, never dropped in silence.
+                Err(e) => return Err(e.message),
             }
         }
         self.constraints.retain(|(id, _)| !dropped.contains(id));
+        Ok(())
     }
+}
+
+/// The solver's answer that a relation is already held, as against one it cannot make.
+fn adds_nothing(e: &solid_engine::SolveError) -> bool {
+    e.message.contains("redundant")
 }
 
 impl Document {

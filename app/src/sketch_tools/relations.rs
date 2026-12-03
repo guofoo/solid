@@ -8,7 +8,7 @@ pub struct Placement {
 }
 
 /// The curves a click landed on (N-093), tied to the new point in the same step.
-pub type Ties = [Option<super::on_curve::Tie>; 2];
+pub type Ties = Vec<super::on_curve::Tie>;
 
 fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
     let angle = (b[1] - a[1]).abs().atan2((b[0] - a[0]).abs()).to_degrees();
@@ -73,7 +73,7 @@ impl Relations {
             }
         }
         if placement.point.is_none() && !placement.free {
-            for tie in on.into_iter().flatten() {
+            for tie in on {
                 let relation = tie.relation(i);
                 if !self.inferred.contains(&relation) {
                     self.inferred.push(relation);
@@ -145,7 +145,7 @@ impl Relations {
 
 impl Drawing {
     pub fn place(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
-        self.place_tied(p, reach, at, [None; 2])
+        self.place_tied(p, reach, at, Vec::new())
     }
 
     /// Place a point that lands on the curves `on`; the point is tied to them when the
@@ -153,12 +153,12 @@ impl Drawing {
     pub fn place_tied(&mut self, p: P2, reach: f64, at: Placement, on: Ties) -> Effect {
         let i = self.placements.len();
         self.ties.retain(|(k, _)| *k < i);
-        if on[0].is_some() { self.ties.push((i, on)); }
+        if !on.is_empty() { self.ties.push((i, on)); }
         self.place_untied(p, reach, at)
     }
 
     fn tie(&self, click: usize) -> Ties {
-        self.ties.iter().find(|(k, _)| *k == click).map_or([None; 2], |(_, on)| *on)
+        self.ties.iter().find(|(k, _)| *k == click).map_or_else(Vec::new, |(_, on)| on.clone())
     }
 
     fn place_untied(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
@@ -380,14 +380,14 @@ impl Drawing {
                 let mut corner = links.to_vec();
                 draft.rectangle_sizes(size, &mut corner);
                 if placement.point.is_none() && !placement.free {
-                    corner.extend(draft.tie(0).into_iter().flatten().map(|tie| tie.relation(4)));
+                    corner.extend(draft.tie(0).into_iter().map(|tie| tie.relation(4)));
                 }
                 if let Some(&(at, Placement { point, free: false })) = draft.placements.get(1) {
                     let corners = rectangle_corners(&Outline::Rect { center, size });
                     let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();
                     if let Some(p) = point { corner.push(DrawRelation::Shared(i,p)); }
                     if at == [0.; 2] { corner.push(DrawRelation::Origin(i)); }
-                    if point.is_none() { corner.extend(draft.tie(1).into_iter().flatten().map(|tie| tie.relation(i))); }
+                    if point.is_none() { corner.extend(draft.tie(1).into_iter().map(|tie| tie.relation(i))); }
                 }
                 return match doc.sketch_centre_rectangle(id, center, size, placement.point.filter(|_| !placement.free), !placement.free, &corner) {
                     Ok(_) => "Added Centre Rectangle".into(),

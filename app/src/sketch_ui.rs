@@ -346,7 +346,7 @@ impl App {
         let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
         let span = g.points.iter().flat_map(|(_, p)| p.map(f64::abs)).fold(on.at[0].abs().max(on.at[1].abs()) + 10., f64::max) * 1.1;
         let mut lines = Vec::new();
-        for tie in on.ties.into_iter().flatten() {
+        for &tie in &on.ties {
             match tie {
                 Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
                 Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
@@ -391,8 +391,8 @@ impl App {
     /// places it free (N-093).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
-        let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) else { return status };
-        let words = sketch_tools::on_curve::words(sk, &self.s.doc, e.id, on);
+        let Some(on) = e.on_curve.as_ref() else { return status };
+        let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
         format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
     }
     /// The curve under the pointer has changed: light it, and name it before the first click
