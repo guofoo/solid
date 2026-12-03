@@ -984,11 +984,6 @@ impl Document {
         let mut imported = solid_engine::import_step(text)?;
         let mut doc = Self::new();
         for (name, body) in imported.bodies {
-            // Two solids of one product name become two rows of their own.
-            let given: Vec<&str> = doc.items.iter().map(|i| i.name.as_str()).collect();
-            let name = if given.contains(&name.trim()) {
-                (2..).map(|n| format!("{name} {n}")).find(|n| !given.contains(&n.as_str())).unwrap()
-            } else { name };
             let id = doc.next_id;
             let color = doc.next_color();
             doc.next_id += 1;

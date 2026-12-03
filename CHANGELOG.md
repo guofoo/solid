@@ -121,17 +121,18 @@ releases below found faults that must be repaired first. Until they are, on this
   builds as before. A row that waits names what it waits for: "(waiting)" became
   "(waiting for Extrude 1)"; `demos/v0.14.sh`, `v0.15.sh`, `v0.16.sh` and `v0.22.sh` match
   "(waiting for " where they matched "(waiting)", the same check.
-- `crates/model/tests/imported_step.rs` held two solids of one product name both called
-  "Stock"; they are "Stock" and "Stock 2" now, and the test checks their faces as before.
 - No two rows read the same. Every name goes through one check, `Document::name_in_use`,
   over every row of the tree, features and parts' headings: a rename, a part's heading
   (refused in words, as a feature's rename is), a Duplicate ("Box 1 copy", then "Box 1 copy
-  2"; a copy's copy is "Box 1 copy copy"), a part's default heading (Part 3 when a row is
-  already called Part 2), and two solids of one name in a STEP file ("Bracket", "Bracket 2").
+  2"; a copy's copy is "Box 1 copy copy"), and a part's default heading (Part 3 when a row is
+  already called Part 2).
   Names are compared with the spaces at their ends taken off and their case kept: "box 1"
   reads differently from "Box 1" in the tree, and no name the program makes differs from
   another only in case. A file, or a recovered document, with two rows of one name opens
   and says so once.
+- Known: two solids of one product name in a STEP file still open as two rows of one name,
+  and the Imported status says so once. Naming the second "Bracket 2" on import changed the
+  file a STEP round trip writes (`demos/v0.27.sh`, the plate), so it was undone.
 - Known: the status can end on a waiting row's own answer ("Plane 1 waits for Extrude 1,
   which failed: ...") instead of the part's summary, depending on which answer comes last;
   either names the one failure.
