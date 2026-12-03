@@ -90,8 +90,6 @@ One entry per version: what a user can now do, and what is known not to work yet
 second pass of review I, 2026-12-03) found faults that must be repaired first. Until they
 are, on this build:
 
-- **Delete can remove a Hole you did not mean.** Press Hole, click inside an existing bore
-  (refused, rightly), then press Delete: the existing Hole goes.
 - **Delete can remove or leave what it did not name.** Deleting a Cut whose cutter was
   filleted removes the cutter's box without naming it and leaves a Chamfer on its wall
   failed; deleting the first feature of such a part says the whole part goes and leaves
@@ -105,7 +103,6 @@ are, on this build:
 - Replace Reference between the two bodies of a later Union leaves the cut where it was
   and the cutter elsewhere, so the cut does nothing. Use Pick refuses a face of the same
   part under a joined boss.
-- A pattern of a Hole at two points says "repeated 3 times" for one added copy.
 
 **From the first pass of that review**, the faults that held the tag under decision N-095
 are repaired (v0.33.12 to v0.33.17 below). Still in repair:
@@ -115,6 +112,20 @@ are repaired (v0.33.12 to v0.33.17 below). Still in repair:
   At the start of a round some rows have no "(checking)" yet.
 - Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
   part's name.
+
+## v0.33.18: a refused pick selects nothing (2026-12-03)
+
+- **A pick a tool refuses selects nothing.** Press Hole and click inside an existing bore:
+  the Hole tool says why it cannot drill there, and nothing is selected, so Delete pressed
+  next deletes nothing. Before, the existing Hole was selected and Delete removed it. The
+  same holds for a face Plane refuses (a face that is not flat is refused at the click) and
+  a sketch Revolve refuses.
+- When you leave a tool, by Escape or by another command, what stays selected is only what
+  the tool made while it was open (the Holes the Hole tool drilled), never what was there
+  before.
+- A pattern says how many copies of the feature it made, in the count you typed: a Linear
+  Pattern of count 2 of a Hole at two sketch points says "Hole 1 repeated once" (it was "3
+  times"), though it drills two more holes.
 
 ## v0.33.17: the digits a body can bear (2026-12-03)
 
