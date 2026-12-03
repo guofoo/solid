@@ -290,7 +290,7 @@ fn deleting_a_plane_and_its_unused_sketch_deletes_both_in_either_pick_order() {
         assert!(doc
             .delete_features(&[plane])
             .unwrap_err()
-            .contains("used by Sketch 1"));
+            .contains("was not deleted: Sketch 1 refers to it"));
         let picked = if plane_first {
             [plane, sketch]
         } else {

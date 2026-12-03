@@ -20,6 +20,7 @@ pub(super) enum Target {
     SectionPlane,
     CopyDirection,
     MirrorPlane,
+    RevolveAxis,
     Alternatives,
     ViewBody(ItemId),
     Row(ItemId, bool),
@@ -36,6 +37,8 @@ enum Operation {
     MirrorOn(Option<ItemId>, solid_model::Plane3),
     /// The part's build given up for time is started again (N-088).
     Rebuild(ItemId),
+    /// The axis Revolve waits for (N-088).
+    RevolveAbout(solid_model::RevolveAxis),
     Other,
     PickOther(PickedPart),
     Measure(PickedPart),
@@ -53,6 +56,7 @@ impl State {
             Target::SectionPlane => self.view_section().is_some(),
             Target::CopyDirection => self.editor.as_ref().and_then(|e| e.pending_copy) == Some(sketch_copies::CopyTool::Row),
             Target::MirrorPlane => self.mirror_waiting(),
+            Target::RevolveAxis => self.revolve_waiting(),
             Target::Row(id, heading) => self.selection == [id] && self.headings.contains(&id) == heading,
             Target::Part(hit) => self.picks.iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
         }
@@ -63,7 +67,7 @@ impl State {
         let mut entries = Vec::new();
         match target {
             Target::ViewBody(id) => entries = self.context_entries(Target::Row(id,false)),
-            Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::Alternatives => {}
+            Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
             Target::Space => {
                 entries.push(Entry("Fit", Run(Command::Fit)));
                 for (name, view) in [
@@ -271,6 +275,11 @@ impl App {
         self.show_popup(cx, at, Target::MirrorPlane, entries, None);
     }
 
+    pub(super) fn open_revolve_choices(&mut self, cx: &mut Cx, at: Vec2d, entries: Vec<(String, solid_model::RevolveAxis)>) {
+        let entries = entries.into_iter().map(|(label, axis)| (label, Operation::RevolveAbout(axis))).collect();
+        self.show_popup(cx, at, Target::RevolveAxis, entries, None);
+    }
+
     fn show_popup(&mut self, cx: &mut Cx, at: Vec2d, target: Target, entries: Vec<(String,Operation)>, current: Option<usize>) {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         if let Some(mut menu) = widget.borrow_mut::<TreeMenu>() {
@@ -373,7 +382,7 @@ impl App {
             Target::Part(hit) => {
                 self.command(cx, Command::Part(Some(hit), false));
             }
-            Target::Space | Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::Alternatives => {}
+            Target::Space | Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
         }
         if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
             return true;
@@ -394,6 +403,7 @@ impl App {
                     self.mirror_chosen(cx, reference.is_none().then_some(plane));
                 }
             }
+            Operation::RevolveAbout(axis) => self.revolve_axis_chosen(cx, axis),
             Operation::Run(cmd) => {
                 self.command(cx, cmd);
             }

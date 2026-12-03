@@ -1,6 +1,7 @@
 //! Geometry payloads introduced in version 4.
 use super::{number, numbers};
 use crate::{FacePick, Kind};
+use solid_engine::DrillSide;
 use super::Value;
 
 fn pick_text(p: FacePick) -> String {
@@ -26,7 +27,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed, to_next } => (
+        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed, to_next, side } => (
             "hole",
             format!(
                 r#""source": {source}, "diameter": {diameter:?}, "depth": {}{}, {}{}"#,
@@ -34,8 +35,15 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 if *to_next { r#", "end": "next""# } else { "" },
                 match sketch {
                     // The holes are where the sketch's points are; no coordinates are stored.
-                    Some(sketch) if *reversed => format!(r#""sketch": {sketch}, "reversed": true"#),
-                    Some(sketch) => format!(r#""sketch": {sketch}"#),
+                    Some(sketch) => format!(r#""sketch": {sketch}{}{}"#,
+                        if *reversed { r#", "reversed": true"# } else { "" },
+                        match side {
+                            // Version 33 (N-088): from the side of the part the plane is on.
+                            DrillSide::SketchFacing => "",
+                            DrillSide::PlaneSide(None) => r#", "from": "plane""#,
+                            DrillSide::PlaneSide(Some(true)) => r#", "from": "front""#,
+                            DrillSide::PlaneSide(Some(false)) => r#", "from": "back""#,
+                        }),
                     None => format!(r#""at": {}"#, pick_text(*at)),
                 },
                 write_spec(*spec)
@@ -103,6 +111,18 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                 Some(_) if version < super::HOLE_DIRECTION_SINCE => return Err(format!("needs file version {} for a hole drilled from the other side", super::HOLE_DIRECTION_SINCE)),
                 Some(value) if v.get("sketch").is_some() => value.as_bool().ok_or("needs true or false for the hole's direction")?,
                 Some(_) => return Err("has a direction for a hole that is placed on a face".into()),
+            },
+            // A file before version 33 drills from the side the sketch faces (N-088).
+            side: match v.get("from") {
+                None => DrillSide::SketchFacing,
+                Some(_) if version < super::PLANE_SIDE_SINCE => return Err(format!("needs file version {} for a hole drilled from the side its plane is on", super::PLANE_SIDE_SINCE)),
+                Some(_) if v.get("sketch").is_none() => return Err("has a drilling side for a hole that is placed on a face".into()),
+                Some(from) => match from.as_str() {
+                    Some("plane") => DrillSide::PlaneSide(None),
+                    Some("front") => DrillSide::PlaneSide(Some(true)),
+                    Some("back") => DrillSide::PlaneSide(Some(false)),
+                    _ => return Err("has a hole side that is not \"plane\", \"front\" or \"back\"".into()),
+                },
             },
             at: if v.get("sketch").is_some() && version >= super::SKETCH_HOLES_SINCE {
                 crate::document::UNUSED_ENTRY

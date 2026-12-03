@@ -60,7 +60,25 @@ fn writer_lock(root: &Path) -> io::Result<crate::disk::FileLock> {
     Ok(crate::disk::FileLock(gate))
 }
 
+/// Whether Solid is ending, guarded while the list is written (N-088, finding N13). An
+/// update that has begun writing finishes before the process ends, so a clean end leaves
+/// no working file; one that has not begun is not started.
+#[derive(Default)]
+pub(super) struct Closing(std::sync::Mutex<bool>);
+
+impl Closing {
+    /// Wait for a write under way to end, and let none begin after it.
+    pub(super) fn close(&self) {
+        *self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = true;
+    }
+}
+
+#[cfg(test)]
 pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> {
+    update_until(root, change, &Closing::default())
+}
+
+pub(super) fn update_until(root: &Path, change: Change<'_>, closing: &Closing) -> io::Result<Vec<Entry>> {
     // Readers see a complete old or new list across the rename, even on a
     // read-only volume. Only a writer needs the inter-process lock.
     let gate = if matches!(change, Change::List) {
@@ -102,6 +120,10 @@ pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> 
             write_path(&mut bytes, path)?;
         }
         let entry = root.canonicalize()?.join("recent");
+        let ending = closing.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        if *ending {
+            return Err(io::Error::other("Solid is ending"));
+        }
         solid_model::WriteMode::Replace
             .check_output(&entry, |target, _| {
                 if target != entry || target.is_symlink() {
@@ -112,6 +134,7 @@ pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> 
             })
             .and_then(|output| output.write(&bytes, crate::disk::exchange))
             .map_err(io::Error::other)?;
+        drop(ending);
         sync_dir(root)?;
     }
     drop(gate);

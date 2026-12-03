@@ -38,6 +38,7 @@ mod patterns;
 mod planes;
 use parts::PickedPart;
 mod replacement;
+mod revolve_axis;
 mod rotate;
 mod sections;
 mod sketch_tools;
