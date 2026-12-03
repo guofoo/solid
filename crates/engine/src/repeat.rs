@@ -6,6 +6,7 @@ use crate::{placement_matrix, FacePick, PatternStep, PickName, Plane3, Solid, P3
 pub enum RepeatOperation {
     Pattern { step: PatternStep, count: u32 },
     AlongEdge { name: Box<PickName>, spacing: f64, count: u32 },
+    GridAlongEdge { name: Box<PickName>, spacing: f64, columns: u32, second: P3, rows: u32 },
     Mirror { plane: Plane3, offset: f64, keep: bool },
     OnFace { name: Box<PickName>, offset: f64, keep: bool },
     AboutPick { name: Box<PickName>, angle: f64, count: u32 },
@@ -27,9 +28,12 @@ impl Repeat {
 
     /// The repeat item and copy ordinal distinguish faces made from the same seed.
     pub fn solid_for(self, source: Solid, owner: Option<u64>) -> Option<Solid> {
+        if let RepeatOperation::Pattern { step, count } = self.operation {
+            if let Err(reason) = step.check_grid(count) { return Some(Solid::Invalid(reason.message)); }
+        }
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
-        if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
+        if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::GridAlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
             || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
@@ -75,14 +79,15 @@ impl Repeat {
                 let hole = matches!(*solid, Solid::Hole { .. } | Solid::Holes { .. });
                 let repeated = self.feature(*solid, owner)?;
                 if let Some(item) = owner.filter(|_| hole) {
-                    let slots = match self.operation {
-                        RepeatOperation::Pattern { count, .. } => 0..count,
-                        RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => u32::from(!keep)..2,
+                    let (indices, step) = match self.operation {
+                        RepeatOperation::Pattern { step, count } => (0..count, Some(step)),
+                        RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => (u32::from(!keep)..2, None),
                         _ => return None,
                     };
                     let previous = std::mem::take(&mut tag.hole_instances);
                     let previous = if previous.is_empty() { vec![vec![]] } else { previous };
-                    for slot in slots {
+                    for i in indices {
+                        let slot = step.map_or(i, |step| step.slot(i));
                         for path in &previous {
                             let mut next = path.clone();
                             next.push((item, slot));

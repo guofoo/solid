@@ -10,6 +10,12 @@ pub enum Axis {
 }
 
 impl Axis {
+    fn delta(self, spacing: f64) -> P3 {
+        let mut delta = [0.; 3];
+        delta[self.index()] = spacing;
+        delta
+    }
+
     fn index(self) -> usize {
         match self {
             Self::X => 0,
@@ -17,6 +23,14 @@ impl Axis {
             Self::Z => 2,
         }
     }
+}
+
+/// The independently editable second direction of a linear pattern.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PatternDirection {
+    pub axis: Axis,
+    pub spacing: f64,
+    pub count: u32,
 }
 
 /// The instances to union with the source body, in the feature's frame.
@@ -30,6 +44,8 @@ pub enum PatternKind {
     },
     /// The direction comes from the edge name on the item.
     LinearEdge { spacing: f64, count: u32 },
+    /// A missing first axis uses the edge name on the item.
+    LinearGrid { axis: Option<Axis>, spacing: f64, count: u32, second: PatternDirection },
     CircularPick { angle: f64, count: u32 },
     /// `count` bodies in all, starting with the source and rotating by `angle` degrees about
     /// the line through `center` along `axis`. A partial sweep includes both ends.
@@ -45,7 +61,7 @@ pub enum PatternKind {
 impl PatternKind {
     pub(super) fn name(self) -> &'static str {
         match self {
-            Self::Linear { .. } | Self::LinearEdge { .. } => "Linear Pattern",
+            Self::Linear { .. } | Self::LinearEdge { .. } | Self::LinearGrid { .. } => "Linear Pattern",
             Self::Circular { .. } | Self::CircularPick { .. } => "Circular Pattern",
         }
     }
@@ -53,11 +69,22 @@ impl PatternKind {
     pub fn count(self) -> u32 {
         match self {
             Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::Circular { count, .. } | Self::CircularPick { count, .. } => count,
+            Self::LinearGrid { count, second, .. } => count.saturating_mul(second.count),
         }
     }
 
     pub(crate) fn invalid_property(self) -> Option<&'static str> {
-        if !(2..=200).contains(&self.count()) {
+        if let Self::LinearGrid { axis, spacing, count, second } = self {
+            if !(2..=200).contains(&count) || !(2..=200).contains(&second.count) {
+                return Some("count (each direction must be from 2 to 200)");
+            }
+            if [spacing, second.spacing].iter().any(|s| !s.is_finite() || *s == 0.) {
+                return Some("spacing (each direction must be finite and nonzero)");
+            }
+            if axis == Some(second.axis) {
+                return Some("directions (choose a different Axis 2)");
+            }
+        } else if !(2..=200).contains(&self.count()) {
             return Some("count (must be from 2 to 200)");
         }
         match self {
@@ -76,13 +103,12 @@ impl PatternKind {
 
     fn step(self) -> PatternStep {
         match self {
-            Self::Linear { axis, spacing, .. } => {
-                let mut delta = [0.; 3];
-                delta[axis.index()] = spacing;
-                PatternStep::Linear(delta)
-            }
+            Self::Linear { axis, spacing, .. } => PatternStep::Linear(axis.delta(spacing)),
+            Self::LinearGrid { axis: Some(axis), spacing, count, second } => PatternStep::Grid {
+                first: axis.delta(spacing), second: second.axis.delta(second.spacing), columns: count,
+            },
             // Analytic bounds cannot query a named edge. `bounds` handles this case separately.
-            Self::LinearEdge { .. } | Self::CircularPick { .. } => unreachable!("resolve the picked direction before making copies"),
+            Self::LinearEdge { .. } | Self::LinearGrid { axis: None, .. } | Self::CircularPick { .. } => unreachable!("resolve the picked direction before making copies"),
             Self::Circular { axis, center, angle, count } => {
                 let mut degrees = [0.; 3];
                 degrees[axis.index()] = angle / f64::from(if angle == 360. { count } else { count - 1 });
@@ -95,6 +121,17 @@ impl PatternKind {
     /// the modelling tolerance. Checked when a pattern is made or edited; a file that has one
     /// still opens.
     pub fn too_close(self) -> Option<String> {
+        if let Self::LinearGrid { axis, spacing, second, .. } = self {
+            if axis == Some(second.axis) {
+                return Some("Choose an Axis 2 different from the first axis.".into());
+            }
+            if second.spacing.abs() < solid_engine::SMALLEST_LENGTH {
+                return Some(format!("Second Spacing must be at least {:.6} mm so the copies do not lie on one another", solid_engine::SMALLEST_LENGTH));
+            }
+            return (spacing.abs() < solid_engine::SMALLEST_LENGTH).then(|| {
+                format!("Spacing must be at least {:.6} mm so the copies do not lie on one another", solid_engine::SMALLEST_LENGTH)
+            });
+        }
         match self {
             Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if spacing.abs() < solid_engine::SMALLEST_LENGTH =>
                 Some(format!("Spacing must be at least {:.6} mm so the copies do not lie on one another", solid_engine::SMALLEST_LENGTH)),
@@ -106,7 +143,11 @@ impl PatternKind {
     }
 
     pub(crate) fn uses_pick(self) -> bool {
-        matches!(self, Self::LinearEdge { .. } | Self::CircularPick { .. })
+        self.uses_edge() || matches!(self, Self::CircularPick { .. })
+    }
+
+    pub(crate) fn uses_edge(self) -> bool {
+        matches!(self, Self::LinearEdge { .. } | Self::LinearGrid { axis: None, .. })
     }
 
     pub fn solid(self, source: Box<Solid>) -> Solid {
@@ -118,9 +159,15 @@ impl PatternKind {
 
     pub(super) fn bounds(self, source: [P3; 2]) -> [P3; 2] {
         let last = self.count() - 1;
-        if let Self::LinearEdge { spacing, .. } = self {
-            let pad = spacing.abs() * f64::from(last);
-            return [source[0].map(|x| x - pad), source[1].map(|x| x + pad)];
+        if self.uses_edge() {
+            let (pad, second) = match self {
+                Self::LinearEdge { spacing, count } => (spacing.abs() * f64::from(count - 1), [0.; 3]),
+                Self::LinearGrid { spacing, count, second, .. } =>
+                    (spacing.abs() * f64::from(count - 1), second.axis.delta(second.spacing * f64::from(second.count - 1))),
+                _ => unreachable!(),
+            };
+            return [std::array::from_fn(|i| source[0][i] - pad + second[i].min(0.)),
+                std::array::from_fn(|i| source[1][i] + pad + second[i].max(0.))];
         }
         if matches!(self, Self::CircularPick { .. }) {
             let span: f64 = (0..3).map(|i| (source[1][i] - source[0][i]).powi(2)).sum();
@@ -134,6 +181,10 @@ impl PatternKind {
             bounds = union_bounds(bounds, transform_bounds(position, rotation, source));
         };
         include(last);
+        if let Self::LinearGrid { count, .. } = self {
+            include(count - 1);
+            include(last + 1 - count);
+        }
         if let Self::Circular { axis, center, angle, count } = self {
             // Each corner's projected extrema are the discrete copies nearest
             // the four quadrant crossings, plus the two ends of a partial turn.
@@ -210,6 +261,11 @@ impl Kind {
             Self::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => {
                 let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
                 RepeatOperation::AlongEdge { name: Box::new(name), spacing, count }
+            }
+            Self::Pattern { pattern: PatternKind::LinearGrid { axis: None, spacing, count, second }, .. } => {
+                let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
+                RepeatOperation::GridAlongEdge { name: Box::new(name), spacing, columns: count,
+                    second: second.axis.delta(second.spacing), rows: second.count }
             }
             Self::Pattern { pattern: PatternKind::CircularPick { angle, count }, .. } => {
                 let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked axis.".into())); };
@@ -410,7 +466,7 @@ impl Document {
     /// Edits the pattern parameters, preserving the source. One undo step.
     pub fn set_pattern(&mut self, id: ItemId, pattern: PatternKind) -> bool {
         if pattern.uses_pick() && !self.item(id).is_some_and(|item|
-            matches!(item.kind, Kind::Pattern { pattern: old, .. } if old.uses_pick() && std::mem::discriminant(&old) == std::mem::discriminant(&pattern))
+            matches!(item.kind, Kind::Pattern { pattern: old, .. } if old.uses_pick() && old.uses_edge() == pattern.uses_edge())
                 && item.pick_names.first().and_then(Option::as_ref).is_some()
         ) {
             return false;

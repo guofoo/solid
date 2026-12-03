@@ -424,7 +424,7 @@ impl State {
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } => "Size (mm)".into(),
-            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
+            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. } | solid_model::PatternKind::LinearGrid { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),

@@ -777,7 +777,9 @@ fn lower(
             csg::Op::Mirror { source, plane, center, keep: *keep }
         }
         Solid::Pattern { solid, step, count } => {
-            if !(2..=200).contains(count) { return Err(BuildError::new("Pattern count must be from 2 to 200.")); }
+            step.check_grid(*count)?;
+            let limit = if matches!(step, crate::PatternStep::Grid { .. }) { 4096 } else { 200 };
+            if !(2..=limit).contains(count) { return Err(BuildError::new(format!("Pattern count must be from 2 to {limit}."))); }
             let source = lower(graph, solid, engine, stop, picks)?;
             let mut copies = Vec::new();
             for i in 1..*count {

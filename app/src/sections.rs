@@ -85,6 +85,10 @@ pub(super) fn description(doc: &Document, kind: &Kind) -> String {
 
 impl State {
     pub(super) fn section_job(&mut self, command: Sections) -> Result<Job, String> {
+        self.section_job_with_thickness(command, 6.)
+    }
+
+    fn section_job_with_thickness(&mut self, command: Sections, rib_thickness: f64) -> Result<Job, String> {
         self.pending_sections = None;
         if self.editor.is_some() {
             return Err("Finish the sketch first".into());
@@ -131,7 +135,7 @@ impl State {
                     }
                     _ => return Err("Select a line sketch and its body for Rib.".into()),
                 };
-                let thickness = 6.;
+                let thickness = rib_thickness;
                 let flipped = false;
                 vec![(Kind::Rib {source,sketch,thickness,flipped}, self.doc.rib_candidate(source,sketch,thickness,flipped)?)]
             }
@@ -156,7 +160,17 @@ impl State {
     }
 
     pub(super) fn start_sections(&mut self, command: Sections) -> String {
-        match self.section_job(command) {
+        let job = self.section_job(command);
+        self.start_section_job(command, job)
+    }
+
+    pub(super) fn start_sized_rib(&mut self, thickness: f64) -> String {
+        let job = self.section_job_with_thickness(Sections::Rib, thickness);
+        self.start_section_job(Sections::Rib, job)
+    }
+
+    fn start_section_job(&mut self, command: Sections, job: Result<Job, String>) -> String {
+        match job {
             Ok(job) => {
                 if let Err(reason) = ensure_build_worker(&mut self.section_worker) {
                     self.pending_sections = None;

@@ -4,6 +4,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
+- Start **Sketch Fillet**, **Sketch Mirror**, **Offset**, **Trim**, **Sketch Row**,
+  **Sketch Ring**, **Convert** or a sketch relation before picking its geometry.
+  When the command opens for picks, fill its fields and press Return or Apply to
+  finish. Escape leaves the sketch as it was. You can still select first.
+- **Fillet**, **Chamfer**, **Shell**, **Mirror**, **Linear Pattern**, **Circular Pattern**,
+  **Rib** and **Extrude Cut** can ask for their picks after you press the command.
+- Turn on **Second direction** on a Linear Pattern to make a grid with its own
+  axis, spacing and count. Edit either count on the same feature. Two-direction
+  Linear Patterns save in file version 34. Sketch Row still offers a perpendicular
+  second direction and both settings can be edited by picking a copy.
+- Choose **Mid Plane** in an extrusion's End list to extend it equally on both
+  sides. The first extrusion offers Blind and Mid Plane. Both sides stays available.
+- With **Dimension**, pick two parallel support edges to show their reference
+  distance. Pick one edge and then empty space to show its length.
 - A mirrored or patterned cut that builds exactly with separate cutters stays exact
   when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
   the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.

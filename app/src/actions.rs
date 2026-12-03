@@ -262,6 +262,17 @@ impl App {
                         self.dimension_at(cx, at, additive);
                         continue;
                     }
+                    let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
+                    let additive = additive || gathering;
+                    let gathering_support = self.s.editor.as_ref().is_some_and(|e| e.gathering_support());
+                    if gathering_support {
+                        let message = viewport.sketch_plane_hit(at).and_then(|(p, r)| self.s.pick_source_at(p, r, true, true))
+                            .unwrap_or_else(|| "Pick an edge of the support.".into());
+                        let message = self.s.editor.as_ref().unwrap().pick_progress(message);
+                        self.status(cx, &message);
+                        self.document_changed(cx);
+                        continue;
+                    }
                     let project = |p| viewport.project_sketch_point(p);
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, project);
                     let datum = dimensions::hit_datum(at, 8., project);
@@ -273,11 +284,16 @@ impl App {
                         }).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        let source = pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
+                        let source = !gathering && pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
                         source.then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
                             self.s.pick_source_at(p, r, additive, datum.is_none())
-                        })).flatten().unwrap_or_else(|| self.s.select_sketch(dimensions::prefer_point(pick, datum), additive))
+                        })).flatten().unwrap_or_else(|| {
+                            let hit = dimensions::prefer_point(pick, datum);
+                            if gathering && hit.is_none() { return "No sketch curve or point here.".into(); }
+                            self.s.select_sketch(hit, additive)
+                        })
                     };
+                    let message = self.s.editor.as_ref().map_or(message.clone(), |e| e.pick_progress(message));
                     self.status(cx, &message);
                     self.document_changed(cx);
                 }
@@ -393,6 +409,12 @@ impl App {
         if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
             self.s.doc.set_separate_body(id,separate);
             self.document_changed(cx);
+        }
+        if let (Some(id), Some(enabled)) = (self.s.props_item, self.ui.check_box(cx, ids!(pattern_second)).changed(actions)) {
+            if let Some(message) = patterns::set_second_direction(&mut self.s.doc, id, enabled) {
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
         }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {

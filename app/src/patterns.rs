@@ -7,9 +7,9 @@ use makepad_widgets::*;
 use std::sync::Arc;
 use solid_engine::{BuildError, Built, Engine, Job, Mesh, MeshEngine, PickName, Solid};
 use solid_viewport::Part;
-use solid_model::{Axis, Item, Kind, PatternKind, Plane3};
+use solid_model::{Axis, Item, Kind, PatternDirection, PatternKind, Plane3};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum PatternTool {
     Linear,
     Circular,
@@ -26,9 +26,16 @@ impl PatternTool {
     }
 }
 
-const LINEAR_COUNT: u32 = 3;
-const CIRCULAR_COUNT: u32 = 6;
+pub(super) const LINEAR_COUNT: u32 = 3;
+pub(super) const CIRCULAR_COUNT: u32 = 6;
 const SWEEP: f64 = 360.;
+#[derive(Clone, Copy)]
+pub(super) struct PatternStart {
+    pub count: u32,
+    /// Spacing for a linear pattern, sweep angle for a circular one.
+    pub step: Option<f64>,
+}
+
 const CHOOSE_MIRROR_PLANE: &str = "Pick a flat face or a reference plane, or choose Front, Top or Right for Mirror";
 
 #[derive(Clone, Copy)]
@@ -65,13 +72,13 @@ fn copy_notice<'a>(doc: &'a Document, mut seed: &'a Item, report: solid_engine::
 
 #[derive(Clone)]
 enum Creation {
-    Linear { axis: Axis, spacing: f64 },
-    LinearEdge { name: PickName, spacing: f64 },
-    Circular { on_axis: bool },
+    Linear { axis: Axis, spacing: f64, count: u32 },
+    LinearEdge { name: PickName, spacing: f64, count: u32 },
+    Circular { on_axis: bool, angle: f64, count: u32 },
     Mirror { plane: Plane3, whole_body: bool },
     OnFace(PickName),
     OnPlane(ItemId),
-    AboutPick(PickName),
+    AboutPick { name: PickName, angle: f64, count: u32 },
 }
 
 impl Creation {
@@ -84,9 +91,10 @@ impl Creation {
                 let width = max[0] - min[0];
                 let spacing = if whole_body { (width + 10.).ceil() }
                     else { (width / 6.).round().max(1.) };
-                Self::Linear { axis: Axis::X, spacing }
+                Self::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT }
             }
             PatternTool::Circular => Self::Circular {
+                angle: SWEEP, count: CIRCULAR_COUNT,
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
                     let tolerance = f64::from(f32::EPSILON) * min[i].abs().max(max[i].abs());
@@ -97,20 +105,37 @@ impl Creation {
         }
     }
 
+    fn with_start(mut self, start: Option<PatternStart>) -> Self {
+        if let Some(start) = start {
+            match &mut self {
+                Self::Linear { spacing, count, .. } | Self::LinearEdge { spacing, count, .. } => {
+                    *count = start.count;
+                    if let Some(step) = start.step { *spacing = step; }
+                }
+                Self::Circular { angle, count, .. } | Self::AboutPick { angle, count, .. } => {
+                    *count = start.count;
+                    if let Some(step) = start.step { *angle = step; }
+                }
+                _ => {}
+            }
+        }
+        self
+    }
+
     fn preview(&self, source: Solid, item: &Item, whole_body: bool, mut tag: solid_engine::NodeTag) -> Solid {
         let (kind, pick) = match *self {
             Self::OnPlane(_) => unreachable!("the document applies the reference plane"),
             Self::OnFace(ref name) => (Kind::Mirror {
                 source: item.id, whole_body, plane: Plane3::Yz, offset: 0., keep: true,
             }, Some(name)),
-            Self::AboutPick(ref name) => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::CircularPick { angle: SWEEP, count: CIRCULAR_COUNT } }, Some(name)),
-            Self::LinearEdge { spacing, ref name } => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::LinearEdge { spacing, count: LINEAR_COUNT } }, Some(name)),
-            Self::Linear { axis, spacing } => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } }, None),
-            Self::Circular { .. } => (Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } }, None),
+            Self::AboutPick { ref name, angle, count } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::CircularPick { angle, count } }, Some(name)),
+            Self::LinearEdge { spacing, count, ref name } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::LinearEdge { spacing, count } }, Some(name)),
+            Self::Linear { axis, spacing, count } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Linear { axis, spacing, count } }, None),
+            Self::Circular { angle, count, .. } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle, count } }, None),
             Self::Mirror { plane, whole_body } => (Kind::Mirror { source: item.id, whole_body, plane, offset: 0., keep: true }, None),
         };
         tag.set_display_up([0.,1.,0.]);
@@ -122,14 +147,14 @@ impl Creation {
         match *self {
             Self::OnFace(ref name) => doc.mirror_on_face(body, name.clone()),
             Self::OnPlane(plane) => doc.mirror_on_plane(body, plane),
-            Self::AboutPick(ref name) => doc.pattern_about_pick(body, SWEEP, CIRCULAR_COUNT, name.clone()),
-            Self::LinearEdge { ref name, spacing } => doc.pattern_on_edge(body, spacing, LINEAR_COUNT, name.clone()),
-            Self::Linear { axis, spacing } => {
-                doc.pattern(body, PatternKind::Linear { axis, spacing, count: LINEAR_COUNT })
+            Self::AboutPick { ref name, angle, count } => doc.pattern_about_pick(body, angle, count, name.clone()),
+            Self::LinearEdge { ref name, spacing, count } => doc.pattern_on_edge(body, spacing, count, name.clone()),
+            Self::Linear { axis, spacing, count } => {
+                doc.pattern(body, PatternKind::Linear { axis, spacing, count })
             }
-            Self::Circular { .. } => doc.pattern(
+            Self::Circular { angle, count, .. } => doc.pattern(
                 body,
-                PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT },
+                PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle, count },
             ),
             Self::Mirror { plane, whole_body } => doc.mirror_with_mode(body, plane, 0., true, whole_body),
         }
@@ -139,16 +164,16 @@ impl Creation {
         match *self {
             Self::OnPlane(_) => format!("{name}: {source} across the picked plane, keeping the original"),
             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
-            Self::AboutPick(_) => format!("{name}: {CIRCULAR_COUNT} of {source} about the picked axis"),
-            Self::LinearEdge { spacing, .. } => format!(
-                "{name}: {LINEAR_COUNT} of {source} along the picked edge, {} mm apart", show_number(spacing)
+            Self::AboutPick { count, .. } => format!("{name}: {count} of {source} about the picked axis"),
+            Self::LinearEdge { spacing, count, .. } => format!(
+                "{name}: {count} of {source} along the picked edge, {} mm apart", show_number(spacing)
             ),
-            Self::Linear { axis, spacing } => {
-                format!("{name}: {LINEAR_COUNT} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
+            Self::Linear { axis, spacing, count } => {
+                format!("{name}: {count} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
             }
-            Self::Circular { on_axis } => {
+            Self::Circular { on_axis, angle, count } => {
                 let mut message = format!(
-                    "{name}: {CIRCULAR_COUNT} of {source} about Y through the world origin, over {SWEEP} degrees",
+                    "{name}: {count} of {source} about Y through the world origin, over {angle} degrees",
                 );
                 if on_axis {
                     message.push_str(&format!(
@@ -182,6 +207,7 @@ pub(super) struct Pending {
     revision: u64,
     body: ItemId,
     stage: Stage,
+    start: Option<PatternStart>,
     layout: Option<Arc<std::sync::OnceLock<Option<(usize, f64)>>>>,
     pick_intent: u64,
     selected: Vec<ItemId>,
@@ -193,7 +219,7 @@ impl Pending {
             Stage::Reference(ref pick) => pick.tool,
             Stage::Source(tool, _) => tool,
             Stage::Feature(Creation::Linear { .. } | Creation::LinearEdge { .. }, _) => PatternTool::Linear,
-            Stage::Feature(Creation::Circular { .. } | Creation::AboutPick(_), _) => PatternTool::Circular,
+            Stage::Feature(Creation::Circular { .. } | Creation::AboutPick { .. }, _) => PatternTool::Circular,
             Stage::Feature(Creation::Mirror { .. } | Creation::OnFace(_) | Creation::OnPlane(_), _) => PatternTool::Mirror,
         }
     }
@@ -295,8 +321,18 @@ impl State {
         self.start_pattern_on(tool, None)
     }
 
-    fn start_pattern_on(&mut self, tool: PatternTool, plane: Option<Plane3>) -> String {
-        match self.pattern_job(tool, plane) {
+    pub(super) fn start_configured_pattern(&mut self, tool: PatternTool, start: PatternStart) -> String {
+        self.build_pattern(tool, None, Some(start))
+    }
+
+    pub(super) fn start_pattern_on(&mut self, tool: PatternTool, plane: Option<Plane3>) -> String {
+        self.build_pattern(tool, plane, None)
+    }
+
+    fn build_pattern(&mut self, tool: PatternTool, plane: Option<Plane3>, start: Option<PatternStart>) -> String {
+        let job = if let Some(start) = start { self.configured_pattern_job(tool, plane, Some(start)) }
+            else { self.pattern_job(tool, plane) };
+        match job {
             Ok(job) => {
                 if let Err(reason) = ensure_build_worker(&mut self.modifier_worker) {
                     self.pending_pattern = None;
@@ -337,9 +373,9 @@ impl State {
                                 (PatternTool::Mirror, Part::Face(i)) if mesh.face_info[i as usize].normal.is_some() =>
                                     Creation::OnFace(name),
                                 (PatternTool::Circular, Part::Edge(i)) if mesh.straight_edge(i as usize).is_some() =>
-                                    Creation::AboutPick(name),
+                                    Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
                                 (PatternTool::Circular, Part::Face(i)) if mesh.round_face(i as usize).is_some() =>
-                                    Creation::AboutPick(name),
+                                    Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
                                 (PatternTool::Linear, Part::Edge(index)) => {
                                     let spacing = if whole_body {
                                         let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
@@ -347,12 +383,13 @@ impl State {
                                     } else {
                                         (mesh.edge_info[index as usize].length / 6.).round().max(1.)
                                     };
-                                    Creation::LinearEdge { name, spacing }
+                                    Creation::LinearEdge { name, spacing, count: LINEAR_COUNT }
                                 }
                                 (PatternTool::Mirror, _) => return Err(bad("Pick a flat face to set the mirror plane.")),
                                 (PatternTool::Circular, _) => return Err(bad("Pick a straight edge or a cylindrical face for the pattern axis.")),
                                 _ => return Err(bad("Pick a straight edge for the pattern direction.")),
                             };
+                            let creation = creation.with_start(start);
                             let recipe = creation.preview(seed, &item, whole_body, tag);
                             let _ = saved.set(creation);
                             engine.build_cancellable(&recipe, stop)
@@ -378,7 +415,7 @@ impl State {
                                 None => engine.build_cancellable(&recipe,stop)?,
                             };
                             let choice = solid_engine::HolePlacement::new(&input,matrix,at,name.as_ref())
-                                .and_then(|face| face.linear_row(rotation,diameter,LINEAR_COUNT));
+                                .and_then(|face| face.linear_row(rotation, diameter, start.map_or(LINEAR_COUNT, |s| s.count)));
                             let _ = layout.set(choice);
                             Ok(seed_mesh)
                         });
@@ -405,6 +442,10 @@ impl State {
     }
 
     fn pattern_job(&mut self, tool: PatternTool, mirror_plane: Option<Plane3>) -> Result<Job, String> {
+        self.configured_pattern_job(tool, mirror_plane, None)
+    }
+
+    fn configured_pattern_job(&mut self, tool: PatternTool, mirror_plane: Option<Plane3>, start: Option<PatternStart>) -> Result<Job, String> {
         self.pending_pattern = None;
         self.pending_modifier = None;
         self.mirror_pick = None;
@@ -422,7 +463,7 @@ impl State {
                     self.doc.check_mirror_plane(body, plane)?;
                     self.doc.check_copy_count(body, 2, true)?;
                     let solid = self.doc.mirror_plane_in_history(body, plane, &self.history.omitted_items()).ok_or("This plane could not be resolved")?;
-                    return Ok(self.stage_pattern(body, Stage::Feature(Creation::OnPlane(plane), None), solid));
+                    return Ok(self.stage_pattern(body, Stage::Feature(Creation::OnPlane(plane), None), solid, start));
                 }
             }
         }
@@ -432,7 +473,9 @@ impl State {
         self.check_repeat_insertion(body)?;
         let whole_body = self.doc.default_whole_repeat(body);
         let shown = if self.command_body(body) { body } else { super::combine::root_of(&self.doc, body).ok_or_else(need)?.id };
-        let count = match tool { PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2 };
+        let count = start.map_or_else(|| match tool {
+            PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2,
+        }, |s| s.count);
         self.doc.check_copy_count(body, count, true)?;
         let mut candidates = self.picks.iter().filter(|pick| pick.body == shown && Some(**pick) != selector && match tool {
             PatternTool::Linear => matches!(pick.part, Part::Edge(_)),
@@ -445,7 +488,7 @@ impl State {
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed, creation: Default::default() });
-            return Ok(self.stage_pattern(body, stage, source));
+            return Ok(self.stage_pattern(body, stage, source, start));
         }
         if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
             return Err("The picked part is no longer available. Pick again or select the body.".into());
@@ -469,12 +512,12 @@ impl State {
                 (Stage::Source(tool, mirror_plane), solid)
             }
         };
-        Ok(self.stage_pattern(body, stage, solid))
+        Ok(self.stage_pattern(body, stage, solid, start))
     }
 
-    fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid) -> Job {
+    fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid, start: Option<PatternStart>) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, layout: None, pick_intent: self.pick_intent, selected: self.selection.clone() });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, layout: None, pick_intent: self.pick_intent, selected: self.selection.clone() });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -542,12 +585,12 @@ impl State {
                     let Some(&(axis,spacing)) = layout.get().and_then(Option::as_ref) else {
                         return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
                     };
-                    Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis],spacing }
-                } else { Creation::from_source(tool, &item, &mesh, whole_body, plane) };
+                    Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis], spacing, count: LINEAR_COUNT }
+                } else { Creation::from_source(tool, &item, &mesh, whole_body, plane) }.with_start(pending.start);
                 let solid = creation.preview(self.displayed_solid(body, true)?, &item, whole_body, self.doc.new_feature_tag(tool.label()));
                 let feature_mode = !whole_body;
                 let fallback = feature_mode.then_some(mesh);
-                Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))
+                Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid, None))
             }
             Stage::Feature(creation, fallback) => {
                 if fallback.is_none() {
@@ -590,7 +633,7 @@ impl State {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {
                         let hint = match creation {
-                            Creation::Circular { .. } | Creation::AboutPick(_) => "Move the pattern centre to separate the copies",
+                            Creation::Circular { .. } | Creation::AboutPick { .. } => "Move the pattern centre to separate the copies",
                             Creation::Linear { .. } | Creation::LinearEdge { .. } => "Change the axis or spacing to move the copies",
                             Creation::Mirror { .. } | Creation::OnFace(_) | Creation::OnPlane(_) => "Change the mirror plane or offset to move the copy",
                         };
@@ -646,6 +689,14 @@ pub(super) fn params(item: &Item) -> Vec<(&'static str, String)> {
             ("Axis", axis_name(axis).into()),
             ("Spacing", show_number(spacing)),
             ("Count", count.to_string()),
+        ],
+        Kind::Pattern { pattern: PatternKind::LinearGrid { axis, spacing, count, second }, .. } => vec![
+            (if axis.is_some() { "Axis" } else { "Direction" }, axis.map_or("Edge", axis_name).into()),
+            ("Spacing", show_number(spacing)),
+            ("Count", count.to_string()),
+            ("Axis 2", axis_name(second.axis).into()),
+            ("Second Spacing", show_number(second.spacing)),
+            ("Second Count", second.count.to_string()),
         ],
         Kind::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => vec![
             ("Direction", "Edge".into()),
@@ -714,7 +765,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
 }
 
 fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<String, String> {
-    use PatternKind::{Circular, CircularPick, Linear, LinearEdge};
+    use PatternKind::{Circular, CircularPick, Linear, LinearEdge, LinearGrid};
     if let (CircularPick { angle, count }, 0) = (*pattern, index) {
         let axis = read_axis(text).ok_or("Enter X, Y or Z to replace the picked axis")?;
         *pattern = Circular { axis, center: [0.; 3], angle, count };
@@ -725,12 +776,23 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
         *pattern = Linear { axis, spacing, count };
         return Ok(format!("Axis {}", axis_name(axis)));
     }
+    if let (LinearGrid { spacing, count, second, .. }, 0) = (*pattern, index) {
+        let axis = read_axis(text).ok_or("Axis must be X, Y or Z")?;
+        *pattern = LinearGrid { axis: Some(axis), spacing, count, second };
+        return Ok(format!("Axis {}", axis_name(axis)));
+    }
+    let second_count = matches!(pattern, LinearGrid { .. }) && index == 5;
     Ok(match (pattern, index) {
         (Linear { axis, .. } | Circular { axis, .. }, 0) => {
             *axis = read_axis(text).ok_or("Axis must be X, Y or Z")?;
             format!("Axis {}", axis_name(*axis))
         }
-        (Linear { spacing, .. } | LinearEdge { spacing, .. }, 1) => {
+        (LinearGrid { second, .. }, 3) => {
+            second.axis = read_axis(text).ok_or("Axis 2 must be X, Y or Z")?;
+            format!("Axis 2 {}", axis_name(second.axis))
+        }
+        (Linear { spacing, .. } | LinearEdge { spacing, .. } | LinearGrid { spacing, .. }, 1)
+        | (LinearGrid { second: PatternDirection { spacing, .. }, .. }, 4) => {
             let message = "Spacing must be a finite, nonzero number";
             let value = read_value(text, Quantity::Length).map_err(|error| error.explain(text, || message.into()))?;
             if value == 0. { return Err(message.into()); }
@@ -751,15 +813,42 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
             *angle = value;
             format!("Angle {} degrees", show_number(*angle))
         }
-        (Linear { count, .. } | LinearEdge { count, .. } | CircularPick { count, .. }, 2) | (Circular { count, .. }, 5) => {
+        (Linear { count, .. } | LinearEdge { count, .. } | LinearGrid { count, .. } | CircularPick { count, .. }, 2)
+        | (Circular { count, .. }, 5)
+        | (LinearGrid { second: PatternDirection { count, .. }, .. }, 5) => {
             let message = "Count must be a whole number from 2 to 200";
             let value = read_value(text, Quantity::Count).map_err(|error| error.explain(text, || message.into()))?;
             if !(2. ..=200.).contains(&value) { return Err(message.into()); }
             *count = value as u32;
-            format!("Count {count}")
+            let label = if second_count { "Second Count" } else { "Count" };
+            format!("{label} {count}")
         }
         _ => return Err("Unknown feature field".into()),
     })
+}
+
+pub(super) fn set_second_direction(doc: &mut Document, id: ItemId, enabled: bool) -> Option<String> {
+    let Kind::Pattern { pattern, .. } = doc.item(id)?.kind else { return None; };
+    let (axis, spacing, count) = match pattern {
+        PatternKind::Linear { axis, spacing, count } if enabled => (Some(axis), spacing, count),
+        PatternKind::LinearEdge { spacing, count } if enabled => (None, spacing, count),
+        PatternKind::LinearGrid { axis, spacing, count, .. } if !enabled => (axis, spacing, count),
+        _ => return None,
+    };
+    let pattern = if enabled {
+        let axis2 = if axis == Some(Axis::Z) { Axis::X } else { Axis::Z };
+        PatternKind::LinearGrid { axis, spacing, count, second: PatternDirection {
+            axis: axis2, spacing: spacing.abs(), count: 2,
+        } }
+    } else if let Some(axis) = axis {
+        PatternKind::Linear { axis, spacing, count }
+    } else {
+        PatternKind::LinearEdge { spacing, count }
+    };
+    if let Err(reason) = doc.check_copy_count(id, pattern.count(), false) { return Some(reason); }
+    if !doc.set_pattern(id, pattern) { return Some("The pattern direction could not be changed.".into()); }
+    Some(if enabled { "Set Axis 2, Second Spacing and Second Count for the grid." }
+        else { "The pattern now has one direction." }.into())
 }
 
 pub(super) fn set_keep_original(doc: &mut Document, id: ItemId, keep: bool) -> Option<String> {

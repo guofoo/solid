@@ -98,15 +98,48 @@ pub enum Plane3 {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PatternStep {
     Linear(P3),
+    Grid { first: P3, second: P3, columns: u32 },
     Circular { degrees: P3, center: P3 },
     About { axis: P3, center: P3, degrees: f64 },
 }
 
 impl PatternStep {
-    pub fn placement(self, i: u32) -> (P3, P3) {
-        let i = f64::from(i);
+    pub(crate) fn check_grid(self, count: u32) -> Result<(), BuildError> {
+        let Self::Grid { first, second, columns } = self else { return Ok(()); };
+        if !(2..=200).contains(&columns) || count % columns != 0
+            || !(2..=200).contains(&(count / columns)) || count > 4096
+        {
+            return Err(BuildError::new("A grid needs 2 to 200 copies in each direction and at most 4096 copies total."));
+        }
+        use display::{cross, dot};
+        let separation = cross(first, second);
+        let a = dot(first, first);
+        let b = dot(second, second);
+        if !a.is_finite() || !b.is_finite() || a < SMALLEST_LENGTH.powi(2) || b < SMALLEST_LENGTH.powi(2)
+            || dot(separation, separation) <= 1e-16 * a * b
+        {
+            return Err(BuildError::new("Choose two different grid directions with nonzero spacing."));
+        }
+        Ok(())
+    }
+
+    /// Copy names keep their row and column when either count changes.
+    pub(crate) fn slot(self, i: u32) -> u32 {
+        match self {
+            Self::Grid { columns, .. } => (i / columns) * 200 + i % columns,
+            _ => i,
+        }
+    }
+
+    pub fn placement(self, index: u32) -> (P3, P3) {
+        let i = f64::from(index);
         match self {
             Self::Linear(delta) => (delta.map(|x| i * x), [0.; 3]),
+            Self::Grid { first, second, columns } => {
+                let u = f64::from(index % columns);
+                let v = f64::from(index / columns);
+                (std::array::from_fn(|k| first[k] * u + second[k] * v), [0.; 3])
+            }
             Self::About { axis, center, degrees } => {
                 use display::{cross, dot};
                 let (s, c) = (degrees * i).to_radians().sin_cos();

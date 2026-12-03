@@ -12,6 +12,7 @@ pub struct DraftExtrusion {
     stocks: Vec<ItemId>,
     sketch: ItemId,
     mode: CombineMode,
+    depth: f64,
     omitted: HashSet<ItemId>,
 }
 
@@ -36,6 +37,12 @@ impl DraftExtrusion {
     pub fn with_history(mut self, omitted: HashSet<ItemId>) -> Self {
         self.omitted = omitted;
         self
+    }
+
+    pub fn with_depth(mut self, depth: f64) -> Result<Self, String> {
+        if !valid_height(depth) || depth <= 0. { return Err("Depth must be positive.".into()); }
+        self.depth = depth;
+        Ok(self)
     }
 
     pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
@@ -71,7 +78,7 @@ impl DraftExtrusion {
     fn build_on(&self, stock: ItemId, engine: &mut dyn Engine, stop: &dyn Fn() -> bool, automatic: bool) -> Result<Option<PreparedExtrusion>, BuildError> {
         let Self { revision, document, sketch, mode, omitted, .. } = self;
         let (revision, sketch, mode) = (*revision, *sketch, *mode);
-        let depth = DEFAULT_EXTRUSION_DEPTH;
+        let depth = self.depth;
         let directions: &[f64] = if mode == CombineMode::Union {
             &[depth]
         } else if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
@@ -190,7 +197,7 @@ impl Document {
         self.check_wrap(stock, sketch, true)?;
         if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
         Ok(DraftExtrusion {
-            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, omitted: HashSet::new(),
+            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, depth: DEFAULT_EXTRUSION_DEPTH, omitted: HashSet::new(),
         })
     }
 
@@ -207,7 +214,7 @@ impl Document {
         }
         Ok(DraftExtrusion {
             revision: self.revision(), document: self.build_snapshot(), stocks, sketch,
-            mode: CombineMode::Cut, omitted: HashSet::new(),
+            mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, omitted: HashSet::new(),
         })
     }
 
@@ -268,6 +275,31 @@ impl Document {
     }
 
     pub fn set_extrusion_end(&mut self, id: ItemId, end: ExtrusionEnd, face: Option<solid_engine::PickName>) -> Result<(), String> {
+        self.change_extrusion_end(id, end, None, face)
+    }
+
+    /// Set the selected End and one-sided or mid-plane extent in one undo step.
+    pub fn set_extrusion_end_and_sides(
+        &mut self, id: ItemId, end: ExtrusionEnd, both: bool, face: Option<solid_engine::PickName>,
+    ) -> Result<(), String> {
+        if let Some(Kind::Extrude { height, .. }) = self.item(id).map(|item| &item.kind) {
+            if end != ExtrusionEnd::Blind {
+                return Err("Choose Blind or Mid Plane for this extrusion.".into());
+            }
+            if !self.set_extrude(id, *height, both) && both
+                && self.parent_of(id).and_then(|parent| self.extrusion_settings(parent))
+                    .is_some_and(|s| s.tool == id && matches!(s.end, ExtrusionEnd::UpToFace | ExtrusionEnd::UpToNext))
+            {
+                return Err("Change the End on the Cut or Union before using Mid Plane.".into());
+            }
+            return Ok(());
+        }
+        self.change_extrusion_end(id, end, Some(both), face)
+    }
+
+    fn change_extrusion_end(
+        &mut self, id: ItemId, end: ExtrusionEnd, both: Option<bool>, face: Option<solid_engine::PickName>,
+    ) -> Result<(), String> {
         let settings = self.extrusion_settings(id).ok_or("Select a Cut or Union made by Extrude.")?;
         if end == ExtrusionEnd::ThroughAll && settings.mode != CombineMode::Cut {
             return Err("Through All is available for cuts.".into());
@@ -275,7 +307,7 @@ impl Document {
         if end != ExtrusionEnd::Blind && settings.draft != 0. {
             return Err("This End needs a straight extrusion without draft.".into());
         }
-        if matches!(end, ExtrusionEnd::UpToFace | ExtrusionEnd::UpToNext) && settings.both {
+        if matches!(end, ExtrusionEnd::UpToFace | ExtrusionEnd::UpToNext) && both.unwrap_or(settings.both) {
             return Err("Choose one side for Up to Face or Up to Next.".into());
         }
         let picks = if end == ExtrusionEnd::UpToFace {
@@ -292,12 +324,17 @@ impl Document {
         } else {
             Vec::new()
         };
+        if both.is_some() { self.begin_group(); }
         self.change(id, |item| {
             if let Kind::Combine { end: current, .. } = &mut item.kind {
                 *current = end;
                 item.pick_names = picks;
             }
         });
+        if let Some(both) = both {
+            self.set_extrude(settings.tool, settings.height, both);
+            self.end_group();
+        }
         Ok(())
     }
 

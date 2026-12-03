@@ -17,7 +17,7 @@ pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, Extr
 pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
-pub use patterns::{Axis, PatternKind};
+pub use patterns::{Axis, PatternDirection, PatternKind};
 pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 

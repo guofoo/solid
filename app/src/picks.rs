@@ -131,7 +131,7 @@ impl App {
         }
         let selected = self.s.selection_status();
         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
-        self.status(cx, &message);
+        self.status(cx, &self.s.feature_pick_message(message));
         if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
         self.document_changed(cx);
     }

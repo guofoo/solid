@@ -4,7 +4,7 @@ use solid_model::Kind;
 
 #[derive(Clone, Copy)]
 pub(super) enum Choices {
-    End(CombineMode),
+    End(Option<CombineMode>),
     HoleKind,
     Metric,
     Axis,
@@ -15,10 +15,12 @@ pub(super) enum Choices {
 impl Choices {
     pub(super) fn for_field(kind: &Kind, field: Field) -> Option<Self> {
         Some(match (kind, field) {
-            (Kind::Combine { mode, .. }, Field::ExtrusionEnd) => Self::End(*mode),
+            (Kind::Combine { mode, .. }, Field::ExtrusionEnd) => Self::End(Some(*mode)),
+            (Kind::Extrude { .. }, Field::ExtrusionEnd) => Self::End(None),
             (Kind::Hole { .. }, Field::Size(4)) => Self::HoleKind,
             (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
             (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
+            (Kind::Pattern { pattern: solid_model::PatternKind::LinearGrid { .. }, .. }, Field::Size(3)) => Self::Axis,
             (Kind::Mirror { .. }, Field::Size(0)) => Self::Plane,
             // A plane on picked faces is re-picked, not chosen from the standard three.
             (
@@ -36,16 +38,14 @@ impl Choices {
     fn labels(self, doc: &Document, shown: &str) -> Vec<String> {
         use solid_model::{ExtrusionEnd, HoleKind, Metric};
         let mut labels: Vec<&str> = match self {
-            Self::End(mode) => [
-                ExtrusionEnd::Blind,
-                ExtrusionEnd::ThroughAll,
-                ExtrusionEnd::UpToFace,
-                ExtrusionEnd::UpToNext,
-            ]
-            .into_iter()
-            .filter(|end| *end != ExtrusionEnd::ThroughAll || mode == CombineMode::Cut)
-            .map(|end| end.label())
-            .collect(),
+            Self::End(mode) => {
+                let mut ends = vec![ExtrusionEnd::Blind.label(), extrusion_ends::MID_PLANE];
+                if let Some(mode) = mode {
+                    if mode == CombineMode::Cut { ends.push(ExtrusionEnd::ThroughAll.label()); }
+                    ends.extend([ExtrusionEnd::UpToFace.label(), ExtrusionEnd::UpToNext.label()]);
+                }
+                ends
+            }
             Self::HoleKind => HoleKind::ALL.iter().map(|kind| kind.label()).collect(),
             Self::Metric => Metric::names().collect(),
             Self::Axis => vec!["X", "Y", "Z"],
@@ -81,10 +81,12 @@ pub(super) fn mirror_plane_entries(doc: &Document) -> Vec<(String, Option<ItemId
     entries
 }
 
-pub(super) fn controls() -> [(LiveId, LiveId); 4] {
+pub(super) fn controls() -> [(LiveId, LiveId); 6] {
     [
         (live_id!(param0), live_id!(choice0)),
         (live_id!(param1), live_id!(choice1)),
+        (live_id!(param2), live_id!(choice2)),
+        (live_id!(param3), live_id!(choice3)),
         (live_id!(param4), live_id!(choice4)),
         (live_id!(param5), live_id!(choice5)),
     ]

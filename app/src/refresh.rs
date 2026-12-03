@@ -254,6 +254,7 @@ impl App {
     }
 
     pub(crate) fn refresh_selection_panels(&mut self, cx: &mut Cx) {
+        self.sync_feature_pick(cx);
         let s = &self.s;
         self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.tree_selection());
         let sketching = s.editor.is_some();
@@ -298,6 +299,7 @@ impl App {
                 .label(cx, ids!(position_heading))
                 .set_text(cx, &self.s.position_heading(item.id));
             let extrusion = self.s.doc.extrusion_settings(item.id);
+            let standalone_end = extrusion_ends::standalone_end(&self.s.doc, item.id);
             let shown = !heading && (!sketching || matches!(item.kind, solid_model::Kind::Sketch(_)));
             self.ui.widget(cx, ids!(size_heading)).set_visible(cx, shown);
             let params = if heading { Vec::new() } else if sketching {
@@ -321,6 +323,7 @@ impl App {
                     }
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 }
+                if let Some(end) = standalone_end { params.push(("End", end.into())); }
                 if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
                 params
             };
@@ -361,6 +364,13 @@ impl App {
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, !sketch_hole && (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
             self.ui.widget(cx,ids!(rib_flip)).set_visible(cx,!heading && matches!(item.kind,solid_model::Kind::Rib {..}));
             if let solid_model::Kind::Rib {flipped,..} = item.kind { self.ui.check_box(cx,ids!(rib_flip)).set_active(cx,flipped,Animate::No); }
+            let grid = matches!(item.kind, solid_model::Kind::Pattern { pattern: solid_model::PatternKind::LinearGrid { .. }, .. });
+            let linear = grid || matches!(item.kind, solid_model::Kind::Pattern {
+                pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, ..
+            });
+            let second = self.ui.check_box(cx, ids!(pattern_second));
+            self.ui.widget(cx, ids!(pattern_second)).set_visible(cx, !heading && linear);
+            second.set_active(cx, grid, Animate::No);
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, !heading && whole.is_some());
             if let Some(value) = whole {
@@ -389,7 +399,7 @@ impl App {
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
-                    let default = if extrusion.is_some() && i == 0 { Field::ExtrusionEnd } else { Field::Size(i) };
+                    let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
                     let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),

@@ -184,8 +184,8 @@ volume=(math.pi*r*r+24*48-segment)*10
 with opened(keyhole) as w:
     start(w); w.draw_circle((0,0),'40')
     w.press('Rectangle'); w.point(16,-24); w.point(40,24); w.expect('2 closed outlines')
-    w.press('Trim'); w.point(20,0); w.expect('Trimmed the curve')
-    w.point(16,0); w.expect('1 closed outline, area')
+    w.press('Trim'); w.point(20,0); w.rc('key','c=ReturnKey','wait=1'); w.expect('Trimmed the curve')
+    w.press('Trim'); w.point(16,0); w.rc('key','c=ReturnKey','wait=1'); w.expect('1 closed outline, area')
     w.frame('trimmed-keyhole')
     s=w.finish(volume,['Trim'])
     assert len(s['outlines'])==1 and len(curves(s,'arc'))==1 and len(curves(s,'line'))==5

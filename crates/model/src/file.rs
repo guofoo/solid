@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = SKETCH_PATTERNS_SINCE;
+pub(crate) const VERSION: u64 = LINEAR_GRID_SINCE;
+const LINEAR_GRID_SINCE: u64 = 34;
 const SKETCH_PATTERNS_SINCE: u64 = 31;
 pub(super) const SKETCH_HOLES_SINCE: u64 = 30;
 const CENTRED_HOLE_SINCE: u64 = 29;
@@ -265,7 +266,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if self.sketches().filter_map(Item::sketch).any(|s| !s.patterns.is_empty()) { SKETCH_PATTERNS_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
+            else if self.sketches().filter_map(Item::sketch).any(|s| !s.patterns.is_empty()) { SKETCH_PATTERNS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), .. })) { SKETCH_HOLES_SINCE }
             else if self.items().iter().any(|i| i.pick_names.iter().flatten().any(|n| n.is_centred())) { CENTRED_HOLE_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
@@ -917,7 +919,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     }
     if matches!(kind, Kind::Sketch(ref s) if !s.part_curves.is_empty()) && repaired {
         open_notes.push(format!("{name} has a missing support edge. Replace or release its reference"));
-    } else if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
+    } else if matches!(kind, Kind::Pattern { pattern, .. } if pattern.uses_edge())
         && pick_names.first().and_then(Option::as_ref).is_none() {
         open_notes.push(format!("{name} is missing its picked edge"));
     } else if repaired {

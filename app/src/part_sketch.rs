@@ -143,6 +143,21 @@ impl Support {
         }
     }
 }
+pub(super) fn support_gap(first: &ProjectedEdge, second: &ProjectedEdge) -> Result<f64, &'static str> {
+    let (Some(ProjectedCurve::Line { a, b }), Some(ProjectedCurve::Line { a: c, b: d })) =
+        (first.curve, second.curve) else {
+        return Err("Pick a parallel straight support edge or empty space for the first edge’s length.");
+    };
+    let first_length = distance(a, b);
+    let second_length = distance(c, d);
+    if first_length == 0. || second_length == 0.
+        || (side(c, d, a) - side(c, d, b)).abs() > 1e-8 * first_length * second_length
+    {
+        return Err("Those edges are not parallel. Pick a parallel support edge or empty space for the first edge’s length.");
+    }
+    Ok(side(c, d, a).abs() / second_length)
+}
+
 impl State {
     pub(super) fn display_pose(&self, id: ItemId) -> Option<Arc<SketchGeometry>> {
         let s = self.part_sketches.get(&id)?;
@@ -322,18 +337,24 @@ impl State {
     pub(super) fn dimension_to_source(&mut self) -> String {
         let e = self.editor.as_ref().unwrap();
         let id = e.id;
-        let [edge] = e.source_picks.as_slice() else {
-            return "Pick one sketch point, circle or line and one straight support edge.".into();
-        };
-        if self
-            .part_sketches
-            .get(&id)
-            .is_none_or(|s| !s.edges.contains(edge))
-        {
+        let edges = e.source_picks.as_slice();
+        if self.part_sketches.get(&id).is_none_or(|s| !edges.iter().all(|edge| s.edges.contains(edge))) {
             return EXACT.into();
         }
         let g = self.display_geometry(id).unwrap();
         let result = self.doc.edit_on_part(id, Some(&g), |doc| {
+            if let [first, second] = edges {
+                if e.picked.is_empty() {
+                    let gap = support_gap(first, second)?;
+                    let ids = doc.convert_edges(id, edges, true)?;
+                    let g = doc.sketch_geometry(id).unwrap();
+                    let [point, _] = g.dimension_ends(ids[0]).ok_or("Pick two straight support edges.")?;
+                    return doc.sketch_constrain_many(id, &[Constraint::DistanceToLine(point, ids[1], gap)]);
+                }
+            }
+            let [edge] = edges else {
+                return Err("Pick two parallel support edges, or a sketch point, circle or line and one support edge.".into());
+            };
             if e.picked.is_empty() {
                 let size = match edge.curve {
                     Some(ProjectedCurve::Line {a,b}) => distance(a,b),
