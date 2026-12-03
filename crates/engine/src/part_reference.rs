@@ -3,7 +3,7 @@ mod solve;
 mod seed;
 use crate::display::{cross, dot, sub, unit};
 use crate::{BuildError, Mesh, PickName, SketchFrame, P2, P3};
-pub use solve::{HeldExternal, hold_external, ReferenceSketch};
+pub use solve::{HeldExternal, hold_external, hold_external_with_origin, ReferenceSketch};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ProjectedCurve {
@@ -334,7 +334,7 @@ pub(crate) struct PartLine {
     h: f64,
 }
 impl PartLine {
-    fn through(a: P2, b: P2) -> Option<Self> {
+    pub(crate) fn through(a: P2, b: P2) -> Option<Self> {
         let dx = b[0] - a[0];
         let dy = b[1] - a[1];
         let l = dx.hypot(dy);
@@ -347,7 +347,7 @@ impl PartLine {
             h: n[0] * a[0] + n[1] * a[1],
         })
     }
-    fn distance(self, p: P2) -> f64 {
+    pub(crate) fn distance(self, p: P2) -> f64 {
         self.n[0] * p[0] + self.n[1] * p[1] - self.h
     }
     fn offset(self, d: f64) -> Self {

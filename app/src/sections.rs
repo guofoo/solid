@@ -3,7 +3,7 @@ use super::*;
 use solid_engine::{BuildError, Engine, Solid};
 use solid_model::Kind;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Sections {
     Sweep,
     Loft,
@@ -100,6 +100,9 @@ impl State {
     }
 
     pub(super) fn start_sections(&mut self, command: Sections) -> String {
+        if let Err(reason) = self.finish_sketch_for_feature(command != Sections::Loft, command == Sections::Rib) {
+            return reason;
+        }
         let job = self.section_job(command);
         self.start_section_job(command, job)
     }

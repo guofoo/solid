@@ -77,7 +77,20 @@ pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
 }
 
 pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
-    nearest(g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?))))), 8.).or_else(|| {
+    nearest(g.points.iter().filter_map(|&(id, p)| {
+        let pixel = project(p)?;
+        let distance = length(sub(at, pixel));
+        if distance > POINT_PICK_PIXELS { return None; }
+        // At low zoom even a short edge needs a pickable middle. Reserve a
+        // third of its projected length at each end for its corners.
+        let reach = g.curves.iter().filter_map(|&(_, curve)| {
+            let Curve::Line { a, b } = curve else { return None };
+            let other = if a == id { b } else if b == id { a } else { return None };
+            let span = length(sub(pixel, project(lookup(&g.points, other)?)?));
+            (span > 1e-6).then_some(span / 3.)
+        }).fold(POINT_PICK_PIXELS, f64::min);
+        (distance <= reach).then_some((Pick::Point(id), distance))
+    }), POINT_PICK_PIXELS).or_else(|| {
         nearest(g.curves.iter().filter_map(|&(id, _)| {
             let distance = g.curve_segments(id).ok()?.into_iter().filter_map(|[a, b]| {
                 Some(solid_viewport::math::dist_point_segment_2d(at, project(a)?, project(b)?))
@@ -87,8 +100,18 @@ pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<
     })
 }
 
+const POINT_PICK_PIXELS: f64 = 3.;
+
 pub(super) fn hit_datum(at: P2, reach: f64, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
-    if project([0.; 2]).is_some_and(|p| length(sub(at, p)) <= reach) {
+    hit_datum_with_point_reach(at, reach, reach, project)
+}
+
+pub(super) fn hit_datum_projected(at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
+    hit_datum_with_point_reach(at, 8., POINT_PICK_PIXELS, project)
+}
+
+fn hit_datum_with_point_reach(at: P2, reach: f64, point_reach: f64, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
+    if project([0.; 2]).is_some_and(|p| length(sub(at, p)) <= point_reach) {
         return Some(Pick::Datum(SketchDatum::Origin));
     }
     nearest(SketchDatum::ALL.into_iter().filter_map(|datum| {
@@ -164,7 +187,7 @@ impl State {
                 _ => "Selected construction curve. Press Delete to remove it".into(),
             },
             [Pick::Curve(c)] => format!("Selected {}. Press Delete to remove it", self.doc.sketch_curve_name(e.id, *c).unwrap()),
-            [Pick::Point(p)] => format!("Selected Point {p}"),
+            [Pick::Point(p)] => format!("Selected {}", sk.point_name(*p)),
             [Pick::Datum(datum)] => format!("Selected {}", datum.name()),
             [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
             picks => format!("{} sketch items selected", picks.len()),
@@ -227,11 +250,7 @@ fn foot(p: P2, [a, b]: [P2; 2]) -> P2 {
     [a[0] + t * v[0], a[1] + t * v[1]]
 }
 pub fn value(c: Constraint) -> Option<f64> {
-    use Constraint::*;
-    match c {
-        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Diameter(_,v) | Radius(_, v) | Angle(_, _, v) => Some(v),
-        _ => None,
-    }
+    c.dimension_value()
 }
 
 impl Command {
@@ -339,7 +358,8 @@ pub fn state_note(doc: &Document, id: ItemId) -> String {
         return String::new();
     };
     if features::sketch(doc, id).is_some_and(|sk| sk.points.is_empty()) { return "Empty sketch".into(); }
-    let state = state_text(&doc.item(id).unwrap().name, s.freedom);
+    let mut state = state_text(&doc.item(id).unwrap().name, s.freedom);
+    if let Some(hint) = doc.sketch_free_motion(id) { state.push_str(&format!(". {hint}")); }
     match build_note(doc, id) {
         Some(warning) => format!("{state}. {warning}"),
         None => state,
@@ -370,6 +390,13 @@ impl State {
             return "Edit a sketch first".into();
         };
         let id = e.id;
+        if cmd == Command::Fix && match e.picked.as_slice() {
+            [Pick::Datum(SketchDatum::Origin)] => true,
+            [Pick::Point(p)] => features::sketch(&self.doc, id).and_then(|sk| sk.point_datum(*p)) == Some(SketchDatum::Origin),
+            _ => false,
+        } {
+            return with_state(&self.doc, id, "Origin is already fixed".into());
+        }
         let pose = self.display_pose(id);
         let pairs = cmd == Command::Dimension && e.drawing.tool == SketchTool::Dimension;
         let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
@@ -378,6 +405,14 @@ impl State {
         // truth2: a dimension takes its measure without the solver's noise
         // (fields::without_noise); one that the other relations fix a hair away keeps the measure.
         let rounded = std::cell::Cell::new(false);
+        let apply = |doc: &mut Document, cs: &[Constraint]| {
+            match cs {
+                [dimension, Constraint::Parallel(a, b)] if cmd == Command::Dimension => {
+                    doc.sketch_constrain_dimension(id, *dimension, Some((*a, *b))).map(|key| vec![key])
+                }
+                _ => doc.sketch_constrain_many(id, cs),
+            }
+        };
         let mut result = Err(String::new());
         for shown in [true, false] {
             let constraints = |g: &SketchGeometry, picks: &[Pick]| {
@@ -393,15 +428,15 @@ impl State {
                 self.doc.edit_on_part(id, pose.as_deref(), |doc| {
                     let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
                     let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
-                    doc.sketch_constrain_many(id, &cs)
+                    apply(doc, &cs)
                 })
             } else {
                 let g = self.display_geometry(id).unwrap();
                 constraints(&g, &e.picked).and_then(|cs| {
                     if let Some(pose) = pose.as_deref() {
-                        self.doc.edit_on_part(id, Some(pose), |d| d.sketch_constrain_many(id, &cs))
+                        self.doc.edit_on_part(id, Some(pose), |d| apply(d, &cs))
                     } else {
-                        self.doc.sketch_constrain_many(id, &cs)
+                        apply(&mut self.doc, &cs)
                     }
                 })
             };
@@ -412,17 +447,9 @@ impl State {
                 if cmd == Command::Dimension {
                     self.editor.as_mut().unwrap().picked = vec![Pick::Label(ids[0])];
                 }
-                let solved = self.doc.sketch_state(id).unwrap();
-                let implied = ids.iter().filter(|k| solved.redundant.contains(k)).count();
                 let reference = features::sketch(&self.doc,id).is_some_and(|s| s.constraints.iter().any(|&(k,c)| k == ids[0] && s.is_reference_dimension(c)));
-                let note = if reference { " (reference)" } else if implied == 0 { "" } else if implied == ids.len() {
-                    " (already implied by the other relations)"
-                } else { " (some already implied by the other relations)" };
-                let state = state_text(&self.doc.item(id).unwrap().name, solved.freedom);
-                return match build_note(&self.doc, id) {
-                    Some(warning) => format!("{cmd:?} added{note}. {state}. {warning}"),
-                    None => format!("{cmd:?} added{note}. {state}"),
-                };
+                let note = if reference { " (reference)" } else { "" };
+                return with_state(&self.doc, id, format!("{cmd:?} added{note}"));
             }
             Err(reason) => reason,
         };
@@ -539,7 +566,7 @@ impl State {
             .filter_map(|&p| match p {
                 Pick::Point(p) => {
                     let [u, v] = point(&g, p);
-                    Some(format!("Point {p} at ({}, {})", show_number(u), show_number(v)))
+                    Some(format!("{} at ({}, {})", sk.point_name(p), show_number(u), show_number(v)))
                 }
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
@@ -563,11 +590,19 @@ impl State {
                 let [u, v] = point(&g, *p);
                 vec![("U", show_number(u)), ("V", show_number(v))]
             }
-            [Pick::Label(k)] => lookup(&g.constraints, *k)
-                .filter(|c| !sk.is_reference_dimension(*c))
-                .and_then(value)
-                .map(|v| vec![("Value", crate::fields::full_number(v))]) // truth2: the stored value in full
-                .unwrap_or_default(),
+            [Pick::Label(k)] => {
+                let mut fields = lookup(&g.constraints, *k)
+                    .filter(|c| !sk.is_reference_dimension(*c))
+                    .and_then(value)
+                    .map(|v| vec![("Value", crate::fields::full_number(v))])
+                    .unwrap_or_default();
+                if !fields.is_empty() {
+                    if let Some(diameter) = self.doc.sketch_axis_measure(id, *k) {
+                        fields.push(("Measure as", if diameter { "Diameter" } else { "Radius" }.into()));
+                    }
+                }
+                fields
+            }
             _ => {
                 let o = e
                     .picked_outline(&self.doc)
@@ -590,22 +625,23 @@ pub fn move_point(doc: &mut Document, id: ItemId, p: u32, target: P2) -> String 
     let Some(state) = doc.sketch_state(id) else {
         return "Sketch no longer exists".into();
     };
+    let name = features::sketch(doc, id).unwrap().point_name(p);
     let msg = if !state.free_points.contains(&p) {
-        format!("Point {p} is fully constrained")
+        format!("{name} is fully constrained")
     } else {
         match doc.sketch_move_point(id, p, target) {
             Err(reason) => reason,
             Ok(()) => {
                 let at = lookup(&features::sketch(doc, id).unwrap().points, p).unwrap();
-                point_position_note(p, at, target)
+                point_position_note(&name, at, target)
             }
         }
     };
     with_state(doc, id, msg)
 }
 
-fn point_position_note(p: u32, at: P2, target: P2) -> String {
-    let position = format!("Point {p} at ({}, {})", show_number(at[0]), show_number(at[1]));
+fn point_position_note(name: &str, at: P2, target: P2) -> String {
+    let position = format!("{name} at ({}, {})", show_number(at[0]), show_number(at[1]));
     if length(sub(at, target)) < 1e-6 {
         position
     } else {
@@ -647,9 +683,8 @@ impl State {
     pub fn preview_point_drag(&mut self, target: P2) -> Option<String> {
         let id = self.editor.as_ref()?.id;
         let mut geometry = self.display_geometry(id)?;
-        let rows = geometry.constraints.len();
         let sk = features::sketch(&self.doc, id)?;
-        solid_engine::hold_external(&mut geometry, &sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
+        let held = sk.hold_part(&mut geometry);
         let e = self.editor.as_mut()?;
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
         solid_engine::sketch_trace::mark("drag-move");
@@ -657,11 +692,11 @@ impl State {
         let message = match geometry.inspect(Some((d.point, target))) {
             Ok(solved) => {
                 geometry.apply_solution(&solved);
-                geometry.constraints.truncate(rows);
+                held.restore(&mut geometry);
                 let msg = if solved.free_points.contains(&d.point) {
-                    point_position_note(d.point, point(&geometry, d.point), target)
+                    point_position_note(&sk.point_name(d.point), point(&geometry, d.point), target)
                 } else {
-                    format!("Point {} is fully constrained", d.point)
+                    format!("{} is fully constrained", sk.point_name(d.point))
                 };
                 d.preview = geometry;
                 d.solved = solved;
@@ -669,11 +704,9 @@ impl State {
             }
             Err(reason) => features::sketch(&self.doc, e.id)?.radius_refusal(&reason).unwrap_or(reason.message),
         };
-        Some(format!(
-            "{}. {}",
-            message.trim_end_matches('.'),
-            state_text(&self.doc.item(e.id)?.name, d.solved.freedom)
-        ))
+        let state = state_text(&self.doc.item(e.id)?.name, d.solved.freedom);
+        let hint = sk.free_motion(&d.solved).map_or_else(String::new, |hint| format!(". {hint}"));
+        Some(format!("{}. {state}{hint}", message.trim_end_matches('.')))
     }
     pub fn end_point_drag(&mut self) -> Option<String> {
         let e = self.editor.as_mut()?;

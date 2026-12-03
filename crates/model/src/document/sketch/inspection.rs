@@ -73,6 +73,31 @@ impl Sketch {
             })
             .as_ref()
     }
+    /// Describe one motion the solver's current rank still permits.
+    pub fn free_motion(&self, solved: &Solved) -> Option<String> {
+        if solved.freedom == 0 { return None; }
+        let free = |point| solved.free_points.contains(&point);
+        if let Some((arc, centre)) = self.curves.iter().find_map(|&(id, curve)| {
+            let Curve::Arc { center, start, end, .. } = curve else { return None };
+            (!solved.free_radii.contains(&id) && (free(center) || free(start) || free(end))).then_some((id, center))
+        }) {
+            let name = self.curve_name(arc)?;
+            return Some(if free(centre) { format!("{name} still has a free centre") }
+                else { format!("{name} can still turn about its centre") });
+        }
+        if let Some(&curve) = solved.free_radii.first() {
+            return Some(format!("{} can still change radius", self.curve_name(curve)?));
+        }
+        let &point = solved.free_points.first()?;
+        Some(format!("{} can still move", self.point_name(point)))
+    }
+}
+
+impl Document {
+    pub fn sketch_free_motion(&self, id: ItemId) -> Option<String> {
+        let sketch = self.item(id)?.sketch()?;
+        sketch.free_motion(sketch.inspect()?)
+    }
 }
 
 #[cfg(test)]

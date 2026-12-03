@@ -40,6 +40,22 @@ fn points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels() {
     assert!(picked.is_empty());
 }
 
+#[test]
+fn a_short_side_still_has_a_middle_and_corner_picks_at_each_zoom() {
+    let g = SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [2., 0.]), (3, [10., 10.])],
+        curves: vec![(1, Curve::Line { a: 1, b: 2 })],
+        constraints: vec![],
+    };
+    for zoom in [0.75, 3.6, 20.] {
+        let projection = |[x, y]: P2| Some([x * zoom, y * zoom]);
+        assert_eq!(hit_projected(&g, [zoom, 0.], projection), Some(C(1)));
+        assert_eq!(hit_projected(&g, [0.2, 0.], projection), Some(P(1)));
+        assert_eq!(hit_projected(&g, [10. * zoom + 2.5, 10. * zoom], projection), Some(P(3)));
+        assert_ne!(hit_projected(&g, [10. * zoom + 3.5, 10. * zoom], projection), Some(P(3)));
+    }
+}
+
 fn press(s: &mut State, cmd: Command, picks: &[Pick]) -> String {
     s.editor.as_mut().unwrap().picked = picks.to_vec();
     s.constrain_picked(cmd)
@@ -177,7 +193,7 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
         assert_eq!(before.curves, after.curves);
         assert_eq!(s.editor.as_ref().unwrap().picked, [K(5)]);
         assert!(s.sketch_panel(id).fields.len() == 1);
-        assert!(msg.ends_with("degrees of freedom left"), "{msg}");
+        assert!(msg.contains("degrees of freedom left") && msg.contains("can still"), "{msg}");
     }
     let (mut s, _) = rectangle();
     let before = s.doc.revision();
@@ -189,8 +205,13 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
 fn a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace() {
     let (mut s, id) = rectangle();
     let before = s.doc.to_json();
-    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("Horizontal added (already implied by the other relations)."));
-    assert_eq!(s.doc.sketch_geometry(id).unwrap().constraints.len(), 6);
+    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("The relation is redundant"));
+    assert_eq!(s.doc.to_json(), before);
+    assert!(s.doc.sketch_unconstrain(id, 1));
+    assert!(s.doc.sketch_unconstrain(id, 3));
+    let before = s.doc.to_json();
+    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("Horizontal added."));
+    assert_eq!(s.doc.sketch_geometry(id).unwrap().constraints.len(), 4);
     assert!(s.doc.undo());
     let before_rev = s.doc.revision();
     let before_bad = s.doc.to_json();
@@ -332,7 +353,7 @@ fn the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_secon
     s.delete_sketch_picks();
     s.begin_point_drag(4);
     s.preview_point_drag([20., 22.]);
-    assert!(s.end_point_drag().unwrap().ends_with("1 degree of freedom left"));
+    assert!(s.end_point_drag().unwrap().ends_with("1 degree of freedom left. Point 5 can still move"));
     assert!(length(sub(point(&s.doc.sketch_geometry(id).unwrap(), 5), [20., 15.])) < 1e-5);
     check(&s, 32000.);
     let before = s.doc.to_json();
@@ -386,7 +407,7 @@ fn the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_comman
     );
     let note = app.ui.label(&cx, ids!(sketch_status)).text();
     assert!(
-        note.contains("extruded") && note.ends_with("Sketch 1 has 3 degrees of freedom left"),
+        note.contains("extruded") && note.ends_with("Sketch 1 has 3 degrees of freedom left. Point 1 can still move"),
         "{note}"
     );
     assert_eq!(
@@ -433,7 +454,7 @@ fn live_point_dragging_changes_only_the_preview_and_release_is_one_undo_step() {
         assert_eq!(s.doc.volume_of(body), Some(24000.));
     }
     let msg = s.end_point_drag().unwrap();
-    assert!(msg.ends_with("4 degrees of freedom left"), "{msg}");
+    assert!(msg.ends_with("4 degrees of freedom left. Point 1 can still move"), "{msg}");
     assert!(s.doc.revision() > rev);
     assert!(length(sub(point(&s.doc.sketch_geometry(id).unwrap(), 3), [75., 55.])) < 1e-6);
     assert!(s.doc.undo());
@@ -663,8 +684,9 @@ fn repeated_relations_keep_distinct_button_names_in_the_panel() {
 fn the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let (mut s, id) = rectangle();
-    for _ in 0..8 {
-        press(&mut s, Command::Horizontal, &[C(1)]);
+    for n in 0..8 {
+        let point = s.doc.sketch_add_point(id, [10. + n as f64 * 5., 70.], &[]).unwrap();
+        s.doc.sketch_constrain(id, Constraint::Fix(point)).unwrap();
     }
     app.s = s;
     app.document_changed(&mut cx);
@@ -806,7 +828,7 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
         assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "80");
         let msg = app.ui.label(&cx, ids!(status)).text();
         assert!(
-            msg.contains(reason) && msg.ends_with("3 degrees of freedom left"),
+            msg.contains(reason) && msg.ends_with("3 degrees of freedom left. Point 1 can still move"),
             "{msg}"
         );
         assert_eq!(app.s.doc.to_json(), saved);
@@ -835,6 +857,12 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         ("Fix", vec![P(2)], Fix(2)),
     ] {
         let (mut s, id) = rectangle();
+        let release = match expected {
+            Horizontal(_) | Parallel(..) => Some(1),
+            Vertical(_) | Perpendicular(..) => Some(2),
+            _ => None,
+        };
+        if let Some(release) = release { assert!(s.doc.sketch_unconstrain(id, release)); }
         s.doc
             .sketch_add(
                 id,
@@ -879,9 +907,7 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         assert_eq!(app.s.doc.revision(), rev);
         app.s.editor.as_mut().unwrap().picked = picks;
         let status = click(&mut cx, &mut app);
-        let implied = app.s.doc.sketch_state(id).unwrap().redundant.contains(&app.s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().0);
-        let note = if implied { " (already implied by the other relations)" } else { "" };
-        assert!(status.starts_with(&format!("{button} added{note}.")), "{status}");
+        assert!(status.starts_with(&format!("{button} added.")), "{status}");
         assert_eq!(
             app.s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().1,
             expected
@@ -1093,7 +1119,7 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
         key_code: KeyCode::Delete, modifiers: Default::default(), is_repeat: false, time: 0.,
     }));
     let status = app.ui.label(&cx, ids!(status));
-    assert_eq!(status.text(), "Removed Length 2. Sketch 1 has 1 degree of freedom left");
+    assert_eq!(status.text(), "Removed Length 2. Sketch 1 has 1 degree of freedom left. Point 3 can still move");
 
     // Lay out the viewport to hit-test real mouse events without a native window.
     let view = app.ui.widget(&cx, ids!(viewport));
@@ -1129,7 +1155,7 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
     send(&mut cx, &mut app, Event::MouseDown(MouseDownEvent { abs: at(40.), button, window_id, modifiers,
         time: 40., handled: Default::default() }));
     for y in [41., 43., 46., 49., 50.] { send(&mut cx, &mut app, moved(y)); }
-    let expected = "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left";
+    let expected = "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left. Point 3 can still move";
     assert_eq!(status.text(), expected);
     assert_eq!(point(&app.s.doc.sketch_geometry(id).unwrap(), 3), [80., 40.]);
     send(&mut cx, &mut app, Event::MouseUp(MouseUpEvent { abs: at(50.), button, window_id, modifiers, time: 51. }));
@@ -1426,8 +1452,10 @@ fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
     assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
     s.selection = vec![sketch];
     s.edit_sketch();
-    assert_eq!(press(&mut s, Command::Parallel, &[C(1), C(3)]),
-        "Parallel added (already implied by the other relations). Sketch 1 has 4 degrees of freedom left");
+    let before = s.doc.to_json();
+    let note = press(&mut s, Command::Parallel, &[C(1), C(3)]);
+    assert!(note.starts_with("The relation is redundant") && note.contains("4 degrees of freedom left"), "{note}");
+    assert_eq!(s.doc.to_json(), before);
 }
 
 #[test]
@@ -1602,12 +1630,12 @@ fn a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it() {
 }
 
 #[test]
-fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction() {
+fn picking_an_oblique_circle_uses_eight_layout_points_for_the_curve_and_three_for_its_centre() {
     let mut g = SketchGeometry::default();
     g.points.push((1, [0., 0.]));
     g.curves.push((1, Curve::Circle { center: 1, radius: 100. }));
     let project = |p: P2| Some([p[0], 0.1 * p[1]]);
-    for (at, want) in [([40., 30.], None), ([2., 7.], Some(P(1))),
+    for (at, want) in [([40., 30.], None), ([2., 2.], Some(P(1))), ([2., 7.], Some(C(1))),
         ([40., 0.], None), ([40., 10.], Some(C(1))), ([108.1, 0.], None)] {
         assert_eq!(hit_projected(&g, at, project), want, "{at:?}");
     }
@@ -1676,18 +1704,54 @@ fn dimension_with_an_empty_selection_stops_the_drawing_tool() {
 fn the_dimension_tool_pairs_points_and_parallel_lines_and_stays_active() {
     let (mut s, _) = rectangle();
     s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
-    assert!(s.dimension_click(Some(C(1)), None, None, false).starts_with("Dimension added"));
+    let prior = s.doc.revision();
+    assert!(s.dimension_click(Some(C(1)), None, None, false).contains("empty space for length"));
+    assert_eq!(s.doc.revision(), prior);
+    assert!(s.dimension_click(None, None, None, false).starts_with("Dimension added"));
     assert_eq!(s.editor.as_ref().unwrap().drawing.tool, SketchTool::Dimension);
 
     let (mut s, id) = rectangle();
     s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
-    assert!(s.dimension_click(Some(C(1)), None, None, true).contains("second line"));
+    assert!(s.dimension_click(Some(C(1)), None, None, false).contains("another line"));
     assert!(s.dimension_click(Some(C(3)), None, None, false).starts_with("Dimension added"));
     assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)|
         matches!(c, Constraint::DistanceToLine(_, 3, v) if (*v - 40.).abs() < 1e-7)));
     assert!(s.dimension_click(Some(P(1)), None, None, false).contains("another point"));
     assert!(s.dimension_click(Some(P(3)), None, None, false).starts_with("Dimension added"));
     assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| matches!(c, Constraint::Distance(1,3,_))));
+}
+
+#[test]
+fn an_axis_dimension_uses_the_label_side_and_offers_radius_or_diameter() {
+    use solid_model::{LooseCurve, SketchPoint::At};
+    for far in [false, true] {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        let guide = s.doc.sketch_add_curve(id, LooseCurve::Line {
+            a: At([0., -10.]), b: At([0., 20.]),
+        }).unwrap();
+        s.doc.sketch_constrain(id, Constraint::Vertical(guide)).unwrap();
+        let p = s.doc.sketch_add_point(id, [12., 3.], &[]).unwrap();
+        s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
+        assert!(s.dimension_click(Some(P(p)), None, None, false).contains("another point"));
+        let revision = s.doc.revision();
+        assert!(s.dimension_click(Some(C(guide)), None, None, false).contains("Click to place"));
+        assert_eq!(s.doc.revision(), revision);
+        let at = [if far { -8. } else { 8. }, 5.];
+        s.dimension_click(None, Some((at, 0.1)), None, false);
+        let [K(key)] = s.editor.as_ref().unwrap().picked[..] else { panic!("no dimension selected") };
+        let measure = |s: &State| s.doc.sketch_axis_measure(id, key);
+        assert_eq!(measure(&s), Some(far));
+        assert_eq!(s.sketch_panel(id).fields, [
+            ("Value", if far { "24" } else { "12" }.into()),
+            ("Measure as", if far { "Diameter" } else { "Radius" }.into()),
+        ]);
+        let points = s.doc.sketch_geometry(id).unwrap().points;
+        fields::apply_field(&mut s.doc, id, Field::AxisMeasure(key), if far { "Radius" } else { "Diameter" });
+        assert_eq!(measure(&s), Some(!far));
+        assert_eq!(s.doc.sketch_geometry(id).unwrap().points, points);
+    }
 }
 
 #[test]

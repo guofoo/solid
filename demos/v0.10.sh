@@ -530,7 +530,7 @@ press Pick
 plain_click 30 10
 expect_picked "Point 3 at (30, 10)"
 press Fix
-expect_status "Fix added. Sketch 2 has 1 degree of freedom left"
+expect_status "Fix added. Sketch 2 has 1 degree of freedom left. Point 4 can still move"
 plain_click 30 20
 expect_picked "Line 2, 20 mm"
 press Dimension

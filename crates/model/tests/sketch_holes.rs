@@ -10,6 +10,44 @@ const W: f64 = 100.;
 const H: f64 = 10.;
 const D: f64 = 60.;
 
+#[test]
+fn a_mixed_mirror_drills_the_reflected_point_and_moves_it_with_its_seed() {
+    use solid_model::{SketchDatum, SketchPatternMember as Member};
+    let mut plate = plate_with_sketch();
+    let sketch = plate.sketch;
+    let axis = plate.doc.sketch_datum(sketch, SketchDatum::VerticalAxis).unwrap();
+    let seed = plate.doc.sketch_add_point(sketch, [25., 10.], &[]).unwrap();
+    plate.doc.sketch_add(sketch, solid_engine::Outline::Circle { center: [18., -12.], radius: 3. }).unwrap();
+    let geometry = plate.doc.sketch_geometry(sketch).unwrap();
+    let (curve, circle) = *geometry.curves.last().unwrap();
+    let on_axis = plate.doc.sketch_add_point(sketch, [0., 18.], &[]).unwrap();
+    let revision = plate.doc.revision();
+    for bad in [on_axis, circle.center().unwrap()] {
+        assert!(plate.doc.sketch_mirror_members(sketch, &[Member::Point(bad), Member::Curve(curve)], axis).is_err());
+        assert_eq!(plate.doc.revision(), revision);
+    }
+    assert!(plate.doc.undo());
+    let copied = plate.doc.sketch_mirror_members(sketch, &[Member::Curve(curve), Member::Point(seed)], axis).unwrap();
+    let [Member::Curve(_), Member::Point(copy)] = copied[..] else { panic!("wrong members: {copied:?}") };
+    let assert_points = |doc: &Document, u: f64| {
+        let positions = doc.sketch_hole_points(sketch);
+        assert_eq!(positions.len(), 2);
+        for (id, x) in [(seed, u), (copy, -u)] {
+            let at = positions.iter().find(|r| r.0 == id).unwrap().1;
+            assert!((at[0] - x).abs() < 1e-6 && (at[1] - 10.).abs() < 1e-6, "{at:?}");
+        }
+    };
+    assert_points(&plate.doc, 25.);
+    let hole = plate.doc.hole_at_sketch_points(plate.plate, sketch, HoleSpec::default(), 6., None).unwrap();
+    let expected = W * H * D - 2. * PI * 9. * H;
+    assert!(close(plate.body(hole).volume, expected));
+    plate.doc.sketch_move_point(sketch, seed, [30., 10.]).unwrap();
+    assert_points(&plate.doc, 30.);
+    assert!(close(plate.body(hole).volume, expected));
+    let reopened = Document::from_json(&plate.doc.to_json()).unwrap();
+    assert_points(&reopened, 30.);
+}
+
 fn counterbore_m5() -> (HoleSpec, f64) {
     HoleSpec::preset(HoleKind::Counterbore, Metric::named("M5").unwrap())
 }

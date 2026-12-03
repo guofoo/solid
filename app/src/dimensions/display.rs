@@ -138,6 +138,14 @@ impl<'a> Curves<'a> {
             }
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
+            DiameterToLine(p, axis, v) => {
+                let near = at(p);
+                let centre = foot(near, self.line(axis));
+                let direction = sub(centre, near);
+                let far = [centre[0] + direction[0], centre[1] + direction[1]];
+                let anchor = along(far, direction, (v * 0.12).clamp(1., 6.));
+                (anchor, format!("Ø{}", show_number(v)), guides::linear([near, far], anchor))
+            }
             Angle(a, b, v) => {
                 let entry = self.geometry.arc_angle_rays(a, b);
                 let lines = entry.unwrap_or_else(|| [self.line(a), self.line(b)]);

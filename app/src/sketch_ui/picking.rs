@@ -90,7 +90,7 @@ impl PickCommand {
         });
         match self {
             Self::Fillet => "Pick a corner to round it. Enter a Radius to change the size.",
-            Self::Copy(CopyTool::Mirror) => "Pick curves to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.",
+            Self::Copy(CopyTool::Mirror) => "Pick curves or free-standing points to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.",
             Self::Copy(CopyTool::Offset) if !picks.is_empty() => "Enter the signed distance in Size and press Return to offset the chain.",
             Self::Copy(CopyTool::Offset) => "Enter a signed distance in Size. Click a curve to offset its chain.",
             Self::Copy(CopyTool::Row) => "Pick curves to copy or free-standing points. For Line, pick the direction line last. Press Return or Apply Row.",

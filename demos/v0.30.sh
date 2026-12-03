@@ -173,9 +173,12 @@ def key(w, key):
 def toggle(w,name):
     assert 'handled:' in w.rc('ui','act',f'q=role=check_box name="{name}"','toggle','wait=1')
 
-def dimension(w, *picks):
+def dimension(w, *picks, place=None):
     for i, (u,v) in enumerate(picks):
         point(w,u,v,shift=i==0 and len(picks)==2)
+    if place is not None:
+        w.expect('empty space for length')
+        point(w,*place)
     w.expect('Dimension added')
 
 def save(w,path):
@@ -193,10 +196,10 @@ with opened(rect,'centre') as w:
     w.expect('Outline added')
     w.press('Dimension')
     w.expect('Dimension: click')
-    dimension(w,(16,-33))
+    dimension(w,(16,-33),place=(16,-48))
     w.expect('Length 1 =')
     w.enter(2,'100')
-    dimension(w,(52,17))
+    dimension(w,(52,17),place=(68,17))
     w.expect('Length 2 =')
     w.enter(2,'70')
     dimension(w,(0,0),(16,-33))

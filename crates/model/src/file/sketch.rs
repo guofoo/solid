@@ -245,6 +245,9 @@ fn write_constraint(out: &mut String, c: Constraint) {
         DistanceToLine(p, c, v) => {
             write!(out, r#""type": "distance_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
         }
+        DiameterToLine(p, c, v) => {
+            write!(out, r#""type": "diameter_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
+        }
         Angle(a, b, v) => write!(out, r#""type": "angle", "a": {a}, "b": {b}, "value": {v:?}"#),
     };
 }
@@ -302,6 +305,7 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
+        Some("diameter_to_line") if version >= super::AXIS_DIAMETER_SINCE => DiameterToLine(field("point")?, field("curve")?, value()?),
         Some("angle") => Angle(field("a")?, field("b")?, value()?),
         _ => return Err("has an unknown constraint type".into()),
     })

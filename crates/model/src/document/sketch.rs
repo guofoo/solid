@@ -267,7 +267,7 @@ impl Sketch {
             Fix(p) => points.extend([p]),
             TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _)
             | HorizontalPoints(a, b) | VerticalPoints(a, b) => points.extend([a, b]),
-            ArcContact(p,l) | Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
+            ArcContact(p,l) | Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) | DiameterToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
             }
@@ -386,16 +386,20 @@ impl Sketch {
         let &(_, c) = self.constraints.iter().find(|(k, _)| *k == id)?;
         self.constraint_label(id, c)
     }
+    pub fn point_name(&self, id: PointId) -> String {
+        self.point_datum(id).map_or_else(|| format!("Point {id}"), |datum| datum.name().into())
+    }
+
     pub fn constraint_label(&self, id: ConstraintId, c: Constraint) -> Option<String> {
         use Constraint::*;
         let curve = |k| self.curve_name(k).unwrap_or_else(|| format!("Curve {k}"));
         if self.datum_fix(c) { return None; }
-        let point = |p| if self.datum_ids()[0] == Some(p) { "Origin".into() } else { format!("Point {p}") };
+        let point = |p| self.point_name(p);
         let number = || self.dimension_numbers[&id];
         let label = match c {
-            Fix(p) => format!("Fix: Point {p}"),
+            Fix(p) => format!("Fix: {}", point(p)),
             Coincident(a, b) => format!("Coincident: {}, {}", point(a), point(b)),
-            FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
+            FilletCorner(p, c, _) => format!("Corner: {} on {}", point(p), curve(c)),
             ArcContact(p,c) | PointOn(p, c) => format!("Point on: {}, {}", point(p), curve(c)),
             Horizontal(c) => format!("Horizontal: {}", curve(c)),
             Vertical(c) => format!("Vertical: {}", curve(c)),
@@ -407,6 +411,9 @@ impl Sketch {
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
             DistanceToLine(p, c, v) => format!("Distance {} to {} = {} mm", point(p), curve(c), shown(v)),
             Midpoint(p,l) => format!("Midpoint: {}, {}", point(p), curve(l)),
+            Symmetric(a,b,l) if [a,b].iter().any(|&p| self.datum_ids()[0] == Some(p)) => {
+                format!("Symmetric: {} and {} about {}", point(a), point(b), curve(l))
+            }
             Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
             TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
             TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
@@ -414,6 +421,7 @@ impl Sketch {
             VerticalPoints(a,b) => format!("Vertical: {}, {}", point(a), point(b)),
             OffsetRadius(a,b,d) => format!("Offset: {} from {}, {} mm",curve(b),curve(a),shown(d)),
             Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
+            DiameterToLine(_,_,v) => format!("Diameter {} = Ø{} mm", number(), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
         };
@@ -555,7 +563,15 @@ impl Document {
         if prior.curves != sketch.curves || prior.outlines != sketch.outlines || prior.construction != sketch.construction {
             sketch.find_outlines(&mut next_outline)?;
         }
+        let explicit = matches!(preference, Some(SketchEdit::Relations(_)));
         let profile = sketch.solve(preference, first)?;
+        if explicit {
+            let added: Vec<_> = sketch.constraints.iter()
+                .map(|&(id, _)| id).filter(|&id| u64::from(id) >= first[2]).collect();
+            let mut geometry = sketch.geometry();
+            sketch.hold_part(&mut geometry);
+            geometry.check_added_constraints(&added).map_err(|e| e.message)?;
+        }
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
         }
@@ -627,12 +643,32 @@ impl Document {
     pub fn sketch_constrain(&mut self, sketch: ItemId, c: Constraint) -> Result<ConstraintId, String> {
         Ok(self.sketch_constrain_many(sketch, &[c])?[0])
     }
+    /// A measured gap keeps straight sides parallel when they are not held that way yet.
+    pub fn sketch_constrain_dimension(
+        &mut self, sketch: ItemId, dimension: Constraint, parallel: Option<(CurveId, CurveId)>,
+    ) -> Result<ConstraintId, String> {
+        if let Some((a, b)) = parallel {
+            let s = self.sketch(sketch).ok_or("Pick a sketch.")?;
+            let mut g = s.geometry();
+            s.hold_part(&mut g);
+            if g.needs_parallel(a, b).map_err(|e| e.message)? {
+                // Locate first, then keep both lines pointing the same way. The
+                // parallel relation is implicit in the dimension operation.
+                return Ok(self.sketch_constrain_many(sketch, &[dimension, Constraint::Parallel(a, b)])?[0]);
+            }
+        }
+        self.sketch_constrain(sketch, dimension)
+    }
     /// Apply one toolbar operation to several entities in a single solve and undo step.
     pub fn sketch_constrain_many(
         &mut self,
         sketch: ItemId,
         constraints: &[Constraint],
     ) -> Result<Vec<ConstraintId>, String> {
+        let source = self.sketch(sketch).ok_or("The selected item is not a sketch.")?;
+        if constraints.iter().any(|&c| c.dimension_value().is_none() && source.operands_are_external(c)) {
+            return Err("The relation is redundant. The part already holds the picked geometry.".into());
+        }
         let (added, changed) = self.edit_sketch(sketch, Some(SketchEdit::Relations(constraints)), |s, ids| {
             constraints.iter().map(|&c| s.add_constraint(c, ids)).collect()
         })?;
@@ -663,14 +699,41 @@ impl Document {
         let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
-                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
+                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
                     *v = value
                 }
                 _ => return Err(format!("Constraint {id} is not a driving dimension.")),
             }
-            Ok(matches!(c, Diameter(..)))
+            Ok(matches!(c, Diameter(..) | DiameterToLine(..)))
         })?;
         if diameter && changed { self.name_last_edit("Change Diameter"); }
+        Ok(())
+    }
+
+    /// Change the way a distance across a revolve axis is written. Its physical
+    /// offset is unchanged and the stable ID still selects the same dimension.
+    pub fn sketch_set_axis_measure(&mut self, sketch: ItemId, id: ConstraintId, diameter: bool) -> Result<(), String> {
+        if self.sketch_axis_measure(sketch, id).ok_or("Pick a dimension to a centreline.")? == diameter {
+            return Ok(());
+        }
+        self.edit_sketch(sketch, None, |s, _| {
+            let (_, c) = s.constraints.iter_mut().find(|(key, _)| *key == id).unwrap();
+            *c = match *c {
+                Constraint::DistanceToLine(p, axis, radius) if (2. * radius).is_finite() => {
+                    Constraint::DiameterToLine(p, axis, 2. * radius)
+                }
+                Constraint::DiameterToLine(p, axis, diameter) => Constraint::DistanceToLine(p, axis, 0.5 * diameter),
+                _ => return Err("The diameter is too large to store.".into()),
+            };
+            let kind = names::dimension_kind(*c);
+            let number = s.dimension_numbers.get(&id);
+            if s.constraints.iter().any(|&(other, c)| other != id && names::dimension_kind(c) == kind
+                && s.dimension_numbers.get(&other) == number) {
+                s.dimension_numbers.remove(&id);
+            }
+            Ok(())
+        })?;
+        self.name_last_edit("Change how the axis dimension is shown");
         Ok(())
     }
     /// Commit a finished drag. A fixed point stays where it is and creates no undo step.

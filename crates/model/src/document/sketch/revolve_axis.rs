@@ -47,6 +47,28 @@ impl Sketch {
 }
 
 impl Document {
+    /// Authored centrelines and the axis of an existing Revolve take radial dimensions.
+    pub fn is_axis_dimension_guide(&self, sketch: ItemId, axis: RevolveAxis) -> bool {
+        let Some(s) = self.sketch(sketch) else { return false };
+        if self.parent_of(sketch).and_then(|id| self.revolve_axis(id)) == Some(axis) {
+            return true;
+        }
+        matches!(axis, RevolveAxis::Line(curve) if s.is_construction(curve)
+            && !s.guides.contains(&curve) && !s.is_part_curve(curve)
+            && matches!(s.curve(curve), Some(Curve::Line { .. })))
+    }
+
+    /// The Radius or Diameter setting is offered only for dimensions to these axes.
+    pub fn sketch_axis_measure(&self, sketch: ItemId, id: ConstraintId) -> Option<bool> {
+        let s = self.sketch(sketch)?;
+        let (_, constraint) = *s.constraints.iter().find(|r| r.0 == id)?;
+        match constraint {
+            Constraint::DiameterToLine(..) => Some(true),
+            Constraint::DistanceToLine(_, line, _) if self.is_axis_dimension_guide(sketch, s.named_axis(Some(line))) => Some(false),
+            _ => None,
+        }
+    }
+
     /// The straight lines drawn in a sketch that Revolve can turn about, oldest first.
     pub fn revolve_centrelines(&self, sketch: ItemId) -> Vec<CurveId> {
         self.sketch(sketch).map(Sketch::centrelines).unwrap_or_default()

@@ -467,7 +467,7 @@ expect_status "Pick: click an outline to edit it"
 view_click 100 0
 expect_picked "Line 1, 60 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 1 degree of freedom left"
+expect_status "Dimension added. Sketch 1 has 1 degree of freedom left. Point 3 can still move"
 expect_picked "Length 1 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 view_click 300 -60
@@ -495,14 +495,14 @@ press Pick
 view_click 100 -75
 expect_picked "Circle 1, diameter 10 mm"
 press Dimension
-expect_status "The driving dimension is redundant. Conflicts with Diameter 1 = 10 mm. Sketch 1 has 2 degrees of freedom left"
+expect_status "The driving dimension is redundant. Conflicts with Diameter 1 = 10 mm. Sketch 1 has 2 degrees of freedom left. Point 6 can still move"
 view_click 75 -75
 expect_status "Selected Point 6"
 expect_picked "Point 6 at (15, 15)"
 shift_view_click 0 -60
 expect_status "2 sketch items selected"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 1 degree of freedom left"
+expect_status "Dimension added. Sketch 1 has 1 degree of freedom left. Point 6 can still move"
 expect_field "$VALUE_FIELD" value 15
 view_click 75 -75
 shift_view_click 100 0
@@ -564,7 +564,7 @@ CHECK="7 remove the height"
 press "Length 2 = 40 mm"
 expect_status "Length 2 = 40 mm"
 key Delete
-expect_status "Removed Length 2. Sketch 1 has 1 degree of freedom left"
+expect_status "Removed Length 2. Sketch 1 has 1 degree of freedom left. Point 3 can still move"
 expect_state "Under-constrained: 1 degree of freedom"
 expect_rows "$ROWS_NO_HEIGHT"
 frame under-constrained
@@ -577,11 +577,11 @@ for v in 41 43 46 49 50; do
     set -- $(vxy $(sxy 80 $v))
     pointer_moves "$1" "$2"
 done
-expect_status "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left"
+expect_status "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left. Point 3 can still move"
 expect "the sketch while dragging" "2 closed outlines, area 3121.46 mm2" outlines
 frame dragging
 pointer_up "$1" "$2"
-expect_status "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left"
+expect_status "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left. Point 3 can still move"
 expect "the sketch" "2 closed outlines, area 3921.46 mm2" outlines
 expect_rows "$ROWS_NO_HEIGHT"
 sketch_click 80 50
@@ -599,7 +599,7 @@ expect "the sketch" "2 closed outlines, area 3121.46 mm2" outlines
 press Redo
 expect "the sketch" "2 closed outlines, area 3921.46 mm2" outlines
 press "Finish Sketch"
-expect "the note beside the status" "An under-constrained sketch can still be extruded. Sketch 1 has 1 degree of freedom left" sketch_note
+expect "the note beside the status" "An under-constrained sketch can still be extruded. Sketch 1 has 1 degree of freedom left. Point 3 can still move" sketch_note
 press "Extrude 1"
 expect "the measure line" "80 x 10 x 50 mm, volume $V80x50 mm3" measure
 frame body-80x50

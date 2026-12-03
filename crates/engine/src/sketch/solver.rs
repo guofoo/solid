@@ -31,6 +31,8 @@ pub enum Constraint {
     Length(CurveId, f64),
     Distance(PointId, PointId, f64),
     DistanceToLine(PointId, CurveId, f64),
+    /// A turned profile's diameter, twice the perpendicular distance to its axis.
+    DiameterToLine(PointId, CurveId, f64),
     Radius(CurveId, f64),
     /// Interior angle at a shared vertex, otherwise directed CCW, in degrees.
     Angle(CurveId, CurveId, f64),
@@ -264,6 +266,7 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            DiameterToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v * 0.5)?),
             HorizontalPoints(a, b) => K::DistanceY(self.point(a)?, self.point(b)?, 0.),
             VerticalPoints(a, b) => K::DistanceX(self.point(a)?, self.point(b)?, 0.),
             Midpoint(p, l) => K::Midpoint(self.point(p)?, self.line(l)?),
@@ -426,6 +429,34 @@ pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Res
 }
 
 impl SketchGeometry {
+    /// The endpoint of a straight segment parallel to a proposed dimension axis.
+    pub fn axis_dimension_endpoint(&self, curve: CurveId, axis: [P2; 2]) -> Option<PointId> {
+        let Curve::Line { a, b } = self.curves.iter().find(|r| r.0 == curve)?.1 else { return None };
+        let at = |p| self.points.iter().find(|r| r.0 == p).map(|r| r.1);
+        let (p, q) = (at(a)?, at(b)?);
+        let line = crate::part_reference::PartLine::through(axis[0], axis[1])?;
+        let span = (p[0] - q[0]).hypot(p[1] - q[1]);
+        ((line.distance(p) - line.distance(q)).abs() <= span * 1e-8).then_some(a)
+    }
+
+    /// The measured radius, and whether a label lies across the axis from its source.
+    pub fn axis_dimension_measure(&self, point: PointId, axis: [P2; 2], label: P2) -> Option<(f64, bool)> {
+        let at = self.points.iter().find(|r| r.0 == point)?.1;
+        let line = crate::part_reference::PartLine::through(axis[0], axis[1])?;
+        let distance = line.distance(at);
+        Some((distance.abs(), distance * line.distance(label) < 0.))
+    }
+
+    /// Whether an optional parallel relation would add a hold to a measured gap.
+    pub fn needs_parallel(&self, a: CurveId, b: CurveId) -> Result<bool, SolveError> {
+        let (mut adapter, _) = build_system(self, false)?;
+        let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
+        let before = adapter.system.solve(&options).dof;
+        let row = adapter.constraint(Constraint::Parallel(a, b), self, false)?;
+        adapter.system.constrain(row);
+        Ok(adapter.system.solve(&options).dof < before)
+    }
+
     /// Inspect committed geometry, including coordinates stored by older versions.
     pub fn inspect(&self, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
         solve(self, drag, Purpose::Inspect, Holds::default())
@@ -448,6 +479,51 @@ impl SketchGeometry {
     pub fn redundant_new_dimensions(&self, first: ConstraintId) -> Vec<ConstraintId> {
         solve(self, None, Purpose::Edit(u64::from(first)), Holds::default())
             .map_or_else(|_| Vec::new(), |solved| solved.redundant)
+    }
+
+    /// Check an explicit edit at its solved pose. The base includes every
+    /// existing constraint and temporary support hold, regardless of row order.
+    pub fn check_added_constraints(&self, added: &[ConstraintId]) -> Result<(), SolveError> {
+        let (mut adapter, implicit) = build_system(self, false)?;
+        let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
+        let mut proposed = Vec::with_capacity(added.len());
+        let mut index = 0_usize;
+        adapter.system.constraints.retain(|&row| {
+            let current = index;
+            index += 1;
+            if let Some(i) = current.checked_sub(implicit) {
+                let (id, constraint) = self.constraints[i];
+                if added.contains(&id) {
+                    proposed.push((constraint, row));
+                    return false;
+                }
+            }
+            true
+        });
+        if proposed.is_empty() {
+            return Ok(());
+        }
+        let mut prior = adapter.system.solve(&options);
+        for (constraint, row) in proposed {
+            let duplicate = adapter.system.constraints.contains(&row);
+            let dimension = constraint.dimension_value().is_some();
+            let implied_at_extremum = dimension && circle_extrema_imply(&adapter.system, &prior, row, &options);
+            adapter.system.constrain(row);
+            let with = adapter.system.solve(&options);
+            if duplicate || with.dof >= prior.dof || implied_at_extremum {
+                return Err(SolveError {
+                    message: if dimension {
+                        "The driving dimension is redundant."
+                    } else {
+                        "The relation is redundant. The sketch already holds it."
+                    }.into(),
+                    collapsed_curve: None,
+                    failing: vec![],
+                });
+            }
+            prior = with;
+        }
+        Ok(())
     }
 
     /// Try one candidate with the listed points held at their input positions. The caller
@@ -528,8 +604,7 @@ impl SketchGeometry {
                 }
             }
         }
-        use Constraint::*;
-        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..));
+        let dimension = |c: &Constraint| c.dimension_value().is_some();
         let dimensions: Vec<_> = found.iter().filter(|(_, c)| dimension(c)).map(|(id, _)| *id).collect();
         if dimensions.is_empty() {
             found.into_iter().map(|(id, _)| id).collect()
@@ -555,6 +630,42 @@ impl SketchGeometry {
         }
         Ok(())
     }
+}
+
+// At a round's exact extremum the circle row has no derivative along the
+// tangent. If the normal coordinates and radius are fixed, the tangent
+// coordinate still equals the centre's. Use this fact to check a driver's
+// value without turning the inferred equality into an authored relation.
+fn circle_extrema_imply(system: &cad::System, report: &cad::Report, row: cad::Constraint, options: &cad::Options) -> bool {
+    let mut equalities = Vec::new();
+    for &constraint in &system.constraints {
+        let cad::Constraint::PointOnCircle(point, round) = constraint else { continue };
+        let circle = system.circles[round.0];
+        if !report.determined[circle.r] { continue; }
+        let radius = system.radius(round);
+        let p = system.at(point);
+        let c = system.at(circle.center);
+        for normal in 0..2 {
+            let tangent = 1 - normal;
+            if report.determined[system.points[point.0] + normal]
+                && report.determined[system.points[circle.center.0] + normal]
+                && ((p[normal] - c[normal]).abs() - radius).abs() <= 8. * f64::EPSILON * radius
+                && (p[tangent] - c[tangent]).abs() <= 8. * f64::EPSILON * radius
+            {
+                equalities.push(if normal == 0 {
+                    cad::Constraint::DistanceY(point, circle.center, 0.)
+                } else {
+                    cad::Constraint::DistanceX(point, circle.center, 0.)
+                });
+            }
+        }
+    }
+    if equalities.is_empty() { return false; }
+    let mut augmented = system.clone();
+    augmented.constraints.extend(equalities);
+    let before = augmented.solve(options).dof;
+    augmented.constrain(row);
+    augmented.solve(options).dof == before
 }
 
 #[derive(Clone, Copy)]
@@ -722,9 +833,7 @@ fn redundant_ids(
         let Some(user_index) = index.checked_sub(implicit) else { continue };
         let (id, c) = sketch.constraints[user_index];
         if let Some(first) = dimensions_from {
-            use Constraint::*;
-            if u64::from(id) < first
-                || !matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..))
+            if u64::from(id) < first || c.dimension_value().is_none()
             {
                 continue;
             }
@@ -742,7 +851,7 @@ fn redundant_ids(
         // constraint, demand evidence that removing it makes the new row independent:
         // losing our proof of redundancy alone doesn't implicate that constraint.
         if !matches!(purpose, Purpose::ExplainRepeat(_))
-            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::Diameter(..) | Constraint::DistanceToLine(..))
+            && c.dimension_value().is_some()
             && !dimension_implied(system, index, options) {
             continue;
         }
@@ -757,7 +866,7 @@ fn redundant_ids(
     // report a hold as redundant instead of the distance it implies.
     for (index, &(id, c)) in sketch.constraints.iter().enumerate() {
         if dimensions_from.is_some_and(|first| u64::from(id) < first)
-            || !matches!(c, Constraint::Distance(..) | Constraint::DistanceToLine(..)) || redundant.contains(&id) {
+            || !matches!(c, Constraint::Distance(..) | Constraint::DistanceToLine(..) | Constraint::DiameterToLine(..)) || redundant.contains(&id) {
             continue;
         }
         if locus_defines_distance(system, implicit + index) {

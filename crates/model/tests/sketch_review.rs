@@ -5,6 +5,57 @@ fn sketch() -> (Document, ItemId) {
     let s = d.add_sketch(Plane::Xy);
     (d, s)
 }
+#[test]
+fn the_clevis_keeps_its_free_arc_end_and_refuses_implied_edits() {
+    let mut d = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-6/clevis-v1.solid")).unwrap();
+    let freedom = d.sketch_state(3).unwrap().freedom;
+    assert_eq!(freedom, 1);
+    assert!(d.sketch_free_motion(3).unwrap().contains("Arc 1"));
+    let before = d.to_json();
+    let revision = d.revision();
+    for c in [Tangent(6, 5), Tangent(5, 6), Length(5, 20.)] {
+        let attempt = d.sketch_constrain(3, c);
+        assert!(matches!(attempt, Err(ref message) if message.contains("redundant")), "{c:?}: {attempt:?}");
+        assert_eq!(d.revision(), revision);
+        assert_eq!(d.to_json(), before);
+        assert_eq!(d.sketch_state(3).unwrap().freedom, freedom);
+    }
+    d.sketch_constrain(3, Tangent(6, 3)).unwrap();
+    assert_eq!(d.sketch_state(3).unwrap().freedom, 0);
+    assert!(d.undo());
+    assert_eq!(d.sketch_state(3).unwrap().freedom, freedom);
+}
+
+#[test]
+fn independent_hub_diameters_round_trip_and_the_bore_can_change_without_the_flange() {
+    let mut d = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-6/hub-v1.solid")).unwrap();
+    let s = 1;
+    let original = d.sketch_geometry(s).unwrap();
+    assert!(original.constraints.contains(&(14, DistanceToLine(7, 6, 10.))));
+    let older = Document::from_json(&d.to_json()).unwrap();
+    assert_eq!(older.sketch_geometry(s).unwrap(), original);
+    for key in [7, 9, 14] { assert!(d.sketch_unconstrain(s, key)); }
+    let bore = d.sketch_constrain(s, DiameterToLine(1, 7, 20.)).unwrap();
+    let flange = d.sketch_constrain(s, DiameterToLine(2, 7, 90.)).unwrap();
+    d.sketch_constrain(s, DiameterToLine(4, 7, 45.)).unwrap();
+    let original = d.profile_of(s).unwrap();
+    d.sketch_set_axis_measure(s, flange, false).unwrap();
+    assert_eq!(d.sketch_axis_measure(s, flange), Some(false));
+    assert_eq!(d.profile_of(s).unwrap(), original);
+    d.sketch_set_axis_measure(s, flange, true).unwrap();
+    assert_eq!(d.profile_of(s).unwrap(), original);
+    let json = d.to_json();
+    let mut opened = Document::from_json(&json).unwrap();
+    assert_eq!(opened.to_json(), json);
+    assert!(json.contains("\"diameter_to_line\""));
+    opened.sketch_set_dimension(s, bore, 25.).unwrap();
+    let g = opened.sketch_geometry(s).unwrap();
+    for (id, radius) in [(1, 12.5), (2, 45.), (3, 45.), (4, 22.5), (5, 22.5), (6, 12.5)] {
+        assert!((g.points.iter().find(|r| r.0 == id).unwrap().1[0] - radius).abs() < 1e-6);
+    }
+    assert!(opened.undo());
+    assert_eq!(opened.profile_of(s).unwrap(), original);
+}
 fn polygon(p: &[[f64; 2]]) -> Outline {
     Outline::Path { start: p[0], segments: p[1..].iter().map(|&to| Segment::Line { to }).collect() }
 }
@@ -78,10 +129,12 @@ fn the_vertical_axis_builds_the_same_torus_on_either_side_and_rechecks_edits() {
     }
 }
 #[test]
-fn adding_an_implied_dimension_refuses_the_whole_edit_but_an_implied_relation_is_allowed() {
+fn adding_an_implied_dimension_or_relation_refuses_the_whole_edit() {
     let (mut d, s) = sketch();
     d.try_sketch_add(s, Outline::Rect { center: [5., 5.], size: [10., 10.] }).unwrap();
-    d.sketch_constrain(s, Parallel(1, 3)).unwrap();
+    let before_relation = d.to_json();
+    assert!(d.sketch_constrain(s, Parallel(1, 3)).unwrap_err().contains("redundant"));
+    assert_eq!(d.to_json(), before_relation);
     d.sketch_constrain(s, Length(1, 10.)).unwrap();
     let before = d.to_json();
     let rev = d.revision();

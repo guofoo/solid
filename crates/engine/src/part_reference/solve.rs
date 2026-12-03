@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Clone, Debug, PartialEq)]
 pub struct ReferenceSketch {
     pub geometry: SketchGeometry,
+    pub origin: Option<u32>,
     pub curves: Vec<(CurveId, Option<u32>, PickName)>,
     pub outlines: Vec<Vec<CurveId>>,
     pub dimensions: Vec<(u32, String)>,
@@ -20,7 +21,7 @@ impl Constraint {
             Fix(p) => (vec![p], vec![]),
             Coincident(a, b) | Distance(a, b, _) | TranslationX(a, b, _) | TranslationY(a, b, _)
             | HorizontalPoints(a, b) | VerticalPoints(a, b) => (vec![a, b], vec![]),
-            PointOn(p, c) | DistanceToLine(p, c, _) | Midpoint(p, c) | ArcContact(p, c) => (vec![p], vec![c]),
+            PointOn(p, c) | DistanceToLine(p, c, _) | DiameterToLine(p, c, _) | Midpoint(p, c) | ArcContact(p, c) => (vec![p], vec![c]),
             FilletCorner(p, c, q) => (vec![p, q], vec![c]),
             Symmetric(p, q, c) => (vec![p, q], vec![c]),
             Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) | Diameter(c, _) => (vec![], vec![c]),
@@ -33,7 +34,7 @@ impl Constraint {
         use Constraint::*;
         match self {
             Length(_, v) | Radius(_, v) | Diameter(_, v) | Angle(_, _, v) | Distance(_, _, v)
-            | DistanceToLine(_, _, v) => Some(v),
+            | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) => Some(v),
             _ => None,
         }
     }
@@ -41,12 +42,13 @@ impl Constraint {
 
 /// True when every point and curve the relation reads belongs to the part (N-075):
 /// the part already fixes them, so the relation constrains nothing.
-pub fn reads_only_part(g: &SketchGeometry, curves: &[CurveId], c: Constraint) -> bool {
+fn reads_only_part(g: &SketchGeometry, curves: &[CurveId], origin: Option<u32>, c: Constraint) -> bool {
     let (points, lines) = c.operands();
     let part_point = |p| g.curves.iter().any(|&(id, curve)| curves.contains(&id)
         && (curve.center() == Some(p) || curve.ends().is_some_and(|(a, b)| a == p || b == p)));
-    (!points.is_empty() || !lines.is_empty())
-        && lines.iter().all(|l| curves.contains(l)) && points.into_iter().all(part_point)
+    (!lines.is_empty() || points.iter().copied().any(part_point))
+        && lines.iter().all(|l| curves.contains(l))
+        && points.into_iter().all(|p| Some(p) == origin || part_point(p))
 }
 
 /// The same relation with the value the part gives it now. None keeps the stored row.
@@ -67,9 +69,10 @@ fn measured(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
         },
         Diameter(id, _) => match curve(id)? { Curve::Circle { radius, .. } => Diameter(id, 2. * radius), _ => return None },
         Distance(a, b, _) => Distance(a, b, distance(a, b)?),
-        DistanceToLine(p, l, _) => {
+        DistanceToLine(p, l, _) | DiameterToLine(p, l, _) => {
             let Curve::Line { a, b } = curve(l)? else { return None };
-            DistanceToLine(p, l, PartLine::through(point(a)?, point(b)?)?.distance(point(p)?).abs())
+            let value = PartLine::through(point(a)?, point(b)?)?.distance(point(p)?).abs();
+            if matches!(c, DiameterToLine(..)) { DiameterToLine(p, l, 2. * value) } else { DistanceToLine(p, l, value) }
         }
         Angle(a, b, _) => Angle(a, b, g.line_angle(a, b).ok()?),
         _ => return None,
@@ -91,6 +94,10 @@ impl HeldExternal {
 
 /// Temporary solver rows. Their IDs never appear among the document's relations.
 pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) -> HeldExternal {
+    hold_external_with_origin(g, curves, None)
+}
+
+pub fn hold_external_with_origin(g: &mut SketchGeometry, curves: &[CurveId], origin: Option<u32>) -> HeldExternal {
     let mut held = HeldExternal { driving_rows: g.constraints.len(), measures: Vec::new() };
     if curves.is_empty() {
         return held;
@@ -98,7 +105,7 @@ pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) -> HeldExternal
     // A relation among part geometry alone is a reference: it is left out of the
     // solve and comes back afterwards, a dimension with the size the part gives it.
     for (i, &(id, c)) in g.constraints.iter().enumerate() {
-        if reads_only_part(g, curves, c) {
+        if reads_only_part(g, curves, origin, c) {
             held.measures.push((i, (id, measured(g, c).unwrap_or(c))));
         }
     }
@@ -156,14 +163,14 @@ impl ReferenceSketch {
     ) -> Result<SketchGeometry, BuildError> {
         let mut g = self.geometry.clone();
         let (pinned, projections) = self.project_sources(&mut g, edges, replacing)?;
+        let part: Vec<_> = self.curves.iter().map(|r| r.0).collect();
         // The sketch solver's distances are unsigned. Preserve the authored side even
         // when a resized edge sweeps past the old centre. Fixed points keep their seed.
         let find = |geom: &SketchGeometry, id| geom.points.iter().find(|r| r.0 == id).map(|r| r.1);
         let mut drivers = Vec::new();
         for &(id, c) in &self.geometry.constraints {
             if let Constraint::DistanceToLine(p, l, length) = c {
-                let part: Vec<_> = self.curves.iter().map(|r| r.0).collect();
-                if !part.contains(&l) || reads_only_part(&self.geometry, &part, c) {
+                if !part.contains(&l) || reads_only_part(&self.geometry, &part, self.origin, c) {
                     continue;
                 }
                 let line = |geom: &SketchGeometry| {
@@ -181,7 +188,7 @@ impl ReferenceSketch {
         let on_edges: Vec<_> = g
             .constraints
             .iter()
-            .filter(|&&(_, relation)| !reads_only_part(&self.geometry, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>(), relation))
+            .filter(|&&(_, relation)| !reads_only_part(&self.geometry, &part, self.origin, relation))
             .filter_map(|&(_, relation)| match relation {
                 Constraint::PointOn(point, curve) | Constraint::ArcContact(point, curve) => {
                     projections.get(&curve).map(|&(shape, name)| (point, shape, name))
@@ -189,12 +196,23 @@ impl ReferenceSketch {
                 _ => None,
             })
             .collect();
+        let is_held = |p| pinned.contains_key(&p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(p));
+        let mut targets = HashMap::new();
+        for &(_, relation) in &g.constraints {
+            if let Constraint::Coincident(a, b) = relation {
+                if let Some(&at) = pinned.get(&a).filter(|_| !is_held(b)) {
+                    targets.insert(b, at);
+                } else if let Some(&at) = pinned.get(&b).filter(|_| !is_held(a)) {
+                    targets.insert(a, at);
+                }
+            }
+        }
         for &(p, shape, _) in &on_edges {
             if pinned.contains_key(&p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(p)) {
                 continue;
             }
-            if let Some((_, pos)) = g.points.iter_mut().find(|r| r.0 == p) {
-                *pos = shape.nearest(*pos);
+            if let Some(at) = find(&g, p) {
+                targets.entry(p).or_insert_with(|| shape.nearest(at));
             }
         }
         for &(point, id, line) in &drivers {
@@ -204,7 +222,6 @@ impl ReferenceSketch {
                 return Err(self.distance_conflict(id));
             }
         }
-        let mut targets = HashMap::new();
         for (p, at) in &g.points {
             if pinned.contains_key(p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(*p)) {
                 continue;
@@ -215,7 +232,7 @@ impl ReferenceSketch {
             }
         }
         super::seed::carry_profiles(&mut g, &targets, &pinned);
-        let held = hold_external(&mut g, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>());
+        let held = hold_external_with_origin(&mut g, &part, self.origin);
         let solved = g.inspect(None).map_err(|err| {
             let names = self
                 .dimensions
@@ -408,6 +425,37 @@ impl ReferenceSketch {
 #[cfg(test)]
 mod measurements {
     use super::*;
+
+    #[test]
+    fn a_relocated_support_corner_carries_a_nearly_singular_profile_as_one_piece() {
+        use Constraint::*;
+        let line = |a, b| Curve::Line { a, b };
+        let g = SketchGeometry {
+            points: vec![(1, [-15., 0.]), (2, [-15., 12.]), (3, [-15., 12.]), (4, [15., 12.]),
+                         (5, [15., 32.]), (6, [-15., 32.]), (7, [0., 32.]), (8, [0., 0.])],
+            curves: vec![(1, line(1, 2)), (2, line(3, 4)), (3, line(4, 5)), (5, line(6, 3)),
+                         (6, Curve::Arc { center: 7, start: 5, end: 6, clockwise: false })],
+            constraints: vec![(1, Horizontal(2)), (2, Vertical(3)), (4, Vertical(5)), (5, Coincident(3, 2)),
+                              (6, Length(2, 30.)), (7, Length(3, 20.)), (8, Radius(6, 15.)),
+                              (9, PointOn(3, 1)), (10, Tangent(6, 5)), (11, Fix(8)), (12, VerticalPoints(7, 8))],
+        };
+        let name = PickName::new(vec![crate::SurfaceName {
+            item: 1, role: "side".into(), curve: None, parents: vec![],
+        }], "support".into());
+        let recipe = ReferenceSketch { geometry: g.clone(), origin: None, curves: vec![(1, Some(1), name.clone())],
+            outlines: vec![vec![2, 3, 6, 5]], dimensions: vec![], axis: None, path: None };
+        let edge = |height| {
+            let [a, b] = [[-15., 0.], [-15., height]];
+            ProjectedEdge { name: name.clone(), curve: Some(ProjectedCurve::Line { a, b }),
+                boundary: true, unique: true, depth: [0.; 2], faces: [0; 2],
+                corner_faces: Default::default(), trace: std::sync::Arc::new([a, b]) }
+        };
+        assert_eq!(recipe.evaluate(&[edge(12.)]).unwrap(), g);
+        let carried = recipe.evaluate(&[edge(16.)]).unwrap();
+        assert_eq!(&carried.points[2..7], &[(3, [-15., 16.]), (4, [15., 16.]), (5, [15., 36.]), (6, [-15., 36.]), (7, [0., 36.])]);
+        let area = |pose| crate::sketch_mesh(&recipe.profile(pose).unwrap(), crate::Plane::Xy).unwrap().area;
+        assert!((area(&g) - area(&carried)).abs() < 1e-9);
+    }
 
     #[test]
     fn both_sizes_of_a_support_rim_and_the_radius_of_an_arc_are_read_only() {

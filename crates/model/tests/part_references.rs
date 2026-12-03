@@ -494,7 +494,7 @@ fn a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic() {
     let p = s.curves.iter().find(|r| r.0 == id).unwrap().1.center().unwrap();
     doc.sketch_constrain_many(
         sk,
-        &[Constraint::Fix(p), Constraint::DistanceToLine(p, line, 28.)],
+        &[Constraint::DistanceToLine(p, line, 28.), Constraint::Fix(p)],
     )
     .unwrap();
     let before = doc.to_json();
@@ -997,13 +997,12 @@ fn a_sketch_that_cannot_follow_a_resized_part_names_its_dimension_not_a_toleranc
     let part = doc.convert_edges(sk, &sides, true).unwrap();
     let left = |i: usize| sides[i].curve.map(|c| matches!(c, ProjectedCurve::Line { a, .. } if a[0] < 0.)).unwrap();
     let (l, r) = if left(0) { (part[0], part[1]) } else { (part[1], part[0]) };
-    let line = doc.sketch_add_path(sk, [-40., 0.], &[Segment::Line { to: [40., 0.] }],
+    let line = doc.sketch_add_path(sk, [-40., 0.], &[Segment::Line { to: [40., 12.] }],
         &[DrawRelation::PointOn(0, l), DrawRelation::PointOn(1, r)]).unwrap()[0];
-    doc.sketch_constrain(sk, Constraint::Horizontal(line)).unwrap();
-    doc.sketch_constrain(sk, Constraint::Length(line, 80.)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(line, 80_f64.hypot(12.))).unwrap();
     doc.set_shape(stock, Shape::Box { width: 120., height: 10., depth: 60. });
     let built = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
-    let message = built.sketch_error.as_ref().expect("a drawn 80 mm line cannot span 120 mm").message.clone();
+    let message = built.sketch_error.as_ref().expect("a drawn line shorter than 120 mm cannot span the new width").message.clone();
     assert!(message.contains("Length 1"), "{message}");
     assert!(!message.contains("tolerance"), "{message}");
 }
