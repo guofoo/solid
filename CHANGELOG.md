@@ -31,7 +31,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   **Midpoint** apply on the second pick and wait for another pair.
 - For **Sketch Mirror**, pick the curves and then click a centreline or sketch
   axis. To mirror across a drawing line, select it last and press Apply. To make a
-  **Sketch Row** or **Sketch Ring**, pick the seeds and press Apply or Return.
+  **Sketch Row**, pick the seeds; for a **Sketch Ring**, pick the seeds and one point
+  for its centre; then press Apply or Return.
 - **Fillet**, **Chamfer**, **Shell**, **Mirror**, **Linear Pattern**, **Circular
   Pattern**, **Rib** and **Extrude Cut** let you pick after pressing the command.
   Press Apply or Return when the picks are complete. While a feature builds, its
@@ -42,8 +43,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   points to drill at those points. The tool stays ready for another hole.
 - Press Escape, press the command again or choose another tool to leave it.
   Undo takes back one application at a time. You can still select geometry first.
-- Turn on **Second direction** in a Linear Pattern to make a grid with its own
-  axis, spacing and count. Edit either count on the same feature. Two-direction
+- Select a Linear Pattern's row and turn on **Second direction** in its panel to make
+  a grid with its own axis, spacing and count (the panel that opens when the command is
+  pressed first does not offer it yet). Edit either count on the same feature. Two-direction
   Linear Patterns save in file version 34. Sketch Row offers a perpendicular
   second direction. Pick a seed or copy to edit either direction.
 - Choose **Mid Plane** in an extrusion's End list to extend it equally on both
