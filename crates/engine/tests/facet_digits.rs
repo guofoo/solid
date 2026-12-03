@@ -55,13 +55,13 @@ fn an_approximate_revolve_is_written_to_the_digits_its_facets_bear_out() {
     let truth = PI * (2000. - 8000. / 48.);
     let mesh = MeshEngine::new().build(&cone_hollow()).unwrap();
     assert!(!mesh.exact, "the review's Revolve builds from triangles");
-    let volume = mesh.shown_volume();
+    let volume = mesh.shown_volume(0.);
     eprintln!("cone hollow: facets {:.3}, shown {:.3} +- {:.3}, truth {truth:.3}", mesh.volume, volume.value, volume.error);
     assert!((mesh.volume - truth).abs() > 5., "the facets alone are seven short");
     assert!((volume.value - truth).abs() <= volume.error, "{volume:?} vs {truth}");
     assert_eq!(rounded_within(volume.value, volume.error), 5760.);
     // The centre on the axis, at the height of the moment: pi (20000 - 2500) / (pi 1833.33).
-    let (centre, error) = mesh.shown_centre();
+    let (centre, error) = mesh.shown_centre(0.);
     let height = 17500. / (2000. - 8000. / 48.);
     for (got, want) in centre.iter().zip([0., height, 0.]) {
         assert!((got - want).abs() <= error, "centre {centre:?} +- {error} vs (0, {height}, 0)");
@@ -98,8 +98,8 @@ fn every_round_face_built_from_triangles_is_held_to_its_closed_form() {
     for (what, solid, truth, area) in cases {
         let mesh = MeshEngine::mesh_only().build(&solid).unwrap_or_else(|e| panic!("{what}: {}", e.message));
         assert!(!mesh.exact);
-        let volume = mesh.shown_volume();
-        let shown_area = mesh.shown_area();
+        let volume = mesh.shown_volume(0.);
+        let shown_area = mesh.shown_area(0.);
         eprintln!(
             "{what}: facets {:.4} off {:.2e}; shown {:.4} off {:.2e} of a bound {:.2e} ({}); area {}",
             mesh.volume, mesh.volume - truth, volume.value, volume.value - truth, volume.error, rounded_within(volume.value, volume.error),

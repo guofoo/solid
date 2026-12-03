@@ -682,7 +682,7 @@ fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen(
         assert!(stl.source_description().contains("without Hole 1 (failed)"));
         assert_eq!(
             s.measure(s.doc.item(f).unwrap()),
-            mass_properties::BodyMeasures::from_mesh(&shown).size_and_volume()
+            mass_properties::BodyMeasures::from_mesh(&shown, s.doc.sketch_miss(f)).size_and_volume()
         );
         assert_eq!(s.doc.to_json(), file);
     }

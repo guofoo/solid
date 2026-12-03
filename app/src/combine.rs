@@ -632,7 +632,7 @@ impl State {
         let (measures, builds) = if inner {
             (self.nested_measures.get(&item.id).cloned(), &self.nested_builds)
         } else {
-            (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
+            (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh, self.doc.sketch_miss(item.id))), &self.root_builds)
         };
         let Some(m) = measures else {
             return MeasureReadout::with_state(if retrying { Rechecking } else { Building });
@@ -1034,7 +1034,7 @@ impl State {
                 .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, mesh, &parent.mesh));
             self.hole_inputs.insert(id, source);
         }
-        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh));
+        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh, self.doc.sketch_miss(id)));
     }
 }
 

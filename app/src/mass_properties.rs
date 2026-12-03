@@ -18,15 +18,17 @@ pub(super) struct BodyMeasures {
 }
 
 impl BodyMeasures {
-    pub(super) fn from_mesh(mesh: &Mesh) -> Self {
+    /// The measures of `mesh`, a body built from sketches that miss their own dimensions by up
+    /// to `sketch_miss` mm (`Document::sketch_miss`).
+    pub(super) fn from_mesh(mesh: &Mesh, sketch_miss: f64) -> Self {
         let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
         Self {
             exact: mesh.exact, combination: mesh.combination,
             reason: mesh.approximation_reason().map(str::to_owned),
             size: std::array::from_fn(|i| hi[i] - lo[i]),
-            volume: mesh.shown_volume(),
-            area: mesh.shown_area(),
-            centre: mesh.shown_centre(),
+            volume: mesh.shown_volume(sketch_miss),
+            area: mesh.shown_area(sketch_miss),
+            centre: mesh.shown_centre(sketch_miss),
         }
     }
 
@@ -76,7 +78,7 @@ impl State {
             return self.nested_measures.get(&item.id).cloned();
         }
         match self.bodies.get(&item.id) {
-            Some(body) if body.current => Some(BodyMeasures::from_mesh(&body.mesh)),
+            Some(body) if body.current => Some(BodyMeasures::from_mesh(&body.mesh, self.doc.sketch_miss(item.id))),
             Some(_) => None,
             None => self.nested_measures.get(&item.id).cloned(),
         }
@@ -292,10 +294,10 @@ fn the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_ax
     let mut engine = MeshEngine::new();
     let large = engine.build(&Solid::Box { size: [99999.999, 8., 12.] }).unwrap();
     assert!(large.exact);
-    let line = BodyMeasures::from_mesh(&large).size_and_volume();
+    let line = BodyMeasures::from_mesh(&large, 0.).size_and_volume();
     assert!(line.starts_with("99999.999 x 8 x 12 mm"), "{line}");
     let tiny = engine.build(&Solid::Sphere { radius: 0.0008 }).unwrap();
-    let line = BodyMeasures::from_mesh(&tiny).size_and_volume();
+    let line = BodyMeasures::from_mesh(&tiny, 0.).size_and_volume();
     assert!(line.starts_with("about 0.002 x 0.002 x 0.002 mm"), "{line}");
 }
 
@@ -305,7 +307,7 @@ fn fallback_primitive_properties_label_triangle_estimates() {
     use solid_engine::{Engine, MeshEngine, Solid};
     let body = MeshEngine::new().build(&Solid::Cylinder { radius: 100001., top_radius: 100001., height: 1. }).unwrap();
     assert!(!body.exact);
-    let m = BodyMeasures::from_mesh(&body);
+    let m = BodyMeasures::from_mesh(&body, 0.);
     // pi r^2 h = 31,416,554,857.6 mm3; the facets alone hold 31,376,694,914 (N-088: written to
     // the digits the facets bear out, no longer to the whole mm3).
     let line = m.size_and_volume();
@@ -446,7 +448,7 @@ fn an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason() {
     let b = app.s.doc.add(ShapeKind::Box);
     app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
     let mesh = MeshEngine::mesh_only().build(&app.s.doc.solid_of(a).unwrap()).unwrap();
-    let mut measures = BodyMeasures::from_mesh(&mesh);
+    let mut measures = BodyMeasures::from_mesh(&mesh, 0.);
     let numbers = measures.size_and_volume();
     let explanation = "a detail could not be checked (approximate: the source body)";
     measures.reason = Some(explanation.into());
@@ -559,7 +561,7 @@ fn a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volu
 fn the_four_measures_of_triangles(s: &crate::State, id: solid_model::ItemId, mesh: &Mesh, density: f64) {
     let item = s.doc.item(id).unwrap().clone();
     let measure = s.measure(&item);
-    let volume = mesh.shown_volume();
+    let volume = mesh.shown_volume(0.);
     assert!(measure.contains(&format!("about {} mm3", show_within(volume.value, Some(volume.error)))), "{measure}");
     let mass = s.body_mass(&item).unwrap();
     let grams = volume.value / 1000. * density;
@@ -569,7 +571,7 @@ fn the_four_measures_of_triangles(s: &crate::State, id: solid_model::ItemId, mes
     let step = solid_engine::shown_step(volume.error / 1000. * density) / density * 1000.;
     assert!((written / density * 1000. - volume.value).abs() <= step, "{mass} beside {measure}");
     let note = s.mass_note(&item).unwrap();
-    let area = mesh.shown_area();
+    let area = mesh.shown_area(0.);
     assert!(note.starts_with(&format!("about {} mm2, centre (", show_within(area.value, Some(area.error)))), "{note}");
     assert!(note.ends_with("(approximate)"), "{note}");
 }
@@ -605,7 +607,7 @@ fn every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body() {
     s.accept_body(cylinder, Ok(mesh.clone()));
     the_four_measures_of_triangles(&s, cylinder, &mesh, 1.);
     let truth = PI * 22.5 * 22.5 * 40.;
-    let volume = mesh.shown_volume();
+    let volume = mesh.shown_volume(0.);
     assert!((volume.value - truth).abs() <= volume.error, "{volume:?} vs pi r^2 h = {truth}");
     assert!((mesh.volume - truth).abs() > 50., "the facets alone are about 80 mm3 short");
 

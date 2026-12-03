@@ -190,31 +190,36 @@ impl Mesh {
         (volume > 0.).then(|| 2. * error * self.size() / volume)
     }
 
-    /// The volume (mm3) as the window writes it, with how far it can be off: for an exact body
-    /// the kernel's integral and [`Mesh::volume_error`]; for one built from triangles the
-    /// facets' volume with their shortfall added back ([`FACET_SPREAD`]).
-    pub fn shown_volume(&self) -> Bounded {
+    /// The volume (mm3) as the window writes it, with how far it can be off, for a body built
+    /// from sketches that miss their own dimensions and relations by up to `sketch_miss` mm
+    /// (`Document::sketch_miss`): for an exact body the kernel's integral and
+    /// [`Mesh::volume_error`]; for one built from triangles the facets' volume with their
+    /// shortfall added back ([`FACET_SPREAD`]). Either way plus what the sketches' miss can move
+    /// ([`Mesh::sketch_spread`]).
+    pub fn shown_volume(&self, sketch_miss: f64) -> Bounded {
+        let (from_sketch, _) = self.sketch_spread(sketch_miss);
         if let Some(error) = self.volume_error() {
-            return Bounded { value: self.volume, error };
+            return Bounded { value: self.volume, error: error + from_sketch };
         }
         let (volume, _, error) = self.facets.unwrap_or_default().shortfall(self.centre);
-        Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() }
+        Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
-    /// The area (mm2) as the window writes it, with how far it can be off.
-    pub fn shown_area(&self) -> Bounded {
+    /// The area (mm2) as the window writes it, with how far it can be off ([`Mesh::shown_volume`]).
+    pub fn shown_area(&self, sketch_miss: f64) -> Bounded {
+        let (_, from_sketch) = self.sketch_spread(sketch_miss);
         if let Some(error) = self.area_error() {
-            return Bounded { value: self.area, error };
+            return Bounded { value: self.area, error: error + from_sketch };
         }
         let facets = self.facets.unwrap_or_default();
-        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() }
+        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() + from_sketch }
     }
 
     /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
     /// the first moments carry the volume's error times the size, and the division by the
     /// volume carries it once more.
-    pub fn shown_centre(&self) -> (P3, f64) {
-        let volume = self.shown_volume();
+    pub fn shown_centre(&self, sketch_miss: f64) -> (P3, f64) {
+        let volume = self.shown_volume(sketch_miss);
         let (added, moment, _) = if self.exact { (0., [0.; 3], 0.) } else { self.facets.unwrap_or_default().shortfall(self.centre) };
         let centre = if added != 0. && volume.value != 0. {
             std::array::from_fn(|k| (self.centre[k] * self.volume + moment[k]) / volume.value)
@@ -223,6 +228,38 @@ impl Mesh {
         };
         let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
         (centre, error)
+    }
+
+    /// One face's area (mm2) as the window writes it, with how far it can be off: what the whole
+    /// body's area can be off by ([`Mesh::shown_area`]) bounds what one of its faces can, and a
+    /// face of triangles is written as its facets hold it (their shortfall is the body's, not
+    /// known face by face). `None` for a face the body does not have.
+    pub fn shown_face_area(&self, face: u32, sketch_miss: f64) -> Option<Bounded> {
+        let area = self.face_info.get(face as usize)?.area;
+        let body = self.shown_area(sketch_miss);
+        let error = if self.exact { body.error } else { body.error + (body.value - self.area).abs() };
+        Some(Bounded { value: area, error })
+    }
+
+    /// How far a sketch that misses its dimensions by `miss` mm can move this body's volume
+    /// (mm3) and area (mm2). Every face made from a sketch (swept by an Extrude, turned by a
+    /// Revolve, cut, drilled at its points) is a rigid image of it, so it stands at most `miss`
+    /// from where the dimensions put it: the volume moves by at most `miss` times the area of
+    /// the body's faces. The area moves as each face's edges do, by at most `miss` along each
+    /// sharp edge on both its faces, and as a round face's radius does, by `miss / r` of its
+    /// area on a cylinder (twice that, for faces whose curvature is not known by formula, is
+    /// taken as `2 miss / r` with r the smallest cylinder's, or the body's size where none).
+    pub fn sketch_spread(&self, miss: f64) -> (f64, f64) {
+        if !(miss > 0.) {
+            return (0., 0.);
+        }
+        let edges: f64 = self.edge_info.iter().map(|e| e.length.abs()).sum();
+        let smallest = self.round_faces.iter().flatten().map(|r| r.diameter / 2.).filter(|r| *r > 0.).fold(self.size().max(1e-9), f64::min);
+        let curved: f64 = self.face_info.iter().enumerate().filter(|(_, f)| f.normal.is_none()).map(|(i, f)| {
+            let r = self.round_faces.get(i).copied().flatten().map_or(smallest, |r| r.diameter / 2.);
+            2. * f.area.abs() / r.max(1e-9)
+        }).sum();
+        (miss * self.area.abs(), miss * (2. * edges + curved))
     }
 }
 

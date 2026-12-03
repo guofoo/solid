@@ -228,7 +228,12 @@ impl State {
                 (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
             }
             PartGeometry::Face(face) => {
-                let area = show_number(face.area);
+                // Written as the panel writes a body's numbers (N-088): to what the body bears.
+                let area = match hit.mesh_hit().part {
+                    solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(item.id))
+                        .map_or_else(|| show_number(face.area), |a| crate::show_within(a.value, Some(a.error))),
+                    _ => show_number(face.area),
+                };
                 if face.normal.is_some() {
                     (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
                 } else {
@@ -241,13 +246,22 @@ impl State {
 
     pub(super) fn picked_note(&self) -> Option<String> {
         let (mut count, mut area, mut length) = (0, 0., 0.);
+        let mut area_error = 0.;
         let mut approximate_edges = false;
         let mut approximate_faces = false;
         for hit in &self.picks {
             let mesh = &self.bodies.get(&hit.body)?.mesh;
             let details = mesh.picked_part(hit.mesh_hit()).ok()?;
             match details.geometry {
-                PartGeometry::Face(face) => { area += face.area; approximate_faces |= details.approximate; }
+                PartGeometry::Face(face) => {
+                    let shown = match hit.mesh_hit().part {
+                        solid_engine::MeshPart::Face(i) => mesh.shown_face_area(i, self.doc.sketch_miss(hit.body)),
+                        _ => None,
+                    };
+                    area += shown.map_or(face.area, |a| a.value);
+                    area_error += shown.map_or(0., |a| a.error);
+                    approximate_faces |= details.approximate;
+                }
                 PartGeometry::Edge(edge) => {
                     length += edge.length;
                     count += 1;
@@ -256,11 +270,11 @@ impl State {
             }
         }
         let mut parts = Vec::new();
-        for (n, noun, total, unit, approximate) in [(count, "edge", length, "mm", approximate_edges), (self.picks.len() - count, "face", area, "mm2", approximate_faces)] {
+        for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.picks.len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
-                parts.push(format!("{n} {noun}{suffix}, {qualifier}{} {unit} in all", show_number(total)));
+                parts.push(format!("{n} {noun}{suffix}, {qualifier}{} {unit} in all", crate::show_within(total, error)));
             }
         }
         (!parts.is_empty()).then(|| format!("Picked: {}", parts.join(". ")))

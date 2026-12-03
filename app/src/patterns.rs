@@ -600,7 +600,7 @@ impl State {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }
         let (exact, volume, report) = match self.bodies.get(&id) {
-            Some(body) if body.current => (body.mesh.exact, body.mesh.shown_volume().value, body.mesh.combination),
+            Some(body) if body.current => (body.mesh.exact, body.mesh.shown_volume(0.).value, body.mesh.combination),
             Some(_) => return None,
             None => {
                 let m = self.nested_measures.get(&id)?;

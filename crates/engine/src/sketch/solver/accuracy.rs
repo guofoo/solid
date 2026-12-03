@@ -131,3 +131,79 @@ pub(super) fn verify(
         })
     }
 }
+
+/// The largest distance (mm) by which the pose in `system` misses its dimensions and relations
+/// (N-088): what [`verify`] holds to 0.000001 mm, measured rather than checked. An angle that
+/// misses by a turns a line's far end by a times the sketch's extent ([`scale`]). Reads the
+/// pose; changes nothing about how it was solved.
+pub(super) fn miss(system: &cad::System) -> f64 {
+    use cad::Constraint::*;
+    let at = |id| system.at(id);
+    let line = |id: cad::LineId| {
+        let l = system.lines[id.0];
+        (at(l.a), sub(at(l.b), at(l.a)))
+    };
+    let round = |id: cad::CircleId| (at(system.circles[id.0].center), system.radius(id));
+    let to_line = |p: P2, l| {
+        let (a, v) = line(l);
+        let w = sub(p, a);
+        let u = v.map(|x| x / len(v));
+        (u[0] * w[1] - u[1] * w[0]).abs()
+    };
+    let reach = scale(system);
+    let turn = |degrees: f64| degrees.abs().to_radians() * reach;
+    let mut worst = 0f64;
+    for &c in &system.constraints {
+        let off = match c {
+            Fix(p, a) => distance(at(p), a),
+            Coincident(p, q) => distance(at(p), at(q)),
+            Midpoint(p, l) => {
+                let (a, v) = line(l);
+                distance(at(p), [a[0] + 0.5 * v[0], a[1] + 0.5 * v[1]])
+            }
+            Symmetric(p, q, l) => {
+                let (a, b) = (at(p), at(q));
+                let (_, axis) = line(l);
+                let delta = sub(a, b);
+                to_line([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5], l).max(((delta[0] * axis[0] + delta[1] * axis[1]) / len(axis)).abs())
+            }
+            DistanceX(p, q, x) => (at(q)[0] - at(p)[0] - x).abs(),
+            DistanceY(p, q, y) => (at(q)[1] - at(p)[1] - y).abs(),
+            Horizontal(l) => line(l).1[1].abs(),
+            Vertical(l) => line(l).1[0].abs(),
+            PointOnLine(p, l) => to_line(at(p), l),
+            PointLineDistance(p, l, v) => (to_line(at(p), l) - v).abs(),
+            Distance(p, q, v) => (distance(at(p), at(q)) - v).abs(),
+            Length(l, v) => (len(line(l).1) - v).abs(),
+            EqualLength(l, m) => (len(line(l).1) - len(line(m).1)).abs(),
+            EqualRadius(a, b) => (round(a).1 - round(b).1).abs(),
+            Radius(c, v) => (round(c).1 - v).abs(),
+            PointOnCircle(p, c) => {
+                let (ctr, r) = round(c);
+                (distance(at(p), ctr) - r).abs()
+            }
+            Tangent(l, c) => {
+                let (ctr, r) = round(c);
+                (to_line(ctr, l) - r).abs()
+            }
+            TangentAt(l, c, p) => turn((directed(line(l).1, sub(at(p), round(c).0)).abs() - 90.).abs()),
+            TangentCircles(a, b) => {
+                let (p, r) = round(a);
+                let (q, s) = round(b);
+                let d = distance(p, q);
+                (d - (r + s)).abs().min((d - (r - s).abs()).abs())
+            }
+            Parallel(a, b) => {
+                let angle = directed(line(a).1, line(b).1).abs();
+                turn(angle.min(180. - angle))
+            }
+            Perpendicular(a, b) => turn((directed(line(a).1, line(b).1).abs() - 90.).abs()),
+            Angle(a, b, v) => turn(wrapped(directed(line(a).1, line(b).1) - v.to_degrees())),
+            _ => 0.,
+        };
+        if off.is_finite() {
+            worst = worst.max(off);
+        }
+    }
+    worst
+}
