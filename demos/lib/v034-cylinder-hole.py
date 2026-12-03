@@ -72,11 +72,6 @@ class Window:
         self.rc('grab', f'out={path}')
         return path
 
-    def volume(self):
-        def settled(tree):
-            return 'mm, volume ' in tree and 'checking exact geometry' not in tree
-        return float(re.search(r'\bvolume ([0-9.]+) mm3', wait(self.ui, settled, 'exact volume'))[1])
-
 @contextlib.contextmanager
 def opened(path, label):
     window = Window()

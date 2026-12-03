@@ -170,7 +170,7 @@ impl Mesh {
         })?;
         let radial = frame.radial(hit.point);
         if dot(radial, hit.normal) <= 0. {
-            return Err(BuildError::new("A Hole straight on a cylinder starts on its outside. For the inside of a bore, use Plane, Sketch on Face, Point, then Hole."));
+            return Err(BuildError::new("A Hole straight on a cylinder starts on its outside. For an inside-out cut, make a plane in the bore and use Extrude Cut."));
         }
         let perpendicular = cross(frame.axis, frame.zero);
         let location = CylinderLocation {

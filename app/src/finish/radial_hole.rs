@@ -9,7 +9,9 @@ impl State {
             return None;
         };
         let shown = self.bodies.get(&pick.body)?;
-        match shown.mesh.cylinder_hole_pick(pick.mesh_hit()) {
+        let item = self.doc.item(pick.body)?;
+        let surface = self.doc.picked_surface(item, &shown.mesh, pick.mesh_hit()).ok()?;
+        match surface.cylinder_hole() {
             Ok(None) => None,
             Err(error) => Some(Err(error.message)),
             Ok(Some(anchor)) => Some(
@@ -138,8 +140,25 @@ pub(crate) fn edit_position(
     doc.set_cylinder_hole(id, anchor);
     let actual = doc.cylinder_hole(id)?;
     Some(if length {
-        format!("From end {} mm", show_number(actual.from_end))
+        format!("From end {} mm", coordinate(actual.from_end))
     } else {
-        format!("Angle {}°", show_number(actual.angle))
+        format!("Angle {}°", coordinate(actual.angle))
     })
+}
+
+/// Show exactly the units stored by the engine, including a clicked millionth.
+pub(crate) fn coordinate(v: f64) -> String {
+    format!("{v:.6}").trim_end_matches('0').trim_end_matches('.').to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn displayed_cylinder_coordinates_keep_the_saved_millionth() {
+        assert_eq!(coordinate(12.123456), "12.123456");
+        assert_eq!(coordinate(90.5), "90.5");
+        assert_eq!(coordinate(0.), "0");
+    }
 }

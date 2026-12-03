@@ -339,8 +339,8 @@ impl App {
                     params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
-                    params.push(("From end", show_number(place.from_end)));
-                    params.push(("Angle", show_number(place.angle)));
+                    params.push(("From end", finish::cylinder_coordinate(place.from_end)));
+                    params.push(("Angle", finish::cylinder_coordinate(place.angle)));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
