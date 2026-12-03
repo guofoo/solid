@@ -3,15 +3,72 @@
 //! edge or takes a lit one away; Finish applies the new set as one edit, through the same
 //! check and build as the feature's first pick; Escape keeps the feature as it was.
 //! The document says what the edges are and the words; the engine finds them on the body.
+//!
+//! An edit of a set compares and stores names, never positions in a drawing that can be
+//! replaced while a person works (N-097): what was there, what was added and what was taken
+//! away are kept as the feature stores its edges, a point in its frame and a lasting name,
+//! from the first click to Finish. The lit edges are worked out from them on each drawing.
 use super::*;
+use solid_engine::{PickName, P3};
 use solid_viewport::Part;
 
-/// Edges pressed on this feature; `original` once its edges are lit on the body before it.
+/// One edge of the set, as the feature stores it, with the words that say which edge it is.
+#[derive(Clone, Debug)]
+struct EdgeSlot {
+    point: P3,
+    name: Option<PickName>,
+    words: String,
+}
+
+/// Edges pressed on this feature.
 pub(crate) struct EdgeEdit {
     pub(crate) id: ItemId,
-    pub(crate) original: Option<Vec<Part>>,
-    /// Finish was pressed and the new set is being checked.
+    /// Finish was pressed and the new set is being checked; input waits for the answer.
     pub(crate) submitted: bool,
+    /// The feature stores no list: it rounds every edge of its part.
+    every: bool,
+    /// The edges stored, in their order (for a feature on every edge, every edge of the
+    /// drawing once one is taken away), and which of them have been taken away.
+    stored: Vec<EdgeSlot>,
+    out: Vec<bool>,
+    added: Vec<EdgeSlot>,
+    /// It was said that every edge became a list.
+    listed: bool,
+    /// The drawing the edges were last lit on, and for each edge of the set (stored ones
+    /// still in it, then added ones) the display edge it stands for there; `None` is lost.
+    lit_on: Option<Arc<Mesh>>,
+    found: Vec<Option<u32>>,
+    /// How many lost edges the status has named.
+    told_lost: usize,
+}
+
+impl EdgeEdit {
+    /// The set still means every edge of the part.
+    fn every(&self) -> bool { self.every && !self.out.contains(&true) && self.added.is_empty() }
+
+    fn unchanged(&self) -> bool { !self.out.contains(&true) && self.added.is_empty() }
+
+    /// The edges of the set: the stored ones still in it, then the added ones.
+    fn set(&self) -> Vec<&EdgeSlot> {
+        if self.every() { return Vec::new(); }
+        self.stored.iter().zip(&self.out).filter(|(_, out)| !**out).map(|(s, _)| s).chain(&self.added).collect()
+    }
+
+    /// Take the `i`th edge of the set out of it.
+    fn take_out(&mut self, i: usize) {
+        let mut seen = 0;
+        for (slot, out) in self.out.iter_mut().enumerate() {
+            if *out { continue; }
+            if seen == i { self.out[slot] = true; return; }
+            seen += 1;
+        }
+        self.added.remove(i - seen);
+    }
+
+    fn lost(&self) -> Vec<String> {
+        if self.lit_on.is_none() { return Vec::new(); }
+        self.set().into_iter().zip(&self.found).filter(|(_, f)| f.is_none()).map(|(s, _)| s.words.clone()).collect()
+    }
 }
 
 impl State {
@@ -24,63 +81,172 @@ impl State {
         let need = "Select one Fillet or Chamfer, then press Edges";
         let [id] = self.selection[..] else { return need.into() };
         let Some(edges) = self.doc.finish_edges(id) else { return need.into() };
-        if self.rolled_rows().contains(&id) {
-            return format!("{} is rolled back. Roll Forward past it to change its edges", edges.name);
-        }
-        if self.rollback.is_some() {
-            return format!("Roll Forward to the end of the part to change the edges of {}", edges.name);
-        }
-        self.edge_edit = Some(EdgeEdit { id, original: None, submitted: false });
+        if self.rolled_rows().contains(&id) || self.rollback.is_some() { return edges.rolled_back(); }
+        if self.doc.item(id).is_some_and(|item| item.suppressed) { return edges.suppressed(); }
+        let stored: Vec<_> = edges.points.iter().zip(&edges.names).map(|(&point, name)| EdgeSlot {
+            point, name: name.clone(),
+            words: solid_model::FinishEdges::edge_words(name.as_ref(), point),
+        }).collect();
+        self.edge_edit = Some(EdgeEdit {
+            id, submitted: false, every: edges.every, out: vec![false; stored.len()], stored,
+            added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), told_lost: 0,
+        });
         self.repair_view = Some(id);
         self.tool = Tool::Select;
         self.picks.clear();
         self.seed_edge_edit();
-        edges.status(edges.points.len())
+        if let Some(edit) = self.edge_edit.as_mut() { edit.told_lost = edit.lost().len(); }
+        self.edges_line()
     }
 
-    /// Light the feature's edges once the body before it is built.
+    /// Light the set's edges on the body before the feature, when that body is first shown or
+    /// is drawn anew; whether they were lit anew.
     pub(crate) fn seed_edge_edit(&mut self) -> bool {
         let Some(edges) = self.edited_edges() else { return false };
-        if self.edge_edit.as_ref().is_some_and(|e| e.original.is_some()) { return false; }
+        let Some(edit) = self.edge_edit.as_ref().filter(|e| !e.submitted) else { return false };
         let Some(body) = self.bodies.get(&edges.input).filter(|b| b.current) else { return false };
-        let found = body.mesh.stored_edges(&edges.points, &edges.names, edges.input_pose);
-        let mut original = Vec::new();
-        for (edge, point) in found.into_iter().flatten() {
+        if edit.lit_on.as_ref().is_some_and(|m| Arc::ptr_eq(m, &body.mesh)) { return false; }
+        let mesh = body.mesh.clone();
+        let (found, lit): (Vec<Option<u32>>, Vec<(u32, P3)>) = if edit.every() {
+            (Vec::new(), mesh.every_finish_edge())
+        } else {
+            let set = edit.set();
+            let points: Vec<_> = set.iter().map(|s| s.point).collect();
+            let names: Vec<_> = set.iter().map(|s| s.name.clone()).collect();
+            let at = mesh.stored_edges(&points, &names, edges.input_pose);
+            (at.iter().map(|f| f.map(|(e, _)| e)).collect(), at.into_iter().flatten().collect())
+        };
+        self.picks.clear();
+        for (edge, point) in lit {
             let part = Part::Edge(edge);
-            if original.contains(&part) { continue; }
-            original.push(part);
+            if self.picks.iter().any(|p| p.part == part) { continue; }
             self.picks.push(PickedPart { body: edges.input, part, point, normal: [0.; 3] });
         }
-        if let Some(edit) = self.edge_edit.as_mut() {
-            edit.original = Some(original);
-            self.part_owners.insert(edit.id);
-        }
+        let edit = self.edge_edit.as_mut().unwrap();
+        edit.found = found;
+        edit.lit_on = Some(mesh);
+        self.part_owners.insert(edit.id);
         true
+    }
+
+    /// Light again after the set changed.
+    fn relight_edge_edit(&mut self) {
+        if let Some(edit) = self.edge_edit.as_mut() { edit.lit_on = None; }
+        self.seed_edge_edit();
+    }
+
+    /// How many edges the set has, and how many of them are lost; `None` for every edge of a
+    /// part not yet drawn.
+    fn edge_counts(&self) -> Option<(usize, usize)> {
+        let edit = self.edge_edit.as_ref()?;
+        if edit.every() { return edit.lit_on.is_some().then_some((self.picks.len(), 0)); }
+        Some((edit.set().len(), edit.lost().len()))
+    }
+
+    /// The status line while the edges are being changed.
+    fn edges_line(&self) -> String {
+        let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return String::new() };
+        if edit.every() { return edges.status_every(self.edge_counts().map(|(n, _)| n)); }
+        let count = edit.set().len();
+        edges.status_lost(count, &edit.lost())
+    }
+
+    /// The panel's count while the edges are being changed: "3 edges, 1 lost".
+    pub(crate) fn edges_count_words(&self) -> Option<String> {
+        self.edge_edit.as_ref()?;
+        Some(match self.edge_counts() {
+            Some((count, lost)) => solid_model::FinishEdges::edit_count(count, lost),
+            None => "every edge".into(),
+        })
+    }
+
+    /// Whether the set being changed holds an edge whose name is gone.
+    pub(crate) fn edges_lost(&self) -> bool {
+        self.edge_edit.as_ref().is_some_and(|e| !e.lost().is_empty())
+    }
+
+    /// The status, once, when the body arrives and shows that an edge of the set is lost.
+    pub(crate) fn edge_edit_news(&mut self) -> Option<String> {
+        let edit = self.edge_edit.as_mut()?;
+        let lost = edit.lost().len();
+        if lost <= edit.told_lost { return None; }
+        edit.told_lost = lost;
+        Some(self.edges_line())
     }
 
     /// A click while the edges are being changed: add an edge, or take a lit one away.
     pub(crate) fn edge_edit_click(&mut self, hit: Option<PickedPart>) -> String {
         self.seed_edge_edit();
         let Some(edges) = self.edited_edges() else { return String::new() };
-        let count = self.picks.len();
-        let Some(hit) = hit else { return edges.status(count) };
+        let Some(hit) = hit else { return self.edges_line() };
         if hit.body != edges.input { return edges.other_part(); }
-        if !matches!(hit.part, Part::Edge(_)) { return edges.not_an_edge(); }
+        let Part::Edge(edge) = hit.part else { return edges.not_an_edge() };
+        let Some(mesh) = self.bodies.get(&hit.body).map(|b| b.mesh.clone()) else { return self.edges_line() };
         let what = self.part_words(&hit).unwrap_or_else(|_| "the edge".into());
+        let count = self.edge_counts().map_or(0, |(n, _)| n);
         self.pick_intent += 1;
-        if let Some(i) = self.picks.iter().position(|p| p.body == hit.body && p.part == hit.part) {
-            if count == 1 { return edges.last_edge(); }
-            self.picks.remove(i);
-            return edges.removed(&what, count - 1);
+        let edit = self.edge_edit.as_mut().unwrap();
+        let slot_of = |e: u32, near: P3| mesh.finish_edge(e, near, edges.input_pose).map(|(point, name)| EdgeSlot {
+            words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name,
+        });
+        if self.picks.iter().any(|p| p.body == hit.body && p.part == hit.part) {
+            if count <= 1 { return edges.last_edge(); }
+            let mut first = false;
+            if edit.every() {
+                // Every edge becomes the list of the others, by name, from this click on.
+                if edit.stored.is_empty() {
+                    let every: Vec<_> = mesh.every_finish_edge().into_iter().filter_map(|(e, p)| Some((slot_of(e, p)?, e))).collect();
+                    edit.found = every.iter().map(|&(_, e)| Some(e)).collect();
+                    edit.stored = every.into_iter().map(|(slot, _)| slot).collect();
+                    edit.out = vec![false; edit.stored.len()];
+                } else {
+                    edit.found = edit.stored.iter().map(|s| mesh.stored_edges(&[s.point], &[s.name.clone()], edges.input_pose)[0].map(|(e, _)| e)).collect();
+                }
+                first = !edit.listed;
+                edit.listed = true;
+            }
+            for i in (0..edit.found.len()).rev() {
+                if edit.found[i] == Some(edge) { edit.take_out(i); }
+            }
+            self.relight_edge_edit();
+            if first { return edges.listed_from_every(&what, count - 1); }
+            return edges.removed(&what, &self.edges_line());
         }
-        self.picks.push(hit);
-        edges.added(&what, count + 1)
+        if edit.every() { return self.edges_line(); }
+        // An edge taken away and clicked again is put back as it was stored.
+        let back: Vec<usize> = (0..edit.stored.len()).filter(|&i| edit.out[i]).collect();
+        let points: Vec<_> = back.iter().map(|&i| edit.stored[i].point).collect();
+        let names: Vec<_> = back.iter().map(|&i| edit.stored[i].name.clone()).collect();
+        let put_back: Vec<usize> = mesh.stored_edges(&points, &names, edges.input_pose).into_iter().zip(&back)
+            .filter(|(f, _)| f.is_some_and(|(e, _)| e == edge)).map(|(_, &i)| i).collect();
+        if put_back.is_empty() {
+            let Some(slot) = slot_of(edge, hit.point) else { return edges.not_an_edge() };
+            edit.added.push(EdgeSlot { words: what.clone(), ..slot });
+        }
+        for i in put_back { edit.out[i] = false; }
+        self.relight_edge_edit();
+        edges.added(&what, &self.edges_line())
+    }
+
+    /// Take Away Lost: the first lost edge of the set, taken out by its name.
+    pub(crate) fn take_away_lost_edge(&mut self) -> String {
+        self.seed_edge_edit();
+        let Some(edges) = self.edited_edges() else { return "Press Edges on a Fillet or a Chamfer first".into() };
+        let Some(edit) = self.edge_edit.as_mut().filter(|e| !e.submitted) else { return "Press Edges on a Fillet or a Chamfer first".into() };
+        let Some(i) = edit.lit_on.as_ref().and(edit.found.iter().position(Option::is_none)) else { return edges.none_lost() };
+        if edit.set().len() <= 1 { return edges.last_edge(); }
+        let words = edit.set()[i].words.clone();
+        edit.take_out(i);
+        self.pick_intent += 1;
+        self.relight_edge_edit();
+        let edit = self.edge_edit.as_mut().unwrap();
+        edit.told_lost = edit.lost().len();
+        edges.lost_taken(&words, edit.set().len(), &edit.lost())
     }
 
     /// Whether Finish would leave the set as it was.
     pub(crate) fn edges_unchanged(&self) -> bool {
-        let Some(original) = self.edge_edit.as_ref().and_then(|e| e.original.as_ref()) else { return false };
-        original.len() == self.picks.len() && self.picks.iter().all(|p| original.contains(&p.part))
+        self.edge_edit.as_ref().is_some_and(EdgeEdit::unchanged)
     }
 
     /// Escape, Cancel or another command: the feature stays as it was.
@@ -101,6 +267,7 @@ impl App {
             Command::EditEdges => self.s.start_edge_edit(),
             Command::CancelEdges => self.s.end_edge_edit().unwrap_or_else(|| "Nothing is being changed".into()),
             Command::FinishEdges => self.finish_edges(),
+            Command::TakeAwayLostEdge => self.s.take_away_lost_edge(),
             _ => unreachable!("not an edge command"),
         };
         self.status(cx, &message);
@@ -108,24 +275,28 @@ impl App {
     }
 
     fn finish_edges(&mut self) -> String {
-        let Some(edges) = self.s.edge_edit.as_ref().and_then(|e| self.s.doc.finish_edges(e.id)) else {
+        let Some((id, edges)) = self.s.edge_edit.as_ref().filter(|e| !e.submitted)
+            .and_then(|e| Some((e.id, self.s.doc.finish_edges(e.id)?))) else {
             return "Press Edges on a Fillet or a Chamfer first".into();
         };
-        if self.s.edge_edit.as_ref().is_some_and(|e| e.original.is_none()) {
-            return format!("Wait for the body before {} to be built", edges.name);
-        }
         if self.s.edges_unchanged() {
-            let count = self.s.picks.len();
+            let message = if edges.every { edges.unchanged_every() } else { edges.unchanged(edges.points.len()) };
             self.s.end_edge_edit();
-            return edges.unchanged(count);
+            return message;
         }
+        let edit = self.s.edge_edit.as_ref().unwrap();
+        let (points, names): (Vec<_>, Vec<_>) = edit.set().into_iter().map(|s| (s.point, s.name.clone())).unzip();
+        let count = points.len();
         self.s.pending_pattern = None;
-        match self.s.repick_job() {
+        match self.s.edge_set_job(id, points, names) {
             Ok(job) => match ensure_build_worker(&mut self.s.modifier_worker) {
                 Ok(()) => {
                     finish::submit_finish(self.s.modifier_worker.as_ref().unwrap(), job);
                     if let Some(edit) = self.s.edge_edit.as_mut() { edit.submitted = true; }
-                    format!("Building {} with {}", edges.name, solid_model::FinishEdges::count_words(self.s.picks.len()))
+                    // The edit is over when Finish is pressed: what comes before the answer
+                    // waits for it and is then ordinary input (N-097).
+                    self.hold_input_until_edit_answers();
+                    format!("Building {} with {}", edges.name, solid_model::FinishEdges::count_words(count))
                 }
                 Err(reason) => { self.s.pending_modifier = None; reason }
             },
@@ -135,129 +306,4 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::tests::widget_tree_without_a_window;
-    use solid_engine::Engine;
-
-    const TOP_FRONT: [f64; 3] = [0., 10., 15.];
-    const TOP_RIGHT: [f64; 3] = [20., 10., 0.];
-
-    /// A box with a Fillet on its top front edge, and the box before the Fillet built.
-    fn filleted(app: &mut App) -> (ItemId, ItemId) {
-        let b = app.s.doc.add(ShapeKind::Box);
-        let f = app.s.doc.fillet(b, 2., vec![TOP_FRONT]).unwrap();
-        built_input(app, b);
-        app.s.selection = vec![f];
-        (b, f)
-    }
-
-    fn built_input(app: &mut App, b: ItemId) {
-        let mesh = MeshEngine::new().build(&app.s.doc.solid_of(b).unwrap()).unwrap();
-        app.s.bodies.insert(b, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
-    }
-
-    fn edge(app: &App, body: ItemId, at: [f64; 3]) -> PickedPart {
-        let id = app.s.bodies[&body].mesh.edge_at(at).unwrap();
-        PickedPart { body, part: Part::Edge(id), point: at, normal: [0., 1., 0.] }
-    }
-
-    fn status(app: &App, cx: &Cx) -> String { app.ui.label(cx, ids!(status)).text() }
-
-    #[test]
-    fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_last() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let (b, f) = filleted(&mut app);
-        let revision = app.s.doc.revision();
-        app.command(&mut cx, Command::EditEdges);
-        assert!(status(&app, &cx).starts_with("Fillet 1: 1 edge. Click an edge to add it"));
-        assert_eq!(app.s.picks.len(), 1);
-        assert_eq!(app.s.repair_input(), Some(b), "the view shows the box before the Fillet");
-        assert_eq!(app.ui.label(&cx, ids!(edges_count)).text(), "1 edge");
-        assert!(app.ui.widget(&cx, ids!(finish_edges)).visible());
-        let right = edge(&app, b, TOP_RIGHT);
-        app.command(&mut cx, Command::Part(Some(right), false));
-        assert!(status(&app, &cx).starts_with("Added "), "{}", status(&app, &cx));
-        assert_eq!(app.ui.label(&cx, ids!(edges_count)).text(), "2 edges");
-        app.command(&mut cx, Command::Part(Some(right), false));
-        assert!(status(&app, &cx).starts_with("Took away "));
-        assert_eq!(app.s.picks.len(), 1);
-        let front = edge(&app, b, TOP_FRONT);
-        app.command(&mut cx, Command::Part(Some(front), false));
-        assert_eq!(status(&app, &cx), "A Fillet needs an edge, so Fillet 1 keeps this one. Delete removes Fillet 1");
-        assert_eq!(app.s.picks.len(), 1);
-        // A face, or another part, is refused in words.
-        let face = PickedPart { part: Part::Face(0), ..front };
-        app.command(&mut cx, Command::Part(Some(face), false));
-        assert_eq!(status(&app, &cx), "Click an edge: Fillet 1 rounds edges");
-        app.command(&mut cx, Command::Part(Some(PickedPart { body: f + 100, ..right }), false));
-        assert!(status(&app, &cx).starts_with("That edge is on another part"));
-        // The same edge added and taken away: Finish makes no edit.
-        app.command(&mut cx, Command::FinishEdges);
-        assert_eq!(status(&app, &cx), "Fillet 1 keeps its 1 edge: nothing changed");
-        assert!(app.s.edge_edit.is_none() && app.s.repair_view.is_none() && app.s.picks.is_empty());
-        assert_eq!(app.s.doc.revision(), revision);
-    }
-
-    #[test]
-    fn escape_cancel_or_another_command_keeps_the_feature_as_it_was() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let (b, _) = filleted(&mut app);
-        let before = app.s.doc.items().to_vec();
-        for way in 0..3 {
-            built_input(&mut app, b);
-            app.command(&mut cx, Command::EditEdges);
-            let right = edge(&app, b, TOP_RIGHT);
-            app.command(&mut cx, Command::Part(Some(right), false));
-            match way {
-                0 => app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
-                    key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
-                })),
-                1 => { app.command(&mut cx, Command::CancelEdges); }
-                _ => { app.command(&mut cx, Command::Fit); assert!(app.s.edge_edit.is_some()); app.command(&mut cx, Command::Suppress(true)); }
-            }
-            assert!(app.s.edge_edit.is_none(), "way {way}");
-            if way < 2 {
-                assert_eq!(status(&app, &cx), "Fillet 1 kept its edges");
-                assert_eq!(app.s.doc.items(), before.as_slice());
-            }
-        }
-    }
-
-    #[test]
-    fn a_rolled_back_fillet_says_how_to_change_its_edges() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let (b, f) = filleted(&mut app);
-        app.s.rollback = Some(f);
-        app.s.selection = vec![f];
-        let message = app.s.start_edge_edit();
-        assert!(message.contains("Roll Forward"), "{message}");
-        assert!(app.s.edge_edit.is_none());
-        app.s.rollback = None;
-        app.s.selection = vec![b];
-        assert_eq!(app.s.start_edge_edit(), "Select one Fillet or Chamfer, then press Edges");
-        let _ = &mut cx;
-    }
-
-    #[test]
-    fn finish_applies_the_new_set_as_one_edit_that_one_undo_takes_back() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let (b, f) = filleted(&mut app);
-        app.command(&mut cx, Command::EditEdges);
-        let right = edge(&app, b, TOP_RIGHT);
-        app.command(&mut cx, Command::Part(Some(right), false));
-        app.command(&mut cx, Command::FinishEdges);
-        assert!(status(&app, &cx).starts_with("Building Fillet 1 with 2 edges"), "{}", status(&app, &cx));
-        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-        while app.s.edge_edit.is_some() {
-            assert!(std::time::Instant::now() < until, "waiting for the Fillet's new edges to be checked");
-            app.take_built(&mut cx);
-            std::thread::yield_now();
-        }
-        assert_eq!(status(&app, &cx), "Fillet 1 now has 2 edges");
-        assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
-        assert_eq!(app.s.selection, [f]);
-        app.command(&mut cx, Command::Undo);
-        assert_eq!(app.s.doc.finish_edges(f).unwrap().points, [TOP_FRONT]);
-    }
-}
+mod tests;

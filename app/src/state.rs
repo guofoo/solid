@@ -95,6 +95,8 @@ pub(crate) enum Command {
     EditEdges,
     FinishEdges,
     CancelEdges,
+    /// Take Away Lost: an edge whose name is gone, taken out of the set by name (N-097).
+    TakeAwayLostEdge,
     SelectAll,
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),

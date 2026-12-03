@@ -210,6 +210,12 @@ impl App {
         true
     }
 
+    /// Finish in Edges ends the edit when it is pressed (N-097): input until its answer waits
+    /// in the queue and is then acted on as ordinary input.
+    pub(super) fn hold_input_until_edit_answers(&mut self) {
+        self.deferred_input.waiting_for_edit = true;
+    }
+
     fn command_edit_pending(&self) -> bool {
         let s = &self.s;
         let feature = self.waiting_for_field.is_none()

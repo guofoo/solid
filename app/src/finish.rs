@@ -369,6 +369,35 @@ impl State {
         self.finish_job(tool, true, None)
     }
 
+    /// Edges' new set (N-091, N-097): the edges exactly as the feature will store them, points
+    /// in its frame and lasting names, checked and built as a repair of the feature. A name is
+    /// found by name or the feature fails; it is never bound to what lies at its point.
+    pub(super) fn edge_set_job(&mut self, id: ItemId, points: Vec<P3>, names: Vec<Option<solid_engine::PickName>>) -> Result<Job, String> {
+        self.pending_modifier = None;
+        let item = self.doc.item(id).ok_or("Select a Fillet or a Chamfer")?;
+        let modifier = match item.kind {
+            solid_model::Kind::Fillet { .. } => Modifier::Fillet(points.clone()),
+            solid_model::Kind::Chamfer { .. } => Modifier::Chamfer(points.clone()),
+            _ => return Err("Select a Fillet or a Chamfer".into()),
+        };
+        let mut tag = solid_engine::NodeTag::new(id, &item.name);
+        self.doc.check_enable_copies(id)?;
+        let source = self.doc.inputs_of(id).first().and_then(|input| self.displayed_solid(input.id, true))
+            .ok_or("The selected feature has no stock to repair")?;
+        let feature = self.doc.repick_on(id, &modifier.pick(), source).ok_or("The feature could not use those edges")?;
+        let [x, y, z, _] = self.doc.world_matrix(id)[1];
+        tag.set_display_up([x, y, z]);
+        tag.capture = true;
+        tag.set_edge_hits(points.iter().copied());
+        tag.picks.clone_from(&names);
+        let solid = feature.tagged(tag);
+        self.modifier_request += 1;
+        self.pending_modifier = Some(PendingModifier {
+            revision: self.doc.revision(), body: id, pick_intent: self.pick_intent, repair: true, modifier, size: None, names,
+        });
+        Ok(Job { revision: self.modifier_request, bodies: vec![(id, solid)] })
+    }
+
     fn finish_job(&mut self, tool: Finish, repair: bool, size: Option<f64>) -> Result<Job, String> {
         self.pending_modifier = None;
         let (picked, mut modifier) = match tool {
@@ -475,13 +504,16 @@ impl State {
         let pending = self.pending_modifier.take()?;
         let FinishReply { body, result, .. } = reply;
         if body != pending.body || !pending.current(self) {
+            // A stale answer cannot close Edges: Finish is pressed again (N-097).
+            if let Some(edit) = self.edge_edit.as_mut().filter(|e| e.id == pending.body) { edit.submitted = false; }
             return None;
         }
         // Edges on a Fillet or a Chamfer (N-091): the new set is applied as one edit even when it
         // cannot be built; the feature then fails with its reason and passes its body on (N-050).
         if pending.repair && self.edge_edit.as_ref().is_some_and(|e| e.id == body && e.submitted) {
             let edges = self.doc.finish_edges(body)?;
-            let count = self.picks.len();
+            let solid_model::FinishPick::Edges(set) = pending.modifier.pick() else { return None };
+            let count = set.len();
             let (names, failure) = match result {
                 Ok(checked) => (checked.picks, None),
                 Err(err) => (pending.names, Some(err.message)),

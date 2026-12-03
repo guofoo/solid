@@ -10,7 +10,8 @@ pub struct FinishEdges {
     pub name: String,
     /// "Fillet" or "Chamfer".
     pub kind: &'static str,
-    /// A point on each edge, in the feature's frame.
+    /// A point on each edge, in the feature's frame. Empty: the feature rounds every edge of
+    /// its body (see `every`).
     pub points: Vec<P3>,
     /// Each edge's lasting name, where it has one.
     pub names: Vec<Option<PickName>>,
@@ -18,6 +19,8 @@ pub struct FinishEdges {
     pub input: ItemId,
     /// Where that body sits in the feature's frame.
     pub input_pose: (P3, P3),
+    /// The feature lists no edge, which the builder reads as every edge of the body.
+    pub every: bool,
 }
 
 fn edges(count: usize) -> String {
@@ -28,9 +31,64 @@ impl FinishEdges {
     /// The panel's line: "2 edges".
     pub fn count_words(count: usize) -> String { edges(count) }
 
+    /// Which edge this is, in words: its lasting name's, or the point it passes through.
+    pub fn edge_words(name: Option<&PickName>, point: P3) -> String {
+        name.map_or_else(|| format!("the edge through {}, {}, {}", point[0], point[1], point[2]), |n| n.description.clone())
+    }
+
+    /// The panel's line for the feature as stored: "2 edges", or "every edge".
+    pub fn stored_count(&self) -> String {
+        if self.every { "every edge".into() } else { edges(self.points.len()) }
+    }
+
+    /// The panel's line while the edges are being changed: "3 edges, 1 lost".
+    pub fn edit_count(count: usize, lost: usize) -> String {
+        if lost == 0 { edges(count) } else { format!("{}, {lost} lost", edges(count)) }
+    }
+
     /// What the status says while the edges are being changed.
     pub fn status(&self, count: usize) -> String {
-        format!("{}: {}. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", self.name, edges(count))
+        format!("{}: {}. {}", self.name, edges(count), Self::HOW)
+    }
+
+    const HOW: &'static str = "Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was";
+
+    /// The status while the set still means every edge of the part, counted on the body shown.
+    pub fn status_every(&self, count: Option<usize>) -> String {
+        let count = count.map(|n| format!(": {}", edges(n))).unwrap_or_default();
+        format!("{} rounds every edge of its part{count}. Click a lit edge to take it away. Return or Finish applies; Escape keeps it as it was", self.name)
+    }
+
+    /// The status with edges whose names are gone: each is named, and how to take it out.
+    pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
+        let [first, more @ ..] = lost else { return self.status(count) };
+        let gone = if more.is_empty() { format!("{first} is gone") } else { format!("{first} and {} more are gone", more.len()) };
+        format!("{}: {}. {gone}, and stays in the set as it was saved until Take Away Lost takes it out. {}",
+            self.name, Self::edit_count(count, lost.len()), Self::HOW)
+    }
+
+    /// The first edge taken away from a feature on every edge: said once, with what the set becomes.
+    pub fn listed_from_every(&self, what: &str, others: usize) -> String {
+        format!("Took away {what}. {} rounded every edge of its part; it now lists the other {others} by name, so an edge the part gains later is not rounded. {}",
+            self.name, self.status(others))
+    }
+
+    /// A lost edge taken out of the set by name.
+    pub fn lost_taken(&self, what: &str, count: usize, lost: &[String]) -> String {
+        format!("Took away the lost edge, {what}. {}", self.status_lost(count, lost))
+    }
+
+    /// Take Away Lost with no lost edge.
+    pub fn none_lost(&self) -> String { format!("No edge of {} is lost", self.name) }
+
+    /// Edges on a suppressed feature.
+    pub fn suppressed(&self) -> String {
+        format!("{} is suppressed: Unsuppress it, then press Edges to change its edges", self.name)
+    }
+
+    /// Edges while the part is rolled back.
+    pub fn rolled_back(&self) -> String {
+        format!("Roll Forward to the end of the part, then press Edges to change the edges of {}", self.name)
     }
 
     /// A click that would take away the last edge.
@@ -44,12 +102,14 @@ impl FinishEdges {
         format!("That edge is on another part. {} takes only edges of the part it is on", self.name)
     }
 
-    /// The edge just added or taken away, by its words.
-    pub fn added(&self, what: &str, count: usize) -> String { format!("Added {what}. {}", self.status(count)) }
-    pub fn removed(&self, what: &str, count: usize) -> String { format!("Took away {what}. {}", self.status(count)) }
+    /// The edge just added or taken away, by its words, then the status line as it now is.
+    pub fn added(&self, what: &str, line: &str) -> String { format!("Added {what}. {line}") }
+    pub fn removed(&self, what: &str, line: &str) -> String { format!("Took away {what}. {line}") }
 
     /// Finish with the same edges as before: no edit.
     pub fn unchanged(&self, count: usize) -> String { format!("{} keeps its {}: nothing changed", self.name, edges(count)) }
+    /// Finish with every edge still in the set: no edit.
+    pub fn unchanged_every(&self) -> String { format!("{} keeps every edge: nothing changed", self.name) }
     /// Escape or Cancel.
     pub fn kept(&self) -> String { format!("{} kept its edges", self.name) }
     /// Finish applied.
@@ -72,8 +132,9 @@ impl Document {
         let input = self.inputs_of(id).first().copied()?;
         let mut names = item.pick_names.clone();
         names.resize(points.len(), None);
+        for name in names.iter_mut().flatten() { self.describe_pick(name); }
         Some(FinishEdges {
-            name: item.name.clone(), kind, points, names,
+            name: item.name.clone(), kind, every: points.is_empty(), points, names,
             input: input.id, input_pose: (input.position, input.rotation),
         })
     }

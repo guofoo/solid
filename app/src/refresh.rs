@@ -200,7 +200,10 @@ impl App {
 
     pub(crate) fn refresh_scene_selection(&mut self, cx: &mut Cx) {
         // The body before a Fillet arrived: light its edges, and count them in the panel.
-        if self.s.seed_edge_edit() { self.refresh_selection_panels(cx); }
+        if self.s.seed_edge_edit() {
+            self.refresh_selection_panels(cx);
+            if let Some(news) = self.s.edge_edit_news() { self.status(cx, &news); }
+        }
         if self.s.editor.is_some() {
             self.s.section.picking_face = false;
         }
@@ -388,8 +391,9 @@ impl App {
             let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
             self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
             if let Some(edges) = &edges {
-                let count = if editing { self.s.picks.len() } else { edges.points.len() };
-                self.ui.label(cx, ids!(edges_count)).set_text(cx, &solid_model::FinishEdges::count_words(count));
+                let count = self.s.edges_count_words().filter(|_| editing).unwrap_or_else(|| edges.stored_count());
+                self.ui.label(cx, ids!(edges_count)).set_text(cx, &count);
+                self.ui.widget(cx, ids!(take_away_lost)).set_visible(cx, editing && self.s.edges_lost());
                 self.ui.widget(cx, ids!(edit_edges)).set_visible(cx, !editing);
                 self.ui.widget(cx, ids!(finish_edges)).set_visible(cx, editing);
                 self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);

@@ -369,6 +369,7 @@ script_mod! {
                                     edit_edges := Button{text: "Edges"}
                                     finish_edges := Button{visible: false text: "Finish"}
                                     cancel_edges := Button{visible: false text: "Cancel Edges"}
+                                    take_away_lost := Button{visible: false text: "Take Away Lost"}
                                 }
                                 readouts := View{
                                     // Fixed, so a readout never moves the fields below it; four lines

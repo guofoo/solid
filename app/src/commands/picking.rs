@@ -351,7 +351,9 @@ impl App {
 
     /// Close the tool and drop what was picked inside it. The Holes the Hole tool built stay
     /// selected, as they did on Escape.
-    fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
+    pub(super) fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
+        // Edges is left as a tool is: what it lit is not the next command's pick (N-097).
+        if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
         let pick = self.s.feature_pick.take()?;
         if self.s.drops_tool_picks(pick.tool) {
             self.s.picks.clear();
