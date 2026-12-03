@@ -1427,7 +1427,9 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         let other = s.doc.add(ShapeKind::Sphere);
         s.selection = vec![other, a];
         let before = s.doc.items().to_vec();
-        assert!(s.delete_selection().contains("Box 1 was not deleted"));
+        // v0.34: the first feature under the Fillet takes the part with it, so Delete asks first.
+        assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
+        assert!(s.delete_question.take().unwrap().question().contains("and Box 1 and what is built on them: "));
         assert_eq!(s.doc.items(), before);
         let x = s.doc.item(b).unwrap().position[0];
         s.selection = vec![c, other];
