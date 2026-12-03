@@ -2070,6 +2070,32 @@ fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
 }
 
 #[test]
+fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let cylinder = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_shape(cylinder, Shape::Cylinder { radius: 10., height: 40. });
+    app.s.doc.set_position(cylinder, [0.;3]);
+    let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cylinder).unwrap()).unwrap();
+    let point = [10., -10., 0.];
+    let normal = [1., 0., 0.];
+    let face = stock.face_at(point, normal).unwrap();
+    let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+        part: solid_engine::MeshPart::Face(face), point, normal,
+    }).unwrap().unwrap();
+    let hole = app.s.doc.hole_on_cylinder(cylinder, pick, 2.).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    app.s.accept_measure(cylinder, Ok(stock));
+    for text in ["9.999", "12+3"] {
+        app.show_field(&mut cx, ids!(param2), crate::fields::Field::Size(2), "9.999".into());
+        let field = app.ui.text_input(&cx, ids!(param2));
+        field.set_text(&mut cx, text);
+        app.refresh_measure(&mut cx);
+        assert_eq!(field.text(), if text == "9.999" { "10" } else { text });
+    }
+}
+
+#[test]
 fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
     for times in [1, 2] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();

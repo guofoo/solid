@@ -545,6 +545,16 @@ impl App {
             && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
         self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
         if let Some(guide) = guide {
+            // A version-38 distance is displayed in the exact datum once the input
+            // arrives. Preserve any text the person has started typing meanwhile.
+            let value = finish::cylinder_coordinate(guide.measured.from_end);
+            if let Some((_, _, shown)) = self.s.shown_fields.iter_mut().find(|(key, _, _)| *key == id!(param2)) {
+                if *shown != value {
+                    let input = self.ui.text_input(cx, ids!(param2));
+                    if input.text() == *shown { input.set_text(cx, &value); }
+                    *shown = value;
+                }
+            }
             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
             self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
         }

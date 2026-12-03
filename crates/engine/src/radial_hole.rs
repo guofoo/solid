@@ -372,7 +372,7 @@ pub(crate) fn frames(
         let planar_height = |id: usize| {
             let normal = mesh.face_info[id].normal?;
             (dot(normal, frame.axis).abs() > 1. - 1e-9)
-                .then(|| frame.height(mesh.face_info[id].middle))
+                .then(|| frame.height(mesh.face_boundaries[id].centroid))
         };
         let mut datum = [frame.low, frame.high];
         let mut ends = [None; 2];
@@ -413,8 +413,7 @@ pub(crate) fn frames(
         }
         frame.datum = datum;
         frame.ends = ends;
-        frame.exact_datum = ends.iter().all(Option::is_some).then(|| ends.map(|end|
-            frame.height(mesh.face_boundaries[end.unwrap()].centroid)));
+        frame.exact_datum = ends.iter().all(Option::is_some).then_some(datum);
     }
     Ok(frames)
 }
