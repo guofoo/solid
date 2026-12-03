@@ -304,7 +304,7 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
         sk
     });
     let bytes = doc.to_json();
-    assert!(bytes.contains("\"version\": 36"));
+    assert!(bytes.contains("\"version\": 37"));
     let opened = Document::from_json(&bytes).unwrap();
     assert_eq!(opened.to_json(), bytes);
     assert_ne!(

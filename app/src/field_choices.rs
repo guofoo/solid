@@ -11,6 +11,7 @@ pub(super) enum Choices {
     Axis,
     Plane,
     Revolve(ItemId),
+    AxisMeasure,
 }
 
 impl Choices {
@@ -33,6 +34,7 @@ impl Choices {
                 Field::Size(0),
             ) => Self::Plane,
             (Kind::Revolve { sketch, .. }, Field::Size(1)) => Self::Revolve(*sketch),
+            (Kind::Sketch(_), Field::AxisMeasure(_)) => Self::AxisMeasure,
             _ => return None,
         })
     }
@@ -50,6 +52,7 @@ impl Choices {
             (Self::Plane, _) if matches!(kind, Kind::Mirror { .. }) => "Choose mirror plane",
             (Self::Plane, _) => "Choose base plane",
             (Self::Revolve(_), _) => "Choose revolve axis",
+            (Self::AxisMeasure, _) => "Choose radius or diameter",
         }
     }
 
@@ -69,6 +72,7 @@ impl Choices {
             Self::Metric => Metric::names().collect(),
             Self::Axis => vec!["X", "Y", "Z"],
             Self::Plane => vec!["Front", "Top", "Right"],
+            Self::AxisMeasure => vec!["Radius", "Diameter"],
             Self::Revolve(sketch) => {
                 return features::axis_choices(doc, sketch).into_iter().map(|(name, _)| name).collect();
             }

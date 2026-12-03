@@ -411,15 +411,11 @@ impl State {
             // truth2: the measure without the solver's noise; the exact measure only where the
             // sketch already fixes it a hair away.
             let shown = crate::fields::without_noise(value);
-            let mut relations = vec![Constraint::DistanceToLine(point, c, shown)];
-            if let Some(line) = parallel {
-                relations.push(Constraint::Parallel(line, c));
-            }
-            doc.sketch_constrain_many(id, &relations).or_else(|why| {
+            let parallel = parallel.map(|line| (line, c));
+            doc.sketch_constrain_dimension(id, Constraint::DistanceToLine(point, c, shown), parallel).or_else(|why| {
                 if shown == value { return Err(why); }
-                relations[0] = Constraint::DistanceToLine(point, c, value);
-                doc.sketch_constrain_many(id, &relations)
-            })
+                doc.sketch_constrain_dimension(id, Constraint::DistanceToLine(point, c, value), parallel)
+            }).map(|key| vec![key])
         });
         match result {
             Ok(ids) => {

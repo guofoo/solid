@@ -4,10 +4,13 @@ use solid_engine::{ProjectedCurve, ProjectedEdge, ReferenceSketch};
 
 impl Sketch {
     pub fn is_reference_dimension(&self, c: Constraint) -> bool {
+        c.dimension_value().is_some() && self.operands_are_external(c)
+    }
+    pub(super) fn operands_are_external(&self, c: Constraint) -> bool {
         let (points, curves) = c.operands();
-        c.dimension_value().is_some()
+        (!curves.is_empty() || points.iter().any(|&p| self.is_part_point(p)))
             && curves.into_iter().all(|k| self.is_part_curve(k))
-            && points.into_iter().all(|p| self.is_part_point(p))
+            && points.into_iter().all(|p| self.datum_ids()[0] == Some(p) || self.is_part_point(p))
     }
     pub fn is_part_curve(&self, id: CurveId) -> bool {
         self.part_curves.iter().any(|r| r.0 == id)
@@ -35,7 +38,7 @@ impl Sketch {
                     continue;
                 }
                 let linked = match relation {
-                    Constraint::PointOn(p, c) | Constraint::ArcContact(p, c) | Constraint::DistanceToLine(p, c, _) => {
+                    Constraint::PointOn(p, c) | Constraint::ArcContact(p, c) | Constraint::DistanceToLine(p, c, _) | Constraint::DiameterToLine(p, c, _) => {
                         c == id && point.is_none_or(|hit| hit == p)
                     }
                     Constraint::Coincident(a, b) => {
@@ -143,6 +146,7 @@ impl Sketch {
                 PointOn(p, c) => PointOn(point(p), line(c)),
                 ArcContact(p, c) => ArcContact(point(p), line(c)),
                 DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),
+                DiameterToLine(p, c, v) => DiameterToLine(point(p), line(c), v),
                 Distance(a, b, v) => Distance(point(a), point(b), v),
                 Parallel(a, b) => Parallel(line(a), line(b)),
                 Perpendicular(a, b) => Perpendicular(line(a), line(b)),
@@ -156,8 +160,8 @@ impl Sketch {
         Ok(copied)
     }
 
-    pub(super) fn hold_part(&self, g: &mut SketchGeometry) -> solid_engine::HeldExternal {
-        solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>())
+    pub fn hold_part(&self, g: &mut SketchGeometry) -> solid_engine::HeldExternal {
+        solid_engine::hold_external_with_origin(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>(), self.datum_ids()[0])
     }
     fn part_point(&mut self, p: P2, drawing: bool, ids: &mut SketchIds) -> Result<u32, String> {
         if drawing {
@@ -242,6 +246,7 @@ impl Document {
             });
         Some(std::sync::Arc::new(ReferenceSketch {
             geometry: sk.geometry(),
+            origin: sk.datum_ids()[0],
             curves,
             dimensions,
             axis,

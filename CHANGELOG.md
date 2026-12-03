@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## Fix release (number given at the merge): a face keeps its name (2026-12-03)
+## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still
   reads “the top of Extrude 1”. A boss or hole sketched there follows the base as it grows.
@@ -12,12 +12,12 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Pick either piece of a face divided by a cut. Its named borders identify the piece.
   If the pieces join again, Solid asks for a fresh pick. A sketch attached before the cut
   still follows the common plane. A sketch or reference plane attached to one piece uses
-  file version 36.
+  file version 37.
 - **Sketch on Face** can also start a sketch on a flat triangle-built face or a piece
   that has no unique name. Its row reads “(fixed)” and its properties give the plane’s
   placement. Draw and extrude as usual. The sketch stays where the face was picked.
   To make it follow, select the sketch and use **Replace Reference** with a named flat face.
-  These fixed face sketches also use file version 36.
+  These fixed face sketches also use file version 37.
 
 **Known problems**
 
@@ -26,6 +26,37 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Two pieces with identical named borders, or two rims with identical generating faces
   and ends, cannot be told apart. Solid refuses a lasting reference in that case.
 
+## v0.33.4: the sketch tells the truth about what holds it (2026-12-03)
+
+- The sketch reports the freedom left and names a point or curve that can still
+  move. Repeated and implied relations and dimensions are refused. A sketch on
+  a changed part starts with its previous shape at the new support corner.
+- Sketch Mirror takes free-standing points alongside curves. Each reflected
+  point is a Hole position and follows its original.
+- With Dimension, pick a point or parallel side and then a centreline. Place the
+  label across the axis for a diameter or on the near side for a radius. Change
+  an existing dimension with **Measure as** in Properties. Typed profile lengths
+  still drive their segments. To resize a bore and flange separately, replace
+  the transverse lengths with separate dimensions from their axis.
+- Press Extrude, Extrude Cut, Revolve, Rib, Sweep or Loft from inside a sketch.
+  A feature that needs a closed outline leaves an unfinished outline open for
+  repair. Sweep and Loft ask for their other sketch inputs.
+- A corner wins a click only close to its screen position, so a short side's
+  middle can be picked. Sketch datums use their names, including Origin. In
+  Dimension, click a line and another item for a gap or angle, or click empty
+  space after the line for its length. A distance from Origin to a support edge
+  measures the part.
+- File version 36 holds a dimension across a centreline that is measured as a diameter.
+  Older files open with their distances as they were.
+
+**Known problems**
+
+- A profile typed as a chain for a Revolve still keeps segment lengths: changing the bore
+  moves the flange's outside until the transverse lengths are replaced by dimensions from
+  the axis, by hand.
+- With Dimension, a line's length now takes a second click in empty space, as in
+  SolidWorks; a click on the line alone no longer dimensions it at once.
+- A Fix on a point that is already fully located is refused as adding nothing.
 
 ## v0.33.3: Up to Next from every side, and the window's words (2026-12-03)
 

@@ -231,7 +231,7 @@ impl Sketch {
                         return !std::mem::replace(&mut fixed, true);
                     }
                 }
-                ArcContact(p, _) | PointOn(p, _) | DistanceToLine(p, _, _) | Midpoint(p, _) => replace(p),
+                ArcContact(p, _) | PointOn(p, _) | DistanceToLine(p, _, _) | DiameterToLine(p, _, _) | Midpoint(p, _) => replace(p),
                 FilletCorner(p, _, q)
                 | Symmetric(p, q, _)
                 | Coincident(p, q)

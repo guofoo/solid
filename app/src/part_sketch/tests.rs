@@ -307,7 +307,7 @@ fn command_first_dimension_takes_the_origin_over_a_support_face_and_then_a_named
     assert!(hint.starts_with("Dimension: click another point"), "{hint}");
     assert_eq!(s.doc.revision(), before);
     let status = s.dimension_click(None, Some(([40., 10.], 0.05)), None, false);
-    assert!(status.starts_with("Added Distance Origin") && status.ends_with("= 40 mm"), "{status}");
+    assert!(status.starts_with("Added Distance Origin") && status.ends_with("= 40 mm (reference)"), "{status}");
     let sk = features::sketch(&s.doc, sketch).unwrap();
     assert!(sk.outlines.is_empty());
     assert!(s.doc.undo());
@@ -421,12 +421,10 @@ fn a_dimension_click_on_a_referenced_part_edge_alone_adds_a_reference_that_drive
     assert!(status.starts_with("Added Distance Origin"), "{status}");
     let edge = features::sketch(&s.doc, sketch).unwrap().part_curves[0].0;
     // Again on the same edge, now a converted part curve, and on a fresh support edge.
-    for (pick, plane) in [(Some(Pick::Curve(edge)), None), (None, Some(([-40., 10.], 0.05)))] {
-        let mut status = s.dimension_click(pick, plane, None, false);
-        if plane.is_some() {
-            assert!(status.contains("empty space for length"), "{status}");
-            status = s.dimension_click(None, Some(([12., 12.], 0.05)), None, false);
-        }
+    for (pick, at) in [(Some(Pick::Curve(edge)), [40., 10.]), (None, [-40., 10.])] {
+        let status = s.dimension_click(pick, Some((at, 0.05)), None, false);
+        assert!(status.contains("empty space for length"), "{status}");
+        let status = s.dimension_click(None, Some(([12., 12.], 0.05)), None, false);
         let sk = features::sketch(&s.doc, sketch).unwrap();
         let &(id, c) = sk.constraints.last().unwrap();
         assert!(matches!(c, Constraint::Length(..)) && sk.is_reference_dimension(c), "{status}: {c:?}");

@@ -327,6 +327,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
         .unwrap();
     for name in [projected.name.clone(), projected.corner(true).unwrap().name] {
         let sketch = ReferenceSketch {
+            origin: None,
             geometry: SketchGeometry {
                 points: vec![(1, [0., 0.]), (2, [0., 1.])],
                 curves: vec![(1, Curve::Line { a: 1, b: 2 })],

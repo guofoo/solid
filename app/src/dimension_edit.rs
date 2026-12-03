@@ -440,6 +440,25 @@ mod tests {
     }
 
     #[test]
+    fn queued_extrude_finishes_the_sketch_after_the_pending_size_is_committed() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = large_sketch();
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        let (release, gate) = std::sync::mpsc::channel();
+        app.dimension_gate = Some(gate);
+        commit(&mut app, &mut cx, 1, "2.5");
+        app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Extrude)));
+        assert!(app.s.editor.is_some());
+        assert!(app.s.doc.parent_of(1).is_none());
+        release.send(()).unwrap();
+        settle(&mut app, &mut cx);
+        assert!(app.s.editor.is_none());
+        assert!(app.s.doc.parent_of(1).is_some());
+        assert_eq!(app.s.doc.sketch_constraint_name(1, 1).unwrap(), "Diameter 1 = 2.5 mm");
+    }
+
+    #[test]
     fn worker_dimension_arms_the_window_frame_trace() {
         const CHILD: &str = "SOLID_TEST_DIMENSION_TRACE";
         if std::env::var_os(CHILD).is_none() {

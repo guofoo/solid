@@ -49,13 +49,6 @@ impl State {
         }
     }
 
-    /// Whether the sketch being edited has a straight line or axis picked last, which
-    /// Revolve turns about after finishing the sketch.
-    pub(super) fn revolve_from_editor(&self) -> bool {
-        self.editor.as_ref().is_some_and(|e| self.doc.parent_of(e.id).is_none()
-            && e.picked.last().is_some_and(|p| self.picked_revolve_axis(e.id, *p).is_some()))
-    }
-
     /// The choices offered when Revolve asks, and the sentence that asks. An axis the whole
     /// profile stays on one side of comes before one it crosses.
     pub(super) fn revolve_question(&self, sketch: ItemId) -> (Vec<(String, RevolveAxis)>, String) {
