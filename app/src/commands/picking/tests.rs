@@ -46,7 +46,7 @@ fn command_first_fillet_collects_edges_without_shift_and_uses_the_radius_in_its_
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     assert!(app.s.feature_pick.is_none());
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Fillet");
-    let message = app.s.finish_modifier(reply).unwrap();
+    let message = app.s.modifier_reply(reply).unwrap();
     assert!(message.contains("Created Fillet"), "{message}");
     assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
         Kind::Fillet { radius: 3., ref edges, .. } if edges.len() == 2));
@@ -101,7 +101,7 @@ fn command_first_shell_uses_its_thickness_after_picking_two_openings() {
     app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "3");
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Shell");
-    let result = app.s.finish_modifier(reply).unwrap();
+    let result = app.s.modifier_reply(reply).unwrap();
     assert!(result.contains("Created Shell"), "{result}");
     assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
         Kind::Shell { thickness: 3., ref open, .. } if open.len() == 2));
@@ -200,7 +200,7 @@ fn a_second_press_leaves_a_staged_feature_and_cannot_cancel_its_build() {
             assert_eq!(app.ui.label(&cx, ids!(status)).text(),
                 "Fillet is still being built. Wait for it to finish, then press the next feature");
             let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "Fillet after a second press");
-            assert!(app.s.finish_modifier(reply).unwrap().contains("Created Fillet"));
+            assert!(app.s.modifier_reply(reply).unwrap().contains("Created Fillet"));
         } else {
             assert!(app.s.pending_modifier.is_none());
             assert!(app.s.selection.is_empty());
@@ -236,7 +236,7 @@ fn hole_first_drills_at_the_flat_face_click_and_a_second_press_during_build_wait
     assert_eq!(app.ui.label(&cx, ids!(status)).text(),
         "Hole is still being built. Wait for it to finish, then press the next feature");
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Hole");
-    let result = app.s.finish_modifier(reply).unwrap();
+    let result = app.s.modifier_reply(reply).unwrap();
     assert!(result.contains("Created Hole"), "{result}");
     assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
         Kind::Hole { at, sketch: None, .. } if at.point == point));

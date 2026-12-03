@@ -275,11 +275,11 @@ impl App {
 
     /// The replies of the feature workers: modifiers and patterns, sections, extrusions, revolves.
     fn take_feature_replies(&mut self, cx: &mut Cx) {
-        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
+        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(TaskWorker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
                     .filter(|p| p.current(&self.s)).map(|p| p.command()));
-            if reply.revision != self.s.modifier_request {
+            if reply.request() != self.s.modifier_request {
                 self.status(cx, "Feature result superseded by a newer command");
             } else if let Some(cmd) = command {
                 if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }

@@ -270,7 +270,7 @@ impl App {
         match result {
             Ok(job) => match ensure_build_worker(&mut self.s.modifier_worker) {
                 Ok(()) => {
-                    self.s.modifier_worker.as_ref().unwrap().submit(job);
+                    finish::submit_finish(self.s.modifier_worker.as_ref().unwrap(), job);
                     format!("Building {tool:?}")
                 }
                 Err(reason) => { self.s.pending_modifier = None; reason }
@@ -355,7 +355,7 @@ impl App {
                     Ok(job) => {
                         match ensure_build_worker(&mut self.s.modifier_worker) {
                             Ok(()) => {
-                                self.s.modifier_worker.as_ref().unwrap().submit(job);
+                                finish::submit_finish(self.s.modifier_worker.as_ref().unwrap(), job);
                                 "Checking replacement pick".into()
                             }
                             Err(reason) => { self.s.pending_modifier = None; reason }

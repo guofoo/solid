@@ -5,7 +5,7 @@ mod attached;
 use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
 use makepad_widgets::*;
 use std::sync::Arc;
-use solid_engine::{Built, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};
+use solid_engine::{BuildError, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};
 use solid_viewport::Part;
 use solid_model::{Axis, Item, Kind, PatternDirection, PatternKind, Plane3};
 
@@ -202,7 +202,6 @@ struct ReferencePick {
     tool: PatternTool,
     hit: super::PickedPart,
     displayed: Arc<Mesh>,
-    creation: Arc<std::sync::OnceLock<Creation>>,
 }
 
 enum Stage {
@@ -216,7 +215,6 @@ pub(super) struct Pending {
     body: ItemId,
     stage: Stage,
     start: Option<PatternStart>,
-    layout: Option<Arc<std::sync::OnceLock<Option<(usize, f64)>>>>,
     pick_intent: u64,
     selected: Vec<ItemId>,
 }
@@ -238,6 +236,52 @@ impl Pending {
             && s.editor.is_none()
             && s.drag.is_none()
     }
+}
+
+pub(super) enum ModifierReply {
+    Finish(super::finish::FinishReply),
+    Pattern(PatternReply),
+}
+
+impl ModifierReply {
+    pub(super) fn request(&self) -> u64 {
+        match self {
+            Self::Finish(reply) => reply.request,
+            Self::Pattern(reply) => reply.request,
+        }
+    }
+}
+
+type MeshResult = Result<Arc<Mesh>, BuildError>;
+
+pub(super) struct PatternReply {
+    request: u64,
+    body: ItemId,
+    result: PatternResult,
+}
+
+enum PatternResult {
+    Body(MeshResult),
+    Reference(Result<CheckedReference, BuildError>),
+    HoleRow(Result<HoleRowSource, BuildError>),
+}
+
+struct CheckedReference {
+    creation: Creation,
+    built: MeshResult,
+}
+
+struct HoleRowSource {
+    mesh: Arc<Mesh>,
+    row: Option<(Axis, f64)>,
+}
+
+fn submit_body(worker: &super::TaskWorker<ModifierReply>, job: Job) {
+    let request = job.revision;
+    let (body, solid) = job.bodies.into_iter().next().expect("pattern job builds one body");
+    worker.submit_task(move |engine, stop| ModifierReply::Pattern(PatternReply {
+        request, body, result: PatternResult::Body(engine.build_cancellable(&solid, stop)),
+    }));
 }
 
 enum Progress {
@@ -350,10 +394,9 @@ impl State {
                 if let Stage::Reference(edge) = &self.pending_pattern.as_ref().unwrap().stage {
                     let hit = edge.hit;
                     let displayed = edge.displayed.clone();
-                    let saved = edge.creation.clone();
                     let item = hole.into_owned();
                     let tag = self.doc.new_feature_tag(tool.label());
-                    let (id, seed) = job.bodies.into_iter().next().unwrap();
+                    let (_, seed) = job.bodies.into_iter().next().unwrap();
                     self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
                         let result = (|| {
                             let reference = tool.reference_kind().resolve(&displayed, &seed, hit.mesh_hit(), whole_body, stop)?;
@@ -366,10 +409,12 @@ impl State {
                             };
                             let creation = creation.with_start(start);
                             let recipe = creation.preview(seed, &item, whole_body, tag);
-                            let _ = saved.set(creation);
-                            engine.build_cancellable(&recipe, stop)
+                            let built = engine.build_cancellable(&recipe, stop);
+                            Ok(CheckedReference { creation, built })
                         })();
-                        Built { revision: job.revision, bodies: vec![(id, result)] }
+                        ModifierReply::Pattern(PatternReply {
+                            request: job.revision, body, result: PatternResult::Reference(result),
+                        })
                     });
                 } else if let (PatternTool::Linear, Kind::Hole { source, at, diameter, sketch: None, .. }, false) = (tool,&hole.kind,hole.suppressed) {
                     let input = self.doc.item(*source).unwrap();
@@ -379,10 +424,8 @@ impl State {
                     let name = hole.pick_names.first().cloned().flatten();
                     let cached = self.hole_inputs.get(source)
                         .filter(|m| name.is_none() || m.has_topology_for(*source)).cloned();
-                    let layout = Arc::new(std::sync::OnceLock::new());
-                    self.pending_pattern.as_mut().unwrap().layout = Some(layout.clone());
                     self.modifier_worker.as_ref().unwrap().submit_task(move |engine,stop| {
-                        let (id,seed) = job.bodies.into_iter().next().unwrap();
+                        let (_,seed) = job.bodies.into_iter().next().unwrap();
                         let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
                             let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
                                 Some(input) => input,
@@ -391,25 +434,28 @@ impl State {
                             };
                             let choice = solid_engine::HolePlacement::new(&input,matrix,at,name.as_ref())
                                 .and_then(|face| face.linear_row(rotation, diameter, start.map_or(LINEAR_COUNT, |s| s.count)));
-                            let _ = layout.set(choice);
-                            Ok(seed_mesh)
+                            let row = choice.map(|(axis, spacing)| ([Axis::X, Axis::Y, Axis::Z][axis], spacing));
+                            Ok(HoleRowSource { mesh: seed_mesh, row })
                         });
-                        Built { revision: job.revision, bodies: vec![(id,result)] }
+                        ModifierReply::Pattern(PatternReply {
+                            request: job.revision, body, result: PatternResult::HoleRow(result),
+                        })
                     });
-                } else { self.modifier_worker.as_ref().unwrap().submit(job); }
+                } else { submit_body(self.modifier_worker.as_ref().unwrap(), job); }
                 format!("Building {}", tool.label())
             }
             Err(reason) => reason,
         }
     }
 
-    pub(super) fn modifier_reply(&mut self, reply: Built) -> Option<String> {
-        if self.pending_pattern.is_none() {
-            return self.finish_modifier(reply);
-        }
+    pub(super) fn modifier_reply(&mut self, reply: ModifierReply) -> Option<String> {
+        let reply = match reply {
+            ModifierReply::Finish(reply) => return self.finish_modifier(reply),
+            ModifierReply::Pattern(reply) => reply,
+        };
         match self.advance_pattern(reply)? {
             Progress::Build(job) => {
-                self.modifier_worker.as_ref()?.submit(job);
+                submit_body(self.modifier_worker.as_ref()?, job);
                 None
             }
             Progress::Status(message) => Some(message),
@@ -459,7 +505,7 @@ impl State {
             let displayed = self.bodies.get(&shown).filter(|built| built.current && (RepeatReferenceKind::can_use_displayed(&built.mesh, shown == body)))
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
-            let stage = Stage::Reference(ReferencePick { tool, hit, displayed, creation: Default::default() });
+            let stage = Stage::Reference(ReferencePick { tool, hit, displayed });
             return Ok(self.stage_pattern(body, stage, source, start));
         }
         if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
@@ -489,7 +535,7 @@ impl State {
 
     fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid, start: Option<PatternStart>) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, layout: None, pick_intent: self.pick_intent, selected: self.selection.clone() });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, pick_intent: self.pick_intent, selected: self.selection.clone() });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -522,29 +568,39 @@ impl State {
             .or_else(|| report.and_then(|report| copy_notice(&self.doc, seed, report)))
     }
 
-    fn advance_pattern(&mut self, reply: Built) -> Option<Progress> {
-        if reply.revision != self.modifier_request {
+    fn advance_pattern(&mut self, reply: PatternReply) -> Option<Progress> {
+        if reply.request != self.modifier_request {
             return None;
         }
         let pending = self.pending_pattern.take()?;
-        let (body, result) = reply.bodies.into_iter().next()?;
+        let body = reply.body;
         if body != pending.body || !pending.current(self) {
             return None;
         }
         let item = self.pattern_item(body)?;
         let whole_body = self.doc.default_whole_repeat(body);
-        let stage = match pending.stage {
-            Stage::Reference(reference) => {
+        let (stage, result, hole_row) = match (pending.stage, reply.result) {
+            (Stage::Reference(reference), PatternResult::Reference(result)) => {
+                let CheckedReference { creation, built } = match result {
+                    Ok(reference) => reference,
+                    Err(error) => return Some(Progress::Status(error.message)),
+                };
                 let fallback = (!matches!(reference.tool, PatternTool::Linear) && !whole_body && reference.hit.body == body)
                     .then_some(reference.displayed);
-                if let Err(error) = &result {
-                    if fallback.is_none() || reference.creation.get().is_none() {
-                        return Some(Progress::Status(error.message.clone()));
-                    }
-                }
-                Stage::Feature(reference.creation.get()?.clone(), fallback)
+                (Stage::Feature(creation, fallback), built, None)
             }
-            stage => stage,
+            (stage @ Stage::Source(..), PatternResult::HoleRow(result)) => {
+                let HoleRowSource { mesh, row } = match result {
+                    Ok(source) => source,
+                    Err(error) => return Some(Progress::Status(error.message)),
+                };
+                let Some(row) = row else {
+                    return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
+                };
+                (stage, Ok(mesh), Some(row))
+            }
+            (stage @ (Stage::Source(..) | Stage::Feature(..)), PatternResult::Body(result)) => (stage, result, None),
+            _ => return None,
         };
         Some(match stage {
             Stage::Reference(_) => unreachable!(),
@@ -553,11 +609,8 @@ impl State {
                     Ok(mesh) => mesh,
                     Err(error) => return Some(Progress::Status(error.message)),
                 };
-                let creation = if let Some(layout) = pending.layout {
-                    let Some(&(axis,spacing)) = layout.get().and_then(Option::as_ref) else {
-                        return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
-                    };
-                    Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis], spacing, count: LINEAR_COUNT }
+                let creation = if let Some((axis, spacing)) = hole_row {
+                    Creation::Linear { axis, spacing, count: LINEAR_COUNT }
                 } else { Creation::from_source(tool, &item, &mesh, whole_body, plane) }.with_start(pending.start);
                 let solid = creation.preview(self.displayed_solid(body, true)?, &item, whole_body, self.doc.new_feature_tag(tool.label()));
                 let feature_mode = !whole_body;
@@ -833,6 +886,14 @@ pub(super) fn set_keep_original(doc: &mut Document, id: ItemId, keep: bool) -> O
         (false, true) => "Keep the original feature",
         (false, false) => "Only the mirrored feature",
     }.into())
+}
+
+#[cfg(test)]
+impl From<solid_engine::Built> for PatternReply {
+    fn from(batch: solid_engine::Built) -> Self {
+        let (body, result) = batch.bodies.into_iter().next().expect("test pattern job builds one body");
+        Self { request: batch.revision, body, result: PatternResult::Body(result) }
+    }
 }
 
 #[cfg(test)]

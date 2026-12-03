@@ -167,7 +167,7 @@ pub(crate) struct State {
     pub(crate) nested_worker: Option<DisplayWorker>,
     pub(crate) failed_worker: Option<Worker>,
     pub(crate) history: history::History,
-    pub(crate) modifier_worker: Option<Worker>,
+    pub(crate) modifier_worker: Option<TaskWorker<patterns::ModifierReply>>,
     pub(crate) modifier_request: u64,
     pub(crate) pending_modifier: Option<finish::PendingModifier>,
     pub(crate) repair_view: Option<ItemId>,
