@@ -30,7 +30,7 @@ mod bindings;
 mod extrusion_end;
 pub use extrusion_end::ExtrusionLimit;
 mod repeat;
-pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind};
+pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind, StraightEdge};
 mod hole_placement;
 mod sketch_holes;
 mod radial_hole;

@@ -445,8 +445,10 @@ impl Document {
         )
     }
 
-    /// Add the edge-directed pattern and its topology name in one undo step.
-    pub fn pattern_on_edge(&mut self, body: ItemId, spacing: f64, count: u32, name: PickName) -> Option<ItemId> {
+    /// Add the edge-directed pattern and its topology name in one undo step. The direction is
+    /// an edge the engine found straight: a round edge cannot be given (review H, finding 5).
+    pub fn pattern_on_edge(&mut self, body: ItemId, spacing: f64, count: u32, edge: solid_engine::StraightEdge) -> Option<ItemId> {
+        let name = edge.into_name();
         if name.faces.len() != 2 { return None; }
         self.begin_group();
         let id = self.insert_pattern(body, PatternKind::LinearEdge { spacing, count });
