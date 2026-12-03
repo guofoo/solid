@@ -43,3 +43,24 @@ decimals and the edit field the stored value in full. The engineer was asked to 
 over-determined cases on the branch as it stood, change the rounding, and merge `main`.
 
 Not done: exact touching holes would need a change to the kernel.
+
+## The second and third hand-backs (about 18:00 and 18:19), from the engineer's messages
+
+**The four over-determined cases** were the same on `main`, on the three-decimal branch and
+after the change: the hypotenuse, the opposite sides and the circle through three fixed
+points are refused with "The driving dimension is redundant"; the distance that a relation
+already fixes is added and stores the part's own value (60.0000001234); nothing moves. The
+solver tests whether a dimension adds information before rounding matters, and where a
+rounded value does not solve, the click is tried again with the measured value. The
+architect's worry was unfounded; the four cases are tests in `app/src/fields/tests.rs`.
+
+**Now:** a clicked dimension stores its measure rounded to 0.000001 mm or degree
+(`fields::without_noise`); labels show three decimals; the Value field shows the stored
+value in full (`full_number`), in the sketch panel and in a feature's dimension field.
+
+**The merge round with `fixf`** (`14f2c48`): `combination` carries the cut or join's result,
+its stock, and for each tool its list of pieces. The trust check runs on the boolean that
+was built; the loose-piece notice lowers each copy as one whole tool, so a tool that was
+split counts as one copy (`a_split_boss_is_one_copy_for_the_loose_piece_notice`). No test
+of either side was deleted, weakened or ignored. Release build: 1,655 tests passed, 0
+failed; 31 of 31 demo scripts; "32 bodies, all as recorded". Merged by the architect.
