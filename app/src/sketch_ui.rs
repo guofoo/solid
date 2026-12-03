@@ -5,6 +5,9 @@ use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
+/// How a person keeps a point placed on a curve free of it (N-093).
+const ON_CURVE_KEY: &str = "; hold Alt to place it free";
+
 pub(super) fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: SketchLook) -> Option<SceneSketch> {
     #[cfg(test)]
     sketch_presentation::DRAW_OUTLINES.set(sketch_presentation::DRAW_OUTLINES.get() + profile.outlines.len());
@@ -390,13 +393,15 @@ impl App {
         let Some(e) = &self.s.editor else { return status };
         let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) else { return status };
         let words = sketch_tools::on_curve::words(sk, &self.s.doc, e.id, on);
-        format!("{}. The point goes {words}; hold Alt to place it free", status.trim_end_matches('.'))
+        format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
     }
     /// The curve under the pointer has changed: light it, and name it before the first click
     /// of a tool too. `was` says a curve was named before, so the tool's words come back.
     pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool) {
         let Some(e) = &self.s.editor else { return };
-        if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || was) {
+        // Off the curve, the tool's words come back only in place of the words said for it.
+        let ours = was && self.ui.label(cx, ids!(status)).text().ends_with(ON_CURVE_KEY);
+        if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || ours) {
             let status = self.on_curve_status(e.drawing.status());
             self.status(cx, &status);
         }

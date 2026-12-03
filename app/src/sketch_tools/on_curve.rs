@@ -98,8 +98,10 @@ pub fn find_for(sk: &Sketch, g: &SketchGeometry, raw: P2, grid: P2, reach: f64, 
         .filter(|(id, c)| sk.datum_axis(*id).is_none() && !uses(c))
         .filter_map(|&(id, c)| Some((Tie::Curve(id), Some(c), crate::dimensions::curve_distance(g, c, raw)?)))
         .collect();
-    candidates.push((Tie::Axis(SketchDatum::HorizontalAxis), None, raw[1].abs()));
-    candidates.push((Tie::Axis(SketchDatum::VerticalAxis), None, raw[0].abs()));
+    // A sketch axis is drawn only as the grid's own line: a point goes on it where the grid
+    // puts it there, and is never pulled onto it from a grid place beside it.
+    if grid[1] == 0. { candidates.push((Tie::Axis(SketchDatum::HorizontalAxis), None, raw[1].abs())); }
+    if grid[0] == 0. { candidates.push((Tie::Axis(SketchDatum::VerticalAxis), None, raw[0].abs())); }
     // The nearest wins; a curve drawn in the sketch wins a tie with an axis it lies on.
     let (tie, curve, distance) = candidates.iter().copied()
         .reduce(|best, next| if next.2 + reach * 1e-5 < best.2 { next } else { best })?;

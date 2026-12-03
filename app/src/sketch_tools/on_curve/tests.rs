@@ -290,3 +290,32 @@ fn the_neighbours_of_a_point_placed_on_a_curve() {
     assert!(doc.undo());
     assert_eq!(doc.sketch_geometry(id), Document::from_json(&saved).unwrap().sketch_geometry(id));
 }
+
+#[test]
+fn a_sketch_axis_takes_a_point_only_where_the_grid_puts_it_on_the_axis() {
+    use super::{find, Tie};
+    let mut doc = solid_model::Document::new();
+    let id = doc.add_sketch(solid_engine::Plane::Xy);
+    let sk = crate::features::sketch(&doc, id).unwrap().clone();
+    let g = doc.sketch_geometry(id).unwrap();
+    // A grid place one beside the axis stays where it is, untied, though the pointer is near.
+    assert_eq!(find(&sk, &g, [-0.6, 12.2], [-1., 12.], 1.), None);
+    // On the axis: tied to it, where the grid put it.
+    let on = find(&sk, &g, [0.3, 12.2], [0., 12.], 1.).unwrap();
+    assert_eq!((on.at, on.ties), ([0., 12.], [Some(Tie::Axis(SketchDatum::VerticalAxis)), None]));
+}
+
+#[test]
+fn a_click_beside_a_curve_off_the_grid_lands_on_the_curve_where_the_grid_put_it_across() {
+    use super::{find, Tie};
+    let mut doc = solid_model::Document::new();
+    let id = doc.add_sketch(solid_engine::Plane::Xy);
+    let line = doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
+        a: solid_model::SketchPoint::At([0., 3.5]), b: solid_model::SketchPoint::At([10., 3.5]) }).unwrap();
+    let sk = crate::features::sketch(&doc, id).unwrap().clone();
+    let g = doc.sketch_geometry(id).unwrap();
+    let on = find(&sk, &g, [4.2, 3.8], [4., 4.], 1.).unwrap();
+    assert_eq!((on.at, on.ties), ([4., 3.5], [Some(Tie::Curve(line)), None]));
+    // Out of reach: nothing.
+    assert_eq!(find(&sk, &g, [4.2, 5.8], [4., 6.], 1.), None);
+}
