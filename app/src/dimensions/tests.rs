@@ -736,9 +736,11 @@ fn an_arc_radius_uses_its_center_and_point_on_arc_reports_the_document_refusal()
     assert_eq!(before.points, g.points);
     assert_eq!(g.constraints.last().unwrap().1, Constraint::Radius(5, 5.));
     let rev = s.doc.revision();
+    // A point and an arc: on the arc's circle, as on a line extended (N-095, review I finding 3).
     let msg = press(&mut s, Command::Coincident, &[P(1), C(5)]);
-    assert!(msg.contains("Point on needs a line or circle"), "{msg}");
-    assert_eq!(rev, s.doc.revision());
+    assert!(!msg.contains("Point on needs a line or circle"), "{msg}");
+    assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| *c == Constraint::PointOn(1, 5)), "{msg}");
+    assert_ne!(rev, s.doc.revision());
 }
 
 #[test]

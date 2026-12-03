@@ -317,15 +317,19 @@ fn a_zero_point_distance_holds_both_coordinates_together() {
     near(g.points[1].1, [0., 0.]);
 }
 #[test]
-fn point_on_an_arc_is_refused_because_its_supporting_circle_extends_past_the_ends() {
+fn point_on_an_arc_is_on_its_circle_as_point_on_a_line_is_on_the_line_extended() {
+    // Review I, finding 3 (N-095): the relation a click on an arc promises holds. Like a
+    // point on a line (on the line extended), a point on an arc is on its whole circle.
     let g = SketchGeometry {
         points: vec![(0, [0., 0.]), (1, [1., 0.]), (2, [0., 1.]), (3, [-1., 0.])],
         curves: vec![(0, Curve::Arc { center: 0, start: 1, end: 2, clockwise: false })],
         constraints: vec![(7, PointOn(3, 0))],
     };
-    let e = solve_sketch(&g, None).unwrap_err();
-    assert_eq!(e.failing, [7]);
-    assert!(e.message.contains("line or circle"));
+    let solved = solve_sketch(&g, Some((3, [-2., 0.5]))).unwrap();
+    let at = |id| solved.points.iter().find(|(k, _)| *k == id).unwrap().1;
+    let (c, p, s) = (at(0), at(3), at(1));
+    let radius = |q: [f64; 2]| (q[0] - c[0]).hypot(q[1] - c[1]);
+    assert!((radius(p) - radius(s)).abs() < 1e-9, "{p:?} off the arc's circle");
 }
 #[test]
 fn a_semicircle_closed_by_its_diameter_extrudes_with_two_distinct_endpoints() {
