@@ -49,13 +49,6 @@ releases below found faults that must be repaired first. Until they are, on this
   one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
   the field, and Save wrote 15. This is older than this version; it is in every release
   that builds in the background.
-- **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
-  over a free centreline and let go: the point stays, the status says it is fully
-  constrained, and the centreline jumps to the point and is tied to it.
-- **A point placed on an arc is not tied to it** (v0.33.6), though the status says "The
-  point goes on Arc 1". A click exactly where two lines cross, off the grid, is tied to
-  one of them only. Far from the sketch's origin (a million mm) a click can tie two lines
-  that are 0.0008 mm apart and pull them together.
 - In the mode that builds from triangles only, a cylinder shows its volume from its sizes
   and its mass from its facets, 80 mm3 apart, and the volume without "about".
 - When the first feature of a part fails, sketches and planes that stand on it are counted
@@ -63,9 +56,31 @@ releases below found faults that must be repaired first. Until they are, on this
   At the start of a round some rows have no "(checking)" yet.
 - Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
   part's name.
-- After 200 steps of Undo in an open sketch the status says the sketch is "as it was
-  opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.12: a tie is what it says (2026-12-03)
+
+The repairs of review I's findings in the ties of v0.33.6 (decision N-095).
+
+- **A drag that is refused changes nothing.** Drag a fixed point over a line and let go:
+  the point stays, the status says it is fully constrained, and the line stays where it
+  was. A point is tied to a curve it is dragged onto only when it moved and reached it; a
+  point held off the curve by a dimension is not tied. After a drop the status counts the
+  freedom the sketch has with the new tie.
+- **A point placed on an arc or a circle stays on it**, as the status promised: the file
+  holds the relation, and a drag or a radius change takes the point round with the curve.
+  A relation that the tool promised and the sketch cannot make is said in the status,
+  never left out in silence.
+- **A click where two curves cross is tied to both**, on the grid or off it: two lines, a
+  line and an arc, an arc's end on a line, and three lines through one point (all three).
+  Two parallel lines are never taken for a crossing, however close and however far from
+  the sketch's origin; a tie a million millimetres out behaves as one near the origin.
+- **A drawing in a large sketch is solved in the background**, as a dimension of it is:
+  in a sketch of 500 lines, placing a point on one takes 0.7 ms of the window's time
+  instead of 84 ms, and what you do meanwhile waits its turn.
+- **Undo at the history's limit says so.** After 200 steps in an open sketch, Undo says
+  that the history's limit is reached and earlier steps of this visit can no longer be
+  undone, instead of saying the sketch is as it was opened.
 
 ## v0.33.11: the repairs for review H (2026-12-03)
 
