@@ -95,7 +95,156 @@ fn violations(path: &str, source: &str) -> Vec<String> {
             violations.push(format!("{path}:{number}: .{field}"));
         }
     }
+    let lines: Vec<&str> = code.lines().collect();
+    for (index, line) in lines.iter().enumerate() {
+        if let Some(form) = reads_name_text(line, &lines[index + 1..(index + 1 + BINDING_REACH).min(lines.len())]) {
+            violations.push(format!("{path}:{}: {form}", index + 1));
+        }
+    }
     violations
+}
+
+/// How many lines after a `let` that holds a name's text the guard follows that local.
+const BINDING_REACH: usize = 30;
+
+/// Methods that search, compare or take apart text.
+const SEARCHES: &[&str] = &[
+    "as_bytes", "bytes", "char_indices", "chars", "cmp", "contains", "ends_with", "eq", "eq_ignore_ascii_case",
+    "find", "match_indices", "matches", "ne", "parse", "partial_cmp", "replace", "rfind", "rmatches", "rsplit",
+    "rsplit_once", "split", "split_at", "split_once", "split_terminator", "split_whitespace", "splitn",
+    "starts_with", "strip_prefix", "strip_suffix", "trim_end_matches", "trim_matches", "trim_start_matches",
+];
+/// Methods that hand the same text on, to be searched by what follows.
+const PASSES: &[&str] = &[
+    "as_deref", "as_ref", "as_str", "borrow", "clone", "deref", "to_ascii_lowercase", "to_ascii_uppercase",
+    "to_lowercase", "to_owned", "to_string", "to_uppercase", "trim", "trim_end", "trim_start", "unwrap",
+    "unwrap_or_default", "expect",
+];
+
+/// After the closing parenthesis that matches the `(` at the start of `code`.
+fn after_call(code: &str) -> Option<&str> {
+    let mut depth = 0;
+    for (at, c) in code.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => { depth -= 1; if depth == 0 { return Some(&code[at + 1..]); } }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// The text after a name's text is searched or compared: `== "Top"`, `[..4]`, `.contains(..)`,
+/// also through `.as_str()`, `.to_lowercase()` and the like.
+fn searched(mut rest: &str) -> bool {
+    loop {
+        rest = rest.trim_start();
+        if rest.starts_with("==") || rest.starts_with("!=") || rest.starts_with('[') { return true; }
+        let Some(method) = rest.strip_prefix('.') else { return false };
+        let (name, after) = identifier(method);
+        if SEARCHES.contains(&name) { return true; }
+        if !PASSES.contains(&name) { return false; }
+        rest = if after.starts_with('(') { after_call(after).unwrap_or("") } else { after };
+    }
+}
+
+/// The text before a name's text compares it, matches on it or binds it: `"Top" ==`, `matches!(`,
+/// `match`, `let d =`. Returns the bound local for a `let`.
+enum Before { Compared, Matched, Bound(String), Neither }
+
+/// A match on a name's text has a string among its patterns: on the rest of the line or at the
+/// start of an arm in the lines after it. A match on whether there is a name (`Some(name) =>`)
+/// has none.
+fn string_patterns(rest: &str, following: &[&str]) -> bool {
+    rest.contains('"') || following.iter().take(8).any(|line| {
+        let arm = line.trim_start();
+        arm.starts_with('"') || arm.starts_with("Some(\"")
+    })
+}
+
+fn before(text: &str) -> Before {
+    let receiver = text.trim_end_matches(|c: char| c.is_alphanumeric() || c == '_' || c == '.' || c == '&' || c == '*');
+    let ahead = receiver.trim_end().trim_end_matches(['&', '*', '(']).trim_end();
+    if ahead.ends_with("==") || ahead.ends_with("!=") { return Before::Compared; }
+    if ahead.ends_with("matches!") || ahead.ends_with("match") || receiver.trim_end().ends_with("matches!(") {
+        return Before::Matched;
+    }
+    let Some(binding) = ahead.strip_suffix('=').map(str::trim_end).filter(|b| !b.ends_with(['=', '!', '<', '>'])) else { return Before::Neither };
+    let words: Vec<&str> = binding.split_whitespace().collect();
+    match words.as_slice() {
+        [.., "let", name] | [.., "let", "mut", name] => Before::Bound(name.trim_end_matches(|c: char| c == ':').to_owned()),
+        [.., "let", name, _ty] if name.ends_with(':') => Before::Bound(name.trim_end_matches(':').to_owned()),
+        _ => Before::Neither,
+    }
+}
+
+/// A local that holds a name's text, then searched or compared in the lines that follow.
+fn local_searched(name: &str, lines: &[&str]) -> bool {
+    lines.iter().any(|line| line.match_indices(name).any(|(at, _)| {
+        let before_ok = !line[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_' || c == '.');
+        let rest = &line[at + name.len()..];
+        before_ok && !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_')
+            && (searched(rest) || match before(&line[..at]) {
+                Before::Compared => true,
+                Before::Matched => string_patterns(rest, &[]),
+                _ => false,
+            })
+    }))
+}
+
+/// A line that reads what a name says: the text of `.description` or of the engine's
+/// `face_description`/`edge_description`, compared, matched, searched or held in a local that
+/// is; the `Debug` text of anything searched; a mesh or name taken apart by a pattern.
+fn reads_name_text(line: &str, following: &[&str]) -> Option<&'static str> {
+    for (at, _) in line.match_indices(".description") {
+        let rest = &line[at + ".description".len()..];
+        if rest.starts_with(|c: char| c.is_alphanumeric() || c == '_' || c == '(') { continue; }
+        if searched(rest) { return Some("a name's text searched or compared"); }
+        match before(&line[..at]) {
+            Before::Compared => return Some("a name's text compared"),
+            Before::Matched if string_patterns(rest, following) => return Some("a name's text matched"),
+            Before::Bound(local) if local_searched(&local, &[&[rest][..], following].concat()) =>
+                return Some("a name's text held in a local that is searched"),
+            _ => {}
+        }
+    }
+    for accessor in ["face_description(", "edge_description("] {
+        for (at, _) in line.match_indices(accessor) {
+            let Some(rest) = after_call(&line[at + accessor.len() - 1..]) else { continue };
+            let closure = rest.find('|').and_then(|open| {
+                let name = identifier(&rest[open + 1..]).0;
+                let body = rest[open + 1..].split_once('|')?.1;
+                (!name.is_empty()).then(|| local_searched(name, &[body]))
+            });
+            if searched(rest) || rest.trim_start().starts_with("== Some") || rest.trim_start().starts_with("!= Some")
+                || closure == Some(true) || match before(&line[..at]) {
+                    Before::Compared => true,
+                    Before::Matched => string_patterns(rest, following),
+                    _ => false,
+                } {
+                return Some("a name's text from the engine searched or compared");
+            }
+            if let Before::Bound(local) = before(&line[..at]) {
+                if local_searched(&local, &[&[rest][..], following].concat()) { return Some("a name's text held in a local that is searched"); }
+            }
+        }
+    }
+    for (at, _) in line.match_indices("format!(") {
+        let call = &line[at + "format!".len()..];
+        let Some(text) = call.strip_prefix("(\"").and_then(|t| t.split('"').next()) else { continue };
+        if text.contains(":?") && after_call(call).is_some_and(searched) {
+            return Some("the Debug text of a value searched");
+        }
+    }
+    for name in ["Mesh", "PickName", "SurfaceName", "EdgeInfo", "FaceInfo"] {
+        if line.match_indices(name).any(|(at, _)| {
+            !line[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_')
+                && line[at + name.len()..].trim_start().starts_with('{')
+        }) {
+            return Some("an engine mesh or name taken apart by a pattern");
+        }
+    }
+    None
 }
 
 #[test]
@@ -115,6 +264,56 @@ fn the_guard_distinguishes_lookup_and_parsing_from_drawing_and_display_text() {
     assert!(!violations(path, "mesh.face_of[3]").is_empty());
     assert!(!violations(path, "#[cfg(test)]\nmod tests;\nfn model() { mesh.face_info[3]; }").is_empty());
     assert!(violations(path, "#[cfg(test)]\nmod tests {\n    fn fixture() { mesh.face_info[3]; }\n}").is_empty());
+}
+
+/// Review H, finding 3: the seven lines the reviewer added to `app/src/picks.rs`, each caught,
+/// with their neighbours; and the ways the window shows a name, which pass.
+#[test]
+fn the_guard_catches_a_name_read_in_each_way_code_would_write_it() {
+    let path = "app/src/picks.rs";
+    for code in [
+        // The reviewer's seven.
+        "fn a(m: &Mesh) -> bool { m.face_names[0].is_some() }",
+        "fn b(m: &Mesh, i: usize) -> bool { m.face_description(i).is_some_and(|d| d.starts_with(\"Hole\")) }",
+        "fn c(m: &Mesh) -> bool { let solid_engine::Mesh { face_names, .. } = m; face_names[0].is_some() }",
+        "fn d(n: &PickName) -> bool { matches!(n.description.as_str(), \"Top\") }",
+        "fn e(n: &PickName) -> bool { n.description == \"Top\" }",
+        "fn f(n: &PickName) -> bool { let d = &n.description; d.contains(\"Hole\") }",
+        "fn g(m: &Mesh, i: usize) -> bool { m.edge_name(i).is_some_and(|n| format!(\"{n:?}\").contains(\"Hole\")) }",
+        // Their neighbours.
+        "if \"Top\" == name.description { }",
+        "if name.description != \"Top\" { }",
+        "match name.description.as_str() { \"Top\" => 1, _ => 2 }",
+        "let found = name.description.to_lowercase().contains(\"hole\");",
+        "match name.description.as_str() {\n        \"Top\" => 1,\n        _ => 2,\n    }",
+        "let words = name.description.as_str().split(' ');",
+        "if mesh.edge_description(e) == Some(\"the rim\") { }",
+        "let text = mesh.face_description(i).unwrap();\n    if text.ends_with(\"wall\") { }",
+        "let label = name.description.clone();\n    let x = 1;\n    if label == \"Top\" { }",
+        "let d: &str = &name.description;\n    match d { \"Top\" => {} _ => {} }",
+        "mesh.face_description(i).map(|text| text.contains(\"Hole\"))",
+        "let PickName { faces, .. } = name;",
+        "if format!(\"{:?}\", name).starts_with(\"PickName\") { }",
+    ] {
+        assert!(!violations(path, code).is_empty(), "not caught: {code}");
+    }
+    for code in [
+        "label.set_text(cx, &name.description);",
+        "format!(\"Selected {}\", name.description)",
+        "let text = name.description.clone();\n    self.status(cx, &text);",
+        "let name = mesh.face_description(i).unwrap().to_owned();",
+        "Some(name) => name.to_owned(),",
+        "log!(\"{name:?}\");",
+        "let shown = format!(\"{:?}\", tool);",
+        "if status.contains(\"Hole\") { }",
+        "point.name = description.map_or_else(|| format!(\"Face {origin}\"), str::to_owned);",
+        "let description = surface.details.description;",
+        "fn source_description(&self) -> String { self.name.clone() }",
+        "let mesh = Mesh::default();",
+        "Ok(match pick.details.description {\n        Some(name) => name.to_owned(),\n        None => format!(\"{kind} {}\", pick.origin),\n    })",
+    ] {
+        assert!(violations(path, code).is_empty(), "a false alarm: {code}: {:?}", violations(path, code));
+    }
 }
 
 #[test]
