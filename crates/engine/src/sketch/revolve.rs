@@ -57,9 +57,13 @@ impl Profile {
             return Err(BuildError::new("The revolve axis needs two different finite points."));
         }
         let (dx, dy) = (dx / length, dy / length);
+        // A point the sketch puts on the axis is on it. Its solver stops within
+        // SMALLEST_LENGTH, and a hair left off the axis turns an edge along it into a
+        // sliver of cone the kernel cannot close.
         let project = |p: P2| {
             let (x, y) = (p[0] - a[0], p[1] - a[1]);
-            [dy * x - dx * y, dx * x + dy * y]
+            let r = dy * x - dx * y;
+            [if r.abs() <= crate::SMALLEST_LENGTH { 0. } else { r }, dx * x + dy * y]
         };
         let mut outlines = Vec::with_capacity(self.outlines.len());
         let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
