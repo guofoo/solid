@@ -127,6 +127,9 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let path = std::env::temp_dir().join(format!("solid-step-reply-field-{}.step", std::process::id()));
     app.command(&mut cx, Command::Add(ShapeKind::Box));
+    // A STEP solid is named after its part: select the part's heading, whose field is its name.
+    let part = app.s.selection[0];
+    app.pick_item(&mut cx, Some(part), false, true);
     app.ask_export(&mut cx, export::Format::Step);
     let limit = Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.asked.is_none() {
@@ -143,7 +146,8 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     }
     let bytes = std::fs::read_to_string(&path).unwrap();
     std::fs::remove_file(path).unwrap();
-    assert!(bytes.contains("Current part"), "STEP contains the previous body name");
+    assert!(bytes.contains("MANIFOLD_SOLID_BREP('Current part'"), "STEP contains the previous part name");
+    assert_eq!(app.s.doc.part_name(part).as_deref(), Some("Current part"));
 }
 
 #[test]

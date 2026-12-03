@@ -325,13 +325,10 @@ impl Offer {
             .time
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
-            .as_secs()
-            % 86400;
+            .as_secs() as i64;
         format!(
-            "Recover {name} from {when} ({:02}:{:02}:{:02} UTC)?",
-            seconds / 3600,
-            seconds / 60 % 60,
-            seconds % 60
+            "Recover {name} from {when} ({})?",
+            wall_clock(makepad_civil_time::local_or_utc(seconds))
         )
     }
 
@@ -439,11 +436,38 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
     })
 }
 
+/// A time as the person's clock shows it. Only where the system has no local zone is it
+/// UTC, and then it says so.
+pub(crate) fn wall_clock(time: makepad_civil_time::LocalDateTime) -> String {
+    if time.zoned { time.hms() } else { format!("{} UTC", time.hms()) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::working_files::tests::Temp;
     use std::time::Duration;
+
+    #[test]
+    fn the_recovery_offer_gives_its_time_as_the_persons_clock_shows_it() {
+        use makepad_civil_time::LocalDateTime;
+        let at = |zoned| LocalDateTime { hour: 14, minute: 22, second: 39, zoned, ..Default::default() };
+        assert_eq!(wall_clock(at(true)), "14:22:39");
+        // Only a system with no local zone shows UTC, and then it says so.
+        assert_eq!(wall_clock(at(false)), "14:22:39 UTC");
+        let root = Temp::new();
+        let mut active = None;
+        Record::snapshot(&mut active, &root, None, None, None, Document::new()).unwrap();
+        drop(active);
+        let offers = offers(&root, None).unwrap().offers;
+        let secs = offers[0].version.time.duration_since(UNIX_EPOCH).unwrap().as_secs() as i64;
+        let local = makepad_civil_time::local_or_utc(secs);
+        // macOS and Linux have a local zone: the offer names no UTC.
+        assert!(local.zoned);
+        let label = offers[0].label(&offers);
+        assert!(label.starts_with("Recover Untitled from "), "{label}");
+        assert!(label.ends_with(&format!(" ago ({})?", local.hms())) && !label.contains("UTC"), "{label}");
+    }
 
     #[test]
     fn an_inherited_descriptor_cannot_hide_a_released_recovery_record() {

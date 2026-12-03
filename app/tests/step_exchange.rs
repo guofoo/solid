@@ -159,6 +159,8 @@ fn the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds() {
         .arg(&step)
         .arg("--trace")
         .arg(&log)
+        // A part with no name of its own is named after its document, not its last feature.
+        .args(["--name", "exchange-coupon", "--product", "exchange-coupon"])
         .output()
         .unwrap();
     assert!(

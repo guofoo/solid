@@ -161,6 +161,15 @@ impl PendingExtrusion {
 }
 
 impl State {
+    /// The feature whose build a second press would cancel: a Fillet, Chamfer, Shell or
+    /// Hole, or a pattern or Mirror, sent to the worker and not yet answered.
+    pub(super) fn feature_in_flight(&self) -> Option<String> {
+        if let Some(pattern) = self.pending_pattern.as_ref().filter(|p| p.current(self)) {
+            return Some(pattern.tool().label().to_owned());
+        }
+        self.pending_modifier.as_ref().filter(|m| m.current(self)).map(|m| format!("{:?}", m.tool()))
+    }
+
     pub(super) fn sketch_matrix(&self,id:ItemId) -> M34 {
         let base = self.doc.base_plane_sketch_frame(id);
         let frame = base.as_ref().or_else(|| self.sketch_frames.get(&id).filter(|_| self.doc.sketch_has_support(id)));

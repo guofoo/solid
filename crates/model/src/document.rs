@@ -572,6 +572,7 @@ impl Document {
                 let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
                 Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
             });
+            let label = face.copy_label(&label, |repeat| self.item(repeat).map(|i| i.name.clone()));
             Some(solid_engine::FaceWords::new(face,label,curve,up))
         }).unwrap_or_else(|| {
             if pick.description.ends_with(" (owner removed)") { pick.description.clone() }

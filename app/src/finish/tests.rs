@@ -1805,12 +1805,12 @@ fn a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap() {
         let n = n.as_ref()?;
         (n.faces[0].role == "top" && mesh.face_info[i].normal?[1].abs() < 0.001).then_some(i)
     }).unwrap();
-    assert_eq!(mesh.face_description(end),Some("the end of Box 1"));
+    assert_eq!(mesh.face_description(end),Some("the end of Box 1, copy 2 of Circular Pattern 1"), "the turned copy is named as the copy");
     state.selection = vec![row];
     state.accept_body(row, Ok(mesh.clone()));
     pick_face(&mut state,row,end,mesh.face_info[end].middle);
     state.sketch_on_face().unwrap();
-    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the end of Box 1");
+    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the end of Box 1, copy 2 of Circular Pattern 1");
 }
 
 #[test]

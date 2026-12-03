@@ -106,6 +106,17 @@ impl Document {
             .map(|(_, s)| s.clone())
     }
 
+    /// The name a person gave this part, or an imported part's own name; `None` for a
+    /// part still called by its default heading ("Part 2").
+    pub fn part_own_name(&self, root: ItemId) -> Option<String> {
+        let (_, stock, _) = self.numbered_stocks().into_iter().find(|(id, _, _)| *id == root)?;
+        match &stock.part_name {
+            Some(name) => Some(name.clone()),
+            None if matches!(stock.kind, Kind::Imported(_)) => Some(stock.name.clone()),
+            None => None,
+        }
+    }
+
     pub fn rename_part(&mut self, root: ItemId, text: &str) -> bool {
         let text = text.trim();
         if text.is_empty() {

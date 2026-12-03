@@ -191,13 +191,13 @@ bounds = ((-60,0,-40),(60,35,40))
 bracket = out / 'bracket.step'
 with opened(bracket, 'import') as w:
     w.expect('Imported 1 body from bracket.step')
-    w.press('Chamfer 1')
+    w.press('bracket')
     close(w.volume(), 116586.568)
     w.press('Fit')
     w.press('Iso')
     w.press('Measure')
     w.click(*screen(w, bounds, (-8/math.sqrt(2),29,-8/math.sqrt(2)), 'Iso'))
-    w.expect('Axis of Chamfer 1: diameter 16 mm')
+    w.expect('Axis of bracket: diameter 16 mm')
     w.frame('imported-bore')
 
 # Stage the native path using the model's normal importer and serializer.
@@ -207,7 +207,7 @@ subprocess.run([app.parent/'examples/save_import', bracket, native], check=True,
 bracket.unlink()
 with opened(native, 'edit') as w:
     w.expect('Opened edited.solid')
-    w.press('Chamfer 1')
+    w.press('bracket')
     close(w.volume(), 116586.568)
     w.press('Top')
     w.press('Fit')
@@ -229,7 +229,7 @@ with opened(native, 'edit') as w:
     w.expect('Saved ')
 saved = json.loads(native.read_text())
 base, drilled, rounded = saved['items']
-assert 'ISO-10303-21;' in base['imported_step'] and base['name'] == 'Chamfer 1'
+assert 'ISO-10303-21;' in base['imported_step'] and base['name'] == 'bracket'
 pick, = drilled['pick_names']
 assert pick['faces'] == [dict(item=base['id'], role='imported face 10')] and pick['anchor'] == [32,10,0]
 assert len(rounded['pick_names'][0]['faces']) == 2

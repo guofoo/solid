@@ -196,6 +196,13 @@ impl App {
 
     /// Plane, finishes, patterns and the sketch commands.
     fn feature_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        // A second press while a feature is being built would cancel it: say so and wait.
+        if matches!(command, Command::Pattern(_)) || matches!(command, Command::Finish(tool) if tool != Finish::SketchOnFace) {
+            if let Some(feature) = self.s.feature_in_flight() {
+                self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
+                return true;
+            }
+        }
         match command {
             Command::Plane => self.start_plane(cx, None),
             Command::Finish(tool) => {

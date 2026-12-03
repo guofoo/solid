@@ -59,6 +59,50 @@ One entry per version: what a user can now do, and what is known not to work yet
   recovery copies (a scripted run without a data folder) says so the same way.
 - The sample sketches' parity test fails when its child process runs no test, as the
   other self-running tests already did (review F, finding 11).
+- A countersink preset now fits its screw. The sizes come from ISO 15065:2005, Table 1:
+  M2 4.4, M2.5 5.5, M3 6.3, M3.5 8.2, M4 9.4, M5 10.4, M6 12.6, M8 17.3 and M10 20 mm
+  across at 90 degrees (the M4 used to be 8.3, smaller than an M4 screw's head). The
+  standard has none for M12 and the less common sizes, whose presets stay as they were.
+  A countersunk hole in a file made before this keeps the diameter it was made with; its
+  Size then reads "M4 custom", and choosing M4 again gives the new size. The counterbore
+  and tap-drill presets are unchanged and still unchecked against a standard.
+- The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
+  M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
+  or a typed size that names one still works.
+- A STEP file names each solid after its part, and its product after the part too (or
+  after the document when it holds several parts), instead of after the last feature
+  ("Chamfer 1") and "Solid". A part you have not named takes the document's file name
+  ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
+  stay two solids. A STEP made by Solid and imported again therefore arrives under the
+  part's name.
+- The offer to recover work gives its time as your clock shows it ("from less than a
+  minute ago (14:22:39)"), not in UTC.
+- A mirrored or patterned hole whose copy no longer lands on the part says "Hole copy 2
+  does not land on the part. Move the seed hole, change the mirror plane or the pattern,
+  or delete the repeat." It used to ask you to "Pick it again", which nothing in the
+  window lets you do for a copy.
+- The position fields of a feature name the part it is in ("Cut 2 position in Part 1
+  (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
+  position in Rib 1 (Part 1, mm)"). A tool still names its cut.
+- A patterned or mirrored copy is named as the copy it is, in the status and in Measure:
+  "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
+  of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
+  the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
+- Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
+  build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
+  window; a test now holds it.
+- Pressing Mirror again while a Mirror is being built no longer cancels the first with
+  "Feature cancelled because its document or selection changed". The press is ignored
+  with "Mirror is still being built. Wait for it to finish, then press the next feature",
+  and the same holds for Linear and Circular Pattern, Fillet, Chamfer, Shell and Hole
+  while any of them is being built.
+
+**Known problems**
+
+- A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
+  folder) is not yet cleared at the next start.
+- Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
+  above; what a press of one of them does to a feature being built was not checked.
 
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 

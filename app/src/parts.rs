@@ -236,7 +236,14 @@ impl State {
             Part::Edge(i) => mesh.edge_owners_at(i as usize, point),
         };
         if let Some([Some(a),Some(b)]) = owners.map(|pair| pair.map(|id| self.doc.item(id))) {
-            return if a.id == b.id { format!("of {}", a.name) }
+            // A patterned or mirrored copy is named as the copy it is.
+            let copies = match part {
+                Part::Face(i) => mesh.face_copies(i as usize),
+                Part::Edge(i) => mesh.edge_copies_at(i as usize, point),
+            };
+            let copy = copies.iter().filter_map(|&(repeat, n)| Some(format!(", copy {n} of {}", self.doc.item(repeat)?.name)))
+                .collect::<String>();
+            return if a.id == b.id { format!("of {}{copy}", a.name) }
                 else { format!("between {} and {}", a.name, b.name) };
         }
         // Without lineage a composite's name identifies where the pick is,
@@ -731,6 +738,25 @@ mod delete_picks {
             mesh.face_name(i).is_some_and(|n| n.faces[0].item == owner)).unwrap();
         PickedPart { body, part: Part::Face(index as u32), point: mesh.face_info[index].middle,
             normal: mesh.face_info[index].normal.unwrap_or([0.; 3]) }
+    }
+
+    #[test]
+    fn selecting_a_ribs_row_lights_the_rib_and_not_the_base() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tools/gate/parts/f1.solid");
+        let mut s = State::default();
+        s.doc = solid_model::Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let rib = s.doc.items().iter().find(|i| i.name == "Rib 1").unwrap().id;
+        let root = combine::root_of(&s.doc, rib).unwrap().id;
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+        assert!(mesh.exact);
+        s.accept_body(root, Ok(mesh.clone()));
+        s.selection = vec![rib];
+        s.lit_feature = Some(rib);
+        let lit: Vec<_> = s.highlighted_parts().into_iter().map(|(_, part)| {
+            let Part::Face(i) = part else { panic!("{part:?}") };
+            mesh.face_description(i as usize).unwrap().to_owned()
+        }).collect();
+        assert_eq!(lit, ["the side of Rib 1 along Line 1", "the start of Rib 1", "the end of Rib 1"]);
     }
 
     #[test]
