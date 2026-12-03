@@ -872,3 +872,40 @@ fn a_saved_piece_border_still_resolves_when_an_adjacent_plane_acquires_a_name() 
         assert_eq!(mesh.face_name(i).unwrap().ends, saved.ends);
     }
 }
+
+/// Review J, finding 7: a piece that a cut removes whole is "gone", not "split", and the
+/// words say what removed it. A piece that a cut divides still "has split".
+#[test]
+fn a_piece_that_a_widened_slot_removes_whole_is_gone_not_split() {
+    use solid_engine::BoolMode;
+    let slot = |item, label, x: f64, width| Solid::Placed {
+        solid: Box::new(Solid::Box { size: [width, 20., 60.] }.tagged(NodeTag::new(item, label))),
+        position: [x, 0., 0.],
+        rotation: [0.; 3],
+    };
+    // The top divided in three by two slots: -12..-8 and 8..12.
+    let plate = |first: Solid, second: Solid| Solid::Boolean {
+        mode: BoolMode::Difference,
+        a: Box::new(Solid::Box { size: [60., 10., 40.] }.tagged(NodeTag::new(1, "Box 1"))),
+        tools: vec![first, second],
+    }.tagged(NodeTag::new(4, "Cut 1"));
+    let mut engine = MeshEngine::new();
+    let three = engine.build(&plate(slot(2, "Box 2", -10., 4.), slot(3, "Box 3", 10., 4.))).unwrap();
+    let middle = three.face_name(three.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize).unwrap().clone();
+    assert!(middle.description.starts_with("the top of Box 1, the piece beside"), "{}", middle.description);
+    // The first slot widened over the middle piece, to 9: two pieces are left, neither beside
+    // what the middle piece was beside.
+    let widened = engine.build(&plate(slot(2, "Box 2", -1.5, 21.), slot(3, "Box 3", 10., 4.))).unwrap();
+    let err = widened.named_face_index(&middle).unwrap_err();
+    assert_eq!(err.message, format!("Face: {} is gone: a cut or a change of size removed all of it. \
+        Pick the piece you want on the input, then press Use Pick.", middle.description));
+    assert!(err.is_missing_pick());
+    // A third slot through the middle piece divides it: that piece has split.
+    let divided = Solid::Boolean {
+        mode: BoolMode::Difference,
+        a: Box::new(plate(slot(2, "Box 2", -10., 4.), slot(3, "Box 3", 10., 4.))),
+        tools: vec![slot(5, "Box 4", 0., 2.)],
+    }.tagged(NodeTag::new(6, "Cut 2"));
+    let divided = engine.build(&divided).unwrap();
+    assert!(divided.named_face_index(&middle).unwrap_err().message.contains("has split"));
+}

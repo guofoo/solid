@@ -129,6 +129,9 @@ impl State {
                             OnRow(sketch, Command::Sketch(SketchCommand::Edit)),
                         ));
                     }
+                    if self.doc.finish_edges(id).is_some() {
+                        entries.push(Entry("Edit Edges", Run(Command::EditEdges)));
+                    }
                     if item.kind.is_modifier() || item.suppressed || self.doc.repeated_by(id).is_some() {
                         entries.push(Entry(
                             if item.suppressed { "Unsuppress" } else { "Suppress" },
