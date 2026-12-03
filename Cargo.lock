@@ -861,6 +861,7 @@ version = "1.15.1"
 name = "solid"
 version = "0.1.0"
 dependencies = [
+ "makepad-civil-time",
  "makepad-widgets",
  "solid-engine",
  "solid-model",

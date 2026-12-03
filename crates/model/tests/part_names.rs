@@ -76,3 +76,21 @@ fn an_older_files_body_order_assigns_its_headings_even_when_the_ids_are_unordere
     let opened = Document::from_json(&file).unwrap();
     assert_eq!(opened.part_headings(), vec![(99, "Part 1".into()), (second, "Part 2".into())]);
 }
+
+#[test]
+fn only_a_part_named_by_a_person_has_a_name_of_its_own() {
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    let pin = doc.add(ShapeKind::Cylinder);
+    assert_eq!(doc.part_own_name(plate), None);
+    assert!(doc.rename_part(plate, "Mount"));
+    let round = doc.fillet(plate, 1., vec![]).unwrap();
+    assert_eq!(doc.part_own_name(round).as_deref(), Some("Mount"));
+    assert_eq!(doc.part_own_name(pin), None);
+    // A name typed equal to the default heading is the default again.
+    assert!(doc.rename_part(round, "Part 1"));
+    assert_eq!(doc.part_own_name(round), None);
+    // Only a part's root answers.
+    assert!(doc.rename_part(round, "Mount"));
+    assert_eq!(doc.part_own_name(plate), None);
+}

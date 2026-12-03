@@ -2,22 +2,142 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+## v0.33 "Command first": press the command, then pick (2026-12-02)
 
-- Start **Sketch Fillet**, **Sketch Mirror**, **Offset**, **Trim**, **Sketch Row**,
-  **Sketch Ring**, **Convert** or a sketch relation before picking its geometry.
-  When the command opens for picks, fill its fields and press Return or Apply to
-  finish. Escape leaves the sketch as it was. You can still select first.
-- **Fillet**, **Chamfer**, **Shell**, **Mirror**, **Linear Pattern**, **Circular Pattern**,
-  **Rib** and **Extrude Cut** can ask for their picks after you press the command.
-- Turn on **Second direction** on a Linear Pattern to make a grid with its own
+- Press **Trim**, **Sketch Fillet**, **Convert**, **Offset**, **Horizontal** or
+  **Vertical**, then click to apply. Each click works immediately and the tool
+  stays ready for the next. Enter the radius for fillets or the distance for offsets.
+  **Parallel**, **Perpendicular**, **Equal**, **Tangent**, **Coincident** and
+  **Midpoint** apply on the second pick and wait for another pair.
+- For **Sketch Mirror**, pick the curves and then click a centreline or sketch
+  axis. To mirror across a drawing line, select it last and press Apply. To make a
+  **Sketch Row** or **Sketch Ring**, pick the seeds and press Apply or Return.
+- **Fillet**, **Chamfer**, **Shell**, **Mirror**, **Linear Pattern**, **Circular
+  Pattern**, **Rib** and **Extrude Cut** let you pick after pressing the command.
+  Press Apply or Return when the picks are complete. While a feature builds, its
+  button asks you to wait for the result.
+- Press **Hole** and click a flat face to drill there, or click a sketch with
+  points to drill at those points. The tool stays ready for another hole.
+- Press Escape, press the command again or choose another tool to leave it.
+  Undo takes back one application at a time. You can still select geometry first.
+- Turn on **Second direction** in a Linear Pattern to make a grid with its own
   axis, spacing and count. Edit either count on the same feature. Two-direction
-  Linear Patterns save in file version 34. Sketch Row still offers a perpendicular
-  second direction and both settings can be edited by picking a copy.
+  Linear Patterns save in file version 33. Sketch Row offers a perpendicular
+  second direction. Pick a seed or copy to edit either direction.
 - Choose **Mid Plane** in an extrusion's End list to extend it equally on both
   sides. The first extrusion offers Blind and Mid Plane. Both sides stays available.
 - With **Dimension**, pick two parallel support edges to show their reference
   distance. Pick one edge and then empty space to show its length.
+
+**Known problems**
+
+- A command-first Offset follows one connected, unbranched chain. At a branch,
+  select just the curves to offset before pressing Offset.
+- If a freestanding sketch's points could drill more than one part, Shift-click
+  the part's row to choose where to drill.
+
+## v0.32 "Holes where a designer puts them" (2026-12-02)
+
+The first release check of this version passed all 32 demo scripts and did not compile its
+tests: two tests from other branches built a Hole with the fields it had before this
+version changed them. They were repaired and the check was run again before the tag.
+
+- A Hole drills into a round face from a point on a plane over it (N-083). Make a Plane over
+  the part, **Sketch on Face** with the plane selected, place a **Point**, Finish Sketch,
+  select the sketch and press **Hole**. The hole's axis is the line through the point square
+  to the plane; it starts where that line first meets the part, on a flat face or a round
+  one, wherever the plane lies (over the part, touching it, or inside it after the part has
+  grown), and its depth is measured from there. **Reverse Direction** in the Hole's panel
+  drills from the other side. A point whose axis misses the part fails the Hole and is named
+  ("Hole 1: Point 2 of Sketch 1 is not over the part: its axis misses it.").
+- A Hole's **Depth** is a list: **Blind** (a length from where the hole starts), **Through
+  All**, and **Up to Next**: through the wall the hole first enters and no further, worked
+  out by the same calculation as a cut's Up to Next (N-082). An oil hole from a plane over a
+  boss ends in the bore, and still does when the boss is raised through its plane or the bore
+  is made larger. It is checked as a cut's Up to Next is: a drill that would nick a wall
+  behind the first (a ball 0.01 mm into its circle) is refused, naming that face. Each point of a sketch Hole stops at its own wall. Where the drill would
+  leave the part (a solid block) it is refused: "Up to Next finds no void: the drill would go
+  through the part. Choose Through All, or Blind with a depth." A typed "through" still means
+  Through All.
+- On a round entry a Simple and a Tapped hole are made, exactly. A Counterbore or a
+  Countersink there is refused in words that name the face ("a countersink needs a flat face
+  to seat on, and Point 1 of Sketch 1 meets the part on [the face], which is round. Make it
+  a Simple or Tapped hole, or move the point over a flat face.").
+- **From two edges** takes any straight edge of the part that is parallel to the hole's face,
+  not only the edges of that face: the outer edges of a plate under a joined rim, an edge on
+  the far side of a step. The distance is measured in the plane of the face, to the edge's
+  projection, and the hole follows both edges when the part is resized. An edge that is not
+  parallel to the face, or two edges parallel to each other, are refused in words that say
+  what would work.
+- While the two edges are picked, the view shows the part with the hole in it where it is
+  now (it showed the Hole's input, so the hole seemed not to have been made).
+- Clicking a round face and pressing Hole says how a hole on a round face is made: "A hole on
+  a round face is drilled from a point on a plane over it: press Plane for a plane over the
+  face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch,
+  then Hole".
+- Repairs from review F of v0.31, in the Hole at sketch points: whether a point is on the
+  part, and where its axis meets it, is decided by the faces' exact boundaries, the same at
+  every azimuth (a point 0.001 mm inside the opening of a bore no longer nicks its rim; one
+  0.02 mm inside a round cap drills at every angle); where only the display triangles can
+  answer and the axis passes within their chord of an edge, the point is refused in words.
+  Two points are one hole only when they are within 0.000001 mm in the sketch's plane,
+  wherever the part is (two holes 0.08 mm apart on a face 100 km from the origin stay two).
+  Deleting a picked point together with a line deletes both in one step. A newer edit no
+  longer waits for the points of a superseded build to be scanned. Sketch points takes the
+  hole's face from what its placement already resolved, not from a search of the display
+  triangles on the window's thread.
+- Files with a sketch Hole drilled from the other side, or a Hole Up to Next, are version 32
+  (31 is v0.31.2's editable sketch patterns). Older files open as before.
+- `demos/v0.4.sh` reads a through Hole's Depth as "Through All" where it read "through".
+
+**Known problems**
+
+- Hole does not make the plane over a round face itself; the plane, the sketch and the point
+  are made by hand (the status says how).
+- A Counterbore or Countersink cannot seat on a round face; a spot face is not offered.
+- Up to Next needs the exact kernel; on a part that stays approximate it is refused.
+- A vertical edge where two pieces of the part meet flush (the outside corner of a plate and
+  a rim joined on it) is refused as "Pick a named straight edge of the part" rather than as
+  not parallel.
+- The other known problems of v0.31.2 stand.
+## v0.31.3: what the window shows is true (2026-12-02)
+
+This release has no tag of its own: it is inside the tag that follows it.
+
+- An approximate volume is right when the holes of one sketch touch. A 60 x 6 x 40 plate
+  with two touching 10 mm holes read "about 8,972 mm3", a third too little; it now reads
+  about 13,458.7 (13,457.5 exactly; the difference is the 72 facets a turn). Makepad's
+  triangle boolean, given the two touching holes as one tool, dropped the plate's whole top
+  and bottom faces and left an open shell; every cut or boss of such a sketch was wrong
+  this way, most likely since v0.10.6 let touching outlines extrude (not rebuilt to
+  confirm). The outlines that touch now go in one after another, as two cuts would:
+  three holes in a row, holes touching at the edge of the
+  plate, a hole touching a slot, two squares sharing a corner, a Sketch Row spaced at its
+  diameter, a boss, and a cut trimmed Up to Face all hold their volumes. Two outlines
+  sharing a side are still refused in the same words.
+- A cut or a join built from triangles is checked against what its stock and tools allow
+  (a cut leaves no more than the stock and no less than the stock less the tools; a join
+  holds no less than the largest and no more than their sum). A result outside that is not
+  shown as "about": the feature fails with "The approximate result of this cut could not
+  be trusted: it holds ... mm3, where this stock and tool allow ... to ... mm3". The same
+  check covers the holes of a Hole feature and the copies of a pattern.
+- A dimension made from the geometry no longer stores the solver's noise. Clicking a line
+  with Dimension took its length as the solver had left it (the knob's 20 was stored as
+  19.999999998, which then made its Revolve approximate). A clicked length, distance,
+  diameter, radius or angle, and a distance to a part's edge, now store the measure rounded
+  to 0.000001 mm (or 0.000001 degree), and the sketch is solved to it. The label still shows
+  three decimals; the Value field shows the stored value in full. A size the sketch already
+  fixes is refused as redundant, or keeps its measure where the part fixes it, as before. A
+  typed value keeps every digit typed, a reference dimension still only measures the part,
+  and files are not changed when they are opened.
+
+**Known problems**
+
+- Two holes of one sketch that touch each other still make the part approximate: the
+  exact kernel does not build a body whose material pinches to a line between them.
+
+## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+
 - A mirrored or patterned cut that builds exactly with separate cutters stays exact
   when you add a Hole, Fillet, Shell or another repeat. The slotted bracket with
   the mirrored cut and a 3 mm blind Hole exports to STEP at 94,186.261 mm³.
@@ -54,6 +174,69 @@ One entry per version: what a user can now do, and what is known not to work yet
   them and asks you to Shift-select the part to cut.
 - Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
   its straight sides stay parallel.
+- The table of volumes (`tools/gate/volumes.sh`) fails when a body recorded as exact is
+  not exact now, whether it ran out of time, became approximate, failed or is gone. It
+  printed "all as recorded" and passed when an exact body ran out of time (review F,
+  finding 10). A body that ran out of time and now finishes is a difference too, to
+  accept; only one that still runs out is left out. The summary reads "N bodies compared,
+  M not compared". The comparator has its own tests on small made-up tables.
+- A Quit (or a close) held by a Save says what became of the recovery copy it asks for, and
+  never calls it kept unless its write was confirmed (review F, finding 1: a second Quit
+  could end Solid with the edit in neither file while the log said "the recovery copy is
+  kept"). The status reads "Saving ... Solid will close when the file is written." and then
+  "Writing the recovery copy ...", "Your changes are in the recovery copy. Quit again to
+  close without waiting", or "Could not write the recovery copy: <the system's reason>.
+  Quitting now loses the changes since the last Save. Quit again to close without waiting"
+  (or "since the last recovery copy", or "this document, which has never been saved"). A
+  second Quit while the copy is still being written waits for that one write, then ends if
+  it was written, or stays to say it was not; the next Quit ends. A window that keeps no
+  recovery copies (a scripted run without a data folder) says so the same way.
+- The sample sketches' parity test fails when its child process runs no test, as the
+  other self-running tests already did (review F, finding 11).
+- A countersink preset now fits its screw. The sizes come from ISO 15065:2005, Table 1:
+  M2 4.4, M2.5 5.5, M3 6.3, M3.5 8.2, M4 9.4, M5 10.4, M6 12.6, M8 17.3 and M10 20 mm
+  across at 90 degrees (the M4 used to be 8.3, smaller than an M4 screw's head). The
+  standard has none for M12 and the less common sizes, whose presets stay as they were.
+  A countersunk hole in a file made before this keeps the diameter it was made with; its
+  Size then reads "M4 custom", and choosing M4 again gives the new size. The counterbore
+  and tap-drill presets are unchanged and still unchecked against a standard.
+- The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
+  M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
+  or a typed size that names one still works.
+- A STEP file names each solid after its part, and its product after the part too (or
+  after the document when it holds several parts), instead of after the last feature
+  ("Chamfer 1") and "Solid". A part you have not named takes the document's file name
+  ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
+  stay two solids. A STEP made by Solid and imported again therefore arrives under the
+  part's name.
+- The offer to recover work gives its time as your clock shows it ("from less than a
+  minute ago (14:22:39)"), not in UTC.
+- A mirrored or patterned hole whose copy no longer lands on the part says "Hole copy 2
+  does not land on the part. Move the seed hole, change the mirror plane or the pattern,
+  or delete the repeat." It used to ask you to "Pick it again", which nothing in the
+  window lets you do for a copy.
+- The position fields of a feature name the part it is in ("Cut 2 position in Part 1
+  (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
+  position in Rib 1 (Part 1, mm)"). A tool still names its cut.
+- A patterned or mirrored copy is named as the copy it is, in the status and in Measure:
+  "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
+  of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
+  the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
+- Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
+  build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
+  window; a test now holds it.
+- Pressing Mirror again while a Mirror is being built no longer cancels the first with
+  "Feature cancelled because its document or selection changed". The press is ignored
+  with "Mirror is still being built. Wait for it to finish, then press the next feature",
+  and the same holds for Linear and Circular Pattern, Fillet, Chamfer, Shell and Hole
+  while any of them is being built.
+
+**Known problems**
+
+- A working file left behind by an unclean end (`.solid.<pid>.0.saving` in the data
+  folder) is not yet cleared at the next start.
+- Extrude, Cut, Revolve, Sweep and Loft are not yet covered by the second-press rule
+  above; what a press of one of them does to a feature being built was not checked.
 
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
@@ -131,9 +314,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
   shows "the exact body is still being built" for that time. Most of it is the kernel
   measuring the filleted head's curved faces, and joining and naming many holes.
-- Two holes of one sketch that touch each other make the part approximate, as before, and
-  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
-  reads about 8,972 mm3, where it is 13,457.5).
+
 
 ## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
 

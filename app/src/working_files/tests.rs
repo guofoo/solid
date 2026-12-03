@@ -34,7 +34,8 @@ impl Drop for Temp {
 }
 
 thread_local! {
-    /// Recent threads that shutdown let go; a test lets them finish before it looks.
+    /// Recent threads (and recovery workers of a Quit that did not wait) that shutdown let go;
+    /// a test lets them finish before it looks.
     pub(super) static DETACHED_RECENT: std::cell::RefCell<Vec<JoinHandle<()>>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -679,6 +680,9 @@ fn a_second_quit_during_a_save_that_never_replies_ends_at_once_and_keeps_the_cop
     };
     assert!(quit(&mut cx, &mut app), "the first Quit did not wait for the file");
     assert!(app.ui.label(&cx, ids!(status)).text().contains("Solid will close when the file is written"));
+    // The copy asked for at the Quit is confirmed before a second Quit ends at once
+    // (review F, finding 1).
+    until_said(&mut cx, &mut app, "Your changes are in the recovery copy");
     assert!(!quit(&mut cx, &mut app), "the second Quit was held");
     app.handle_event(&mut cx, &Event::Shutdown);
     assert!(app.s.is_modified());
@@ -716,12 +720,9 @@ fn a_held_quit_or_close_brings_the_recovery_copy_up_to_date_and_a_second_quit_ke
         } else {
             assert!(quit(&mut cx, &mut app), "the first Quit did not wait for the file");
         }
-        let end = Instant::now() + crate::worker_failures::GATE_WAIT;
-        while !holds_newest(&root) {
-            assert!(Instant::now() < end, "the held Quit did not bring the recovery copy up to date");
-            app.file_notifications(&mut cx);
-            std::thread::sleep(Duration::from_millis(2));
-        }
+        // The window says the copy is written only once it is (review F, finding 1).
+        until_said(&mut cx, &mut app, "Your changes are in the recovery copy");
+        assert!(holds_newest(&root), "the held Quit did not bring the recovery copy up to date");
         assert!(app.s.file.is_some(), "the Save was answered");
         assert!(!quit(&mut cx, &mut app), "the second Quit was held");
         app.handle_event(&mut cx, &Event::Shutdown);
@@ -767,4 +768,333 @@ fn open_import_and_reload_retire_the_old_copy_only_after_the_replacement_arrives
         }
         orphan(&mut app);
     }
+}
+
+// Review F, finding 1: the reviewer's probe. An edit, a Save that does not answer, a Quit that
+// asks for a recovery copy, a recovery folder that cannot be written. The window must say
+// that the copy was not written and what quitting now loses, before a second Quit ends it.
+fn native_quit(cx: &mut Cx, app: &mut App) -> bool {
+    let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
+    app.handle_event(cx, &event);
+    let Event::QuitRequested(request) = event else { unreachable!() };
+    request.handled.get()
+}
+
+/// Makes `dir` unwritable until the guard drops. Only for a folder the test made.
+struct ReadOnly(PathBuf);
+impl ReadOnly {
+    fn new(dir: &Path) -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(dir, fs::Permissions::from_mode(0o500)).unwrap();
+        Self(dir.to_owned())
+    }
+}
+impl Drop for ReadOnly {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&self.0, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+}
+
+fn status(cx: &Cx, app: &App) -> String {
+    app.ui.label(cx, ids!(status)).text()
+}
+
+/// A Save that never answers, as one the file-lock registry holds: the Quit waits for it.
+fn hold_a_save(app: &mut App, path: PathBuf) -> std::sync::mpsc::Sender<Result<Result<FileResult, String>, solid_worker::Exit>> {
+    let (sender, receive) = channel();
+    app.s.file = Some(PendingFile { path, receive, operation: FileOperation::Save });
+    sender
+}
+
+/// Wait until the status says `words`.
+fn until_said(cx: &mut Cx, app: &mut App, words: &str) {
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
+    while !status(cx, app).contains(words) {
+        app.file_notifications(cx);
+        assert!(Instant::now() < end, "the window did not say {words:?}; it says {:?}", status(cx, app));
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+
+/// Keeps the recovery worker busy until the returned file is dropped: another window reads an
+/// orphaned copy, and the worker's Discard of it waits for that window, ahead of anything
+/// queued after it.
+fn keep_the_recovery_worker_busy(app: &App, root: &Path) -> fs::File {
+    let records = |root: &Path| -> Vec<PathBuf> {
+        fs::read_dir(root.join("recovery")).into_iter().flatten().map(|e| e.unwrap().path()).collect()
+    };
+    let before = records(root);
+    let mut orphaned = None;
+    recovery::Record::snapshot(&mut orphaned, root, None, None, None, Document::new()).unwrap();
+    let dir = records(root).into_iter().find(|d| !before.contains(d)).unwrap();
+    drop(orphaned);
+    // Only the orphan is offered: the window's own record is held by its owner.
+    let offer = recovery::offers(root, None).unwrap().offers.into_iter().next().unwrap();
+    let reading = fs::File::open(dir.join("owner")).unwrap();
+    reading.lock_shared().unwrap();
+    app.files.as_ref().unwrap().queue(Work::Discard(offer));
+    reading
+}
+
+const SAVING: &str = "Saving ... Solid will close when the file is written.";
+
+#[test]
+fn a_held_quit_whose_recovery_copy_cannot_be_written_says_so_before_a_second_quit() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box); // edit A, in the recovery copy
+    tick(&mut cx, &mut app);
+    let copy = copies(&root).pop().unwrap();
+    let record = copy.parent().unwrap().to_owned();
+    app.s.doc.add(ShapeKind::Sphere); // edit B, which only a new copy would keep
+    let blocked = ReadOnly::new(&record);
+    let sender = hold_a_save(&mut app, root.join("part.solid"));
+    assert!(native_quit(&mut cx, &mut app), "the first Quit did not wait for the file");
+    until(&mut cx, &mut app, |a| a.files.as_ref().unwrap().busy.is_none());
+    let said = status(&cx, &app);
+    assert!(
+        said.starts_with(&format!("{SAVING} Could not write the recovery copy: "))
+            && said.ends_with(". Quitting now loses the changes since the last recovery copy. Quit again to close without waiting"),
+        "{said}"
+    );
+    assert!(said.contains("Permission denied"), "the reason the system gave is missing: {said}");
+    assert!(!said.contains("is kept") && !said.contains("are in the recovery copy"), "{said}");
+    // The person has been told: a second Quit ends, and nothing says the copy is kept.
+    assert!(!native_quit(&mut cx, &mut app), "the second Quit was held");
+    let note = app.closed_without_waiting(&root.join("part.solid"));
+    assert!(note.contains("could not be written (") && note.ends_with("and quitting lost the changes since the last recovery copy"), "{note}");
+    assert!(!note.contains("is kept"), "{note}");
+    app.handle_event(&mut cx, &Event::Shutdown);
+    drop(blocked);
+    // What the window said is what is on disk: the copy before edit B, and no other.
+    assert_eq!(copies(&root), [copy.clone()]);
+    assert_eq!(Document::open(&copy).unwrap().items().len(), 1);
+    drop(sender);
+}
+
+#[test]
+fn a_held_quit_of_a_never_saved_document_without_a_usable_data_folder_says_it_loses_the_document() {
+    let root = Temp::new();
+    let data = root.join("blocked");
+    fs::write(&data, "keep").unwrap(); // the data folder is a file: no copy can be made
+    let (mut cx, mut app) = start(&data);
+    app.s.doc.add(ShapeKind::Box);
+    let sender = hold_a_save(&mut app, root.join("part.solid"));
+    assert!(native_quit(&mut cx, &mut app));
+    until_said(&mut cx, &mut app, "Could not write the recovery copy: ");
+    let said = status(&cx, &app);
+    assert!(said.ends_with(". Quitting now loses this document, which has never been saved. Quit again to close without waiting"), "{said}");
+    assert!(!native_quit(&mut cx, &mut app), "the second Quit was held");
+    let note = app.closed_without_waiting(&root.join("part.solid"));
+    assert!(note.ends_with("and quitting lost this document, which has never been saved"), "{note}");
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert_eq!(fs::read(&data).unwrap(), b"keep");
+    drop(sender);
+}
+
+#[test]
+fn a_held_quit_after_its_recovery_folder_went_missing_says_it_loses_the_changes_since_the_save() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    let path = root.join("part.solid");
+    app.save_to(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    app.s.doc.add(ShapeKind::Sphere);
+    tick(&mut cx, &mut app);
+    let record = copies(&root).pop().unwrap().parent().unwrap().to_owned();
+    fs::remove_dir_all(&record).unwrap();
+    let sender = hold_a_save(&mut app, path.clone());
+    assert!(native_quit(&mut cx, &mut app));
+    until_said(&mut cx, &mut app, "Could not write the recovery copy: ");
+    let said = status(&cx, &app);
+    assert!(said.ends_with(". Quitting now loses the changes since the last Save. Quit again to close without waiting"), "{said}");
+    assert!(!native_quit(&mut cx, &mut app), "the second Quit was held");
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert_eq!(Document::open(&path).unwrap().items().len(), 1);
+    drop(sender);
+}
+
+#[test]
+fn a_held_quit_or_close_whose_copy_is_written_says_so_and_a_second_request_ends_with_it_kept() {
+    for by_close in [false, true] {
+        let root = Temp::new();
+        let (mut cx, mut app) = start(&root);
+        app.s.doc.add(ShapeKind::Box);
+        let sender = hold_a_save(&mut app, root.join("part.solid"));
+        if by_close {
+            assert!(!app.request_window_close(&mut cx), "the close did not wait for the file");
+        } else {
+            assert!(native_quit(&mut cx, &mut app), "the first Quit did not wait for the file");
+        }
+        let again = if by_close { "Close" } else { "Quit" };
+        until_said(&mut cx, &mut app, "Your changes are in the recovery copy");
+        assert_eq!(status(&cx, &app), format!("{SAVING} Your changes are in the recovery copy. {again} again to close without waiting"));
+        assert_eq!(Document::open(&copies(&root)[0]).unwrap().items(), app.s.doc.items());
+        if by_close {
+            assert!(app.request_window_close(&mut cx), "the second close was held");
+        } else {
+            assert!(!native_quit(&mut cx, &mut app), "the second Quit was held");
+        }
+        let note = app.closed_without_waiting(&root.join("part.solid"));
+        assert!(note.ends_with("; the recovery copy is kept"), "{note}");
+        app.handle_event(&mut cx, &Event::Shutdown);
+        assert_eq!(Document::open(&copies(&root)[0]).unwrap().items(), app.s.doc.items());
+        drop(sender);
+        settle_recent();
+    }
+}
+
+#[test]
+fn a_second_quit_while_the_copy_is_written_waits_for_it_and_then_ends() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    let reading = keep_the_recovery_worker_busy(&app, &root);
+    app.s.doc.add(ShapeKind::Box);
+    let sender = hold_a_save(&mut app, root.join("part.solid"));
+    assert!(native_quit(&mut cx, &mut app));
+    assert_eq!(status(&cx, &app), format!("{SAVING} Writing the recovery copy ..."));
+    // The copy is not written yet: the second Quit waits for that one write.
+    assert!(native_quit(&mut cx, &mut app), "the second Quit ended before the copy was written");
+    assert_eq!(app.closing, Closing::AfterCopy(Discard::Quit));
+    assert_eq!(
+        status(&cx, &app),
+        "Saving ... Writing the recovery copy; Solid will close when it is written. Quit again to close now: Quitting now loses this document, which has never been saved"
+    );
+    let note = app.closed_without_waiting(&root.join("part.solid"));
+    assert!(note.ends_with("the recovery copy was not confirmed, and quitting may have lost this document, which has never been saved"), "{note}");
+    drop(reading); // the worker goes on: the Discard, then the copy
+    until(&mut cx, &mut app, |a| a.closing == Closing::Now);
+    assert!(matches!(app.held_copy(), HeldCopy::Written));
+    app.handle_event(&mut cx, &Event::Shutdown);
+    let written: Vec<_> = copies(&root).into_iter().filter(|c| Document::open(c).is_ok_and(|d| d.items() == app.s.doc.items())).collect();
+    assert_eq!(written.len(), 1, "the newest edit is not in a recovery copy at exit");
+    drop(sender);
+}
+
+#[test]
+fn a_second_quit_while_the_copy_is_written_stays_to_say_it_failed_and_a_third_ends() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut app);
+    let record = copies(&root).pop().unwrap().parent().unwrap().to_owned();
+    app.s.doc.add(ShapeKind::Sphere);
+    let reading = keep_the_recovery_worker_busy(&app, &root);
+    let blocked = ReadOnly::new(&record);
+    let sender = hold_a_save(&mut app, root.join("part.solid"));
+    assert!(native_quit(&mut cx, &mut app));
+    assert!(native_quit(&mut cx, &mut app), "the second Quit ended before the copy was answered");
+    drop(reading);
+    until_said(&mut cx, &mut app, "Could not write the recovery copy: ");
+    assert_eq!(app.closing, Closing::AfterSave(Discard::Quit), "Solid ended without saying the copy failed");
+    assert!(status(&cx, &app).ends_with(". Quitting now loses the changes since the last recovery copy. Quit again to close without waiting"));
+    assert!(!native_quit(&mut cx, &mut app), "the Quit after the notice was held");
+    app.handle_event(&mut cx, &Event::Shutdown);
+    drop(blocked);
+    drop(sender);
+}
+
+#[test]
+fn a_held_copy_whose_writer_has_gone_is_a_copy_not_written() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    let reading = keep_the_recovery_worker_busy(&app, &root);
+    app.s.doc.add(ShapeKind::Box);
+    let sender = hold_a_save(&mut app, root.join("part.solid"));
+    assert!(native_quit(&mut cx, &mut app));
+    assert!(native_quit(&mut cx, &mut app));
+    // The writer goes: a thread that has ended stands in for the stopped worker.
+    let ended = std::thread::spawn(|| {});
+    while !ended.is_finished() {
+        std::thread::yield_now();
+    }
+    let worker = std::mem::replace(&mut app.files.as_mut().unwrap().worker, ended);
+    app.recovery_stopped(&mut cx);
+    assert!(app.files.is_none());
+    assert_eq!(app.closing, Closing::AfterSave(Discard::Quit));
+    let said = status(&cx, &app);
+    assert_eq!(said, format!("{SAVING} Could not write the recovery copy: Solid is not keeping recovery copies in this window. Quitting now loses this document, which has never been saved. Quit again to close without waiting"));
+    assert!(!native_quit(&mut cx, &mut app));
+    drop(reading);
+    worker.join().unwrap(); // the real worker, let go with its queue, finishes before the folder goes
+    drop(sender);
+}
+
+#[test]
+fn a_held_quit_with_no_unsaved_change_or_no_recovery_says_what_it_loses() {
+    // No change since the last Save: nothing to write, nothing lost.
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    let path = root.join("part.solid");
+    app.save_to(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    let sender = hold_a_save(&mut app, path.clone());
+    assert!(native_quit(&mut cx, &mut app));
+    until_said(&mut cx, &mut app, "There are no unsaved changes");
+    assert_eq!(status(&cx, &app), format!("{SAVING} There are no unsaved changes. Quit again to close without waiting"));
+    assert!(!native_quit(&mut cx, &mut app));
+    assert!(app.closed_without_waiting(&path).ends_with("there were no unsaved changes"));
+    app.handle_event(&mut cx, &Event::Shutdown);
+    drop(sender);
+    // A window that keeps no recovery copies (a scripted run without a data folder).
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    let sender = hold_a_save(&mut app, root.join("other.solid"));
+    assert!(!app.request_window_close(&mut cx));
+    assert_eq!(status(&cx, &app), format!("{SAVING} Could not write the recovery copy: Solid is not keeping recovery copies in this window. Closing now loses this document, which has never been saved. Close again to close without waiting"));
+    assert!(app.request_window_close(&mut cx), "the second close was held");
+    assert!(app.closed_without_waiting(&root.join("other.solid")).contains("could not be written"));
+    drop(sender);
+}
+
+#[test]
+fn a_save_that_answers_between_the_two_quits_closes_with_the_file_written() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut app);
+    let record = copies(&root).pop().unwrap().parent().unwrap().to_owned();
+    app.s.doc.add(ShapeKind::Sphere);
+    let blocked = ReadOnly::new(&record);
+    let path = root.join("part.solid");
+    app.save_to(&mut cx, path.clone()); // a real Save, answered when the window next looks
+    assert!(native_quit(&mut cx, &mut app));
+    until_said(&mut cx, &mut app, "Could not write the recovery copy: ");
+    drop(blocked); // so that the Save can retire the old copy
+    wait_for_file(&mut cx, &mut app); // the Save answers: Solid closes, nothing is lost
+    assert_eq!(app.closing, Closing::No);
+    assert!(app.clean_close && !app.s.is_modified());
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert!(copies(&root).is_empty());
+}
+
+#[test]
+fn two_windows_with_unsaved_work_each_say_what_became_of_their_own_copy() {
+    let root = Temp::new();
+    let (mut cx1, mut one) = start(&root);
+    let (mut cx2, mut two) = start(&root);
+    one.s.doc.add(ShapeKind::Box);
+    tick(&mut cx1, &mut one);
+    let record = copies(&root).pop().unwrap().parent().unwrap().to_owned();
+    one.s.doc.add(ShapeKind::Sphere);
+    two.s.doc.add(ShapeKind::Cone);
+    two.s.doc.add(ShapeKind::Cylinder);
+    let blocked = ReadOnly::new(&record);
+    let s1 = hold_a_save(&mut one, root.join("one.solid"));
+    let s2 = hold_a_save(&mut two, root.join("two.solid"));
+    assert!(native_quit(&mut cx1, &mut one) && native_quit(&mut cx2, &mut two));
+    until_said(&mut cx1, &mut one, "Could not write the recovery copy: ");
+    until_said(&mut cx2, &mut two, "Your changes are in the recovery copy");
+    assert!(!native_quit(&mut cx1, &mut one) && !native_quit(&mut cx2, &mut two));
+    one.handle_event(&mut cx1, &Event::Shutdown);
+    two.handle_event(&mut cx2, &Event::Shutdown);
+    drop(blocked);
+    let kept: Vec<_> = copies(&root).iter().map(|c| Document::open(c).unwrap().items().len()).collect();
+    assert_eq!(kept.len(), 2);
+    assert!(kept.contains(&1) && kept.contains(&2), "{kept:?}");
+    drop((s1, s2));
 }

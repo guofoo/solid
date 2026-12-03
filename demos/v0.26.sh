@@ -204,7 +204,7 @@ with opened(seats,'seats') as w:
     w.expect('Picked: 1 face'); w.press('Hole')
     selected(w,'Hole 1')
     specify(w,'Countersink','M6')
-    d,r=3.3,6.2
+    d,r=3.3,6.3  # ISO 15065:2005: an M6 countersink is 12.6 across
     sink=pi*(d*d*24+(r-d)*((r*r+r*d+d*d)/3-d*d))
     volume(w,stock-m8-sink,'M6 countersink plus M8 counterbore')
     w.press('Top');w.press('Fit')

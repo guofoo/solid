@@ -212,7 +212,9 @@ impl App {
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
-                    if let Some(owner) = self.s.picked_delete_row(&hit) {
+                    if self.s.hole_picking() {
+                        self.accept_pointer_part(cx, hit, false);
+                    } else if let Some(owner) = self.s.picked_delete_row(&hit) {
                         if self.s.doc.item(owner).is_some_and(|i| matches!(i.kind, solid_model::Kind::Imported(_))) {
                             if let Some(root) = combine::root_of(&self.s.doc, owner) {
                                 self.pick_tree_row(cx, root.id, true, false, false);
@@ -263,14 +265,12 @@ impl App {
                         continue;
                     }
                     let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
-                    let additive = additive || gathering;
+                    let additive = additive || self.s.editor.as_ref().is_some_and(|e| e.extends_pick_set());
                     let gathering_support = self.s.editor.as_ref().is_some_and(|e| e.gathering_support());
                     if gathering_support {
-                        let message = viewport.sketch_plane_hit(at).and_then(|(p, r)| self.s.pick_source_at(p, r, true, true))
-                            .unwrap_or_else(|| "Pick an edge of the support.".into());
-                        let message = self.s.editor.as_ref().unwrap().pick_progress(message);
-                        self.status(cx, &message);
-                        self.document_changed(cx);
+                        let message = viewport.sketch_plane_hit(at).and_then(|(p, r)| self.s.pick_source_at(p, r, false, false))
+                            .unwrap_or_else(|| "No support edge here.".into());
+                        self.complete_sketch_pick(cx, message, true);
                         continue;
                     }
                     let project = |p| viewport.project_sketch_point(p);
@@ -278,6 +278,7 @@ impl App {
                     let datum = dimensions::hit_datum(at, 8., project);
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                    let mut picked = false;
                     let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, |g| {
                             dimensions::prefer_point(Some(hit(g)?), datum)
@@ -290,12 +291,11 @@ impl App {
                         })).flatten().unwrap_or_else(|| {
                             let hit = dimensions::prefer_point(pick, datum);
                             if gathering && hit.is_none() { return "No sketch curve or point here.".into(); }
+                            picked = hit.is_some();
                             self.s.select_sketch(hit, additive)
                         })
                     };
-                    let message = self.s.editor.as_ref().map_or(message.clone(), |e| e.pick_progress(message));
-                    self.status(cx, &message);
-                    self.document_changed(cx);
+                    self.complete_sketch_pick(cx, message, picked);
                 }
                 ViewportAction::SketchClick {
                     point, reach, additive, snap, double,
@@ -303,9 +303,9 @@ impl App {
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
                             let click = viewport.unsnapped_sketch_pointer().unwrap_or(point);
+                            let additive = additive || e.extends_pick_set();
                             let message = self.s.pick_sketch_at(click, reach, additive);
-                            self.status(cx, &message);
-                            self.document_changed(cx);
+                            self.complete_sketch_pick(cx, message, true);
                             continue;
                         }
                         if double {
@@ -436,6 +436,9 @@ impl App {
         if let Some(reverse) = self.ui.check_box(cx, ids!(reverse_direction)).changed(actions) {
             if self.s.props_item.is_some_and(|id| self.s.doc.set_extrusion_reversed(id, reverse)) {
                 self.status(cx, if reverse { "Extrusion direction reversed" } else { "Extrusion direction restored" });
+                self.document_changed(cx);
+            } else if self.s.props_item.is_some_and(|id| self.s.doc.set_hole_reversed(id, reverse)) {
+                self.status(cx, if reverse { "The hole drills from the other side" } else { "The hole drills from the side its sketch faces" });
                 self.document_changed(cx);
             }
         }

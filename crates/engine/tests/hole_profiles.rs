@@ -238,7 +238,7 @@ fn radial_drills_on_a_cylinder_always_identify_the_curved_entry() {
             let pick=FacePick { point:[20.*c,0.,20.*s],normal:[c,0.,s] };
             let stock=Box::new(Solid::Cylinder{radius:20.,top_radius:20.,height:40.});
             let single=Solid::Hole { solid:stock.clone(),shape,diameter:drill,depth:Some(7.),at:pick };
-            let row=Solid::Holes {solid:stock,shape,diameter:drill,depth:None,seed:pick,picks:vec![pick]};
+            let row=Solid::Holes {solid:stock,shape,diameter:drill,depth:None,seed:Some(pick),picks:vec![pick],ends:vec![]};
             for recipe in [single,row] {
                 let mesh=engine.build(&recipe).unwrap();
                 assert!(!mesh.exact, "{degrees} degrees: {} (true radial counterbore: 50069.472528)",mesh.volume);

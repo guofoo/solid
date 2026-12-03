@@ -177,6 +177,7 @@ impl App {
             }
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
+                let tool = if tool == SketchTool::Trim && e.drawing.tool == tool { SketchTool::Pick } else { tool };
                 if e.drawing.tool != tool || e.drawing.arc_armed() {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
@@ -348,7 +349,10 @@ impl App {
                     self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
                 } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
             }
-            Effect::Trim(at, reach) => self.stage_trim(at, reach).unwrap_or_else(|| self.s.trim_at(at, reach)),
+            Effect::Trim(at, reach) => {
+                let answer = self.s.trim_at(at, reach);
+                format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+            }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
@@ -495,9 +499,9 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         Kind::Fillet { radius, .. } => vec![("Radius", show_number(*radius))],
         Kind::Chamfer { size, .. } => vec![("Size", show_number(*size))],
         Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
-        Kind::Hole { diameter, depth, .. } => vec![
+        Kind::Hole { diameter, depth, to_next, .. } => vec![
             ("Diameter", show_number(*diameter)),
-            ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),
+            ("Depth", if *to_next { super::finish::UP_TO_NEXT.into() } else { depth.map(show_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into()) }),
         ],
         Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(item),
         Kind::Plane(plane) => super::planes::params(plane),

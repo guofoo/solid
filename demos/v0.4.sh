@@ -557,7 +557,7 @@ press Hole
 expect_status "Created Hole 1"
 expect "the object list" "$TREE_BRACKET" tree
 expect_field 1 diameter 5
-expect_field 2 depth through
+expect_field 2 depth "Through All"
 enter_field 1 6
 expect_status "Diameter 6 mm"
 expect_volume_near "$V_HOLE" 3
@@ -681,7 +681,7 @@ press "Chamfer 1"
 expect_field 1 size 2
 press "Hole 1"
 expect_field 1 diameter 6
-expect_field 2 depth through
+expect_field 2 depth "Through All"
 press "Extrude 2"
 expect_field 1 depth 4
 press "Sketch 2"

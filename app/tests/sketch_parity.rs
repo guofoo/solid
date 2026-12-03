@@ -2,18 +2,21 @@
 //! Save. Compare those poses while the unchanged scripts actually create them.
 use std::{fs, path::PathBuf, process::Command};
 
+// Fails unless the child ran exactly the one named test and it passed (review F, finding 11).
+#[path = "../../crates/model/tests/support/child.rs"]
+mod child;
+
 #[test]
 fn sample_sketches_agree_with_the_reference_solver() {
     const CHILD: &str = "SOLID_SAMPLE_SKETCH_CHILD";
     if std::env::var_os(CHILD).is_none() {
-        let status = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "sample_sketches_agree_with_the_reference_solver"])
-            .env(CHILD, "1")
-            .env("SOLID_SKETCH_COMPARE", "1")
-            .env_remove("SOLID_SKETCH_REFERENCE")
-            .status()
-            .unwrap();
-        assert!(status.success());
+        child::run_test_in_child(
+            "sample_sketches_agree_with_the_reference_solver",
+            Command::new(std::env::current_exe().unwrap())
+                .env(CHILD, "1")
+                .env("SOLID_SKETCH_COMPARE", "1")
+                .env_remove("SOLID_SKETCH_REFERENCE"),
+        );
         return;
     }
     let mut poses = 0;
@@ -34,6 +37,16 @@ fn sample_sketches_agree_with_the_reference_solver() {
         }
     }
     assert!(poses > 0);
+}
+
+/// The probe of review F, finding 11, kept: a child that is asked for a test this binary does
+/// not have runs nothing and ends with success, and the check above must call that a failure.
+#[test]
+fn the_child_check_fails_when_the_child_runs_nothing() {
+    let ran = std::panic::catch_unwind(|| {
+        child::run_test_in_child("a_test_that_was_renamed", &mut Command::new(std::env::current_exe().unwrap()))
+    });
+    assert!(ran.is_err(), "a child that ran no test was taken for a pass");
 }
 
 #[test]

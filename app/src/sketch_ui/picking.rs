@@ -1,6 +1,7 @@
-//! Commands that collect operands before committing a sketch edit.
+//! Command-first sketch tools and the picks that complete an edit.
 use super::*;
-use dimensions::Command as Relation;
+use dimensions::{Command as Relation, Pick};
+use solid_model::SketchDatum;
 use sketch_copies::CopyTool;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -8,7 +9,6 @@ pub(crate) enum PickCommand {
     Fillet,
     Copy(CopyTool),
     Convert,
-    Trim,
     Relation(Relation),
 }
 
@@ -16,7 +16,6 @@ pub(crate) enum PickCommand {
 pub(crate) struct PickSession {
     command: PickCommand,
     revision: u64,
-    trims: Vec<(solid_engine::P2, f64)>,
 }
 
 impl PickCommand {
@@ -24,7 +23,6 @@ impl PickCommand {
         Some(match command {
             SketchCommand::Fillet => Self::Fillet,
             SketchCommand::Copy(tool) => Self::Copy(tool),
-            SketchCommand::Tool(SketchTool::Trim) => Self::Trim,
             SketchCommand::Part(part_sketch::Action::Convert) => Self::Convert,
             SketchCommand::Constrain(r) if !matches!(r, Relation::Dimension | Relation::Fix) => Self::Relation(r),
             _ => return None,
@@ -52,22 +50,84 @@ impl PickCommand {
         }
     }
 
-    fn prompt(self) -> &'static str {
+    fn immediate(self) -> bool {
+        self != Self::Copy(CopyTool::Mirror) && self.pattern().is_none()
+    }
+
+    fn is_pair(self) -> bool {
+        matches!(self, Self::Relation(Relation::Parallel | Relation::Perpendicular | Relation::Equal
+            | Relation::Coincident | Relation::Midpoint | Relation::Tangent))
+    }
+
+    fn ready_on_pick(self, e: &Editor, sketch: &solid_model::Sketch) -> bool {
         match self {
-            Self::Fillet => "Pick the corners to round. Enter a radius or use the default, then press Return or Apply.",
-            Self::Copy(CopyTool::Mirror) => "Pick curves and their mirror axis or pick the mirror line last. Press Return or Apply.",
-            Self::Copy(CopyTool::Offset) => "Pick the curves to offset. Enter a signed distance in Size, then press Return or Apply.",
+            Self::Copy(CopyTool::Row | CopyTool::Ring) => false,
+            Self::Copy(CopyTool::Mirror) => e.picked.len() >= 2 && match e.picked.last() {
+                Some(Pick::Datum(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis)) => true,
+                Some(Pick::Curve(id)) => sketch.is_construction(*id)
+                    && matches!(dimensions::lookup(&sketch.curves, *id), Some(solid_engine::Curve::Line { .. })),
+                _ => false,
+            },
+            Self::Convert => e.source_picks.len() == 1,
+            _ => !self.needs_picks(e),
+        }
+    }
+
+    fn prompt(self, picks: &[Pick], sketch: &solid_model::Sketch) -> &'static str {
+        let first_is_line = match picks.first() {
+            Some(Pick::Curve(id)) => matches!(dimensions::lookup(&sketch.curves, *id), Some(solid_engine::Curve::Line { .. })),
+            Some(Pick::Datum(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis)) => true,
+            _ => false,
+        };
+        let has_curve = picks.iter().any(|p| matches!(p, Pick::Curve(_)));
+        let has_centre = picks.iter().any(|p| matches!(p, Pick::Point(_) | Pick::Datum(SketchDatum::Origin)));
+        match self {
+            Self::Fillet => "Click a corner to round it. Enter a Radius to change the size.",
+            Self::Copy(CopyTool::Mirror) => "Pick curves to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.",
+            Self::Copy(CopyTool::Offset) if !picks.is_empty() => "Enter the signed distance in Size and press Return to offset the chain.",
+            Self::Copy(CopyTool::Offset) => "Enter a signed distance in Size. Click a curve to offset its chain.",
             Self::Copy(CopyTool::Row) => "Pick curves to copy. For Line, pick the direction line last. Press Return or Apply Row.",
+            Self::Copy(CopyTool::Ring) if has_centre && has_curve => "Pick another curve to copy, or press Return or Apply Ring.",
+            Self::Copy(CopyTool::Ring) if has_curve => "Pick a centre point and any remaining curves, then press Return or Apply Ring.",
+            Self::Copy(CopyTool::Ring) if has_centre => "Pick the curves to copy around the centre, then press Return or Apply Ring.",
             Self::Copy(CopyTool::Ring) => "Pick curves to copy and one centre point. Press Return or Apply Ring.",
-            Self::Convert => "Pick support edges or a face boundary to convert. Press Return or Apply.",
-            Self::Trim => "Pick the pieces to trim, away from crossings. Press Return or Apply.",
-            Self::Relation(Relation::Horizontal | Relation::Vertical) => "Pick one or more lines. Press Return or Apply.",
-            Self::Relation(Relation::Parallel | Relation::Perpendicular) => "Pick two lines. Press Return or Apply.",
-            Self::Relation(Relation::Equal) => "Pick two lines or two round curves. Press Return or Apply.",
-            Self::Relation(Relation::Coincident) => "Pick two points or a point and a curve. Press Return or Apply.",
-            Self::Relation(Relation::Midpoint) => "Pick a point and a line. Press Return or Apply.",
-            Self::Relation(Relation::Tangent) => "Pick a line and a round curve, or two round curves. Press Return or Apply.",
+            Self::Convert => "Click an edge of the support to convert it.",
+            Self::Relation(Relation::Horizontal) => "Click a line to make it horizontal.",
+            Self::Relation(Relation::Vertical) => "Click a line to make it vertical.",
+            Self::Relation(Relation::Parallel | Relation::Perpendicular) if !picks.is_empty() => "Click the second line to add the relation.",
+            Self::Relation(Relation::Parallel | Relation::Perpendicular) => "Click the first of two lines.",
+            Self::Relation(Relation::Equal) if !picks.is_empty() && first_is_line => "Click another line to make their lengths equal.",
+            Self::Relation(Relation::Equal) if !picks.is_empty() => "Click another round curve to make their radii equal.",
+            Self::Relation(Relation::Equal) => "Click the first of two lines or two round curves.",
+            Self::Relation(Relation::Coincident) if !picks.is_empty() && matches!(picks[0], Pick::Point(_) | Pick::Datum(SketchDatum::Origin)) =>
+                "Click another point or a curve to make them coincident.",
+            Self::Relation(Relation::Coincident) if !picks.is_empty() => "Click a point to put it on the curve.",
+            Self::Relation(Relation::Coincident) => "Click a point or a curve for the Coincident relation.",
+            Self::Relation(Relation::Midpoint) if !picks.is_empty() && first_is_line => "Click the point to put at the line's midpoint.",
+            Self::Relation(Relation::Midpoint) if !picks.is_empty() => "Click a line to put the point at its midpoint.",
+            Self::Relation(Relation::Midpoint) => "Click a point or a line for the Midpoint relation.",
+            Self::Relation(Relation::Tangent) if !picks.is_empty() && first_is_line => "Click a round curve to make it tangent to the line.",
+            Self::Relation(Relation::Tangent) if !picks.is_empty() => "Click a line or another round curve to make them tangent.",
+            Self::Relation(Relation::Tangent) => "Click a line or a round curve for the Tangent relation.",
             Self::Relation(_) => unreachable!(),
+        }
+    }
+
+    fn accepts_first(self, pick: Pick, sketch: &solid_model::Sketch) -> bool {
+        let point = matches!(pick, Pick::Point(_) | Pick::Datum(SketchDatum::Origin));
+        let line = match pick {
+            Pick::Datum(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis) => true,
+            Pick::Curve(id) => matches!(dimensions::lookup(&sketch.curves, id), Some(solid_engine::Curve::Line { .. })),
+            _ => false,
+        };
+        match self {
+            Self::Fillet => matches!(pick, Pick::Point(_)),
+            Self::Copy(CopyTool::Offset) => matches!(pick, Pick::Curve(id) if !sketch.is_construction(id)),
+            Self::Relation(Relation::Horizontal | Relation::Vertical | Relation::Parallel | Relation::Perpendicular) => line,
+            Self::Relation(Relation::Midpoint) => point || line,
+            Self::Relation(Relation::Coincident) => point || line || matches!(pick, Pick::Curve(_)),
+            Self::Relation(Relation::Equal | Relation::Tangent) => line || matches!(pick, Pick::Curve(_)),
+            _ => true,
         }
     }
 }
@@ -84,15 +144,12 @@ impl App {
         }
         let request = PickCommand::from_sketch(command);
         let Some(e) = &mut self.s.editor else { return false; };
-        if let Some(previous) = e.pick_session.take() {
-            if request == Some(previous.command) {
-                e.pick_session = Some(previous);
-                return self.apply_sketch_picks(cx);
-            }
-            e.pending_copy = None;
-            e.picked.clear();
-            e.source_picks.clear();
+        if let Some(previous) = &e.pick_session {
+            let same = request == Some(previous.command);
+            self.cancel_sketch_picks(cx);
+            if same { return true; }
         }
+        let e = self.s.editor.as_mut().unwrap();
         let Some(command) = request.filter(|cmd| cmd.needs_picks(e)) else { return false; };
         if command == PickCommand::Convert
             && self.s.part_sketches.get(&e.id).is_none_or(|s| s.edges.is_empty())
@@ -101,58 +158,112 @@ impl App {
         }
         self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
         e.choosing_reference = false;
-        e.drawing.choose(if command == PickCommand::Trim { SketchTool::Trim } else { SketchTool::Pick });
+        e.drawing.choose(SketchTool::Pick);
         if command != PickCommand::Convert { e.source_picks.clear(); }
         if command == PickCommand::Fillet {
             e.picked.retain(|pick| matches!(pick, dimensions::Pick::Point(_)));
         }
         e.pending_copy = None;
-        e.pick_session = Some(PickSession { command, revision: self.s.doc.revision(), trims: Vec::new() });
+        e.pick_session = Some(PickSession { command, revision: self.s.doc.revision() });
         if let Some(tool) = command.pattern() {
             self.open_sketch_copy(cx, tool, None);
         }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, command.prompt());
+        let prompt = self.sketch_pick_prompt().unwrap();
+        self.status(cx, prompt);
         self.document_changed(cx);
         true
     }
 
+    pub(crate) fn sketch_pick_prompt(&self) -> Option<&'static str> {
+        let e = self.s.editor.as_ref()?;
+        let command = e.pick_session.as_ref()?.command;
+        let sketch = features::sketch(&self.s.doc, e.id)?;
+        Some(command.prompt(&e.picked, sketch))
+    }
+
+    pub(crate) fn complete_sketch_pick(&mut self, cx: &mut Cx, message: String, picked: bool) {
+        let current = self.s.editor.as_ref().and_then(|e| Some((e, e.pick_session.as_ref()?.command)));
+        if let Some((e, command)) = current {
+            let sketch = features::sketch(&self.s.doc, e.id).unwrap();
+            let rejected = matches!(e.picked.as_slice(), [first] if !command.accepts_first(*first, sketch));
+            if rejected {
+                self.s.editor.as_mut().unwrap().picked.clear();
+            } else if picked && command.ready_on_pick(e, sketch) {
+                let waiting_distance = command == PickCommand::Copy(CopyTool::Offset)
+                    && self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty();
+                if !waiting_distance {
+                    self.apply_sketch_picks(cx);
+                    return;
+                }
+                self.ui.text_input(cx, ids!(sketch_size)).set_key_focus(cx);
+            }
+            let prompt = self.sketch_pick_prompt().unwrap();
+            let message = if rejected { "That pick does not fit this command" }
+                else { message.split(". Press Delete").next().unwrap_or(&message).trim_end_matches('.') };
+            self.status(cx, &format!("{message}. {prompt}"));
+        } else {
+            self.status(cx, &message);
+        }
+        self.document_changed(cx);
+    }
+
     pub(crate) fn apply_sketch_picks(&mut self, cx: &mut Cx) -> bool {
-        let Some(session) = self.s.editor.as_mut().and_then(|e| e.pick_session.take()) else { return false; };
+        let Some(mut session) = self.s.editor.as_mut().and_then(|e| e.pick_session.take()) else { return false; };
         let revision = self.s.doc.revision();
         if session.revision != revision {
             let e = self.s.editor.as_mut().unwrap();
             e.pending_copy = None;
             e.picked.clear();
             e.source_picks.clear();
-            e.drawing.choose(SketchTool::Pick);
             self.status(cx, "The sketch changed. Start the command and pick its geometry again.");
             self.document_changed(cx);
             return true;
         }
         let size = self.ui.text_input(cx, ids!(sketch_size)).text();
-        let message = match session.command {
-            PickCommand::Fillet => self.s.sketch_fillet(&size),
-            PickCommand::Copy(tool) if session.command.pattern().is_some() => self.apply_pattern_fields(cx, tool, true),
-            PickCommand::Copy(tool) => self.s.copy_sketch_picks(tool, &size),
-            PickCommand::Convert => self.s.part_command(part_sketch::Action::Convert),
-            PickCommand::Trim => self.s.trim_pieces(&session.trims),
-            PickCommand::Relation(relation) => self.s.constrain_picked(relation),
-        };
-        let e = self.s.editor.as_mut().unwrap();
-        if self.s.doc.revision() == revision {
-            if session.command.pattern().is_none() { e.pending_copy = None; }
-            self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), session.command.prompt()));
+        let command = session.command;
+        let e = self.s.editor.as_ref().unwrap();
+        if command.immediate() && command.needs_picks(e) {
             self.s.editor.as_mut().unwrap().pick_session = Some(session);
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            let prompt = self.sketch_pick_prompt().unwrap();
+            self.status(cx, prompt);
             return true;
         }
-        if session.command == PickCommand::Trim {
-            e.picked.clear();
-            e.drawing.choose(SketchTool::Pick);
+        let message = match command {
+            PickCommand::Fillet => self.s.sketch_fillet(&size),
+            PickCommand::Copy(tool) if command.pattern().is_some() => self.apply_pattern_fields(cx, tool, true),
+            PickCommand::Copy(CopyTool::Offset) => self.s.offset_picked_chain(&size),
+            PickCommand::Copy(tool) => self.s.copy_sketch_picks(tool, &size),
+            PickCommand::Convert => self.s.part_command(part_sketch::Action::Convert),
+            PickCommand::Relation(relation) => self.s.constrain_picked(relation),
+        };
+        let edited = self.s.doc.revision() != revision;
+        let e = self.s.editor.as_mut().unwrap();
+        if !edited || command.immediate() {
+            if command.pattern().is_none() { e.pending_copy = None; }
+            if command.immediate() {
+                if !edited && command.is_pair() {
+                    e.picked.truncate(1);
+                } else if edited || command != PickCommand::Copy(CopyTool::Offset) {
+                    e.picked.clear();
+                }
+                e.source_picks.clear();
+            }
+            session.revision = self.s.doc.revision();
+            e.pick_session = Some(session);
+            let prompt = self.sketch_pick_prompt().unwrap();
+            let answer = match (edited, command) {
+                (true, PickCommand::Fillet) => message.split_once(". Change Value").map_or(message.as_str(), |(s, _)| s),
+                (false, _) if message.is_empty() => prompt,
+                _ => message.trim_end_matches('.'),
+            };
+            self.status(cx, &if answer == prompt { prompt.into() } else { format!("{answer}. {prompt}") });
+        } else {
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            self.status(cx, &message);
         }
-        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &message);
+        if edited { self.ui.widget(cx, ids!(viewport)).set_key_focus(cx); }
         self.document_changed(cx);
         true
     }
@@ -176,28 +287,12 @@ impl App {
         let panel = command.filter(|cmd| cmd.pattern().is_none());
         self.ui.widget(cx, ids!(sketch_pick_task)).set_visible(cx, panel.is_some());
         if let Some(cmd) = panel {
-            self.ui.label(cx, ids!(sketch_pick_help)).set_text(cx, cmd.prompt());
+            self.ui.label(cx, ids!(sketch_pick_help)).set_text(cx, self.sketch_pick_prompt().unwrap_or_default());
+            self.ui.widget(cx, ids!(sketch_pick_apply)).set_visible(cx, !cmd.immediate());
         }
         if command == Some(PickCommand::Fillet) {
             self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, "Radius");
         }
-    }
-
-    pub(super) fn stage_trim(&mut self, at: solid_engine::P2, reach: f64) -> Option<String> {
-        let e = self.s.editor.as_ref()?;
-        e.pick_session.as_ref().filter(|s| s.command == PickCommand::Trim)?;
-        let g = self.s.display_geometry(e.id).unwrap();
-        let sk = features::sketch(&self.s.doc, e.id).unwrap();
-        let curve = match sketch_trim::trim_hit(sk, &g, at, reach) {
-            Ok(curve) => curve,
-            Err(reason) => return Some(reason.into()),
-        };
-        let e = self.s.editor.as_mut().unwrap();
-        let session = e.pick_session.as_mut().unwrap();
-        session.trims.push((at, reach));
-        let pick = dimensions::Pick::Curve(curve);
-        if !e.picked.contains(&pick) { e.picked.push(pick); }
-        Some(format!("{} trim picks. Press Return or Apply to trim.", session.trims.len()))
     }
 }
 
@@ -206,13 +301,20 @@ impl Editor {
         self.pick_session.is_some()
     }
 
-    pub(crate) fn gathering_support(&self) -> bool {
-        self.pick_session.as_ref().is_some_and(|s| s.command == PickCommand::Convert)
+    pub(crate) fn reset_picks_after_history(&mut self, revision: u64) {
+        if let Some(session) = &mut self.pick_session {
+            session.revision = revision;
+            self.picked.clear();
+            self.source_picks.clear();
+        }
     }
 
-    pub(crate) fn pick_progress(&self, message: String) -> String {
-        let Some(session) = &self.pick_session else { return message; };
-        format!("{}. {}", message.trim_end_matches('.'), session.command.prompt())
+    pub(crate) fn extends_pick_set(&self) -> bool {
+        self.pick_session.as_ref().is_some_and(|s| s.command != PickCommand::Copy(CopyTool::Offset))
+    }
+
+    pub(crate) fn gathering_support(&self) -> bool {
+        self.pick_session.as_ref().is_some_and(|s| s.command == PickCommand::Convert)
     }
 }
 

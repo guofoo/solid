@@ -21,6 +21,14 @@ const RADIUS: f64 = 2.;
 const SIZE: f64 = 1.;
 const THICKNESS: f64 = 2.;
 const DIAMETER: f64 = 5.;
+/// What a Hole's Depth list shows for a hole through the part.
+pub(super) const THROUGH_ALL: &str = "Through All";
+/// What it shows for a hole through the first wall it enters (N-082).
+pub(super) const UP_TO_NEXT: &str = "Up to Next";
+/// What Hole says to a person who picked a round face (N-083).
+pub(super) const ROUND_FACE_HOLE: &str = "A hole on a round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole";
+/// A Hole made Blind from Through All starts this deep.
+const BLIND_DEPTH: f64 = 10.;
 
 impl Finish {
     pub(super) fn starting_size(self) -> Option<(&'static str, f64)> {
@@ -132,12 +140,31 @@ fn face_corners(mesh: &Mesh, frame: SketchPlane) -> Vec<P2> {
 
 pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str, face: Option<&solid_engine::HolePlacement>) -> String {
     use solid_model::Kind;
-    let kind = &doc.item(id).expect("displayed modifier").kind;
-    if let Kind::Hole { diameter, .. } = kind {
+    let kind = &doc.item(id).expect("displayed modifier").kind.clone();
+    if let Kind::Hole { diameter, depth, spec, .. } = kind {
         if index >= 4 { return hole_spec::edit(doc, id, index, text, face); }
-        if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
+        // Depth is a list (N-077): Blind, a length; Through All. A number is Blind at it,
+        // and the typed word "through" of older scripts still means Through All.
+        let word = text.trim();
+        if index == 1 && word.eq_ignore_ascii_case(UP_TO_NEXT) {
+            doc.set_hole_to_next(id, true);
+            return format!("Depth {UP_TO_NEXT}: through the wall the hole first enters");
+        }
+        if index == 1 && (word.is_empty() || word.eq_ignore_ascii_case("through") || word.eq_ignore_ascii_case(THROUGH_ALL)) {
+            doc.begin_group();
+            doc.set_hole_to_next(id, false);
             doc.set_hole_on_face(id, *diameter, None, face);
-            return "Depth through".into();
+            doc.end_group();
+            return format!("Depth {THROUGH_ALL}");
+        }
+        if index == 1 && word.eq_ignore_ascii_case("blind") {
+            let blind = depth.unwrap_or(BLIND_DEPTH);
+            if let Err(e) = spec.shape.validate(*diameter, Some(blind)) { return e.message; }
+            doc.begin_group();
+            doc.set_hole_to_next(id, false);
+            doc.set_hole_on_face(id, *diameter, Some(blind), face);
+            doc.end_group();
+            return format!("Depth Blind {} mm. Type a number to change it", show_number(blind));
         }
     }
     let value = match read_value(text, Quantity::Length) {
@@ -167,7 +194,10 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
         }
         (Kind::Hole { spec, diameter, .. }, 1) => {
             if let Err(e) = spec.shape.validate(*diameter, Some(value)) { return e.message; }
+            doc.begin_group();
+            doc.set_hole_to_next(id, false);
             doc.set_hole_on_face(id, *diameter, Some(value), face);
+            doc.end_group();
             "Depth"
         }
         _ => return "Unknown feature field".into(),
@@ -241,6 +271,10 @@ impl State {
             }
             return Err(need.into());
         };
+        if tool == Finish::Hole && matches!(pick.part, Part::Face(_)) && self.flat_pick(pick).is_none()
+            && self.bodies.get(&pick.body).is_some_and(|b| b.current) {
+            return Err(ROUND_FACE_HOLE.into());
+        }
         Ok((pick.body, self.flat_pick(pick).ok_or(need)?))
     }
 

@@ -372,27 +372,38 @@ impl State {
         let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
             (Command::Horizontal, Pick::Datum(SketchDatum::HorizontalAxis))
             | (Command::Vertical, Pick::Datum(SketchDatum::VerticalAxis))));
-        let constraints = |g: &SketchGeometry, picks: &[Pick]| {
-            if let Some(axis) = axis { return tool::axis_relation(cmd, g, picks, axis); }
-            let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
-            between.map_or_else(|| cmd.constraints(g, picks), Ok)
-        };
-        let result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
-            self.doc.edit_on_part(id, pose.as_deref(), |doc| {
-                let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
-                let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
-                doc.sketch_constrain_many(id, &cs)
-            })
-        } else {
-            let g = self.display_geometry(id).unwrap();
-            constraints(&g, &e.picked).and_then(|cs| {
-                if let Some(pose) = pose {
-                    self.doc.edit_on_part(id, Some(&pose), |d| d.sketch_constrain_many(id, &cs))
-                } else {
-                    self.doc.sketch_constrain_many(id, &cs)
-                }
-            })
-        };
+        // truth2: a dimension takes its measure without the solver's noise
+        // (fields::without_noise); one that the other relations fix a hair away keeps the measure.
+        let rounded = std::cell::Cell::new(false);
+        let mut result = Err(String::new());
+        for shown in [true, false] {
+            let constraints = |g: &SketchGeometry, picks: &[Pick]| {
+                let measured = if let Some(axis) = axis { tool::axis_relation(cmd, g, picks, axis) } else {
+                    let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
+                    between.map_or_else(|| cmd.constraints(g, picks), Ok)
+                }?;
+                let written: Vec<_> = measured.iter().map(|&c| crate::fields::dimension_from_geometry(c)).collect();
+                rounded.set(written != measured);
+                Ok(if shown { written } else { measured })
+            };
+            result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
+                self.doc.edit_on_part(id, pose.as_deref(), |doc| {
+                    let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
+                    let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
+                    doc.sketch_constrain_many(id, &cs)
+                })
+            } else {
+                let g = self.display_geometry(id).unwrap();
+                constraints(&g, &e.picked).and_then(|cs| {
+                    if let Some(pose) = pose.as_deref() {
+                        self.doc.edit_on_part(id, Some(pose), |d| d.sketch_constrain_many(id, &cs))
+                    } else {
+                        self.doc.sketch_constrain_many(id, &cs)
+                    }
+                })
+            };
+            if result.is_ok() || !rounded.get() { break; }
+        }
         let message = match result {
             Ok(ids) => {
                 if cmd == Command::Dimension {
@@ -445,7 +456,20 @@ impl State {
                 }
             }
         }
-        if let Err(reason) = self.doc.sketch_remove_entities(id, &[], &curves, &labels) { return reason; }
+        // Free-standing points picked with the curves go in the same step (review F, finding 8).
+        let point_names: Vec<_> = points.iter().filter_map(|&p| self.doc.sketch_point_label(id, p)).collect();
+        let revision = self.doc.revision();
+        self.doc.begin_group();
+        let mut done = self.doc.sketch_remove_entities(id, &[], &curves, &labels);
+        if done.is_ok() && !points.is_empty() {
+            done = self.doc.sketch_remove_points(id, &points);
+        }
+        self.doc.end_group();
+        if let Err(reason) = done {
+            if self.doc.revision() != revision { self.doc.undo(); }
+            return reason;
+        }
+        removed.extend(point_names);
         e.picked.clear();
         let sk = features::sketch(&self.doc, id).unwrap();
         let mut counts = [0; 2];
@@ -532,7 +556,7 @@ impl State {
             [Pick::Label(k)] => lookup(&g.constraints, *k)
                 .filter(|c| !sk.is_reference_dimension(*c))
                 .and_then(value)
-                .map(|v| vec![("Value", show_number(v))])
+                .map(|v| vec![("Value", crate::fields::full_number(v))]) // truth2: the stored value in full
                 .unwrap_or_default(),
             _ => {
                 let o = e

@@ -202,9 +202,16 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('file',type=Path)
     parser.add_argument('--trace',type=Path,help='compare independently integrated totals to the exact engine trace')
+    parser.add_argument('--name',action='append',help='a solid the file must name; repeat once per solid, in any order')
+    parser.add_argument('--product',help='the name the file must give its product')
     args=parser.parse_args()
-    solids=measure(File(args.file))
+    db=File(args.file)
+    solids=measure(db)
     print(json.dumps(solids))
+    if args.name is not None:
+        assert sorted(s['name'] for s in solids)==sorted(args.name),('solid names',[s['name'] for s in solids],args.name)
+    if args.product is not None:
+        assert db.product==args.product,('product name',db.product,args.product)
     if args.trace:
         expected={}
         for line in args.trace.read_text().splitlines():

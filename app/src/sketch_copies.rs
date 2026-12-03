@@ -62,6 +62,21 @@ impl State {
         self.apply_copy(tool, CopyInput::Size(size))
     }
 
+    pub fn offset_picked_chain(&mut self, size: &str) -> String {
+        let e = self.editor.as_mut().unwrap();
+        let [Pick::Curve(curve)] = e.picked[..] else {
+            return "Click a drawing curve to offset its chain.".into();
+        };
+        let curves = match features::sketch(&self.doc, e.id).unwrap().offset_chain(curve) {
+            Ok(curves) => curves,
+            Err(reason) => return reason.into(),
+        };
+        e.picked = curves.into_iter().map(Pick::Curve).collect();
+        let message = self.copy_sketch_picks(CopyTool::Offset, size);
+        self.editor.as_mut().unwrap().picked = vec![Pick::Curve(curve)];
+        message
+    }
+
     fn apply_copy(&mut self, tool: CopyTool, input: CopyInput<'_>) -> String {
         let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
         let Some(e) = self.editor.as_mut() else {

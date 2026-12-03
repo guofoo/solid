@@ -46,12 +46,53 @@ impl State {
 
     pub(super) fn target_at(&self, abs: Vec2d, parts: bool) -> (Option<u64>, Option<PartHit>) {
         let (surface, part) = self.hits_at(abs,parts);
+        if self.sketch_point_picking {
+            if let Some(id) = self.sketch_with_points_at(abs, surface.as_ref().map(|hit| hit.distance)) {
+                return (Some(id), None);
+            }
+        }
         if !self.surface_picking {
             if let Some(plane) = self.plane_border_at(abs, surface.as_ref().map(|hit| hit.distance)) {
                 return (Some(plane), None);
             }
         }
         (surface.map(|h| h.body.id), part)
+    }
+
+    fn sketch_with_points_at(&self, abs: Vec2d, surface: Option<f64>) -> Option<u64> {
+        let (origin, direction) = self.ray_at(abs);
+        let front = surface.unwrap_or(f64::INFINITY);
+        let idle = self.sketches.iter().map(|shown| &shown.sketch).filter(|s| s.look == SketchLook::Idle);
+        let with_points: HashSet<_> = idle.clone().filter(|s| !s.points.is_empty()).map(|s| s.id).collect();
+        let mut point_hit = None;
+        let mut line_hit = None;
+        for sketch in idle.filter(|s| with_points.contains(&s.id)) {
+            let world = |p: [f32; 3]| apply(&sketch.matrix, p.map(f64::from));
+            for &p in sketch.points.iter() {
+                let p = world(p);
+                let Some([x, y]) = self.to_window(p) else { continue };
+                let distance = (x - abs.x).hypot(y - abs.y);
+                let depth = dot(sub(p, origin), direction);
+                let key = (distance, depth, sketch.id);
+                if distance <= 6. && depth <= front + 1e-6 && point_hit.is_none_or(|best| key < best) {
+                    point_hit = Some(key);
+                }
+            }
+            for segment in sketch.lines.iter() {
+                let [a, b] = segment.map(world);
+                let (Some(a_screen), Some(b_screen)) = (self.to_window(a), self.to_window(b)) else { continue };
+                let Some(distance) = self.segment_hit_distance([abs.x, abs.y], a_screen, b_screen) else { continue };
+                let delta = sub(b, a);
+                let span = length(delta);
+                if distance > 5. || span <= 1e-8 { continue; }
+                let along = scale(delta, span.recip());
+                let t = line_param_nearest_ray(a, along, origin, direction).unwrap_or(0.).clamp(0., span);
+                let depth = dot(sub(add(a, scale(along, t)), origin), direction);
+                let key = (distance, depth, sketch.id);
+                if depth <= front + 1e-6 && line_hit.is_none_or(|best| key < best) { line_hit = Some(key); }
+            }
+        }
+        point_hit.or(line_hit).map(|(_, _, id)| id)
     }
 
     pub(super) fn other_parts(&self, at: Vec2d) -> Vec<PartHit> {

@@ -109,6 +109,11 @@ impl HolePlacement {
             .map(|anchor| (self.entry, anchor))
     }
 
+    /// The input face this placement resolved, as an index of its mesh.
+    pub fn face(&self) -> usize {
+        self.face as usize
+    }
+
     pub fn coordinates(&self, at: FacePick) -> P2 {
         let at = if self.named_entry { self.entry } else { at };
         let shift =
@@ -226,7 +231,9 @@ impl HolePlacement {
         Ok((at, vec![name]))
     }
 
-    pub fn edge_at(&self, index: usize, point: P3) -> Option<PickName> {
+    /// The edge of the hole's input picked at `point` of its display edge `index`: any
+    /// straight edge of the part parallel to the hole's face (N-083).
+    pub fn edge_at(&self, index: usize, point: P3) -> Result<PickName, BuildError> {
         self.mesh.hole_edge_at(self.face, index, point)
     }
 

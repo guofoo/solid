@@ -42,6 +42,30 @@ impl SurfaceName {
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
     }
 
+    /// Which copy of which repeat this surface lies in, as (repeat item, copy number), the
+    /// original counting as copy 1 and left out. Nested repeats come innermost first.
+    pub fn copies(&self) -> Vec<(u64, u32)> {
+        let mut out = Vec::new();
+        let mut todo = vec![self];
+        while let Some(face) = todo.pop() {
+            if let Some(slot) = face.role.strip_prefix("instance ").and_then(|n| n.parse::<u32>().ok()) {
+                if slot > 0 && !out.contains(&(face.item, slot + 1)) { out.push((face.item, slot + 1)); }
+            }
+            todo.extend(face.parents.iter().rev());
+        }
+        out.sort_by_key(|&(item, _)| item);
+        out
+    }
+
+    /// `owner` followed by the copy it is in: "Hole 1, copy 3 of Circular Pattern 1".
+    pub fn copy_label(&self, owner: &str, mut name: impl FnMut(u64) -> Option<String>) -> String {
+        let mut text = owner.to_owned();
+        for (repeat, copy) in self.copies() {
+            if let Some(repeat) = name(repeat) { text.push_str(&format!(", copy {copy} of {repeat}")); }
+        }
+        text
+    }
+
     pub(crate) fn has_instance(&self) -> bool {
         self.role.starts_with("instance ") || self.parents.iter().any(Self::has_instance)
     }
@@ -231,7 +255,7 @@ impl Solid {
     }
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
-        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
+        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     /// Sub-builds used by commands can have rigid placement outside the document
@@ -289,6 +313,7 @@ impl Solid {
                 | Self::Mirror { solid, .. }
                 | Self::Pattern { solid, .. } => todo.push(solid),
                 Self::SketchHoles(holes) => todo.push(&holes.stock),
+                Self::HoleToNext(hole) => todo.push(hole),
                 Self::ExtrudeUntil { stock, tool, .. } => {
                     todo.push(stock);
                     todo.push(tool);

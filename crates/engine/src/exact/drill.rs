@@ -14,11 +14,14 @@ pub(super) fn cutters(
     shape: HoleShape,
     diameter: f64,
     depth: Option<f64>,
+    ends: &[f64],
     entries: &[FacePick],
     seed: Option<FacePick>,
+    along: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<crate::hole_shape::Cutters, BuildError> {
     let entries = entries.to_vec();
+    let ends = ends.to_vec();
     worker.read_body_cancellable(steps, Some(stop), move |k, b| {
         let bounds = makepad_csg_brep::query::api_queries::brep_bounding_box(k, b, true)?;
         let span = (bounds.max() - bounds.min()).length();
@@ -32,21 +35,26 @@ pub(super) fn cutters(
         Ok(shape.cutters_at(
             diameter,
             depth,
+            &ends,
             &entries,
             seed,
+            along,
             span,
-            |p, n| {
+            |p, n, along| {
                 let hits = intersections(k, b, &faces, p, n).map_err(|e| {
                     crate::approximation::unsupported(format!(
                         "the hole entry could not be verified: {e}"
                     ))
                 })?;
-                let &(t, surface, planar) = hits
-                    .iter()
-                    .filter(|(_, s, _)| dot(s.normal, n) > 1e-10)
-                    .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
-                    .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
-                if t.abs() > crate::finish::DRILL_AXIAL_TOLERANCE
+                let outward = hits.iter().filter(|(_, s, _)| dot(s.normal, n) > 1e-10);
+                // An axis (N-083) starts where the line first enters the part from outside.
+                let &(t, surface, planar) = if along {
+                    outward.max_by(|a, b| a.0.total_cmp(&b.0))
+                } else {
+                    outward.min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
+                }
+                .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
+                if !along && t.abs() > crate::finish::DRILL_AXIAL_TOLERANCE
                     && !(t > 0.
                         && t <= crate::finish::DRILL_INSIDE_TOLERANCE
                         && !hits
@@ -57,7 +65,8 @@ pub(super) fn cutters(
                         "The face is no longer at the stored point. Pick it again.",
                     ));
                 }
-                if !planar {
+                // A plain drill may enter a round face (N-083); a seat needs a flat one.
+                if !planar && (!along || shape != HoleShape::Straight) {
                     return Err(crate::approximation::unsupported(
                         "a hole on a curved face needs a flat entry for an exact cut",
                     ));

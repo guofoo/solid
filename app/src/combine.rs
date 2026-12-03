@@ -384,7 +384,17 @@ impl State {
         let root = root_of(&self.doc, id).unwrap_or(item);
         let part = root.is_body().then(|| self.doc.part_name(root.id)).flatten();
         if self.headings.contains(&id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
-        match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
+        // The tree lists a part's features one level deep: a feature's stock sits beside it,
+        // under the part. Name the row an item is shown under, not the feature that wraps it.
+        let mut child = id;
+        let mut shown_in = self.doc.parent_of(id).and_then(|parent| self.doc.item(parent));
+        while let Some(parent) = shown_in.filter(|p| p.id != root.id) {
+            let stock = self.doc.inputs_of(parent.id).first().is_some_and(|s| s.id == child && s.is_body());
+            if !stock { break; }
+            child = parent.id;
+            shown_in = self.doc.parent_of(child).and_then(|up| self.doc.item(up)).or(Some(root));
+        }
+        match shown_in {
             Some(parent) if parent.id != root.id => format!("{} position in {} ({}, mm)",item.name,parent.name,part.as_deref().unwrap_or(&root.name)),
             Some(parent) => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&parent.name)),
             None => format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)),
@@ -1065,6 +1075,25 @@ mod tests {
         assert_eq!(s.selection.len(), 1);
         assert_eq!(s.doc.inputs_of(s.selection[0]).len(), 2);
         assert_eq!(s.added, s.selection);
+    }
+
+    #[test]
+    fn a_feature_deep_in_a_part_is_placed_in_its_part_and_a_tool_in_its_cut() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let tool = s.doc.add(ShapeKind::Cylinder);
+        let cut = s.doc.combine(CombineMode::Cut, &[plate, tool]).unwrap();
+        let round = s.doc.fillet(cut, 1., vec![]).unwrap();
+        let hole = s.doc.hole(round, 3., None, solid_engine::FacePick { point: [15., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+        // The tree shows Box 1, Cut 1, Fillet 1 and Hole 1 side by side under Part 1.
+        assert_eq!(s.position_heading(cut), "Cut 1 position in Part 1 (mm)");
+        assert_eq!(s.position_heading(round), "Fillet 1 position in Part 1 (mm)");
+        assert_eq!(s.position_heading(plate), "Box 1 position in Part 1 (mm)");
+        // The tool is shown under its cut.
+        assert_eq!(s.position_heading(tool), "Cylinder 1 position in Cut 1 (Part 1, mm)");
+        assert!(s.doc.rename_part(hole, "Plate"));
+        assert_eq!(s.position_heading(cut), "Cut 1 position in Plate (mm)");
+        assert_eq!(s.position_heading(tool), "Cylinder 1 position in Cut 1 (Plate, mm)");
     }
 
     #[test]

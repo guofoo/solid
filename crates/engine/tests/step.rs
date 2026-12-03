@@ -440,3 +440,39 @@ fn a_gusset_over_an_inside_fillet_reads_back_at_the_volume_of_the_formula() {
     }
     fs::remove_dir_all(dir).unwrap();
 }
+
+/// The product carries the name it is given, and two solids of one name stay two solids.
+#[test]
+fn a_named_product_and_two_solids_of_one_name_read_back_by_name() {
+    let dir = std::env::temp_dir().join(format!("solid-step-names-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let read = |path: &std::path::Path, extra: &[&str]| {
+        let result = Command::new("python3")
+            .args(["-B", concat!(env!("CARGO_MANIFEST_DIR"), "/tests/step_readback/check.py")])
+            .arg(path)
+            .args(extra)
+            .output()
+            .unwrap();
+        (result.status.success(), String::from_utf8_lossy(&result.stderr).into_owned())
+    };
+    let path = dir.join("pins.step");
+    let mut file = StepFile::default();
+    file.add("Pin", &block(), [0.; 3], [0.; 3]).unwrap();
+    file.add("Pin", &block(), [40., 0., 0.], [0.; 3]).unwrap();
+    file.set_product("Pin's 'box'");
+    assert_eq!(file.body_count(), 2);
+    fs::write(&path, file.finish().unwrap()).unwrap();
+    let (ok, why) = read(&path, &["--name", "Pin", "--name", "Pin", "--product", "Pin's 'box'"]);
+    assert!(ok, "{why}");
+    // The reader notices a wrong name, a missing solid and a wrong product.
+    assert!(!read(&path, &["--name", "Pin", "--name", "Box"]).0);
+    assert!(!read(&path, &["--name", "Pin"]).0);
+    assert!(!read(&path, &["--product", "Solid"]).0);
+    // Without a name the product is still "Solid", as before.
+    let mut plain = StepFile::default();
+    plain.add("Block", &block(), [0.; 3], [0.; 3]).unwrap();
+    let path = dir.join("plain.step");
+    fs::write(&path, plain.finish().unwrap()).unwrap();
+    assert!(read(&path, &["--name", "Block", "--product", "Solid"]).0);
+    fs::remove_dir_all(dir).unwrap();
+}

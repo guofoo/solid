@@ -57,31 +57,49 @@ impl State {
                 settled.insert(root.id, StepRoot::Unavailable(StepOmission::Approximate(why.into())));
             }
         }
-        spawn_encoder(Format::Step, move || encode_step(&doc, &settled))
+        let path = self.path.clone();
+        spawn_encoder(Format::Step, move || encode_step(&doc, &settled, path.as_deref()))
     }
+}
+
+/// The name a STEP file gives a part's solid: the part's own name, or else the
+/// document's file name ("Untitled" before it has one). Never the last feature's name.
+pub(crate) fn step_name(doc: &Document, root: ItemId, document: Option<&std::path::Path>) -> String {
+    doc.part_own_name(root).unwrap_or_else(|| document_name(document))
+}
+
+fn document_name(document: Option<&std::path::Path>) -> String {
+    document
+        .and_then(|p| p.file_stem())
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "Untitled".into())
 }
 
 pub(super) fn encode_step(
     doc: &Document,
     roots: &HashMap<ItemId, StepRoot>,
+    document: Option<&std::path::Path>,
 ) -> Result<EncodedExport, String> {
     let mut file = solid_engine::StepFile::default();
     let mut fallback = Vec::new();
     let mut omitted = Vec::new();
+    let mut names = Vec::new();
     for root in doc
         .roots()
         .into_iter()
         .filter(|root| root.visible && root.is_body())
     {
-        let result = add_root(&mut file, doc, root, roots.get(&root.id), &mut omitted);
+        let name = step_name(doc, root.id, document);
+        let result = add_root(&mut file, doc, root, &name, roots.get(&root.id), &mut omitted);
         match result {
             Ok((volume, area)) => {
                 if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
                     eprintln!(
                         "[solid-step] {:?} volume={volume:.12} area={area:.12}",
-                        root.name
+                        name
                     );
                 }
+                names.push(name);
             }
             Err(StepError::Omitted(why)) => {
                 let named = matches!(&why, StepOmission::Failed(error) if error.names_feature(&root.name));
@@ -91,6 +109,11 @@ pub(super) fn encode_step(
                 return Err(format!("Could not export {}: {why}", root.name))
             }
         }
+    }
+    // The product is the one part when there is one; several parts share the document's name.
+    match names.first() {
+        Some(first) if names.iter().all(|n| n == first) => file.set_product(first),
+        _ => file.set_product(&document_name(document)),
     }
     let bodies = file.body_count();
     if bodies == 0 && !fallback.is_empty() {
@@ -114,12 +137,13 @@ fn add_root(
     file: &mut solid_engine::StepFile,
     doc: &Document,
     root: &Item,
+    name: &str,
     settled: Option<&StepRoot>,
     absent: &mut Vec<String>,
 ) -> Result<(f64, f64), solid_engine::StepError> {
     let mut add = |recipe: Option<solid_engine::Solid>| {
         let solid = recipe.ok_or_else(|| StepError::Omitted(StepOmission::Failed(BuildError::new("no solid recipe"))))?;
-        file.add(&root.name, &solid, root.position, root.rotation)
+        file.add(name, &solid, root.position, root.rotation)
     };
     let recovered;
     let plan = match settled {
@@ -255,6 +279,57 @@ mod tests {
 
 #[cfg(test)]
 #[test]
+fn a_step_solid_and_its_product_are_named_after_the_part_or_else_the_document() {
+    use solid_engine::FacePick;
+    use solid_model::ShapeKind;
+    use std::path::Path;
+
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    let up = FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] };
+    let hole = doc.hole(plate, 4., None, up).unwrap();
+    assert!(doc.rename_part(hole, "Bracket"));
+    let pin = doc.add(ShapeKind::Cylinder);
+    doc.set_position(pin, [80., 0., 0.]);
+    let step = |doc: &Document, path: Option<&Path>| {
+        let bytes = encode_step(doc, &Default::default(), path).unwrap().bytes;
+        String::from_utf8(bytes).unwrap()
+    };
+    let solids = |text: &str| -> Vec<String> {
+        let mut names: Vec<_> = text
+            .lines()
+            .filter_map(|l| l.split_once("=MANIFOLD_SOLID_BREP('").or_else(|| l.split_once("=BREP_WITH_VOIDS('")))
+            .map(|(_, rest)| rest.split('\'').next().unwrap().to_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    let product = |text: &str| text.lines().find_map(|l| l.split_once("=PRODUCT('")).map(|(_, r)| r.split('\'').next().unwrap().to_owned());
+    // A named part keeps its name, not "Hole 1"; the default part takes the file's name.
+    let text = step(&doc, Some(Path::new("/drawings/flange.solid")));
+    assert_eq!(solids(&text), ["Bracket", "flange"]);
+    assert_eq!(product(&text).as_deref(), Some("flange"));
+    // The header still names the program that wrote the file ('Solid'); the data names no feature.
+    let data = text.split_once("\nDATA;").unwrap().1;
+    assert!(!data.contains("'Hole 1'") && !data.contains("'Solid'"));
+    // One part names the product too.
+    doc.set_visible(pin, false);
+    assert_eq!(product(&step(&doc, Some(Path::new("flange.solid")))).as_deref(), Some("Bracket"));
+    // Before a document has a file, it is "Untitled".
+    doc.set_visible(pin, true);
+    doc.set_visible(hole, false);
+    let text = step(&doc, None);
+    assert_eq!((solids(&text), product(&text).as_deref()), (vec!["Untitled".to_owned()], Some("Untitled")));
+    // Two parts of one name stay two solids.
+    doc.set_visible(hole, true);
+    assert!(doc.rename_part(pin, "Bracket"));
+    let text = step(&doc, None);
+    assert_eq!(solids(&text), ["Bracket", "Bracket"]);
+    assert_eq!(product(&text).as_deref(), Some("Bracket"));
+}
+
+#[cfg(test)]
+#[test]
 fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_feature() {
     use solid_engine::{Engine, FacePick, MeshEngine};
     use solid_model::ShapeKind;
@@ -276,7 +351,7 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
         )
         .unwrap();
     let root = state.doc.fillet(hole, 1., vec![[20., 0., 15.]]).unwrap();
-    let cli = encode_step(&state.doc, &Default::default()).unwrap();
+    let cli = encode_step(&state.doc, &Default::default(), None).unwrap();
     let mut engine = MeshEngine::new();
     let history = state
         .doc
@@ -293,7 +368,7 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
     let ui = state.prepare_step().unwrap().recv().unwrap().unwrap().unwrap();
     let mut control = state.doc.build_snapshot();
     control.set_suppressed(hole, true);
-    let explicit = encode_step(&control, &Default::default()).unwrap();
+    let explicit = encode_step(&control, &Default::default(), None).unwrap();
     let control_mesh = engine
         .build(&control.tagged_solid_of(root).unwrap())
         .unwrap();
@@ -340,7 +415,7 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     let seed = state.doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
     let mirror = state.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
     let root = state.doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
-    let cli = encode_step(&state.doc, &Default::default()).err().unwrap();
+    let cli = encode_step(&state.doc, &Default::default(), None).err().unwrap();
     let history = state
         .doc
         .build_history(root, &mut solid_engine::MeshEngine::new(), &|| false)

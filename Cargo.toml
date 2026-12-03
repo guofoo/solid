@@ -27,6 +27,7 @@ makepad-csg-cad = { path = "../mp/makepad/libs/csg/csg_cad" }
 makepad-csg-mesh = { path = "../mp/makepad/libs/csg/csg_mesh" }
 makepad-strict-json = { path = "../mp/makepad/libs/strict_json" }
 makepad-remote = { path = "../mp/makepad/libs/remote" }
+makepad-civil-time = { path = "../mp/makepad/libs/civil_time" }
 
 # Makepad carries these third-party crates in-tree; nothing here resolves from crates.io.
 [patch.crates-io]

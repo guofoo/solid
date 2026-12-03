@@ -454,7 +454,7 @@ fn a_hole_on_the_top_of_the_base_under_an_approximate_rib_takes_the_edge_beside_
     }
     // The arc of the same display edge is not that edge.
     let arc=[6.+5.*(1.-0.5_f64.sqrt()),6.+5.*(1.-0.5_f64.sqrt()),-40.];
-    assert!(mesh.edge_at(arc).is_some_and(|i| hole.edge_at(i as usize,arc).is_none()));
+    assert!(mesh.edge_at(arc).is_some_and(|i| hole.edge_at(i as usize,arc).is_err()));
     let (picked,_)=hole.from_edges(&[edges.remove(0),edges.remove(0)]).unwrap();
     for i in 0..3 {assert!((picked.point[i]-at.point[i]).abs()<1e-6,"{:?}",picked.point);}
 }

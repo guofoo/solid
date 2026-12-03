@@ -18,35 +18,57 @@ fn select(app: &mut App, picks: &[Pick]) {
     for &pick in picks { app.s.select_sketch(Some(pick), true); }
 }
 
+fn click(app: &mut App, cx: &mut Cx, pick: Pick) {
+    let extends = app.s.editor.as_ref().unwrap().extends_pick_set();
+    let message = app.s.select_sketch(Some(pick), extends);
+    app.complete_sketch_pick(cx, message, true);
+}
+
 fn enter(app: &mut App, cx: &mut Cx) {
     assert!(app.sketch_key(cx, KeyCode::ReturnKey, false));
 }
 
 #[test]
-fn fillet_first_collects_four_corners_and_escape_discards_even_a_typed_radius() {
+fn fillet_first_rounds_four_corners_in_four_clicks_with_one_undo_each() {
     let (mut cx, mut app, id) = scene();
     app.s.doc.try_sketch_add(id, Outline::Rect { center: [0.; 2], size: [100., 70.] }).unwrap();
     let original = app.s.doc.to_json();
-    for cancel in [true, false] {
-        press(&mut app, &mut cx, SketchCommand::Fillet);
-        assert_eq!(app.ui.label(&cx, ids!(sketch_size_label)).text(), "Radius");
-        assert!(app.ui.widget(&cx, ids!(sketch_pick_apply)).visible());
-        app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "8");
-        select(&mut app, &[Pick::Point(1), Pick::Point(2), Pick::Point(3), Pick::Point(4)]);
-        assert_eq!(app.s.doc.to_json(), original);
-        if cancel {
-            assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
-            assert_eq!(app.s.doc.to_json(), original);
-        } else {
-            enter(&mut app, &mut cx);
-            assert_eq!(app.s.doc.sketch_geometry(id).unwrap().curves.iter()
-                .filter(|(_, curve)| matches!(curve, Curve::Arc { .. })).count(), 4);
-            assert!(app.ui.label(&cx, ids!(status)).text().contains("4 corners rounded at 8 mm"));
-            assert!(app.s.doc.undo());
-            assert_eq!(app.s.doc.items(), Document::from_json(&original).unwrap().items());
-        }
-        assert!(!app.s.editor.as_ref().unwrap().gathering_picks());
+    let fillet = SketchCommand::Fillet;
+    press(&mut app, &mut cx, fillet);
+    assert_eq!(app.ui.label(&cx, ids!(sketch_size_label)).text(), "Radius");
+    assert!(!app.ui.widget(&cx, ids!(sketch_pick_apply)).visible());
+    app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "8");
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+    assert_eq!(app.s.doc.to_json(), original);
+
+    press(&mut app, &mut cx, fillet);
+    app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "8");
+    click(&mut app, &mut cx, Pick::Curve(1));
+    assert_eq!(app.s.doc.to_json(), original);
+    let mut before_clicks = Vec::new();
+    for corner in 1..=4 {
+        before_clicks.push(app.s.doc.items().to_vec());
+        click(&mut app, &mut cx, Pick::Point(corner));
+        let sketch = features::sketch(&app.s.doc, id).unwrap();
+        assert_eq!(sketch.curves.iter().filter(|(_, c)| matches!(c, Curve::Arc { .. })).count(), corner as usize);
+        assert_eq!(sketch.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::Radius(_, r) if *r == 8.)).count(), corner as usize);
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Corner rounded at 8 mm. Click a corner"));
+        assert!(app.s.editor.as_ref().unwrap().gathering_picks());
     }
+    press(&mut app, &mut cx, fillet);
+    assert!(!app.s.editor.as_ref().unwrap().gathering_picks());
+    for before in before_clicks.into_iter().rev() {
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.items(), before);
+    }
+    app.s.doc = Document::from_json(&original).unwrap();
+    app.s.enter_editor(id, SketchTool::Pick, Vec::new());
+    select(&mut app, &[Pick::Point(1), Pick::Point(2), Pick::Point(3), Pick::Point(4)]);
+    app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "8");
+    press(&mut app, &mut cx, fillet);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("4 corners rounded at 8 mm"));
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&original).unwrap().items());
 }
 
 #[test]
@@ -73,13 +95,15 @@ fn sketch_copies_collect_ordered_picks_and_share_the_select_first_result() {
         };
         press(&mut app, &mut cx, SketchCommand::Copy(tool));
         assert!(app.s.editor.as_ref().unwrap().gathering_picks());
-        select(&mut app, &selections);
-        assert_eq!(app.s.doc.to_json(), original);
         app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, size);
-        apply(&mut app, &mut cx);
+        for &pick in &selections { click(&mut app, &mut cx, pick); }
+        if matches!(tool, CopyTool::Row | CopyTool::Ring) {
+            assert_eq!(app.s.doc.to_json(), original);
+            apply(&mut app, &mut cx);
+        }
         assert_eq!(features::sketch(&app.s.doc, id).unwrap().outlines.len(), count + 1, "{tool:?}");
         let result = app.s.doc.to_json();
-        assert!(!app.s.editor.as_ref().unwrap().gathering_picks());
+        assert_eq!(app.s.editor.as_ref().unwrap().gathering_picks(), tool == CopyTool::Offset);
         if tool == CopyTool::Row {
             let sk = features::sketch(&app.s.doc, id).unwrap();
             let pattern = sk.sketch_pattern(1).unwrap();
@@ -128,42 +152,54 @@ fn sketch_relations_wait_for_missing_operands_and_match_selection_first() {
         assert!(app.s.editor.as_ref().unwrap().gathering_picks(), "{relation:?}");
         enter(&mut app, &mut cx);
         assert_eq!(app.s.doc.to_json(), original);
-        select(&mut app, &picks[count..]);
-        enter(&mut app, &mut cx);
+        for (index, &pick) in picks[count..].iter().enumerate() {
+            let before = app.s.doc.revision();
+            click(&mut app, &mut cx, pick);
+            assert_ne!(app.s.doc.revision(), before, "{relation:?} click {index}");
+            assert!(app.s.editor.as_ref().unwrap().gathering_picks());
+            assert!(app.s.editor.as_ref().unwrap().picked.is_empty());
+        }
         let result = app.s.doc.to_json();
         assert_ne!(result, original, "{relation:?}: {}", app.ui.label(&cx, ids!(status)).text());
         app.s.doc = Document::from_json(&original).unwrap();
         app.s.enter_editor(id, SketchTool::Pick, Vec::new());
         select(&mut app, &picks);
         press(&mut app, &mut cx, command);
-        assert_eq!(app.s.doc.to_json(), result, "{relation:?}");
+        let opened = Document::from_json(&result).unwrap();
+        let constraints = &features::sketch(&opened, id).unwrap().constraints;
+        assert_eq!(&features::sketch(&app.s.doc, id).unwrap().constraints, constraints, "{relation:?}");
     }
 }
 
 #[test]
-fn trim_stages_two_pieces_together_and_is_atomic_on_refusal() {
+fn trim_clicks_apply_immediately_and_each_undo_recovers_one_piece() {
     let (mut cx, mut app, id) = scene();
     app.s.doc.try_sketch_add(id, Outline::Circle { center: [0., 0.], radius: 20. }).unwrap();
     app.s.doc.try_sketch_add(id, Outline::Rect { center: [28., 0.], size: [24., 48.] }).unwrap();
     line(&mut app.s.doc, id, [-5., 50.], [5., 50.]);
     let before = app.s.doc.to_json();
     let trim = SketchCommand::Tool(SketchTool::Trim);
+    let effect = |at| Effect::Trim(at, 0.5);
     press(&mut app, &mut cx, trim);
-    assert!(app.stage_trim([20., 0.], 0.5).unwrap().contains("1 trim pick"));
-    assert!(app.stage_trim([16., 12.], 0.5).unwrap().contains("away from the crossing"));
+    app.drawing_effect(&mut cx, effect([16., 12.]));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("away from the crossing"));
     assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
     assert_eq!(app.s.doc.to_json(), before);
+
     press(&mut app, &mut cx, trim);
-    app.stage_trim([20., 0.], 0.5).unwrap();
-    app.stage_trim([0., 50.], 0.5).unwrap();
-    enter(&mut app, &mut cx);
-    assert_eq!(app.s.doc.to_json(), before);
-    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
-    press(&mut app, &mut cx, trim);
-    app.stage_trim([20., 0.], 0.5).unwrap();
-    app.stage_trim([16., 0.], 0.5).unwrap();
-    enter(&mut app, &mut cx);
+    app.drawing_effect(&mut cx, effect([20., 0.]));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Trimmed the curve"));
+    let once = app.s.doc.items().to_vec();
+    assert_ne!(once, Document::from_json(&before).unwrap().items());
+    app.drawing_effect(&mut cx, effect([0., 50.]));
+    assert_eq!(app.s.doc.items(), once);
+    app.drawing_effect(&mut cx, effect([16., 0.]));
     assert_eq!(features::sketch(&app.s.doc, id).unwrap().outlines.len(), 1);
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Trim);
+    press(&mut app, &mut cx, trim);
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Pick);
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), once);
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
 }
@@ -183,9 +219,13 @@ fn convert_first_and_convert_after_picking_use_the_same_named_support_edges() {
     let convert = SketchCommand::Part(part_sketch::Action::Convert);
     press(&mut app, &mut cx, convert);
     assert!(app.s.editor.as_ref().unwrap().gathering_support());
-    app.s.editor.as_mut().unwrap().source_picks.clone_from(&edges);
     assert_eq!(app.s.doc.to_json(), before);
-    enter(&mut app, &mut cx);
+    for (n, edge) in edges.iter().enumerate() {
+        app.s.editor.as_mut().unwrap().source_picks = vec![edge.clone()];
+        app.complete_sketch_pick(&mut cx, "Picked an edge".into(), true);
+        assert_eq!(features::sketch(&app.s.doc, id).unwrap().part_curves.len(), n + 1);
+        assert!(app.s.editor.as_ref().unwrap().gathering_support());
+    }
     let result = app.s.doc.to_json();
     assert_eq!(features::sketch(&app.s.doc, id).unwrap().part_curves.len(), 2);
     app.s.doc = Document::from_json(&before).unwrap();
@@ -193,4 +233,72 @@ fn convert_first_and_convert_after_picking_use_the_same_named_support_edges() {
     app.s.editor.as_mut().unwrap().source_picks = edges;
     press(&mut app, &mut cx, convert);
     assert_eq!(app.s.doc.to_json(), result);
+}
+
+
+#[test]
+fn a_mirror_waits_for_seeds_and_accepts_an_ordinary_line_on_apply() {
+    let (mut cx, mut app, id) = scene();
+    let axis = line(&mut app.s.doc, id, [2., 2.], [9., 9.]);
+    app.s.doc.try_sketch_add(id, Outline::Circle { center: [16., 10.], radius: 2. }).unwrap();
+    let seed = Pick::Curve(features::sketch(&app.s.doc, id).unwrap().outlines[0].1[0]);
+    let original = app.s.doc.to_json();
+    let mirror = SketchCommand::Copy(CopyTool::Mirror);
+    press(&mut app, &mut cx, mirror);
+    click(&mut app, &mut cx, seed);
+    click(&mut app, &mut cx, axis);
+    assert_eq!(app.s.doc.to_json(), original);
+    enter(&mut app, &mut cx);
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().outlines.len(), 2);
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&original).unwrap().items());
+}
+
+#[test]
+fn offset_click_copies_the_entire_outline_and_a_late_distance_is_applied_once() {
+    let (mut cx, mut app, id) = scene();
+    app.s.doc.try_sketch_add(id, Outline::Rect { center: [0., 0.], size: [20., 14.] }).unwrap();
+    let before = app.s.doc.to_json();
+    let offset = SketchCommand::Copy(CopyTool::Offset);
+    press(&mut app, &mut cx, offset);
+    click(&mut app, &mut cx, Pick::Curve(2));
+    assert_eq!(app.s.doc.to_json(), before);
+    app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "2");
+    enter(&mut app, &mut cx);
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().outlines.len(), 2);
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().curves.len(), 8);
+    click(&mut app, &mut cx, Pick::Curve(5));
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().outlines.len(), 3);
+    press(&mut app, &mut cx, SketchCommand::Tool(SketchTool::Line));
+    assert!(!app.s.editor.as_ref().unwrap().gathering_picks());
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Line);
+    for _ in 0..2 { assert!(app.s.doc.undo()); }
+    assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
+}
+
+#[test]
+fn a_relation_uses_the_second_valid_pick_and_stays_ready_for_another_pair() {
+    let (mut cx, mut app, id) = scene();
+    let curves = [10., 20., 30., 40.].map(|y| line(&mut app.s.doc, id, [4., y], [14., y]));
+    let point = Pick::Point(app.s.doc.sketch_add_point(id, [0.; 2], &[]).unwrap());
+    let before = app.s.doc.revision();
+    press(&mut app, &mut cx, SketchCommand::Constrain(Relation::Parallel));
+    click(&mut app, &mut cx, point);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("first of two lines"));
+    click(&mut app, &mut cx, curves[0]);
+    click(&mut app, &mut cx, point);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("second line"));
+    click(&mut app, &mut cx, curves[1]);
+    assert_ne!(app.s.doc.revision(), before);
+    click(&mut app, &mut cx, curves[2]);
+    click(&mut app, &mut cx, curves[3]);
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().constraints.len(), 2);
+    assert!(app.command(&mut cx, Command::Undo));
+    assert!(app.s.editor.as_ref().unwrap().gathering_picks());
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().constraints.len(), 1);
+    click(&mut app, &mut cx, curves[2]);
+    click(&mut app, &mut cx, curves[3]);
+    assert_eq!(features::sketch(&app.s.doc, id).unwrap().constraints.len(), 2);
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
 }

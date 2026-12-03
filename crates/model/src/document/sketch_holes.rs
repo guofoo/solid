@@ -36,6 +36,25 @@ impl Document {
         })
     }
 
+    /// Whether a Hole at the points of a sketch drills from the other side of the part;
+    /// `None` for a Hole on a face, which always drills into its face.
+    pub fn hole_reversed(&self, hole: ItemId) -> Option<bool> {
+        match self.item(hole)?.kind {
+            Kind::Hole { sketch: Some(_), reversed, .. } => Some(reversed),
+            _ => None,
+        }
+    }
+
+    /// Drill a Hole at the points of a sketch from the other side (N-083). One undo step;
+    /// false when there is nothing to change.
+    pub fn set_hole_reversed(&mut self, hole: ItemId, value: bool) -> bool {
+        if self.hole_reversed(hole).is_none_or(|r| r == value) {
+            return false;
+        }
+        self.change(hole, |item| if let Kind::Hole { reversed, .. } = &mut item.kind { *reversed = value; });
+        true
+    }
+
     /// Why a Hole cannot take its positions from this sketch, if it cannot.
     pub fn check_hole_sketch(&self, body: ItemId, sketch: ItemId) -> Result<(), String> {
         let item = self.item(sketch).filter(|i| i.sketch().is_some()).ok_or("Select a sketch with points.")?;
@@ -62,7 +81,7 @@ impl Document {
     pub fn hole_at_sketch_points(&mut self, body: ItemId, sketch: ItemId, spec: crate::HoleSpec,
         diameter: f64, depth: Option<f64>) -> Result<ItemId, String> {
         self.check_hole_sketch(body, sketch)?;
-        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch) };
+        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch), reversed: false, to_next: false };
         if !kind.valid_modifier() || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
             return Err("The hole's sizes are not valid.".into());
         }
@@ -114,7 +133,7 @@ impl Document {
     }
 
     pub(super) fn sketch_holes(&self, hole: &Item, sketch: ItemId, stock: Solid, sources: &mut Sources) -> Solid {
-        let Kind::Hole { spec, diameter, depth, .. } = hole.kind else { unreachable!("a sketch hole") };
+        let Kind::Hole { spec, diameter, depth, reversed, .. } = hole.kind else { unreachable!("a sketch hole") };
         let Some(item) = self.item(sketch) else {
             return Solid::Invalid(format!("{}: its sketch is gone.", hole.name));
         };
@@ -122,7 +141,7 @@ impl Document {
             .map(|(i, (id, at))| HolePoint { id, label: format!("Point {}", i + 1), at }).collect();
         let holes = SketchHoles {
             stock: Box::new(stock), shape: spec.shape, diameter, depth,
-            feature: hole.name.clone(), sketch: item.name.clone(), points, frame: None,
+            feature: hole.name.clone(), sketch: item.name.clone(), points, frame: None, reversed,
         };
         let feature = Solid::SketchHoles(Box::new(holes));
         if let Some(frame) = self.base_plane_sketch_frame(sketch) {

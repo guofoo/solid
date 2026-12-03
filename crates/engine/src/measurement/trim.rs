@@ -73,6 +73,48 @@ impl FaceTrim {
     }
 }
 
+impl FaceTrim {
+    /// Whether `q`, on this face's plane, is on the face, decided by its exact boundary
+    /// (lines and full circles), the same at every azimuth. A point on the boundary is on
+    /// the face. `None` when the face's boundary is not known exactly.
+    pub(crate) fn contains(&self, q: P3) -> Option<bool> {
+        let region = self.region.as_ref()?;
+        let q = at(q, region.normal, -dot(sub(q, region.origin), region.normal));
+        let scale = q.iter().map(|x| x.abs()).fold(1., f64::max);
+        let on = 1e-9 + 64. * f64::EPSILON * scale;
+        let mut inside = false;
+        for edge in &region.boundaries {
+            match *edge {
+                Boundary::Segment([a, b]) => {
+                    let (a_rel, b_rel) = (sub(a, q), sub(b, q));
+                    let (ay, by) = (dot(a_rel, region.v), dot(b_rel, region.v));
+                    if (ay > 0.) != (by > 0.) {
+                        let (ax, bx) = (dot(a_rel, region.u), dot(b_rel, region.u));
+                        if ax + (bx - ax) * (-ay / (by - ay)) > 0. {
+                            inside = !inside;
+                        }
+                    }
+                    if norm2(sub(Line::edge(a, b).nearest(q), q)) <= on * on {
+                        return Some(true);
+                    }
+                }
+                Boundary::Circle { center, radius } => {
+                    let delta = sub(q, center);
+                    let radial = at(delta, region.normal, -dot(delta, region.normal));
+                    let r = norm2(radial).sqrt();
+                    if (r - radius).abs() <= on {
+                        return Some(true);
+                    }
+                    if r < radius {
+                        inside = !inside;
+                    }
+                }
+            }
+        }
+        Some(inside)
+    }
+}
+
 impl Mesh {
     /// A counterbore seat can supply its hole axis or its bounded planar face.
     pub fn counterbore_axis(&self, face: u32) -> Option<crate::RoundGeometry> {

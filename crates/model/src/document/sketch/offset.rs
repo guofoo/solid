@@ -25,6 +25,21 @@ impl Document {
 }
 
 impl Sketch {
+    /// The drawing chain picked by clicking one of its curves in the Offset tool.
+    pub fn offset_chain(&self, picked: CurveId) -> Result<Vec<CurveId>, &'static str> {
+        if self.is_construction(picked) || self.curve(picked).is_none() {
+            return Err("Click a drawing curve to offset its chain.");
+        }
+        if matches!(self.curve(picked), Some(Curve::Circle { .. })) {
+            return Ok(vec![picked]);
+        }
+        self.chains_where(|id| !self.is_construction(id)).0.into_iter()
+            .find(|chain| chain.edges.iter().any(|&(id, _)| id == picked))
+            .map(|chain| chain.edges.into_iter().map(|(id, _)| id).collect())
+            .ok_or("That chain branches at a shared point. Select the curves to offset, then press Offset.")
+    }
+
+
     fn offset(&mut self, curves: &[CurveId], distance: f64, ids: &mut SketchIds) -> Result<Vec<CurveId>, String> {
         if curves.is_empty()
             || curves

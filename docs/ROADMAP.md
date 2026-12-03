@@ -561,7 +561,7 @@ Demo script:
 6. Delete one point: four holes, and a Measure between two others reads as before. Save,
    quit, reopen: the same part.
 
-### v0.32 "Holes where a designer puts them" (in work; decision N-083)
+### v0.32 "Holes where a designer puts them" (on `main`; decision N-083)
 
 **A user can** drill into a round face from a point on a plane over it, end a hole in the
 first void it meets, and place a hole from any two straight edges of the part.
@@ -581,6 +581,26 @@ Demo script:
 4. Click the round face of the boss and press **Hole**: the status says how a hole is put on
    a round face.
 
+### v0.33 "Command first" (in work; decision N-087)
+
+**A user can** press a command and then pick, as in SolidWorks, for the sketch commands and
+the feature commands; make a grid with one pattern; choose Mid Plane as an End.
+*Timebox: half a day.*
+
+Demo script:
+1. A rectangle. Press **Sketch Fillet**, type 8, click the four corners: four rounds, one
+   click each. Escape.
+2. A circle through the rectangle. Press **Trim** and click two pieces: each goes at its
+   click.
+3. Two lines. Press **Parallel**, click one, click the other: the relation is made at the
+   second click, and the tool waits for the next pair.
+4. A 5 mm circle. Press **Sketch Row**: Count 5, Spacing 12, second direction Count 4,
+   Spacing 12; click the circle; Apply: a grid of twenty. Change the first Count to 6:
+   twenty-four.
+5. Finish. **Extrude Cut**, End: Through All. A boss elsewhere with End: **Mid Plane**.
+6. Press **Hole** with nothing selected, click the top face: a hole where the click was.
+7. Press **Mirror** with nothing selected: the status asks for the feature, then the plane.
+
 ### In work
 
 Engineers: two Codex at a time and Claude subagents for the rest (N-084). A change to the
@@ -589,14 +609,12 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | What | State |
 | --- | --- |
 | The third grade, on v0.30.6 and the split: 72 of 100 (66 before) | In the changelog under v0.30.6 |
-| v0.30.7, the repairs for review E; v0.31, a Hole at the points of a sketch (N-080); v0.31.1: an edited profile and a Revolve on its axis stay exact, Up to Next along the tool's own profile (N-082), a pattern of cuts that does not run out of time (N-081) | On `main`. v0.31's first release check failed on one of its own tests under load; the check of v0.31.1 is running |
-| v0.31.2: sketch habits (Codex) | On `main` |
-| Review F (Codex): the afternoon's work read and run by someone who did not write it | Done: eleven confirmed faults, one of them a loss of work, four of wrong geometry or numbers |
-| The repairs for review F | Running: `upto2` and `fixf` (Codex), `fixfc` (Claude); the Hole's four with v0.32 |
-| Small true-ups: countersinks to ISO 15065, the recovery offer's time, a STEP solid's name | Finishing (`trueups`, Claude) |
-| A wrong "about" volume; a dimension stores what it shows (N-086) | Running (`truth2`, Claude) |
-| v0.32: holes on a round face and from any edge of the part (N-083) | Running (`v032`, Claude) |
-| The fifth by-hand session and the fourth grade | After these land |
+| v0.31.1: v0.31 (a Hole at the points of a sketch), exact profiles and Revolves, Up to Next (N-082), patterns of cuts in time (N-081) | Tagged |
+| v0.31.2: sketch habits (Codex), small true-ups, eight of review F's eleven findings | Tagged |
+| v0.32: holes on a round face and from any edge of the part (N-083), the last three of review F's findings, and v0.31.3 (a wrong "about" volume, a trust check on mesh results, stored dimensions, N-086) | Tagged, after a first release check that did not compile two tests |
+| v0.33: sketch and feature commands that work command first; patterns in two directions; Mid Plane (N-087) | Built; sent back to trim at the click as before, and for its merge round (`habits2`, Codex) |
+| The UI thread's heavy paths: picking, section caps, Save, sketch solving | Built; review G (Claude): merge after two repairs in the dimension worker; in repair (`uithread`, Codex) |
+| The fifth by-hand session and the fourth grade | Running, on v0.32 |
 
 ## Later (pulled in by demand, order not fixed)
 

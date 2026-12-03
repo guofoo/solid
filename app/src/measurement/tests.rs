@@ -700,3 +700,49 @@ fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement(
 }
 
 mod machined_part;
+
+#[test]
+fn a_patterned_hole_is_named_as_its_copy_in_the_status_and_in_measure() {
+    use solid_engine::FacePick;
+    use solid_model::{Axis, PatternKind};
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(stock, [0.; 3]);
+    let hole = s.doc.hole(stock, 3., None, FacePick { point: [-10., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 3 }).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+    assert!(mesh.exact);
+    let wall = |x: f64| mesh.face_info.iter().enumerate().find_map(|(i, _)| {
+        ((mesh.round_face(i)?.center[0] - x).abs() < 1e-8).then_some(i)
+    }).unwrap();
+    s.accept_body(row, Ok(mesh.clone()));
+    let at = |x: f64| Hit { body: row, part: Some(Part::Face(wall(x) as u32)), point: [x + 1.5, 5., 0.] };
+    let mut m = Measurement::default();
+    // The seed is Hole 1 itself; the third in the row is its third copy.
+    assert!(m.pick(s.measurement_point(at(-10.)).unwrap()).starts_with("Axis of Hole 1:"));
+    assert_eq!(m.pick(s.measurement_point(at(6.)).unwrap()), "Axis of Hole 1 to Axis of Hole 1, copy 3 of Linear Pattern 1: 16 mm");
+    assert_eq!(mesh.face_description(wall(-2.)).unwrap(), "the wall of Hole 1, copy 2 of Linear Pattern 1");
+    let hit = crate::parts::PickedPart { body: row, part: Part::Face(wall(6.) as u32), point: [7.5, 5., 0.], normal: [1., 0., 0.] };
+    let (caption, _) = s.part_caption(&hit).unwrap();
+    assert!(caption.starts_with("Curved face of Hole 1, copy 3 of Linear Pattern 1,"), "{caption}");
+    assert_eq!(s.pick_part(Some(hit), false), "Selected the wall of Hole 1, copy 3 of Linear Pattern 1");
+}
+
+#[test]
+fn a_mirrored_hole_is_named_as_the_mirrors_copy() {
+    use solid_engine::FacePick;
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(stock, [0.; 3]);
+    let hole = s.doc.hole(stock, 3., None, FacePick { point: [-10., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    let mirror = s.doc.mirror_with_mode(hole, solid_model::Plane3::Yz, 0., true, false).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(mirror).unwrap()).unwrap();
+    let wall = |x: f64| mesh.face_info.iter().enumerate().find_map(|(i, _)| {
+        ((mesh.round_face(i)?.center[0] - x).abs() < 1e-8).then_some(i)
+    }).unwrap_or_else(|| panic!("no wall at {x}: {:?}", (0..mesh.face_info.len()).filter_map(|i| mesh.round_face(i)).collect::<Vec<_>>()));
+    assert_eq!(mesh.face_description(wall(-10.)).unwrap(), "the wall of Hole 1");
+    assert_eq!(mesh.face_description(wall(10.)).unwrap(), "the wall of Hole 1, copy 2 of Mirror 1");
+    s.accept_body(mirror, Ok(mesh.clone()));
+    let hit = Hit { body: mirror, part: Some(Part::Face(wall(10.) as u32)), point: [11.5, 5., 0.] };
+    assert!(Measurement::default().pick(s.measurement_point(hit).unwrap()).starts_with("Axis of Hole 1, copy 2 of Mirror 1:"));
+}

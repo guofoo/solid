@@ -5,6 +5,7 @@ use solid_model::Kind;
 #[derive(Clone, Copy)]
 pub(super) enum Choices {
     End(Option<CombineMode>),
+    HoleDepth,
     HoleKind,
     Metric,
     Axis,
@@ -17,6 +18,7 @@ impl Choices {
         Some(match (kind, field) {
             (Kind::Combine { mode, .. }, Field::ExtrusionEnd) => Self::End(Some(*mode)),
             (Kind::Extrude { .. }, Field::ExtrusionEnd) => Self::End(None),
+            (Kind::Hole { .. }, Field::Size(1)) => Self::HoleDepth,
             (Kind::Hole { .. }, Field::Size(4)) => Self::HoleKind,
             (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
             (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
@@ -46,6 +48,7 @@ impl Choices {
                 }
                 ends
             }
+            Self::HoleDepth => vec!["Blind", super::finish::THROUGH_ALL, super::finish::UP_TO_NEXT],
             Self::HoleKind => HoleKind::ALL.iter().map(|kind| kind.label()).collect(),
             Self::Metric => Metric::names().collect(),
             Self::Axis => vec!["X", "Y", "Z"],
@@ -275,8 +278,16 @@ mod tests {
             values(&doc, hole, Field::Size(4), "Simple"),
             ["Simple", "Counterbore", "Countersink", "Tapped"]
         );
-        assert!(values(&doc, hole, Field::Size(5), "custom").contains(&"M2.5".to_string()));
-        for i in [0, 1, 2, 3, 6, 7] {
+        let sizes = values(&doc, hole, Field::Size(5), "custom");
+        assert_eq!(sizes[..9], ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12"]);
+        for rare in ["M2.2", "M4.5", "M5.5", "M9", "M11"] {
+            assert!(!sizes.contains(&rare.to_string()), "{rare} offered");
+        }
+        // A size the list no longer offers can still be typed.
+        assert_eq!(crate::finish::edit_size(&mut doc, hole, 5, "m4.5", None), "M4.5 simple");
+        // A Hole's Depth is a list since v0.32 (N-077): Blind, a length; Through All.
+        assert_eq!(values(&doc, hole, Field::Size(1), "Through All"), ["Blind", "Through All", "Up to Next"]);
+        for i in [0, 2, 3, 6, 7] {
             assert!(values(&doc, hole, Field::Size(i), "2").is_empty());
         }
         let row = doc

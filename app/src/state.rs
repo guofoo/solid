@@ -36,7 +36,10 @@ pub(crate) enum Closing {
     No,
     /// Close when the write is confirmed.
     AfterSave(Discard),
-    /// The person asked again: end now, without waiting, keeping the recovery copy.
+    /// The person asked again while the recovery copy asked for at the first request was
+    /// still being written: end when it is written; say so and stay if it fails.
+    AfterCopy(Discard),
+    /// The person asked again: end now, without waiting for the file.
     Now,
 }
 
@@ -221,7 +224,7 @@ impl State {
     }
 
     pub(crate) fn repair_input(&self) -> Option<ItemId> {
-        if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
+        // While two edges are picked the part is drawn as it is, with the hole in it (F11).
         let Some(id) = self.repair_view else { return self.rollback_body(); };
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
@@ -293,7 +296,7 @@ impl State {
 
     pub(crate) fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        let history_view = self.rollback.is_some() && self.edge_hole.is_none() && self.repair_view.is_none();
+        let history_view = self.rollback.is_some() && self.repair_view.is_none();
         (history_view || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
@@ -416,7 +419,7 @@ impl State {
 
     pub(crate) fn feature_pick_message(&self, message: String) -> String {
         if let Some(pick) = self.feature_pick {
-            format!("{}. {}", message.trim_end_matches('.'), pick.tool.prompt())
+            format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(self))
         } else {
             message
         }

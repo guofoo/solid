@@ -172,3 +172,114 @@ fn command_first_mirror_replaces_the_seed_face_with_the_next_flat_face() {
     assert!(matches!(mirror.kind, Kind::Mirror { source, .. } if source == body));
     assert!(mirror.pick_names.first().and_then(Option::as_ref).is_some());
 }
+
+#[test]
+fn a_second_press_leaves_a_staged_feature_and_cannot_cancel_its_build() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    let fillet = Command::Finish(Finish::Fillet);
+    let before = app.s.doc.to_json();
+    for build in [false, true] {
+        app.command(&mut cx, fillet);
+        app.command(&mut cx, Command::Part(Some(PickedPart {
+            body, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3],
+        }), false));
+        if build { assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey)); }
+        app.command(&mut cx, fillet);
+        assert!(app.s.feature_pick.is_none());
+        assert_eq!(app.s.doc.to_json(), before);
+        if build {
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+                "Fillet is still being built. Wait for it to finish, then press the next feature");
+            let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "Fillet after a second press");
+            assert!(app.s.finish_modifier(reply).unwrap().contains("Created Fillet"));
+        } else {
+            assert!(app.s.pending_modifier.is_none());
+            assert!(app.s.selection.is_empty());
+        }
+    }
+}
+
+#[test]
+fn hole_first_drills_at_the_flat_face_click_and_a_second_press_during_build_waits() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    let command = Command::Finish(Finish::Hole);
+    let before = app.s.doc.to_json();
+    app.command(&mut cx, command);
+    assert!(app.s.hole_picking());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), FeaturePicker::Hole.prompt());
+    app.command(&mut cx, Command::Part(Some(PickedPart {
+        body, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.; 3],
+    }), false));
+    assert!(app.s.pending_modifier.is_none());
+    assert_eq!(app.s.doc.to_json(), before);
+
+    let normal = [0., 1., 0.];
+    let index = mesh.face_info.iter().position(|f| f.normal == Some(normal)).unwrap();
+    let [_, y, _] = mesh.face_info[index].middle;
+    let point = [5., y, -8.];
+    app.accept_pointer_part(&mut cx, PickedPart { body, part: Part::Face(index as u32), point, normal }, false);
+    assert_eq!(app.s.feature_in_flight().as_deref(), Some("Hole"));
+    app.command(&mut cx, command);
+    assert!(app.s.hole_picking());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Hole is still being built. Wait for it to finish, then press the next feature");
+    let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Hole");
+    let result = app.s.finish_modifier(reply).unwrap();
+    assert!(result.contains("Created Hole"), "{result}");
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { at, sketch: None, .. } if at.point == point));
+    app.command(&mut cx, command);
+    assert!(!app.s.hole_picking());
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
+}
+
+#[test]
+fn hole_first_accepts_a_point_sketch_row_and_remains_ready_after_an_empty_sketch() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    let sketch = app.s.doc.add_sketch_placed(Plane::Xz, [0., 25., 0.], [0.; 3]).unwrap();
+    let command = Command::Finish(Finish::Hole);
+    app.command(&mut cx, command);
+    let before = app.s.doc.revision();
+    app.pick_row(&mut cx, sketch, false, false);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("has no points"));
+    assert!(app.s.hole_picking());
+
+    app.s.doc.sketch_add_point(sketch, [-4., 0.], &[]).unwrap();
+    app.s.doc.sketch_add_point(sketch, [4., 0.], &[]).unwrap();
+    let before = app.s.doc.to_json();
+    app.pick_row(&mut cx, sketch, false, false);
+    assert!(app.s.hole_picking());
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { source, sketch: Some(input), .. } if source == body && input == sketch));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("at the 2 points of sketch 1"));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    assert!(!app.s.hole_picking());
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), Document::from_json(&before).unwrap().items());
+}
+
+#[test]
+fn hole_first_asks_which_part_to_drill_when_a_point_sketch_has_two_candidates() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    let target = app.s.doc.add(ShapeKind::Box);
+    let sketch = app.s.doc.add_sketch(Plane::Xz);
+    app.s.doc.sketch_add_point(sketch, [0.; 2], &[]).unwrap();
+    let before = app.s.doc.to_json();
+    app.command(&mut cx, Command::Finish(Finish::Hole));
+    app.pick_row(&mut cx, sketch, false, false);
+    assert_eq!(app.s.doc.to_json(), before);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Shift-click the part's row"));
+    app.pick_tree_row(&mut cx, target, true, true, false);
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Hole { source, sketch: Some(input), .. } if source == target && input == sketch));
+}

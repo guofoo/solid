@@ -23,6 +23,7 @@ impl App {
 
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
         self.hole_creation_notice = None;
+        let text = if self.s.hole_picking() { self.s.feature_pick_message(text) } else { text };
         let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
             Some(edit) => {
                 edit.answer = text;
@@ -48,9 +49,8 @@ impl App {
         self.pending_sketch_hint = None;
         let closing;
         let text = match (&self.s.file, self.closing) {
-            (Some(_), Closing::AfterSave(kind)) => {
-                let again = if kind == Discard::Quit { "Quit" } else { "Close" };
-                closing = format!("Saving ... Solid will close when the file is written. {again} again to close without waiting");
+            (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
+                closing = self.held_close_notice(kind);
                 &closing
             }
             (Some(file), _) => file.operation.message(),
@@ -200,6 +200,7 @@ impl App {
         });
         viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
         viewport.set_surface_picking(cx, s.measuring());
+        viewport.set_sketch_point_picking(s.hole_picking());
         viewport.set_picked_parts(cx, s.highlighted_parts());
         if s.editor.is_none() && s.doc.has_planes() {
             self.refresh_measure_overlay(cx);
@@ -350,7 +351,7 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
-            let reversed = self.s.doc.extrusion_reversed(item.id);
+            let reversed = self.s.doc.extrusion_reversed(item.id).or_else(|| self.s.doc.hole_reversed(item.id));
             self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, !heading && reversed.is_some());
             if let Some(reversed) = reversed {
                 self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, reversed, Animate::No);

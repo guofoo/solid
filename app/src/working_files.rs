@@ -28,7 +28,9 @@ enum Work {
     Forget(PathBuf),
 }
 enum Reply {
-    Written(u64, Result<bool, String>),
+    /// A snapshot (true) or a suspension (false) is on disk, or why not; and whether a copy
+    /// that would be offered after an unclean end stands on disk after it.
+    Written(u64, Result<bool, String>, bool),
     Offers(u64, Vec<Offer>),
     Discarded(Offer, Result<(), String>),
     Unavailable(Offer),
@@ -52,6 +54,11 @@ pub(super) struct Files {
     busy: Option<u64>,
     observed: Option<(u64, Option<Draft>)>,
     has_copy: bool,
+    /// A copy of this document that would be offered after an unclean end is on disk, as the
+    /// worker last said.
+    kept: bool,
+    /// The recovery copy asked for at a held Quit or close, and what became of it.
+    held: Option<HeldCopy>,
     warned: bool,
     warning: Option<String>,
     offers: Vec<Offer>,
@@ -63,6 +70,23 @@ pub(super) struct Files {
 }
 
 type Draft = (ItemId, solid_engine::P2, Vec<solid_engine::Segment>);
+
+/// The recovery copy asked for when a Quit or a close is held by a Save (N-078; review F,
+/// finding 1). Nothing the window says claims the copy is kept unless its write was confirmed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) enum HeldCopy {
+    /// Its write was asked for and has not answered.
+    Pending(u64),
+    /// Confirmed on disk.
+    Written,
+    /// It could not be written, for this reason.
+    Failed(String),
+    /// There is nothing to write: no change since the last Save.
+    NotNeeded,
+}
+
+/// Why there is no recovery copy when the window keeps none.
+const NO_RECOVERY: &str = "Solid is not keeping recovery copies in this window";
 
 fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
     let mut active = None;
@@ -92,14 +116,17 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 } else if let Some(incomplete) = next {
                     let _ = incomplete.remove();
                 }
-                reply(Reply::Written(revision, result.map(|()| true)));
+                let kept = active.as_ref().is_some_and(Record::holds_copy);
+                reply(Reply::Written(revision, result.map(|()| true), kept));
                 continue;
             }
             Work::Suspend(revision) => {
                 let result = active.as_ref().map_or(Ok(()), Record::suspend);
+                let kept = active.as_ref().is_some_and(Record::holds_copy);
                 reply(Reply::Written(
                     revision,
                     result.map(|()| false).map_err(|e| e.to_string()),
+                    kept,
                 ));
                 continue;
             }
@@ -219,6 +246,8 @@ impl Files {
             busy: None,
             observed: None,
             has_copy: false,
+            kept: false,
+            held: None,
             warned: false,
             warning: None,
             offers: vec![],
@@ -237,6 +266,7 @@ impl Files {
 
     fn switch(&mut self, adopted: Option<Record>) {
         self.has_copy = adopted.is_some();
+        self.kept = adopted.is_some();
         self.queue(Work::Switch(adopted));
         self.busy = None;
         self.observed = None;
@@ -246,12 +276,7 @@ impl Files {
         if self.busy.is_some() {
             return;
         }
-        let revision = state.doc.revision();
-        let draft = state.editor.as_ref().and_then(|e| {
-            let (start, segments) = e.drawing.recoverable_path()?;
-            Some((e.id, start, segments.to_vec()))
-        });
-        let key = (revision, draft);
+        let key = Self::key(state);
         if self.observed.as_ref() == Some(&key) {
             return;
         }
@@ -277,6 +302,29 @@ impl Files {
             self.busy = Some(self.ticket);
         }
         self.observed = Some(key);
+    }
+
+    fn key(state: &State) -> (u64, Option<Draft>) {
+        let draft = state.editor.as_ref().and_then(|e| {
+            let (start, segments) = e.drawing.recoverable_path()?;
+            Some((e.id, start, segments.to_vec()))
+        });
+        (state.doc.revision(), draft)
+    }
+
+    /// Ask for a recovery copy of the document as it is now, at a held Quit or close, and
+    /// follow that one write: a write of this state already under way is followed instead.
+    fn request(&mut self, state: &State) {
+        let under_way = self.busy.is_some() && self.observed == Some(Self::key(state));
+        if !under_way {
+            self.busy = None;
+            self.observed = None;
+            self.snapshot(state);
+        }
+        self.held = Some(match self.busy {
+            Some(ticket) => HeldCopy::Pending(ticket),
+            None => HeldCopy::NotNeeded,
+        });
     }
 
     fn scan(&mut self, opened: Option<&Path>) {
@@ -315,6 +363,10 @@ impl Files {
         // unfinished retirement leaves a recoverable copy.
         if wait {
             let _ = self.worker.join();
+        } else {
+            // Tests join it before removing their folder; Solid lets it go.
+            #[cfg(test)]
+            tests::DETACHED_RECENT.with(|d| d.borrow_mut().push(self.worker));
         }
     }
 }
@@ -359,15 +411,7 @@ impl App {
             .as_ref()
             .is_some_and(|f| f.timer.is_event(event).is_some() && f.worker.is_finished())
         {
-            cx.stop_timer(self.files.take().unwrap().timer);
-            self.ui
-                .view(cx, ids!(recovery_offer))
-                .set_visible(cx, false);
-            self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
-            self.status(
-                cx,
-                "Recovery stopped. Save your document to keep your changes.",
-            );
+            self.recovery_stopped(cx);
             return;
         }
         if let Some(files) = &mut self.files {
@@ -384,6 +428,26 @@ impl App {
                     }
                 }
             }
+        }
+    }
+
+    /// The recovery worker has ended. Its last answers are taken first; a recovery copy asked
+    /// for at a held Quit that it did not answer is a copy that was not written.
+    pub(super) fn recovery_stopped(&mut self, cx: &mut Cx) {
+        self.file_notifications(cx);
+        let files = self.files.take().unwrap();
+        let unanswered = matches!(files.held, Some(HeldCopy::Pending(_)));
+        cx.stop_timer(files.timer);
+        self.ui
+            .view(cx, ids!(recovery_offer))
+            .set_visible(cx, false);
+        self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
+        self.status(
+            cx,
+            "Recovery stopped. Save your document to keep your changes.",
+        );
+        if unanswered {
+            self.held_copy_answered(cx);
         }
     }
 
@@ -439,6 +503,50 @@ impl App {
         }
     }
 
+    /// Ask for the recovery copy at a held Quit or close (see `HeldCopy`).
+    pub(super) fn request_held_copy(&mut self) {
+        if let Some(files) = &mut self.files {
+            files.request(&self.s);
+        }
+    }
+
+    /// What became of the recovery copy asked for at a held Quit or close.
+    pub(crate) fn held_copy(&self) -> HeldCopy {
+        match self.files.as_ref().and_then(|f| f.held.clone()) {
+            Some(held) => held,
+            None if !self.s.is_modified() => HeldCopy::NotNeeded,
+            None => HeldCopy::Failed(NO_RECOVERY.into()),
+        }
+    }
+
+    /// What quitting now, with no new recovery copy, loses.
+    pub(crate) fn lost_without_copy(&self) -> &'static str {
+        if self.files.as_ref().is_some_and(|f| f.kept) {
+            "the changes since the last recovery copy"
+        } else if self.s.disk_version.is_some() {
+            "the changes since the last Save"
+        } else {
+            "this document, which has never been saved"
+        }
+    }
+
+    /// The held copy has answered (or its writer has gone): a close that waits for it ends
+    /// once it is written, and stays to say so when it is not.
+    fn held_copy_answered(&mut self, cx: &mut Cx) {
+        match (self.closing, self.held_copy()) {
+            (Closing::AfterCopy(_), HeldCopy::Written | HeldCopy::NotNeeded) => {
+                self.closing = Closing::Now;
+                cx.quit();
+            }
+            (Closing::AfterCopy(kind), HeldCopy::Failed(_)) => self.closing = Closing::AfterSave(kind),
+            (Closing::AfterSave(_) | Closing::AfterCopy(_), _) => {}
+            (Closing::No | Closing::Now, _) => return,
+        }
+        if self.s.file.is_some() {
+            self.show_status(cx, "");
+        }
+    }
+
     /// Write the recovery copy of the document as it is now, without waiting for the timer.
     pub(super) fn update_working_copy(&mut self) {
         if let Some(files) = &mut self.files {
@@ -448,7 +556,9 @@ impl App {
     }
 
     pub(super) fn finish_working_files(&mut self, discard: bool, wait: bool) {
-        if !discard { self.update_working_copy(); }
+        // Without the wait (the person asked again), the copy asked for at the held Quit is
+        // the last: a write that would not be waited for is not started.
+        if !discard && wait { self.update_working_copy(); }
         if let Some(files) = self.files.take() {
             files.finish(discard, wait);
         }
@@ -458,10 +568,24 @@ impl App {
         let Some(files) = &mut self.files else { return };
         let mut status = None;
         let mut refresh = false;
+        let mut held_answered = false;
         for answer in files.receive.try_iter() {
             match answer {
-                Reply::Written(revision, result) if files.busy == Some(revision) => {
+                Reply::Written(revision, result, kept) if files.busy == Some(revision) => {
                     files.busy = None;
+                    files.kept = kept;
+                    // The held copy, or a later retry of one that failed (no edit can come
+                    // between them while the Save is held).
+                    if matches!(files.held, Some(HeldCopy::Pending(t)) if t == revision)
+                        || matches!(files.held, Some(HeldCopy::Failed(_)))
+                    {
+                        files.held = Some(match &result {
+                            Ok(true) => HeldCopy::Written,
+                            Ok(false) => HeldCopy::NotNeeded,
+                            Err(e) => HeldCopy::Failed(e.clone()),
+                        });
+                        held_answered = true;
+                    }
                     if matches!(result, Ok(true)) {
                         files.warned = false;
                     }
@@ -547,6 +671,9 @@ impl App {
         }
         if let Some(message) = status {
             self.status(cx, &message);
+        }
+        if held_answered {
+            self.held_copy_answered(cx);
         }
     }
 
