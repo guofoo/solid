@@ -581,7 +581,7 @@ Demo script:
 4. Click the round face of the boss and press **Hole**: the status says how a hole is put on
    a round face.
 
-### v0.33 "Command first" (on `main`; decision N-087)
+### v0.33 "Command first" (done, tagged; decision N-087)
 
 **A user can** press a command and then pick, as in SolidWorks, for the sketch commands and
 the feature commands; make a grid with one pattern; choose Mid Plane as an End.
@@ -609,13 +609,12 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | What | State |
 | --- | --- |
 | The fourth grade, on v0.32: 78 of 100 (72, 66 before) | In the changelog under v0.32 |
-| v0.32.1: the repairs for the fifth by-hand session (N-088): a new feature's row at once, with Rebuild; numbers to the digits that are true; Revolve asks for its axis; a Hole from a plane drills from the plane's side; a reversed Hole's Up to Next | Tagged |
-| v0.32.2: the window stays quick on large parts (picking, section caps, Save, a dimension solved on a worker with input held and replayed in order) | Tagged |
-| v0.33: sketch and feature commands that work command first; patterns in two directions; Mid Plane (N-087) | On `main` (Codex); in its release check |
+| v0.32.1, v0.32.2, v0.33 | Tagged |
+| v0.33.1: the sketch habits of the fifth by-hand session (a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer, typed sizes as dimensions) | On `main` (Codex); its release check is next |
 | The seam between the window and the geometry: modelling rules, the meaning of a picked face and typed replies moved behind the engine, with nothing a person can see changed | Running (`seam`, Codex) |
-| The README followed to the letter on v0.33 by someone who did not write it | Running (Claude) |
-| Sketch habits of the fifth session: a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer | Starting (Codex) |
-| The sixth by-hand session and the fifth grade | After v0.33 |
+| The README followed to the letter on v0.33 | Done: 72 of 104 sentences as written, 3 differing, five product faults |
+| What the README's reader found: an approximate volume without "about", the status taken over by density notes, a STEP round trip with two numbers, a Hole that cannot be repeated once a feature follows it | Running (`tourfix`, Claude) |
+| The sixth by-hand session, on v0.33.1, and the fifth grade | Running (Claude) |
 
 ## Later (pulled in by demand, order not fixed)
 
