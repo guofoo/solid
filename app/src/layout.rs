@@ -198,7 +198,6 @@ script_mod! {
                         sketch_extrude := ToolbarButton{text: "Extrude" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
                         sketch_extrude_cut := ToolbarButton{text: "Extrude Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude_cut.svg")}
                         sketch_revolve := ToolbarButton{text: "Revolve" draw_icon.svg: crate_resource("self:resources/icons/feature.revolve.svg")}
-                        sketch_revolve_cut := ToolbarButton{text: "Revolve Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.revolve.svg")}
                         sketch_rib := ToolbarButton{text: "Rib" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
                         sketch_sweep := ToolbarButton{text: "Sweep" draw_icon.svg: crate_resource("self:resources/icons/feature.sweep.svg")}
                         sketch_loft := ToolbarButton{text: "Loft" draw_icon.svg: crate_resource("self:resources/icons/feature.loft.svg")}
@@ -227,6 +226,9 @@ script_mod! {
                             replace_edge := ToolbarButton{text: "Replace Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.replace.svg")}
                             release_edge := ToolbarButton{text: "Release Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.release.svg")}
                         }
+                        // In the sketch, Revolve Cut ends the second row: the first is full at the
+                        // demo's 1320 points, where a button more puts Loft and Hole off the window.
+                        sketch_revolve_cut := ToolbarButton{text: "Revolve Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.revolve.svg")}
                     }
                     section_bar := Toolbar{
                         visible: false
