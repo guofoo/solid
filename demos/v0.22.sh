@@ -226,6 +226,8 @@ with opened(flange) as w:
     w.field(1,40)
     w.volume('Hole 1',math.pi*(37500-12000))
     w.press('Join'); w.press('Delete')
+    # v0.34: Delete names the Hole built on the Hub's face; Join alone goes and the Hole fails.
+    w.press('Delete Join only')
     w.press('Hole 1 (failed)'); w.expect('is gone')
     w.press('Top'); w.key('KeyF')
     w.point(27,13,size=(100,10,100),height=5)

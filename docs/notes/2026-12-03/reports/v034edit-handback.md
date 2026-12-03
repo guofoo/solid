@@ -47,3 +47,21 @@ part is rolled back; a Shell's faces. The count on the button includes the rows 
 feature (its sketch and its body), so the roadmap's "Delete 2" is "Delete 3". Not covered
 by a test: a Hole's rim, a Fillet repeated by a Mirror, a Hole at a sketch's points, a
 dependent sketch converted from another part's edge.
+
+**After the merge round (hand-back at about 09:45, merged at 09:58).** The engineer's last
+merge of `main` was `3cfb9ada` (08:39 by `git log`); on it every target built, 42 demo
+runs passed (`v0.34.sh` five times, `v0.22.sh` and `v0.24.sh` three times each, every
+other once), 1,963 tests passed and the table of volumes read all as recorded.
+`demos/v0.34.sh` runs one script per part of the demo, each with its own folder
+(`demos/lib/v034-cylinder-hole.py` for steps 1 to 4 and 7, `demos/lib/v034-edges-delete.py`
+for 5 and 6); a step 8 is one more name in its list.
+
+`main` had moved again (`fixh`, review I's notes), and the architect's merge conflicted
+in three places, none with a question in it: the visibility of `part_words` in
+`app/src/parts.rs` (the wider one kept); in `app/src/commands.rs` both sides had added
+lines after the same call (`fixh`'s choice between cancelling and leaving a Mirror's pick,
+and this branch's end of a Delete question and of an Edges visit: both kept, in that
+order); and the changelog (the Hole's bullets, then these, one list of known problems,
+then the list "Not tagged yet"). Because `fixh`'s rule about a tool's picks and this
+branch's Edges mode meet there, the architect ran the app's whole suite on the merged
+tree before committing: 782 passed, 0 failed.
