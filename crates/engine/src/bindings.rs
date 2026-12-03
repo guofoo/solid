@@ -628,9 +628,7 @@ impl Bindings {
                 )?;
             }
             Solid::DeferredRepeat { solid, repeat, owner } => {
-                let radial_next = !repeat.whole_body && matches!(&**solid, Solid::HoleToNext(hole)
-                    if matches!(hole.as_ref(), Solid::RadialHole(_))
-                        || matches!(hole.as_ref(), Solid::Tagged { solid, .. } if matches!(solid.as_ref(), Solid::RadialHole(_))));
+                let radial_next = !repeat.whole_body && is_radial_next(solid);
                 self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
@@ -872,6 +870,21 @@ impl Bindings {
         }
         self.hints.push(hint);
         Ok(())
+    }
+}
+
+// Walk the feature being repeated, without looking through a whole-body
+// copy or into the stock of a different feature.
+fn is_radial_next(mut seed: &Solid) -> bool {
+    let mut to_next = false;
+    loop {
+        match seed {
+            Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } => seed = solid,
+            Solid::DeferredRepeat { solid, repeat, .. } if !repeat.whole_body => seed = solid,
+            Solid::HoleToNext(solid) => { to_next = true; seed = solid; }
+            Solid::RadialHole(_) => return to_next,
+            _ => return false,
+        }
     }
 }
 

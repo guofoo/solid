@@ -108,18 +108,19 @@ def front(w, x, y, size, centre_y):
     scale = height*math.sin(half)/(1.08*spread*math.hypot(*size))
     w.click(round(cx+width/2+x*scale), round(cy+height/2-(y-centre_y)*scale))
 
-# Each x-parallel strip of the drill disk has width 2*sqrt(a²-z²).
-# Half the Steinmetz solid for crossing cylinders integrates that width
-# times the outer (or inner) cylindrical chord to its axis.
-def half_steinmetz(radius, a):
-    n = 2048
-    step = math.pi/n
-    total = 0
-    for i in range(n+1):
-        t = i*step-math.pi/2
-        weight = 1 if i in (0,n) else 4 if i%2 else 2
-        total += weight*2*(a*math.cos(t))**2*math.sqrt(radius**2-(a*math.sin(t))**2)
-    return total*step/3
+# Half the Steinmetz solid, using complete elliptic integrals K and E.
+def agm_elliptic(k):
+    a, b, c, total, power = 1., math.sqrt(1-k*k), k, k*k/2, 1.
+    for _ in range(40):
+        a, b, c = (a+b)/2, math.sqrt(a*b), (a-b)/2
+        power *= 2
+        total += power*c*c/2
+    big_k = math.pi/(2*a)
+    return big_k, big_k*(1-total)
+
+def half_steinmetz(R, r):
+    K, E = agm_elliptic(r/R)
+    return 4*R/3*((R*R+r*r)*E-(R*R-r*r)*K)
 
 # The designer's hub before the Hole at a sketch point. The known stock
 # volume is the fifth by-hand report's value for the original chamfers.

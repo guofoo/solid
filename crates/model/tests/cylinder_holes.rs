@@ -32,29 +32,26 @@ fn pick(mesh: &Mesh, point: P3, outward: P3) -> CylinderHolePick {
     .unwrap()
 }
 
-// Simpson integration of half the Steinmetz solid for perpendicular axes.
-// Substituting z=a*sin(t) removes the square-root at the disk's endpoints.
-fn half_steinmetz(radius: f64, a: f64) -> f64 {
-    const N: usize = 2048;
-    let dt = PI / N as f64;
-    (0..=N)
-        .map(|i| {
-            let t = i as f64 * dt - PI / 2.;
-            let weight = if i == 0 || i == N {
-                1.
-            } else if i % 2 == 0 {
-                2.
-            } else {
-                4.
-            };
-            weight
-                * 2.
-                * (a * t.cos()).powi(2)
-                * (radius * radius - (a * t.sin()).powi(2)).sqrt()
-                * dt
-                / 3.
-        })
-        .sum()
+fn elliptic(k: f64) -> (f64, f64) {
+    let (mut a, mut b) = (1., (1. - k * k).sqrt());
+    let mut c = k;
+    let mut sum = c * c / 2.;
+    let mut power = 1.;
+    for _ in 0..40 {
+        let next = ((a + b) / 2., (a * b).sqrt());
+        c = (a - b) / 2.;
+        power *= 2.;
+        sum += power * c * c / 2.;
+        (a, b) = next;
+    }
+    let kk = PI / (2. * a);
+    (kk, kk * (1. - sum))
+}
+
+/// The integral of sqrt(R^2 - x^2) over a disc of radius r centred on the tube's axis (closed form).
+fn half_steinmetz(big: f64, r: f64) -> f64 {
+    let (k, e) = elliptic(r / big);
+    4. * big / 3. * ((big * big + r * r) * e - (big * big - r * r) * k)
 }
 
 fn near(result: f64, target: f64) {
