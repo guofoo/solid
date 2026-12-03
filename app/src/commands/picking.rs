@@ -240,7 +240,8 @@ impl App {
                     self.execute_command(cx, Command::Sketch(SketchCommand::Feature(feature)));
                     // A refused sketch selects nothing, and the tool still asks (review I2, finding 1).
                     let staged = self.s.pending_extrusion.is_some() || self.s.pending_sections.is_some();
-                    if self.s.doc.revision() == revision && !staged && self.s.editor.is_none() {
+                    // Asking which axis to turn about is not a refusal: the sketch stays picked.
+                    if self.s.doc.revision() == revision && !staged && self.s.editor.is_none() && !self.s.revolve_waiting() {
                         self.s.restore_pick_state(before);
                         self.s.feature_pick = pick;
                         self.document_changed(cx);
