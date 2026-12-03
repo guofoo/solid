@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 06:27 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 07:56 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -175,6 +175,22 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 - Running: Codex `names3` and `sketch6` (the sketch engineer;
   `rulings/sketchhabits-followup-sketch6.md`, sent 06:27); Claude `fixh`, `words4`,
   `revcut` in their last checks, `v034edit` in its merge round.
+
+## State at 07:56
+
+- On `main` since 06:27, each merged by the architect with every target compiled:
+  v0.33.8 (`names3`, Codex, `681ac480`, file version 40: `reports/names3-report.md`);
+  v0.33.9 (`words4`, Claude, `ee1a8b64`, after a merge round: `reports/words4-handback.md`);
+  v0.33.10 (`sketch6`, Codex, `e8fa4e6c`, file version 41: `reports/sketch6-report.md`).
+  With v0.33.6 and v0.33.7 these are the repairs of the seventh by-hand session; all sit
+  below v0.34's heading in the changelog and will be inside its tag.
+- `demos/v0.14.sh` waited to catch "checking exact geometry", which a fast build passes
+  between two looks; the architect changed the wait (a small edit, run once: passed).
+- Still out: `fixh` (Claude, review H's repairs, in its last checks since about 04:40);
+  `v034edit` (Claude, in its merge round since 06:27); `revcut` (Claude, Revolve Cut, in
+  its last checks). No Codex engineer is running; both slots are free.
+- Next: merge those three; the release check and the tag of v0.34; a review of tonight's
+  work by engineers of the other kind; the eighth by-hand session and the seventh grade.
 
 ## What is in this folder
 
