@@ -186,11 +186,7 @@ impl State {
             return self.repeat_notice(id).map(str::to_owned);
         };
         if item.suppressed || self.failures.contains_key(&id) { return None; }
-        let report = match self.bodies.get(&id) {
-            Some(body) if body.current => body.mesh.combination?,
-            Some(_) => return None,
-            None => self.nested_measures.get(&id)?.combination?,
-        };
+        let report = self.shown_measures(item)?.combination?;
         let mut notes: Vec<_> = self.combination_density_notice(id).into_iter().collect();
         if let Some(index) = report.unchanged_tool {
             if *mode == CombineMode::Cut { notes.push("The cut removes no material".into()); }

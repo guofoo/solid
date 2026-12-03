@@ -1495,3 +1495,44 @@ fn a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it() {
     assert!(app.command(&mut cx, Command::Pattern(PatternTool::Linear)));
     assert!(!app.ui.label(&cx, ids!(status)).text().contains("still being built"));
 }
+
+#[test]
+fn a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body() {
+    // The README's reader: a Linear Pattern of a pocket below a boss read its mass and area
+    // from the preview of when it was made, "about", beside an exact volume.
+    use solid_engine::{FaceGrid, Outline, Plane};
+    for tool in TOOLS {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(stock, Shape::Box { width: 90., height: 40., depth: 10. });
+        let mut engine = MeshEngine::new();
+        let base = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = base.face_at([0., 0., 5.], [0., 0., 1.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 0., 5.], u: [1., 0., 0.], normal: [0., 0., 1.] };
+        let pocket = s.doc.add_sketch(Plane::Xy);
+        s.doc.attach_sketch(pocket, stock, base.face_name(face).unwrap().clone(), grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(pocket, Outline::Circle { center: [-25., 6.], radius: 3. }).unwrap();
+        let (cut, _) = s.doc.extrude_on_body(CombineMode::Cut, stock, pocket, 4.).unwrap();
+        let boss = s.doc.add_sketch(Plane::Xy);
+        s.doc.attach_sketch(boss, stock, base.face_name(face).unwrap().clone(), grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(boss, Outline::Circle { center: [30., 0.], radius: 5. }).unwrap();
+        let (root, _) = s.doc.extrude_on_body(CombineMode::Union, cut, boss, 6.).unwrap();
+        assert_eq!(s.doc.parent_of(cut), Some(root));
+        s.selection = vec![cut];
+        let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
+        let id = loop {
+            match s.advance_pattern(evaluate(&mut engine, job)).unwrap() {
+                Progress::Build(next) => job = next,
+                Progress::Status(_) => break s.selection[0],
+            }
+        };
+        assert!(s.doc.parent_of(id).is_some(), "{tool:?}");
+        assert!(!s.bodies.contains_key(&id), "{tool:?}: a preview stands for the repeat");
+        let exact = s.nested_measures.get(&id).expect("the repeat is measured as a feature").exact;
+        let item = s.doc.item(id).unwrap().clone();
+        let about = |text: &str| text.contains("about");
+        let mass = s.body_mass(&item).unwrap();
+        assert_eq!(about(&s.measure(&item)), !exact, "{tool:?}");
+        assert_eq!(about(&mass), !exact, "{tool:?}: {mass}");
+    }
+}
