@@ -28,6 +28,10 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         Plane::Yz => "yz",
     };
     let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "#);
+    if let Some(why) = s.fixed_face {
+        let reason = match why { crate::FixedFace::Triangles => "triangles", crate::FixedFace::Ambiguous => "ambiguous" };
+        let _ = write!(out, r#""fixed_face": "{reason}", "#);
+    }
     let datums = s.datum_ids();
     if datums.iter().any(Option::is_some) {
         let ids = datums.map(|id| id.map_or_else(|| "null".into(), |id| id.to_string()));
@@ -319,6 +323,15 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         _ => return Err("needs a sketch plane of xy, xz or yz".into()),
     };
     let mut s = Sketch::new(plane);
+    if version >= super::FACE_SKETCH_PLACEMENT_SINCE {
+        if let Some(reason) = entry.get("fixed_face") {
+            s.fixed_face = Some(match reason.as_str() {
+                Some("triangles") => crate::FixedFace::Triangles,
+                Some("ambiguous") => crate::FixedFace::Ambiguous,
+                _ => return Err("invalid fixed sketch face".into()),
+            });
+        }
+    }
     if let Some(a) = entry.get("support").filter(|_| version >= SUPPORT_SINCE) {
         let vector = |k| {
             a.get(k)
@@ -333,6 +346,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         if !grid.is_valid() {
             return Err("has an invalid sketch support frame".into());
         }
+        if s.fixed_face.is_some() { return Err("a fixed sketch cannot also have a support".into()); }
         s.attachment = Some(Box::new(crate::SketchAttachment {
             target: a.get("body").and_then(Value::as_u64).ok_or("needs a support body id")?,
             grid,

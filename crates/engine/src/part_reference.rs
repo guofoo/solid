@@ -258,7 +258,8 @@ impl Mesh {
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        if !self.exact && self.named_face_index(face).is_err() {
+        let selected = self.named_face_index(face).ok().map(|i| i as u32);
+        if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
         let (u, v, n) = frame.axes();
@@ -266,7 +267,10 @@ impl Mesh {
             .part_edges
             .iter()
             .map(|e| ProjectedEdge {
-                boundary: face.faces.iter().any(|s| e.name.faces.contains(s)),
+                boundary: selected.map_or_else(
+                    || face.faces.iter().any(|s| e.name.faces.contains(s)),
+                    |i| e.faces.contains(&i),
+                ),
                 faces: e.faces,
                 unique: e.unique,
                 depth: [e.points[0], *e.points.last().unwrap()].map(|p| dot(sub(p, frame.position), n)),

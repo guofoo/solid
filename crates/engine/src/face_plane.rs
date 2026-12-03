@@ -165,8 +165,7 @@ impl Mesh {
     pub fn sketch_support(&self, face: usize) -> Option<(PickName, FaceGrid, Plane)> {
         let surface = self.face_info.get(face)?;
         let normal = surface.normal?;
-        let mut name = self.face_names.get(face)?.clone()?;
-        name.ends.clear();
+        let name = self.face_name(face)?.clone();
         let (axes, origin) = self.item_frames.get(&self.face_owner(face)?)?;
         let local = |p: P3| std::array::from_fn(|j| (0..3).map(|i| axes[i][j] * p[i]).sum());
         let (plane, position, rotation) = sketch_placement_on_face(FacePick {
@@ -212,8 +211,14 @@ impl Mesh {
         let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
         let turn = |p| axes.map(|row| dot(row, p));
         let expected = turn(grid.normal);
+        // A plane chosen before a split follows all its coplanar pieces. A new
+        // pick on a particular piece carries its border and must still find it.
+        let piece = if self.exact && !name.ends.is_empty() {
+            Some(self.face_index(name, "Sketch face", "Pick a flat face, then press Use Pick.")?)
+        } else { None };
         let mut support = None;
         for (i, face) in self.face_info.iter().enumerate() {
+            if piece.is_some_and(|index| index != i) { continue; }
             if (self.exact || preview_normal.is_none())
                 && !self
                     .face_names

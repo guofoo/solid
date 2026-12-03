@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = AXIS_DIAMETER_SINCE;
+pub(crate) const VERSION: u64 = FACE_SKETCH_PLACEMENT_SINCE;
+const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
 const AXIS_DIAMETER_SINCE: u64 = 36;
 const SKETCH_EDITING_SINCE: u64 = 35;
 const LINEAR_GRID_SINCE: u64 = 34;
@@ -273,9 +274,18 @@ impl Document {
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
         let new_sketch_edit = self.sketches().filter_map(Item::sketch).any(sketch::needs_sketch_editing_version);
+        let split_support = self.items().iter().any(|i| {
+            let count = match &i.kind {
+                Kind::Sketch(s) => usize::from(s.attachment.is_some()),
+                Kind::Plane(p) => p.support.faces().len(),
+                _ => 0,
+            };
+            i.pick_names.iter().take(count).flatten().any(|n| !n.ends.is_empty())
+        });
         let axis_diameter = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
-        let version = if axis_diameter { AXIS_DIAMETER_SINCE }
+        let version = if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
+            else if axis_diameter { AXIS_DIAMETER_SINCE }
             else if new_sketch_edit { SKETCH_EDITING_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { sketch: Some(_), side: solid_engine::DrillSide::PlaneSide(_), .. })) { PLANE_SIDE_SINCE }
