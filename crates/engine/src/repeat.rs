@@ -1,6 +1,94 @@
 //! Lower document repeats to the existing body operations. A direction attached
 //! to an edge is resolved against the seed before lowering its copies.
-use crate::{placement_matrix, FacePick, PatternStep, PickName, Plane3, Solid, P3};
+use crate::{
+    placement_matrix, BuildError, Engine, FacePick, Mesh, MeshEngine, MeshHit, MeshPart,
+    PatternStep, PickName, Plane3, Solid, P3,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RepeatReferenceKind {
+    LinearDirection,
+    CircularAxis,
+    MirrorPlane,
+}
+
+#[derive(Debug)]
+pub enum RepeatReference {
+    AlongEdge { name: PickName, spacing: f64 },
+    AboutAxis(PickName),
+    AcrossFace(PickName),
+}
+
+impl RepeatReferenceKind {
+    /// Whether the pick can be submitted; resolving the exact reference may still refuse it.
+    pub fn takes(self, part: MeshPart) -> bool {
+        match self {
+            Self::LinearDirection => matches!(part, MeshPart::Edge(_)),
+            Self::CircularAxis => true,
+            Self::MirrorPlane => matches!(part, MeshPart::Face(_)),
+        }
+    }
+
+    /// The initial face classification for command-first picking, including previews.
+    pub fn mirror_face_candidate(mesh: Option<&Mesh>, part: MeshPart) -> Result<(), &'static str> {
+        mesh.and_then(|mesh| mesh.flat_face_normal(part)).map(|_| ())
+            .ok_or("Pick a flat face on the part being mirrored, or choose a plane")
+    }
+
+    /// A displayed seed can be refined on the worker. A reference from its enclosing
+    /// body must already come from that body's exact result.
+    pub fn can_use_displayed(mesh: &Mesh, is_seed: bool) -> bool {
+        is_seed || mesh.exact
+    }
+
+    pub fn resolve(
+        self,
+        displayed: &Mesh,
+        seed: &Solid,
+        hit: MeshHit,
+        whole_body: bool,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<RepeatReference, BuildError> {
+        let rebuilt;
+        let (mesh, part) = if displayed.exact {
+            (displayed, Some(hit.part))
+        } else {
+            rebuilt = MeshEngine::new().build_cancellable(seed, stop)?;
+            let part = match hit.part {
+                MeshPart::Edge(_) => rebuilt.edge_at(hit.point).map(MeshPart::Edge),
+                MeshPart::Face(_) => rebuilt.face_at(hit.point, hit.normal).map(MeshPart::Face),
+            };
+            (rebuilt.as_ref(), part)
+        };
+        let part = part.ok_or_else(|| BuildError::new("The part is no longer at the picked point. Pick it again."))?;
+        // Some approximate bodies retain names for other commands.
+        let name = mesh.exact.then(|| match part {
+            MeshPart::Edge(i) => mesh.edge_name_at(i as usize, hit.point),
+            MeshPart::Face(i) => mesh.face_name(i as usize).cloned(),
+        }).flatten().ok_or_else(|| BuildError::new("Pick a part with a unique name on an exact body."))?;
+        match (self, part) {
+            (Self::MirrorPlane, _) if mesh.flat_face_normal(part).is_some() =>
+                Ok(RepeatReference::AcrossFace(name)),
+            (Self::CircularAxis, MeshPart::Edge(i)) if mesh.straight_edge(i as usize).is_some() =>
+                Ok(RepeatReference::AboutAxis(name)),
+            (Self::CircularAxis, MeshPart::Face(i)) if mesh.round_face(i as usize).is_some() =>
+                Ok(RepeatReference::AboutAxis(name)),
+            (Self::LinearDirection, MeshPart::Edge(i)) => {
+                // The named recipe verifies straightness on its evaluated input.
+                let spacing = if whole_body {
+                    let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
+                    (span.map(|width| width * width).sum::<f64>().sqrt() + 10.).ceil()
+                } else {
+                    (mesh.edge_info[i as usize].length / 6.).round().max(1.)
+                };
+                Ok(RepeatReference::AlongEdge { name, spacing })
+            }
+            (Self::MirrorPlane, _) => Err(BuildError::new("Pick a flat face to set the mirror plane.")),
+            (Self::CircularAxis, _) => Err(BuildError::new("Pick a straight edge or a cylindrical face for the pattern axis.")),
+            (Self::LinearDirection, _) => Err(BuildError::new("Pick a straight edge for the pattern direction.")),
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum RepeatOperation {

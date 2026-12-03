@@ -5,7 +5,7 @@ mod attached;
 use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
 use makepad_widgets::*;
 use std::sync::Arc;
-use solid_engine::{BuildError, Built, Engine, Job, Mesh, MeshEngine, PickName, Solid};
+use solid_engine::{Built, Engine, Job, Mesh, PickName, RepeatReference, RepeatReferenceKind, Solid};
 use solid_viewport::Part;
 use solid_model::{Axis, Item, Kind, PatternDirection, PatternKind, Plane3};
 
@@ -17,6 +17,14 @@ pub(super) enum PatternTool {
 }
 
 impl PatternTool {
+    fn reference_kind(self) -> RepeatReferenceKind {
+        match self {
+            Self::Linear => RepeatReferenceKind::LinearDirection,
+            Self::Circular => RepeatReferenceKind::CircularAxis,
+            Self::Mirror => RepeatReferenceKind::MirrorPlane,
+        }
+    }
+
     pub(super) fn label(self) -> &'static str {
         match self {
             Self::Linear => "Linear Pattern",
@@ -274,13 +282,11 @@ impl App {
 
     pub(super) fn mirror_face(&mut self, cx: &mut Cx, hit: PickedPart) {
         let Some(pending) = self.s.mirror_pick.filter(|_| self.s.mirror_waiting()) else { return; };
-        let flat = hit.body == pending.shown && match hit.part {
-            Part::Face(index) => self.s.bodies.get(&hit.body).is_some_and(|b| b.current &&
-                b.mesh.face_info.get(index as usize).is_some_and(|f| f.normal.is_some())),
-            _ => false,
-        };
-        if !flat {
-            self.status(cx, "Pick a flat face on the part being mirrored, or choose a plane");
+        let mesh = self.s.bodies.get(&hit.body)
+            .filter(|body| hit.body == pending.shown && body.current)
+            .map(|body| body.mesh.as_ref());
+        if let Err(reason) = RepeatReferenceKind::mirror_face_candidate(mesh, hit.mesh_hit().part) {
+            self.status(cx, reason);
             return;
         }
         self.s.picks.retain(|pick| Some(*pick) == pending.selector);
@@ -350,44 +356,13 @@ impl State {
                     let (id, seed) = job.bodies.into_iter().next().unwrap();
                     self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
                         let result = (|| {
-                            let actual;
-                            let mesh = if displayed.exact { displayed.as_ref() } else {
-                                actual = MeshEngine::new().build_cancellable(&seed, stop)?;
-                                actual.as_ref()
-                            };
-                            let part = if displayed.exact { Some(hit.part) } else {
-                                match hit.part {
-                                    Part::Edge(_) => mesh.edge_at(hit.point).map(Part::Edge),
-                                    Part::Face(_) => mesh.face_at(hit.point, hit.normal).map(Part::Face),
-                                }
-                            };
-                            let bad = BuildError::new;
-                            let part = part.ok_or_else(|| bad("The part is no longer at the picked point. Pick it again."))?;
-                            // An approximate Rib keeps names from its exact stock for sketches and
-                            // holes only; a mirror or pattern still needs an exact body.
-                            let name = match part {
-                                Part::Edge(i) => mesh.edge_name_at(i as usize, hit.point),
-                                Part::Face(i) => mesh.face_name(i as usize).cloned(),
-                            }.filter(|_| mesh.exact).ok_or_else(|| bad("Pick a part with a unique name on an exact body."))?;
-                            let creation = match (tool, part) {
-                                (PatternTool::Mirror, Part::Face(i)) if mesh.face_info[i as usize].normal.is_some() =>
-                                    Creation::OnFace(name),
-                                (PatternTool::Circular, Part::Edge(i)) if mesh.straight_edge(i as usize).is_some() =>
+                            let reference = tool.reference_kind().resolve(&displayed, &seed, hit.mesh_hit(), whole_body, stop)?;
+                            let creation = match reference {
+                                RepeatReference::AcrossFace(name) => Creation::OnFace(name),
+                                RepeatReference::AboutAxis(name) =>
                                     Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
-                                (PatternTool::Circular, Part::Face(i)) if mesh.round_face(i as usize).is_some() =>
-                                    Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
-                                (PatternTool::Linear, Part::Edge(index)) => {
-                                    let spacing = if whole_body {
-                                        let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
-                                        (span.map(|width| width * width).sum::<f64>().sqrt() + 10.).ceil()
-                                    } else {
-                                        (mesh.edge_info[index as usize].length / 6.).round().max(1.)
-                                    };
-                                    Creation::LinearEdge { name, spacing, count: LINEAR_COUNT }
-                                }
-                                (PatternTool::Mirror, _) => return Err(bad("Pick a flat face to set the mirror plane.")),
-                                (PatternTool::Circular, _) => return Err(bad("Pick a straight edge or a cylindrical face for the pattern axis.")),
-                                _ => return Err(bad("Pick a straight edge for the pattern direction.")),
+                                RepeatReference::AlongEdge { name, spacing } =>
+                                    Creation::LinearEdge { name, spacing, count: LINEAR_COUNT },
                             };
                             let creation = creation.with_start(start);
                             let recipe = creation.preview(seed, &item, whole_body, tag);
@@ -477,14 +452,11 @@ impl State {
             PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2,
         }, |s| s.count);
         self.doc.check_copy_count(body, count, true)?;
-        let mut candidates = self.picks.iter().filter(|pick| pick.body == shown && Some(**pick) != selector && match tool {
-            PatternTool::Linear => matches!(pick.part, Part::Edge(_)),
-            PatternTool::Mirror => matches!(pick.part, Part::Face(_)),
-            PatternTool::Circular => true,
-        });
+        let mut candidates = self.picks.iter().filter(|pick| pick.body == shown
+            && Some(**pick) != selector && tool.reference_kind().takes(pick.mesh_hit().part));
         if let Some(&hit) = candidates.next().filter(|_| mirror_plane.is_none()) {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
-            let displayed = self.bodies.get(&shown).filter(|built| built.current && (shown == body || built.mesh.exact))
+            let displayed = self.bodies.get(&shown).filter(|built| built.current && (RepeatReferenceKind::can_use_displayed(&built.mesh, shown == body)))
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed, creation: Default::default() });

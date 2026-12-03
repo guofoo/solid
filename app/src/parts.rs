@@ -1,6 +1,6 @@
 //! Selected subparts refer to one build of a root body's local mesh.
 use super::*;
-use solid_engine::P3;
+use solid_engine::{MeshHit, MeshPart, P3};
 use solid_model::Kind;
 use solid_viewport::Part;
 
@@ -10,6 +10,19 @@ pub(super) struct PickedPart {
     pub part: Part,
     pub point: P3,
     pub normal: P3,
+}
+
+pub(super) fn mesh_part(part: Part) -> MeshPart {
+    match part {
+        Part::Face(i) => MeshPart::Face(i),
+        Part::Edge(i) => MeshPart::Edge(i),
+    }
+}
+
+impl PickedPart {
+    pub(super) fn mesh_hit(self) -> MeshHit {
+        MeshHit { part: mesh_part(self.part), point: self.point, normal: self.normal }
+    }
 }
 
 pub(super) const UPDATING_PICK: &str = "Picked on the displayed body. Updating the pick when the body rebuilds";
