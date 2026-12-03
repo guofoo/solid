@@ -40,3 +40,38 @@ the curve lit during a drag; the size of a fixed circle.
 Architect's note: the entry is v0.33.6 in the changelog, below v0.34's. `demos/v0.11.sh`
 has now been reported as stalling once and passing on a second run by two engineers in
 one night; it is to be explained before the next tag.
+
+## Second round, `snaprel2`, for review I's findings 2, 3, 4, 5, 10 and 13 (hand-back at 12:42, merged at 13:04 as v0.33.16)
+
+**Can this be merged: Yes**, with `main` to be merged once more (the engineer stopped at
+its timebox). Head `1b2853bc`. On it: every target built; `tools/gate/demos.sh` 34 PASS
+(`v0.25`, `v0.30`, `v0.31`, `v0.33` three times each); 2,033 tests, 0 failed; the model's
+tests with the solver comparison 656 passed; the table of volumes all as recorded.
+`review_h_ring_counts` failed once under load before its last merge (the test read an
+early preview; repaired on `sketch7`).
+
+1. A refused drag changes nothing; a tie is made only when the point moved and reached
+   the curve. The document answers with a type (`Dropped`), not a status text.
+2. **An arc and a circle now hold a point.** The solver's library had point-on-circle and
+   only the adapter refused an arc: one line changed in
+   `crates/engine/src/sketch/solver.rs`, and the two tests that asserted the refusal. A
+   point on an arc lies on its whole circle, as a point on a line lies on the line
+   extended. A relation that cannot be made is said, not dropped.
+3. A click at a crossing goes to the crossing, on the grid or off it, and is tied to
+   every curve through it (8.3, 10.3 on the window, tied to both lines).
+4. "The same place" is a fraction of the reach on the screen: lines at a million mm stay
+   where they are, one tie.
+5. The status after a drop is written after the tie ("1 degree of freedom left").
+6. At the limit of Undo's history the status says so.
+7. The document decides the ties (`Document::sketch_place_on`); in a sketch of 64 curves
+   or more the drawing goes to the dimension worker. 500 lines: one solve and 84 ms on
+   the window's thread before, none and 0.7 ms after.
+
+The window still decides: the grid and Alt, which click places a point, the lighting and
+the status text. No demo script changed.
+
+Architect's note: the merge's one conflict was the changelog (resolved; the entry is
+v0.33.16 and stands first among the fix releases). On the merged tree the architect ran
+the app's suite (817 passed, 0 failed) and the model's and the engine's tests with the
+solver comparison (1,092 passed, 0 failed) before committing. With this the list of
+decision N-095 is repaired on `main`.
