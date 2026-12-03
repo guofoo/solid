@@ -4,7 +4,7 @@ use crate::tests::widget_tree_without_a_window;
 
 #[test]
 fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
-    use solid_engine::{Engine, Outline};
+    use solid_engine::Outline;
     let (mut cx, mut app) = widget_tree_without_a_window();
     let sketch = app.s.doc.add_sketch(Plane::Yz);
     app.s.doc.sketch_add(sketch, Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
@@ -13,11 +13,11 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
     let centreline = app.s.doc.sketch_add_curve(sketch, LooseCurve::Line { a: At([0., 0.]), b: At([0., 1.]) }).unwrap();
     app.pick(&mut cx, Some(sketch), false);
     let job = app.s.revolve_job().unwrap();
-    let mesh = MeshEngine::new().build(&job.bodies[0].1);
+    let reply = job.build(&mut MeshEngine::new(), &|| false);
     app.s.doc.rename(sketch, "Ring profile");
     assert!(app
         .s
-        .finish_revolve(solid_engine::Built { bodies: vec![(sketch, mesh)], revision: job.revision })
+        .finish_revolve(reply)
         .is_none());
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;

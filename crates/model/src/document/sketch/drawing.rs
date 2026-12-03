@@ -29,8 +29,17 @@ pub enum DrawRelation {
     /// Reuse this existing point as an outline corner, by identity.
     Shared(usize, PointId),
     Length(usize, f64),
+    Diameter(usize, f64),
     /// Counterclockwise from the sketch's positive horizontal axis, in degrees.
     Heading(usize, f64),
+    /// The interior angle between two consecutive straight segments.
+    CornerAngle(usize, usize),
+}
+
+impl DrawRelation {
+    pub fn is_dimension(self) -> bool {
+        matches!(self, Self::Length(..) | Self::Diameter(..) | Self::Heading(..) | Self::CornerAngle(..))
+    }
 }
 
 impl Sketch {
@@ -56,7 +65,8 @@ impl Sketch {
         ids: &mut SketchIds,
     ) -> Result<(), String> {
         let edge = |i: usize| edges.get(i).copied().ok_or_else(|| format!("No new segment at index {i}."));
-        for &rel in relations {
+        let mut driving = Vec::new();
+        for &rel in relations.iter().filter(|r| !r.is_dimension()).chain(relations.iter().filter(|r| r.is_dimension())) {
             let c = match rel {
                 DrawRelation::Shared(i, point) => {
                     if u64::from(point) >= first_new_point || corners.get(i) != Some(&point) || self.is_datum_point(point) {
@@ -83,10 +93,17 @@ impl Sketch {
                     Constraint::Coincident(point, origin)
                 }
                 DrawRelation::Length(i, length) => Constraint::Length(edge(i)?, length),
+                DrawRelation::Diameter(i, diameter) => Constraint::Diameter(edge(i)?, diameter),
                 DrawRelation::Heading(i, angle) => {
                     let line = edge(i)?;
                     let axis = self.ensure_datum(SketchDatum::HorizontalAxis, ids)?;
                     Constraint::Angle(axis, line, angle)
+                }
+                DrawRelation::CornerAngle(i, j) => {
+                    let (a, b) = (edge(i)?, edge(j)?);
+                    let angle = self.geometry().line_angle(a, b).map_err(|e| e.message)?;
+                    let angle = (angle / solid_engine::SMALLEST_ANGLE).round() * solid_engine::SMALLEST_ANGLE;
+                    Constraint::Angle(a, b, angle)
                 }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),
@@ -109,7 +126,16 @@ impl Sketch {
                     Constraint::Coincident(p, existing)
                 }
             };
-            self.add_constraint(c, ids)?;
+            let id = self.add_constraint(c, ids)?;
+            if rel.is_dimension() {
+                driving.push(id);
+            }
+        }
+        if let Some(&first) = driving.first() {
+            let mut trial = self.geometry();
+            self.hold_part(&mut trial);
+            let implied = trial.redundant_new_dimensions(first);
+            self.constraints.retain(|(id, _)| !implied.contains(id) || !driving.contains(id));
         }
         Ok(())
     }

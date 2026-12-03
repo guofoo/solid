@@ -110,7 +110,7 @@ impl App {
         // The part is drawn with the hole in it (F11). An edge picked there is found on the
         // hole's input at the same place in the world: the input is exact and named even
         // while the part drawn is still a preview.
-        let world = |id| super::features::world_matrix(&self.s.doc, id);
+        let world = |id| self.s.doc.world_matrix(id);
         let picked = solid_viewport::math::to_local_point(&world(source.id), solid_viewport::math::apply(&world(hit.body), hit.point));
         if self.edge_reply.is_some() {
             return;

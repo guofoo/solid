@@ -68,14 +68,14 @@ fn each_relation_checks_its_operands_and_reports_what_the_button_needs() {
             vec![C(1), C(3)],
             vec![Constraint::Horizontal(1), Constraint::Horizontal(3)],
             vec![C(5)],
-            "Horizontal needs one or more lines",
+            "Horizontal needs a line or two points. Pick both points to put them level.",
         ),
         (
             Vertical,
             vec![C(2), C(4)],
             vec![Constraint::Vertical(2), Constraint::Vertical(4)],
             vec![C(1), P(1)],
-            "Vertical needs one or more lines",
+            "Vertical needs a line or two points. Pick both points to put one above the other.",
         ),
         (
             Parallel,
@@ -859,8 +859,8 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         let before = app.s.doc.sketch_geometry(id).unwrap();
         let rev = app.s.doc.revision();
         let hint = match button {
-            "Horizontal" => "Click a line to make it horizontal.",
-            "Vertical" => "Click a line to make it vertical.",
+            "Horizontal" => "Click a line to make it horizontal, or click two points to put them level.",
+            "Vertical" => "Click a line to make it vertical, or click two points to put one above the other.",
             "Parallel" | "Perpendicular" => "Click the first of two lines.",
             "Tangent" => "Click a line or a round curve for the Tangent relation.",
             "Equal" => "Click the first of two lines or two round curves.",
@@ -1286,10 +1286,10 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
         revision, selection: vec![body, id], mode: CombineMode::Cut,
-        rollback: None, omitted: Default::default(), prepared: std::sync::mpsc::sync_channel(1).1,
+        rollback: None, omitted: Default::default(),
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));
-    let message = s.finish_extrusion(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
+    let message = s.finish_extrusion(crate::features::ExtrusionReply { revision, result }).unwrap();
     assert!(message.contains("Invalid cut"));
     assert_eq!(s.selection, [body, id]);
     assert_eq!(s.doc.revision(), revision);
@@ -1314,14 +1314,34 @@ fn the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint() {
 }
 
 #[test]
-fn geometry_under_a_relation_plate_wins_but_a_dimension_plate_keeps_its_click() {
+fn two_point_alignment_can_use_the_fixed_sketch_origin() {
+    for (command, expected) in [(Command::Horizontal, [18., 0.]), (Command::Vertical, [0., 7.])] {
+        let mut state = State::default();
+        state.new_sketch(Plane::Xy);
+        let sketch = state.selection[0];
+        let point = state.doc.sketch_add_point(sketch, [18., 7.], &[]).unwrap();
+        state.select_sketch(Some(Pick::Point(point)), false);
+        state.select_sketch(Some(Pick::Datum(SketchDatum::Origin)), true);
+        assert!(state.constrain_picked(command).contains("added"));
+        let geometry = state.doc.sketch_geometry(sketch).unwrap();
+        let actual = lookup(&geometry.points, point).unwrap();
+        assert!((actual[0] - expected[0]).hypot(actual[1] - expected[1]) < 1e-6);
+        assert_eq!(state.doc.sketch_state(sketch).unwrap().freedom, 1);
+    }
+}
+
+#[test]
+fn geometry_wins_over_a_label_and_the_label_can_be_selected_directly() {
     let (mut s, _) = rectangle();
     press(&mut s, Command::Dimension, &[C(1)]);
     for (label, point, want) in [(1, [0., 0.], P(1)), (1, [30., 0.], C(1)),
-        (1, [30., 2.], K(1)), (5, [0., 0.], K(5))] {
+        (1, [30., 2.], K(1)), (5, [0., 0.], P(1)), (5, [30., 0.], C(1)),
+        (5, [30., 2.], K(5))] {
         s.pick_sketch_label(label, Some((point, 1.)), false).unwrap();
         assert_eq!(s.editor.as_ref().unwrap().picked, [want]);
     }
+    s.pick_sketch_label(5, None, false).unwrap();
+    assert_eq!(s.editor.as_ref().unwrap().picked, [K(5)]);
 }
 
 #[test]

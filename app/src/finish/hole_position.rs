@@ -80,7 +80,7 @@ impl State {
     // Older measurement jobs can return an exact body without provenance. The Hole
     // command already verified this same input; a changed recipe cannot reuse it.
     pub(crate) fn named_hole_input(&self, source: ItemId, mesh: &Arc<Mesh>, hole: &Mesh) -> Arc<Mesh> {
-        if mesh.exact && mesh.named_root != Some(source) {
+        if mesh.needs_named_topology_for(source) {
             if let Some(input) = hole.captured_hole_input(|| self.doc.tagged_solid_of(source)) {
                 return input.clone();
             }

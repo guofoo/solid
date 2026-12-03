@@ -97,6 +97,39 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 #[test]
+fn a_point_ring_drills_six_then_eight_holes_and_keeps_its_existing_point_ids() {
+    use solid_model::{SketchDatum, SketchPatternLayout, SketchPatternMember};
+    let mut p = plate_with_sketch();
+    let seed = p.doc.sketch_add_point(p.sketch, [19., 0.], &[]).unwrap();
+    let pivot = p.doc.sketch_datum(p.sketch, SketchDatum::Origin).unwrap();
+    let ring = |count| SketchPatternLayout::Ring { count, pivot };
+    let first = p.doc.create_sketch_pattern_members(p.sketch, &[SketchPatternMember::Point(seed)], ring(6)).unwrap();
+    assert_eq!(first.len(), 5);
+    assert_eq!(p.doc.sketch_hole_points(p.sketch).len(), 6);
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 5., None).unwrap();
+    assert!(close(p.body(hole).volume, W * H * D - 6. * PI * 2.5f64.powi(2) * H));
+    let saved = p.doc.to_json();
+    assert!(saved.contains(r#""version": 35"#));
+    p.doc = Document::from_json(&saved).unwrap();
+    assert_eq!(p.doc.to_json(), saved);
+    let grown = p.doc.edit_sketch_pattern_members(p.sketch, first[0], ring(8)).unwrap();
+    assert_eq!(grown.len(), 7);
+    assert_eq!(grown[..5], first);
+    assert!(close(p.body(hole).volume, W * H * D - 8. * PI * 2.5f64.powi(2) * H));
+    let points = p.doc.sketch_hole_points(p.sketch);
+    assert_eq!(points.len(), 8);
+    for (slot, (_, [u, v])) in points.iter().enumerate() {
+        let (sin, cos) = (slot as f64 * std::f64::consts::TAU / 8.).sin_cos();
+        assert!((u - 19. * cos).hypot(v - 19. * sin) < 1e-6, "{slot}: {u}, {v}");
+    }
+    p.doc.edit_sketch_pattern_members(p.sketch, first[0], ring(3)).unwrap();
+    assert_eq!(p.doc.sketch_hole_points(p.sketch).len(), 3);
+    assert!(close(p.body(hole).volume, W * H * D - 3. * PI * 2.5f64.powi(2) * H));
+    assert!(p.doc.undo());
+    assert_eq!(p.doc.sketch_hole_points(p.sketch), points);
+}
+
+#[test]
 fn a_sketch_hole_reopens_with_its_point_and_an_editable_pattern_in_version_31() {
     use solid_engine::Outline;
     use solid_model::{DrawRelation, SketchRowDirection};

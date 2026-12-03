@@ -107,7 +107,7 @@ impl App {
             // Successful modifier validation already supplied the new root's mesh.
             job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
                 && (s.root_builds.finalized.contains(id)
-                    || b.mesh.named_root == Some(*id) && !s.root_builds.pending.contains(id))));
+                    || b.mesh.has_topology_for(*id) && !s.root_builds.pending.contains(id))));
             if let Some(worker) = &mut s.worker {
                 if worker.stopped() {
                     display_failure = worker.take_failure();
@@ -425,6 +425,13 @@ impl App {
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
                     });
+                    let (target, value) = if let Field::Outline(outline, index @ (2 | 3)) = target {
+                        features::sketch(&self.s.doc, item.id)
+                            .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
+                            .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                    } else {
+                        (target, value.clone())
+                    };
                     if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
                         let choices = field_choices::Choices::for_field(&item.kind,target);
                         self.ui.widget(cx,&[button]).set_visible(cx,choices.is_some());
@@ -433,7 +440,7 @@ impl App {
                             script_apply_eval!(cx, button, { a11y_name: #(name) });
                         }
                     }
-                    self.show_field(cx, field, target, value.clone());
+                    self.show_field(cx, field, target, value);
                 }
             }
             let attached = self.s.doc.sketch_has_support(item.id) || item.reference_plane().is_some();

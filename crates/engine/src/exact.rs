@@ -334,8 +334,8 @@ impl Exact {
         }
         let explain = |name: &mut crate::PickName| {
             if let Some(words) = name.words(|f,curve| Some(crate::FaceWords::new(
-                f, f.copy_label(owners.get(&f.item)?, |r| owners.get(&r).map(|l| (*l).clone())),
-                curve.map(str::to_owned), vertical.get(f).copied()
+                f, owners.get(&f.item)?, curve.map(str::to_owned), vertical.get(f).copied(),
+                |repeat| owners.get(&repeat).map(|label| (*label).clone()),
             ))) { name.description = words; }
         };
         let mut ids = HashMap::new();

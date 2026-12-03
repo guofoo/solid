@@ -449,12 +449,7 @@ impl State {
         // Where every frame between the item and its part is the part's own, the numbers are
         // in the part and the label names it, for a sketch, a plane or a tool as for a
         // feature (N-088, F14 of the fifth by-hand session).
-        let mut up = self.doc.parent_of(id);
-        let mut in_part = true;
-        while let Some(frame) = up.filter(|&p| p != root.id).and_then(|p| self.doc.item(p)) {
-            in_part &= frame.position == [0.; 3] && frame.rotation == [0.; 3];
-            up = self.doc.parent_of(frame.id);
-        }
+        let in_part = self.doc.shares_part_position_frame(id, root.id);
         match shown_in {
             Some(parent) if parent.id != root.id && !in_part => format!("{} position in {} ({}, mm)",item.name,parent.name,part.as_deref().unwrap_or(&root.name)),
             Some(_) if in_part => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&root.name)),

@@ -1,5 +1,5 @@
 //! The mesh-derived measurements shown in the properties panel.
-use crate::{features::world_matrix, show_number, show_within, State};
+use crate::{show_number, show_within, State};
 use solid_engine::{Mesh, P3};
 use solid_model::Item;
 use solid_viewport::math::{apply, M34};
@@ -105,7 +105,7 @@ impl State {
             return None;
         }
         let measures = self.shown_measures(item)?;
-        Some(measures.area_and_centre(&world_matrix(&self.doc, item.id)))
+        Some(measures.area_and_centre(&self.doc.world_matrix(item.id)))
     }
 }
 

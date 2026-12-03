@@ -297,7 +297,7 @@ pub enum ViewportAction {
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A sketch Pick in layout points, including any label plate under the release.
-    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool, projection: SketchProjection },
+    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool, double: bool, projection: SketchProjection },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
     SketchClick { point: [f64; 2], raw: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
@@ -1098,6 +1098,19 @@ impl State {
         Drag::Orbit
     }
 
+    fn zoom_at_pointer(&mut self, factor: f64, at: Vec2d) {
+        let rect = self.rect;
+        let delta = at - (rect.pos + rect.size * 0.5);
+        let depth = if self.camera.perspective() {
+            let (origin, ray) = self.ray_at(at);
+            self.pick(origin, ray)
+                .map_or(self.camera.distance, |(_, p)| dot(sub(p, origin), self.camera.basis().2))
+        } else {
+            self.camera.distance
+        };
+        self.camera.zoom_at(factor, delta.x, delta.y, rect.size.y, depth);
+    }
+
     fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
         let previous = self.last_click_body.take();
         self.double_press = second && primary && (self.sketch.is_some()
@@ -1163,13 +1176,18 @@ impl State {
         let drag = std::mem::take(&mut self.drag);
         if let Drag::SketchPressed { primary: true, shift, .. } = drag {
             if is_over && (self.projected_sketch_picking || self.label_picking && self.point_dragging) {
-                let label = self.label_at(abs);
-                if label.is_none() {
-                    if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
-                }
-                if let Some(mode) = &self.sketch {
-                    let projection = SketchProjection::new(self, mode.plane);
-                    emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift, projection });
+                let mut label = self.label_picking.then(|| self.label_at(abs)).flatten();
+                if let Some(mode) = &mut self.sketch {
+                    let previous = std::mem::replace(&mut mode.last_pick_label, label);
+                    // Selecting geometry redraws the sketch. A rapid second click
+                    // can arrive while the first click's label plates are being laid out.
+                    let double = self.double_press && self.label_picking && previous.is_some()
+                        && label.is_none_or(|id| Some(id) == previous);
+                    if double { label = previous; }
+                    if label.is_none() { mode.pointer = Some((abs, free)); }
+                    let plane = mode.plane;
+                    let projection = SketchProjection::new(self, plane);
+                    emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift, double, projection });
                 }
                 return;
             }
@@ -1794,21 +1812,7 @@ impl Widget for SolidViewport {
                     // A wheel notch is about 120 units, a touchpad sends many small ones.
                     cx.widget_action(uid, ViewportAction::Navigated("Zoomed view"));
                     let factor = (amount * 0.0015).exp();
-                    if self.state.sketch.is_some() {
-                        self.state.camera.zoom(factor);
-                    } else {
-                        let rect = self.state.rect;
-                        let delta = fe.abs - (rect.pos + rect.size * 0.5);
-                        let camera = &self.state.camera;
-                        let depth = if camera.perspective() {
-                            let (origin, ray) = self.state.ray_at(fe.abs);
-                            self.state.pick(origin, ray)
-                                .map_or(camera.distance, |(_, p)| dot(sub(p, origin), camera.basis().2))
-                        } else {
-                            camera.distance
-                        };
-                        self.state.camera.zoom_at(factor, delta.x, delta.y, rect.size.y, depth);
-                    }
+                    self.state.zoom_at_pointer(factor, fe.abs);
                     if self.state.parts_active() { self.state.update_hover(fe.abs); }
                     self.area.redraw(cx);
                 }

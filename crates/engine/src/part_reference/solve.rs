@@ -18,7 +18,8 @@ impl Constraint {
         use Constraint::*;
         match self {
             Fix(p) => (vec![p], vec![]),
-            Coincident(a, b) | Distance(a, b, _) | TranslationX(a, b, _) | TranslationY(a, b, _) => (vec![a, b], vec![]),
+            Coincident(a, b) | Distance(a, b, _) | TranslationX(a, b, _) | TranslationY(a, b, _)
+            | HorizontalPoints(a, b) | VerticalPoints(a, b) => (vec![a, b], vec![]),
             PointOn(p, c) | DistanceToLine(p, c, _) | Midpoint(p, c) | ArcContact(p, c) => (vec![p], vec![c]),
             FilletCorner(p, c, q) => (vec![p, q], vec![c]),
             Symmetric(p, q, c) => (vec![p, q], vec![c]),

@@ -50,7 +50,7 @@ impl State {
             self.sketch_frames.remove(&id);
             return Ok(message);
         }
-        let pose = solid_engine::placement_from_matrix(features::world_matrix(&self.doc, body));
+        let pose = solid_engine::placement_from_matrix(self.doc.world_matrix(body));
         let (p, r) = compose_placements(pose, local);
         let fixed = at.support.is_none();
         self.doc.begin_group();
@@ -149,7 +149,7 @@ impl App {
             return;
         }
         // A command can publish exact measurements before the display worker supplies names.
-        if self.s.root_builds.pending.contains(&body) && !current.mesh.face_names.get(i as usize).is_some_and(Option::is_some) {
+        if self.s.root_builds.pending.contains(&body) && !current.mesh.has_face_description(i) {
             return;
         }
         if p.ready.as_ref().is_some_and(|(mesh, _)| !Arc::ptr_eq(mesh, &current.mesh)) {
@@ -179,7 +179,7 @@ impl App {
             let (send, ready) = std::sync::mpsc::channel();
             p.ready = Some((mesh.clone(), ready));
             self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
-                let normal = mesh.face_info[i as usize].normal.unwrap_or(normal);
+                let normal = mesh.face(i).and_then(|face| face.normal).unwrap_or(normal);
                 if send
                     .send(Prepared::new(&mesh, i as usize, FacePick { point, normal }))
                     .is_ok()

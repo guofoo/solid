@@ -171,16 +171,12 @@ impl State {
         }
     }
     pub fn pick_sketch_label(&mut self, label: u32, plane_hit: Option<(P2, f64)>, shift: bool) -> Result<String, &'static str> {
-        self.pick_label_with(label, shift, |g| plane_hit.and_then(|(p, reach)| {
-            prefer_point(Some(hit(g, p, reach)?), hit_datum(p, reach, Some))
-        }))
-    }
-
-    pub fn pick_label_with(&mut self, label: u32, shift: bool, hit: impl FnOnce(&SketchGeometry) -> Option<Pick>) -> Result<String, &'static str> {
         let id = self.editor.as_ref().ok_or("Edit a sketch first")?.id;
-        let constraint = features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
+        features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
             .ok_or("That dimension or relation is no longer in the sketch")?;
-        let geometry = value(constraint).is_none().then(|| hit(&self.pick_geometry(id)?)).flatten();
+        let geometry = plane_hit.and_then(|(p, reach)| {
+            prefer_point(hit(&self.pick_geometry(id)?, p, reach), hit_datum(p, reach, Some))
+        });
         Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
     }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
@@ -241,8 +237,8 @@ pub fn value(c: Constraint) -> Option<f64> {
 impl Command {
     fn need(self) -> &'static str {
         match self {
-            Self::Horizontal => "Horizontal needs one or more lines",
-            Self::Vertical => "Vertical needs one or more lines",
+            Self::Horizontal => "Horizontal needs a line or two points. Pick both points to put them level.",
+            Self::Vertical => "Vertical needs a line or two points. Pick both points to put one above the other.",
             Self::Fix => "Fix needs one or more points",
             Self::Parallel => "Parallel needs two lines",
             Self::Perpendicular => "Perpendicular needs two lines",
@@ -291,6 +287,13 @@ impl Command {
             return Ok(add);
         }
         if !picks.is_empty() && matches!(self, Self::Horizontal | Self::Vertical) {
+            if let [P(a), P(b)] = picks {
+                return Ok(vec![if self == Self::Horizontal {
+                    Constraint::HorizontalPoints(*a, *b)
+                } else {
+                    Constraint::VerticalPoints(*a, *b)
+                }]);
+            }
             return picks
                 .iter()
                 .map(|pick| match (self, *pick) {

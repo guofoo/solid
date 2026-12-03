@@ -237,13 +237,16 @@ impl Sketch {
                 | Coincident(p, q)
                 | Distance(p, q, _)
                 | TranslationX(p, q, _)
+                | HorizontalPoints(p, q)
+                | VerticalPoints(p, q)
                 | TranslationY(p, q, _) => {
                     replace(p);
                     replace(q);
                 }
                 _ => {}
             }
-            !matches!(*c,Coincident(a,b) | Distance(a,b,_) | TranslationX(a,b,_) | TranslationY(a,b,_) if a==b)
+            !matches!(*c,Coincident(a,b) | Distance(a,b,_) | TranslationX(a,b,_) | TranslationY(a,b,_)
+                | HorizontalPoints(a,b) | VerticalPoints(a,b) if a==b)
         });
     }
 

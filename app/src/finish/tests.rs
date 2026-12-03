@@ -1,3 +1,4 @@
+use solid_engine::Built;
 use super::*;
 use solid_engine::{Engine, Solid};
 use solid_model::Kind;
@@ -45,7 +46,7 @@ fn create(s: &mut State, tool: Finish) -> ItemId {
     let job = s.modifier_job(tool).unwrap();
     let reply = evaluate(job);
     assert!(reply.bodies[0].1.is_ok(), "{:?}", reply.bodies[0].1.as_ref().err());
-    assert!(s.finish_modifier(reply).unwrap().contains("Created"));
+    assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
     s.selection[0]
 }
 
@@ -171,7 +172,7 @@ fn a_refused_modifier_returns_the_engine_reason_and_preserves_picks_history_and_
         let job = s.modifier_job(tool).unwrap();
         let reply = evaluate(job);
         let reason = reply.bodies[0].1.as_ref().expect_err("feature consumes the source").message.clone();
-        assert_eq!(s.finish_modifier(reply), Some(reason));
+        assert_eq!(s.finish_modifier(reply.into()), Some(reason));
         assert_eq!(s.doc.revision(), rev);
         assert_eq!(s.picks, picks);
         assert_eq!(s.selection, [b]);
@@ -189,7 +190,7 @@ fn a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names() 
         let before = s.doc.items().to_vec();
         let job = s.modifier_job(tool).unwrap();
         let reply = Built { revision: job.revision, bodies: vec![(b, Err(solid_engine::BuildError::out_of_time()))] };
-        let message = s.finish_modifier(reply).unwrap();
+        let message = s.finish_modifier(reply.into()).unwrap();
         assert!(message.starts_with("Created ") && message.ends_with("still being built"), "{message}");
         let id = s.selection[0];
         assert_ne!(id, b);
@@ -214,7 +215,7 @@ fn a_timed_out_fillet_keeps_the_entered_radius_and_the_picked_edge_name() {
         revision: job.revision,
         bodies: vec![(body, Err(solid_engine::BuildError::out_of_time()))],
     };
-    assert_eq!(s.finish_modifier(reply).as_deref(), Some("Created Fillet 1. Its exact body is still being built"));
+    assert_eq!(s.finish_modifier(reply.into()).as_deref(), Some("Created Fillet 1. Its exact body is still being built"));
     let item = s.doc.item(s.selection[0]).unwrap();
     assert!(matches!(item.kind, Kind::Fillet { radius: 3., .. }));
     assert_eq!(item.pick_names, [Some(name)]);
@@ -227,9 +228,9 @@ fn a_worker_reply_cannot_finish_an_older_command_or_a_different_pick() {
     let (mut s, b, _) = box_scene();
     let first = s.modifier_job(Finish::Fillet).unwrap();
     let second = s.modifier_job(Finish::Chamfer).unwrap();
-    assert!(s.finish_modifier(evaluate(first)).is_none());
+    assert!(s.finish_modifier(evaluate(first).into()).is_none());
     s.pick_part(Some(edge(b, 0)), false);
-    assert!(s.finish_modifier(evaluate(second)).is_none());
+    assert!(s.finish_modifier(evaluate(second).into()).is_none());
     assert_eq!(s.selection, [b]);
     assert_eq!(s.doc.items().len(), 1);
 }
@@ -273,7 +274,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
         let (mut s, b, mesh) = box_scene();
         s.doc.set_rotation(b, [24., 67., -33.]);
         s.doc.set_position(b, [44., -12., 89.]);
-        let body = features::world_matrix(&s.doc, b);
+        let body = s.doc.world_matrix(b);
         let face = &mesh.face_info[i];
         let normal = face.normal.unwrap();
         pick_face(&mut s, b, i, face.middle);
@@ -283,7 +284,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
         let id = editor.id;
         assert_eq!(s.selection, [id]);
         assert!(s.doc.parent_of(id).is_none());
-        let matrix = features::world_matrix(&s.doc, id);
+        let matrix = s.doc.world_matrix(id);
         let frame = features::sketch_plane(matrix, features::sketch(&s.doc, id).unwrap().plane);
         let world_normal = sub(apply(&body, normal), apply(&body, [0.; 3]));
         assert!(dot(cross(frame.u, frame.v), world_normal) > 1. - 1e-10);
@@ -304,7 +305,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
             }
         }
         s.doc.set_position(b, [0.; 3]);
-        assert_eq!(features::world_matrix(&s.doc, id), matrix);
+        assert_eq!(s.doc.world_matrix(id), matrix);
         s.doc.undo();
         s.doc.undo();
         assert_eq!(s.doc.items(), before);
@@ -524,7 +525,7 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
         tag.capture=false;
         tag.set_face_hit(None);
         tag.picks=mesh.captured.clone();
-        s.finish_modifier(reply).unwrap();
+        s.finish_modifier(reply.into()).unwrap();
         let saved=s.doc.tagged_solid_of(s.selection[0]).unwrap();
         assert_eq!(saved, preview);
         assert_eq!(MeshEngine::new().build(&saved).unwrap().volume,mesh.volume);
@@ -602,7 +603,7 @@ fn a_command_on_a_preview_saves_the_exact_edge_in_its_single_undo_step() {
     let job = s.modifier_job(Finish::Fillet).unwrap();
     let mut worker = MeshEngine::for_command();
     let mesh = worker.build(&job.bodies[0].1).unwrap();
-    s.finish_modifier(Built {revision:job.revision,bodies:vec![(body,Ok(mesh))]}).unwrap();
+    s.finish_modifier(Built {revision:job.revision,bodies:vec![(body,Ok(mesh))]}.into()).unwrap();
     let id=s.selection[0];
     assert!(s.doc.item(id).unwrap().pick_names.first().is_some_and(Option::is_some));
     assert!(s.doc.undo());
@@ -760,7 +761,7 @@ fn a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_fac
     s.pick_part(Some(PickedPart { body: id, part: Part::Face(old), point, normal }), false);
     let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
     s.accept_body(id, Ok(exact));
-    assert_eq!(s.finish_modifier(reply).as_deref(), Some("Created Hole 1"));
+    assert_eq!(s.finish_modifier(reply.into()).as_deref(), Some("Created Hole 1"));
     assert!(s.doc.undo());
     assert_eq!(s.doc.items().len(), 1);
 }
@@ -802,7 +803,7 @@ fn snapping_a_preview_hole_across_a_gap_cannot_name_the_other_plates_face() {
     pick_face(&mut s,id,face as usize,point);
     let before = s.doc.revision();
     let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
-    let status = s.finish_modifier(reply).unwrap();
+    let status = s.finish_modifier(reply.into()).unwrap();
     assert!(status.contains("outside its named face"), "{status}");
     assert_eq!(s.doc.revision(), before);
 }
@@ -860,7 +861,7 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
         pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
         let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
         app.s = s;
-        app.apply_feature_reply(&mut cx, reply, State::modifier_reply);
+        app.apply_feature_reply(&mut cx, ModifierReply::Finish(reply.into()), State::modifier_reply);
         assert!(!app.ui.widget(&cx, ids!(param2)).visible());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole 1 coordinates");
         if other_status { app.status(&mut cx, "Edit cancelled"); }
@@ -962,7 +963,7 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
+    assert_eq!(s.finish_modifier(evaluate(work).into()).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -999,7 +1000,7 @@ fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
+    assert_eq!(s.finish_modifier(evaluate(work).into()).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -1029,7 +1030,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     pick_face(&mut app.s,hole,top(&input),[-4.,10.,2.]);
     app.s.retain_visible_selection();
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
+    assert_eq!(app.s.finish_modifier(evaluate(work).into()).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
     assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
 }
@@ -1041,7 +1042,7 @@ fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice
     pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
     app.s = s;
     let (send, ready) = std::sync::mpsc::channel();
-    app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
+    app.s.modifier_worker = Some(solid_engine::TaskWorker::new(Box::new(MeshEngine::for_command()),
         Box::new(move || { let _ = send.send(()); })).unwrap());
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
     ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
@@ -1354,7 +1355,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     assert_eq!(app.s.selection,[h]);
     assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
+    assert_eq!(app.s.finish_modifier(evaluate(work).into()).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
 }
 
@@ -1437,7 +1438,7 @@ fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() 
     assert!(!app.commit_fields(&mut cx, None), "publishing coordinates is not typing into the fields");
     assert_eq!(app.s.doc.items(), before);
     let job = app.s.repick_job().unwrap();
-    app.apply_feature_reply(&mut cx, evaluate(job), State::modifier_reply);
+    app.apply_feature_reply(&mut cx, ModifierReply::Finish(evaluate(job).into()), State::modifier_reply);
     let notice = app.ui.label(&cx, ids!(status)).text();
     assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1. Kept the hole centre on the new face.");
     app.build_status(&mut cx, "Chamfer 1 failed. 2 features wait for it".into());
@@ -1459,7 +1460,7 @@ fn a_repaired_shell_names_its_new_opening_with_the_current_document_label() {
     s.accept_body(shell, Ok(input));
     pick_face(&mut s, shell, face as usize, point);
     let job = s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+    assert_eq!(s.finish_modifier(evaluate(job).into()).unwrap(),
         "Updated Shell 1. It moved from the top of Housing to the right of Housing.");
 }
 
@@ -1529,7 +1530,7 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     let before = s.doc.items().to_vec();
     pick_face(&mut s, hole, face(right), right.point);
     let job = s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+    assert_eq!(s.finish_modifier(evaluate(job).into()).unwrap(),
         "Updated Hole 1. It now uses the selected piece of the top of Box 1. Placed the hole centre at your click.");
     assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
     assert!(s.doc.undo());
@@ -1607,7 +1608,7 @@ fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() 
     let job = app.s.repick_job().unwrap();
     assert!(app
         .s
-        .finish_modifier(evaluate(job))
+        .finish_modifier(evaluate(job).into())
         .unwrap()
         .contains("Updated Chamfer 1"));
     let history = app.s.doc.build_history(c, &mut engine, &|| false).unwrap();
@@ -1759,7 +1760,7 @@ fn use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows() {
     state.accept_body(hole, Ok(stock));
     pick_face(&mut state, hole, top, [1., 5., 1.]);
     let work = state.repick_job().unwrap();
-    assert!(state.finish_modifier(evaluate(work)).unwrap().contains("Kept the hole centre"));
+    assert!(state.finish_modifier(evaluate(work).into()).unwrap().contains("Kept the hole centre"));
     let Kind::Hole { at, .. } = state.doc.item(hole).unwrap().kind else { unreachable!() };
     assert_eq!(at.point, expected, "Use Pick must keep the last axis the two edges placed");
 }

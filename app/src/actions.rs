@@ -300,8 +300,8 @@ impl App {
                 ViewportAction::Navigated(message) => {
                     self.view_status(cx, message);
                 }
-                ViewportAction::SketchPick { at, label, additive, projection } => {
-                    if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+                ViewportAction::SketchPick { at, label, additive, double, projection } => {
+                    if !(double && label.is_some()) && self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
                         self.dimension_at(cx, &projection, at, additive);
                         continue;
                     }
@@ -320,10 +320,9 @@ impl App {
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| projection.hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
                     let mut picked = false;
-                    let message = if let Some(message) = replacement { message } else if let Some(label) = label {
-                        self.s.pick_label_with(label as u32, additive, |g| {
-                            dimensions::prefer_point(Some(hit(g)?), datum)
-                        }).unwrap_or_else(str::to_owned)
+                    let open_label = double && !gathering && label.is_some() && replacement.is_none();
+                    let message = if let Some(message) = replacement { message } else if let Some(label) = label.filter(|_| open_label) {
+                        self.s.pick_sketch_label(label as u32, None, false).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
                         let source = !gathering && pick.is_none() && datum != Some(dimensions::Pick::Datum(solid_model::SketchDatum::Origin));
@@ -331,12 +330,20 @@ impl App {
                             self.s.pick_source_at(p, r, additive, datum.is_none())
                         })).flatten().unwrap_or_else(|| {
                             let hit = dimensions::prefer_point(pick, datum);
+                            if let Some(label) = label.filter(|_| !gathering && hit.is_none()) {
+                                return self.s.pick_sketch_label(label as u32, None, additive).unwrap_or_else(str::to_owned);
+                            }
                             if gathering && hit.is_none() { return "No sketch curve or point here.".into(); }
                             picked = hit.is_some();
                             self.s.select_sketch(hit, additive)
                         })
                     };
                     self.complete_sketch_pick(cx, message, picked);
+                    if open_label && self.s.editor.as_ref().is_some_and(|e| {
+                        matches!(e.picked.as_slice(), [dimensions::Pick::Label(id)] if label == Some(u64::from(*id)))
+                    }) {
+                        self.dimension_value_focus = true;
+                    }
                 }
                 ViewportAction::SketchClick {
                     point, raw, reach, additive, snap, double,

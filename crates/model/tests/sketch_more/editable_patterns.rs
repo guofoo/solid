@@ -10,6 +10,39 @@ fn row(count: [usize; 2], spacing: P2) -> SketchPatternLayout {
 }
 
 #[test]
+fn point_rows_and_mixed_rings_keep_points_separate_from_curve_centres_and_guides() {
+    use solid_model::SketchPatternMember::{Curve as C, Point as P};
+    let (mut doc, sketch) = part();
+    let point = doc.sketch_add_point(sketch, [12., -5.], &[]).unwrap();
+    let seed = circle(&mut doc, sketch, [8., 7.], 1.5);
+    let pivot = doc.sketch_datum(sketch, SketchDatum::Origin).unwrap();
+    let ring = |count| SketchPatternLayout::Ring { count, pivot };
+    let copies = doc.create_sketch_pattern_members(sketch, &[P(point), C(seed)], ring(3)).unwrap();
+    assert_eq!(doc.sketch_hole_points(sketch).len(), 3);
+    assert_eq!(doc.profile_of(sketch).unwrap().outlines.len(), 3);
+    let [C(_), P(rock), C(_), P(_)] = copies[..] else { panic!("{copies:?}"); };
+    assert_eq!(drawing(&doc, sketch).pattern_for_member(P(rock)).unwrap().id(), copies[0]);
+    let grown = doc.edit_sketch_pattern_members(sketch, copies[0], ring(4)).unwrap();
+    assert_eq!(grown[..4], copies);
+    assert_eq!(doc.sketch_hole_points(sketch).len(), 4);
+    assert_eq!(doc.profile_of(sketch).unwrap().outlines.len(), 4);
+    let revision = doc.revision();
+    assert!(doc.sketch_remove_points(sketch, &[rock]).unwrap_err().contains("linked point pattern"));
+    assert_eq!(doc.revision(), revision);
+    roundtrip(&doc);
+
+    let row_seed = doc.sketch_add_point(sketch, [33., 25.], &[]).unwrap();
+    let copies = doc.create_sketch_pattern_members(sketch, &[P(row_seed)], row([3, 2], [5., -6.])).unwrap();
+    assert_eq!(copies.len(), 5);
+    let [P(first), P(_), ..] = copies[..] else { panic!("{copies:?}"); };
+    point_near(xy(&doc, sketch, first), [38., 25.]);
+    let members = doc.edit_sketch_pattern_members(sketch, P(first), row([4, 2], [4., -8.])).unwrap();
+    assert!(copies.iter().all(|member| members.contains(member)));
+    point_near(xy(&doc, sketch, first), [37., 25.]);
+    roundtrip(&doc);
+}
+
+#[test]
 fn a_saved_grid_grows_and_shrinks_with_stable_copy_and_cap_ids() {
     let (mut doc, sketch) = part();
     let seed = circle(&mut doc, sketch, [-59., 18.], 3.);

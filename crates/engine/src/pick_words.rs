@@ -1,5 +1,5 @@
 //! One vocabulary for a pick on a built body and for its document reference.
-use crate::{PickName, SurfaceName};
+use crate::{PartDetails, PickName, SurfaceName};
 
 pub struct FaceWords {
     owner: String,
@@ -9,7 +9,13 @@ pub struct FaceWords {
 
 impl FaceWords {
     /// `up` is the outward normal's component along the document's vertical axis.
-    pub fn new(face: &SurfaceName, owner: String, curve: Option<String>, up: Option<f64>) -> Self {
+    pub fn new(
+        face: &SurfaceName,
+        owner: &str,
+        curve: Option<String>,
+        up: Option<f64>,
+        repeat_label: impl FnMut(u64) -> Option<String>,
+    ) -> Self {
         let role = match (face.role.as_str(), up) {
             ("top" | "bottom", Some(y)) if y > 1. - 1e-7 => "top",
             ("top" | "bottom", Some(y)) if y < -1. + 1e-7 => "bottom",
@@ -18,7 +24,7 @@ impl FaceWords {
             (role, _) => role,
         };
         Self {
-            owner,
+            owner: face.copy_label(owner, repeat_label),
             role: role.into(),
             curve,
         }
@@ -38,6 +44,17 @@ impl FaceWords {
 }
 
 impl PickName {
+    /// Render a saved pick against the current document, keeping its last description when an owner is gone.
+    pub fn saved_words(
+        &self,
+        face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
+    ) -> String {
+        self.words(face).unwrap_or_else(|| {
+            if self.description.ends_with(" (owner removed)") { self.description.clone() }
+            else { format!("{} (owner removed)", self.description) }
+        })
+    }
+
     pub fn words(
         &self,
         mut face: impl FnMut(&SurfaceName, Option<&str>) -> Option<FaceWords>,
@@ -69,5 +86,31 @@ impl PickName {
             )),
             _ => None,
         }
+    }
+}
+
+pub(crate) fn copy_label<S: AsRef<str>>(
+    owner: &str,
+    copies: impl IntoIterator<Item = (u64, u32)>,
+    mut name: impl FnMut(u64) -> Option<S>,
+) -> String {
+    let mut text = owner.to_owned();
+    for (repeat, copy) in copies {
+        if let Some(repeat) = name(repeat) {
+            text.push_str(&format!(", copy {copy} of {}", repeat.as_ref()));
+        }
+    }
+    text
+}
+
+impl PartDetails<'_> {
+    pub fn origin_words<'a>(&self, mut name: impl FnMut(u64) -> Option<&'a str>) -> Option<String> {
+        let [a, b] = self.makers?;
+        let [Some(first), Some(second)] = [name(a), name(b)] else { return None };
+        Some(if a == b {
+            format!("of {}", copy_label(first, self.copies.iter().copied(), name))
+        } else {
+            format!("between {first} and {second}")
+        })
     }
 }

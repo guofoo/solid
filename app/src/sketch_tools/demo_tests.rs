@@ -94,9 +94,10 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     assert!(s.constrain_picked(Command::Fix).contains("already fixed"));
     assert_eq!(dof(&s), 0);
     draw(&mut s, SketchTool::Circle, &[[15., 15.]], Some("10"));
-    assert_eq!(dof(&s), 3);
+    assert_eq!(dof(&s), 2);
+    s.select_sketch(Some(Pick::Curve(5)), false);
+    assert!(s.constrain_picked(Command::Dimension).starts_with("The driving dimension is redundant"));
     for (picks, left) in [
-        (vec![Pick::Curve(5)], 2),
         (vec![Pick::Point(6), Pick::Curve(4)], 1),
         (vec![Pick::Point(6), Pick::Curve(1)], 0),
     ] {
@@ -154,7 +155,7 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
         s.pick_sketch_at(p, 0.1, false);
         assert_eq!(s.sketch_fillet("8"), "Corner rounded at 8 mm. Change Value to resize it");
     }
-    let msg = draw(&mut s, SketchTool::Slot, &[[20., 20.], [40., 20.]], Some("6"));
+    let msg = draw(&mut s, SketchTool::Slot, &[[20., 20.], [40., 20.], [20., 23.]], None);
     assert_eq!(msg, "Slot added: 2 horizontal, 4 tangent, 1 parallel");
     let g = s.doc.sketch_geometry(id).unwrap();
     let edges = &features::sketch(&s.doc, id).unwrap().outlines[1].1;
@@ -171,13 +172,12 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     near(mesh_volume(&s, s.selection[0]), area * 10., 3.);
 
     s.new_sketch(Plane::Xy);
-    let ring = s.selection[0];
     draw(&mut s, SketchTool::Line, &[[12., 0.], [22., 0.], [22., 10.], [12., 10.], [12., 0.]], None);
     assert_eq!(draw(&mut s, SketchTool::Centreline, &[[2., 0.], [2., 10.]], None), "Centreline added: 1 vertical");
     s.finish_sketch();
     let job = s.revolve_job().unwrap();
-    let built = MeshEngine::new().build(&job.bodies[0].1);
-    let msg = s.finish_revolve(solid_engine::Built { revision: job.revision, bodies: vec![(ring, built)] }).unwrap();
+    let reply = job.build(&mut MeshEngine::new(), &|| false);
+    let msg = s.finish_revolve(reply).unwrap();
     assert!(msg.starts_with("Created"), "{msg}");
     let ring_volume = PI * (20. * 20. - 10. * 10.) * 10.;
     near(mesh_volume(&s, s.selection[0]), ring_volume, 0.002 * ring_volume);

@@ -69,15 +69,14 @@ impl Inspector {
             let at = body
                 .and_then(|body| {
                     let mesh = &s.bodies.get(&body.id)?.mesh;
-                    let surface = mesh.face_names.iter().zip(&mesh.face_info).find(|(name, _)| {
-                        name.as_ref().is_some_and(|n| n.faces.iter().any(|f| f.item == item.id))
-                    });
+                    let surface = mesh.faces_made_by(|maker| maker == item.id)
+                        .find_map(|face| mesh.face(face));
                     Some(apply(
                         &s.scene_matrix(body),
-                        surface.map_or(mesh.centre, |(_, face)| face.middle),
+                        surface.map_or(mesh.centre, |face| face.middle),
                     ))
                 })
-                .unwrap_or_else(|| apply(&features::world_matrix(&s.doc, item.id), [0.; 3]));
+                .unwrap_or_else(|| apply(&s.doc.world_matrix(item.id), [0.; 3]));
             let stock_feature = s.doc.parent_of(item.id).and_then(|id| {
                 let settings = s.doc.extrusion_settings(id)?;
                 (settings.tool == item.id).then_some((id, settings))

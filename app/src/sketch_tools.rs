@@ -52,6 +52,7 @@ pub struct Drawing {
     completed: Option<Box<Drawing>>,
     completed_by_click: bool,
     free_return: bool,
+    typed_size: bool,
     line_sizes: Vec<(usize, f64, Option<f64>)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
@@ -275,7 +276,11 @@ impl Drawing {
         if self.tool == SketchTool::Slot {
             let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
             return match read_value(text, Quantity::Length) {
-                Ok(width) => self.slot(a, b, width),
+                Ok(width) => {
+                    let effect = self.slot(a, b, width);
+                    if let Some(draft) = &mut self.completed { draft.typed_size = true; }
+                    effect
+                }
                 Err(error) => Effect::Say(error.explain(text, || "Enter a positive slot width".into())),
             };
         }
@@ -312,7 +317,9 @@ impl Drawing {
             }
             _ => return Effect::Say("Size applies to Line, Rectangle, Circle and Slot".into()),
         };
-        self.complete(outline)
+        let effect = self.complete(outline);
+        if let Some(draft) = &mut self.completed { draft.typed_size = true; }
+        effect
     }
 
     pub fn status(&self) -> String {
@@ -377,7 +384,7 @@ impl Drawing {
                 }
             } else if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
                 if let Some(&b) = self.corners.get(1) {
-                    profile.outlines.push(slot_outline(a, b, slot_width(a, b, p)));
+                    profile.outlines.push(solid_model::Document::slot_outline(a, b, slot_width(a, b, p)));
                 } else {
                     preview_segment(&mut profile, a, &Segment::Line { to: p });
                 }
@@ -413,18 +420,6 @@ impl Drawing {
 
 fn slot_width(a: P2, b: P2, p: P2) -> f64 {
     2. * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])).abs() / distance(a, b)
-}
-
-fn slot_outline(a: P2, b: P2, width: f64) -> Outline {
-    let scale = width / (2. * distance(a, b));
-    let (u, v) = ((b[0] - a[0]) * scale, (b[1] - a[1]) * scale);
-    let start = [a[0] + v, a[1] - u];
-    Outline::Path { start, segments: vec![
-        Segment::Line { to: [b[0] + v, b[1] - u] },
-        Segment::Arc { through: [b[0] + u, b[1] + v], to: [b[0] - v, b[1] + u] },
-        Segment::Line { to: [a[0] - v, a[1] + u] },
-        Segment::Arc { through: [a[0] - u, a[1] - v], to: start },
-    ] }
 }
 
 // Each piece is open, so the rubber band has no implicit closing chord or fill.

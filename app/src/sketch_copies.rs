@@ -1,7 +1,7 @@
 //! Sketch-local copies operate on the ordered picks in the active sketch.
 use super::*;
 use dimensions::Pick;
-use solid_model::{SketchPatternLayout, SketchRowDirection};
+use solid_model::{SketchPatternLayout, SketchPatternMember, SketchRowDirection};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CopyTool {
@@ -16,8 +16,8 @@ impl CopyTool {
         match self {
             Self::Offset => "Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return",
             Self::Mirror => "Pick curves and a sketch axis or centreline, or pick a straight mirror line last",
-            Self::Row => "Pick curves to copy, then choose Apply Row. For Line, pick the direction line last",
-            Self::Ring => "Pick curves and a centre point, then choose Apply Ring",
+            Self::Row => "Pick curves to copy or free-standing points, then choose Apply Row. For Line, pick the direction line last",
+            Self::Ring => "Pick curves or free-standing points, then pick the origin or a curve point as the centre. Choose Apply Ring",
         }
     }
 }
@@ -89,10 +89,9 @@ impl State {
             let mut curves = Vec::new();
             let mut points = Vec::new();
             for &pick in &e.picked {
-                if tool == CopyTool::Row && matches!(pick, Pick::Point(_) | Pick::Datum(solid_model::SketchDatum::Origin)) {
-                    return Err("Sketch Row copies curves. Clear the point from the selection, then choose Apply Row.".into());
-                }
                 let pick = match (tool, pick) {
+                    (CopyTool::Row, Pick::Datum(solid_model::SketchDatum::Origin)) =>
+                        return Err("The origin is a datum. Pick a free-standing point or curve to copy.".into()),
                     (CopyTool::Mirror, Pick::Datum(_)) | (CopyTool::Ring, Pick::Datum(solid_model::SketchDatum::Origin)) =>
                         pick.materialize(doc, e.id)?,
                     _ => pick,
@@ -103,15 +102,18 @@ impl State {
                     _ => return Err(tool.hint().into()),
                 }
             }
-            if tool == CopyTool::Ring && !points.is_empty() && (points.len() > 1 || curves.is_empty()) {
-                return Err("Sketch Ring copies curves. Pick drawing curves and keep just one point as the ring centre.".into());
-            }
-            if curves.is_empty() { return Err(tool.hint().into()); }
+            let members = |curves: Vec<_>, points: Vec<_>| {
+                curves.into_iter().map(SketchPatternMember::Curve)
+                    .chain(points.into_iter().map(SketchPatternMember::Point)).collect::<Vec<_>>()
+            };
+            let curve_copies = |result: Result<Vec<u32>, String>| {
+                result.map(|ids| ids.into_iter().map(SketchPatternMember::Curve).collect::<Vec<_>>())
+            };
             match (tool, input) {
                 (CopyTool::Offset, CopyInput::Size(size)) if points.is_empty() => {
-                    doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?)
+                    curve_copies(doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?))
                 }
-                (CopyTool::Mirror, _) if points.is_empty() => {
+                (CopyTool::Mirror, _) if points.is_empty() && !curves.is_empty() => {
                     let sk = features::sketch(doc, e.id).unwrap();
                     let mut axes = curves.iter().copied().filter(|&id| sk.is_construction(id));
                     let axis = match (axes.next(), axes.next()) {
@@ -119,29 +121,38 @@ impl State {
                         (Some(axis), None) => { curves.retain(|&id| id != axis); axis }
                         _ => return Err("Pick one mirror axis".into()),
                     };
-                    doc.sketch_mirror(e.id, &curves, axis)
+                    curve_copies(doc.sketch_mirror(e.id, &curves, axis))
                 }
-                (CopyTool::Row, _) if points.is_empty() => {
+                (CopyTool::Row, _) => {
                     let (count, spacing, axis) = input.row()?;
                     let direction = match axis.to_ascii_lowercase().as_str() {
                         "x" => SketchRowDirection::X,
                         "y" => SketchRowDirection::Y,
-                        "line" if curves.len() > 1 => SketchRowDirection::Line(curves.pop().unwrap()),
-                        "line" => return Err("Pick the direction line last, after the curves to copy".into()),
+                        "line" if curves.len() > 1 || !curves.is_empty() && !points.is_empty() => {
+                            let Some(Pick::Curve(last)) = e.picked.last() else {
+                                return Err("Pick the direction line last, after the points or curves to copy".into());
+                            };
+                            debug_assert_eq!(curves.last(), Some(last));
+                            SketchRowDirection::Line(curves.pop().unwrap())
+                        }
+                        "line" => return Err("Pick the direction line last, after the points or curves to copy".into()),
                         _ => return Err("Enter X, Y or Line for the row direction".into()),
                     };
                     let (second, second_spacing) = match input {
                         CopyInput::RowFields { second: count, second_spacing, .. } => (count, second_spacing),
                         CopyInput::Size(_) => (1, 10.),
                     };
-                    doc.create_sketch_pattern(e.id, &curves, SketchPatternLayout::Row {
+                    doc.create_sketch_pattern_members(e.id, &members(curves, points), SketchPatternLayout::Row {
                         direction, count: [count, second], spacing: [spacing, second_spacing],
                     })
                 }
-                (CopyTool::Ring, CopyInput::Size(size)) if points.len() == 1 => {
+                (CopyTool::Ring, CopyInput::Size(size)) if !points.is_empty() => {
                     let count = read_value(size, Quantity::Count)
                         .map_err(|e| e.explain(size, || "Count must be a whole number from 2 to 200".into()))?;
-                    doc.sketch_ring(e.id, &curves, count as usize, points[0])
+                    let sk = features::sketch(doc, e.id).unwrap();
+                    let centre = points.iter().position(|&p| sk.is_datum_point(p)).unwrap_or(points.len() - 1);
+                    let pivot = points.remove(centre);
+                    doc.create_sketch_pattern_members(e.id, &members(curves, points), SketchPatternLayout::Ring { count: count as usize, pivot })
                 }
                 _ => Err(tool.hint().into()),
             }
@@ -154,15 +165,26 @@ impl State {
         match result {
             Ok(new) => {
                 e.pending_copy = None;
-                e.picked = new.iter().map(|&id| Pick::Curve(id)).collect();
-                format!(
-                    "Created {} linked sketch curve{}",
-                    new.len(),
-                    if new.len() == 1 { "" } else { "s" }
-                )
+                e.picked = new.iter().copied().map(member_pick).collect();
+                let points = new.iter().filter(|m| matches!(m, SketchPatternMember::Point(_))).count();
+                let curves = new.len() - points;
+                let label = |number, name| format!("{number} {name}{}", if number == 1 { "" } else { "s" });
+                let members = match (curves, points) {
+                    (_, 0) => label(curves, "linked sketch curve"),
+                    (0, _) => label(points, "linked sketch point"),
+                    _ => format!("{} and {}", label(curves, "linked sketch curve"), label(points, "linked sketch point")),
+                };
+                format!("Created {members}")
             }
             Err(message) => message,
         }
+    }
+}
+
+fn member_pick(member: SketchPatternMember) -> Pick {
+    match member {
+        SketchPatternMember::Point(p) => Pick::Point(p),
+        SketchPatternMember::Curve(c) => Pick::Curve(c),
     }
 }
 

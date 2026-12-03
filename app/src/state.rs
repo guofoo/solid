@@ -1,6 +1,7 @@
 //! What the window knows about the document and the work in flight: `State` and its small types.
 
 use super::*;
+use solid_engine::rotation;
 
 /// A built body: the engine's mesh, and the same triangles in the view's form.
 pub(crate) struct BuiltBody {
@@ -167,14 +168,14 @@ pub(crate) struct State {
     pub(crate) nested_worker: Option<DisplayWorker>,
     pub(crate) failed_worker: Option<Worker>,
     pub(crate) history: history::History,
-    pub(crate) modifier_worker: Option<Worker>,
+    pub(crate) modifier_worker: Option<TaskWorker<patterns::ModifierReply>>,
     pub(crate) modifier_request: u64,
     pub(crate) pending_modifier: Option<finish::PendingModifier>,
     pub(crate) repair_view: Option<ItemId>,
     pub(crate) rollback: Option<ItemId>,
     pub(crate) rollback_sketches: Vec<ItemId>,
-    pub(crate) extrusion_worker: Option<Worker>,
-    pub(crate) revolve_worker: Option<Worker>,
+    pub(crate) extrusion_worker: Option<TaskWorker<features::ExtrusionReply>>,
+    pub(crate) revolve_worker: Option<TaskWorker<features::RevolveReply>>,
     pub(crate) pending_revolve: Option<(u64, ItemId)>,
     /// Revolve waits for its axis (N-088), and the axis chosen for it.
     pub(crate) revolve_ask: Option<revolve_axis::RevolveAsk>,
@@ -182,7 +183,7 @@ pub(crate) struct State {
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
     pub(crate) mirror_pick: Option<patterns::MirrorPick>,
-    pub(crate) section_worker: Option<Worker>,
+    pub(crate) section_worker: Option<TaskWorker<sections::SectionReply>>,
     pub(crate) section_request: u64,
     pub(crate) pending_sections: Option<sections::Pending>,
     pub(crate) hole_inputs: HashMap<ItemId, Arc<Mesh>>,
@@ -314,7 +315,7 @@ impl State {
     }
 
     pub(crate) fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
-        if self.repair_inputs().contains(&item.id) { features::world_matrix(&self.doc,item.id) }
+        if self.repair_inputs().contains(&item.id) { self.doc.world_matrix(item.id) }
         else { solid_engine::placement_matrix(item.position,item.rotation) }
     }
 
@@ -379,12 +380,12 @@ impl State {
             self.restore_drag_placements();
             return;
         }
-        let turn = rotate::about_axis(axis, degrees);
+        let turn = rotation::about_axis(axis, degrees);
         let pivot = self.drag_pivot;
         for start in starts {
-            let rotation = rotate::angles_of(&rotate::mul(&turn, &rotate::matrix_of(start.rotation)));
+            let rotation = rotation::angles_of(&rotation::mul(&turn, &rotation::matrix_of(start.rotation)));
             let arm = [start.position[0] - pivot[0], start.position[1] - pivot[1], start.position[2] - pivot[2]];
-            let arm = rotate::apply(&turn, arm);
+            let arm = rotation::apply(&turn, arm);
             self.doc.set_rotation(start.id, rotation);
             self.doc.set_position(start.id, [pivot[0] + arm[0], pivot[1] + arm[1], pivot[2] + arm[2]]);
         }
