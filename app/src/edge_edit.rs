@@ -133,3 +133,131 @@ impl App {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tests::widget_tree_without_a_window;
+    use solid_engine::Engine;
+
+    const TOP_FRONT: [f64; 3] = [0., 10., 15.];
+    const TOP_RIGHT: [f64; 3] = [20., 10., 0.];
+
+    /// A box with a Fillet on its top front edge, and the box before the Fillet built.
+    fn filleted(app: &mut App) -> (ItemId, ItemId) {
+        let b = app.s.doc.add(ShapeKind::Box);
+        let f = app.s.doc.fillet(b, 2., vec![TOP_FRONT]).unwrap();
+        built_input(app, b);
+        app.s.selection = vec![f];
+        (b, f)
+    }
+
+    fn built_input(app: &mut App, b: ItemId) {
+        let mesh = MeshEngine::new().build(&app.s.doc.solid_of(b).unwrap()).unwrap();
+        app.s.bodies.insert(b, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
+    }
+
+    fn edge(app: &App, body: ItemId, at: [f64; 3]) -> PickedPart {
+        let id = app.s.bodies[&body].mesh.edge_at(at).unwrap();
+        PickedPart { body, part: Part::Edge(id), point: at, normal: [0., 1., 0.] }
+    }
+
+    fn status(app: &App, cx: &Cx) -> String { app.ui.label(cx, ids!(status)).text() }
+
+    #[test]
+    fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_last() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (b, f) = filleted(&mut app);
+        let revision = app.s.doc.revision();
+        app.command(&mut cx, Command::EditEdges);
+        assert!(status(&app, &cx).starts_with("Fillet 1: 1 edge. Click an edge to add it"));
+        assert_eq!(app.s.picks.len(), 1);
+        assert_eq!(app.s.repair_input(), Some(b), "the view shows the box before the Fillet");
+        assert_eq!(app.ui.label(&cx, ids!(edges_count)).text(), "1 edge");
+        assert!(app.ui.widget(&cx, ids!(finish_edges)).visible());
+        let right = edge(&app, b, TOP_RIGHT);
+        app.command(&mut cx, Command::Part(Some(right), false));
+        assert!(status(&app, &cx).starts_with("Added "), "{}", status(&app, &cx));
+        assert_eq!(app.ui.label(&cx, ids!(edges_count)).text(), "2 edges");
+        app.command(&mut cx, Command::Part(Some(right), false));
+        assert!(status(&app, &cx).starts_with("Took away "));
+        assert_eq!(app.s.picks.len(), 1);
+        let front = edge(&app, b, TOP_FRONT);
+        app.command(&mut cx, Command::Part(Some(front), false));
+        assert_eq!(status(&app, &cx), "A Fillet needs an edge, so Fillet 1 keeps this one. Delete removes Fillet 1");
+        assert_eq!(app.s.picks.len(), 1);
+        // A face, or another part, is refused in words.
+        let face = PickedPart { part: Part::Face(0), ..front };
+        app.command(&mut cx, Command::Part(Some(face), false));
+        assert_eq!(status(&app, &cx), "Click an edge: Fillet 1 rounds edges");
+        app.command(&mut cx, Command::Part(Some(PickedPart { body: f + 100, ..right }), false));
+        assert!(status(&app, &cx).starts_with("That edge is on another part"));
+        // The same edge added and taken away: Finish makes no edit.
+        app.command(&mut cx, Command::FinishEdges);
+        assert_eq!(status(&app, &cx), "Fillet 1 keeps its 1 edge: nothing changed");
+        assert!(app.s.edge_edit.is_none() && app.s.repair_view.is_none() && app.s.picks.is_empty());
+        assert_eq!(app.s.doc.revision(), revision);
+    }
+
+    #[test]
+    fn escape_cancel_or_another_command_keeps_the_feature_as_it_was() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (b, _) = filleted(&mut app);
+        let before = app.s.doc.items().to_vec();
+        for way in 0..3 {
+            built_input(&mut app, b);
+            app.command(&mut cx, Command::EditEdges);
+            let right = edge(&app, b, TOP_RIGHT);
+            app.command(&mut cx, Command::Part(Some(right), false));
+            match way {
+                0 => app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+                    key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
+                })),
+                1 => { app.command(&mut cx, Command::CancelEdges); }
+                _ => { app.command(&mut cx, Command::Fit); assert!(app.s.edge_edit.is_some()); app.command(&mut cx, Command::Suppress(true)); }
+            }
+            assert!(app.s.edge_edit.is_none(), "way {way}");
+            if way < 2 {
+                assert_eq!(status(&app, &cx), "Fillet 1 kept its edges");
+                assert_eq!(app.s.doc.items(), before.as_slice());
+            }
+        }
+    }
+
+    #[test]
+    fn a_rolled_back_fillet_says_how_to_change_its_edges() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (b, f) = filleted(&mut app);
+        app.s.rollback = Some(f);
+        app.s.selection = vec![f];
+        let message = app.s.start_edge_edit();
+        assert!(message.contains("Roll Forward"), "{message}");
+        assert!(app.s.edge_edit.is_none());
+        app.s.rollback = None;
+        app.s.selection = vec![b];
+        assert_eq!(app.s.start_edge_edit(), "Select one Fillet or Chamfer, then press Edges");
+        let _ = &mut cx;
+    }
+
+    #[test]
+    fn finish_applies_the_new_set_as_one_edit_that_one_undo_takes_back() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let (b, f) = filleted(&mut app);
+        app.command(&mut cx, Command::EditEdges);
+        let right = edge(&app, b, TOP_RIGHT);
+        app.command(&mut cx, Command::Part(Some(right), false));
+        app.command(&mut cx, Command::FinishEdges);
+        assert!(status(&app, &cx).starts_with("Building Fillet 1 with 2 edges"), "{}", status(&app, &cx));
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.s.edge_edit.is_some() {
+            assert!(std::time::Instant::now() < until, "waiting for the Fillet's new edges to be checked");
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(status(&app, &cx), "Fillet 1 now has 2 edges");
+        assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
+        assert_eq!(app.s.selection, [f]);
+        app.command(&mut cx, Command::Undo);
+        assert_eq!(app.s.doc.finish_edges(f).unwrap().points, [TOP_FRONT]);
+    }
+}
