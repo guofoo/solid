@@ -369,6 +369,12 @@ impl App {
             return true;
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
+        if self.s.selection.is_empty() && self.s.picks.is_empty() && pick.revision == self.s.doc.revision() {
+            // Nothing picked yet: the tool asks once for its first pick and stays open.
+            self.s.feature_pick = Some(pick);
+            self.status(cx, pick.tool.next_pick(&self.s));
+            return true;
+        }
         if pick.revision != self.s.doc.revision() {
             self.status(cx, "The document changed. Start the feature again.");
             self.document_changed(cx);

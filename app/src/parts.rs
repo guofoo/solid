@@ -98,8 +98,17 @@ impl State {
             self.unmapped_view_rows.clear();
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
+            // The same part clicked again leaves the picks. A part that came into the selection
+            // only with its picks leaves with the last of them, so the selection never falls to
+            // the part's last row (review H, finding 7).
+            let words = self.part_words(&hit).unwrap_or_else(|_| "the pick".into());
             self.picks.remove(i);
-            return self.picked_status();
+            if self.part_owners.contains(&owner) && !self.picks.iter().any(|p| p.body == hit.body) {
+                self.part_owners.remove(&owner);
+                self.selection.retain(|&id| id != owner);
+            }
+            let removed = format!("Removed {words} from the picks");
+            return if self.selection.is_empty() { removed } else { format!("{removed}. {}", self.picked_status()) };
         }
         if !self.selection.contains(&owner) {
             self.part_owners.insert(owner);
@@ -119,7 +128,7 @@ impl State {
     }
 
     /// What a click on this part would pick, in the document's words.
-    fn part_words(&self, hit: &PickedPart) -> Result<String, &'static str> {
+    pub(crate) fn part_words(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let pick = self.doc.picked_surface(item, mesh, hit.mesh_hit())?;
         let kind = match pick.details.geometry {
@@ -904,7 +913,7 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
         let remaining = s.picks[0];
         let Part::Face(index) = remaining.part else { unreachable!() };
         assert_eq!(s.pick_part(Some(hit), true),
-            format!("Selected {}", mesh.face_description(index as usize).unwrap()));
+            format!("Removed {name} from the picks. Selected {}", mesh.face_description(index as usize).unwrap()));
         assert_eq!(s.pick_part(None, false), "Nothing selected");
         s.picks.clear();
         s.clear_measurement();

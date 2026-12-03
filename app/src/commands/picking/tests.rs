@@ -531,3 +531,41 @@ fn a_round_rim_is_refused_at_the_click_and_the_tool_keeps_its_picks() {
     assert!(app.s.pending_pattern.is_none());
     assert_eq!(app.s.doc.to_json(), before);
 }
+
+/// Review H, finding 7: the same edge clicked twice in a command-first Fillet leaves the picks,
+/// says so, and the selection does not fall to the part's last row; Return with nothing picked
+/// asks once; a flat face clicked twice in Mirror leaves the row picked before it.
+#[test]
+fn the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    let edge = PickedPart { body: f.body, part: Part::Edge(0), point: f.mesh.edge_info[0].middle, normal: [0.; 3] };
+    let words = app.s.part_words(&edge).unwrap();
+    let fillet = FeaturePicker::Finish(Finish::Fillet);
+    app.command(&mut cx, Command::Finish(Finish::Fillet));
+    for _ in 0..2 { app.command(&mut cx, Command::Part(Some(edge), false)); }
+    assert!(app.s.picks.is_empty() && app.s.selection.is_empty(), "{:?}", app.s.selection);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Removed {words} from the picks. {}", fillet.next_pick(&app.s)));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), fillet.next_pick(&app.s));
+    assert!(app.s.feature_pick.is_some_and(|p| p.tool == fillet));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+
+    // Mirror: a row, then a flat face twice: the row stays, alone.
+    let top = f.mesh.face_info.iter().position(|face| face.normal == Some([0., 1., 0.])).unwrap();
+    let face = PickedPart { body: f.body, part: Part::Face(top as u32), point: f.mesh.face_info[top].middle, normal: [0., 1., 0.] };
+    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+    app.command(&mut cx, Command::Pick(Some(f.sketch), false));
+    for _ in 0..2 { app.command(&mut cx, Command::Part(Some(face), false)); }
+    assert_eq!(app.s.selection, [f.sketch]);
+    assert!(app.s.picks.is_empty());
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Removed "));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+
+    // Select first, the neighbour: a part selected by its row keeps its row when the edge
+    // Shift-clicked on it is Shift-clicked off.
+    app.command(&mut cx, Command::Pick(Some(f.body), false));
+    for _ in 0..2 { app.command(&mut cx, Command::Part(Some(edge), true)); }
+    assert_eq!(app.s.selection, [f.body]);
+    assert!(app.s.picks.is_empty());
+}
