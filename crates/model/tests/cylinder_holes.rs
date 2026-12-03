@@ -441,3 +441,37 @@ fn noncylindrical_surfaces_keep_the_plane_workflow_and_round_entries_need_no_sea
         assert!(!doc.set_hole_spec(hole, seat, diameter, None));
     }
 }
+
+#[test]
+fn the_drill_can_cross_the_seam_between_two_cylindrical_side_faces() {
+    use solid_engine::{Outline, Plane, Segment};
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(Plane::Xy);
+    let radius = 20.;
+    let height = 30.;
+    doc.sketch_add(sketch, Outline::Path {
+        start: [radius, 0.],
+        segments: vec![
+            Segment::Arc { through: [0., radius], to: [-radius, 0.] },
+            Segment::Arc { through: [0., -radius], to: [radius, 0.] },
+        ],
+    }).unwrap();
+    let body = doc.extrude(sketch, height).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = build(&mut engine, &doc, body);
+    let picked_on = |y: f64| {
+        let x = (radius * radius - y * y).sqrt();
+        pick(&stock, [x, y, height / 2.], [x / radius, y / radius, 0.])
+    };
+    let above = picked_on(0.5);
+    let below = picked_on(-0.5);
+    assert_ne!(above.face, below.face);
+    assert_eq!(above.guide.zero_direction, "local +X");
+    let hole = doc.hole_on_cylinder(body, above, 4.).unwrap();
+    let mut at = doc.cylinder_hole(hole).unwrap();
+    at.angle = 0.;
+    assert!(doc.set_cylinder_hole(hole, at));
+    assert!(doc.set_hole(hole, 4., Some(6.)));
+    let removed = half_steinmetz(radius, 2.) + PI * 4. * (6. - radius);
+    near(build(&mut engine, &doc, hole).volume, stock.volume - removed);
+}
