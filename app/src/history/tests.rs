@@ -611,7 +611,7 @@ fn refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_wait
     s.nested_job().unwrap();
     let rows = s.tree_rows();
     assert_eq!(rows.iter().find(|r| r.id == sketch).unwrap().name, "Sketch 1 (failed)");
-    assert_eq!(rows.iter().find(|r| r.id == tool).unwrap().name, "Extrude 1 (waiting)");
+    assert_eq!(rows.iter().find(|r| r.id == tool).unwrap().name, "Extrude 1 (waiting for Sketch 1)");
 }
 
 #[test]

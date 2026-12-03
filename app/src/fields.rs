@@ -111,9 +111,10 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
         return dimensions::with_state(doc, id, message);
     }
     if matches!(field, Field::PartName) {
-        if text.is_empty() { return format!("Name cannot be empty. Kept {}", doc.part_name(id).unwrap_or_default()); }
-        doc.rename_part(id, text);
-        return format!("Renamed part to {text}");
+        return match doc.rename_part_row(id, text) {
+            Ok(()) => format!("Renamed part to {}", text.trim()),
+            Err(reason) => reason,
+        };
     }
     if matches!(field, Field::ExtrusionEnd) {
         return extrusion_ends::edit_end(doc, id, text, None);

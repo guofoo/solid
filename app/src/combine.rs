@@ -219,8 +219,10 @@ impl State {
     // through its stock, so a broken tool cannot block that branch.
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
-        if let Some(support)=self.doc.sketch_attachment(id).and_then(|a|self.doc.item(a.target)) {
-            inputs.push(support);
+        // A sketch's face or plane and a plane's faces are supports: a failure under one is
+        // waited for, not the sketch's or the plane's own (review I, finding 7).
+        for support in self.doc.support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
+            if !inputs.iter().any(|i| i.id == support.id) { inputs.push(support); }
         }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
         inputs
@@ -362,12 +364,15 @@ impl State {
                     } else if self.failures.contains_key(&item.id) {
                         if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
                         // A feature that waits for a failed input is checked while the round runs.
-                        else if self.failed_input(item.id).is_some() {
+                        else if let Some(cause) = self.failed_input(item.id) {
                             if self.history.row(item.id).is_none() && self.part_round_running(item.id) { format!("{} (checking)",item.name) }
-                            else { format!("{} (waiting)",item.name) }
+                            else { format!("{} (waiting for {})", item.name, cause.name) }
                         }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
+                    } else if self.own_build_out(item) {
+                        // From the round's first moment until its own answer is in (review I, finding 11).
+                        format!("{} (checking)", item.name)
                     } else if let Some(why) = self.exact_given_up(item.id) {
                         format!("{} (not exact: {why})", item.name)
                     } else if let Kind::Hole { spec, diameter, .. } = item.kind {
@@ -384,6 +389,15 @@ impl State {
             }
         }
         rows
+    }
+
+    /// A feature inside a part whose own build is out in this round. The part's last row says
+    /// so with its note (`feature_building`); every other row says "(checking)", by the same
+    /// rule as `part_round_running`: it has not answered yet.
+    fn own_build_out(&self, item: &Item) -> bool {
+        !item.suppressed && item.shape().is_none() && !matches!(item.kind, Kind::Imported(_))
+            && self.nested_builds.pending.contains(&item.id)
+            && (self.doc.parent_of(item.id).is_some() || item.reference_plane().is_some())
     }
 
     fn feature_building(&self, item: &Item) -> bool {

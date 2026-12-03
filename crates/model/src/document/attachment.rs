@@ -48,6 +48,12 @@ impl Item {
 }
 
 impl Document {
+    /// What this item stands on besides its inputs: a sketch's face or plane, a plane's faces.
+    /// What it waits for when one of them did not build (review I, finding 7).
+    pub fn support_ids(&self, id: ItemId) -> Vec<ItemId> {
+        self.item(id).map(|item| item.reference_ids().collect()).unwrap_or_default()
+    }
+
     pub fn sketch_attachment(&self, id: ItemId) -> Option<&SketchAttachment> {
         self.item(id)?.sketch()?.attachment.as_deref()
     }
