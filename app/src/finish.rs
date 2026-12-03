@@ -477,6 +477,27 @@ impl State {
         if body != pending.body || !pending.current(self) {
             return None;
         }
+        // Edges on a Fillet or a Chamfer (N-091): the new set is applied as one edit even when it
+        // cannot be built; the feature then fails with its reason and passes its body on (N-050).
+        if pending.repair && self.edge_edit.as_ref().is_some_and(|e| e.id == body && e.submitted) {
+            let edges = self.doc.finish_edges(body)?;
+            let count = self.picks.len();
+            let (names, failure) = match result {
+                Ok(checked) => (checked.picks, None),
+                Err(err) => (pending.names, Some(err.message)),
+            };
+            if !self.doc.apply_repick(body, &pending.modifier.pick(), names) {
+                return Some("The feature could not use those edges".into());
+            }
+            self.edge_edit = None;
+            self.picks.clear();
+            self.part_owners.clear();
+            self.repair_view = None;
+            return Some(match failure {
+                None => edges.applied(count),
+                Some(reason) => edges.applied_failed(count, &reason),
+            });
+        }
         let checked = match result {
             Ok(checked) => Some(checked),
             // Time never decides whether a feature exists (N-088): a check given up for time

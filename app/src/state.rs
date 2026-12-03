@@ -89,6 +89,12 @@ pub(crate) enum Command {
     Duplicate,
     Delete,
     DeletePart,
+    /// The answer to Delete's question: yes removes every row it named.
+    AnswerDelete(crate::delete_question::DeleteAnswer),
+    /// Edges on a Fillet or a Chamfer: change which edges it has (N-091).
+    EditEdges,
+    FinishEdges,
+    CancelEdges,
     SelectAll,
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
@@ -185,6 +191,10 @@ pub(crate) struct State {
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
     pub(crate) mirror_pick: Option<patterns::MirrorPick>,
+    /// Delete asks before it removes what is built on the selection (N-091).
+    pub(crate) delete_question: Option<solid_model::DeletePlan>,
+    /// Edges pressed on a Fillet or a Chamfer (N-091).
+    pub(crate) edge_edit: Option<crate::edge_edit::EdgeEdit>,
     /// Plane pressed with nothing picked waits for its reference (N-087, N-090): the revision.
     pub(crate) plane_pick: Option<u64>,
     pub(crate) section_worker: Option<TaskWorker<sections::SectionReply>>,
@@ -223,6 +233,7 @@ pub(crate) struct State {
 
 impl State {
     pub(crate) fn selected_repair(&self) -> Option<ItemId> {
+        if let Some(edit) = self.edge_edit.as_ref().filter(|e| self.selection == [e.id]) { return Some(edit.id); }
         if self.rollback.is_some() { return None; }
         let [id] = self.selection[..] else { return None };
         if self.headings.contains(&id) { return None; }
@@ -408,6 +419,7 @@ impl State {
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.check_rollback_selection();
+        if self.edge_edit.as_ref().is_some_and(|e| self.selection != [e.id] || self.doc.item(e.id).is_none()) { self.end_edge_edit(); }
         if self.edge_hole.as_ref().is_some_and(|p|self.selection!=[p.id]||p.revision!=self.doc.revision()||self.tool!=Tool::Select){self.edge_hole=None;}
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
@@ -577,6 +589,8 @@ impl Default for State {
             pending_extrusion: None,
             pending_pattern: None,
             mirror_pick: None,
+            delete_question: None,
+            edge_edit: None,
             plane_pick: None,
             section_worker: None,
             section_request: 0,
