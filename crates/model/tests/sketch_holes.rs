@@ -110,7 +110,8 @@ fn a_sketch_hole_reopens_with_its_point_and_an_editable_pattern_in_version_31() 
     p.doc.sketch_row(p.sketch, &[seed], 3, 12., SketchRowDirection::Y).unwrap();
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 5., None).unwrap();
     let saved = p.doc.to_json();
-    assert!(saved.contains("\"version\": 31"));
+    // Version 33 since v0.32.1: the Hole keeps the side its plane is on (N-088).
+    assert!(saved.contains("\"version\": 33"));
     let reopened = Document::from_json(&saved).unwrap();
     assert_eq!(reopened.to_json(), saved);
     assert_eq!(reopened.hole_sketch(hole), Some(p.sketch));
@@ -162,13 +163,13 @@ fn four_points_dimensioned_to_the_edges_make_one_counterbored_hole_feature() {
 
     // Save and reopen: the same text and the same part, and no coordinates in the Hole.
     let text = p.doc.to_json();
-    assert!(text.contains("\"version\": 30"), "{text}");
+    assert!(text.contains("\"version\": 33"), "{text}");
     let hole_row = text.lines().find(|l| l.contains("\"hole\"")).unwrap();
     assert!(hole_row.contains("\"sketch\"") && !hole_row.contains("\"at\""), "{hole_row}");
     // Reopening solves the sketch again (its stored pose may move by solver roundoff).
     let opened = Document::from_json(&text).unwrap();
     assert_eq!(opened.to_json().lines().find(|l| l.contains("\"hole\"")).unwrap(), hole_row);
-    let older = text.replace("\"version\": 30", "\"version\": 29");
+    let older = text.replace("\"version\": 33", "\"version\": 29");
     let refusal = Document::from_json(&older).err().expect("version 29 cannot hold a sketch hole");
     assert!(refusal.contains("file version 30"), "{refusal}");
     let again = p.engine.build(&opened.tagged_solid_of(hole).unwrap()).unwrap();
@@ -361,7 +362,8 @@ fn rolled_back_mirrored_undone_and_deleted() {
 
     // The sketch cannot be deleted while the Hole uses it; deleting the Hole keeps it, in place.
     let err = p.doc.delete_features(&[p.sketch]).unwrap_err();
-    assert_eq!(err, "Sketch 1 was not deleted: Hole 1 is built on it. Delete Hole 1 first, or press Shift+Delete to delete the whole part");
+    // Hole 1 is repeated by the Mirror, so deleting it is not the way out here.
+    assert_eq!(err, "Sketch 1 was not deleted: Hole 1 is built on it. Press Shift+Delete to delete the whole part");
     p.doc.delete_features(&[mirror]).unwrap();
     let (_, message, _) = p.doc.delete_features(&[hole]).unwrap();
     assert!(message.contains("Sketch 1 stay"), "{message}");
