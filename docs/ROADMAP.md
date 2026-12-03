@@ -608,13 +608,13 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 
 | What | State |
 | --- | --- |
-| The fourth grade, on v0.32: 78 of 100 (72, 66 before) | In the changelog under v0.32 |
-| v0.32.1, v0.32.2, v0.33 | Tagged |
-| v0.33.1: the sketch habits of the fifth by-hand session (a typed outline that is not over-defined, a ring of points, the pick under a label, zoom at the pointer, typed sizes as dimensions) | On `main` (Codex); its release check is next |
-| The seam between the window and the geometry: modelling rules, the meaning of a picked face and typed replies moved behind the engine, with nothing a person can see changed | Running (`seam`, Codex) |
-| The README followed to the letter on v0.33 | Done: 72 of 104 sentences as written, 3 differing, five product faults |
-| What the README's reader found: an approximate volume without "about", the status taken over by density notes, a STEP round trip with two numbers, a Hole that cannot be repeated once a feature follows it | Running (`tourfix`, Claude) |
-| The sixth by-hand session, on v0.33.1, and the fifth grade | Running (Claude) |
+| The fifth grade, on v0.33.1: 85 of 100 (78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 21 of 25, 21 of 25, 15 of 20; all three parts finished, every volume equal to the hand figure | In the changelog under v0.33.1 |
+| v0.33.1: the sketch habits of the fifth by-hand session | On `main`; in its release check |
+| v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | On `main` |
+| A face keeps a lasting name through a cut and a mirror; Sketch on Face never lands on another plane (N-090) | Starting (Codex) |
+| The sketch: a true count of degrees of freedom, no redundant relation or dimension accepted, a diameter across a centreline, Sketch Mirror of points (N-090) | Starting (Codex) |
+| The false refusal of Up to Next from one side; feature commands pressed while the sketch is open; words and names | Starting (Claude) |
+| The seventh by-hand session and the sixth grade | After these |
 
 ## Later (pulled in by demand, order not fixed)
 

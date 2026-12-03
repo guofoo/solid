@@ -28,6 +28,17 @@ Last brought up to date at about 00:25 PST. Check `git tag`, `git branch -v`,
   five product faults.
 - The fourth grade, on v0.32, is 78 of 100. The fifth follows the sixth by-hand session.
 
+## The sixth by-hand session and the fifth grade (01:20)
+
+`by-hand-6-on-v0.33.1.md` (parts in `by-hand-6/`): "No, a SolidWorks user still needs a
+guide"; the tester's marks 21 of 25, 21 of 25 and 15 of 20; 17 of the 20 earlier findings
+repaired, 3 in part; all three parts (a flanged hub, a finned block, a clevis) finished,
+every volume equal to the hand figure and every STEP round trip identical. The worst new
+finding: Sketch on Face on a face that lost its lasting name after a cut or a Mirror lands
+silently on the base plane. **The fifth grade: 85 of 100** (it does what it says 21, tells
+the truth 21, needs no guide 15, the code can be kept 19, the record is honest 9); the
+grades before it were 78, 72 and 66. Decision N-090 orders the next batch.
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.

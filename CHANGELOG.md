@@ -65,6 +65,38 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Files with point patterns, two-point alignment, an arc-to-line angle or a
   typed slot width use file version 35.
 
+**Known problems**, from the sixth by-hand session on this build (17 of the 20 earlier
+findings repaired, 3 in part), all in repair or ordered (decision N-090):
+
+- **A sketch can land silently on the wrong plane.** Sketch on Face on a face that has
+  lost its lasting name (the top of a base after a cut through it; a face that a Mirror
+  made) puts the sketch on the base plane through the origin, with only "Part references
+  need an exact support body" in the toolbar, though the body is exact. An edge picked on
+  such a face is lost at the next resize.
+- A Hole with Up to Next from a plane on one side of a hub is refused, where the other
+  three sides build exact.
+- In a sketch: the count of degrees of freedom can be wrong (a Tangent on one side only
+  read one degree of freedom, and the outline moved by 0.007 mm2 after an unrelated
+  change); a relation that is already there, and then a redundant Length, were accepted;
+  Sketch Mirror refuses a free-standing point; a typed profile for a Revolve keeps segment
+  lengths, not diameters, and there is no diameter dimension across a centreline.
+- After Redo of a failed feature the status reads "Hole 1 failed" for a moment while the
+  rows read "(checking)". The depth typed for a Mid Plane cut says "Blind depth". With
+  Fillet or Chamfer pressed first, the panel shows the fields of the feature selected
+  before. Two rows may have the same name. Revolve and Extrude cannot be pressed while
+  the sketch is still open.
+
+**Architect's grade, given on 2026-12-03 at 01:20 on this release: 85 of 100** (90 passes;
+decision N-046). The grades before it: 78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 21 of 25 (the tester's mark) | All three parts were finished and nearly every claim tried works; one false refusal of Up to Next, Sketch Mirror refusing points, a redundant dimension accepted, a chamfer lost on a resize |
+| It tells the truth | 21 of 25 (the tester's mark) | Every volume and every STEP round trip was right and no work was lost; but a sketch went silently onto the base plane, and the count of degrees of freedom was wrong while an outline moved |
+| A SolidWorks user needs no guide | 15 of 20 (the tester's mark) | Sketching and command first now feel close to SolidWorks; faces without a name, lengths in place of diameters, no mirrored points and hidden edges that are hard to pick each took trial and error |
+| The code can be kept | 19 of 20 | The seam is held by a test, the UI thread's heavy paths are on workers, the largest file is split; some pattern defaults and Delete over a selection are still the window's own |
+| The record is honest | 9 of 10 | The README was followed to the letter (72 of 104 sentences as written, 3 differing, corrected); a finding the architect had recorded as a fault was the tester's arithmetic |
+
 ## v0.33 "Command first": press the command, then pick (2026-12-02)
 
 - Press **Trim**, **Sketch Fillet**, **Convert**, **Offset**, **Horizontal** or
