@@ -2144,6 +2144,43 @@ fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
 }
 
 #[test]
+fn typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let cylinder = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_shape(cylinder, Shape::Cylinder {radius: 10., height: 40.});
+    app.s.doc.set_position(cylinder, [0.; 3]);
+    let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cylinder).unwrap()).unwrap();
+    let point = [10.,-10.,0.];
+    let normal = [1.,0.,0.];
+    let face = stock.face_at(point,normal).unwrap();
+    let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+        part: solid_engine::MeshPart::Face(face), point, normal,
+    }).unwrap().unwrap();
+    let hole = app.s.doc.hole_on_cylinder(cylinder,pick,2.).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    let held = app.s.nested_worker.take().unwrap();
+    for (key, text) in [(live_id!(param2),"15"),(live_id!(param3),"90")] {
+        let input = app.ui.text_input(&cx, &[key]);
+        input.set_key_focus(&mut cx);
+        input.set_text(&mut cx, text);
+        let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
+            TextInputAction::Returned(text.into(), Default::default())));
+        app.handle_actions(&mut cx, &actions);
+    }
+    assert!(app.input_is_held(), "typed coordinates must wait for their cylindrical input");
+    app.s.nested_worker = Some(held);
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.input_is_held() {
+        assert!(std::time::Instant::now() < until, "waiting for both radial coordinates");
+        app.handle_signal(&mut cx);
+        std::thread::yield_now();
+    }
+    let position = app.s.doc.cylinder_hole(hole).unwrap();
+    assert_eq!([position.from_end, position.angle], [15.,90.]);
+}
+
+#[test]
 fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
     for replay_save in [false, true] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();

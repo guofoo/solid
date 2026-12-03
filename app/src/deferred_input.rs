@@ -197,8 +197,8 @@ impl App {
         applied
     }
 
-    // The same planar Hole can receive a refined stock mesh while its offset is
-    // being typed. Commit on the new coordinate frame as soon as it arrives.
+    // Planar and radial Hole coordinates can be typed while their input is
+    // rebuilding. Commit them in order on the current coordinate frame.
     pub(super) fn defer_hole_coordinate(&mut self, owner: ItemId, key: LiveId, field: Field,
         shown: &str, exit: &FieldExit) -> bool
     {
