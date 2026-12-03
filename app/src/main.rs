@@ -9,6 +9,8 @@
 pub use makepad_widgets;
 
 mod close_prompt;
+mod delete_question;
+mod edge_edit;
 mod combine;
 mod field_choices;
 mod history;
@@ -263,6 +265,17 @@ impl App {
                 return;
             }
             if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
+                return;
+            }
+            if self.s.edge_edit.is_some() && !cx.key_focus_takes_text() {
+                match key.key_code {
+                    KeyCode::Escape => { self.command(cx, Command::CancelEdges); return; }
+                    KeyCode::ReturnKey | KeyCode::NumpadEnter => { self.command(cx, Command::FinishEdges); return; }
+                    _ => {}
+                }
+            }
+            if key.key_code == KeyCode::Escape && self.cancel_delete_question(cx) {
+                self.status(cx, "Delete cancelled. Nothing was deleted");
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {

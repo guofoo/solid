@@ -127,6 +127,13 @@ impl App {
             } else {
                 self.leave_mirror_pick(cx);
             }
+            // Another command while Delete asks is a no (N-091); a way of looking is not.
+            if !matches!(command, Command::AnswerDelete(_)) { self.cancel_delete_question(cx); }
+            // A click in the view adds or takes away an edge; another command keeps the feature as it was.
+            if !matches!(command, Command::Part(..) | Command::EditEdges | Command::FinishEdges | Command::CancelEdges)
+                && !self.s.edge_edit.as_ref().is_some_and(|e| e.submitted) {
+                if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
+            }
         }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane)
             && self.cancel_plane_pick(cx)
@@ -233,6 +240,7 @@ impl App {
             Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),
             Command::Discard(_) | Command::Save | Command::SaveAs | Command::ExportStl | Command::ExportStep => self.file_command(cx, command),
             Command::Rebuild(id) => { self.rebuild_part(cx, id); true }
+            Command::EditEdges | Command::FinishEdges | Command::CancelEdges => { self.edge_edit_command(cx, command); true }
             Command::RebuildSelected => {
                 let parts: Vec<_> = match self.s.selection.first() {
                     Some(&id) => vec![id],
@@ -249,7 +257,7 @@ impl App {
             }
             Command::Undo | Command::Redo | Command::Add(_) | Command::Tool(_) | Command::Combine(_) | Command::Suppress(_)
             | Command::UsePick | Command::RollBack | Command::RollForward | Command::RemoveFeature | Command::Duplicate
-            | Command::Delete | Command::DeletePart => self.edit_command(cx, command),
+            | Command::Delete | Command::DeletePart | Command::AnswerDelete(_) => self.edit_command(cx, command),
             Command::SelectAll | Command::Visibility(..) | Command::Colour(..) | Command::PickHeading(..) | Command::Pick(..)
             | Command::Part(..) => self.selection_command(cx, command),
             Command::Section | Command::Display(_) | Command::Perspective | Command::Fit | Command::View(_) => self.view_command(cx, command),
@@ -439,8 +447,10 @@ impl App {
                 self.document_changed(cx);
             }
             Command::Delete | Command::DeletePart if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
+            Command::AnswerDelete(yes) => self.answer_delete(cx, yes),
             Command::Delete | Command::DeletePart => {
                 let message = if matches!(command, Command::DeletePart) { self.s.delete_whole_parts() } else { self.s.delete_selection() };
+                self.sync_delete_question(cx);
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -475,6 +485,11 @@ impl App {
                     self.s.picks.clear();
                 }
                 self.pick(cx, id, additive);
+            }
+            Command::Part(hit, _) if self.s.edge_edit.is_some() => {
+                let message = self.s.edge_edit_click(hit);
+                self.status(cx, &message);
+                self.document_changed(cx);
             }
             Command::Part(hit, additive) => {
                 let message = self.s.pick_part(hit, additive);
