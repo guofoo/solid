@@ -248,7 +248,7 @@ with opened('boss-hole-mirror') as w:
     w.key('Escape')
     w.expect('Nothing selected')
     w.press('Hole')
-    w.expect('Click a flat face to drill there, or pick a sketch with points')
+    w.expect('Click a flat or cylindrical face to drill there, or pick a sketch with points')
     w.point(12, 9)
     w.expect('Created Hole 1')
     w.select('Hole 1')

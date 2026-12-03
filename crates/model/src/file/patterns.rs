@@ -39,6 +39,10 @@ pub(super) fn write(out: &mut String, kind: &Kind, named: bool) {
             out,
             r#"      "pattern": {{"source": {source}, {mode}"type": "linear_edge", "spacing": {spacing:?}, "count": {count}}},"#,
         ),
+        Kind::Pattern { source, pattern: PatternKind::LinearCylinder { spacing, count }, .. } => writeln!(
+            out,
+            r#"      "pattern": {{"source": {source}, {mode}"type": "linear_cylinder", "spacing": {spacing:?}, "count": {count}}},"#,
+        ),
         Kind::Pattern { source, pattern: PatternKind::CircularPick { angle, count }, .. } => writeln!(
             out,
             r#"      "pattern": {{"source": {source}, {mode}"type": "circular_pick", "angle": {angle:?}, "count": {count}}},"#,
@@ -142,6 +146,11 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
             count,
         },
+        Some("linear_cylinder") if version >= super::CYLINDER_HOLE_SINCE => PatternKind::LinearCylinder {
+            spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
+            count,
+        },
+        Some("linear_cylinder") => return Err(format!("needs file version {} for a pattern along a cylinder", super::CYLINDER_HOLE_SINCE)),
         Some("linear") => PatternKind::Linear {
             axis: axis()?,
             spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
