@@ -110,11 +110,39 @@ are, on this build:
 **From the first pass of that review**, the faults that held the tag under decision N-095
 are repaired (v0.33.12 to v0.33.17 below). Still in repair:
 
-- When the first feature of a part fails, sketches and planes that stand on it are counted
-  as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.
-  At the start of a round some rows have no "(checking)" yet.
-- Two Duplicates of one part are both named "Box 1 copy"; a feature can be renamed to its
-  part's name.
+- At the start of a round some rows inside a part have no "(checking)" yet. Tried and
+  undone (v0.33.18): "(checking)" in the row's name keeps a script's press from finding the
+  row while it builds (`demos/v0.11.sh`), and a note under every such row pushes the last
+  rows out of the tree's view (`demos/v0.6.sh`, `v0.27.sh`).
+
+## v0.33.18: one failure is one failure (2026-12-03)
+
+- When the first solid of a part cannot build, it is the one failure. On the designer's
+  bracket with Sketch 1's profile opened, the window settled on "Extrude 1 and 3 other
+  features failed. 8 features wait for it", with Sketches 2, 3 and 4 and Plane 1 failed,
+  each for the same reason. A sketch on a face or a plane whose part did not build, and a
+  plane on such a face, now wait for it: the part's history records what each waits for,
+  and the window counts a face, a plane or a converted edge a sketch stands on as one of its
+  inputs. Now: "Extrude 1 failed. 11 features wait for it", Extrude 1 "(failed)", and every
+  other row "(waiting for Extrude 1)". Undo, or the profile closed again, and all of it
+  builds as before. A row that waits names what it waits for: "(waiting)" became
+  "(waiting for Extrude 1)"; `demos/v0.14.sh`, `v0.15.sh`, `v0.16.sh` and `v0.22.sh` match
+  "(waiting for " where they matched "(waiting)", the same check.
+- No two rows read the same. Every name goes through one check, `Document::name_in_use`,
+  over every row of the tree, features and parts' headings: a rename, a part's heading
+  (refused in words, as a feature's rename is), a Duplicate ("Box 1 copy", then "Box 1 copy
+  2"; a copy's copy is "Box 1 copy copy"), and a part's default heading (Part 3 when a row is
+  already called Part 2).
+  Names are compared with the spaces at their ends taken off and their case kept: "box 1"
+  reads differently from "Box 1" in the tree, and no name the program makes differs from
+  another only in case. A file, or a recovered document, with two rows of one name opens
+  and says so once.
+- Known: two solids of one product name in a STEP file still open as two rows of one name,
+  and the Imported status says so once. Naming the second "Bracket 2" on import changed the
+  file a STEP round trip writes (`demos/v0.27.sh`, the plate), so it was undone.
+- Known: the status can end on a waiting row's own answer ("Plane 1 waits for Extrude 1,
+  which failed: ...") instead of the part's summary, depending on which answer comes last;
+  either names the one failure.
 
 ## v0.33.17: the digits a body can bear (2026-12-03)
 

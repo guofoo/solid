@@ -219,8 +219,10 @@ impl State {
     // through its stock, so a broken tool cannot block that branch.
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
-        if let Some(support)=self.doc.sketch_attachment(id).and_then(|a|self.doc.item(a.target)) {
-            inputs.push(support);
+        // A sketch's face or plane and a plane's faces are supports: a failure under one is
+        // waited for, not the sketch's or the plane's own (review I, finding 7).
+        for support in self.doc.support_ids(id).into_iter().filter_map(|s| self.doc.item(s)) {
+            if !inputs.iter().any(|i| i.id == support.id) { inputs.push(support); }
         }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
         inputs
@@ -360,7 +362,8 @@ impl State {
                     bar: self.rollback == Some(item.id),
                     rolled_back: rolled.contains(&item.id),
                     build_note: (!rolled.contains(&item.id) && self.feature_building(item))
-                        .then_some(EXACT_BUILDING).or_else(|| self.doc.revolve_notices().iter()
+                        .then_some(EXACT_BUILDING)
+.or_else(|| self.doc.revolve_notices().iter()
                             .find(|&&(id, _)| id == item.id && !rolled.contains(&id)).map(|&(_, note)| note)),
                     name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
@@ -368,9 +371,9 @@ impl State {
                     } else if self.failures.contains_key(&item.id) {
                         if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
                         // A feature that waits for a failed input is checked while the round runs.
-                        else if self.failed_input(item.id).is_some() {
+                        else if let Some(cause) = self.failed_input(item.id) {
                             if self.history.row(item.id).is_none() && self.part_round_running(item.id) { format!("{} (checking)",item.name) }
-                            else { format!("{} (waiting)",item.name) }
+                            else { format!("{} (waiting for {})", item.name, cause.name) }
                         }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }

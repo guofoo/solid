@@ -33,6 +33,11 @@ impl Document {
         parts
     }
 
+    /// Each part's root and its stock, the item whose row is the part's heading.
+    pub(crate) fn part_stock_ids(&self) -> Vec<(ItemId, ItemId)> {
+        self.part_stocks().into_iter().map(|(root, stock)| (root, stock.id)).collect()
+    }
+
     fn numbered_stocks(&self) -> Vec<(ItemId, &Item, u64)> {
         let parts = self.part_stocks();
         let reserved: HashSet<_> = parts
@@ -51,7 +56,9 @@ impl Document {
                     .filter(|n| used.insert(*n))
                     .unwrap_or_else(|| {
                         let mut n = index as u64 + 1;
-                        while reserved.contains(&n) || !used.insert(n) {
+                        // A default heading never takes a name a row already has.
+                        while reserved.contains(&n) || self.items.iter().any(|i| i.name.trim() == format!("Part {n}"))
+                            || !used.insert(n) {
                             n += 1;
                         }
                         n
@@ -115,6 +122,24 @@ impl Document {
             None if matches!(stock.kind, Kind::Imported(_)) => Some(stock.name.clone()),
             None => None,
         }
+    }
+
+    /// A person's rename of a part's heading, through the one check every row's name goes
+    /// through (`name_in_use`). One undo step.
+    pub fn rename_part_row(&mut self, root: ItemId, text: &str) -> Result<(), String> {
+        let text = text.trim();
+        let kept = self.part_name(root).unwrap_or_default();
+        if text.is_empty() { return Err(format!("Name cannot be empty. Kept {kept}")); }
+        if text == kept { return Ok(()); }
+        // An imported part's heading is its stock's own name: that row may keep it.
+        let stock = self.part_stock_ids().into_iter().find(|(r, _)| *r == root).map(|(_, s)| s);
+        let imported = stock.and_then(|s| self.item(s)).is_some_and(|i| matches!(i.kind, Kind::Imported(_)));
+        let taken = self.row_names().into_iter().any(|(row, other)| other.trim() == text
+            && row != RowName::Heading(root) && !(imported && Some(row) == stock.map(RowName::Item)));
+        if taken {
+            return Err(format!("Another row is named {text}. Each row needs a name of its own. Kept {kept}"));
+        }
+        if self.rename_part(root, text) { Ok(()) } else { Err(format!("Kept {kept}")) }
     }
 
     pub fn rename_part(&mut self, root: ItemId, text: &str) -> bool {
