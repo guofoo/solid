@@ -658,7 +658,14 @@ fn quit_of_a_saved_document_does_not_wait_for_a_held_recent_list() {
     app.handle_event(&mut cx, &Event::Shutdown);
     assert!(holder.try_wait().unwrap().is_none(), "Quit waited for the Recent list's holder to end");
     assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
-    release(holder, &root, &path);
+    // The update that waited for its turn is given up as Solid ends, and once the holder
+    // lets go it is not begun: no working file is left in the data folder (N-088, N13).
+    std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
+    assert!(holder.wait().unwrap().success());
+    settle_recent();
+    let names: Vec<_> = fs::read_dir(&*root).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    assert!(!names.iter().any(|n| n.ends_with(".saving")), "{names:?}");
+    assert!(!recent::update(&root, recent::Change::List).unwrap().iter().any(|e| e.path == path));
 }
 
 #[test]
