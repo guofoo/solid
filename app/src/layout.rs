@@ -334,6 +334,9 @@ script_mod! {
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
                                 reverse_direction := CheckBox{visible: false text: "Reverse Direction"}
+                                cylinder_end_words := Caption{ visible: false width: Fill text: "" }
+                                cylinder_zero_words := Caption{ visible: false width: Fill text: "" }
+                                cylinder_other_end := ButtonOutline{ visible:false text: "Other end" }
                                 centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
                                     from_edges := ButtonOutline{text:"From two edges"}
                                     hole_points := ButtonOutline{text:"Sketch points"}

@@ -605,7 +605,7 @@ Demo script:
 
 **A user can** drill a Hole straight on a round face; delete a feature together with what
 is built on it, after being told what that is; add an edge to a Fillet or a Chamfer that
-is already made, or take one away. *Timebox: half a day.*
+is already made, or take one away. Cut a groove with Revolve Cut. *Timebox: half a day.*
 
 Demo script:
 1. Open a flanged hub: a Revolve with a bore, a Fillet at the foot of the hub, a keyway
@@ -622,6 +622,9 @@ Demo script:
 6. Select **Cut 1** (the keyway) and press Delete: the status names what is built on it
    (its Chamfer) and asks. Answer **Delete 2**: both rows go. One Undo brings both back.
 7. Press **Hole** and click the round face of a ball: refused in words that name the way.
+8. A shaft with a journal of 20: a sketch of the groove's section beside the axis, and
+   **Revolve Cut** pressed in the sketch: a groove 1.5 wide and 18 at its bottom, the volume
+   the hand figure. Change the bottom to 17: the groove is deeper, the volume follows.
 
 ### In work
 
@@ -632,19 +635,20 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | --- | --- |
 | v0.33.1: the sketch habits of the fifth by-hand session | Tagged `v0.33.1` (2026-12-03 01:21) |
 | v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | Tagged `v0.33.2` (2026-12-03 02:20) |
-| v0.33.5: a face keeps a lasting name through a cut and a mirror (N-090); a face that cannot be named gets a sketch fixed at its place that says so (file version 37) | On `main`; in its release check |
+| v0.33.5: a face keeps a lasting name through a cut and a mirror (N-090); a face that cannot be named gets a sketch fixed at its place that says so (file version 37) | Tagged `v0.33.5` (2026-12-03 04:53), with v0.33.4 inside it |
 | v0.33.4, the sketch: a true count of degrees of freedom with the free thing named, nothing redundant accepted, a diameter across a centreline (file version 36), Sketch Mirror of points, feature commands in an open sketch | On `main`; checked with v0.33.5, no tag of its own |
 | Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | Tagged `v0.33.3` (2026-12-03 03:18) |
 | Review H: v0.33 to v0.33.2 read and run by a reviewer who wrote none of it | Done: seven confirmed faults, none that loses work |
 | The repairs for review H: a command that builds on another command's picks; a Hole repeated along a picked edge; a round rim as a direction; the two guard tests (`fixh`, Claude). A file that is opened and saved is the same file; a dimension to a round edge of the part (`sketch5`, Codex) | In work |
 | Every test's folder in the temporary directory its own (`tmpnames`, Claude) | In work |
-| v0.34 "Straight on the part" (N-091): a Hole on a round face; Delete with what is built on it; a Fillet's edges changed | Starting (one Codex, one Claude) |
+| v0.34 "Straight on the part" (N-091): a Hole on a round face (on `main`, file version 38); Delete with what is built on it and a Fillet's edges changed (`v034edit`, Claude, in its last checks) | In work |
 | The sixth grade, on v0.33.5: 83 of 100 (85, 78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 22 of 25, 19 of 25, 16 of 20; all three parts finished and every exact volume right, but one diameter edit silently made a tube of a shaft | In the changelog under v0.33.5 |
 | A point clicked onto a centreline or a line is tied to it; Fix and Hole pressed first in a sketch; Undo stays inside an open sketch (N-093) | Starting (Claude) |
 | The status while a part is checked names only what failed (N-093) | Starting (Claude) |
-| A boss from a fixed sketch joins its part; a sketch follows its face when the pieces join again (N-093) | Next free Codex engineer (the names engineer) |
+| A boss from a fixed sketch joins its part; a sketch follows its face when the pieces join again (N-093; `names3`, Codex) | In work |
+| A file that is opened and saved is the same file (N-094); a dimension to a round edge of the part (`sketch5`, Codex) | In its merge round (file version 39) |
 | A dimension edit leaves the centreline where it is; a sketch on a plane refers to the part's edges; a round edge seen edge on; a diameter to the sketch's own axis (N-093) | After `sketch5` (the sketch engineer) |
-| Revolved Cut (N-093, into v0.34) | When an engineer is free |
+| Revolved Cut (N-093, into v0.34; `revcut`, Claude) | Starting |
 
 ## Later (pulled in by demand, order not fixed)
 

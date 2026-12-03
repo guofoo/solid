@@ -91,7 +91,7 @@ impl Document {
         diameter: f64, depth: Option<f64>, known: Option<bool>) -> Result<ItemId, String> {
         self.check_hole_sketch(body, sketch)?;
         let side = solid_engine::DrillSide::PlaneSide(known);
-        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch), reversed: false, to_next: false, side };
+        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch), reversed: false, to_next: false, side, radial: None };
         if !kind.valid_modifier() || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
             return Err("The hole's sizes are not valid.".into());
         }
@@ -112,7 +112,7 @@ impl Document {
     /// Positions. Its spec and depth stay. One undo step.
     pub fn hole_to_sketch_points(&mut self, hole: ItemId, sketch: ItemId) -> Result<(), String> {
         let item = self.item(hole).ok_or("Select a Hole.")?;
-        let Kind::Hole { source, sketch: None, .. } = item.kind else {
+        let Kind::Hole { source, sketch: None, radial: None, .. } = item.kind else {
             return Err("Select a Hole placed on a face.".into());
         };
         let name = item.name.clone();

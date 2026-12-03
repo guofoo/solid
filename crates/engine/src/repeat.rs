@@ -92,6 +92,7 @@ impl RepeatReferenceKind {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum RepeatOperation {
+    AlongCylinder { name: Box<PickName>, spacing: f64, count: u32 },
     Pattern { step: PatternStep, count: u32 },
     AlongEdge { name: Box<PickName>, spacing: f64, count: u32 },
     GridAlongEdge { name: Box<PickName>, spacing: f64, columns: u32, second: P3, rows: u32 },
@@ -121,8 +122,8 @@ impl Repeat {
         }
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
-        if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::GridAlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::HoleToNext(_)))
+        if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::AlongCylinder { .. } | RepeatOperation::GridAlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
+            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
         }
