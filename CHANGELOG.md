@@ -109,6 +109,20 @@ are repaired (v0.33.12 to v0.33.17 below). Still in repair:
   row while it builds (`demos/v0.11.sh`), and a note under every such row pushes the last
   rows out of the tree's view (`demos/v0.6.sh`, `v0.27.sh`).
 
+## v0.33.18: a refused pick selects nothing (2026-12-03)
+
+- **A pick a tool refuses selects nothing.** Press Hole and click inside an existing bore:
+  the Hole tool says why it cannot drill there, and nothing is selected, so Delete pressed
+  next deletes nothing. Before, the existing Hole was selected and Delete removed it. The
+  same holds for a face Plane refuses (a face that is not flat is refused at the click) and
+  a sketch Revolve refuses.
+- When you leave a tool, by Escape or by another command, what stays selected is only what
+  the tool made while it was open (the Holes the Hole tool drilled), never what was there
+  before.
+- A pattern says how many copies of the feature it made, in the count you typed: a Linear
+  Pattern of count 2 of a Hole at two sketch points says "Hole 1 repeated once" (it was "3
+  times"), though it drills two more holes.
+
 ## v0.33.18: one failure is one failure (2026-12-03)
 
 - When the first solid of a part cannot build, it is the one failure. On the designer's
@@ -137,20 +151,6 @@ are repaired (v0.33.12 to v0.33.17 below). Still in repair:
 - Known: the status can end on a waiting row's own answer ("Plane 1 waits for Extrude 1,
   which failed: ...") instead of the part's summary, depending on which answer comes last;
   either names the one failure.
-
-## v0.33.18: a refused pick selects nothing (2026-12-03)
-
-- **A pick a tool refuses selects nothing.** Press Hole and click inside an existing bore:
-  the Hole tool says why it cannot drill there, and nothing is selected, so Delete pressed
-  next deletes nothing. Before, the existing Hole was selected and Delete removed it. The
-  same holds for a face Plane refuses (a face that is not flat is refused at the click) and
-  a sketch Revolve refuses.
-- When you leave a tool, by Escape or by another command, what stays selected is only what
-  the tool made while it was open (the Holes the Hole tool drilled), never what was there
-  before.
-- A pattern says how many copies of the feature it made, in the count you typed: a Linear
-  Pattern of count 2 of a Hole at two sketch points says "Hole 1 repeated once" (it was "3
-  times"), though it drills two more holes.
 
 ## v0.33.17: the digits a body can bear (2026-12-03)
 
