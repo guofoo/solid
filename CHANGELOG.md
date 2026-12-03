@@ -100,6 +100,10 @@ releases below found faults that must be repaired first. Until they are, on this
   that are 0.0008 mm apart and pull them together.
 - In the mode that builds from triangles only, a cylinder shows its volume from its sizes
   and its mass from its facets, 80 mm3 apart, and the volume without "about".
+- At the start of a round some rows inside a part have no "(checking)" yet. Tried and
+  undone (v0.33.12): "(checking)" in the row's name keeps a script's press from finding the
+  row while it builds (`demos/v0.11.sh`), and a note under every such row pushes the last
+  rows out of the tree's view (`demos/v0.6.sh`, `v0.27.sh`).
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
@@ -117,12 +121,6 @@ releases below found faults that must be repaired first. Until they are, on this
   builds as before. A row that waits names what it waits for: "(waiting)" became
   "(waiting for Extrude 1)"; `demos/v0.14.sh`, `v0.15.sh`, `v0.16.sh` and `v0.22.sh` match
   "(waiting for " where they matched "(waiting)", the same check.
-- From the first moment of a round every row whose own build is out says so, a reference
-  plane too, until its own answer is in: a note under it, "checking: its build is not in
-  yet", as the part's last row has its own. Its name stays as it is, so a click or a script
-  finds it ("Pattern 1" while it builds, not "Pattern 1 (checking)", which `demos/v0.11.sh`
-  could not press); a row that failed while its input is still out reads "(checking)" as
-  before.
 - `crates/model/tests/imported_step.rs` held two solids of one product name both called
   "Stock"; they are "Stock" and "Stock 2" now, and the test checks their faces as before.
 - No two rows read the same. Every name goes through one check, `Document::name_in_use`,

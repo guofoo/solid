@@ -307,21 +307,3 @@ fn a_repair_by_undo_before_the_last_answer_and_a_second_part_that_is_fine() {
     assert!(last(&seen).1.is_empty() && waiting_rows(&seen).is_empty(), "{seen:?}");
 }
 
-#[test]
-fn every_row_whose_own_build_is_out_says_so_from_the_first_moment() {
-    let (mut cx, mut app) = opened(BRACKET);
-    type_size(&mut app, &mut cx, CHAMFER, "15");
-    // Before any answer is taken.
-    let rows = app.s.tree_rows();
-    let pending: Vec<_> = app.s.nested_builds.pending.iter().copied().collect();
-    assert!(!pending.is_empty());
-    for id in pending {
-        let Some(row) = rows.iter().find(|r| r.id == id && !r.heading) else { continue };
-        assert!(row.build_note.is_some() || row.name.ends_with("(checking)"), "{} has not answered: {rows:?}", row.name);
-    }
-    let seen = round(&mut app, &mut cx);
-    assert_round(&seen, &["Chamfer 1"]);
-    assert!(!seen.last().unwrap().1.iter().any(|r| r.ends_with("(checking)")));
-}
-
-

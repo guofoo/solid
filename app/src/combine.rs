@@ -95,8 +95,6 @@ pub(super) enum MeasureState {
 }
 
 const EXACT_BUILDING: &str = "checking exact geometry: the exact body is still being built";
-/// The note of a row inside a part whose own build is out in this round.
-pub(super) const NESTED_CHECKING: &str = "checking: its build is not in yet";
 
 impl MeasureReadout {
     fn with_state(state: MeasureState) -> Self { Self { numbers: None, state } }
@@ -365,11 +363,7 @@ impl State {
                     rolled_back: rolled.contains(&item.id),
                     build_note: (!rolled.contains(&item.id) && self.feature_building(item))
                         .then_some(EXACT_BUILDING)
-                        // From the round's first moment until its own answer is in, a row says
-                        // so in its note; its name stays what a click or a script finds
-                        // (review I, finding 11).
-                        .or_else(|| (!rolled.contains(&item.id) && !self.failures.contains_key(&item.id)
-                            && self.own_build_out(item)).then_some(NESTED_CHECKING)).or_else(|| self.doc.revolve_notices().iter()
+.or_else(|| self.doc.revolve_notices().iter()
                             .find(|&&(id, _)| id == item.id && !rolled.contains(&id)).map(|&(_, note)| note)),
                     name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
@@ -399,15 +393,6 @@ impl State {
             }
         }
         rows
-    }
-
-    /// A feature inside a part whose own build is out in this round. The part's last row says
-    /// so with its note (`feature_building`); every other row says "(checking)", by the same
-    /// rule as `part_round_running`: it has not answered yet.
-    fn own_build_out(&self, item: &Item) -> bool {
-        !item.suppressed && item.shape().is_none() && !matches!(item.kind, Kind::Imported(_))
-            && self.nested_builds.pending.contains(&item.id)
-            && (self.doc.parent_of(item.id).is_some() || item.reference_plane().is_some())
     }
 
     fn feature_building(&self, item: &Item) -> bool {
