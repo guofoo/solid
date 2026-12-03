@@ -385,7 +385,7 @@ impl App {
                         self.s.sketch_pick_target=Some(id);
                         if self.s.picks.is_empty() {
                             self.s.choose_tool(Tool::Select);
-                            if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
+                            if self.s.repairs_on_stock(id) {
                                 self.s.repair_view = Some(id);
                             }
                             self.document_changed(cx);
