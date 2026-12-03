@@ -87,8 +87,15 @@ impl Locus {
 /// `reach` the snap's radius in sketch millimetres. Datum curves are the sketch's axes and are
 /// taken as whole lines; every other curve as drawn.
 pub fn find(sk: &Sketch, g: &SketchGeometry, raw: P2, grid: P2, reach: f64) -> Option<OnCurve> {
+    find_for(sk, g, raw, grid, reach, None)
+}
+
+/// As [`find`], for the point `moving` being dragged: the curves it ends or centres are not
+/// offered.
+pub fn find_for(sk: &Sketch, g: &SketchGeometry, raw: P2, grid: P2, reach: f64, moving: Option<u32>) -> Option<OnCurve> {
+    let uses = |c: &Curve| moving.is_some_and(|p| c.ends().is_some_and(|(a, b)| a == p || b == p) || c.center() == Some(p));
     let mut candidates: Vec<(Tie, Option<Curve>, f64)> = g.curves.iter()
-        .filter(|(id, _)| sk.datum_axis(*id).is_none())
+        .filter(|(id, c)| sk.datum_axis(*id).is_none() && !uses(c))
         .filter_map(|&(id, c)| Some((Tie::Curve(id), Some(c), crate::dimensions::curve_distance(g, c, raw)?)))
         .collect();
     candidates.push((Tie::Axis(SketchDatum::HorizontalAxis), None, raw[1].abs()));
@@ -132,6 +139,34 @@ pub fn words(sk: &Sketch, doc: &solid_model::Document, id: solid_model::ItemId, 
 }
 
 impl crate::State {
+    /// The tie a dragged point would get where it is let go (N-093), with `raw` the pointer
+    /// and `grid` the place the grid snap gives it.
+    pub(crate) fn on_curve_for_drag(&self, raw: P2, grid: P2, reach: f64, snap: solid_viewport::Snap) -> Option<OnCurve> {
+        if snap != solid_viewport::Snap::Grid { return None; }
+        let e = self.editor.as_ref()?;
+        let Some(crate::dimensions::Drag::Point(d)) = &e.drag else { return None };
+        let sk = crate::features::sketch(&self.doc, e.id)?;
+        let g = self.display_geometry(e.id)?;
+        find_for(sk, &g, raw, grid, reach, Some(d.point))
+    }
+
+    /// Tie the point just let go to the curves it was dropped on, inside the drag's undo step.
+    /// A tie the sketch already holds is left out; one that clashes is left out and said.
+    pub(crate) fn tie_dropped_point(&mut self, point: u32, on: OnCurve) -> Option<String> {
+        let id = self.editor.as_ref()?.id;
+        let mut refused = None;
+        for tie in on.ties.into_iter().flatten() {
+            let curve = match tie {
+                Tie::Curve(curve) => curve,
+                Tie::Axis(axis) => match self.doc.sketch_datum(id, axis) { Ok(curve) => curve, Err(e) => { refused = Some(e); continue; } },
+            };
+            if let Err(reason) = self.doc.sketch_constrain(id, solid_engine::Constraint::PointOn(point, curve)) {
+                if !reason.contains("redundant") { refused = Some(reason); }
+            }
+        }
+        refused.map(|reason| format!("The point is not tied to the curve it was dropped on: {}", reason.trim_end_matches('.')))
+    }
+
     /// The tie the active tool's next click would make at `raw` (the pointer on the plane),
     /// `grid` (where the grid snap puts it) within `reach`; none when the click does not place
     /// a point, lands on a point, or is placed free.

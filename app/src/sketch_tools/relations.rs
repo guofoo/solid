@@ -94,9 +94,14 @@ impl Relations {
         let new = after.iter().filter(|(id, _)| !before.iter().any(|(old, _)| old == id));
         let mut made = [0; 9];
         for (_, c) in new {
-            match c { C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1, _ => {} }
+            match c {
+                C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1,
+                C::PointOn(..) => made[2] += 1, _ => {}
+            }
         }
         for k in [0, 1, 3] { counts[k] = counts[k].min(made[k]); }
+        let ties = self.inferred.iter().filter(|r| r.is_on_curve()).count();
+        counts[2] -= ties.saturating_sub(made[2]).min(counts[2]);
         Self::words(counts)
     }
 

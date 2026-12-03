@@ -386,7 +386,7 @@ impl App {
     }
     /// The tool's words, with the curve the next point will be tied to and the key that
     /// places it free (N-093).
-    fn on_curve_status(&self, status: String) -> String {
+    pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
         let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) else { return status };
         let words = sketch_tools::on_curve::words(sk, &self.s.doc, e.id, on);

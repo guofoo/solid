@@ -169,6 +169,7 @@ impl App {
             (ids!(sketch_extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
             (ids!(sketch_revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(sketch_rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
+            (ids!(sketch_hole), Command::Finish(Finish::Hole)),
             (ids!(sketch_sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
             (ids!(sketch_loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(new_doc), Command::Discard(Discard::New)),
@@ -406,15 +407,35 @@ impl App {
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
-                ViewportAction::SketchDrag { point, .. } => {
+                ViewportAction::SketchDrag { point, snap, reach } => {
+                    // A point dragged onto a curve lands on it and is tied there when let go (N-093).
+                    let raw = self.ui.solid_viewport(cx, ids!(viewport)).unsnapped_sketch_pointer().unwrap_or(point);
+                    let on = self.s.on_curve_for_drag(raw, point, reach, snap);
+                    if let Some(e) = self.s.editor.as_mut() { e.on_curve = on; }
+                    let point = on.map_or(point, |on| on.at);
                     if let Some(message) = self.s.preview_point_drag(point) {
+                        let message = self.on_curve_status(message);
                         self.status(cx, &message);
                         self.refresh_edited_sketch(cx);
                         self.update_snap_points(cx);
                     }
                 }
                 ViewportAction::SketchDragEnd => {
-                    let message = self.s.end_point_drag();
+                    let tie = self.s.editor.as_mut().and_then(|e| {
+                        let on = e.on_curve.take()?;
+                        let Some(dimensions::Drag::Point(d)) = &e.drag else { return None };
+                        Some((d.point, on))
+                    });
+                    self.s.doc.begin_group();
+                    let mut message = self.s.end_point_drag();
+                    if let (Some((point, on)), Some(moved)) = (tie, message.as_ref()) {
+                        if !moved.starts_with("Point unchanged") {
+                            if let Some(refused) = self.s.tie_dropped_point(point, on) {
+                                message = Some(format!("{}. {refused}", moved.trim_end_matches('.')));
+                            }
+                        }
+                    }
+                    self.s.doc.end_group();
                     self.s.sync_build_drag();
                     if let Some(message) = message {
                         self.status(cx, &message);

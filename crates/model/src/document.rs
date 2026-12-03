@@ -229,6 +229,8 @@ struct RowSelection {
 }
 
 struct HistoryStep {
+    /// Which step this is, counted from the document's start; kept through Undo and Redo.
+    serial: u64,
     name: Option<String>,
     items: Vec<Item>,
     before: RowSelection,
@@ -407,6 +409,8 @@ pub struct Document {
     groups: usize,
     /// The items before the first change in the open group.
     group_start: Option<HistoryStep>,
+    /// How many undo steps have been made: the serial of the latest.
+    steps_made: u64,
 }
 
 impl Default for Document {
@@ -432,7 +436,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -1312,6 +1316,22 @@ impl Document {
         !self.redo.is_empty() && !self.group_changed()
     }
 
+    /// A mark in the history: Undo and Redo can be kept to the steps made after it (an open
+    /// sketch keeps them to its own edits, N-093).
+    pub fn history_mark(&self) -> u64 {
+        self.steps_made
+    }
+
+    /// Whether the next Undo takes back a step made after `mark`.
+    pub fn can_undo_after(&self, mark: u64) -> bool {
+        self.group_changed() || self.undo.back().is_some_and(|step| step.serial > mark)
+    }
+
+    /// Whether the next Redo does again a step made after `mark`.
+    pub fn can_redo_after(&self, mark: u64) -> bool {
+        !self.group_changed() && self.redo.last().is_some_and(|step| step.serial > mark)
+    }
+
     /// What the next Undo or Redo changes, including grouped edits and feature trees.
     pub fn undo_description(&self) -> Option<String> {
         let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
@@ -1428,7 +1448,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { serial: 0, name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1455,7 +1475,9 @@ impl Document {
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.
-    fn step(&mut self, before: HistoryStep) {
+    fn step(&mut self, mut before: HistoryStep) {
+        self.steps_made += 1;
+        before.serial = self.steps_made;
         self.undo.push_back(before);
         if self.undo.len() > HISTORY {
             self.undo.pop_front();

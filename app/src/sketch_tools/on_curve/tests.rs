@@ -193,3 +193,100 @@ fn the_shaft_stays_solid_off_the_origin_at_a_slant_drawn_first_and_on_the_sketch
     assert!(words.contains("The point goes on the Horizontal axis; hold Alt"), "{words}");
     assert_solid(&app, f, 30., 40., &words);
 }
+
+#[test]
+fn an_older_sketch_opens_as_it_was_and_a_coincident_per_corner_ties_it_afterwards() {
+    use solid_model::Document;
+    // The by-hand session's file, saved before points were tied to the curves they were placed on.
+    let json = include_str!("../../../../docs/notes/2026-12-03/by-hand-7/axis-drift-before.solid");
+    let mut doc = Document::from_json(json).unwrap();
+    let (sketch, revolve) = (1, 2);
+    let before = doc.sketch_geometry(sketch).unwrap();
+    assert!(!before.constraints.iter().any(|(_, c)| matches!(c, Constraint::PointOn(..))), "nothing is added on opening");
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(reopened.sketch_geometry(sketch), Some(before.clone()));
+    // A person adds it with Coincident, a corner and the centreline: one step. The other corner
+    // then follows by the bottom line's Horizontal, and a second Coincident is refused in words.
+    let revision = doc.revision();
+    doc.sketch_constrain(sketch, Constraint::PointOn(3, 1)).unwrap();
+    assert!(doc.revision() > revision);
+    assert_eq!(doc.sketch_constrain(sketch, Constraint::PointOn(6, 1)).unwrap_err(), "The relation is redundant. The sketch already holds it.");
+    let key = before.constraints.iter().find(|(_, c)| matches!(c, Constraint::DiameterToLine(..))).unwrap().0;
+    doc.sketch_set_dimension(sketch, key, 30.).unwrap();
+    let volume = MeshEngine::new().build(&doc.solid_of(revolve).unwrap()).unwrap().volume;
+    let exact = PI * 15f64.powi(2) * 40.;
+    assert!((volume / exact - 1.).abs() < 0.003, "{volume} for {exact}");
+}
+
+fn ties_of(app: &App, id: ItemId, point: u32) -> Vec<u32> {
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    g.constraints.iter().filter_map(|(_, c)| match *c { Constraint::PointOn(p, curve) if p == point => Some(curve), _ => None }).collect()
+}
+
+/// The neighbours of a tied point: on a line's end, its middle, where two lines cross, on a
+/// construction circle, a chain's second click on a line; then patterns of a tied point, its
+/// line deleted, and the file saved and opened.
+#[test]
+fn the_neighbours_of_a_point_placed_on_a_curve() {
+    use solid_model::{Document, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    press(&mut cx, &mut app, ids!(sketch_front));
+    let id = sketch_id(&app);
+    // Two lines that cross at (10, 10), a construction circle round (40, 30).
+    press(&mut cx, &mut app, ids!(sketch_centreline));
+    for p in [[0., 0.], [20., 20.], [0., 20.], [20., 0.]] { click(&mut cx, &mut app, p); }
+    app.s.doc.sketch_add_curve(id, solid_model::LooseCurve::Circle { center: solid_model::SketchPoint::At([40., 30.]), radius: 5. }).unwrap();
+    let (first, second) = (curve_through(&app, id, [0., 0.], [20., 20.]), curve_through(&app, id, [0., 20.], [20., 0.]));
+    let circle = crate::features::sketch(&app.s.doc, id).unwrap().curves.iter().find(|(_, c)| matches!(c, solid_engine::Curve::Circle { .. })).unwrap().0;
+    press(&mut cx, &mut app, ids!(sketch_point));
+    // Where two lines cross: tied to both. The status names both before the click.
+    let said = hover(&mut cx, &mut app, [10., 10.]);
+    assert!(said.contains("The point goes on the centreline Line 1 and the centreline Line 2"), "{said}");
+    click(&mut cx, &mut app, [10., 10.]);
+    let crossing = point_at(&app, id, [10., 10.]);
+    let mut tied = ties_of(&app, id, crossing);
+    tied.sort();
+    assert_eq!(tied, [first, second]);
+    // On the middle of a line: a point on the line, not a Midpoint (the snap does not show a
+    // middle, so the click says nothing about it).
+    click(&mut cx, &mut app, [5., 5.]);
+    assert_eq!(ties_of(&app, id, point_at(&app, id, [5., 5.])), [first]);
+    // On a construction circle: tied to it, the pointer a little off the rim.
+    assert!(hover(&mut cx, &mut app, [45., 30.]).contains("on the construction Circle"));
+    click(&mut cx, &mut app, [45., 30.]);
+    let on_rim = point_at(&app, id, [45., 30.]);
+    assert_eq!(ties_of(&app, id, on_rim), [circle]);
+    // Away from every curve: nothing.
+    click(&mut cx, &mut app, [60., 60.]);
+    assert!(ties_of(&app, id, point_at(&app, id, [60., 60.])).is_empty());
+    // On a line's end: a point on a point, as before (the coincident of v0.5), no tie to the line.
+    let end = crate::features::sketch(&app.s.doc, id).unwrap();
+    let index = end.points.iter().filter(|(k, _)| !end.is_datum_point(*k)).position(|(_, p)| *p == [20., 20.]).unwrap();
+    press(&mut cx, &mut app, ids!(sketch_line));
+    click_with(&mut cx, &mut app, [20., 20.], Snap::Point(index));
+    // A chain whose second click lands on a line: its end is tied to it.
+    click(&mut cx, &mut app, [15., 5.]);
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+    let chain_end = point_at(&app, id, [15., 5.]);
+    assert_eq!(ties_of(&app, id, chain_end), [second], "{}", status(&cx, &app));
+    // A Mirror, a Ring and a Row of a tied point each make their copies.
+    let saved = app.s.doc.to_json();
+    let pivot = point_at(&app, id, [20., 20.]);
+    let doc = &mut app.s.doc;
+    let copies = doc.sketch_mirror_members(id, &[SketchPatternMember::Point(on_rim)], second).unwrap();
+    assert_eq!(copies.len(), 1);
+    doc.create_sketch_pattern_members(id, &[SketchPatternMember::Point(on_rim)], SketchPatternLayout::Ring { count: 4, pivot }).unwrap();
+    doc.create_sketch_pattern_members(id, &[SketchPatternMember::Point(crossing)],
+        SketchPatternLayout::Row { direction: SketchRowDirection::X, count: [3, 1], spacing: [7., 10.] }).unwrap();
+    assert!(app.s.doc.sketch_state(id).is_some());
+    // Saved and opened: the ties are kept.
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.sketch_geometry(id).unwrap().constraints, Document::from_json(&saved).unwrap().sketch_geometry(id).unwrap().constraints);
+    assert!(saved.contains("point_on"), "the file holds the relations");
+    // The line deleted: its relations go with it, and one Undo brings both back.
+    let mut doc = Document::from_json(&saved).unwrap();
+    doc.sketch_remove_curve(id, first).unwrap();
+    assert!(!doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| matches!(c, Constraint::PointOn(_, l) if *l == first)));
+    assert!(doc.undo());
+    assert_eq!(doc.sketch_geometry(id), Document::from_json(&saved).unwrap().sketch_geometry(id));
+}

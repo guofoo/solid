@@ -825,6 +825,8 @@ mod relations;
 pub use relations::Placement;
 pub mod on_curve;
 #[cfg(test)]
+mod habit_tests;
+#[cfg(test)]
 mod demo_tests;
 
 #[cfg(test)]

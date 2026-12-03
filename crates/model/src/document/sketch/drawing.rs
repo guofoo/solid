@@ -73,8 +73,11 @@ impl Sketch {
         let edge = |i: usize| edges.get(i).copied().ok_or_else(|| format!("No new segment at index {i}."));
         let mut driving = Vec::new();
         // The relations a tool infers by itself, in the order they are kept: a point tied to
-        // the curve it was placed on first, then a direction or a tangency.
-        let mut inferred: Vec<(bool, ConstraintId)> = Vec::new();
+        // the curve it was placed on first, then a direction or a tangency; a point tied to a
+        // sketch axis last (where a direction already holds it, as on a line drawn from the
+        // origin along an axis, the tie adds nothing and is not made).
+        let mut inferred: Vec<(u8, ConstraintId)> = Vec::new();
+        let mut axis_ties = Vec::new();
         for &rel in relations.iter().filter(|r| !r.is_dimension()).chain(relations.iter().filter(|r| r.is_dimension())) {
             let c = match rel {
                 DrawRelation::Shared(i, point) => {
@@ -97,9 +100,8 @@ impl Sketch {
                 DrawRelation::OnAxis(i, datum) => {
                     let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
                     if datum == SketchDatum::Origin { return Err("The origin is a point, not an axis.".into()); }
-                    let axis = self.ensure_datum(datum, ids)?;
-                    if self.on_curve_already(p, axis) { continue; }
-                    Constraint::PointOn(p, axis)
+                    axis_ties.push((p, datum));
+                    continue;
                 }
                 DrawRelation::Origin(i) => {
                     let &point = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
@@ -146,13 +148,17 @@ impl Sketch {
             let id = self.add_constraint(c, ids)?;
             if rel.is_dimension() {
                 driving.push(id);
-            } else if matches!(rel, DrawRelation::PointOn(..) | DrawRelation::OnAxis(..)
-                | DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Tangent(..)) {
-                inferred.push((rel.is_on_curve(), id));
+            } else if matches!(rel, DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Tangent(..)) {
+                inferred.push((1, id));
+            } else if matches!(rel, DrawRelation::PointOn(..)) {
+                inferred.push((0, id));
             }
         }
-        if inferred.iter().any(|(tie, _)| *tie) {
+        if inferred.iter().any(|(rank, _)| *rank == 0) {
             self.leave_out_what_adds_nothing(inferred);
+        }
+        for (p, datum) in axis_ties {
+            self.tie_to_axis(p, datum, ids)?;
         }
         if let Some(&first) = driving.first() {
             let mut trial = self.geometry();
@@ -171,11 +177,29 @@ impl Sketch {
             || self.constraints.iter().any(|(_, c)| *c == Constraint::PointOn(p, curve))
     }
 
+    /// Tie a new point to a sketch axis where that adds something (N-093). Tried on a copy
+    /// first, so an axis made only for a tie that adds nothing takes no ids and no name.
+    fn tie_to_axis(&mut self, p: PointId, datum: SketchDatum, ids: &mut SketchIds) -> Result<(), String> {
+        let mut trial = self.clone();
+        let mut trial_ids = *ids;
+        let axis = trial.ensure_datum(datum, &mut trial_ids)?;
+        if trial.on_curve_already(p, axis) { return Ok(()); }
+        let id = trial.add_constraint(Constraint::PointOn(p, axis), &mut trial_ids)?;
+        let mut g = trial.geometry();
+        trial.hold_part(&mut g);
+        if g.check_added_constraints(&[id]).is_ok() {
+            *self = trial;
+            *ids = trial_ids;
+        }
+        Ok(())
+    }
+
     /// Leave out an inferred relation that the sketch already holds (N-093): a point tied to a
-    /// curve is kept before a direction it makes redundant. Each is checked at the pose as
+    /// curve is kept before a direction it makes redundant. A tie to a sketch axis is decided
+    /// after both, by `tie_to_axis`. Each is checked at the pose as
     /// drawn, against everything else but the inferred relations not yet kept.
-    fn leave_out_what_adds_nothing(&mut self, mut inferred: Vec<(bool, ConstraintId)>) {
-        inferred.sort_by_key(|(tie, _)| !*tie);
+    fn leave_out_what_adds_nothing(&mut self, mut inferred: Vec<(u8, ConstraintId)>) {
+        inferred.sort_by_key(|(rank, _)| *rank);
         let mut undecided: HashSet<ConstraintId> = inferred.iter().map(|(_, id)| *id).collect();
         let mut dropped = HashSet::new();
         for &(_, id) in &inferred {
