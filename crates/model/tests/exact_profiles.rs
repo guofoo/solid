@@ -1,6 +1,8 @@
 //! A part that can be exact stays exact (decision N-081): a dimensioned profile resized
 //! through its dimensions, and a Revolve whose profile touches its axis. The fixtures are
 //! the fourth by-hand session's own saved parts, kept under tools/gate/parts.
+#[path = "support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{Constraint::*, Engine, Mesh, MeshEngine, Outline, Plane, Segment};
 use solid_model::{Document, ItemId};
 use std::f64::consts::PI;
@@ -322,7 +324,7 @@ fn step_round_trip(name: &str, parts: Vec<(&str, solid_engine::Solid, f64)>) {
         near(v, volume, label);
         trace.push_str(&format!("[solid-step] {label:?} volume={v:.15} area={a:.15}\n"));
     }
-    let dir = std::env::temp_dir().join(format!("solid-exact-profiles-{name}-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new(&format!("exact-profiles-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let (step, oracle) = (dir.join("part.step"), dir.join("expected.log"));
     std::fs::write(&step, file.finish().unwrap()).unwrap();

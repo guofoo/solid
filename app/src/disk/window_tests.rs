@@ -15,8 +15,7 @@ fn save_reply(cx: &mut Cx, app: &mut App, path: PathBuf) {
 #[test]
 fn save_as_offers_cancel_and_save_anyway_for_a_held_destination() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let dir = std::env::temp_dir().join(format!("solid-held-save-as-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
+    let dir = crate::tests::temp_place::TempPlace::new("held-save-as");
     let path = dir.join("other.solid");
     let alias = dir.join("shortcut.solid");
     let mut disk_doc = Document::new();
@@ -52,8 +51,7 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     const WARNING: &str = "Cannot tell whether the file is open in another copy of Solid";
     if std::env::var_os(CHILD).is_none() {
         for first in ["open", "save-as", "busy-gate", "busy-open-held"] {
-            let dir = std::env::temp_dir().join(format!("solid-broken-registry-{}-{first}", std::process::id()));
-            std::fs::create_dir(&dir).unwrap();
+            let dir = crate::tests::temp_place::TempPlace::new(&format!("broken-registry-{first}"));
             let registry = dir.join("solid-open-documents");
             if first.starts_with("busy-") { std::fs::create_dir(&registry).unwrap(); }
             else { std::fs::write(&registry, b"leave this alone").unwrap(); }
@@ -67,7 +65,7 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     }
     disk::Registry::use_parent_directory();
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join("original.solid");
+    let place = crate::tests::temp_place::TempPlace::new("original"); let path = place.join("original.solid");
     let copy = path.with_file_name("copy.solid");
     let mut original = Document::new();
     original.add(ShapeKind::Cylinder);
@@ -120,8 +118,7 @@ fn save_goes_on_without_the_lease_while_another_process_holds_the_gate() {
         let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]);
         std::process::exit(0);
     }
-    let dir = std::env::temp_dir().join(format!("solid-busy-gate-save-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
+    let dir = crate::tests::temp_place::TempPlace::new("busy-gate-save");
     let path = dir.join("part.solid");
     Document::new().save(&path).unwrap();
     let (mut cx, mut app) = widget_tree_without_a_window();
@@ -160,8 +157,7 @@ fn save_goes_on_without_the_lease_while_another_process_holds_the_gate() {
 fn creating_a_dangling_links_target_keeps_its_real_path_leased() {
     for save_as in [true, false] {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let dir = std::env::temp_dir().join(format!("solid-dangling-lease-{}-{save_as}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new(&format!("dangling-lease-{save_as}"));
         let path = dir.join("target.solid");
         let alias = dir.join("first.solid");
         std::os::unix::fs::symlink("second.solid", &alias).unwrap();
@@ -187,7 +183,7 @@ fn creating_a_dangling_links_target_keeps_its_real_path_leased() {
 fn changed_file_offers_overwrite_another_name_or_confirmed_reload() {
     for action in ["overwrite", "copy", "reload"] {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let path = std::env::temp_dir().join(format!("solid-save-choices-{}-{action}.solid", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new(&format!("save-choices-{action}")); let path = place.join(format!("save-choices-{action}.solid"));
         let copy = path.with_extension("copy.solid");
         let mut other = Document::new();
         other.save(&path).unwrap();
@@ -232,7 +228,7 @@ fn changed_file_offers_overwrite_another_name_or_confirmed_reload() {
 #[test]
 fn a_second_disk_change_needs_a_fresh_overwrite_and_failed_reload_keeps_edits() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-second-conflict-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("second-conflict"); let path = place.join("second-conflict.solid");
     app.s.path = Some(path.clone());
     app.s.doc.add(ShapeKind::Sphere);
     std::fs::write(&path, b"first arrival").unwrap();
@@ -259,8 +255,7 @@ fn a_second_disk_change_needs_a_fresh_overwrite_and_failed_reload_keeps_edits() 
 #[test]
 fn open_anyway_does_not_approve_another_held_target_after_a_link_moves() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let dir = std::env::temp_dir().join(format!("solid-open-retarget-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
+    let dir = crate::tests::temp_place::TempPlace::new("open-retarget");
     let path = dir.join("shortcut.solid");
     let targets = [dir.join("one.solid"), dir.join("two.solid")];
     let _leases = targets.each_ref().map(|p| {
@@ -289,8 +284,7 @@ fn open_anyway_does_not_approve_another_held_target_after_a_link_moves() {
 #[test]
 fn a_hard_link_warns_for_the_current_file_and_releases_the_displaced_inode() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let dir = std::env::temp_dir().join(format!("solid-hardlink-lease-{}", std::process::id()));
-    std::fs::create_dir(&dir).unwrap();
+    let dir = crate::tests::temp_place::TempPlace::new("hardlink-lease");
     let path = dir.join("part.solid");
     let old = dir.join("before.solid");
     let new = dir.join("after.solid");
@@ -316,7 +310,7 @@ fn a_hard_link_warns_for_the_current_file_and_releases_the_displaced_inode() {
 #[test]
 fn save_anyway_keeps_a_later_edit_to_the_held_destination() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-save-anyway-race-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("save-anyway-race"); let path = place.join("save-anyway-race.solid");
     let mut other = Document::new();
     other.save(&path).unwrap();
     let disk::OpenClaim::Held(_held) = disk::claim(&path, None, false).unwrap() else { panic!() };
@@ -336,7 +330,7 @@ fn save_anyway_keeps_a_later_edit_to_the_held_destination() {
 fn overwrite_and_save_copy_include_the_property_still_being_edited() {
     for copy in [false, true] {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let path = std::env::temp_dir().join(format!("solid-recovery-draft-{}-{copy}.solid", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new(&format!("recovery-draft-{copy}")); let path = place.join(format!("recovery-draft-{copy}.solid"));
         let copy_path = path.with_extension("copy.solid");
         app.s.path = Some(path.clone());
         app.command(&mut cx, Command::Add(ShapeKind::Box));

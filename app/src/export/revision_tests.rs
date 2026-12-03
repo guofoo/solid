@@ -6,7 +6,7 @@ fn destination_reply_exports_the_bodies_present_after_the_picker_opened() {
     use solid_engine::Engine;
     for format in [export::Format::Step, export::Format::Stl] {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let path = std::env::temp_dir().join(format!("solid-picker-revision-{}.{}", std::process::id(), format.extension()));
+        let place = crate::tests::temp_place::TempPlace::new("picker-revision"); let path = place.join(format!("picker-revision.{}", format.extension()));
         let add = |app: &mut App| {
             let id = app.s.doc.add(ShapeKind::Box);
             let job = app.s.next_job().unwrap();
@@ -47,7 +47,7 @@ fn destination_reply_exports_the_bodies_present_after_the_picker_opened() {
 #[test]
 fn save_picker_snapshots_the_document_at_the_reply() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-save-picker-revision-{}.solid", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("save-picker-revision"); let path = place.join("save-picker-revision.solid");
     app.s.doc.add(ShapeKind::Box);
     app.s.asked = Some(Asked::Save);
     app.s.doc.add(ShapeKind::Cylinder);
@@ -63,7 +63,7 @@ fn save_picker_snapshots_the_document_at_the_reply() {
 fn a_destination_chosen_for_a_rebuild_is_guarded_while_waiting_for_the_mesh() {
     use solid_engine::Engine;
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-rebuild-guard-{}.stl", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("rebuild-guard"); let path = place.join("rebuild-guard.stl");
     std::fs::write(&path, b"old export").unwrap();
     let id = app.s.doc.add(ShapeKind::Box);
     let first = app.s.next_job().unwrap();
@@ -99,8 +99,7 @@ fn exchange_restores_the_actual_file_that_arrived_for_either_format() {
     use super::{checked_output, Format};
     use std::{cell::Cell, fs};
     for format in [Format::Step, Format::Stl] {
-        let dir = std::env::temp_dir().join(format!("solid-export-exchange-{}-{}", std::process::id(), format.extension()));
-        fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new(&format!("export-exchange-{}", format.extension()));
         let path = dir.join(format!("part.{}", format.extension()));
         let arriving = dir.join("arriving");
         fs::write(&path, b"old export").unwrap();
@@ -125,7 +124,7 @@ fn exchange_restores_the_actual_file_that_arrived_for_either_format() {
 #[test]
 fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let path = std::env::temp_dir().join(format!("solid-step-reply-field-{}.step", std::process::id()));
+    let place = crate::tests::temp_place::TempPlace::new("step-reply-field"); let path = place.join("step-reply-field.step");
     app.command(&mut cx, Command::Add(ShapeKind::Box));
     // A STEP solid is named after its part: select the part's heading, whose field is its name.
     let part = app.s.selection[0];

@@ -3,21 +3,13 @@ use crate::tests::{wait_for_file, widget_tree_without_a_window};
 use std::{
     fs,
     ops::Deref,
-    sync::atomic::{AtomicU64, Ordering},
     time::{Duration, Instant},
 };
 
-pub(crate) struct Temp(PathBuf);
+pub(crate) struct Temp(crate::tests::temp_place::TempPlace);
 impl Temp {
     pub(crate) fn new() -> Self {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let path = std::env::temp_dir().join(format!(
-            "solid-working-files-{}-{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
-        fs::create_dir(&path).unwrap();
-        Self(path)
+        Self(crate::tests::temp_place::TempPlace::new("working-files"))
     }
 }
 impl Deref for Temp {
@@ -29,7 +21,6 @@ impl Deref for Temp {
 impl Drop for Temp {
     fn drop(&mut self) {
         settle_recent();
-        fs::remove_dir_all(&self.0).unwrap();
     }
 }
 

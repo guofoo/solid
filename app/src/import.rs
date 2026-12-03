@@ -106,8 +106,7 @@ mod tests {
     #[test]
     fn import_panel_replies_keep_prior_edits_and_save_a_self_contained_native_document() {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let dir = std::env::temp_dir().join(format!("solid-import-panel-{}", std::process::id()));
-        fs::create_dir(&dir).unwrap();
+        let dir = crate::tests::temp_place::TempPlace::new("import-panel");
         let source = dir.join("part.STP");
         let original = dir.join("original.solid");
         let saved = dir.join("imported.solid");
@@ -197,7 +196,7 @@ mod tests {
 #[test]
 fn open_and_cli_dispatch_on_the_contents_in_both_directions() {
     use crate::tests::{wait_for_file, widget_tree_without_a_window};
-    let root = std::env::temp_dir().join(format!("solid-content-format-{}",std::process::id()));
+    let root = crate::tests::temp_place::TempPlace::new("content-format");
     std::fs::create_dir_all(&root).unwrap();
     for name in ["native-review.step", "native-review.STP"] {
         let path = root.join(name);
