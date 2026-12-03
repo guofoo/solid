@@ -118,6 +118,20 @@ grades before it were 78, 72 and 66. Decision N-090 orders the next batch.
     angle bracket and a tray. The sixth grade follows it.
   - The release check of v0.33.3 in `.worktrees/gate` (started 02:25).
 
+## The seventh by-hand session and the sixth grade (04:15)
+
+`by-hand-7-on-v0.33.5.md` (parts in `by-hand-7/`): "No, a SolidWorks user still needs a
+guide"; the tester's marks 22 of 25, 19 of 25 and 16 of 20; six of last night's eight
+findings repaired and two in part; a stepped shaft, an angle bracket and a tray all
+finished with every exact volume the hand figure. The worst new finding: a Revolve's
+profile clicked onto a centreline is not tied to it, and a diameter edit moved the
+centreline and left a bore (the architect read the two saved sketches: the centreline
+went from y = 0 to y = -5 and no relation held the profile to it). **The sixth grade: 83
+of 100** (22, 19, 16, 18, 8); 85, 78, 72 and 66 before. Decision N-093 orders the next
+batch. Also N-092 (04:10): the tests' hang limit from 300 s to 900 s, after the table of
+volumes failed once for an engineer at a load of 45; and `tmpnames` merged
+(`reports/tmpnames-handback.md`).
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.
