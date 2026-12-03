@@ -145,7 +145,12 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
             } else {
                 s.modifier_job(tool).unwrap_err()
             };
-            assert!(err.contains("flat face"), "{err}");
+            if tool == Finish::Hole && n == 3 {
+                // A round face: Hole tells the way to drill one there (v0.32, N-083).
+                assert_eq!(err, super::ROUND_FACE_HOLE);
+            } else {
+                assert!(err.contains("flat face"), "{err}");
+            }
             assert_eq!(s.doc.revision(), rev);
         }
     }
@@ -1936,4 +1941,39 @@ fn a_centred_hole_and_its_two_kinds_of_repeat_follow_the_middle_of_a_widened_fac
             }
         }
     }
+}
+
+#[test]
+fn hole_on_a_round_face_says_how_a_hole_is_drilled_there() {
+    // v0.32 (N-083): a person who clicks a round face and presses Hole is told the way.
+    let mut s = State::default();
+    s.tool = Tool::Select;
+    let c = s.doc.add(ShapeKind::Cylinder);
+    s.selection = vec![c];
+    let mesh = rebuild(&mut s, c);
+    let round = mesh.face_info.iter().position(|f| f.normal.is_none()).unwrap();
+    pick_face(&mut s, c, round, mesh.face_info[round].middle);
+    let err = s.modifier_job(Finish::Hole).err().unwrap();
+    assert_eq!(err, super::ROUND_FACE_HOLE);
+    for button in ["Plane", "Sketch on Face", "Point", "Hole"] {
+        assert!(err.contains(button), "{button}: {err}");
+    }
+    // A flat face of the same part still makes a Hole.
+    let flat = mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap();
+    s.picks.clear();
+    pick_face(&mut s, c, flat, mesh.face_info[flat].middle);
+    assert!(s.modifier_job(Finish::Hole).is_ok());
+}
+
+#[test]
+fn a_hole_depth_is_chosen_from_blind_and_through_all() {
+    use solid_model::Kind;
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+    let id = create(&mut s, Finish::Hole);
+    let kind = &s.doc.item(id).unwrap().kind;
+    assert!(matches!(crate::field_choices::Choices::for_field(kind, Field::Size(1)), Some(crate::field_choices::Choices::HoleDepth)));
+    assert_eq!(apply_field(&mut s.doc, id, Field::Size(1), "Blind"), "Depth Blind 10 mm. Type a number to change it");
+    assert_eq!(apply_field(&mut s.doc, id, Field::Size(1), "Through All"), "Depth Through All");
+    assert!(matches!(s.doc.item(id).unwrap().kind, Kind::Hole { depth: None, .. }));
 }

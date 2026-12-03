@@ -90,7 +90,9 @@ fn a_round_corner_converts_as_an_arc_and_an_oblique_rim_is_refused_as_an_ellipse
 }
 
 #[test]
-fn a_nearby_parallel_edge_on_the_other_face_cannot_place_a_hole() {
+fn a_nearby_parallel_edge_on_the_other_face_places_a_hole_and_is_told_apart() {
+    // Until v0.32 only the edges of the hole's face were taken; now any straight edge of the
+    // part parallel to it is (N-083). The two edges 0.08 apart are still told apart by name.
     use solid_engine::{placement_matrix, FacePick, HolePlacement};
     let mut engine = MeshEngine::new();
     let mesh = engine
@@ -109,15 +111,12 @@ fn a_nearby_parallel_edge_on_the_other_face_cannot_place_a_hole() {
     let f = mesh.face_at(top.point, top.normal).unwrap() as usize;
     let placed =
         HolePlacement::new(&mesh, placement_matrix([0.; 3], [0.; 3]), top, mesh.face_name(f)).unwrap();
-    for (y, belongs) in [(0.04, true), (-0.04, false)] {
+    let names: Vec<_> = [0.04, -0.04].into_iter().map(|y| {
         let click = [40., y, 0.];
         let index = mesh.edge_at(click).unwrap() as usize;
-        assert_eq!(
-            placed.edge_at(index, click).is_some(),
-            belongs,
-            "edge of y={y} for y=0.04"
-        );
-    }
+        placed.edge_at(index, click).unwrap_or_else(|e| panic!("edge of y={y}: {}", e.message))
+    }).collect();
+    assert_ne!(names[0], names[1]);
 }
 
 #[test]

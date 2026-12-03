@@ -277,7 +277,9 @@ mod tests {
             ["Simple", "Counterbore", "Countersink", "Tapped"]
         );
         assert!(values(&doc, hole, Field::Size(5), "custom").contains(&"M2.5".to_string()));
-        for i in [0, 1, 2, 3, 6, 7] {
+        // A Hole's Depth is a list since v0.32 (N-077): Blind, a length; Through All.
+        assert_eq!(values(&doc, hole, Field::Size(1), "Through All"), ["Blind", "Through All"]);
+        for i in [0, 2, 3, 6, 7] {
             assert!(values(&doc, hole, Field::Size(i), "2").is_empty());
         }
         let row = doc
