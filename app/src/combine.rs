@@ -255,6 +255,15 @@ impl State {
         false
     }
 
+    /// The part this row belongs to is still in its round: its body is being built, or it
+    /// failed and its history is still to say what failed and what is left out.
+    pub(super) fn part_round_running(&self, id: ItemId) -> bool {
+        let Some(root) = root_of(&self.doc, id).map(|r| r.id) else { return false };
+        self.root_builds.pending.contains(&root) || self.failures.contains_key(&root)
+            && !self.history.parts.contains_key(&root)
+            && self.root_builds.submitted.iter().flatten().any(|(id, _)| *id == root)
+    }
+
     fn checking_input_history(&self, id: ItemId) -> bool {
         if self.history.receive.is_none() { return false; }
         let Some((revision, document, roots)) = &self.history.request else { return false };
@@ -351,7 +360,11 @@ impl State {
                         format!("{} (suppressed)", item.name)
                     } else if self.failures.contains_key(&item.id) {
                         if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
-                        else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                        // A feature that waits for a failed input is checked while the round runs.
+                        else if self.failed_input(item.id).is_some() {
+                            if self.history.row(item.id).is_none() && self.part_round_running(item.id) { format!("{} (checking)",item.name) }
+                            else { format!("{} (waiting)",item.name) }
+                        }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {
@@ -625,9 +638,7 @@ impl State {
         let first = causes.first()?;
         // The part's history is still to build what follows the first failure: until it has
         // answered, only that failure is known, and the rest is being checked (N-090).
-        let checking = |root: &ItemId| self.failures.contains_key(root) && !self.history.parts.contains_key(root)
-            && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root);
-        if roots.iter().any(checking) {
+        if roots.iter().any(|root| self.part_round_running(*root)) {
             return Some(format!("{first} failed. The features after it are being checked"));
         }
         let mut message = format!("{first} failed");
