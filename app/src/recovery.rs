@@ -156,6 +156,11 @@ impl Record {
         sync_dir(dir).map_err(|e| e.to_string())
     }
 
+    /// Whether this record holds a copy that would be offered after an unclean end.
+    pub fn holds_copy(&self) -> bool {
+        self.dir.join(COPY).is_file() && !self.dir.join("clean").exists()
+    }
+
     // Undo back to the saved contents: retain the copy until a clean end, but
     // don't offer an obsolete edit if the process stops here.
     pub fn suspend(&self) -> io::Result<()> {

@@ -48,9 +48,8 @@ impl App {
         self.pending_sketch_hint = None;
         let closing;
         let text = match (&self.s.file, self.closing) {
-            (Some(_), Closing::AfterSave(kind)) => {
-                let again = if kind == Discard::Quit { "Quit" } else { "Close" };
-                closing = format!("Saving ... Solid will close when the file is written. {again} again to close without waiting");
+            (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
+                closing = self.held_close_notice(kind);
                 &closing
             }
             (Some(file), _) => file.operation.message(),

@@ -36,7 +36,10 @@ pub(crate) enum Closing {
     No,
     /// Close when the write is confirmed.
     AfterSave(Discard),
-    /// The person asked again: end now, without waiting, keeping the recovery copy.
+    /// The person asked again while the recovery copy asked for at the first request was
+    /// still being written: end when it is written; say so and stay if it fails.
+    AfterCopy(Discard),
+    /// The person asked again: end now, without waiting for the file.
     Now,
 }
 

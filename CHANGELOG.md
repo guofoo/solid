@@ -31,6 +31,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   finding 10). A body that ran out of time and now finishes is a difference too, to
   accept; only one that still runs out is left out. The summary reads "N bodies compared,
   M not compared". The comparator has its own tests on small made-up tables.
+- A Quit (or a close) held by a Save says what became of the recovery copy it asks for, and
+  never calls it kept unless its write was confirmed (review F, finding 1: a second Quit
+  could end Solid with the edit in neither file while the log said "the recovery copy is
+  kept"). The status reads "Saving ... Solid will close when the file is written." and then
+  "Writing the recovery copy ...", "Your changes are in the recovery copy. Quit again to
+  close without waiting", or "Could not write the recovery copy: <the system's reason>.
+  Quitting now loses the changes since the last Save. Quit again to close without waiting"
+  (or "since the last recovery copy", or "this document, which has never been saved"). A
+  second Quit while the copy is still being written waits for that one write, then ends if
+  it was written, or stays to say it was not; the next Quit ends. A window that keeps no
+  recovery copies (a scripted run without a data folder) says so the same way.
 - The sample sketches' parity test fails when its child process runs no test, as the
   other self-running tests already did (review F, finding 11).
 
