@@ -48,6 +48,10 @@ pub struct Editor {
     pub pending_copy: Option<sketch_copies::CopyTool>,
     pub shown_pattern: Option<(solid_model::SketchPatternMember, solid_model::SketchPatternLayout)>,
     pub last_fillet: Option<(u32, f64)>,
+    /// The curve the pointer rests on, which the next click's point will be tied to (N-093).
+    pub on_curve: Option<crate::sketch_tools::on_curve::OnCurve>,
+    /// The history as the sketch was opened: Undo and Redo stay inside this visit (N-093).
+    pub history_mark: u64,
 }
 
 impl Editor {
@@ -216,6 +220,8 @@ impl State {
             pending_copy: None,
             shown_pattern: None,
             angle_corners: None,
+            on_curve: None,
+            history_mark: self.doc.history_mark(),
         });
         status
     }
@@ -302,6 +308,30 @@ impl State {
             )
     }
 
+    /// Hole pressed in an open sketch: finish it and select it, so the Hole drills at its
+    /// free-standing points (N-093). Refused, with the sketch left open, when it has none.
+    pub(super) fn finish_sketch_for_hole(&mut self) -> Result<(), String> {
+        let Some(e) = self.editor.as_mut() else { return Ok(()); };
+        let id = e.id;
+        let name = self.doc.item(id).ok_or("The sketch no longer exists.")?.name.clone();
+        if self.doc.parent_of(id).is_some() {
+            return Err(format!("{name} is already used by a feature. Finish its edit or start a new sketch."));
+        }
+        if self.doc.sketch_hole_points(id).is_empty() {
+            return Err(format!("{name} has no point for a Hole. Place points with Point, then press Hole."));
+        }
+        if e.drawing.in_progress() {
+            let message = e.drawing.finish_chain(&mut self.doc, id);
+            if e.drawing.in_progress() {
+                return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the Hole.".into()));
+            }
+        }
+        self.finish_sketch();
+        self.sketch_face_query = None;
+        self.selection = vec![id];
+        self.picks.clear();
+        Ok(())
+    }
     /// A solid feature cannot close an unfinished contour on the person's behalf.
     /// A path is a valid input for a rib, or the path side of a sweep.
     pub(super) fn finish_sketch_for_feature(&mut self, allow_path: bool, need_path: bool) -> Result<(), String> {

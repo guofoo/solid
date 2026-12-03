@@ -5,6 +5,9 @@ use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
+/// How a person keeps a point placed on a curve free of it (N-093).
+const ON_CURVE_KEY: &str = "; hold Alt to place it free";
+
 pub(super) fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: SketchLook) -> Option<SceneSketch> {
     #[cfg(test)]
     sketch_presentation::DRAW_OUTLINES.set(sketch_presentation::DRAW_OUTLINES.get() + profile.outlines.len());
@@ -329,8 +332,28 @@ impl App {
                     SketchLook::Preview,
                 ));
             }
+            if let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) {
+                sketches.extend(self.lit_curves(e.id, sk, on));
+            }
         }
         self.ui.solid_viewport(cx, ids!(viewport)).set_sketches(cx, sketches);
+    }
+    /// The curves a point would be tied to, drawn as picked: a sketch axis across the sketch.
+    fn lit_curves(&self, id: ItemId, sk: &solid_model::Sketch, on: &sketch_tools::on_curve::OnCurve) -> Option<SceneSketch> {
+        use sketch_tools::on_curve::Tie;
+        let g = self.s.display_geometry(id)?;
+        let (u, v, _) = solid_engine::plane_axes(sk.plane);
+        let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
+        let span = g.points.iter().flat_map(|(_, p)| p.map(f64::abs)).fold(on.at[0].abs().max(on.at[1].abs()) + 10., f64::max) * 1.1;
+        let mut lines = Vec::new();
+        for tie in on.ties.into_iter().flatten() {
+            match tie {
+                Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
+                Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
+            }
+        }
+        Some(SceneSketch { id, matrix: self.s.sketch_matrix(id), look: SketchLook::Preview, lines: Arc::new(lines),
+            points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
     }
     pub(super) fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {
@@ -360,7 +383,28 @@ impl App {
         };
         e.drawing.hover(point);
         let status = e.drawing.status();
+        let status = self.on_curve_status(status);
         if !held { self.status(cx, &status); }
+        self.show_preview(cx);
+    }
+    /// The tool's words, with the curve the next point will be tied to and the key that
+    /// places it free (N-093).
+    pub(super) fn on_curve_status(&self, status: String) -> String {
+        let Some(e) = &self.s.editor else { return status };
+        let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) else { return status };
+        let words = sketch_tools::on_curve::words(sk, &self.s.doc, e.id, on);
+        format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
+    }
+    /// The curve under the pointer has changed: light it, and name it before the first click
+    /// of a tool too. `was` says a curve was named before, so the tool's words come back.
+    pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool) {
+        let Some(e) = &self.s.editor else { return };
+        // Off the curve, the tool's words come back only in place of the words said for it.
+        let ours = was && self.ui.label(cx, ids!(status)).text().ends_with(ON_CURVE_KEY);
+        if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || ours) {
+            let status = self.on_curve_status(e.drawing.status());
+            self.status(cx, &status);
+        }
         self.show_preview(cx);
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
