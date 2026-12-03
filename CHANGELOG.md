@@ -51,6 +51,40 @@ One entry per version: what a user can now do, and what is known not to work yet
   A finish saved with only a point likewise needs a fresh pick to gain a name.
 - Two pieces with identical named borders, or two rims with identical generating faces
   and ends, cannot be told apart. Solid refuses a lasting reference in that case.
+- Found by the seventh by-hand session on this build (2026-12-03), in repair (decision
+  N-093):
+  - **A Revolve can silently become a tube.** A profile drawn beside a centreline away
+    from the origin is not tied to it: a corner clicked onto the centreline gets no
+    relation. Change a diameter and the centreline moves instead of the profile, and the
+    part has a bore down its length (a cylinder of 30 read 25,132.741 mm3 where
+    28,274.334 is right). Until it is repaired: add Coincident between the profile's
+    corners and the centreline, and Fix the centreline.
+  - A boss extruded from a "(fixed)" sketch becomes a part of its own, not a boss on the
+    part, against "Draw and extrude as usual" above.
+  - When the two pieces of a divided face join again, the sketch on one piece fails and
+    says the face "is gone", though it is whole. Use Pick repairs it. Both pieces read
+    the same name in the status.
+  - While a part is being checked after a feature failed, the status and the rows can
+    name a later feature as failed for a moment (v0.33.3 says they no longer do).
+  - A sketch on a reference plane cannot snap, Convert or dimension to the part's edges;
+    a round edge seen edge on (a shaft's end) cannot be dimensioned to; a distance to the
+    sketch's own axis cannot be a diameter.
+  - There is no Revolved Cut: a groove takes a second Revolve and a Cut of bodies. Fix
+    does not work command first. Undo in an open sketch goes on past the sketch's own
+    edits into the features before it.
+
+**Architect's grade, given on 2026-12-03 at 04:15 on this release: 83 of 100** (90 passes;
+decision N-046). The grades before it: 85 on v0.33.1, 78 on v0.32, 72 on v0.30.6, 66 on
+v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 22 of 25 (the tester's mark) | All three parts were finished and nearly every claim works; a boss from a fixed sketch makes a separate part, the status blames the wrong feature while checking, there is no Revolved Cut |
+| It tells the truth | 19 of 25 (the tester's mark) | Every volume on three parts, their hard changes and three STEP round trips was right, but a diameter edit silently turned a solid shaft into a tube; one message says a face is gone that is there |
+| A SolidWorks user needs no guide | 16 of 20 (the tester's mark) | Sketching and the feature commands feel like SolidWorks; a corner clicked onto a centreline is not tied to it, and a sketch cannot refer to the part in three places a designer expects |
+| The code can be kept | 18 of 20 | 650 clicks read the same before and after the seam; but the two guard tests caught one in seven of the forms a reviewer injected, and forty tests shared names in the temporary directory |
+| The record is honest | 8 of 10 | Three claims did not hold when tried (the seam's guard, "no failed while checking", "draw and extrude as usual"); each is now in the known problems |
+
 
 ## v0.33.4: the sketch tells the truth about what holds it (2026-12-03)
 

@@ -1,0 +1,26 @@
+{
+  "format": "solid-document",
+  "version": 36,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [7, 6, 7], "points": [{"id": 1, "at": [-40.0, 0.0]}, {"id": 2, "at": [40.0, 0.0]}, {"id": 3, "at": [-20.0, 0.0]}, {"id": 4, "at": [-20.0, 10.0]}, {"id": 5, "at": [20.0, 10.0]}, {"id": 6, "at": [20.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "construction": true}, {"id": 2, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 3, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 4, "number": 4, "type": "line", "a": 5, "b": 6}, {"id": 5, "number": 5, "type": "line", "a": 6, "b": 3}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "type": "horizontal", "curve": 5}, {"id": 6, "number": 1, "type": "diameter_to_line", "point": 4, "curve": 1, "value": 20.0}], "outlines": [{"id": 1, "curves": [2, 3, 4, 5]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Revolve 1",
+      "revolve": {"sketch": 1, "angle": 360.0, "axis": 1},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

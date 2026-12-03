@@ -327,10 +327,8 @@ impl EditFile {
 #[test]
 fn every_kind_of_sketch_edit_saves_and_reopens() {
     let (doc, _, sk, _, edges) = attached_box();
-    let path = std::env::temp_dir().join(format!(
-        "solid-all-sketch-edits-{}.solid",
-        std::process::id()
-    ));
+    let place = crate::temp_place::TempPlace::new("all-sketch-edits");
+    let path = place.join("all-sketch-edits.solid");
     let mut file = EditFile { doc, path };
     file.doc = file.reopen("attach a sketch to a named face");
     file.on_face(sk, &edges);
