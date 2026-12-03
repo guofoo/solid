@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 02:49 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 03:10 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -87,6 +87,36 @@ grades before it were 78, 72 and 66. Decision N-090 orders the next batch.
     built on it; a Fillet's or a Chamfer's edges changed (`rulings/v034edit-brief.md`).
   Whoever lands second joins the two halves of `demos/v0.34.sh` and of the changelog entry.
 - Still running: `names2` (Codex, its one change), review H (Claude).
+
+## State at 03:10
+
+- Review H came back at 02:55 after 37 minutes (`review-h-v0.33-batch.md`, probes in
+  `review-h-probes/`): "the batch stands after three repairs", seven confirmed faults,
+  none that loses work. The worst: with a command-first feature tool holding a pick,
+  another feature command builds on that pick at once. Both guard tests (the seam, the
+  clocks) caught one in seven of the forms injected. Eight probes were not run (rotation
+  by the handles, the STEP export against the window among them); not sent back.
+- `names2` (Codex) handed back "Yes" a second time at 03:04 and is merged as v0.33.5
+  (`2954a43b`, file version 37): `reports/names2-fixed-report.md`. v0.33.4 and v0.33.5
+  will be checked together; v0.33.4 will have no tag of its own.
+- A test failed once for that engineer with "File exists": about forty tests name a
+  folder in the temporary directory by process id alone, and 2,431 `solid-*` entries lay
+  there. Given to an engineer (`tmpnames`).
+- Running:
+  - `v034hole` (Codex, `.worktrees/v019`): a Hole straight on a round face.
+  - `sketch5` (Codex, session `01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, `.worktrees/audit`):
+    review H's finding 6 (a file that is opened and saved is the same file) and a
+    dimension to a round edge of the part (`rulings/sketchhabits-followup-sketch5.md`).
+  - `v034edit` (Claude, `.worktrees/v016`): Delete with what is built on it; a Fillet's
+    edges changed.
+  - `fixh` (Claude, `.worktrees/v017`): review H's findings 1 to 5 and 7
+    (`rulings/fixh-brief.md`).
+  - `tmpnames` (Claude, `.worktrees/fixhist`): every test's temporary folder its own
+    (`rulings/tmpnames-brief.md`).
+  - The seventh by-hand session (Claude; the build in `.worktrees/tester` at `0cca92ed`,
+    v0.33.5; work folder `tester7`; `rulings/by-hand-7-brief.md`): a stepped shaft, an
+    angle bracket and a tray. The sixth grade follows it.
+  - The release check of v0.33.3 in `.worktrees/gate` (started 02:25).
 
 ## What is in this folder
 
