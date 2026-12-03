@@ -155,6 +155,10 @@ fn recovered_untitled_save_uses_the_picker_reply_and_retires_only_after_publicat
     assert_eq!(app.s.path, Some(dest.clone()));
     assert!(!app.s.doc.is_modified());
     until(&mut cx, &mut app, |_| copies(&root).is_empty());
+    // Shutdown may discard a Recent update that is still queued.
+    until(&mut cx, &mut app, |a| {
+        a.files.as_ref().unwrap().recent.first().is_some_and(|entry| entry.path == dest)
+    });
     orphan(&mut app);
     assert_eq!(
         recent::update(&root, recent::Change::List).unwrap()[0].path,
