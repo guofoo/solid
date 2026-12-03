@@ -456,7 +456,20 @@ impl State {
                 }
             }
         }
-        if let Err(reason) = self.doc.sketch_remove_entities(id, &[], &curves, &labels) { return reason; }
+        // Free-standing points picked with the curves go in the same step (review F, finding 8).
+        let point_names: Vec<_> = points.iter().filter_map(|&p| self.doc.sketch_point_label(id, p)).collect();
+        let revision = self.doc.revision();
+        self.doc.begin_group();
+        let mut done = self.doc.sketch_remove_entities(id, &[], &curves, &labels);
+        if done.is_ok() && !points.is_empty() {
+            done = self.doc.sketch_remove_points(id, &points);
+        }
+        self.doc.end_group();
+        if let Err(reason) = done {
+            if self.doc.revision() != revision { self.doc.undo(); }
+            return reason;
+        }
+        removed.extend(point_names);
         e.picked.clear();
         let sk = features::sketch(&self.doc, id).unwrap();
         let mut counts = [0; 2];

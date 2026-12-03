@@ -82,14 +82,19 @@ impl State {
     }
 
     fn sketch_for_hole(&mut self, hole: ItemId, source: ItemId, at: FacePick) -> Result<ItemId, String> {
-        use solid_viewport::math::{to_local_dir, to_local_point};
+        use solid_viewport::math::to_local_point;
         let mesh = self.hole_inputs.get(&source).cloned()
             .ok_or("Wait until the hole's face is measured, then press Sketch points again")?;
         let entry = self.last_hole_entry(hole, at);
         let input = self.doc.item(source).ok_or("The hole has lost its body")?;
         let m = placement_matrix(input.position, input.rotation);
-        let (p, n) = (to_local_point(&m, entry.point), to_local_dir(&m, entry.normal));
-        let face = mesh.face_at(p, n).ok_or("The hole's face could not be found. Pick it and press Use Pick")? as usize;
+        let p = to_local_point(&m, entry.point);
+        // The face is what the hole's placement already resolved on the worker, or the one
+        // its saved name gives; no display triangle is searched here (review F, UI thread).
+        let named = self.doc.item(hole).and_then(|i| i.pick_names.first().cloned().flatten());
+        let face = self.shown_hole_face.as_ref().filter(|_| self.props_item == Some(hole)).map(|f| f.0.face())
+            .or_else(|| named.and_then(|n| mesh.named_face_index(&n).ok()))
+            .ok_or("Wait until the hole's face is measured, then press Sketch points again")?;
         let (name, grid, plane) = mesh.sketch_support(face)
             .ok_or("This face has no lasting name. Sketch on it with Sketch on Face and press Hole with the sketch selected")?;
         let frame = mesh.resolve_sketch_plane(&name, &grid, plane).map_err(|e| e.message)?;

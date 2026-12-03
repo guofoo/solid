@@ -223,7 +223,7 @@ impl State {
     }
 
     pub(crate) fn repair_input(&self) -> Option<ItemId> {
-        if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
+        // While two edges are picked the part is drawn as it is, with the hole in it (F11).
         let Some(id) = self.repair_view else { return self.rollback_body(); };
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
@@ -295,7 +295,7 @@ impl State {
 
     pub(crate) fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        let history_view = self.rollback.is_some() && self.edge_hole.is_none() && self.repair_view.is_none();
+        let history_view = self.rollback.is_some() && self.repair_view.is_none();
         (history_view || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
