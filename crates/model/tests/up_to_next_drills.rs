@@ -259,28 +259,33 @@ fn a_drill_straddling_a_keyway_clears_the_flat_and_round_parts_of_the_first_wall
 }
 
 #[test]
-fn moving_the_reference_plane_across_the_knob_keeps_the_depth_correct_for_the_chosen_entry() {
-    let mut doc = Document::from_json(KNOB).unwrap();
-    assert!(doc.set_plane_offset(11, -20.));
-    assert!(doc.set_hole_reversed(13, false));
-    let mesh = MeshEngine::new()
-        .build_within(&doc.tagged_solid_of(13).unwrap(), CPU)
-        .unwrap();
-    assert!(mesh.exact);
-    // Side selection belongs to the Hole. Check its actual drill wall stays
-    // entirely on one side of the void and removes that side's material.
-    let mut shaft = mesh
-        .face_triangles()
-        .filter(|(face, _)| {
-            mesh.round_face(*face as usize)
-                .is_some_and(|r| (r.diameter - 3.3).abs() < 1e-8)
-        })
-        .flat_map(|(_, vertices)| vertices.map(|p| p[0]));
-    let x = shaft.next().expect("a 3.3 mm drill wall");
-    assert!(x.abs() >= 2.49 && shaft.all(|v| v * x.signum() >= 2.49));
-    near(mesh.volume, STOCK - neck_wall(3., 0., x > 0.));
-    eprintln!(
-        "other plane, Reverse off: drill x={x:.3}, volume {:.6}",
-        mesh.volume
-    );
+fn moving_the_plane_across_the_knob_drills_from_its_new_side_while_old_files_keep_theirs() {
+    let plane_side = KNOB
+        .replace(r#""version": 32"#, r#""version": 33"#)
+        .replace(
+            r#""sketch": 12, "reversed": true"#,
+            r#""sketch": 12, "from": "plane", "reversed": true"#,
+        );
+    let mut engine = MeshEngine::new();
+    for (file, flat_side) in [(KNOB, true), (plane_side.as_str(), false)] {
+        let mut doc = Document::from_json(file).unwrap();
+        assert!(doc.set_plane_offset(11, -20.));
+        assert!(doc.set_hole_reversed(13, false));
+        let mesh = engine
+            .build_within(&doc.tagged_solid_of(13).unwrap(), CPU)
+            .unwrap();
+        assert!(mesh.exact);
+        // The measured drill wall must lie entirely on the chosen side.
+        let mut shaft = mesh
+            .face_triangles()
+            .filter(|(face, _)| {
+                mesh.round_face(*face as usize)
+                    .is_some_and(|r| (r.diameter - 3.3).abs() < 1e-8)
+            })
+            .flat_map(|(_, vertices)| vertices.map(|p| p[0]));
+        let x = shaft.next().expect("a 3.3 mm drill wall");
+        assert_eq!(x > 0., flat_side);
+        assert!(x.abs() >= 2.49 && shaft.all(|v| v * x.signum() >= 2.49));
+        near(mesh.volume, STOCK - neck_wall(3., 0., flat_side));
+    }
 }
