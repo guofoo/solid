@@ -29,3 +29,30 @@ that two features use" cannot arise: a sketch has one parent.
 
 Architect's note: the merge's one conflict was the changelog (resolved; the entry is
 v0.33.12 in landing order).
+
+## Second round, `replaceref2`, for the second pass's findings 6 and 18 (hand-back at 14:44, merged at 14:46)
+
+**Can this be merged: Yes.** Head `0cbad983`, merged with `main` as `b2ad2d42`. Every
+target builds with its tests; `tools/gate/demos.sh` 34 of 34; 2,070 tests, 0 failed; the
+table of volumes 38 bodies, all as recorded. The architect's merge was clean and every
+target compiled on the merged tree.
+
+- **How "that body" is decided.** The document walks up from the sketch's feature
+  (`sketch_feature_stock`); the first item that applies the sketch to another body
+  decides: for a boss, a cut or an intersection, the base (the first input) of the Union,
+  Cut or Intersect it is in; for a Hole at the sketch's points or a Rib, its source. A
+  later Union, Cut or Intersect does not widen it, whichever operand comes first. Only
+  faces of that body, or of items inside it, are allowed.
+- **The reviewer's case**: refused, rolled back and through Use Pick; the volume stays
+  47,941.150444, the file is unchanged byte for byte, both orders of the Union tested.
+  "Extrude 1 is a cut in Box 1, in Part 1. Pick a flat face of Box 1."
+- **An attached sketch under a joined boss** is shown and given the stock below its
+  feature, by the same path as a "(fixed)" sketch (`State::repairs_on_stock`, one
+  condition in `app/src/commands.rs`). On the hidden window: only Extrude 1 shows, the
+  click is accepted with "Updated Sketch 2".
+- **The table** runs as one test of 38 lines; the 26 new ones (a boss, a cut, a Hole and
+  a Rib, each inside a later Union, Cut and Intersect, from both operands, with the outer
+  Union suppressed and a pattern's copy in the other body) are all refused, and all 26
+  moved on `main` before.
+- Not done: no route through the normal window to the rolled-back case is confirmed; the
+  document refuses it either way.
