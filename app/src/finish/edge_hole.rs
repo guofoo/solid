@@ -59,6 +59,9 @@ impl App {
         };
         self.status(cx, &message);
         self.document_changed(cx);
+        // The input is built for the hole's own fields and stays out of the view (F11): it
+        // may be ready already, with no build left to announce it.
+        self.announce_edge_input(cx);
     }
 
     pub(crate) fn announce_edge_input(&mut self, cx: &mut Cx) {

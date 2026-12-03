@@ -429,3 +429,4 @@ fn a_hole_on_a_face_up_to_next_stops_in_the_cavity_under_it() {
     let solid = 40. * 20. * 40. - 20. * 6. * 40.;
     assert!(close(body.volume, solid - PI * 4. * 7., 1e-9), "{}", body.volume);
 }
+
