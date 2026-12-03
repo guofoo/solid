@@ -421,7 +421,7 @@ impl App {
             Operation::Run(cmd) => {
                 self.command(cx, cmd);
             }
-            Operation::Rebuild(root) => self.rebuild_part(cx, root),
+            Operation::Rebuild(root) => { self.command(cx, Command::Rebuild(root)); }
             Operation::OnRow(id, cmd) => {
                 self.pick_row(cx, id, false, false);
                 if self.s.menu_target_selected(Target::Row(id, false)) {
@@ -529,6 +529,10 @@ fn a_part_whose_build_was_given_up_for_time_offers_rebuild_and_says_why_on_its_r
     let labels = |s: &State, target| s.context_entries(target).into_iter().map(|e| e.0).collect::<Vec<_>>();
     assert!(!labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
     s.failures.insert(f, solid_engine::BuildError::out_of_time());
+    s.props_item = Some(f);
+    assert!(s.context_entries(Target::Row(f, false)).iter().any(|entry| {
+        matches!(entry.1, Operation::Rebuild(root) if Some(root) == s.panel_rebuild_target())
+    }));
     assert!(labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
     assert!(labels(&s, Target::Row(b, false)).contains(&"Rebuild"), "every row of the part");
     let row = s.tree_rows().into_iter().find(|r| !r.heading && r.id == f).unwrap();

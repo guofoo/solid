@@ -165,12 +165,14 @@ impl MatchEvent for App {
     fn handle_signal(&mut self, cx: &mut Cx) {
         let held = self.input_is_held();
         self.finish_dimension_edit(cx);
-        if held && self.input_is_held() {
-            self.hold_reply_signal(cx);
-        } else {
-            self.service_model_replies(cx);
+        if !self.service_waited_edit(cx) {
+            if held && self.input_is_held() {
+                self.hold_reply_signal(cx);
+            } else {
+                self.service_model_replies(cx);
+            }
         }
-        self.wake_deferred_input(cx);
+        self.replay_deferred_input(cx);
     }
 
     fn handle_shutdown(&mut self, cx: &mut Cx) {
@@ -178,7 +180,7 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        self.apply_actions(cx, actions);
+        self.actions_or_resume_input(cx, actions);
     }
 }
 
@@ -202,7 +204,6 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if self.hold_window_event(cx, event) { return; }
-        self.replay_deferred_frame(cx, event);
         self.dispatch_window_event(cx, event);
     }
 }
@@ -345,6 +346,7 @@ impl App {
         self.ui.handle_event(cx, event, &mut Scope::empty());
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
             self.focus_dimension_value(cx);
+            self.replay_deferred_input(cx);
         }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |

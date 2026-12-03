@@ -176,7 +176,14 @@ impl App {
             self.refresh_sketches(cx);
         }
         if panel {
-            self.refresh_selection_panels(cx);
+            let id = self.s.selection[0];
+            let text = if self.s.doc.cached_sketch_state(id).is_some() {
+                self.s.sketch_panel(id).state
+            } else {
+                "Sketch constraints could not be inspected".into()
+            };
+            self.ui.label(cx, ids!(sketch_state)).set_text(cx, &text);
+            self.ui.widget(cx, ids!(sketch_state)).set_visible(cx, !text.is_empty());
         }
     }
 }

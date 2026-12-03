@@ -4,6 +4,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.32.2: the window stays quick on large parts (2026-12-02)
 
+- Actions held during a dimension solve run as soon as the answer is ready. A replayed click
+  leaves its own message in the status bar.
+- A feature row shows when its exact body is being built. If the build runs out of time,
+  the selected feature's properties offer **Rebuild** beside the build state.
+
 - Keep working while a sketch dimension solves. Edits, picks, Undo, Finish Sketch, Save and
   Quit take effect in the order you asked for them. You can orbit, pan and zoom meanwhile.
 - Selecting a large sketch leaves the window responsive while Solid prepares its drawing
