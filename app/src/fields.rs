@@ -45,6 +45,7 @@ pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engi
         Length(a, v) => Length(a, without_noise(v)),
         Distance(a, b, v) => Distance(a, b, without_noise(v)),
         DistanceToLine(a, b, v) => DistanceToLine(a, b, without_noise(v)),
+        DistanceToRound(spec, v) => DistanceToRound(spec, without_noise(v)),
         DiameterToLine(a, b, v) => DiameterToLine(a, b, without_noise(v)),
         Diameter(a, v) => Diameter(a, without_noise(v)),
         Radius(a, v) => Radius(a, without_noise(v)),
@@ -65,6 +66,7 @@ pub(crate) enum Field {
     Point(u32, usize),
     Dimension(u32),
     AxisMeasure(u32),
+    RoundMeasure(u32),
     Density,
     ExtrusionEnd,
 }
@@ -84,6 +86,16 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             _ => return "Choose Radius or Diameter.".into(),
         };
         let message = match doc.sketch_set_axis_measure(id, k, diameter) {
+            Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
+            Err(reason) => reason,
+        };
+        return dimensions::with_state(doc, id, message);
+    }
+    if let Field::RoundMeasure(k) = field {
+        let Some(measure) = solid_engine::RoundMeasure::ALL.into_iter().find(|mode| mode.label() == text) else {
+            return "Choose Centre, Nearest side, or Farthest side.".into();
+        };
+        let message = match doc.sketch_set_round_measure(id, k, measure, without_noise) {
             Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
             Err(reason) => reason,
         };
@@ -218,7 +230,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             doc.set_density(id, value);
             format!("Density {shown} g/cm³")
         }
-        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName | Field::AxisMeasure(_) => unreachable!(),
+        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName | Field::AxisMeasure(_) | Field::RoundMeasure(_) => unreachable!(),
     }
 }
 
@@ -243,7 +255,7 @@ impl FieldExit {
         if matches!(&self, Self::Blur(text) if text == shown) {
             return None;
         }
-        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_)) {
+        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
             if let Some(pose) = state.display_pose(id) {
                 return state
                     .doc

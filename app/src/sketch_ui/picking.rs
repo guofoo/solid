@@ -24,7 +24,7 @@ impl PickCommand {
             SketchCommand::Fillet => Self::Fillet,
             SketchCommand::Copy(tool) => Self::Copy(tool),
             SketchCommand::Part(part_sketch::Action::Convert) => Self::Convert,
-            SketchCommand::Constrain(r) if !matches!(r, Relation::Dimension | Relation::Fix) => Self::Relation(r),
+            SketchCommand::Constrain(r) if r != Relation::Dimension => Self::Relation(r),
             _ => return None,
         })
     }
@@ -118,6 +118,7 @@ impl PickCommand {
             Self::Relation(Relation::Tangent) if !picks.is_empty() && first_is_line => "Click a round curve to make it tangent to the line.",
             Self::Relation(Relation::Tangent) if !picks.is_empty() => "Click a line or another round curve to make them tangent.",
             Self::Relation(Relation::Tangent) => "Click a line or a round curve for the Tangent relation.",
+            Self::Relation(Relation::Fix) => "Click a point or a curve to fix it where it is.",
             Self::Relation(_) => unreachable!(),
         }
     }
@@ -137,6 +138,7 @@ impl PickCommand {
             Self::Relation(Relation::Midpoint) => point || line,
             Self::Relation(Relation::Coincident) => point || line || matches!(pick, Pick::Curve(_)),
             Self::Relation(Relation::Equal | Relation::Tangent) => line || matches!(pick, Pick::Curve(_)),
+            Self::Relation(Relation::Fix) => matches!(pick, Pick::Point(_) | Pick::Curve(_)),
             _ => true,
         }
     }
@@ -246,6 +248,25 @@ impl App {
             PickCommand::Copy(CopyTool::Offset) => self.s.offset_picked_chain(&size),
             PickCommand::Copy(tool) => self.s.copy_sketch_picks(tool, &size),
             PickCommand::Convert => self.s.part_command(part_sketch::Action::Convert),
+            PickCommand::Relation(Relation::Fix) => {
+                // A curve clicked with Fix pressed first is fixed by its points (N-087, N-093).
+                let e = self.s.editor.as_mut().unwrap();
+                if let Some(sketch) = features::sketch(&self.s.doc, e.id) {
+                    let mut points = Vec::new();
+                    for pick in &e.picked {
+                        match *pick {
+                            Pick::Curve(id) => if let Some(curve) = dimensions::lookup(&sketch.curves, id) {
+                                let ends = curve.ends().map_or(vec![], |(a, b)| vec![a, b]);
+                                points.extend(ends.into_iter().chain(curve.center()).filter(|p| !sketch.is_datum_point(*p)).map(Pick::Point));
+                            },
+                            other => points.push(other),
+                        }
+                    }
+                    points.dedup();
+                    e.picked = points;
+                }
+                self.s.constrain_picked(Relation::Fix)
+            }
             PickCommand::Relation(relation) => self.s.constrain_picked(relation),
         };
         let edited = self.s.doc.revision() != revision;

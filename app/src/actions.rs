@@ -171,6 +171,7 @@ impl App {
             (ids!(sketch_revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(sketch_revolve_cut), Command::Sketch(SketchCommand::Feature(Feature::RevolveCut))),
             (ids!(sketch_rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
+            (ids!(sketch_hole), Command::Finish(Finish::Hole)),
             (ids!(sketch_sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
             (ids!(sketch_loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(new_doc), Command::Discard(Discard::New)),
@@ -392,8 +393,12 @@ impl App {
                         let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(raw,reach))
                         };
+                        // A point placed on a curve is tied to it (N-093).
+                        let on = if source.is_some() || existing.is_some() { None } else { self.s.on_curve_at(raw, point, reach, snap) };
+                        let e = self.s.editor.as_mut().unwrap();
+                        let point = on.map_or(point, |on| on.at);
                         let placement=sketch_tools::Placement {point:existing,free};
-                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place(point,reach,placement)};
+                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place_tied(point,reach,placement,on.map_or([None;2],|on|on.ties))};
                         self.drawing_effect(cx, effect);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");
@@ -404,15 +409,35 @@ impl App {
                 },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
-                ViewportAction::SketchDrag { point, .. } => {
+                ViewportAction::SketchDrag { point, snap, reach } => {
+                    // A point dragged onto a curve lands on it and is tied there when let go (N-093).
+                    let raw = self.ui.solid_viewport(cx, ids!(viewport)).unsnapped_sketch_pointer().unwrap_or(point);
+                    let on = self.s.on_curve_for_drag(raw, point, reach, snap);
+                    if let Some(e) = self.s.editor.as_mut() { e.on_curve = on; }
+                    let point = on.map_or(point, |on| on.at);
                     if let Some(message) = self.s.preview_point_drag(point) {
+                        let message = self.on_curve_status(message);
                         self.status(cx, &message);
                         self.refresh_edited_sketch(cx);
                         self.update_snap_points(cx);
                     }
                 }
                 ViewportAction::SketchDragEnd => {
-                    let message = self.s.end_point_drag();
+                    let tie = self.s.editor.as_mut().and_then(|e| {
+                        let on = e.on_curve.take()?;
+                        let Some(dimensions::Drag::Point(d)) = &e.drag else { return None };
+                        Some((d.point, on))
+                    });
+                    self.s.doc.begin_group();
+                    let mut message = self.s.end_point_drag();
+                    if let (Some((point, on)), Some(moved)) = (tie, message.as_ref()) {
+                        if !moved.starts_with("Point unchanged") {
+                            if let Some(refused) = self.s.tie_dropped_point(point, on) {
+                                message = Some(format!("{}. {refused}", moved.trim_end_matches('.')));
+                            }
+                        }
+                    }
+                    self.s.doc.end_group();
                     self.s.sync_build_drag();
                     if let Some(message) = message {
                         self.status(cx, &message);
@@ -430,7 +455,16 @@ impl App {
         let target = self.s.editor.as_ref().and_then(|e| self.s.part_sketches.get(&e.id))
             .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
             .and_then(|s| s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point), reach));
+        // A curve under the pointer is lit and named before the click that ties to it (N-093).
+        let on = if target.is_some() { None } else {
+            self.s.on_curve_at(viewport.unsnapped_sketch_pointer().unwrap_or(point), point, reach, snap)
+        };
+        let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on));
+        let point = on.map_or(point, |on| on.at);
         self.hover_sketch(cx, target.as_ref().map_or(point, |s| s.at));
+        if let Some(shown) = shown.filter(|shown| *shown != on) {
+            self.show_on_curve(cx, shown.is_some());
+        }
     }
 
     /// The object list's rows: menus, picks and the visibility boxes.

@@ -894,17 +894,14 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
             "Tangent" => "Click a line or a round curve for the Tangent relation.",
             "Equal" => "Click the first of two lines or two round curves.",
             "Coincident" => "Click a point or a curve for the Coincident relation.",
-            "Fix" => "Fix needs",
+            // Fix works command first too (N-093).
+            "Fix" => "Click a point or a curve to fix it where it is.",
             _ => unreachable!(),
         };
         let first = click(&mut cx, &mut app);
-        if button == "Fix" {
-            assert!(first.starts_with(hint), "{first}");
-        } else {
-            assert_eq!(first, hint);
-            assert!(app.s.editor.as_ref().unwrap().gathering_picks());
-            assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
-        }
+        assert_eq!(first, hint);
+        assert!(app.s.editor.as_ref().unwrap().gathering_picks());
+        assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
         assert_eq!(app.s.doc.revision(), rev);
         app.s.editor.as_mut().unwrap().picked = picks;
         let status = click(&mut cx, &mut app);

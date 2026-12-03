@@ -166,10 +166,14 @@ with opened(plate) as w:
     check_ink('branch',[w.at(-30,20,size=(70,10,53),center=(5,-6.5))],
               lambda r,g,b:r>150 and g<80 and 80<b<170)
     w.press('Undo'); w.expect('2 closed outlines'); w.press('Redo'); w.expect('Lines branch at a point')
-    w.press('Undo'); w.expect('2 closed outlines'); w.press('Undo'); w.expect('1 closed outline')
-    w.press('Undo'); w.expect('The outline is open at 2 points'); w.press('Undo'); w.expect('1 closed outline')
+    # Undo in an open sketch stays in this visit (v0.33.6): Finish Sketch, then the earlier
+    # visits are taken back one by one as before.
+    w.press('Undo'); w.expect('2 closed outlines'); w.press('Undo')
+    w.expect('Sketch 1 is as it was opened. Finish Sketch before undoing earlier steps'); w.finish()
+    for outlines in ['1 closed outline,', '0 closed outlines', '1 closed outline,']:
+        w.press('Undo'); w.press('Sketch 1'); w.expect(outlines)
     for _ in range(3): w.press('Redo')
-    w.expect('2 closed outlines'); w.finish()
+    w.press('Sketch 1'); w.expect('2 closed outlines')
     w.volume('Hole 1',pointed+1600)
     data=w.save()
     assert [i['pick_names'] for i in data['items'] if 'pick_names' in i]==names

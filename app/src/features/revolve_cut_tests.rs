@@ -1,6 +1,7 @@
 //! Revolve Cut in the window's state (decision N-093): pressed in the sketch, asked for its
 //! axis as Revolve is, refused in Revolve's and Extrude Cut's words, one undo step; and a
-//! Revolve of a sketch on a part adds to that part as an Extrude does.
+//! Revolve of a sketch on a part adds to that part as an Extrude does (made so on `main` by
+//! the names engineer's `revolve_from_sketch`; this test holds it for Revolve).
 use super::*;
 use solid_engine::{Engine, MeshEngine, Outline, Plane};
 use crate::PickedPart;
@@ -124,13 +125,18 @@ fn a_revolve_of_a_sketch_on_a_face_adds_to_its_part_unless_separate_body_is_tick
         s.finish_sketch();
         s.doc.set_separate_body(sk, separate);
         s.selection = vec![sk];
-        let status = s.make_feature(Feature::Revolve);
+        assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        let status = loop {
+            if let Some(reply) = s.revolve_worker.as_ref().unwrap().poll() { break s.finish_revolve(reply).unwrap(); }
+            assert!(std::time::Instant::now() < until, "waiting for the Revolve's build");
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        };
         if separate {
-            assert_eq!(status, "Building revolve");
+            assert_eq!((status.as_str(), s.doc.roots().len()), ("Created Revolve 1", 2));
             continue;
         }
-        let status = wait_for_build(&mut s, status);
-        assert!(status.starts_with("Union 1 adds 360 degrees about Line"), "{status}");
+        assert_eq!(status, "Created Union 1");
         assert_eq!(s.doc.roots().len(), 1);
         let union = s.doc.roots()[0].id;
         assert!(s.doc.revolve_feature_inputs(union).is_some_and(|(stock, _)| stock == b));
