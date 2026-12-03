@@ -25,6 +25,8 @@ mod intersections;
 mod offset;
 mod points;
 mod revolve_axis;
+mod ties;
+pub use ties::{Dropped, PlacedOn, SketchTie};
 pub use revolve_axis::RevolveAxis;
 pub use copies::{SketchPattern, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
 pub(crate) use copies::PatternEntities;

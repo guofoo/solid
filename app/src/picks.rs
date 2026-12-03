@@ -34,7 +34,12 @@ impl App {
         if inside { return false; }
         let name = self.s.doc.item(e.id).map_or("The sketch".into(), |item| item.name.clone());
         let more = if redo { self.s.doc.can_redo() } else { self.s.doc.can_undo() };
+        let forgot = self.s.doc.history_forgot_after(e.history_mark);
         let message = match (redo, more) {
+            // The history keeps a limited number of steps: at its limit the sketch is not as it
+            // was opened, and saying so would be false (N-095).
+            (false, _) if forgot => format!("Undo has reached the history's limit of {} steps: \
+                earlier steps of this visit to {name} can no longer be undone", solid_model::HISTORY),
             (false, true) => format!("{name} is as it was opened. Finish Sketch before undoing earlier steps"),
             (false, false) => format!("{name} is as it was opened. Nothing to undo"),
             (true, true) => format!("Nothing to redo in {name}. Finish Sketch before redoing other steps"),

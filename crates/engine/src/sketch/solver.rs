@@ -263,8 +263,8 @@ impl Adapter {
             Coincident(a, b) => K::Coincident(self.point(a)?, self.point(b)?),
             PointOn(p, c) => match self.curve(c)? {
                 Handle::Line(l) => K::PointOnLine(self.point(p)?, l),
-                Handle::Round(r, None) => K::PointOnCircle(self.point(p)?, r),
-                Handle::Round(_, Some(_)) => return Err("Point on needs a line or circle.".into()),
+                // On an arc: on its circle, as a point on a line is on the line extended (N-095).
+                Handle::Round(r, _) => K::PointOnCircle(self.point(p)?, r),
             },
             ArcContact(p,c) => {
                 let Handle::Round(r,Some(_))=self.curve(c)? else {return Err("Trim contact needs an arc.".into())};

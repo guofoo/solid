@@ -27,7 +27,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub use sketch::{Dropped, PlacedOn, SketchTie, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
@@ -450,6 +450,8 @@ pub struct Document {
     group_start: Option<HistoryStep>,
     /// How many undo steps have been made: the serial of the latest.
     steps_made: u64,
+    /// The serial of the newest step let go at the history's limit.
+    steps_forgotten: u64,
 }
 
 impl Default for Document {
@@ -477,7 +479,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
         }
     }
 
@@ -1407,6 +1409,12 @@ impl Document {
         self.group_changed() || self.undo.back().is_some_and(|step| step.serial > mark)
     }
 
+    /// Whether steps made after `mark` were let go at the history's limit (N-095): then the
+    /// sketch opened at `mark` cannot be brought back by Undo.
+    pub fn history_forgot_after(&self, mark: u64) -> bool {
+        self.steps_forgotten > mark
+    }
+
     /// Whether the next Redo does again a step made after `mark`.
     pub fn can_redo_after(&self, mark: u64) -> bool {
         !self.group_changed() && self.redo.last().is_some_and(|step| step.serial > mark)
@@ -1656,7 +1664,7 @@ impl Document {
         before.serial = self.steps_made;
         self.undo.push_back(before);
         if self.undo.len() > HISTORY {
-            self.undo.pop_front();
+            if let Some(gone) = self.undo.pop_front() { self.steps_forgotten = gone.serial; }
         }
         self.redo.clear();
     }
