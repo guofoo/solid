@@ -162,6 +162,14 @@ Each is resumed from inside a worktree made for it.
   counterbores (DIN 974-1) and tap drills are still unchecked: those standards are not
   public, so they stay with the owner.
 
+- **For the platform's owner:** Makepad's mesh boolean (`csg_cad::difference`) fails when one
+  tool is two closed shells that touch along a line (two touching holes cut from a plate in
+  one operation): it drops the plate's whole top and bottom faces and leaves an open shell,
+  whose volume read 8,972 mm3 for 13,457.5. Found by the engineer of `truth2` on 2026-12-02;
+  the engine now cuts touching outlines group after group and checks every mesh result
+  against what its stock and tools allow, so Solid no longer shows it. The platform is
+  read-only for us (rule 6), so the repair of the boolean itself is the owner's to pass on.
+
 ## What is in this folder
 
 - `audit-v0.14.5.md`, `review-*.md`, `by-hand-*.md`: the audit, the five reviews and the
