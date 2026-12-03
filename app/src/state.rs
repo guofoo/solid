@@ -227,7 +227,7 @@ impl State {
         let [id] = self.selection[..] else { return None };
         if self.headings.contains(&id) { return None; }
         let item = self.doc.item(id)?;
-        if self.repair_view == Some(id) && !self.nested_plane_supports(id).is_empty() { return Some(id); }
+        if self.repair_view == Some(id) && (item.is_fixed_face_sketch() || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
@@ -239,6 +239,11 @@ impl State {
         let Some(id) = self.repair_view else { return self.rollback_body(); };
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
+        }
+        if self.doc.item(id)?.is_fixed_face_sketch() {
+            // An already joined boss cannot supply its own sketch. Show the stock
+            // below it. A legacy sketch without a stock may pick any visible part.
+            return self.doc.sketch_stock(id).map(|(stock, _)| stock).filter(|&stock| self.doc.parent_of(stock).is_some());
         }
         if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }

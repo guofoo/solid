@@ -365,6 +365,11 @@ impl App {
                     if features::sketch(&self.s.doc,id).is_some() {
                         self.s.sketch_pick_target=Some(id);
                         if self.s.picks.is_empty() {
+                            self.s.choose_tool(Tool::Select);
+                            if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
+                                self.s.repair_view = Some(id);
+                            }
+                            self.document_changed(cx);
                             let prompt = if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
                                 "Pick a named flat face, then press Replace Reference"
                             } else { "Pick a flat face, then press Use Pick" };

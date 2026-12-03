@@ -31,3 +31,15 @@ outside `refresh.rs`: `app/src/combine.rs` (the rows, the status summary).
 still running", for a stale "checking" status. A conflict with substance, so it went back
 to this engineer at 06:32 with the other side described: one definition, both sides' tests
 passing, the approximate case added, the heading `v0.33.8` under v0.34's entry.
+
+**After the merge round (hand-back at 07:30, merged at 07:33 as v0.33.9).** Head
+`ac105a2a`. One definition, `State::part_round_running` in `app/src/combine.rs`: the
+root is pending, or failed with no history and was submitted; it covers the other side's
+case (pending, not yet submitted), so their closure is gone and the summary and the rows
+both use it. The other side's test passes unchanged: its "Hole 1 failed. The features
+after it are being checked" is Hole 1's own failure. New test: an approximate Mirror of
+the swept handle with a failing Chamfer after it never reads failed. `demos/v0.11.sh`,
+`v0.14.sh` and `v0.16.sh` three times each and the other 31 once: 40 of 40, no stall and
+no missed state; 1,915 tests passed, 0 failed, 8 ignored; the table of volumes all as
+recorded. The architect's merge had one conflict, the changelog's heading, and ran the
+status and build-state tests of both sides on the merged tree: 110 passed.

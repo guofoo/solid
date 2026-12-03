@@ -467,7 +467,7 @@ struct State {
     axis_lines: [Option<Geometry>; 3],
     arrow: Option<Geometry>,
     ring: Option<Geometry>,
-    added: Vec<u64>,
+    added: std::collections::HashSet<u64>,
     fit_pending: bool,
     fit_sketch_on_layout: bool,
     point_square: Option<Geometry>,
@@ -800,6 +800,18 @@ impl SceneBody {
 }
 
 impl State {
+    fn take_clipped_additions(&mut self) -> bool {
+        if self.added.is_empty() { return false; }
+        let aspect = self.aspect();
+        let mut clipped = false;
+        for shown in &self.shown {
+            if self.added.remove(&shown.body.id) {
+                clipped |= !shown.body.wholly_inside(&self.camera, aspect);
+            }
+        }
+        clipped
+    }
+
     fn should_frame_layout(&self, clipped: bool, bodies: bool) -> bool {
         self.fit_sketch_on_layout || (self.sketch.is_none() && (clipped || (self.fit_pending && bodies)))
     }
@@ -1690,10 +1702,7 @@ impl Widget for SolidViewport {
         }
         self.state.refresh_hover |= self.state.rect != rect && self.state.parts_active();
         self.state.rect = rect;
-        let added = std::mem::take(&mut self.state.added);
-        let clipped = self.state.shown.iter().any(|s| {
-            added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
-        });
+        let clipped = self.state.take_clipped_additions();
         let complete_scene = !self.state.shown.is_empty()
             && self.state.scene_wanted.len() == self.state.shown.len()
             && self.state.scene_wanted.iter().zip(&self.state.shown).all(|(wanted, shown)| {
@@ -2147,6 +2156,24 @@ mod tests {
             assert_eq!(s.camera.eye(), default.eye());
             assert_eq!(s.fit_pending, open);
         }
+    }
+
+    #[test]
+    fn an_opened_plate_that_arrives_after_its_boss_is_framed_once_it_is_drawn() {
+        let mut cx = Cx::new(Box::new(|_, _| {}));
+        let mut state = State::default();
+        state.rect.size = dvec2(800., 600.);
+        state.added.extend([1, 2]);
+        let mut boss = SceneBody { id: 2, color: [0; 3], matrix: IDENTITY,
+            mesh: Arc::new(MeshData { min: [-2.;3], max: [2.;3], ..Default::default() }) };
+        let render = Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx));
+        state.shown.push(Shown { body: boss.clone(), render: render.clone() });
+        assert!(!state.take_clipped_additions());
+        boss.id = 1;
+        boss.mesh = Arc::new(MeshData { min: [-500.; 3], max: [500.; 3], ..Default::default() });
+        state.shown.push(Shown { body: boss, render });
+        assert!(state.take_clipped_additions(), "the larger root has just become visible");
+        assert!(!state.take_clipped_additions(), "a later redraw keeps the person's view");
     }
 
     #[test]

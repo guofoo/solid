@@ -34,14 +34,47 @@ One entry per version: what a user can now do, and what is known not to work yet
   Revolve's; Edit Sketch, Roll Back, Undo, Redo and Delete work as for an Extrude Cut. A
   cut across its axis, off the part, from an open sketch or over the whole part is refused
   and changes nothing.
-- **Revolve** of a sketch made on a part (Sketch on Face, or a plane made from the part)
-  now adds to that part, as Extrude of the same sketch does, and **Separate body** makes a
-  part of its own. Until now such a Revolve always made a new part. Files are unchanged:
-  a Revolve Cut is a Cut of the part and a Revolve, which every file version holds.
+- Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
+  file version holds. A Revolve Cut from a "(fixed)" sketch cuts the part the sketch
+  remembers (v0.33.8), as Extrude Cut does.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
-  turns one way from the sketch), a Revolve from a "(fixed)" sketch joining its part, and
-  a notice when a Revolve Cut or an Extrude Cut leaves the part in two pieces (it is made
-  and nothing is said, as before).
+  turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
+  the part in two pieces (it is made and nothing is said, as before).
+
+## v0.33.9: the status while a part is checked (2026-12-03)
+
+- A feature after the one that failed is no longer called failed while the part is still
+  being built. On the designer's bracket, Chamfer 1 to 15 read "Hole 1 failed. The features
+  after it are being checked", with Hole 1 and Fillet 1 "(failed)", before it settled on
+  Chamfer 1. The part's features are built side by side and answer in no fixed order: Hole 1's
+  build, which holds the chamfer, came back failed before Chamfer 1's own answer, and the
+  window found no failed input under Hole 1 yet, so it took the failure for Hole 1's own. A
+  failed feature with an input still being built in this round, at any depth, now reads
+  "(checking)" in the tree and is left out of the status, and so does a feature that waits for
+  a failed input while the part's round runs (it read "(waiting)", and the status "1 feature
+  waits for it"); the status names a failure only when the feature's own build has said so. Now: "Size 15 mm. Checking the input to Fillet 1"
+  or the like while it runs, Hole 1, Cut 1 and Fillet 1 "(checking)", Chamfer 1 "(failed)"
+  once its answer is in, then "Chamfer 1 failed and is left out. Every other feature of Part 1
+  is built", as before. Tested on the bracket with the failure in the middle and in the last
+  feature, two in one round, an Undo and a second value while the round runs, and rolled
+  back; and on a part with a Mirror after a failing first feature.
+- An approximate feature in the middle of such a round never reads "failed": a test holds it
+  (an approximate Mirror with a failing Chamfer after it).
+
+## v0.33.8: a sketch belongs to its part (2026-12-03)
+
+- A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it
+  was drawn on. Extrude and Revolve add to that part by default. Tick **Separate body**
+  for a separate boss. Extrude Cut, Rib and holes at sketch points use the sketch’s stock.
+  File version 40 stores fixed stock and the tick, or the distinguishing border of a newly picked piece.
+- **Replace Reference** selects faces on the stock below an existing boss. Attaching a
+  version 37 fixed sketch can also join its standalone boss to the selected part in one Undo.
+- Pick a divided face to see which border distinguishes its piece. When the pieces rejoin,
+  an attached sketch follows the whole face. When the cut returns, the sketch shows the border under its outline.
+  An outline spanning the slot shows both borders and stays on the common plane.
+- When an older file is built, a point-only finish pick can gain a name on the next edit.
+  The original exact stock must identify a single edge or flat face at the saved point.
+  A corner shared by several edges stays a point. Opening or building alone leaves the file as saved.
 
 ## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
 

@@ -285,7 +285,7 @@ impl Mesh {
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        let selected = self.named_face_index(face).ok().map(|i| i as u32);
+        let selected = self.sketch_face_index(face).ok().map(|i| i as u32);
         if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
@@ -536,5 +536,51 @@ impl Mesh {
         }
         self.hole_between_edges(face, [&result[0], &result[1]])?;
         Ok(result)
+    }
+}
+
+impl Mesh {
+    /// The drawing can return to a different piece of the same plane if a
+    /// slot reopens on the other side of its outline. Only the edge catalogue
+    /// changes. The stored support and all explicit edge references keep their identities.
+    pub(crate) fn mark_sketch_piece(&self, name: &PickName, fill: &[ProjectedFaceTriangle],
+        bounds: [P2;2], edges: &mut [ProjectedEdge]) {
+        if name.ends.is_empty() { return; }
+        let pieces = self.outline_pieces(name, fill, bounds);
+        if !pieces.is_empty() {
+            for edge in edges { edge.boundary = edge.faces.iter().any(|i| pieces.contains(i)); }
+        }
+    }
+
+    pub(crate) fn outline_pieces(&self, name: &PickName, fill: &[ProjectedFaceTriangle],
+        bounds: [P2;2]) -> std::collections::HashSet<u32> {
+        let mut pieces = std::collections::HashSet::new();
+        for tri in fill {
+            let Some(n) = self.face_names.get(tri.face as usize).and_then(Option::as_ref) else { continue };
+            if n.faces != name.faces || n.ends.is_empty() || pieces.contains(&tri.face) { continue; }
+            if tri.points.iter().all(|p| p[2].abs() <= 1e-7) && tri.overlaps_box(bounds) {
+                pieces.insert(tri.face);
+            }
+        }
+        pieces
+    }
+}
+
+impl ProjectedFaceTriangle {
+    // Separating axes of an axis-aligned rectangle and a triangle. Checking the
+    // entire outline's box conservatively includes both pieces for a straddling profile.
+    fn overlaps_box(&self, [lo,hi]: [P2;2]) -> bool {
+        let p = &self.points;
+        let axes = (0..3).map(|i| {
+            let q = p[(i+1)%3];
+            [p[i][1]-q[1], q[0]-p[i][0]]
+        });
+        [[1.,0.],[0.,1.]].into_iter().chain(axes).all(|[x,y]| {
+            let a = p.map(|v| x*v[0]+y*v[1]);
+            let bx = [lo[0]*x, hi[0]*x];
+            let by = [lo[1]*y, hi[1]*y];
+            a.iter().any(|v| *v >= bx[0].min(bx[1])+by[0].min(by[1]))
+                && a.iter().any(|v| *v <= bx[0].max(bx[1])+by[0].max(by[1]))
+        })
     }
 }

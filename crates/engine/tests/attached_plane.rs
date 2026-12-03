@@ -48,7 +48,7 @@ fn coplanar_pieces_carry_a_sketch_across_the_gap_and_a_consumed_cap_refuses_it()
 }
 
 #[test]
-fn sketches_picked_after_a_split_keep_their_own_boundary_and_ask_again_when_it_disappears() {
+fn sketches_picked_after_a_split_keep_their_boundary_and_follow_the_whole_face_after_a_join() {
     let mut engine = MeshEngine::new();
     let split = |width| Solid::Boolean {
         mode: BoolMode::Difference, a: stock([width, 10., 40.]).into(),
@@ -67,10 +67,14 @@ fn sketches_picked_after_a_split_keep_their_own_boundary_and_ask_again_when_it_d
         let border = after.project_edges(&name, frame).unwrap();
         assert_eq!(border.iter().filter(|e| e.boundary).count(), 4);
         assert!(border.iter().filter(|e|e.boundary).all(|e|e.faces.contains(&j)));
-        assert!(whole.resolve_sketch_plane(&name,&grid,plane).is_err());
+        let joined = whole.resolve_sketch_plane(&name,&grid,plane).expect("pieces joined");
+        assert!((0..3).all(|k| (joined.position[k] - frame.position[k]).abs() < 1e-8));
+        assert!(whole.named_face_index(&name).is_err(), "a Hole still needs its piece");
         pieces.push(name);
     }
     assert_ne!(pieces[0].ends, pieces[1].ends);
+    assert_ne!(pieces[0].description, pieces[1].description);
+    for n in pieces { assert!(n.description.contains("the piece beside the ")); }
 }
 
 #[test]
@@ -91,4 +95,25 @@ fn the_inner_wall_of_an_open_shell_keeps_its_support_when_the_plate_widens() {
     assert!((moved.position[0] - 39.).abs() < 1e-7);
     assert_eq!(wider.face_at([39., 0., 0.], [-1., 0., 0.]).unwrap() as usize,
         wider.named_face_index(&name).unwrap());
+}
+
+#[test]
+fn three_piece_planes_rejoin_and_return_to_the_same_borders() {
+    let mut engine = MeshEngine::new();
+    let base = stock([90., 10., 40.]);
+    let slots = [-14., 14.].into_iter().enumerate().map(|(i,x)| Solid::Placed {
+        solid: Box::new(Solid::Box { size: [4.,20.,60.] }.tagged(NodeTag::new(20+i as u64,format!("Slot {}",i+1)))),
+        position: [x,0.,0.], rotation: [0.;3],
+    }).collect();
+    let split = engine.build(&Solid::Boolean { mode: BoolMode::Difference, a: Box::new(base.clone()), tools: slots }).unwrap();
+    let whole = engine.build(&base).unwrap();
+    let mut labels = std::collections::HashSet::new();
+    for x in [-28., 0., 28.] {
+        let i = split.face_at([x,5.,0.], [0.,1.,0.]).unwrap() as usize;
+        let (name, grid, plane) = split.sketch_support(i).unwrap();
+        labels.insert(name.description.clone());
+        assert!(whole.resolve_sketch_plane(&name,&grid,plane).is_ok());
+        assert_eq!(split.named_face_index(&name).unwrap(), i);
+    }
+    assert_eq!(labels.len(), 3);
 }
