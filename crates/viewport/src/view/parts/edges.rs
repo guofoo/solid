@@ -182,6 +182,7 @@ struct Candidate {
 /// and trigonometry are evaluated once per body, outside the primitive loops.
 struct BodyView<'a> {
     body: &'a SceneBody,
+    picking: &'a picking::Picking,
     section: Option<&'a section::BodySection>,
     eye: V3,
     axes: [V3; 3],
@@ -197,18 +198,17 @@ impl BodyView<'_> {
         self.axes.map(|axis| dot(axis, v))
     }
 
-    fn overlaps(&self, aperture: &Aperture) -> bool {
-        let mesh = &self.body.mesh;
+    fn overlaps(&self, aperture: &Aperture, bounds: picking::Bounds) -> bool {
         let mut common = u8::MAX;
         for i in 0..8 {
             let p = std::array::from_fn(|k| {
                 if i & (1 << k) == 0 {
-                    mesh.min[k]
+                    bounds.min[k]
                 } else {
-                    mesh.max[k]
+                    bounds.max[k]
                 }
             });
-            common &= aperture.outcode(self.point(p));
+            common &= aperture.outcode(self.local_point(p));
             if common == 0 {
                 return true;
             }
@@ -218,28 +218,22 @@ impl BodyView<'_> {
 
     fn occluders(&self, aperture: &Aperture, out: &mut Vec<Occluder>) {
         let mesh = &self.body.mesh;
-        let vertices: Vec<_> = mesh
-            .positions
-            .iter()
-            .map(|&p| {
-                let v = self.point(p);
-                (v, aperture.outcode(v))
-            })
-            .collect();
+        let candidates = self.picking.triangles.query(|bounds| self.overlaps(aperture, bounds));
+        #[cfg(test)]
+        picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
         let section = self.section.map(|s| section::Plane {
             normal: self.axes.map(|a| dot(s.plane.normal, a)),
             offset: s.plane.distance(self.eye),
         });
-        for tri in mesh.indices.chunks_exact(3) {
-            let [(a, ca), (b, cb), (c, cc)] =
-                [tri[0], tri[1], tri[2]].map(|i| vertices[i as usize]);
+        for i in candidates {
+            let tri = &mesh.indices[3 * i..3 * i + 3];
+            let positions = [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize]);
+            let [a, b, c] = positions.map(|p| self.point(p));
+            let [ca, cb, cc] = [a, b, c].map(|v| aperture.outcode(v));
             if ca & cb & cc == 0 {
                 let mut clip_shadow = None;
                 if let Some(cut) = self.section {
-                    let ds = [tri[0], tri[1], tri[2]].map(|i| {
-                        cut.plane
-                            .distance(mesh.positions[i as usize].map(f64::from))
-                    });
+                    let ds = positions.map(|p| cut.plane.distance(p.map(f64::from)));
                     if ds.iter().all(|&d| d > 0.) {
                         continue;
                     }
@@ -251,8 +245,11 @@ impl BodyView<'_> {
             }
         }
         if let Some(section) = self.section {
-            for &tri in &section.triangles {
-                let [a, b, c] = tri.map(|p| self.local_point(p));
+            let candidates = section.picking.query(|bounds| self.overlaps(aperture, bounds));
+            #[cfg(test)]
+            picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+            for i in candidates {
+                let [a, b, c] = section.triangles[i].map(|p| self.local_point(p));
                 if aperture.outcode(a) & aperture.outcode(b) & aperture.outcode(c) == 0 {
                     out.extend(Occluder::new(a, b, c, None, aperture));
                 }
@@ -272,14 +269,21 @@ impl State {
             let body = &shown.body;
             let view = BodyView {
                 body,
+                picking: &shown.render.picking,
                 section: self.sections.get(&body.id),
                 eye: to_local_point(&body.matrix, eye),
                 axes: [right, scale(up, -1.), forward].map(|a| to_local_dir(&body.matrix, a)),
             };
-            if !view.overlaps(&aperture) {
+            let bounds = picking::Bounds { min: body.mesh.min.map(f64::from), max: body.mesh.max.map(f64::from) };
+            if !view.overlaps(&aperture, bounds) {
                 continue;
             }
-            for (&segment, &edge) in body.mesh.edges.iter().zip(&body.mesh.edge_of) {
+            let candidates = view.picking.edges.query(|bounds| view.overlaps(&aperture, bounds));
+            #[cfg(test)]
+            picking::counts::EDGES.set(picking::counts::EDGES.get() + candidates.len());
+            for i in candidates {
+                let segment = body.mesh.edges[i];
+                let edge = body.mesh.edge_of[i];
                 let ends = segment.map(|p| view.point(p));
                 if let Some(mut range) = aperture.clip_segment(ends) {
                     let local = segment.map(|p| p.map(f64::from));

@@ -35,7 +35,7 @@ pub(crate) struct PendingFaceSketch {
     intent: u64,
     body: ItemId,
     sketch: Option<ItemId>,
-    ready: Option<std::sync::mpsc::Receiver<Prepared>>,
+    ready: Option<(Arc<Mesh>, std::sync::mpsc::Receiver<Prepared>)>,
 }
 
 impl State {
@@ -152,7 +152,10 @@ impl App {
         if self.s.root_builds.pending.contains(&body) && !current.mesh.face_names.get(i as usize).is_some_and(Option::is_some) {
             return;
         }
-        if let Some(ready) = &p.ready {
+        if p.ready.as_ref().is_some_and(|(mesh, _)| !Arc::ptr_eq(mesh, &current.mesh)) {
+            p.ready = None;
+        }
+        if let Some((_, ready)) = &p.ready {
             let at = match ready.try_recv() {
                 Ok(at) => at,
                 Err(std::sync::mpsc::TryRecvError::Empty) => return,
@@ -174,7 +177,7 @@ impl App {
         } else {
             let mesh = current.mesh.clone();
             let (send, ready) = std::sync::mpsc::channel();
-            p.ready = Some(ready);
+            p.ready = Some((mesh.clone(), ready));
             self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
                 let normal = mesh.face_info[i as usize].normal.unwrap_or(normal);
                 if send

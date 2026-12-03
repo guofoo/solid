@@ -3,6 +3,30 @@ use crate::tests;
 use crate::tests::{wait_for_file, widget_tree_without_a_window};
 
 #[test]
+fn save_encodes_the_submitted_step_snapshot_on_the_file_worker() {
+    let root = crate::working_files::tests::Temp::new();
+    let path = root.join("stock.solid");
+    let step = include_str!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp");
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (doc, omitted) = Document::from_step(step).unwrap();
+    assert!(omitted.is_empty());
+    std::fs::write(&path, doc.to_json()).unwrap();
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    let id = app.s.doc.items()[0].id;
+    app.s.doc.rename(id, "When Save was pressed");
+    app.save(&mut cx);
+    assert!(app.s.file.is_some());
+    app.s.doc.rename(id, "A later edit");
+    wait_for_file(&mut cx, &mut app);
+    let written = Document::open(&path).unwrap();
+    assert_eq!(written.items()[0].name, "When Save was pressed");
+    assert_eq!(written.items()[0].kind, app.s.doc.items()[0].kind);
+    assert_eq!(app.s.doc.items()[0].name, "A later edit");
+    assert!(app.s.doc.is_modified());
+}
+
+#[test]
 fn save_refuses_a_document_that_appeared_after_startup() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let path = std::env::temp_dir().join(format!("first-save-{}.solid", std::process::id()));

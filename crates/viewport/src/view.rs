@@ -18,6 +18,7 @@ pub use section::{Display, Section};
 mod replacement;
 pub use replacement::PreparedBody;
 mod parts;
+mod picking;
 pub use parts::{Part, PartHit};
 use parts::PartOverlay;
 mod sketch;
@@ -372,8 +373,7 @@ impl DrawSolidEdge {
 /// A body as the view holds it: the app's description and its buffers on the GPU.
 struct Shown {
     body: SceneBody,
-    faces: Geometry,
-    edges: Geometry,
+    render: Arc<replacement::RenderMesh>,
 }
 
 /// The parts of a handle. Axes are 0 X, 1 Y, 2 Z.
@@ -412,6 +412,10 @@ struct State {
     section_scene: Arc<[SceneBody]>,
     section_worker: Option<section::SectionWorker>,
     sections: std::collections::HashMap<u64, section::BodySection>,
+    scene_wanted: Vec<SceneBody>,
+    scene_reply: Option<replacement::SceneReply>,
+    overlay_reply: Option<parts::OverlayReply>,
+    render_cache: replacement::RenderCache,
     display: Display,
     sketch: Option<SketchMode>,
     sketches: Vec<ShownSketch>,
@@ -890,7 +894,11 @@ impl State {
                 continue;
             }
             let section = self.sections.get(&shown.body.id);
-            for (i, tri) in mesh.indices.chunks_exact(3).enumerate() {
+            let candidates = shown.render.picking.triangles.query(|bounds| bounds.ray(lo, ld, far));
+            #[cfg(test)]
+            picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+            for i in candidates {
+                let tri = &mesh.indices[3 * i..3 * i + 3];
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
                 let [a, b, c] = [tri[0], tri[1], tri[2]].map(p);
                 let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) else { continue };
@@ -902,7 +910,11 @@ impl State {
                 }
             }
             if let Some(section) = section {
-                for &[a, b, c] in &section.triangles {
+                let candidates = section.picking.query(|bounds| bounds.ray(lo, ld, far));
+                #[cfg(test)]
+                picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+                for i in candidates {
+                    let [a, b, c] = section.triangles[i];
                     if let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) {
                         if self.camera.draws_depth(t * forward_component) && t < far {
                             far = visit(SurfaceHit { body: &shown.body, triangle: None, distance: t });
@@ -1329,34 +1341,33 @@ impl SolidViewport {
 
     /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
     pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
+        self.state.scene_wanted = bodies;
+        self.publish_scene(cx);
+    }
+
+    fn publish_scene(&mut self, cx: &mut Cx) {
+        self.state.prepare_scene_buffers(cx);
+        let shown: Vec<_> = self.state.scene_wanted.iter().filter_map(|body| {
+            Some(Shown { body: body.clone(), render: self.state.cached_render(&body.mesh)? })
+        }).collect();
         let same_placement = |body: &SceneBody, shown: &Shown| {
             body.id == shown.body.id && body.matrix == shown.body.matrix && Arc::ptr_eq(&body.mesh, &shown.body.mesh)
         };
-        let changed = bodies.len() != self.state.shown.len()
-            || !bodies.iter().zip(&self.state.shown).all(|(body, shown)| same_placement(body, shown));
+        let changed = shown.len() != self.state.shown.len()
+            || !shown.iter().zip(&self.state.shown).all(|(body, shown)| same_placement(&body.body, shown));
         if changed {
             self.state.overlays_dirty = true;
             self.state.refresh_hover |= self.state.parts_active();
             if let Some(hit) = self.state.pressed_part {
                 let old = self.state.shown.iter().find(|s| s.body.id == hit.body);
-                let new = bodies.iter().find(|b| b.id == hit.body);
-                if !old.zip(new).is_some_and(|(shown, body)| same_placement(body, shown)) {
+                let new = shown.iter().find(|b| b.body.id == hit.body);
+                if !old.zip(new).is_some_and(|(shown, body)| same_placement(&body.body, shown)) {
                     self.state.pressed_part = None;
                 }
             }
         }
-        let mut old = std::mem::take(&mut self.state.shown);
-        for body in bodies {
-            let reuse = old.iter().position(|s| Arc::ptr_eq(&s.body.mesh, &body.mesh));
-            let (faces, edges) = match reuse {
-                Some(i) => {
-                    let s = old.swap_remove(i);
-                    (s.faces, s.edges)
-                }
-                None => (face_geometry(cx, &body.mesh), line_geometry(cx, &body.mesh.edges)),
-            };
-            self.state.shown.push(Shown { body, faces, edges });
-        }
+        self.state.shown = shown;
+        self.state.render_cache.retain(|_, (mesh, _)| mesh.strong_count() != 0);
         if changed && self.state.section.is_some() {
             self.state.sync_sections(cx);
             self.state.refresh_hover = true;
@@ -1445,7 +1456,7 @@ impl SolidViewport {
                 self.draw_body.tint = style.tint;
                 self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
                 self.draw_body.clip_plane = plane;
-                self.draw_body.draw(cx, &shown.faces);
+                self.draw_body.draw(cx, &shown.render.faces);
                 if let Some(cap) = section.and_then(|s| s.geometry.as_ref()) {
                     self.draw_body.color = draw.cap;
                     self.draw_body.tune.y = 1.0;
@@ -1459,14 +1470,14 @@ impl SolidViewport {
                 self.draw_body.tint = vec4(0.0, 0.0, 0.0, 0.0);
                 self.draw_body.tune = vec4(1.0, 0.0, 1.0, 0.0);
                 self.draw_body.clip_plane = plane;
-                self.draw_body.draw(cx, &shown.faces);
+                self.draw_body.draw(cx, &shown.render.faces);
             }
             if draw.outlines {
                 self.draw_edge.model = model;
                 self.draw_edge.color = draw.edge;
                 self.draw_edge.params = vec4(style.width * px, 1., w, h);
                 self.draw_edge.clip_plane = plane;
-                self.draw_edge.draw(cx, &shown.edges);
+                self.draw_edge.draw(cx, &shown.render.edges);
                 // The cut's outline lies on the plane: it is not clipped by it.
                 if let Some(outline) = section.and_then(|s| s.outline.as_ref()) {
                     self.draw_edge.clip_plane = Vec4f::default();
@@ -1646,9 +1657,11 @@ impl Widget for SolidViewport {
         let clipped = self.state.shown.iter().any(|s| {
             added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
         });
-        if self.state.should_frame_layout(clipped, !self.state.shown.is_empty()) {
+        let complete_scene = !self.state.shown.is_empty()
+            && self.state.scene_wanted.len() == self.state.shown.len();
+        if self.state.should_frame_layout(clipped, complete_scene) {
             self.state.fit_sketch_on_layout = false;
-            if !self.state.shown.is_empty() { self.state.fit_pending = false; }
+            if complete_scene { self.state.fit_pending = false; }
             self.state.fit_scene(self.in_sketch());
             self.state.refresh_hover |= self.state.parts_active();
         }
@@ -1692,7 +1705,11 @@ impl Widget for SolidViewport {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
-        if matches!(event, Event::Signal) && self.state.receive_section(cx) { self.area.redraw(cx); }
+        if matches!(event, Event::Signal) {
+            if self.state.take_scene_buffers(cx) { self.publish_scene(cx); }
+            if self.state.receive_section(cx) { self.area.redraw(cx); }
+            if self.state.receive_overlays(cx) { self.area.redraw(cx); }
+        }
         if matches!(event, Event::KeyDown(_) | Event::A11yAction(_) | Event::Scroll(_))
             || matches!(event, Event::MouseDown(m) if !self.area.rect(cx).contains(m.abs)) {
             self.state.last_click_body = None;
@@ -1915,6 +1932,11 @@ impl SolidViewportRef {
         }
     }
 
+    /// A root prepared during Open should participate in the first Fit.
+    pub fn awaiting_open_fit(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.state.fit_pending)
+    }
+
     pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool, frame_sketches: bool) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.state.reset_camera(frame_bodies);
@@ -1983,8 +2005,7 @@ mod tests {
         let mut s = State { marked: vec![1], tool: Tool::Move, ..Default::default() };
         s.shown.push(Shown {
             body: SceneBody { id: 1, color: [0; 3], matrix: IDENTITY, mesh: Arc::new(MeshData::default()) },
-            faces: Geometry::new(&mut cx),
-            edges: Geometry::new(&mut cx),
+            render: Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx)),
         });
         assert!(s.highlighted(1));
         assert!(s.pivot().is_none());
@@ -2013,8 +2034,7 @@ mod tests {
                 id: 1, color: [0; 3], matrix: IDENTITY,
                 mesh: Arc::new(MeshData { min: [-10.; 3], max: [10.; 3], ..Default::default() }),
             },
-            faces: Geometry::new(&mut cx),
-            edges: Geometry::new(&mut cx),
+            render: Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx)),
         });
         s.camera.target = [0.; 3];
         assert!(s.toggle_perspective());

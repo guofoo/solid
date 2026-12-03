@@ -32,6 +32,7 @@ impl App {
 
     /// A field of the panel lost the focus or took Return: applies what it holds.
     pub(crate) fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> bool {
+        if self.dimension_edit.is_some() { return false; }
         let Some(id) = self.s.props_item else {
             return false;
         };
@@ -62,6 +63,9 @@ impl App {
                 && matches!(field, Field::Dimension(_));
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            }
+            if self.start_dimension_edit(cx, id, field, shown, &exit) {
+                return true;
             }
             if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 message = Some(status);
@@ -138,6 +142,11 @@ impl App {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
         };
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective)
+            && self.wait_for_dimension(dimension_edit::After::Command(command))
+        {
+            return true;
+        }
         if let Some(message) = self.s.file_refusal(command) {
             self.status(cx, message);
             return false;
@@ -181,6 +190,7 @@ impl App {
             Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
             self.commit_fields(cx, None);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            if self.wait_for_dimension(dimension_edit::After::Command(command)) { return true; }
         }
         match command {
             Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),

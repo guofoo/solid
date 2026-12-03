@@ -49,6 +49,7 @@ mod worker_failures;
 mod layout;
 mod state;
 mod fields;
+mod dimension_edit;
 mod refresh;
 mod replies;
 mod picks;
@@ -117,6 +118,12 @@ pub struct App {
     #[rust]
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust]
+    pending_hole_points: Option<finish::PendingHolePoints>,
+    #[rust]
+    dimension_edit: Option<dimension_edit::Pending>,
+    #[rust]
+    prepared_dimension_display: Option<dimension_edit::PreparedDisplay>,
+    #[rust]
     pending_plane: Option<planes::PendingPlane>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
@@ -148,6 +155,7 @@ impl MatchEvent for App {
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
+        self.finish_dimension_edit(cx);
         // Keep the original document stable until the pending open is answered.
         if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
             self.take_built(cx);
@@ -317,7 +325,7 @@ impl AppMain for App {
             _ => {}
         }
         if let Event::TextInput(text) = event {
-            if self.start_line_entry(cx, &text.input) { return; }
+            if self.dimension_edit.is_none() && self.start_line_entry(cx, &text.input) { return; }
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());

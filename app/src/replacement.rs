@@ -15,6 +15,7 @@ struct Target {
     revision: u64,
     generation: u64,
     final_answer: bool,
+    frame_on_open: bool,
     mesh: Arc<Mesh>,
 }
 
@@ -44,7 +45,7 @@ struct Request {
     revision: u64,
     final_answer: bool,
     id: ItemId,
-    previous: Arc<Mesh>,
+    previous: Option<Arc<Mesh>>,
     mesh: Arc<Mesh>,
     matrix: M34,
     color: [u8; 3],
@@ -58,7 +59,7 @@ pub(super) struct Replacement {
     generation: u64,
     revision: u64,
     final_answer: bool,
-    previous: Arc<Mesh>,
+    previous: Option<Arc<Mesh>>,
     mesh: Arc<Mesh>,
     body: SceneBody,
     section: Option<Section>,
@@ -72,34 +73,43 @@ impl Replacement {
     pub(super) fn item_id(&self) -> ItemId { self.body.id }
 }
 
+fn same_mesh(a: Option<&Arc<Mesh>>, b: Option<&Arc<Mesh>>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
 impl Request {
     fn prepare(self, prior: Option<Replacement>) -> Replacement {
+        let previous = self.previous.as_ref().unwrap_or(&self.mesh);
         let hover = || self.hover.and_then(|h| parts::rebind(
-            PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, &self.previous, &self.mesh)
+            PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, previous, &self.mesh)
             .map(|hit| PartHit { part: hit.part, point: hit.point, normal: hit.normal, ..h }));
         let (body, rebound, measure, buffers) = if let Some(mut old) = prior {
-            let same_input = Arc::ptr_eq(&old.previous, &self.previous);
+            let same_input = same_mesh(old.previous.as_ref(), self.previous.as_ref());
             let moved = self.matrix != old.body.matrix;
             old.body.matrix = self.matrix;
             if !same_input || self.picks != old.rebound.before || self.hover != old.hover {
                 if !same_input || self.picks != old.rebound.before {
-                    old.rebound = ReboundPicks::new(self.picks, &self.previous, &self.mesh);
+                    old.rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
                 }
                 old.buffers.update_picks(&old.body, old.rebound.after.iter().flatten().map(|p| p.part), hover());
             }
             if !same_input || moved || self.anchors != old.measure.before {
-                old.measure = measurement::ReboundMeasure::new(self.anchors, &self.previous, &self.mesh, &old.body.mesh, &self.matrix);
+                old.measure = measurement::ReboundMeasure::new(self.anchors, previous, &self.mesh, &old.body.mesh, &self.matrix);
             }
             if moved || self.section != old.section {
                 old.buffers.update_cut(&old.body, self.section);
             }
             (old.body, old.rebound, old.measure, old.buffers)
         } else {
-            let rebound = ReboundPicks::new(self.picks, &self.previous, &self.mesh);
+            let rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
             let body = SceneBody {
                 id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
             };
-            let measure = measurement::ReboundMeasure::new(self.anchors, &self.previous, &self.mesh, &body.mesh, &self.matrix);
+            let measure = measurement::ReboundMeasure::new(self.anchors, previous, &self.mesh, &body.mesh, &self.matrix);
             let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().map(|p| p.part), hover(), self.section);
             (body, rebound, measure, buffers)
         };
@@ -212,17 +222,21 @@ impl App {
                 || target.final_answer == final_answer && Arc::ptr_eq(&target.mesh, &mesh))) { return; }
         mailbox.generation += 1;
         let generation = mailbox.generation;
-        mailbox.targets.insert(id, Target { revision, generation, final_answer, mesh: mesh.clone() });
+        // A smaller root may consume the first Fit while this mesh is being packed.
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let frame_on_open = mailbox.targets.get(&id).is_some_and(|target| target.revision == revision && target.frame_on_open)
+            || !self.s.bodies.contains_key(&id) && viewport.awaiting_open_fit();
+        mailbox.targets.insert(id, Target { revision, generation, final_answer, frame_on_open, mesh: mesh.clone() });
         self.prepare_replacement(cx, id, mesh, final_answer, generation, None);
     }
 
     fn prepare_replacement(&self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>, final_answer: bool, generation: u64, prior: Option<Replacement>) {
         let Some(item) = self.s.doc.item(id) else { return };
-        let Some(displayed) = self.s.bodies.get(&id) else { return };
+        let previous = self.s.bodies.get(&id).map(|displayed| displayed.mesh.clone());
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let request = Request {
             generation, revision: self.s.root_builds.revision, id, final_answer,
-            previous: displayed.mesh.clone(), mesh,
+            previous, mesh,
             matrix: self.s.scene_matrix(item), color: item.color,
             hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
             section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
@@ -237,15 +251,17 @@ impl App {
         let id = ready.body.id;
         if ready.revision != self.s.root_builds.revision { return false; }
         let Some(mailbox) = &mut self.replacements else { return false };
-        if !mailbox.targets.get(&id).is_some_and(|target| target.generation == ready.generation) { return false; }
-        let Some(displayed) = self.s.bodies.get(&id) else { return false };
-        if !ready.final_answer && (self.s.root_builds.finalized.contains(&id) || !Arc::ptr_eq(&ready.previous, &displayed.mesh)) {
+        let Some(target) = mailbox.targets.get(&id).filter(|target| target.generation == ready.generation) else { return false };
+        let frame_on_open = target.frame_on_open;
+        let displayed = self.s.bodies.get(&id).map(|body| &body.mesh);
+        let same_input = same_mesh(ready.previous.as_ref(), displayed);
+        if !ready.final_answer && (self.s.root_builds.finalized.contains(&id) || !same_input) {
             mailbox.targets.remove(&id);
             return false;
         }
         let Some(item) = self.s.doc.item(id) else { return false };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if !Arc::ptr_eq(&ready.previous, &displayed.mesh)
+        if !same_input
             || self.s.scene_matrix(item) != ready.body.matrix
             || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
@@ -260,6 +276,7 @@ impl App {
         body.color = item.color;
         notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound), Some(ready.measure)));
         viewport.install_replacement(cx, body, ready.buffers);
+        if frame_on_open { viewport.frame_additions(vec![id]); }
         if ready.final_answer { self.s.root_builds.finish(id); }
         true
     }

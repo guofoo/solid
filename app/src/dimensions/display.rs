@@ -175,6 +175,8 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
 pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick],
     matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>, committed: Option<&Profile>,
     fill: Option<&mut solid_engine::SketchFillCache>) -> Display {
+    #[cfg(test)]
+    crate::dimension_edit::DRAWS.set(crate::dimension_edit::DRAWS.get() + 1);
     let _mesh = solid_engine::sketch_trace::span("drawing");
     let curves = Curves::new(sk, g, corners);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);

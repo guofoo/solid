@@ -725,8 +725,7 @@ fn entering_a_sketch_keeps_its_plane_in_place_and_aligns_points_above_and_below_
             id: 1, color: [0; 3], matrix: IDENTITY,
             mesh: Arc::new(MeshData { min: [-40., -10., -30.], max: [50., 4., 30.], ..Default::default() }),
         },
-        faces: Geometry::new(&mut cx),
-        edges: Geometry::new(&mut cx),
+        render: Arc::new(replacement::PreparedMesh::new(&MeshData::default()).upload(&mut cx)),
     });
     s.enter_sketch(plane);
     let p = plane.world([20., -9.]);

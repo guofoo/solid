@@ -205,28 +205,36 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
             let world=self.s.sketch_matrix(id);
-            let geometry=self.s.display_geometry(id).unwrap();
-            let share_fill = self.s.editor.as_ref().unwrap().drag.is_none() && !solid_engine::sketch_trace::reference();
-            let committed = share_fill.then(|| self.s.display_profile(id)).flatten();
+            let prepared = self.prepared_dimension_display.take().filter(|d| d.id == id);
+            let inputs = prepared.is_none().then(|| {
+                let geometry = self.s.display_geometry(id).unwrap();
+                let share_fill = self.s.editor.as_ref().unwrap().drag.is_none() && !solid_engine::sketch_trace::reference();
+                let committed = share_fill.then(|| self.s.display_profile(id)).flatten();
+                (geometry, committed)
+            });
             let e=self.s.editor.as_mut().unwrap();
             let revision = self.s.doc.revision();
-            if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
-                e.angle_corners = Some((revision, geometry.angle_guide_reversals()));
-            }
-            let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
-            let fill = (!solid_engine::sketch_trace::reference()).then_some(&mut self.sketch_fill);
-            let draw = |g, solved, profile| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners, profile, fill);
-            let display = match &e.drag {
-                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved, None),
-                _ => draw(
-                    &geometry,
-                    self.s.doc.sketch_state(e.id).unwrap(),
-                    committed.as_ref(),
-                ),
+            let (display, readout) = if let Some(prepared) = prepared {
+                e.angle_corners = Some((revision, prepared.corners));
+                self.sketch_fill = prepared.fill;
+                (prepared.display, prepared.readout)
+            } else {
+                let (geometry, committed) = inputs.unwrap();
+                if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
+                    e.angle_corners = Some((revision, geometry.angle_guide_reversals()));
+                }
+                let corners = &e.angle_corners.as_ref().unwrap().1;
+                let fill = (!solid_engine::sketch_trace::reference()).then_some(&mut self.sketch_fill);
+                let draw = |g, solved, profile| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners, profile, fill);
+                let display = match &e.drag {
+                    Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved, None),
+                    _ => draw(&geometry, self.s.doc.sketch_state(e.id).unwrap(), committed.as_ref()),
+                };
+                let readout = committed.map(|profile| combine::sketch_area_note(&profile, display.area));
+                (display, readout)
             };
-            if let Some(profile) = committed {
-                let text = combine::sketch_area_note(&profile, display.area);
+            if let Some(text) = readout {
                 self.s.sketch_readout.replace(Some((revision, e.id, text)));
             }
             self.committed_sketches.retain(|piece| piece.id != e.id);

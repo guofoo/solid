@@ -28,6 +28,7 @@ impl App {
             return false;
         }
         if cx.key_focus_takes_text() { self.commit_fields(cx, None); }
+        if self.wait_for_dimension(crate::dimension_edit::After::Close(Discard::Close)) { return false; }
         if !self.s.is_modified() {
             self.clean_close = true;
             return true;

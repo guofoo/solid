@@ -17,6 +17,10 @@ pub(crate) const SWATCHES: [[u8; 3]; 8] = [
 impl App {
     /// What `handle_actions` does.
     pub(crate) fn apply_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.dimension_edit.is_some() {
+            self.toolbar_actions(cx, actions);
+            return;
+        }
         if self.close_prompt_actions(cx, actions) { return; }
         if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
@@ -37,7 +41,11 @@ impl App {
                     if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
                 }
             }
-            self.size_action(cx, actions);
+            if self.dimension_edit.is_none() { self.size_action(cx, actions); }
+        }
+        if self.dimension_edit.is_some() {
+            self.toolbar_actions(cx, actions);
+            return;
         }
         if self.mirror_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
@@ -420,10 +428,8 @@ impl App {
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
         if clicked(&self.ui,cx,ids!(hole_points)) {
             self.commit_fields(cx, None);
-            let message = self.s.hole_points();
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-            self.sketch_status(cx, &message, None);
-            self.document_changed(cx);
+            self.start_hole_points(cx);
         }
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {

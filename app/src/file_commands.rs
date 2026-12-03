@@ -48,6 +48,7 @@ impl App {
         if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
             self.commit_fields(cx, None);
         }
+        if self.wait_for_dimension(dimension_edit::After::Close(kind)) { return false; }
         self.clean_close = self.command(cx, Command::Discard(kind));
         self.clean_close
     }

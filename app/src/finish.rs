@@ -484,3 +484,4 @@ mod tests;
 
 mod face_sketch;
 pub(super) use face_sketch::PendingFaceSketch;
+pub(super) use hole_points::PendingHolePoints;

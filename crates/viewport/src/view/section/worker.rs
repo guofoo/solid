@@ -9,6 +9,7 @@ pub(in crate::view) struct PreparedCut {
     section: Section,
     plane: Plane,
     triangles: Vec<[V3; 3]>,
+    picking: picking::Tree,
     bounds: [V3; 2],
     fill: Buffers,
     outline: Buffers,
@@ -16,6 +17,8 @@ pub(in crate::view) struct PreparedCut {
 
 impl PreparedCut {
     pub(in crate::view) fn new(body: &SceneBody, section: Section) -> Self {
+        #[cfg(test)]
+        super::CUTS.set(super::CUTS.get() + 1);
         let plane = section.local(&body.matrix);
         let triangles = cap_triangles(&body.mesh, plane);
         let mut bounds = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
@@ -33,7 +36,8 @@ impl PreparedCut {
                 .map(|s| s.map(|p| p.map(|v| v as f32))).collect();
             line_buffers(&segments)
         };
-        Self { section, plane, triangles, bounds, fill, outline }
+        let picking = picking::Tree::build(triangles.iter().map(|&tri| picking::Bounds::points(tri)));
+        Self { section, plane, triangles, picking, bounds, fill, outline }
     }
 
     pub(in crate::view) fn install(self, cx: &mut Cx, body: &SceneBody) -> BodySection {
@@ -44,7 +48,7 @@ impl PreparedCut {
         });
         BodySection {
             mesh: body.mesh.clone(), matrix: body.matrix, section: self.section, plane: self.plane, bounds: self.bounds,
-            triangles: self.triangles, geometry: upload(self.fill), outline: upload(self.outline),
+            triangles: self.triangles, picking: self.picking, geometry: upload(self.fill), outline: upload(self.outline),
         }
     }
 }

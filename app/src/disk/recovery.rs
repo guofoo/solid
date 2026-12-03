@@ -1,9 +1,9 @@
 //! Publication decisions belong to the file worker. Only the response to a conflict touches the UI.
 use super::{claim_version, publish, OpenClaim};
-use crate::{dialog_destination, App, Command, Discard, Elsewhere, FileOperation, FileResult};
+use crate::{dialog_destination, dimension_edit, App, Command, Discard, Elsewhere, FileOperation, FileResult};
 use makepad_widgets::*;
 use solid_model::{FileVersion, WriteMode};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Clone)]
 pub(crate) struct Observed {
@@ -38,20 +38,21 @@ impl SaveFailure {
 
 impl App {
     pub(crate) fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, request: SaveRequest) {
-        if self.commit_reply_field(cx) == Some(false) { return; }
+        if self.commit_reply_field(cx) == Some(false) {
+            self.wait_for_dimension(dimension_edit::After::Save(path, mode, request));
+            return;
+        }
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
-        let snapshot = match self.s.doc.prepare_save(&path) {
-            Ok(snapshot) => snapshot,
-            Err(reason) => { self.status(cx, &reason); return; }
-        };
+        let snapshot = self.s.doc.save_snapshot();
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
         let registry = super::Registry::current();
         let current = self.s.open_document.clone();
         let initial_link_target = self.s.initial_link_target.clone();
         self.start_file(cx, path, FileOperation::Save, move |path| {
+            let snapshot = prepare_document(snapshot, path)?;
             let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
             let target = mode.destination(path).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
             let recover = matches!(request, SaveRequest::Ordinary | SaveRequest::Overwrite(_));
@@ -149,4 +150,10 @@ impl App {
         } else { return false; }
         true
     }
+}
+
+fn prepare_document(snapshot: solid_model::FileSnapshot, path: &Path) -> Result<solid_model::PreparedSave, String> {
+    #[cfg(test)]
+    assert_eq!(std::thread::current().name(), Some("solid-file"));
+    snapshot.into_document().prepare_save(path)
 }

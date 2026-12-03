@@ -56,49 +56,12 @@ impl State {
         Some(format!("Created {}: {}", self.doc.item(id)?.name, text.to_lowercase()))
     }
 
-    /// The panel's Sketch points on a Hole of one position: its positions become the points of
-    /// a new sketch on its face, starting with the hole that is there, and that sketch opens
-    /// with the Point tool. On a Hole at sketch points it opens its sketch.
-    pub(crate) fn hole_points(&mut self) -> String {
-        let [hole] = self.selection[..] else { return "Select a Hole".into() };
-        let Some(Kind::Hole { at, source, sketch, .. }) = self.doc.item(hole).map(|i| i.kind.clone()) else {
-            return "Select a Hole".into();
-        };
-        if let Some(sketch) = sketch {
-            self.selection = vec![sketch];
-            let status = self.enter_editor(sketch, SketchTool::Point, Vec::new());
-            return format!("{status}. Finish Sketch drills them");
-        }
-        match self.sketch_for_hole(hole, source, at) {
-            Ok(sketch) => {
-                self.selection = vec![sketch];
-                let name = self.doc.item(sketch).map_or_else(String::new, |i| i.name.clone());
-                let hole_name = self.doc.item(hole).map_or_else(String::new, |i| i.name.clone());
-                let status = self.enter_editor(sketch, SketchTool::Point, Vec::new());
-                format!("{hole_name} now drills at the points of {name}. {status}. Finish Sketch drills them")
-            }
-            Err(reason) => reason,
-        }
-    }
-
-    fn sketch_for_hole(&mut self, hole: ItemId, source: ItemId, at: FacePick) -> Result<ItemId, String> {
-        use solid_viewport::math::{to_local_dir, to_local_point};
-        let mesh = self.hole_inputs.get(&source).cloned()
-            .ok_or("Wait until the hole's face is measured, then press Sketch points again")?;
-        let entry = self.last_hole_entry(hole, at);
-        let input = self.doc.item(source).ok_or("The hole has lost its body")?;
-        let m = placement_matrix(input.position, input.rotation);
-        let (p, n) = (to_local_point(&m, entry.point), to_local_dir(&m, entry.normal));
-        let face = mesh.face_at(p, n).ok_or("The hole's face could not be found. Pick it and press Use Pick")? as usize;
-        let (name, grid, plane) = mesh.sketch_support(face)
-            .ok_or("This face has no lasting name. Sketch on it with Sketch on Face and press Hole with the sketch selected")?;
-        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).map_err(|e| e.message)?;
-        let (u, v, _) = frame.axes();
-        let d = sub(p, frame.position);
-        let point = [dot(d, u), dot(d, v)];
+    // Only the command that resolved this support writes the attachment.
+    fn sketch_for_hole(&mut self, hole: ItemId, source: ItemId, support: HoleSketchSupport) -> Result<ItemId, String> {
+        let HoleSketchSupport { name, grid, plane, position, rotation, point } = support;
         self.doc.begin_group();
         let sketch = self.doc.add_sketch(plane);
-        let made = self.doc.attach_sketch(sketch, source, name, grid, plane, (frame.position, frame.rotation))
+        let made = self.doc.attach_sketch(sketch, source, name, grid, plane, (position, rotation))
             .and_then(|_| self.doc.sketch_add_point(sketch, point, &[]))
             .and_then(|_| self.doc.hole_to_sketch_points(hole, sketch));
         self.doc.end_group();
@@ -110,9 +73,143 @@ impl State {
     }
 }
 
+struct HoleSketchSupport {
+    name: solid_engine::PickName,
+    grid: solid_engine::FaceGrid,
+    plane: Plane,
+    position: P3,
+    rotation: P3,
+    point: P2,
+}
+
+impl HoleSketchSupport {
+    fn resolve(mesh: &Mesh, point: P3, normal: P3) -> Result<Self, String> {
+        #[cfg(test)]
+        FACE_LOOKUPS.set(FACE_LOOKUPS.get() + 1);
+        let face = mesh.face_at(point, normal)
+            .ok_or("The hole's face could not be found. Pick it and press Use Pick")? as usize;
+        let (name, grid, plane) = mesh.sketch_support(face)
+            .ok_or("This face has no lasting name. Sketch on it with Sketch on Face and press Hole with the sketch selected")?;
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).map_err(|e| e.message)?;
+        let (u, v, _) = frame.axes();
+        let delta = sub(point, frame.position);
+        Ok(Self { name, grid, plane, position: frame.position, rotation: frame.rotation,
+            point: [dot(delta, u), dot(delta, v)] })
+    }
+}
+
+#[cfg(test)]
+thread_local! { static FACE_LOOKUPS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
+pub(crate) struct PendingHolePoints {
+    revision: u64,
+    hole: ItemId,
+    source: ItemId,
+    mesh: Arc<Mesh>,
+    ready: std::sync::mpsc::Receiver<Result<HoleSketchSupport, String>>,
+}
+
+impl App {
+    fn open_hole_sketch(&mut self, cx: &mut Cx, sketch: ItemId, converted: Option<ItemId>) {
+        self.s.selection = vec![sketch];
+        let status = self.s.enter_editor(sketch, SketchTool::Point, Vec::new());
+        let status = converted.map_or_else(
+            || format!("{status}. Finish Sketch drills them"),
+            |hole| format!("{} now drills at the points of {}. {status}. Finish Sketch drills them",
+                self.s.doc.item(hole).unwrap().name, self.s.doc.item(sketch).unwrap().name),
+        );
+        self.sketch_status(cx, &status, None);
+        self.document_changed(cx);
+    }
+
+    pub(crate) fn start_hole_points(&mut self, cx: &mut Cx) {
+        use solid_viewport::math::{to_local_dir, to_local_point};
+        let [hole] = self.s.selection[..] else { self.status(cx, "Select a Hole"); return };
+        let Some(Kind::Hole { at, source, sketch, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
+            self.status(cx, "Select a Hole");
+            return;
+        };
+        if let Some(id) = *sketch { self.open_hole_sketch(cx, id, None); return; }
+        let source = *source;
+        let Some(mesh) = self.s.hole_inputs.get(&source).cloned() else {
+            self.status(cx, "Wait until the hole's face is measured, then press Sketch points again");
+            return;
+        };
+        let Some(input) = self.s.doc.item(source) else { self.status(cx, "The hole has lost its body"); return };
+        let entry = self.s.last_hole_entry(hole, *at);
+        let matrix = placement_matrix(input.position, input.rotation);
+        let point = to_local_point(&matrix, entry.point);
+        let normal = to_local_dir(&matrix, entry.normal);
+        let (send, ready) = std::sync::mpsc::channel();
+        self.pending_hole_points = Some(PendingHolePoints {
+            revision: self.s.doc.revision(), hole, source, mesh: mesh.clone(), ready,
+        });
+        self.status(cx, "Finding the sketch face");
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(HoleSketchSupport::resolve(&mesh, point, normal)).is_ok() {
+                SignalToUI::set_ui_signal();
+            }
+        });
+    }
+
+    pub(crate) fn take_hole_points(&mut self, cx: &mut Cx) {
+        let Some(pending) = &self.pending_hole_points else { return };
+        if pending.revision != self.s.doc.revision() || self.s.selection != [pending.hole] {
+            self.pending_hole_points = None;
+            return;
+        }
+        let result = match pending.ready.try_recv() {
+            Ok(result) => result,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) =>
+                Err("The geometry worker stopped before finding the sketch face".into()),
+        };
+        let pending = self.pending_hole_points.take().unwrap();
+        if !self.s.hole_inputs.get(&pending.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &pending.mesh)) {
+            self.start_hole_points(cx);
+            return;
+        }
+        match result.and_then(|support| self.s.sketch_for_hole(pending.hole, pending.source, support)) {
+            Ok(sketch) => self.open_hole_sketch(cx, sketch, Some(pending.hole)),
+            Err(reason) => self.status(cx, &reason),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sketch_points_resolves_the_single_holes_face_on_the_worker() {
+        use solid_engine::Engine;
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        app.s.doc.set_position(stock, [0.; 3]);
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let at = FacePick { point: [3., 10., 4.], normal: [0., 1., 0.] };
+        let hole = app.s.doc.hole(stock, 5., None, at).unwrap();
+        app.s.hole_inputs.insert(stock, mesh);
+        app.s.selection = vec![hole];
+        let revision = app.s.doc.revision();
+        let count = FACE_LOOKUPS.get();
+        app.start_hole_points(&mut cx);
+        assert!(app.pending_hole_points.is_some());
+        assert_eq!(app.s.doc.revision(), revision);
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.pending_hole_points.is_some() {
+            assert!(std::time::Instant::now() < deadline, "waiting for the hole's support face");
+            app.take_hole_points(&mut cx);
+            std::thread::yield_now();
+        }
+        let sketch = app.s.editor.as_ref().expect("the hole's sketch is open").id;
+        assert_eq!(app.s.doc.sketch_hole_points(sketch).len(), 1);
+        assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole { sketch: Some(id), .. } if id == sketch));
+        assert_eq!(FACE_LOOKUPS.get(), count);
+        assert!(app.s.doc.undo());
+        assert!(app.s.doc.item(sketch).is_none());
+        assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole { sketch: None, .. }));
+    }
 
     #[test]
     fn hole_with_a_sketch_selected_drills_at_its_points_and_one_undo_takes_it_back() {
