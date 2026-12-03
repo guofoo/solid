@@ -15,7 +15,11 @@ mod combination;
 pub use combination::CombinationReport;
 mod exact;
 mod exact_cost;
+mod digits;
+pub use digits::{rounded_within, shown_step};
 pub use exact_cost::{exact_cost, ExactCost};
+#[doc(hidden)]
+pub use exact::integral::integrate_exact;
 pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile, StepOmission};
 mod names;

@@ -1,5 +1,5 @@
 //! The mesh-derived measurements shown in the properties panel.
-use crate::{features::world_matrix, show_number, State};
+use crate::{features::world_matrix, show_number, show_within, State};
 use solid_engine::{Mesh, P3};
 use solid_model::Item;
 use solid_viewport::math::{apply, M34};
@@ -13,6 +13,10 @@ pub(super) struct BodyMeasures {
     pub(super) volume: f64,
     area: f64,
     centre: P3,
+    /// How far an exact body's numbers can be off (N-088); `None` for triangles.
+    pub(super) volume_error: Option<f64>,
+    area_error: Option<f64>,
+    centre_error: Option<f64>,
 }
 
 impl BodyMeasures {
@@ -25,21 +29,24 @@ impl BodyMeasures {
             volume: mesh.volume,
             area: mesh.area,
             centre: mesh.centre,
+            volume_error: mesh.volume_error(),
+            area_error: mesh.area_error(),
+            centre_error: mesh.centre_error(),
         }
     }
 
     pub(super) fn size_and_volume(&self) -> String {
         let [x, y, z] = self.size.map(show_number);
         if self.exact {
-            format!("{x} x {y} x {z} mm, volume {} mm3", show_number(self.volume))
+            format!("{x} x {y} x {z} mm, volume {} mm3", show_within(self.volume, self.volume_error))
         } else {
             format!("about {x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
         }
     }
 
     fn area_and_centre(self, world: &M34) -> String {
-        let area = show_number(if self.exact {self.area} else {self.area.round()});
-        let [x, y, z] = apply(world, self.centre).map(show_number);
+        let area = if self.exact { show_within(self.area, self.area_error) } else { show_number(self.area.round()) };
+        let [x, y, z] = apply(world, self.centre).map(|c| show_within(c, self.centre_error));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
         } else {
@@ -66,18 +73,19 @@ impl State {
 
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
-        let (volume, exact) = match self.bodies.get(&item.id) {
-            Some(body) if body.current => (body.mesh.volume, body.mesh.exact),
+        let (volume, exact, error) = match self.bodies.get(&item.id) {
+            Some(body) if body.current => (body.mesh.volume, body.mesh.exact, body.mesh.volume_error()),
             Some(_) => return None,
             None => {
                 let measures = self.nested_measures.get(&item.id)?;
-                (measures.volume, measures.exact)
+                (measures.volume, measures.exact, measures.volume_error)
             }
         };
         let grams = (volume / 1000.) * item.density;
         if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
-        let (value, unit) = if grams > 1000. { (grams / 1000., "kg") } else { (grams, "g") };
-        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_number(value)))
+        let error = error.map(|e| e / 1000. * item.density.abs());
+        let (value, error, unit) = if grams > 1000. { (grams / 1000., error.map(|e| e / 1000.), "kg") } else { (grams, error, "g") };
+        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
     }
 
     pub(super) fn mass_note(&self, item: &Item) -> Option<String> {

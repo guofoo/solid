@@ -133,7 +133,7 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
 | 01:55 | v0.14.5 | 75 of 100 | The first grade; in the changelog under v0.14.5. Too generous in its first and third rows: its testers had followed the tour, not built parts |
 | 10:50 | main with v0.30.4 | 66 of 100 | It does what it says 15, tells the truth 17, needs no guide 10, the code can be kept 15 (an estimate, not re-audited), the record is honest 9 |
 | 14:30 | v0.30.6 and the split | 72 of 100 | It does what it says 17, tells the truth 19, needs no guide 11 (the tester's marks), the code can be kept 17, the record is honest 8 |
-| 20:00 | v0.32 | 77 of 100 | It does what it says 18, tells the truth 20, needs no guide 13 (the tester's marks), the code can be kept 18, the record is honest 8 |
+| 20:00 | v0.32 | 77 of 100, amended to 78 at 21:00 | It does what it says 18, tells the truth 20 then 21, needs no guide 13 (the tester's marks), the code can be kept 18, the record is honest 8. Amended when the session's finding N7 (an exact volume 0.11 mm3 low) proved to be the tester's arithmetic: pi x 12187.5 is 38,288.160, as the window showed |
 
 ## Things on the way worth remembering
 
@@ -141,6 +141,10 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
   Numbers are given in landing order (N-056), and a branch that lands second merges.
 - With twelve branches open, each landing cost the others a merge round and a 25 minute gate.
   One integrator and one gate per pass (N-069) ended that.
+- The architect took the fifth session's "exact volume 0.11 mm3 low" as a fact, put it in the
+  changelog's known problems and in a decision, and offered a guess at its cause. The
+  engineer who was given it checked the body three ways before changing anything and found
+  the hand figure wrong. A tester's number is checked before it is written down as a fault.
 - The architect's brief for the fifth by-hand session described three parts with clashes in
   them (slots that touch end to end, counterbores that break into a groove, a grease hole
   above the end of its bore); the tester changed the sizes and said so.
