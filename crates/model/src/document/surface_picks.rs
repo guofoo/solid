@@ -12,6 +12,10 @@ pub struct PickedSurface<'a> {
 }
 
 impl PickedSurface<'_> {
+    pub fn cylinder_hole(&self) -> Result<Option<solid_engine::CylinderHolePick>, solid_engine::BuildError> {
+        self.mesh.cylinder_hole_pick(self.hit)
+    }
+
     pub fn delete_row(&self, current: bool) -> Option<ItemId> {
         self.doc.surface_delete_row(self.body, self.mesh, self.hit, current)
     }

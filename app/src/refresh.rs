@@ -210,7 +210,9 @@ impl App {
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_sketch_point_picking(s.hole_picking());
         viewport.set_picked_parts(cx, s.highlighted_parts());
-        if s.editor.is_none() && s.doc.has_planes() {
+        let radial = s.selection.iter().chain(s.props_item.iter())
+            .any(|&id| s.doc.cylinder_hole(id).is_some());
+        if s.editor.is_none() && (s.doc.has_planes() || radial) {
             self.refresh_measure_overlay(cx);
         }
     }
@@ -325,6 +327,7 @@ impl App {
             let standalone_end = extrusion_ends::standalone_end(&self.s.doc, item.id);
             let shown = !heading && (!sketching || matches!(item.kind, solid_model::Kind::Sketch(_)));
             self.ui.widget(cx, ids!(size_heading)).set_visible(cx, shown);
+            let radial = self.s.doc.cylinder_hole(item.id);
             let params = if heading { Vec::new() } else if sketching {
                 panel.fields
             } else if let Some(settings) = extrusion {
@@ -337,6 +340,10 @@ impl App {
                     params.push(("Points", points.to_string()));
                     params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
                     params.extend(finish::hole_spec::fields(spec, diameter));
+                } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
+                    params.push(("From end", finish::cylinder_coordinate(place.from_end)));
+                    params.push(("Angle", finish::cylinder_coordinate(place.angle)));
+                    params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     let edges=self.s.doc.hole_edge_distances(item.id);
@@ -355,7 +362,8 @@ impl App {
             }
             let modifier = !heading && item.kind.is_modifier();
             let repeated = !heading && item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.button(cx, ids!(use_pick)).set_text(cx, if item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
+            self.ui.button(cx, ids!(use_pick)).set_text(cx,
+                if radial.is_some() || item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
             self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
@@ -381,7 +389,7 @@ impl App {
             }
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
-            self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, !heading && matches!(item.kind, solid_model::Kind::Hole { .. }));
+            self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, !heading && matches!(item.kind, solid_model::Kind::Hole { .. }) && radial.is_none());
             let sketch_hole = self.s.doc.hole_sketch(item.id).is_some();
             self.ui.widget(cx, ids!(from_edges)).set_visible(cx, !sketch_hole);
             self.ui.button(cx, ids!(hole_points)).set_text(cx, if sketch_hole { "Edit points" } else { "Sketch points" });
@@ -419,7 +427,7 @@ impl App {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
                     let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)
-                        || self.s.doc.hole_sketch(item.id).is_some();
+                        || self.s.doc.hole_sketch(item.id).is_some() || radial.is_some();
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
@@ -503,6 +511,15 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
+        let guide = self.s.props_item.filter(|id| !self.s.headings.contains(id) && self.s.editor.is_none())
+            .and_then(|id| self.s.cylinder_hole_guide(id));
+        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words), ids!(cylinder_other_end)] {
+            self.ui.widget(cx, path).set_visible(cx, guide.is_some());
+        }
+        if let Some(guide) = guide {
+            self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
+            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
+        }
         let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
             .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
             .unwrap_or_default();

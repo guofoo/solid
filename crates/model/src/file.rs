@@ -234,7 +234,8 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = ROUND_EDGE_DIMENSIONS_SINCE;
-const ROUND_EDGE_DIMENSIONS_SINCE: u64 = 38;
+const ROUND_EDGE_DIMENSIONS_SINCE: u64 = 39;
+const CYLINDER_HOLE_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
 const AXIS_DIAMETER_SINCE: u64 = 36;
 const SKETCH_EDITING_SINCE: u64 = 35;
@@ -310,6 +311,10 @@ impl Document {
         let round_edge_dimensions = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
         let version = if round_edge_dimensions { ROUND_EDGE_DIMENSIONS_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind,
+                Kind::Hole { radial: Some(_), .. } | Kind::Pattern { pattern: crate::PatternKind::LinearCylinder { .. }, .. })) {
+                CYLINDER_HOLE_SINCE
+            }
             else if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
             else if axis_diameter { AXIS_DIAMETER_SINCE }
             else if new_sketch_edit { SKETCH_EDITING_SINCE }
@@ -955,9 +960,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         Vec::new()
     });
     let named_reference = entry.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face")
-        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. });
+        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. } | crate::PatternKind::LinearCylinder { .. }, .. });
     if named_reference && pick_names.first().and_then(Option::as_ref).is_none() {
         return Err("needs a valid name for its picked plane or axis".into());
+    }
+    if matches!(kind, Kind::Hole { radial: Some(_), .. }) && !matches!(pick_names.as_slice(), [Some(_)]) {
+        return Err("needs the name of the Hole’s cylindrical face".into());
     }
     if matches!(kind, Kind::Combine { end: ExtrusionEnd::UpToFace, .. }) && pick_names.first().and_then(Option::as_ref).is_none() {
         return Err("needs the name of the Up to Face target".into());

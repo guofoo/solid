@@ -166,8 +166,8 @@ fn an_older_version_cannot_read_the_new_relation() {
     )).unwrap();
     dimension(&mut doc, 5, RoundDistanceFrom::Line(3), rim);
     let saved = doc.to_json();
-    assert!(saved.contains("\"version\": 38"));
-    assert!(Document::from_json(&saved.replace("\"version\": 38", "\"version\": 37")).is_err());
+    assert!(saved.contains("\"version\": 39"));
+    assert!(Document::from_json(&saved.replace("\"version\": 39", "\"version\": 38")).is_err());
 }
 
 #[test]

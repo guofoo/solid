@@ -71,6 +71,10 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str, fac
     if let Err(e) = spec.shape.validate(diameter, depth) {
         return e.message;
     }
+    if doc.cylinder_hole(id).is_some() && spec.shape != HoleShape::Straight {
+        let kind = spec.kind().label().to_lowercase();
+        return format!("A {kind} needs a flat face to seat on. Make it a Simple or Tapped hole, or place the hole on a flat face.");
+    }
     doc.set_hole_spec_on_face(id, spec, diameter, depth, face);
     spec.description(diameter)
 }
