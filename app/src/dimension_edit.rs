@@ -376,6 +376,45 @@ mod tests {
     }
 
     #[test]
+    fn a_queued_whole_field_replacement_follows_the_pick_and_uses_the_new_field_width() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s.doc = large_sketch();
+        edit_sketch(&mut app, &mut cx);
+        app.pick_label(&mut cx, 1, false, None);
+        commit(&mut app, &mut cx, 1, "2.5");
+        let key = app
+            .s
+            .shown_fields
+            .iter()
+            .find(|(_, field, _)| *field == Field::Dimension(1))
+            .unwrap()
+            .0;
+        let input = app.ui.text_input(&cx, &[key]);
+        assert_eq!(input.text(), "2.5");
+        app.pick_label(&mut cx, 2, false, None);
+        app.handle_event(
+            &mut cx,
+            &Event::A11yAction(a11y_tree::ActionRequest {
+                req: 0,
+                node: a11y_tree::NodeId::widget(input.widget_uid().0),
+                action: a11y_tree::Actions::REPLACE_TEXT,
+                arg: a11y_tree::ActionArg::Replace(0, 3, "4".into()),
+            }),
+        );
+        settle(&mut app, &mut cx);
+        assert!(app
+            .s
+            .shown_fields
+            .iter()
+            .any(|&(visible, field, _)| visible == key && field == Field::Dimension(2)));
+        assert_eq!(input.text(), "4");
+        assert!(app.commit_fields(&mut cx, None));
+        settle(&mut app, &mut cx);
+        value(&app, 1, "2.5");
+        value(&app, 2, "4");
+    }
+
+    #[test]
     fn queued_backspace_and_return_finish_only_the_remaining_path() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         app.s.doc = large_sketch();

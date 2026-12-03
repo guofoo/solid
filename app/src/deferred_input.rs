@@ -181,6 +181,13 @@ impl App {
                         cx,
                         "The edited field changed while solving the sketch. Enter the value again",
                     );
+                } else if matches!(
+                    request.action,
+                    a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT
+                ) {
+                    // A queued pick can move focus to the canvas. Typing into this
+                    // field after that pick gives it the following Return or Escape.
+                    input.set_key_focus(cx);
                 }
             }
             After::Focus(target) => {
