@@ -769,6 +769,14 @@ impl Worker {
         // rebuild every evicted one for each read). Entities and points read the faces'
         // names, which every step's body makes.
         let whole = !matches!(want, Want::Entities | Want::At(..)) && self.bodies.contains_key(&last.key);
+        if whole {
+            // The answer's body is used now, as the loop would have stamped it: a body that
+            // is read again and again must not look old to `evict`.
+            self.clock += 1;
+            if let Some(b) = self.bodies.get_mut(&last.key) {
+                b.used = self.clock;
+            }
+        }
         for step in steps.iter().filter(|_| !whole) {
             makepad_csg_brep::limits::probe();
             self.clock += 1;
