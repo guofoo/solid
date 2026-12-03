@@ -122,7 +122,11 @@ impl App {
             return true;
         }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
-            self.cancel_mirror_pick(cx);
+            if matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..)) {
+                self.cancel_mirror_pick(cx);
+            } else {
+                self.leave_mirror_pick(cx);
+            }
         }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane)
             && self.cancel_plane_pick(cx)

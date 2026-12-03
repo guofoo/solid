@@ -569,3 +569,31 @@ fn the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so() {
     assert_eq!(app.s.selection, [f.body]);
     assert!(app.s.picks.is_empty());
 }
+
+/// The neighbour of finding 1 on the window: a command-first Mirror whose Return found no plane
+/// waits for one. Leaving that wait, by Escape or by another command, drops what was picked
+/// for the Mirror, so the next command does not take it select first.
+#[test]
+fn leaving_a_command_first_mirrors_wait_for_a_plane_drops_its_picks() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    let before = app.s.doc.to_json();
+    for leave in [Command::Pattern(PatternTool::Linear), Command::Finish(Finish::Fillet)] {
+        app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+        app.command(&mut cx, Command::Pick(Some(f.body), false));
+        assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+        assert!(app.s.mirror_waiting(), "{}", app.ui.label(&cx, ids!(status)).text());
+        app.command(&mut cx, leave);
+        assert!(!app.s.mirror_waiting());
+        assert_eq!(app.s.doc.to_json(), before);
+        assert!(nothing_staged(&app));
+        assert!(app.s.feature_pick.map(|p| p.tool) == FeaturePicker::from_command(leave), "{leave:?}");
+        assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    }
+    // Select first, the wait is the Mirror's own: Escape leaves the selection as it was.
+    app.command(&mut cx, Command::Pick(Some(f.body), false));
+    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+    assert!(app.s.mirror_waiting());
+    app.cancel_mirror_pick(&mut cx);
+    assert_eq!(app.s.selection, [f.body]);
+}

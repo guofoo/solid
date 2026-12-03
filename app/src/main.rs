@@ -265,7 +265,7 @@ impl App {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
-                self.cancel_mirror_pick(cx);
+                self.leave_mirror_pick(cx);
                 self.status(cx, "Mirror cancelled");
                 return;
             }

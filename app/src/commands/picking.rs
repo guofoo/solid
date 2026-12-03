@@ -383,6 +383,7 @@ impl App {
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
         let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
         let message = self.start_picked_feature(pick.tool, &value, &count);
+        if self.s.mirror_waiting() { self.s.mirror_wait_from_tool(); }
         if self.s.pending_feature_name().is_none() && !self.s.mirror_waiting() {
             self.s.feature_pick = Some(pick);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));

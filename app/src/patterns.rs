@@ -53,6 +53,8 @@ pub(super) struct MirrorPick {
     row: ItemId,
     shown: ItemId,
     selector: Option<PickedPart>,
+    /// The wait continues a Mirror pressed first, so its picks were made for it.
+    from_tool: bool,
 }
 
 // With the original retained, copies of one seed can only add material or only remove it.
@@ -295,9 +297,19 @@ impl App {
         self.ui.view(cx, ids!(mirror_choice)).set_visible(cx, self.s.mirror_waiting());
     }
 
-    pub(super) fn cancel_mirror_pick(&mut self, cx: &mut Cx) {
-        if self.s.mirror_pick.take().is_some() {
-            self.refresh_scene_selection(cx);
+    /// Leaves the wait for a mirror plane. True when the wait continued a Mirror pressed
+    /// first: what was picked for it is then not another command's input (N-087).
+    pub(super) fn cancel_mirror_pick(&mut self, cx: &mut Cx) -> bool {
+        let Some(pick) = self.s.mirror_pick.take() else { return false };
+        self.refresh_scene_selection(cx);
+        pick.from_tool
+    }
+
+    /// Leaves the wait and, when it continued a Mirror pressed first, drops its picks.
+    pub(super) fn leave_mirror_pick(&mut self, cx: &mut Cx) {
+        if self.cancel_mirror_pick(cx) {
+            self.s.picks.clear();
+            self.pick_item(cx, None, false, false);
         }
     }
 
@@ -310,7 +322,7 @@ impl App {
             }
         }
         if self.ui.button(cx, ids!(cancel_mirror)).clicked(actions) {
-            self.cancel_mirror_pick(cx);
+            self.leave_mirror_pick(cx);
             self.status(cx, "Mirror cancelled");
             return true;
         }
@@ -355,6 +367,11 @@ impl App {
 }
 
 impl State {
+    /// The wait for a mirror plane continues the Mirror tool that was pressed first.
+    pub(crate) fn mirror_wait_from_tool(&mut self) {
+        if let Some(pick) = self.mirror_pick.as_mut() { pick.from_tool = true; }
+    }
+
     pub(super) fn mirror_waiting(&self) -> bool {
         self.mirror_pick.is_some_and(|pick| pick.revision == self.doc.revision())
     }
@@ -515,7 +532,7 @@ impl State {
         }
         let immediate_mirror = matches!(tool, PatternTool::Mirror) && !item.kind.repeatable();
         if matches!(tool, PatternTool::Mirror) && mirror_plane.is_none() {
-            self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector });
+            self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector, from_tool: false });
             self.tool = Tool::Select;
             return Err(CHOOSE_MIRROR_PLANE.into());
         }
