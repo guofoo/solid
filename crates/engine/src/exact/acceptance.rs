@@ -55,6 +55,24 @@ pub(super) fn surface(mesh: &Mesh, volume: f64, area: f64, chord: f64) -> Result
     Ok(())
 }
 
+/// Check the built B-rep against the radial sketch, independently of its triangulation.
+/// Consume each expected cylinder separately, including an inner wall at a tiny radius.
+pub(super) fn partial_turn(section: &crate::Outline, angle: f64, actual_volume: f64,
+    actual_faces: usize, mut cylinders: Vec<f64>) -> Result<(), BuildError> {
+    let (volume, faces, radii) = section.partial_turn(angle);
+    if actual_faces < faces || !radii.iter().all(|r| {
+        let Some(i) = cylinders.iter().position(|built| (built - r).abs() <= r * 1e-9) else { return false };
+        cylinders.swap_remove(i);
+        true
+    }) {
+        return Err(crate::approximation::unsupported("the partial revolve did not preserve every face of the section"));
+    }
+    if !(volume > 0. && (actual_volume - volume).abs() <= volume * 1e-9) {
+        return Err(crate::approximation::unsupported("the partial revolve's volume disagrees with its section"));
+    }
+    Ok(())
+}
+
 /// Allow one square of side s per unit of selected edge. A right-angle round
 /// changes (1-pi/4)*s², a bevel s²/2. Larger changes (including acute corners
 /// that cannot be verified by this envelope) stay on the mesh path.
@@ -71,6 +89,17 @@ pub(super) fn finish_volume(before: f64, after: f64, size: f64, length: f64) -> 
 mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Solid};
+
+    #[test]
+    fn a_partial_turn_is_checked_against_the_drawn_section() {
+        let section = crate::Outline::Rect { center: [5.000001, 200.], size: [9.999998, 400.] };
+        let expected = std::f64::consts::PI * (100. - 4e-12) * 200.;
+        let radii = vec![2e-6, 10.];
+        assert!(partial_turn(&section, 180., expected, 6, radii.clone()).is_ok());
+        assert!(partial_turn(&section, 180., expected, 5, radii.clone()).is_err());
+        assert!(partial_turn(&section, 180., expected, 6, vec![10., 10.]).is_err());
+        assert!(partial_turn(&section, 180., expected - 0.008, 6, radii).is_err());
+    }
 
     #[test]
     fn a_finish_cannot_consume_or_add_more_volume_than_its_selected_length_allows() {

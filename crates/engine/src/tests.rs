@@ -318,9 +318,9 @@ fn meshes_nobody_asks_for_are_dropped() {
 }
 
 #[test]
-fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker() {
+fn a_worker_waiting_for_cpu_reports_the_wall_watchdog_and_recovers() {
     const NAME: &str =
-        "tests::an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
+        "tests::a_worker_waiting_for_cpu_reports_the_wall_watchdog_and_recovers";
     if std::env::var_os("SOLID_TEST_TIMEOUT_CHILD").is_none() {
         child::run_test_in_child(NAME, std::process::Command::new(std::env::current_exe().unwrap())
             .arg("--nocapture")
@@ -366,10 +366,10 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
     let mut engine = MeshEngine::new();
     let block = cuboid(20., 12., 16.);
     let preview = MeshEngine::mesh_only().build(&block).unwrap();
-    // Exercise the display build's actual deadline with a small CPU allowance.
+    // The worker cannot acquire CPU here. Its elapsed-time watchdog ends the attempt.
     let mesh = engine.refine_for(&block, Ok(preview), Duration::from_millis(100), &|| false).unwrap();
     assert!(!mesh.exact);
-    assert_eq!(mesh.approximation_reason(), Some(crate::approximation::TIMEOUT));
+    assert_eq!(mesh.approximation_reason(), Some(crate::approximation::Approximation::Watchdog.reason()));
     assert_eq!(kernel_threads(), waiting, "retirement discarded the live kernel thread");
     let notch = Solid::Extrude {
         profile: Profile {
