@@ -119,7 +119,9 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
   builds on its efficiency cores, where an exact build can take longer than its first allowance.
 - Anything a test shares with the rest of the machine (a lock, a data folder, a socket, a
   fixed name under the temporary directory) is private to that test: `SOLID_DATA_DIR` and
-  `SOLID_LOCK_DIR` for an app a test starts.
+  `SOLID_LOCK_DIR` for an app a test starts. A test takes its temporary folder from
+  `TempPlace`, never from `temp_dir()`, `/tmp` or `TMPDIR`; `tests::temp_places` enforces
+  it (decision N-092).
 
 ## Commands
 
