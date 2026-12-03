@@ -80,8 +80,6 @@ One entry per version: what a user can now do, and what is known not to work yet
     more holes drilled across each other's axes, or one drilled into a cylinder that was
     turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
     the window writes (three decimals) was seen to be wrong.
-  - Replace Reference onto a face of another part moves the sketch and leaves its boss in
-    the first part, standing on the second (since v0.33.5 for a sketch on a named face).
   - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
     part in a thousand: "about 5,752" for 5,759.6.
 
@@ -110,6 +108,23 @@ releases below found faults that must be repaired first. Until they are, on this
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.12: Replace Reference stays in its part (2026-12-03)
+
+- **Replace Reference** (and **Use Pick**) on a sketch whose boss, cut, Hole or rib belongs
+  to a part now keeps the sketch on that part. A face of another part is refused, and
+  nothing changes: "Extrude 2 is a boss of Part 1. Pick a flat face of Part 1." Before, the
+  sketch moved and its boss went with it, standing on the other part as a lump of the
+  first (review J). A face of the same part, a copy made by its own Pattern included, is
+  taken as before. A copy made by **Duplicate** is another part.
+- A sketch with nothing built from it may still move to any part, and then belongs to it:
+  the status says "It now belongs to Part 2", and a boss, a cut or a Hole made from it
+  goes into Part 2. A sketch whose boss is a separate body takes its body along, and the
+  status says "Extrude 2 stays a separate body, now on Part 2".
+- A piece of a face that a cut or a change of size removes whole is called gone, not
+  split: "the top of Box 1, the piece beside the right of Box 2 is gone: a cut or a
+  change of size removed all of it". A piece that a cut divides still "has split". Either
+  way Solid asks for a pick.
 
 ## v0.33.11: the repairs for review H (2026-12-03)
 
