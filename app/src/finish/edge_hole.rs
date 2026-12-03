@@ -5,8 +5,8 @@ use solid_engine::PickName;
 pub(crate) struct EdgeHole {
     pub id: ItemId,
     pub revision: u64,
-    /// The first edge, and its name when it was picked on another build than the input.
-    pub first: Option<(PickedPart, Option<PickName>)>,
+    /// The first edge as picked, and its place in the frame of the hole's input.
+    pub first: Option<(PickedPart, P3)>,
     ready: bool,
 }
 type Placement = (FacePick, Vec<Option<PickName>>);
@@ -99,7 +99,7 @@ impl App {
         let id = mode.id;
         let rev = mode.revision;
         let source = self.s.doc.inputs_of(id)[0].clone();
-        let Part::Edge(index) = hit.part else {
+        let Part::Edge(_) = hit.part else {
             self.status(cx, "Pick a straight edge of the part");
             return;
         };
@@ -107,23 +107,15 @@ impl App {
             self.status(cx, "Two edge distances need an exact support body");
             return;
         };
-        // The part is drawn with the hole in it (F11). An edge picked there is known by its
-        // name; one picked on the input itself by its place.
-        let picked = if hit.body == source.id && self.s.bodies.get(&hit.body).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) {
-            None
-        } else {
-            match self.s.bodies.get(&hit.body).filter(|b| b.current).and_then(|b| b.mesh.edge_name_at(index as usize, hit.point)) {
-                Some(name) => Some(name),
-                None => {
-                    self.status(cx, "Pick a named straight edge of the part. Wait for the part to finish building");
-                    return;
-                }
-            }
-        };
+        // The part is drawn with the hole in it (F11). An edge picked there is found on the
+        // hole's input at the same place in the world: the input is exact and named even
+        // while the part drawn is still a preview.
+        let world = |id| super::features::world_matrix(&self.s.doc, id);
+        let picked = solid_viewport::math::to_local_point(&world(source.id), solid_viewport::math::apply(&world(hit.body), hit.point));
         if self.edge_reply.is_some() {
             return;
         }
-        let Some((first, first_name)) = self.s.edge_hole.as_ref().and_then(|m| m.first.clone()) else {
+        let Some((first, first_at)) = self.s.edge_hole.as_ref().and_then(|m| m.first) else {
             self.s.edge_hole.as_mut().unwrap().first = Some((hit, picked));
             self.s.picks = vec![hit];
             self.status(cx, "Pick the second straight edge for the hole");
@@ -149,12 +141,11 @@ impl App {
                 let solve = || {
                     let grid = solid_engine::HolePlacement::new(&mesh, matrix, at, face.as_ref())
                         .ok_or("The hole face is gone. Use Pick to repair it first.")?;
-                    let edge = |p: PickedPart, name: Option<PickName>| match (p.part, name) {
-                        (_, Some(name)) => grid.edge_named(&name).map_err(|e| e.message),
-                        (Part::Edge(i), None) => grid.edge_at(i as usize, p.point).map_err(|e| e.message),
-                        _ => Err("Pick a straight edge of the part.".to_owned()),
+                    let edge = |at: P3| match mesh.edge_at(at) {
+                        Some(i) => grid.edge_at(i as usize, at).map_err(|e| e.message),
+                        None => Err("Pick a straight edge of the part.".to_owned()),
                     };
-                    let names = [edge(first, first_name)?, edge(hit, picked)?];
+                    let names = [edge(first_at)?, edge(picked)?];
                     grid.from_edges(&names).map_err(|e| e.message)
                 };
                 if send.send(solve()).is_ok() {
