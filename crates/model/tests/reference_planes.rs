@@ -1097,7 +1097,8 @@ fn replacing_a_rib_pattern_cannot_move_a_slope_pick_to_the_new_copy() {
     let index = before.face_at([21., 21., 12.], [1., 1., 0.]).unwrap() as usize;
     let (mut pick, _, _) = before.sketch_support(index).unwrap();
     pick.curve_labels.clear();
-    assert_eq!(doc.pick_description(&pick), format!("the side of Rib 1 along {}",
+    // The pick is on the row's second rib, and is named as that copy.
+    assert_eq!(doc.pick_description(&pick), format!("the side of Rib 1, copy 2 of Linear Pattern 1 along {}",
         doc.sketch_curve_name(sketch, lines[0]).unwrap()));
 
     doc.delete_features(&[old_row]).unwrap();
