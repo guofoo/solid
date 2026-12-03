@@ -9,6 +9,7 @@ mod sketch;
 mod finish;
 mod rib;
 mod sketch_holes;
+mod radial_holes;
 pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
 mod delete_plan;
@@ -76,7 +77,7 @@ pub enum Kind {
     /// (N-083); a Hole on a face always drills into its face.
     /// `to_next`: Up to Next, through the wall each drill first enters and no further (N-082);
     /// `depth` is then kept for Blind.
-    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool, side: solid_engine::DrillSide },
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool, side: solid_engine::DrillSide, radial: Option<solid_engine::CylinderLocation> },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
@@ -147,6 +148,15 @@ impl Item {
     }
 
     fn place(&self, solid: Solid) -> Solid {
+        // A suppressed operation contributes only its pose. Consecutive poses
+        // can be composed before the UI clones the display recipe.
+        if self.suppressed {
+            if let Solid::Placed { solid, position, rotation } = solid {
+                let (position, rotation) = solid_engine::compose_placements(
+                    (self.position, self.rotation), (position, rotation));
+                return Solid::Placed { solid, position, rotation };
+            }
+        }
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
 
@@ -233,6 +243,8 @@ struct RowSelection {
 }
 
 struct HistoryStep {
+    /// Which step this is, counted from the document's start; kept through Undo and Redo.
+    serial: u64,
     name: Option<String>,
     items: Vec<Item>,
     before: RowSelection,
@@ -312,6 +324,7 @@ pub struct FileSnapshot {
     sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
     original_hole_rows: HashMap<ItemId, String>,
+    original_file: Option<crate::file::OriginalFile>,
 }
 
 impl FileSnapshot {
@@ -321,6 +334,7 @@ impl FileSnapshot {
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids = self.sketch_ids;
         doc.original_hole_rows = self.original_hole_rows;
+        doc.original_file = self.original_file;
         doc
     }
 
@@ -398,6 +412,7 @@ pub struct Document {
     saved: Vec<Item>,
     /// Byte-preserving output for an untouched file with version 13 Hole offsets.
     pub(crate) original_hole_rows: HashMap<ItemId, String>,
+    pub(crate) original_file: Option<crate::file::OriginalFile>,
     recovered: bool,
     pub(crate) open_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
@@ -411,6 +426,8 @@ pub struct Document {
     groups: usize,
     /// The items before the first change in the open group.
     group_start: Option<HistoryStep>,
+    /// How many undo steps have been made: the serial of the latest.
+    steps_made: u64,
 }
 
 impl Default for Document {
@@ -432,11 +449,12 @@ impl Document {
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             original_hole_rows: HashMap::new(),
+            original_file: None,
             index: ItemIndex::new(&items),
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -550,15 +568,16 @@ impl Document {
     /// Native file inputs for a background writer. Excludes undo history and build state.
     pub fn file_snapshot(&self) -> FileSnapshot {
         FileSnapshot { items: self.items.clone(), part_numbers: self.part_numbers.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
-            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new() }
+            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new(), original_file: None }
     }
 
-    /// Native Save can preserve the authored offsets of an untouched v13
-    /// document. Recovery snapshots always carry the current representation.
+    /// Native Save can preserve the original file of an unchanged document.
+    /// Recovery snapshots always carry the current representation.
     pub fn save_snapshot(&self) -> FileSnapshot {
         let mut snapshot = self.file_snapshot();
-        if !self.original_hole_rows.is_empty() && !self.is_modified() {
+        if !self.is_modified() {
             snapshot.original_hole_rows = self.original_hole_rows.clone();
+            snapshot.original_file = self.original_file.clone();
         }
         snapshot
     }
@@ -729,6 +748,19 @@ impl Document {
                     let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
                     self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
                 }
+                Kind::Hole { source, radial: Some(location), spec, diameter, depth, .. } if !pass_stock => {
+                    let stock = Box::new(placed(source)?);
+                    Some(match item.pick_names.first().and_then(Clone::clone) {
+                        Some(mut face) => {
+                            self.describe_pick(&mut face);
+                            Solid::RadialHole(Box::new(solid_engine::RadialHole {
+                                stock, face, location: *location, shape: spec.shape, diameter: *diameter,
+                                depth: *depth, label: item.name.clone(),
+                            }))
+                        }
+                        None => Solid::Invalid(format!("{} has lost its cylindrical face. Pick a replacement.", item.name)),
+                    })
+                }
                 Kind::Hole { source, sketch: Some(_), .. } if pass_stock => placed(source),
                 Kind::Hole { source, sketch: Some(sketch), .. } => {
                     let body = placed(source)?;
@@ -805,7 +837,7 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
-                if !matches!(item.kind, Kind::Combine { .. }) {
+                if !matches!(item.kind, Kind::Combine { .. } | Kind::Hole { radial: Some(_), .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
                 }
@@ -1316,6 +1348,22 @@ impl Document {
         !self.redo.is_empty() && !self.group_changed()
     }
 
+    /// A mark in the history: Undo and Redo can be kept to the steps made after it (an open
+    /// sketch keeps them to its own edits, N-093).
+    pub fn history_mark(&self) -> u64 {
+        self.steps_made
+    }
+
+    /// Whether the next Undo takes back a step made after `mark`.
+    pub fn can_undo_after(&self, mark: u64) -> bool {
+        self.group_changed() || self.undo.back().is_some_and(|step| step.serial > mark)
+    }
+
+    /// Whether the next Redo does again a step made after `mark`.
+    pub fn can_redo_after(&self, mark: u64) -> bool {
+        !self.group_changed() && self.redo.last().is_some_and(|step| step.serial > mark)
+    }
+
     /// What the next Undo or Redo changes, including grouped edits and feature trees.
     pub fn undo_description(&self) -> Option<String> {
         let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
@@ -1397,7 +1445,10 @@ impl Document {
 
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
-        if !self.original_hole_rows.is_empty() && self.is_modified() { self.original_hole_rows.clear(); }
+        if self.is_modified() {
+            self.original_hole_rows.clear();
+            self.original_file = None;
+        }
         self.recovered = false;
         self.open_notes.clear();
         self.unknown_fields = None;
@@ -1432,7 +1483,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { serial: 0, name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1459,7 +1510,9 @@ impl Document {
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.
-    fn step(&mut self, before: HistoryStep) {
+    fn step(&mut self, mut before: HistoryStep) {
+        self.steps_made += 1;
+        before.serial = self.steps_made;
         self.undo.push_back(before);
         if self.undo.len() > HISTORY {
             self.undo.pop_front();

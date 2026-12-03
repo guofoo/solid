@@ -546,7 +546,8 @@ impl State {
                 if let Some(positions) = self.doc.hole_positions_text(item.id) {
                     return format!("{size} · {positions}");
                 }
-                let mode = if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
+                let mode = if self.doc.cylinder_hole(item.id).is_some() { "On cylindrical face" }
+                    else if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
                     else if item.pick_names.first().and_then(Option::as_ref).is_some_and(|n|n.is_centred()) { "Centred on face" }
                     else { "X and Y" };
                 format!("{size} · {mode}")
@@ -554,7 +555,7 @@ impl State {
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } => "Size (mm)".into(),
-            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. } | solid_model::PatternKind::LinearGrid { .. }, .. } => "Linear Pattern".into(),
+            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. } | solid_model::PatternKind::LinearCylinder { .. } | solid_model::PatternKind::LinearGrid { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),
@@ -654,8 +655,9 @@ impl State {
         let first = causes.first()?;
         // The part's history is still to build what follows the first failure: until it has
         // answered, only that failure is known, and the rest is being checked (N-090).
-        let checking = |root: &ItemId| self.failures.contains_key(root) && !self.history.parts.contains_key(root)
-            && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root);
+        let checking = |root: &ItemId| !self.history.parts.contains_key(root)
+            && (self.root_builds.pending.contains(root) || self.failures.contains_key(root)
+                && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root));
         if roots.iter().any(checking) {
             return Some(format!("{first} failed. The features after it are being checked"));
         }
@@ -1570,6 +1572,13 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     let summary = |s: &State, ids: &[ItemId]| s.build_failure_status(ids.iter().map(|&id| (id,"Missing face".into())).collect()).unwrap();
     assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
     assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
+    assert_eq!(summary(&s, &[other]), "Missing face");
+
+    // A nested feature can report a failure before the root's first result.
+    s.doc.set_suppressed(shell, false);
+    s.failures.remove(&fillet);
+    s.root_builds.pending.insert(fillet);
+    assert_eq!(summary(&s, &[shell]), "Hole 1 failed. The features after it are being checked");
     assert_eq!(summary(&s, &[other]), "Missing face");
 }
 

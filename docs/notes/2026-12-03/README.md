@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 03:10 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 05:00 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -131,6 +131,31 @@ of 100** (22, 19, 16, 18, 8); 85, 78, 72 and 66 before. Decision N-093 orders th
 batch. Also N-092 (04:10): the tests' hang limit from 300 s to 900 s, after the table of
 volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 (`reports/tmpnames-handback.md`).
+
+## State at 05:00
+
+- Tagged today so far: `v0.33`, `v0.33.1`, `v0.33.2`, `v0.33.3` (03:18), `v0.33.5`
+  (04:53, on `808e7136`, with v0.33.4 inside it). 64 tags.
+- On `main` after it: `tmpnames` (merged 04:10), the hang limit at 900 s (N-092), the
+  first part of v0.34, a Hole straight on a round face (`v034hole`, Codex, merged at
+  04:58 as `f6831a73`, file version 38; its facade commit `f5d7f02b` read by the
+  architect, note in `reports/v034hole-report.md`; the facade's tests 23 passed on the
+  merged tree). One facade test waits for the worker watchdog on purpose and so takes
+  the whole hang limit, now fifteen minutes.
+- N-094 (05:00): a stored sketch that meets what holds it is left as stored; the nine
+  lines of the table of volumes that follow are accepted.
+- Running:
+  - Codex: `names3` (session `01a232d7-a60e-7431-a5c3-856732af2d20`, `.worktrees/v015`;
+    `rulings/v015-followup-names3.md`); `sketch5`'s merge round (session
+    `01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, `.worktrees/audit`;
+    `rulings/sketchhabits-followup-sketch5-merge.md`). After it the same engineer takes
+    `rulings/sketchhabits-followup-sketch6.md` (written, not sent).
+  - Claude: `v034edit` (`.worktrees/v016`), `fixh` (`.worktrees/v017`), `words4`
+    (`.worktrees/reviewA`; `rulings/words4-followup.md`), all three in their last checks;
+    `snaprel` (`.worktrees/fixhist`; `rulings/snaprel-brief.md`); `revcut`
+    (`.worktrees/v019`; `rulings/revcut-brief.md`).
+- Next: merge those as they hand back; the release check of v0.34 when its three parts
+  are on `main`; then the eighth by-hand session and the seventh grade.
 
 ## What is in this folder
 

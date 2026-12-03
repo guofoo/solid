@@ -198,6 +198,9 @@ impl App {
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
+            if self.s.editor.is_none() && self.s.props_item.is_some_and(|id| self.s.doc.cylinder_hole(id).is_some()) {
+                self.refresh_measure_overlay(cx);
+            }
             self.refresh_pick_labels(cx);
             self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
@@ -381,7 +384,18 @@ impl App {
             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
-                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
+                let field = Field::Size(i + 2);
+                let text = show_number(uv[i]);
+                let typed = self.ui.text_input(cx, path).text();
+                if let Some((_, _, shown)) = self.s.shown_fields.iter_mut()
+                    .find(|(key, binding, shown)| *key == path[0] && *binding == field && *shown != typed)
+                {
+                    // The input is still bound to this Hole. Update the committed value
+                    // for Return and Blur without replacing the draft or moving its caret.
+                    *shown = text;
+                } else {
+                    self.show_field(cx, path, field, text);
+                }
             }
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);

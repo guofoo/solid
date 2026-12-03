@@ -88,14 +88,14 @@ impl SketchGeometry {
             }
         }
     }
-    pub(super) fn point(&self, id: PointId) -> Result<P2, BuildError> {
+    pub(crate) fn point(&self, id: PointId) -> Result<P2, BuildError> {
         self.points
             .iter()
             .find(|(k, _)| *k == id)
             .map(|(_, p)| *p)
             .ok_or_else(|| BuildError::new(format!("Missing point {id}.")))
     }
-    pub(super) fn curve(&self, id: CurveId) -> Result<Curve, BuildError> {
+    pub(crate) fn curve(&self, id: CurveId) -> Result<Curve, BuildError> {
         self.curves
             .iter()
             .find(|(k, _)| *k == id)

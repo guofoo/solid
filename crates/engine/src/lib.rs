@@ -33,6 +33,8 @@ mod repeat;
 pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind};
 mod hole_placement;
 mod sketch_holes;
+mod radial_hole;
+pub use radial_hole::{CylinderHoleGuide, CylinderHolePick, CylinderLocation, RadialHole, ROUND_HOLE_HELP};
 pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};
 mod feature_refusal;
 pub use feature_refusal::FeatureRefusal;
@@ -55,7 +57,7 @@ mod part_reference;
 mod mesh_pick;
 mod edge_set;
 pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
-pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
+pub use part_reference::{RoundDistance, RoundDistanceFrom, RoundMeasure, ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
@@ -242,6 +244,8 @@ pub enum Solid {
     Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, picks: Vec<FacePick>, ends: Vec<f64> },
     /// Drill at the free-standing points of a sketch; the worker resolves it into `Holes`.
     SketchHoles(Box<SketchHoles>),
+    /// Resolve a drill on a named cylindrical face.
+    RadialHole(Box<RadialHole>),
     /// A Hole, or a Hole at the points of a sketch, Up to Next: through the wall each drill
     /// first enters and no further (N-082, N-083). The worker resolves the depths on the
     /// exact stock.
@@ -334,6 +338,7 @@ pub struct Mesh {
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
     /// B-rep centroid and number of incident topological edges, in face order.
     pub(crate) face_boundaries: Vec<FaceBoundary>,
+    pub(crate) cylinder_frames: Vec<Option<radial_hole::CylinderFrame>>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.

@@ -287,11 +287,11 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 38,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 40,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 38 must be refused");
-    assert!(refusal.contains("file version 38") && refusal.contains("reads up to version 37"));
+        .expect("version 40 must be refused");
+    assert!(refusal.contains("file version 40") && refusal.contains("reads up to version 39"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };

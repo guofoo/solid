@@ -172,6 +172,15 @@ impl App {
             return false;
         }
         self.waiting_for_field = None;
+        // Hole pressed in an open sketch finishes it and drills at its points (N-093), as
+        // Extrude and Revolve pressed in a sketch do; a sketch without a point stays open.
+        if matches!(command, Command::Finish(Finish::Hole)) && self.s.editor.is_some() {
+            if let Err(reason) = self.s.finish_sketch_for_hole() {
+                self.status(cx, &reason);
+                return false;
+            }
+            self.document_changed(cx);
+        }
         if self.s.blocks_in_sketch(command) {
             self.status(cx, "Finish the sketch first");
             return false;
@@ -291,6 +300,9 @@ impl App {
 
     fn submit_modifier(&mut self, tool: Finish, size: Option<f64>) -> String {
         self.s.pending_pattern = None;
+        if tool == Finish::Hole {
+            if let Some(message) = self.s.start_cylinder_hole() { return message; }
+        }
         let result = if let Some(size) = size { self.s.modifier_job_sized(tool, size) }
             else { self.s.modifier_job(tool) };
         match result {
@@ -380,6 +392,12 @@ impl App {
                         self.status(cx,"Pick the replacement on this input, then press Use Pick");
                         return true;
                     }
+                }
+                if let Some(id) = self.s.selected_repair().filter(|&id| self.s.doc.cylinder_hole(id).is_some()) {
+                    let message = self.s.replace_cylinder_hole(id);
+                    self.status(cx, &message);
+                    self.document_changed(cx);
+                    return true;
                 }
                 self.s.pending_pattern = None;
                 let result = match self.s.repick_job() {

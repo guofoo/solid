@@ -186,10 +186,13 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
     press(&mut cx, &mut app, ids!(sketch_top));
     assert!(!app.ui.widget(&cx, ids!(operation_bar)).visible());
     let rev = app.s.doc.revision();
-    for id in [ids!(fillet), ids!(chamfer), ids!(shell), ids!(hole), ids!(sketch_on_face)] {
+    for id in [ids!(fillet), ids!(chamfer), ids!(shell), ids!(sketch_on_face)] {
         press(&mut cx, &mut app, id);
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
     }
+    // Hole pressed in a sketch finishes it and drills at its points (N-093); this one has none.
+    press(&mut cx, &mut app, ids!(hole));
+    assert!(app.ui.label(&cx, ids!(status)).text().ends_with("has no point for a Hole. Place points with Point, then press Hole."));
     assert_eq!(app.s.doc.revision(), rev);
     press(&mut cx, &mut app, ids!(finish_sketch));
     assert!(app.ui.widget(&cx, ids!(operation_bar)).visible());

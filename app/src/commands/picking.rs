@@ -62,7 +62,7 @@ impl FeaturePicker {
             Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
             Self::Rib => "Pick the Rib line sketch and its body. Press Return or Apply.",
             Self::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
-            Self::Hole => "Click a flat face to drill there, or pick a sketch with points",
+            Self::Hole => "Click a flat or cylindrical face to drill there, or pick a sketch with points",
             Self::Cut => "Pick an unused closed sketch. Pick the part too if several parts could be cut. Press Return or Apply.",
             Self::Sections(sections::Sections::Sweep) => "Pick the closed profile and one path for Sweep. Press Return or Apply.",
             Self::Sections(sections::Sections::Loft) => "Pick two or more closed sketch sections for Loft. Press Return or Apply.",

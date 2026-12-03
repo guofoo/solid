@@ -88,7 +88,7 @@ fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
         let kind = if tool == Finish::Shell {
             Kind::Shell { source: b, thickness: 2., open: vec![at] }
         } else {
-            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None, reversed: false, to_next: false, side: Default::default() }
+            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None, reversed: false, to_next: false, side: Default::default(), radial: None }
         };
         assert_eq!(s.doc.item(id).unwrap().kind, kind);
         s.doc.undo();
@@ -150,7 +150,7 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
                 // A round face: Hole tells the way to drill one there (v0.32, N-083).
                 assert_eq!(err, super::ROUND_FACE_HOLE);
             } else {
-                assert!(err.contains("flat face"), "{err}");
+                assert!(err.contains(if tool == Finish::Hole { "flat or cylindrical face" } else { "flat face" }), "{err}");
             }
             assert_eq!(s.doc.revision(), rev);
         }
@@ -1319,6 +1319,21 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     app.take_built(&mut cx);
     assert!(app.ui.widget(&cx, ids!(param2)).visible());
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "7.25");
+
+    // The root's exact body can arrive after the nested measurement. That scene update
+    // requests the coordinates again using the new input, without an intervening edit.
+    app.queue_missing_hole_fields(&cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(app.s.shown_hole_face.is_some());
+    let x = app.ui.text_input(&cx, ids!(param2)).text();
+    assert_eq!(x, "7.25");
+    assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "0");
+    let hole = app.s.props_item.unwrap();
+    let (_, field, committed) = app.s.shown_fields.iter()
+        .find(|(key, _, _)| *key == live_id!(param2)).unwrap().clone();
+    assert_eq!(committed, "3");
+    assert_eq!(FieldExit::Return(x).finish_displayed(&mut app.s, hole, field, &committed).as_deref(), Some("X 7.25 mm"));
 }
 
 #[test]

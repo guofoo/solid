@@ -4,6 +4,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
+- Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
+  goes square to the cylinder's axis, at the picked position. Change **From end** or
+  **Angle** in Properties. **Other end** changes the datum while keeping the drill in
+  place. Angle zero is local −Z of the face's maker projected perpendicular to the
+  cylinder axis, or local +X if −Z is parallel. The view marks the zero ray and the drill.
+- Simple and tapped Holes support **Blind**, **Up to Next** and **Through All**. The
+  designer's M5 removes 173.608485 mm³ into the round bore, and 134.048105 mm³ into the
+  keyway. A Hole follows the named cylinder as it is moved or resized. If the face is
+  missing, the Hole reports it and the part continues from its input. Pick a new cylinder
+  on the input and press **Replace Reference**. The two coordinates and the end choice
+  save in file version 38.
+- Circular Pattern about the cylinder's axis, Linear Pattern along it, and Mirror can
+  repeat a cylindrical Hole in place in the history. An Up to Next copy finds its own
+  stopping gap.
+- Counterbores and countersinks need a flat seat. A cone, ball or torus uses Plane,
+  Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
+  A spot face and picking a different face for the From end datum are left out.
+
 - **Delete with what is built on it.** Select a feature that others are built on and press
   Delete: a bar names everything that will go, in the tree's order, and asks, as in
   "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them", with
@@ -37,13 +55,85 @@ One entry per version: what a user can now do, and what is known not to work yet
 **Known problems**
 
 - Delete does not say beforehand which later features may fail: a feature that picked its
-  edge or face as a point without a lasting name cannot be told apart until it is rebuilt.
+  edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
-  is deleted on its own (as before); it goes with the feature when the feature is deleted as
+  is deleted on its own (as before); it goes with the feature when the feature goes as
   something built on another row.
+- Which rows Delete acts on, for a selection made in the view, is still worked out by the
+  window rather than asked of the document.
 - Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
   be changed this way yet, and a feature cannot be dragged in the tree.
+- Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
+  or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
+  of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
+
+## v0.33.7: a file that is opened and saved is the same file (2026-12-03)
+
+- Open and save an unchanged document to keep its original bytes when it stays at the same
+  file version. A sketch whose saved geometry already meets its dimensions and relations
+  stays where it was drawn.
+- If an older or hand-edited sketch needs repair, Open says which sketch moved and by how
+  much at most. Save records the repaired geometry.
+- In a sketch on a face, use Dimension on a point or line and then a round edge.
+  **Measure to** offers **Centre**, **Nearest side** and **Farthest side**. A keyway
+  can hold its depth from the bore as the bore grows. If the edge disappears, Solid
+  names it and asks you to replace or release the reference.
+- Pick two round support edges with Dimension for a reference distance between their
+  centres. To measure just one support edge, click it and then click empty space.
+  Dimensions that hold a distance to a round edge use file version 39.
+- The Hole panel keeps the offset you are typing while it refreshes the face coordinates.
+  Features still being checked after a failure are reported as being checked.
+
+**Known problems**
+
+- A round edge needs to be parallel to the sketch plane. A tilted rim or an elliptical
+  edge cannot drive one of these distances.
+
+## v0.33.6: a profile is tied to what it was drawn on (2026-12-03)
+
+- **A point placed on a curve stays on it.** Click a corner onto a line, a centreline, an
+  arc, a circle or the sketch's own Horizontal or Vertical axis, and the point is tied to
+  that curve (a Coincident relation, point on curve), in the same step: one Undo takes the
+  point and its relation together. A click near a sketch curve puts the point on it; an
+  axis takes a point only where the grid puts it on the axis (X or Y zero). This works for every click that places a point: each
+  corner of a Line chain, Point, the corners of a Rectangle and the centre of a Centre
+  Rectangle, the centre of a Circle, the ends of a Centreline and of an arc, the centres
+  of a Slot, and a point dragged onto a curve and let go. The shaft of the seventh by-hand
+  session now stays solid: its diameter from 20 to 30 reads 28,274.334 mm3, not a tube of
+  25,132.741.
+- **You see the relation before you click.** With the pointer on a curve, the curve lights
+  up and the status names it: "The point goes on the centreline Line 1", "on Line 3", "on
+  the Horizontal axis". Where two lines cross, the point is tied to both. Hold **Alt** to
+  place the point free, as for every other snap.
+- A relation that adds nothing is not made: a bottom line drawn along a horizontal
+  centreline gets its two ends tied to it and no Horizontal of its own, and the status
+  counts only what was made. If a tie would clash with what the sketch already holds, the
+  drawing is added without it and the status says so.
+- Older files open as they were. To tie an old profile to its centreline, press
+  **Coincident** and click a corner and the centreline: one step per corner.
+- **Fix works command first.** Press Fix with nothing selected, then click points or
+  curves: each click fixes what it lands on (a curve by its points), and Fix stays ready
+  for the next. Escape or Fix again leaves it.
+- **Undo stays in the open sketch.** While a sketch is open, Undo takes back that visit's
+  edits one at a time and then stops: "Sketch 1 is as it was opened. Finish Sketch before
+  undoing earlier steps". Redo likewise. After Finish Sketch, Undo reaches the earlier
+  steps again.
+- **Hole in the sketch.** The sketch toolbar has a Hole button: it finishes the sketch and
+  drills a Hole at its free-standing points, as Extrude and Revolve pressed in a sketch do.
+  A sketch without a point says so and stays open.
+
+**Known problems**
+
+- After Finish Sketch, each edit of the visit is still its own Undo step; the visit is not
+  taken back in one.
+- A point is tied only where it is placed. A point that moves onto a curve later (a
+  dimension edited, a relation added) is not tied; neither is a point that lands on a
+  line's middle (no Midpoint relation is made: the snap does not show the middle).
+- Fix on a circle fixes its centre, not its size.
+- When a dimension is changed, the solver may still move a centreline that nothing fixes,
+  carrying the tied profile with it: the part stays solid, but the axis can move. That is
+  the second half of decision N-093, in the sketch's solver.
 
 ## v0.33.5: a face keeps its name (2026-12-03)
 
