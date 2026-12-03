@@ -16,7 +16,7 @@ pub use combination::CombinationReport;
 mod exact;
 mod exact_cost;
 mod digits;
-pub use digits::{rounded_within, shown_step, APPROXIMATE_CENTRE_ERROR, APPROXIMATE_VOLUME_ERROR};
+pub use digits::{rounded_within, shown_step, Bounded};
 pub use exact_cost::{exact_cost, ExactCost};
 #[doc(hidden)]
 pub use exact::integral::integrate_exact;
@@ -385,6 +385,8 @@ pub struct Mesh {
     pub centre: P3,
     /// Narrowing to display coordinates flattened a source facet or distorted an extent beyond STL tolerance.
     pub lost_display_facets: bool,
+    /// A body built from triangles: how far its facets fall short of its round faces (N-088).
+    pub(crate) facets: Option<digits::Facets>,
 }
 
 /// Why a solid could not be built, including the subject when the builder knows it.

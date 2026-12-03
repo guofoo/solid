@@ -10,7 +10,7 @@
 //! rounding alone. Measured against the same integral at 1e-11 on every part of the table of
 //! volumes and on tori, cones, spheres and spline faces, alone and cut (`tests/digits.rs`), the
 //! bounds below hold with ten times to spare.
-use crate::Mesh;
+use crate::{Mesh, P3};
 
 /// An exact volume's error, as a share of the area (mm2) of its faces that are curved or have
 /// a curved edge, times the body's size (mm).
@@ -19,12 +19,71 @@ pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
 pub const EXACT_ROUNDING: f64 = 1e-14;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
-/// A body built from triangles is written to the whole mm3 and the whole mm2, and says "about":
-/// its round faces are facets (72 a turn), so no decimal of its volume or area is true. Its
-/// mass carries no more digits than that volume (half a mm3 either way).
-pub const APPROXIMATE_VOLUME_ERROR: f64 = 0.5;
-/// A body built from triangles: its centre is written to a tenth of a mm, not to three decimals.
-pub const APPROXIMATE_CENTRE_ERROR: f64 = 0.05;
+/// A body built from triangles: its facets' shortfall from its round faces is worked out from
+/// the mesh ([`Facets`]) and added back when it agrees with how far the facets can stand off
+/// the surface (a facet cut evenly from a surface falls short by two thirds of that), and what
+/// is left is held to this share of it. Measured on primitives, revolves, cones with a point
+/// and bodies cut by round tools against their closed forms (`tests/facet_digits.rs`).
+pub const FACET_SPREAD: f64 = 0.4;
+/// A body built from triangles: what is left besides its round faces, as a share of its area
+/// times its size (welds and the sums' own rounding).
+pub const FACET_ROUNDING: f64 = 1e-12;
+
+/// One side of a body's round faces built from triangles: where they bulge out of the body, or
+/// into it (a bore). The volume (mm3) and first moment (mm4) its facets fall short by, and the
+/// most they can (`standoff`, mm3, without its sign).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct FacetSide {
+    pub(crate) volume: f64,
+    pub(crate) moment: P3,
+    pub(crate) standoff: f64,
+}
+
+impl FacetSide {
+    /// What to add to the facets' volume and moment, and how far that can be off. The estimate
+    /// when it is about two thirds of the most; else half the most, held to half the most.
+    fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
+        let share = if self.standoff > 0. { self.volume.abs() / self.standoff } else { 0. };
+        if self.standoff == 0. || (0.55..=0.8).contains(&share) {
+            return (self.volume, self.moment, FACET_SPREAD * self.volume.abs());
+        }
+        let half = self.standoff / 2. * self.volume.signum();
+        (half, centre.map(|c| c * half), self.standoff / 2.)
+    }
+}
+
+/// How far the facets of a body built from triangles fall short of the round faces they stand
+/// for: each side of them, the area (mm2) to add and how far that can be off. Worked out where
+/// the mesh is made (`display::facet_shortfall`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Facets {
+    pub(crate) sides: [FacetSide; 2],
+    pub(crate) area: f64,
+    pub(crate) area_size: f64,
+}
+
+impl Facets {
+    /// The volume and moment to add to the facets', and how far the result can be off.
+    fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
+        let [a, b] = self.sides.map(|s| s.shortfall(centre));
+        (a.0 + b.0, std::array::from_fn(|k| a.1[k] + b.1[k]), a.2 + b.2)
+    }
+}
+
+/// A measure as the window writes it (N-088): its value and how far that can be from the body
+/// it stands for. Written with [`rounded_within`]; a body built from triangles also says "about".
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Bounded {
+    pub value: f64,
+    pub error: f64,
+}
+
+impl Bounded {
+    /// The value rounded to the digits that are true.
+    pub fn shown(&self) -> f64 {
+        rounded_within(self.value, self.error)
+    }
+}
 
 impl Mesh {
     /// The body's size: the diagonal of its box (mm).
@@ -66,6 +125,41 @@ impl Mesh {
         let volume = self.volume.abs();
         let error = self.volume_error()?;
         (volume > 0.).then(|| 2. * error * self.size() / volume)
+    }
+
+    /// The volume (mm3) as the window writes it, with how far it can be off: for an exact body
+    /// the kernel's integral and [`Mesh::volume_error`]; for one built from triangles the
+    /// facets' volume with their shortfall added back ([`FACET_SPREAD`]).
+    pub fn shown_volume(&self) -> Bounded {
+        if let Some(error) = self.volume_error() {
+            return Bounded { value: self.volume, error };
+        }
+        let (volume, _, error) = self.facets.unwrap_or_default().shortfall(self.centre);
+        Bounded { value: self.volume + volume, error: error + FACET_ROUNDING * self.area.abs() * self.size() }
+    }
+
+    /// The area (mm2) as the window writes it, with how far it can be off.
+    pub fn shown_area(&self) -> Bounded {
+        if let Some(error) = self.area_error() {
+            return Bounded { value: self.area, error };
+        }
+        let facets = self.facets.unwrap_or_default();
+        Bounded { value: self.area + facets.area, error: facets.area_size + FACET_ROUNDING * self.area.abs() * self.size() }
+    }
+
+    /// The centre of mass (mm) as the window writes it, with how far each coordinate can be off:
+    /// the first moments carry the volume's error times the size, and the division by the
+    /// volume carries it once more.
+    pub fn shown_centre(&self) -> (P3, f64) {
+        let volume = self.shown_volume();
+        let (added, moment, _) = if self.exact { (0., [0.; 3], 0.) } else { self.facets.unwrap_or_default().shortfall(self.centre) };
+        let centre = if added != 0. && volume.value != 0. {
+            std::array::from_fn(|k| (self.centre[k] * self.volume + moment[k]) / volume.value)
+        } else {
+            self.centre
+        };
+        let error = if volume.value.abs() > 0. { 2. * volume.error * self.size() / volume.value.abs() } else { 0. };
+        (centre, error)
     }
 }
 

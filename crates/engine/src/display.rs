@@ -104,6 +104,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
         volume: 0.0,
         area: 0.0,
         centre: [0.0; 3],
+        facets: None,
         lost_display_facets: triangles.iter().any(|t| {
             let before = t.map(|i| points[i as usize]);
             let after = before.map(|p| p.map(|v| (v as f32) as f64));
@@ -174,7 +175,121 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     }
     (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source, native_box);
     (mesh.volume, mesh.area, mesh.centre) = mass_properties(&points, &triangles);
+    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals));
     Ok(mesh)
+}
+
+/// How far the facets of a body built from triangles fall short of the round faces they stand
+/// for (N-088), from the triangles and their corner normals alone.
+///
+/// A facet's corners lie on the surface and its corner normals are the surface's there (the
+/// kernel's own, or the average round the corner, which on a turn cut evenly is the same). Over a
+/// facet the surface is a quadratic whose height above the facet is zero at the corners, so it is
+/// `1/2 sum λi λj II(e_ij)` over the three edges, where `II(e) = (n_j - n_i) . (p_j - p_i)` is how
+/// far the normals turn along the edge. Its mean over the facet (the mean of `λi λj` is 1/12) is
+/// `sum II / 24`: positive where the surface bulges out of the body, negative in a bore. For a
+/// facet across a turn of θ on a radius r that is `r^2 θ^3 / 12` per unit length, the circular
+/// segment. The surface's slope over the facet is the tilt `t_i` of each corner's normal from the
+/// facet's, linear in between, so the area it adds, half the mean square slope times the area,
+/// is at most `A/2 max |t_i|^2`: half of that is added, and all of it is its error (a sphere's
+/// facets, measured, fall short by nearly all of it). A flat facet, whose corner normals are its own, adds nothing.
+fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate::digits::Facets {
+    let mut f = crate::digits::Facets::default();
+    let corner = |t: usize| -> ([V; 3], [V; 3]) { (triangles[t].map(|i| points[i as usize]), std::array::from_fn(|i| normals[t * 3 + i])) };
+    let own = |p: &[V; 3]| unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
+    let flat = |t: usize| {
+        let (p, n) = corner(t);
+        own(&p).is_some_and(|o| n.iter().all(|n| dot(*n, o) > 1. - 1e-12))
+    };
+    // A tip: a point where more than two smooth sheets meet (a cone's point, which has a normal
+    // per facet round it). Its corner normal is no surface's, so along an edge from a tip the
+    // surface is taken to turn as little as it does at the edge's other end: not at all.
+    let mut sheets: HashMap<u32, Vec<[u64; 3]>> = HashMap::new();
+    for t in (0..triangles.len()).filter(|&t| !flat(t)) {
+        for k in 0..3 {
+            let bits = normals[t * 3 + k].map(f64::to_bits);
+            let seen = sheets.entry(triangles[t][k]).or_default();
+            if !seen.contains(&bits) { seen.push(bits); }
+        }
+    }
+    let tip = |point: u32| sheets.get(&point).is_some_and(|s| s.len() > 2);
+    // How far the normals turn along an edge, II(e) = (n_j - n_i) . (p_j - p_i).
+    let turn = |t: usize, p: &[V; 3], n: &[V; 3], i: usize, j: usize| {
+        if tip(triangles[t][i]) || tip(triangles[t][j]) { 0. } else { dot(sub(n[j], n[i]), sub(p[j], p[i])) }
+    };
+    let mut beside: HashMap<(u32, u32), Vec<usize>> = HashMap::new();
+    for (t, tri) in triangles.iter().enumerate() {
+        for k in 0..3 {
+            let (a, b) = (tri[k], tri[(k + 1) % 3]);
+            beside.entry((a.min(b), a.max(b))).or_default().push(t);
+        }
+    }
+    for t in 0..triangles.len() {
+        let (p, n) = corner(t);
+        let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+        let Some(facet) = unit(twice) else { continue };
+        let area = dot(twice, twice).sqrt() / 2.;
+        let turns = [(0, 1), (1, 2), (2, 0)].map(|(i, j)| turn(t, &p, &n, i, j));
+        let tilt = n.map(|n| { let along = dot(n, facet); [n[0] - along * facet[0], n[1] - along * facet[1], n[2] - along * facet[2]] });
+        let volume = area * turns.iter().sum::<f64>() / 24.;
+        // The stretch lies between none and half the area times the steepest tilt squared.
+        let stretch = area / 2. * tilt.iter().map(|t| dot(*t, *t)).fold(0., f64::max);
+        let mut added_area = stretch / 2.;
+        let mut unsure = stretch;
+        let mut segments = 0.;
+        // A flat face beside a round one ends on the round face's chords, not on its curve: it
+        // misses the circular segment the round face bulges by along that edge, L II / 12, seen
+        // in its own plane (divided by the sine between the two faces).
+        if turns.iter().any(|t| *t != 0.) {
+            for (k, &(i, j)) in [(0usize, 1usize), (1, 2), (2, 0)].iter().enumerate() {
+                let (a, b) = (triangles[t][i], triangles[t][j]);
+                let Some(others) = beside.get(&(a.min(b), a.max(b))) else { continue };
+                let Some(&other) = others.iter().find(|&&o| o != t && flat(o)) else { continue };
+                let (q, _) = corner(other);
+                let Some(third) = q.iter().find(|x| **x != p[i] && **x != p[j]) else { continue };
+                let along = unit(sub(p[j], p[i])).unwrap_or([0.; 3]);
+                let inward = sub(*third, p[i]);
+                let inward = sub(inward, along.map(|v| v * dot(inward, along)));
+                let Some(outward) = unit(inward.map(|v| -v)) else { continue };
+                let length = dot(sub(p[j], p[i]), sub(p[j], p[i])).sqrt();
+                let segment = length * turns[k] / 12.;
+                let sine = dot(outward, facet);
+                if sine > 0.25 {
+                    added_area += segment / sine;
+                    segments += (segment / sine).abs();
+                } else {
+                    unsure += (segment / 0.25).abs();
+                }
+            }
+        }
+        if !(volume.is_finite() && added_area.is_finite() && unsure.is_finite()) { continue; }
+        let middle = [0, 1, 2].map(|k| (p[0][k] + p[1][k] + p[2][k]) / 3.);
+        // The most the surface can stand off this facet: the sagitta of the chord it lies on,
+        // r (1 - cos a), with a the steepest corner tilt and r the radius the corner normals
+        // show across the turn where they turn the most (a chord's length over that angle). A cut can
+        // split a facet with corners on its chord rather than on the surface: this holds for
+        // the piece as for the whole facet, where the estimate above does not.
+        let (mut radius, mut widest) = (0f64, 1e-9);
+        for (i, j) in [(0usize, 1usize), (1, 2), (2, 0)] {
+            if tip(triangles[t][i]) || tip(triangles[t][j]) { continue; }
+            let dn = sub(n[j], n[i]);
+            let angle = dot(dn, dn).sqrt();
+            // The radius along the edge whose normals turn the most: the most curved way.
+            if angle > widest {
+                widest = angle;
+                radius = (dot(sub(p[j], p[i]), dn) / angle).abs() / angle;
+            }
+        }
+        let steepest = tilt.iter().map(|t| dot(*t, *t)).fold(0., f64::max).sqrt().min(1.);
+        let standoff = area * radius * (1. - (1. - steepest * steepest).sqrt());
+        let side = if volume < 0. { 1 } else { 0 };
+        f.sides[side].volume += volume;
+        f.sides[side].standoff += standoff;
+        for k in 0..3 { f.sides[side].moment[k] += volume * middle[k]; }
+        f.area += added_area;
+        f.area_size += crate::digits::FACET_SPREAD * segments + unsure;
+    }
+    f
 }
 
 /// The normal of a corner that has no direction at all.

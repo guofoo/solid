@@ -588,13 +588,9 @@ impl State {
         let Some(m) = measures else {
             return MeasureReadout::with_state(if retrying { Rechecking } else { Building });
         };
-        let mut line = m.size_and_volume();
-        if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
-            if let Some(shape) = item.shape() {
-                let [x,y,z] = shape.size().map(show_number);
-                line = format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
-            }
-        }
+        // The body shown is the one measured: a primitive built from triangles (SOLID_ENGINE=mesh)
+        // says "about" like any other, and its mass, area and centre agree with it (review I, 6).
+        let line = m.size_and_volume();
         let state = if retrying { Rechecking }
             else if builds.pending.contains(&item.id) { Checking }
             else { m.reason.map_or(Ready, About) };

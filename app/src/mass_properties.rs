@@ -10,13 +10,11 @@ pub(super) struct BodyMeasures {
     pub(super) combination: Option<solid_engine::CombinationReport>,
     pub(super) reason: Option<String>,
     size: P3,
-    pub(super) volume: f64,
-    area: f64,
-    centre: P3,
-    /// How far an exact body's numbers can be off (N-088); `None` for triangles.
-    pub(super) volume_error: Option<f64>,
-    area_error: Option<f64>,
-    centre_error: Option<f64>,
+    /// The volume, area and centre the window writes, each with how far it can be off (N-088):
+    /// all from one body, the engine's `Mesh::shown_*` (the one place that decides the digits).
+    pub(super) volume: solid_engine::Bounded,
+    area: solid_engine::Bounded,
+    centre: (P3, f64),
 }
 
 impl BodyMeasures {
@@ -26,28 +24,25 @@ impl BodyMeasures {
             exact: mesh.exact, combination: mesh.combination,
             reason: mesh.approximation_reason().map(str::to_owned),
             size: std::array::from_fn(|i| hi[i] - lo[i]),
-            volume: mesh.volume,
-            area: mesh.area,
-            centre: mesh.centre,
-            volume_error: mesh.volume_error(),
-            area_error: mesh.area_error(),
-            centre_error: mesh.centre_error(),
+            volume: mesh.shown_volume(),
+            area: mesh.shown_area(),
+            centre: mesh.shown_centre(),
         }
     }
 
     pub(super) fn size_and_volume(&self) -> String {
         let [x, y, z] = self.size.map(show_number);
+        let volume = show_within(self.volume.value, Some(self.volume.error));
         if self.exact {
-            format!("{x} x {y} x {z} mm, volume {} mm3", show_within(self.volume, self.volume_error))
+            format!("{x} x {y} x {z} mm, volume {volume} mm3")
         } else {
-            format!("about {x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
+            format!("about {x} x {y} x {z} mm, about {volume} mm3")
         }
     }
 
     fn area_and_centre(self, world: &M34) -> String {
-        let area = if self.exact { show_within(self.area, self.area_error) } else { show_number(self.area.round()) };
-        let centre_error = if self.exact { self.centre_error } else { Some(solid_engine::APPROXIMATE_CENTRE_ERROR) };
-        let [x, y, z] = apply(world, self.centre).map(|c| show_within(c, centre_error));
+        let area = show_within(self.area.value, Some(self.area.error));
+        let [x, y, z] = apply(world, self.centre.0).map(|c| show_within(c, Some(self.centre.1)));
         if self.exact {
             format!("area {area} mm2, centre ({x}, {y}, {z})")
         } else {
@@ -90,12 +85,11 @@ impl State {
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
         let measures = self.shown_measures(item)?;
-        let (volume, exact) = (measures.volume, measures.exact);
-        // A body of triangles is written to the whole mm3; its mass carries no more digits.
-        let error = if exact { measures.volume_error } else { Some(solid_engine::APPROXIMATE_VOLUME_ERROR) };
+        let (volume, exact) = (measures.volume.value, measures.exact);
+        // The mass carries no more digits than the volume it is made from.
         let grams = (volume / 1000.) * item.density;
         if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
-        let error = error.map(|e| e / 1000. * item.density.abs());
+        let error = Some(measures.volume.error / 1000. * item.density.abs());
         let (value, error, unit) = if grams > 1000. { (grams / 1000., error.map(|e| e / 1000.), "kg") } else { (grams, error, "g") };
         Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_within(value, error)))
     }
@@ -552,11 +546,35 @@ fn a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volu
     assert_eq!(s.body_mass(&item).unwrap(), format!("Mass {} g", show_within(grams, exact.volume_error().map(|e| e / 1000. * 7.85))));
 }
 
+/// The four measures the window writes for a body built from triangles (review I, finding 6;
+/// N-088): each says "about", and volume, mass, area and centre all come from the one body,
+/// written to the digits its facets bear out.
+#[cfg(test)]
+fn the_four_measures_of_triangles(s: &crate::State, id: solid_model::ItemId, mesh: &Mesh, density: f64) {
+    let item = s.doc.item(id).unwrap().clone();
+    let measure = s.measure(&item);
+    let volume = mesh.shown_volume();
+    assert!(measure.contains(&format!("about {} mm3", show_within(volume.value, Some(volume.error)))), "{measure}");
+    let mass = s.body_mass(&item).unwrap();
+    let grams = volume.value / 1000. * density;
+    assert_eq!(mass, format!("Mass about {} g", show_within(grams, Some(volume.error / 1000. * density))), "beside {measure}");
+    // The mass and the volume written agree to the steps they are written to.
+    let written: f64 = mass.split(' ').nth(2).unwrap().parse().unwrap();
+    let step = solid_engine::shown_step(volume.error / 1000. * density) / density * 1000.;
+    assert!((written / density * 1000. - volume.value).abs() <= step, "{mass} beside {measure}");
+    let note = s.mass_note(&item).unwrap();
+    let area = mesh.shown_area();
+    assert!(note.starts_with(&format!("about {} mm2, centre (", show_within(area.value, Some(area.error)))), "{note}");
+    assert!(note.ends_with("(approximate)"), "{note}");
+}
+
 #[cfg(test)]
 #[test]
-fn every_number_of_a_body_of_triangles_says_about_and_none_has_three_decimals() {
+fn every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body() {
     use crate::*;
     use solid_engine::Engine;
+    use std::f64::consts::PI;
+    // A combination with a ball, built from triangles.
     let mut s = State::default();
     let base = s.doc.add(ShapeKind::Box);
     let ball = s.doc.add(ShapeKind::Sphere);
@@ -566,21 +584,40 @@ fn every_number_of_a_body_of_triangles_says_about_and_none_has_three_decimals() 
     let mesh = MeshEngine::new().build(&s.doc.solid_of(root).unwrap()).unwrap();
     assert!(!mesh.exact);
     s.accept_body(root, Ok(mesh.clone()));
-    let item = s.doc.item(root).unwrap().clone();
-    let measure = s.measure(&item);
-    assert!(measure.contains(&format!("about {} mm3", show_number(mesh.volume.round()))), "{measure}");
-    assert!(measure.contains("(approximate: a ball inside a combination is built from triangles)"), "{measure}");
-    let mass = s.body_mass(&item).unwrap();
-    // Whole mm3 at 7.85 g/cm³ is a step of 0.01 g: never the third decimal.
-    let grams = mesh.volume / 1000. * 7.85;
-    assert_eq!(mass, format!("Mass about {} g", show_number((grams * 100.).round() / 100.)));
-    let note = s.mass_note(&item).unwrap();
-    assert!(note.starts_with(&format!("about {} mm2, centre (", show_number(mesh.area.round()))), "{note}");
-    let centre = note.split_once("centre (").unwrap().1.split_once(')').unwrap().0;
-    for c in centre.split(", ") {
-        assert!(c.split_once('.').is_none_or(|(_, d)| d.len() == 1), "{note}");
-    }
-    assert!(note.ends_with("(approximate)"), "{note}");
+    assert!(s.measure(s.doc.item(root).unwrap()).contains("(approximate: a ball inside a combination is built from triangles)"));
+    the_four_measures_of_triangles(&s, root, &mesh, 7.85);
+
+    // Review I: a cylinder of radius 22.5 by 40 at 1 g/cm3 built from triangles only read
+    // "volume 63617 mm3" (its sizes' volume, with no "about") beside "Mass about 63.537 g"
+    // (its facets'). A primitive is no exception: one body, and it says "about".
+    let mut s = State::default();
+    let cylinder = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_shape(cylinder, Shape::Cylinder { radius: 22.5, height: 40. });
+    s.doc.set_density(cylinder, 1.);
+    let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(cylinder).unwrap()).unwrap();
+    assert!(!mesh.exact);
+    s.accept_body(cylinder, Ok(mesh.clone()));
+    the_four_measures_of_triangles(&s, cylinder, &mesh, 1.);
+    let truth = PI * 22.5 * 22.5 * 40.;
+    let volume = mesh.shown_volume();
+    assert!((volume.value - truth).abs() <= volume.error, "{volume:?} vs pi r^2 h = {truth}");
+    assert!((mesh.volume - truth).abs() > 50., "the facets alone are about 80 mm3 short");
+
+    // A body inside a part, built from triangles: the same four from its own measures.
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let pin = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, pin]).unwrap();
+    let cap = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(cap, [0., 25., 0.]);
+    let root = s.doc.combine(CombineMode::Union, &[cut, cap]).unwrap();
+    s.doc.set_density(root, 2.7);
+    s.doc.set_density(cut, 2.7);
+    let nested = MeshEngine::mesh_only().build(&s.doc.solid_of(cut).unwrap()).unwrap();
+    assert!(!nested.exact);
+    s.accept_body(root, MeshEngine::mesh_only().build(&s.doc.solid_of(root).unwrap()));
+    s.cache_measure(cut, &nested);
+    the_four_measures_of_triangles(&s, cut, &nested, 2.7);
 }
 
 #[cfg(test)]
