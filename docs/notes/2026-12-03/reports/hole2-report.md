@@ -30,3 +30,6 @@ out. The B-rep is not touched: this changes which triangles are drawn and checke
 the body or its volume. The engineer ran the facade's tests before and after (23 and 23)
 and the table of volumes (38 bodies, all as recorded); the architect runs the facade's
 tests on the merged tree and the release check runs the table again. Accepted.
+
+The facade's tests on the merged tree (`2906065b`), run by the architect at 12:36: 23
+passed, 0 failed.
