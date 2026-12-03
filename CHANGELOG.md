@@ -86,9 +86,29 @@ One entry per version: what a user can now do, and what is known not to work yet
   of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
-**From the second review of the fix releases below (review I, 2026-12-03).** The faults
-that held this version's tag under decision N-095 are repaired (v0.33.12 to v0.33.16
-below). Still in repair, on this build:
+**Not tagged yet, by decision N-097.** A review of this version's Delete and Edges (the
+second pass of review I, 2026-12-03) found faults that must be repaired first. Until they
+are, on this build:
+
+- **Delete can remove a Hole you did not mean.** Press Hole, click inside an existing bore
+  (refused, rightly), then press Delete: the existing Hole goes.
+- **Delete can remove or leave what it did not name.** Deleting a Cut whose cutter was
+  filleted removes the cutter's box without naming it and leaves a Chamfer on its wall
+  failed; deleting the first feature of such a part says the whole part goes and leaves
+  the cutter as a part of its own. Deleting an Intersect's first body moves the body that
+  stays. Deleting the cut that made a cylinder's end moves a Hole measured from that end,
+  with no question. A "(fixed)" sketch keeps a deleted body as its part.
+- **Finish in Edges can discard what you changed.** If the exact body arrives while the
+  edges are being chosen, Finish says "nothing changed" and keeps the old set. On a
+  Fillet of all edges, adding one edge makes it a Fillet of that one edge. A Fillet whose
+  edge is lost can have it bound to another body's edge when a different edge is added.
+- Replace Reference between the two bodies of a later Union leaves the cut where it was
+  and the cutter elsewhere, so the cut does nothing. Use Pick refuses a face of the same
+  part under a joined boss.
+- A pattern of a Hole at two points says "repeated 3 times" for one added copy.
+
+**From the first pass of that review**, the faults that held the tag under decision N-095
+are repaired (v0.33.12 to v0.33.17 below). Still in repair:
 
 - When the first feature of a part fails, sketches and planes that stand on it are counted
   as failures of their own ("Extrude 1 and 3 other features failed"), not as waiting.

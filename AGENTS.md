@@ -126,8 +126,8 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
   `SOLID_LOCK_DIR` for an app a test starts. A test takes its temporary folder from
   `TempPlace`, never from `temp_dir()`, `/tmp` or `TMPDIR`; `tests::temp_places` enforces
   it (decision N-092).
-- A demo script passed only if its last line is `PASS <name>`, whatever its exit status;
-  `tools/gate/demos.sh` runs them and reads it (decision N-095).
+- A demo script passed only if it ended with status 0 and its last line is `PASS <name>`;
+  `tools/gate/demos.sh` runs them and reads both (decisions N-095, N-097).
 
 ## Commands
 

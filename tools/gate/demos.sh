@@ -1,9 +1,9 @@
 #!/bin/sh
 # The release check of the demo scripts (decision N-095): runs each demo, one after another, in
-# a folder of its own, and reads the last line of its standard output. A demo passed only if
-# that line is "PASS <name>" (`demo_passed` in demos/lib/gate.sh); its exit status is not taken
-# on its own, because /bin/sh can end with 0 after a fatal error and a demo that stopped early
-# has not passed. A demo that passed has its folder removed; one that did not keeps its folder,
+# a folder of its own, and reads its exit status and the last line of its standard output. A
+# demo passed only if it ended with status 0 AND that line is "PASS <name>" (`demo_passed` in
+# demos/lib/gate.sh). Neither is taken on its own: /bin/sh can end with 0 after a fatal error,
+# and a step can fail after an older PASS line was printed (review I, second pass, finding 19). A demo that passed has its folder removed; one that did not keeps its folder,
 # with its output (`stdout`, `stderr`) and its frames and logs, and the path is printed.
 #
 #   tools/gate/demos.sh                       # every demos/*.sh
@@ -22,7 +22,7 @@ for demo in "$@"; do
     mkdir -p "$case/output" || exit 2
     sh "$demo" "$case/output" >"$case/stdout" 2>"$case/stderr"
     status=$?
-    if [ "$(tail -n 1 "$case/stdout")" = "PASS $name" ]; then
+    if [ "$status" -eq 0 ] && [ "$(tail -n 1 "$case/stdout")" = "PASS $name" ]; then
         echo "PASS $name"
         passed=$((passed + 1))
         rm -rf "$case"
