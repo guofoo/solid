@@ -271,9 +271,11 @@ fn a_hole_rounds_to_the_face_grid_and_stays_on_a_slanted_plane() {
 #[test]
 fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_world_space() {
     for i in 0..6 {
-        let (mut s, b, mesh) = box_scene();
+        let (mut s, b, _) = box_scene();
         s.doc.set_rotation(b, [24., 67., -33.]);
         s.doc.set_position(b, [44., -12., 89.]);
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(b).unwrap()).unwrap();
+        s.accept_body(b, Ok(mesh.clone()));
         let body = s.doc.world_matrix(b);
         let face = &mesh.face_info[i];
         let normal = face.normal.unwrap();

@@ -22,6 +22,30 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
+## v0.33.5: a face keeps its name (2026-12-03)
+
+- Sketch on the base between the fins after cutting a slot flush with it. The face still
+  reads “the top of Extrude 1”. A boss or hole sketched there follows the base as it grows.
+- Sketch on a mirrored ear, snap the pin to the centre of its round end, and chamfer the
+  rim. The pin follows the ear when the clevis widens or the ear grows taller. A copy
+  keeps its seed face and the Mirror or Pattern that made it, including a copy of a copy.
+- Pick either piece of a face divided by a cut. Its named borders identify the piece.
+  If the pieces join again, Solid asks for a fresh pick. A sketch attached before the cut
+  still follows the common plane. A sketch or reference plane attached to one piece uses
+  file version 37.
+- **Sketch on Face** can also start a sketch on a flat triangle-built face or a piece
+  that has no unique name. Its row reads “(fixed)” and its properties give the plane’s
+  placement. Draw and extrude as usual. The sketch stays where the face was picked.
+  To make it follow, select the sketch and use **Replace Reference** with a named flat face.
+  These fixed face sketches also use file version 37.
+
+**Known problems**
+
+- An old sketch saved on a fixed plane keeps that placement. Use Pick to attach it.
+  A finish saved with only a point likewise needs a fresh pick to gain a name.
+- Two pieces with identical named borders, or two rims with identical generating faces
+  and ends, cannot be told apart. Solid refuses a lasting reference in that case.
+
 ## v0.33.4: the sketch tells the truth about what holds it (2026-12-03)
 
 - The sketch reports the freedom left and names a point or curve that can still
@@ -148,7 +172,21 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A cylinder's rim is accepted as a Linear Pattern's direction and the pattern then fails.
   A part turned to 90 degrees about one axis reads differently while it is dragged and in
   its placement fields.
-- The repeat of a Hole that has features after it was checked by tests, not on the window.
+- Found by a review after the tag (review H, 2026-12-03), in repair:
+  - With a feature command pressed first and one pick made (Fillet and an edge), pressing
+    another feature command builds that command on the pick at once: Linear Pattern
+    copies the whole part three times, Chamfer chamfers the edge, Mirror after Shell
+    doubles the part. One Undo takes it back. (Since v0.33.)
+  - A Hole with features after it repeats with the default direction, axis or plane, as
+    this entry says, but not along a picked edge, about a picked axis or across a picked
+    face: those are refused with "select a part of its own". The reviewer checked the
+    repeats that work on the window, each volume against a hand figure.
+  - The test that guards the seam catches the window indexing a mesh's tables. It does
+    not catch most ways of matching a name's text, which the decision says it holds.
+  - A round rim is taken as a Linear Pattern's direction and refused only at Return, when
+    the tool closes and its picks are lost.
+  - One sketch (a version-31 file from a by-hand session) does not save to the same bytes
+    twice: its points move by about 0.000000009 mm at each open. Its volumes do not change.
 
 ## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
 

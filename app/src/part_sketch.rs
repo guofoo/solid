@@ -36,6 +36,8 @@ pub enum Action {
     Release,
 }
 
+pub(super) const FIXED: &str = "Part references need an exact support body. This sketch is fixed. Convert, dimensions and snaps to the part need a named face.";
+pub(super) const REPLACE_FIXED: &str = "Finish the sketch, then press Replace Reference and pick a named flat face.";
 const EXACT: &str =
     "Part references need an exact support body. Wait for exact geometry or choose another body.";
 fn distance(a: P2, b: P2) -> f64 {
@@ -253,6 +255,9 @@ impl State {
             return "Edit a sketch on a face first.".into();
         };
         let id = e.id;
+        if self.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
+            return if matches!(action, Action::Replace) { REPLACE_FIXED } else { FIXED }.into();
+        }
         let pose = self.display_pose(id);
         let sources = e.source_picks.clone();
         let source_point = e.source_point;
