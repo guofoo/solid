@@ -69,6 +69,11 @@ impl App {
         let Some(owner) = self.s.props_item else {
             return false;
         };
+        // A selection click may already have left this item before Makepad
+        // delivers its blur. In that case commit to the rendered owner.
+        if self.s.selection != [owner] {
+            return false;
+        }
         self.s.shown_fields.iter().any(|(key, field, _)| {
             let input = self.ui.text_input(cx, &[*key]);
             self.s
