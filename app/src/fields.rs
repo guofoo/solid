@@ -69,6 +69,19 @@ pub(crate) enum Field {
     ExtrusionEnd,
 }
 
+fn fixed_extrusion_status(doc: &Document, id: ItemId, depth: String) -> String {
+    let settings = doc.extrusion_settings(id).or_else(|| {
+        doc.extrusion_settings(doc.parent_of(id)?).filter(|s| s.tool == id)
+    });
+    let tool = settings.map_or(id, |s| s.tool);
+    let Some(solid_model::Kind::Extrude { sketch, .. }) = doc.item(tool).map(|i| &i.kind) else { return depth };
+    if !doc.item(*sketch).is_some_and(|i| i.is_fixed_face_sketch()) { return depth; }
+    let Some(s) = settings else { return format!("{depth}. Separate body"); };
+    let Some(stock) = doc.item(s.stock) else { return depth };
+    let effect = if s.mode == solid_model::CombineMode::Cut { "Cuts" } else { "Adds to" };
+    format!("{depth}. {effect} {}", stock.name)
+}
+
 pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
     if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
     let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
@@ -164,9 +177,9 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
             if i == 1 && doc.extrusion_settings(id).is_some() {
                 return match doc.set_extrusion_depth(id, value) {
                     // The words name the End that is set: a Mid Plane stays Mid Plane (N-090).
-                    Ok(()) => format!("{} depth {} mm",
+                    Ok(()) => fixed_extrusion_status(doc, id, format!("{} depth {} mm",
                         if doc.extrusion_settings(id).is_some_and(|s| s.both) { "Mid Plane" } else { "Blind" },
-                        show_number(value)),
+                        show_number(value))),
                     Err(reason) => reason,
                 };
             }
@@ -178,7 +191,7 @@ pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &s
                     };
                 }
                 return match doc.set_extrusion_depth(id, value) {
-                    Ok(()) => format!("Depth {shown} mm"),
+                    Ok(()) => fixed_extrusion_status(doc, id, format!("Depth {shown} mm")),
                     Err(reason) => reason,
                 };
             }

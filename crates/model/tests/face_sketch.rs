@@ -528,3 +528,49 @@ fn an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails() {
     let volume = result.rows[&boss].mesh.as_ref().unwrap().volume;
     assert!((volume - 24000. - 512. * std::f64::consts::PI).abs() < 1e-5);
 }
+
+#[test]
+fn a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock() {
+    use solid_model::{FixedFace, HoleSpec, ShapeKind};
+    for hole in [true, false] {
+        let (mut d, stock) = plate();
+        let other = d.add(ShapeKind::Box);
+        d.set_position(other, [0., 0., 0.]); // The cutter intersects both.
+        let s = d.add_face_sketch_placed(Plane::Xz, [0.,10.,0.], [0.;3], Some((FixedFace::Triangles, stock))).unwrap();
+        let root = if hole {
+            d.sketch_add_point(s,[4.,4.], &[]).unwrap();
+            let (body, _) = d.sketch_stock(s).unwrap();
+            d.hole_at_sketch_points(body, s, HoleSpec::default(), 4., None).unwrap()
+        } else {
+            d.sketch_add(s, Outline::Circle { center:[4.,4.],radius:2. }).unwrap();
+            assert_eq!(d.extrusion_inputs(CombineMode::Cut, &[s], None).unwrap(), Some((s,stock)));
+            d.extrude_on_body(CombineMode::Cut, stock, s, -10.).unwrap().0
+        };
+        assert!(d.item(other).is_some() && d.parent_of(other).is_none());
+        let file = d.to_json();
+        assert!(file.contains("\"version\": 38"));
+        let d = Document::from_json(&file).unwrap();
+        assert_eq!(d.sketch_stock(s), Some((stock, false)));
+        assert!(d.sketch_plane_query(s).is_none());
+        let mesh = MeshEngine::new().build(&d.tagged_solid_of(root).unwrap()).unwrap();
+        assert!((mesh.volume - (24000. - 40.*std::f64::consts::PI)).abs() < 1e-4);
+    }
+}
+
+#[test]
+fn a_revolve_joins_its_fixed_stock_unless_separate_body_is_checked() {
+    use solid_model::{FixedFace, RevolveAxis};
+    for separate in [false, true] {
+        let (mut d, stock) = plate();
+        let s = d.add_face_sketch_placed(Plane::Xz, [0.,10.,0.], [0.;3], Some((FixedFace::Ambiguous, stock))).unwrap();
+        d.sketch_add(s, Outline::Circle { center:[8.,0.],radius:2. }).unwrap();
+        d.set_separate_body(s,separate);
+        let saved = d.to_json();
+        let mut d = Document::from_json(&saved).unwrap();
+        let id = d.revolve_from_sketch(s, RevolveAxis::Vertical, 360.).unwrap();
+        assert_eq!(d.parent_of(stock), (!separate).then_some(id));
+        assert_eq!(d.roots().iter().filter(|i| i.is_body()).count(), if separate { 2 } else { 1 });
+        assert!(d.undo());
+        assert_eq!(d.items(), Document::from_json(&saved).unwrap().items());
+    }
+}

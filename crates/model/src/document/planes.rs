@@ -186,6 +186,7 @@ impl Document {
         if let Some(a) = self.sketch_attachment(id) {
             return Some((a.target, a.separate));
         }
+        if let Some(stock) = self.item(id)?.sketch()?.fixed_stock { return Some(stock); }
         let link = self.item(id)?.plane_link?;
         Some((self.plane_stock(link.plane)?, link.separate))
     }

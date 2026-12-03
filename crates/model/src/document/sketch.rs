@@ -47,6 +47,8 @@ pub enum FixedFace { Triangles, Ambiguous }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
     pub fixed_face: Option<FixedFace>,
+    /// Stock for feature commands. It supplies no geometry to this fixed plane.
+    pub(crate) fixed_stock: Option<(ItemId, bool)>,
     datums: datums::Datums,
     inputs: Arc<inspection::Inspected>,
     pub attachment: Option<Box<super::SketchAttachment>>,
@@ -87,6 +89,7 @@ impl Sketch {
             inputs: Default::default(),
             attachment:None,
             fixed_face: None,
+            fixed_stock: None,
             plane,
             outlines: vec![],
             construction: Default::default(),
@@ -465,9 +468,13 @@ impl Document {
         self.add_face_sketch_placed(plane, position, rotation, None)
     }
 
-    pub fn add_face_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3], fixed: Option<FixedFace>) -> Option<ItemId> {
+    pub fn add_face_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3], fixed: Option<(FixedFace, ItemId)>) -> Option<ItemId> {
         let mut sketch = Sketch::new(plane);
-        sketch.fixed_face = fixed;
+        if let Some((reason, stock)) = fixed {
+            if !self.item(stock).is_some_and(Item::is_body) { return None; }
+            sketch.fixed_face = Some(reason);
+            sketch.fixed_stock = Some((stock, false));
+        }
         position
             .iter()
             .chain(&rotation)

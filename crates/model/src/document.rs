@@ -124,6 +124,7 @@ impl Item {
             face.parents.iter().map(highest_surface).fold(face.item, ItemId::max)
         }
         let mut highest = self.id;
+        if let Some((stock, _)) = self.sketch().and_then(|s| s.fixed_stock) { highest = highest.max(stock); }
         if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
             highest = highest.max(attachment.target);
         }
@@ -1058,6 +1059,7 @@ impl Document {
                 }
                 if let Kind::Sketch(sketch) = &mut copy.kind {
                     if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
+                    if let Some((stock, _)) = &mut sketch.fixed_stock { *stock = copied(*stock); }
                 }
                 for name in copy.pick_names.iter_mut().flatten() {
                     Self::remap_pick(name, &copied_ids);

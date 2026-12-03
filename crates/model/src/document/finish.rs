@@ -309,6 +309,9 @@ impl Document {
                 .and_then(|face| released_tools.get(&face.item)).copied().unwrap_or(source);
             match &mut item.kind {
                 Kind::Sketch(sk) => {
+                    if let Some((stock, _)) = &mut sk.fixed_stock {
+                        if *stock == id { *stock = source; }
+                    }
                     if let Some(a) = sk.attachment.as_mut().filter(|a| a.target == id) {
                         a.target = survivor(0);
                     }

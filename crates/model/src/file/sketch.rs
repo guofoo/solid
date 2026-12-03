@@ -32,6 +32,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         let reason = match why { crate::FixedFace::Triangles => "triangles", crate::FixedFace::Ambiguous => "ambiguous" };
         let _ = write!(out, r#""fixed_face": "{reason}", "#);
     }
+    if let Some((body, separate)) = s.fixed_stock {
+        let _ = write!(out, r#""fixed_stock": {{"body": {body}, "separate": {separate}}}, "#);
+    }
     let datums = s.datum_ids();
     if datums.iter().any(Option::is_some) {
         let ids = datums.map(|id| id.map_or_else(|| "null".into(), |id| id.to_string()));
@@ -330,6 +333,15 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
                 Some("ambiguous") => crate::FixedFace::Ambiguous,
                 _ => return Err("invalid fixed sketch face".into()),
             });
+        }
+    }
+    if version >= super::FIXED_STOCK_SINCE {
+        if let Some(stock) = entry.get("fixed_stock") {
+            if s.fixed_face.is_none() { return Err("only a fixed face sketch can store fixed stock".into()); }
+            s.fixed_stock = Some((
+                stock.get("body").and_then(Value::as_u64).ok_or("invalid fixed sketch stock")?,
+                stock.get("separate").and_then(Value::as_bool).ok_or("invalid separate body setting")?,
+            ));
         }
     }
     if let Some(a) = entry.get("support").filter(|_| version >= SUPPORT_SINCE) {

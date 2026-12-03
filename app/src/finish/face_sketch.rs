@@ -49,6 +49,8 @@ impl State {
                 .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
             self.picks.clear();
+            self.repair_view = None;
+            self.sketch_pick_target = None;
             self.sketch_frames.remove(&id);
             return Ok(message);
         }
@@ -58,7 +60,7 @@ impl State {
         self.doc.begin_group();
         let added = self
             .doc
-            .add_face_sketch_placed(at.plane, p, r, fixed)
+            .add_face_sketch_placed(at.plane, p, r, fixed.map(|why| (why, body)))
             .ok_or_else(|| "The sketch placement is invalid".to_string())
             .and_then(|id| {
                 if let Some((name, grid, plane)) = at.support {
@@ -246,6 +248,7 @@ mod tests {
         assert!((item.position[1] - point[1]).abs() < 1e-8);
         assert!(state.size_heading(item).contains("Parallel to Top"));
         assert!(state.tree_rows().iter().any(|r| r.id == id && r.name.ends_with("(fixed)")));
+        assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
         let saved = state.doc.to_json();
         assert!(state.doc.undo());
         assert_eq!(before, state.doc.items());
@@ -283,6 +286,19 @@ mod tests {
                 let normal = solid_engine::placed_plane_axes(state.doc.world_matrix(id), features::sketch(&state.doc,id).unwrap().plane).2;
                 let distance: f64 = (0..3).map(|k| (click[k]-frame.origin[k])*normal[k]).sum();
                 assert!(distance.abs()<1e-5, "{body} {distance}");
+                assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
+                if body == 6 && n[1] > 0.999 {
+                    state.doc.sketch_add(id, solid_engine::Outline::Circle { center: [f.middle[0], -f.middle[2]], radius: 2. }).unwrap();
+                    let (root, _) = state.doc.extrude_on_body(solid_model::CombineMode::Union, body, id, 3.).unwrap();
+                    let original = state.doc.item(id).unwrap().position;
+                    let mut engine = MeshEngine::new();
+                    let built = engine.build(&state.doc.tagged_solid_of(root).unwrap()).unwrap();
+                    assert!(built.volume > mesh.volume);
+                    state.doc.set_position(5, [-50., 42., 0.]);
+                    engine.build(&state.doc.tagged_solid_of(root).unwrap()).unwrap();
+                    assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
+                    assert_eq!(state.doc.item(id).unwrap().position, original);
+                }
                 ends += 1;
             }
             assert_eq!(ends, 2, "body {body}");

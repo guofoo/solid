@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = FACE_SKETCH_PLACEMENT_SINCE;
+pub(crate) const VERSION: u64 = FIXED_STOCK_SINCE;
+const FIXED_STOCK_SINCE: u64 = 38;
 const FACE_SKETCH_PLACEMENT_SINCE: u64 = 37;
 const AXIS_DIAMETER_SINCE: u64 = 36;
 const SKETCH_EDITING_SINCE: u64 = 35;
@@ -284,7 +285,8 @@ impl Document {
         });
         let axis_diameter = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DiameterToLine(..))));
-        let version = if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
+        let version = if self.sketches().filter_map(Item::sketch).any(|s| s.fixed_stock.is_some()) { FIXED_STOCK_SINCE }
+            else if split_support || self.sketches().filter_map(Item::sketch).any(|s| s.fixed_face.is_some()) { FACE_SKETCH_PLACEMENT_SINCE }
             else if axis_diameter { AXIS_DIAMETER_SINCE }
             else if new_sketch_edit { SKETCH_EDITING_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearGrid { .. }, .. })) { LINEAR_GRID_SINCE }
@@ -706,6 +708,12 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.part_numbers=part_numbers;
     doc.remember_part_numbers();
     for item in doc.items() {
+        if let Some((stock, _)) = item.sketch().and_then(|s| s.fixed_stock) {
+            if item.plane_link.is_some() || doc.item(stock).is_some_and(|i| !i.is_body()) {
+                return Err(damaged("invalid stock for fixed sketch"));
+            }
+            doc.check_sketch_support(item.id, stock).map_err(|why| damaged(&why))?;
+        }
         if let Some(a)=doc.sketch_attachment(item.id) {
             doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
         }
