@@ -407,6 +407,7 @@ pub(crate) struct BodyCheck {
 
 impl BodyCheck {
     pub fn read(k: &Kernel, body: &mut Body) -> Result<Self, BrepError> {
+        let _stage = crate::cost::stage("boolean.input_check");
         Ok(Self { bounds: crate::query::bounds(k, body)?, volume: crate::query::volume(k, body, 1e-9)? })
     }
 }
@@ -416,11 +417,14 @@ pub(crate) fn checked_boolean(
 ) -> Result<(Body, BodyCheck), BrepError> {
     let ((amin, amax), (bmin, bmax)) = (ca.bounds, cb.bounds);
     let (va, vb) = (ca.volume, cb.volume);
+    let kernel = crate::cost::stage("boolean.kernel");
     let mut out = match mode {
         BoolMode::Union => boolean_union(k, a, b)?,
         BoolMode::Difference => boolean_difference(k, a, b)?,
         BoolMode::Intersection => boolean_intersection(k, a, b)?,
     };
+    drop(kernel);
+    let _check = crate::cost::stage("boolean.check");
     check_solid(&out, "boolean")?;
     let (min, max) = crate::query::bounds(k, &mut out)?;
     let tolerance = k.tolerances.xsect_tol_3d;

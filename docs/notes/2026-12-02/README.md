@@ -7,7 +7,7 @@ the architect's own records of reports that were delivered as messages and never
 files: `by-hand-1-survey.md`, `review-c-sketches-second-eight.md`, and the digests
 `by-hand-2-on-v0.16.md` and `by-hand-3-on-v0.30.4.md`.
 
-Last brought up to date at about 13:40 PST, in the middle of the day's work. Check `git tag`,
+Last brought up to date at about 16:30 PST, in the middle of the day's work. Check `git tag`,
 `git branch -v`, `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## What the owner said today
@@ -67,11 +67,26 @@ the owner.
 times and the sketch solver comparison, all on the merged commit `08b71a9`; only documents
 changed between that commit and the tag. The main checkout's binary is that build.
 
-Running at 13:40: the fourth by-hand session (brief in `rulings/by-hand-4-brief.md`, work
-folder `tester4` in the session's scratch folder, build in `.worktrees/tester`); review E's
-second pass (worktree `.worktrees/reviewB`, branch `reviewE`); the split of
-`app/src/main.rs` (N-079, worktree `.worktrees/v016`, branch `splitmain`). Nothing else may
-change `app/src/main.rs` until the split is merged.
+**The release check for v0.31 failed at 16:25**, on `main` at `9f230e3`: all 31 demo scripts
+passed, 1,572 tests passed and one failed, v0.31's own
+`forty_blind_and_a_hundred_through_holes_stay_exact`, with "the exact build timed out". A
+hundred through holes need 8 to 12 s of CPU on a performance core and ran out of the 15 s
+attempt on a machine at load 13 (six engineers and the check itself). The engineer's own run
+of that test had passed on a quieter machine. v0.31 is not tagged. The repair is the timing
+branch (`exacttime`: one exact build of up to 120 s of CPU in place of attempts of 5, 10 and
+15 s), which was sent that fact in its merge round; the tag follows that merge and a new
+release check.
+
+State at 16:30. On `main` since v0.30.6: the split of `main.rs` (N-079); the repairs for
+review E (v0.30.7 in the changelog); the table of volumes (N-085); v0.31, a Hole at the
+points of a sketch (N-080); the repair for edited profiles and Revolves (`exact1`, with the
+architect's review of its facade change in `reports/exact1-handback.md`). In work: `upto`
+and `sketchhabits` (Codex, merge rounds with `main`), `exacttime` (Claude, merge round; its
+three facade commits are reviewed in `reports/exacttime-handback.md`), `trueups` (Claude,
+finishing), `v032` (Claude, holes on a round face and from any edge, N-083, first phase;
+its second phase needs `upto` on `main`). Engineers: two Codex at a time and Claude for the
+rest (N-084); the Codex session for the sketch habits is
+`01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, in `.worktrees/audit`.
 
 ## The checks, and where their findings went
 

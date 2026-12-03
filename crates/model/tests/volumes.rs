@@ -1,16 +1,14 @@
 //! The table of volumes (decision N-085): every sample, every `tests/fixtures` part and every
 //! designer's part under `tools/gate/parts/` is opened and built as the app builds it, by a
-//! `DisplayWorker` taken to its final answer (exact, with the app's 5, 10 and 15 s CPU
-//! allowances), and compared line for line with `tools/gate/volumes.txt`.
+//! `DisplayWorker` taken to its final answer (exact, with the app's CPU allowance), and
+//! compared line for line with `tools/gate/volumes.txt`.
 //!
 //! `SOLID_VOLUMES_WRITE=1` writes the table anew from this build. Nothing else writes it.
 //!
-//! The allowances are the app's own, in CPU time: 5 s, then 10 s, then 15 s (the engine's
-//! `FIRST_ALLOWANCE` and the display worker's retries; this test cannot change them). How much
-//! CPU a build takes depends on the core it runs on (the exact pass runs at background QoS, on
-//! the efficiency cores), so a body that needs the last allowance finishes on one run and not on
-//! the next. Such a body, one that ran out of time or needed the 15 s attempt, is recorded as
-//! `approximate (ran out of time)` without numbers and never compared: it is listed at the end.
+//! The allowance is the app's own, in CPU time: one build of up to 120 s, which tells the
+//! window when it has used the first 5 s and goes on (N-081; this test cannot change it). A
+//! body that runs out of it is recorded as `approximate (ran out of time)` without numbers and
+//! never compared: it is listed at the end. Those that needed more than 5 s are listed too.
 use solid_engine::{DisplayWorker, Job};
 use solid_model::Document;
 use std::collections::BTreeMap;
@@ -21,10 +19,11 @@ use std::time::Duration;
 const TABLE: &str = "tools/gate/volumes.txt";
 const WRITE: &str = "SOLID_VOLUMES_WRITE";
 const TIMEOUT: &str = "the exact build timed out";
+const STUCK: &str = "the exact build did not finish";
 const RAN_OUT: &str = "approximate (ran out of time)";
 const HEADER: &str = "# The table of volumes (decision N-085). Written by SOLID_VOLUMES_WRITE=1 tools/gate/volumes.sh; never by hand.\n\
 # file | body #id | exact or approximate (why) | volume mm3 | area mm2 | faces | sharp edges. An approximate body gives its \"about\" volume.\n\
-# \"ran out of time\": the exact build ran out of the app's CPU allowances (5, 10, 15 s), or needed the 15 s one. Never compared.\n";
+# \"ran out of time\": the exact build ran out of the app's CPU allowance (120 s). Never compared.\n";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()
@@ -121,13 +120,8 @@ fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
                 let Some(at) = pending.iter().position(|p| *p == id) else { continue };
                 pending.remove(at);
                 let body = &names[&id];
-                let tries = retries.get(&id).copied().unwrap_or(0);
-                if tries >= 2 {
-                    lines.push(format!("{file} | {body} | {RAN_OUT}"));
-                    continue;
-                }
                 lines.push(match result {
-                    Err(e) if e.message.contains("timed out") => format!("{file} | {body} | {RAN_OUT}"),
+                    Err(e) if e.message.contains("timed out") || e.message.contains(STUCK) => format!("{file} | {body} | {RAN_OUT}"),
                     Err(e) => format!("{file} | {body} | failed: {}", e.message),
                     Ok(mesh) if mesh.exact => format!(
                         "{file} | {body} | exact | {:.6} mm3 | {:.4} mm2 | {} faces | {} edges",
@@ -137,7 +131,7 @@ fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
                         mesh.edge_info.len()
                     ),
                     Ok(mesh) => match mesh.approximation_reason() {
-                        Some(TIMEOUT) => format!("{file} | {body} | {RAN_OUT}"),
+                        Some(why) if why == TIMEOUT || why.starts_with(STUCK) => format!("{file} | {body} | {RAN_OUT}"),
                         why => format!(
                             "{file} | {body} | approximate ({}) | about {:.6} mm3 | {:.4} mm2",
                             why.unwrap_or("no reason given"),
@@ -159,7 +153,7 @@ fn lines_of(file: &str) -> (Vec<String>, Vec<String>) {
     }
     let slow = retries
         .iter()
-        .map(|(id, n)| format!("  {file} | {}: {} s attempt", names[id], 5 * (n + 1)))
+        .map(|(id, _)| format!("  {file} | {}", names[id]))
         .collect();
     (lines, slow)
 }
@@ -231,7 +225,7 @@ fn every_part_builds_to_the_recorded_table_of_volumes() {
         std::fs::write(&path, format!("{HEADER}{}\n", built.join("\n"))).unwrap();
         println!("volumes: wrote {} lines to {TABLE}", built.len());
         if !slow.is_empty() {
-            println!("volumes: needed more than the first 5 s of CPU (the last attempt each began):\n{}", slow.join("\n"));
+            println!("volumes: needed more than the first 5 s of CPU:\n{}", slow.join("\n"));
         }
         return;
     }
@@ -280,13 +274,13 @@ fn every_part_builds_to_the_recorded_table_of_volumes() {
     let mut tail = String::new();
     if !not_compared.is_empty() {
         tail += &format!(
-            "\nvolumes: not compared (ran out of the CPU allowances, or needed the last one):\n{}",
+            "\nvolumes: not compared (ran out of the CPU allowance):\n{}",
             not_compared.join("\n")
         );
     }
     if !slow.is_empty() {
         tail += &format!(
-            "\nvolumes: needed more than the first 5 s of CPU (this run; the last attempt each began):\n{}",
+            "\nvolumes: needed more than the first 5 s of CPU (this run):\n{}",
             slow.join("\n")
         );
     }

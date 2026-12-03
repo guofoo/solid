@@ -14,6 +14,8 @@ pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
+mod exact_cost;
+pub use exact_cost::{exact_cost, ExactCost};
 pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile, StepOmission};
 mod names;
@@ -277,7 +279,7 @@ pub struct Mesh {
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
     // Requested only by Up to Next, for faces the display could not classify as planar.
-    pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::FaceShape>]>>,
+    pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<P3>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub combination: Option<CombinationReport>,
     // STL checks rounding against the unrounded tessellation of an exact body.

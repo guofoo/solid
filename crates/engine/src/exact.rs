@@ -22,6 +22,44 @@ pub(crate) fn enabled() -> bool {
     std::env::var_os("SOLID_ENGINE").as_deref() != Some(std::ffi::OsStr::new("mesh"))
 }
 
+/// Where one exact build's CPU goes, phase by phase, under `SOLID_ENGINE_TRACE`: this
+/// thread's own time and the kernel worker's stages (`makepad_csg_brep_model::cost`).
+struct PhaseTrace {
+    name: String,
+    last: u64,
+    lines: String,
+}
+
+impl PhaseTrace {
+    fn new(solid: &Solid) -> Option<Self> {
+        use makepad_csg_brep_model::cost;
+        if std::env::var_os("SOLID_ENGINE_TRACE").is_none() { return None; }
+        cost::enable(true);
+        let _ = cost::take();
+        let name = match solid { Solid::Tagged { tag, .. } => tag.label.clone(), _ => "untagged".into() };
+        Some(Self { name, last: cost::thread_cpu(), lines: String::new() })
+    }
+
+    fn mark(trace: &mut Option<Self>, phase: &str) {
+        if let Some(t) = trace { t.phase(phase); }
+    }
+
+    fn phase(&mut self, phase: &str) {
+        use makepad_csg_brep_model::cost;
+        let now = cost::thread_cpu();
+        let totals = cost::take();
+        self.lines += &format!(" phase {phase}: engine_cpu_ms={:.1}\n{}", (now - self.last) as f64 / 1e6, cost::report(&totals));
+        self.last = cost::thread_cpu();
+    }
+}
+
+impl Drop for PhaseTrace {
+    fn drop(&mut self) {
+        self.phase("rest");
+        eprint!("[solid-exact] {}\n{}", self.name, self.lines);
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Exact {
     pub(crate) exchange_steps: Option<Vec<graph::BrepStep>>,
@@ -90,6 +128,7 @@ impl Exact {
         extrusion_next_faces: bool,
         separate_copies: bool,
     ) -> Result<Arc<Mesh>, BuildError> {
+        let mut trace = PhaseTrace::new(solid);
         let worker = &self.worker;
         worker.clear_sources();
         let mut graph = graph::Graph::new();
@@ -104,6 +143,7 @@ impl Exact {
             }
             None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins)?,
         };
+        PhaseTrace::mark(&mut trace, "lower");
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
         let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
@@ -114,6 +154,7 @@ impl Exact {
             }
             if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
+            PhaseTrace::mark(&mut trace, "cached");
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
@@ -124,7 +165,9 @@ impl Exact {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             origins.face_origins(&faces)
         } else { HashMap::new() };
+        PhaseTrace::mark(&mut trace, "build+entities+names");
         let properties = worker.display_properties(steps.clone(), stop)?;
+        PhaseTrace::mark(&mut trace, "display_properties");
         check_cancelled(stop)?;
         let source = if let Some(primitive) = &round {
             Arc::new(primitive.mesh(&properties.faces)?)
@@ -134,6 +177,7 @@ impl Exact {
             worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop))?
         };
         check_cancelled(stop)?;
+        PhaseTrace::mark(&mut trace, "mesh");
         if steps.iter().any(|s| worker.note(s.key).is_some()) {
             return Err(BuildError::new("Exact body failed validation."));
         }
@@ -162,6 +206,7 @@ impl Exact {
                 "Exact tessellation misses the body's bounds.", Approximation::Triangles,
             ));
         }
+        PhaseTrace::mark(&mut trace, "acceptance");
         mesh.exact_bounds = Some([lo, hi]);
         mesh.hole_row = row;
         if let Some((mode, _)) = solid.combination() {
@@ -177,13 +222,18 @@ impl Exact {
                 let stock = worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?;
                 crate::display::exact_vertices(&stock)
             })?;
+            PhaseTrace::mark(&mut trace, "combination");
             if solid.has_feature_copies() {
                 let operation = if mode == crate::BoolMode::Union {
                     graph::BoolMode::Union
                 } else {
                     graph::BoolMode::Difference
                 };
-                report.ineffective_copy = crate::combination::ineffective_copy(
+                let effects = copy_effects(&mut graph, worker, solid, origins.combination_steps[0], mode, stop);
+                PhaseTrace::mark(&mut trace, "copy effects");
+                report.ineffective_copy = match effects {
+                    Some(effects) => crate::combination::ineffective_by_effects(solid, mode, volumes[0], &effects),
+                    None => crate::combination::ineffective_copy(
                     solid, origins.combination_steps[0], volumes[0], true, |base, tool| {
                         check_cancelled(stop).ok()?;
                         let part = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default()).ok()?;
@@ -191,9 +241,11 @@ impl Exact {
                         let volume = worker.volume_cancellable(graph::eval::brep_steps(&graph, result), stop).ok()?;
                         Some((result, volume))
                     },
-                );
+                    ),
+                };
             }
             mesh.combination = Some(report);
+            PhaseTrace::mark(&mut trace, "ineffective_copy");
         }
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
@@ -415,16 +467,63 @@ impl Exact {
         mesh.centre = centre;
         let mesh = Arc::new(mesh);
         self.meshes.insert(key, (mesh.clone(), batch));
+        PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
+}
+
+/// What each tool of a feature repeat does on its own, in tool order (see
+/// [`crate::combination::ineffective_by_effects`]): for a cut, the volume of the part's stock
+/// inside the tool less the tools before it that can reach it; for a boss, the volume of the
+/// tool outside the stock less those tools. These are small bodies, where applying the tools
+/// one by one integrates the whole part once per copy. Tools whose boxes cannot meet do not
+/// change each other's effect; a tool whose box cannot meet the stock's removes nothing.
+/// `None` when the kernel cannot build one of the pieces: the caller then applies the
+/// tools one by one.
+fn copy_effects(
+    graph: &mut graph::Graph, worker: &makepad_csg_brep_model::engine::Engine, solid: &Solid,
+    stock: graph::NodeId, mode: crate::BoolMode, stop: &dyn Fn() -> bool,
+) -> Option<Vec<f64>> {
+    // Kernel bounds are tight to modelling tolerance; this margin only widens the
+    // neighbourhood that is subtracted, which never changes a piece's volume.
+    const MARGIN: f64 = 1e-3;
+    let bounds = |graph: &graph::Graph, id| BrepEngine::bounds(worker, graph::eval::brep_steps(graph, id)).ok();
+    let stock_box = bounds(graph, stock)?;
+    let mut tools: Vec<(graph::NodeId, ([f64; 3], [f64; 3]))> = Vec::new();
+    let mut effects = Vec::new();
+    for (tool, _) in solid.feature_copy_tools() {
+        check_cancelled(stop).ok()?;
+        let id = recipe::lower(graph, worker, &tool, stop, 0, &mut names::Origins::default()).ok()?;
+        let tool_box = bounds(graph, id)?;
+        let reaches = crate::combination::boxes_meet(stock_box, tool_box, MARGIN);
+        let effect = if !reaches && mode == crate::BoolMode::Difference { 0. } else {
+            let (op, inputs) = match mode {
+                crate::BoolMode::Union if !reaches => (None, [id, id]),
+                crate::BoolMode::Union => (Some(graph::BoolMode::Difference), [id, stock]),
+                _ => (Some(graph::BoolMode::Intersection), [stock, id]),
+            };
+            let mut piece = match op {
+                Some(mode) => recipe::node(graph, graph::BrepOp::Boolean { mode }, &inputs).ok()?,
+                None => id,
+            };
+            for &(earlier, earlier_box) in &tools {
+                if crate::combination::boxes_meet(earlier_box, tool_box, MARGIN) {
+                    piece = recipe::node(graph, graph::BrepOp::Boolean { mode: graph::BoolMode::Difference }, &[piece, earlier]).ok()?;
+                }
+            }
+            worker.volume_cancellable(graph::eval::brep_steps(graph, piece), stop).ok()?
+        };
+        effects.push(effect);
+        tools.push((id, tool_box));
+    }
+    Some(effects)
 }
 
 fn read_next_faces(
     mesh: &Mesh, worker: &makepad_csg_brep_model::engine::Engine,
     steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
-    use crate::extrusion_end::FaceShape;
-    use makepad_csg_brep::{query::api_queries::face_bounding_box, surface::surface::SurfaceKind, topology::brep};
+    use makepad_csg_brep::{surface::surface::SurfaceKind, topology::brep};
     let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some(f.id)).collect();
     if curved.iter().all(Option::is_none) {
         let _ = mesh.extrusion_next_faces.set(Arc::default());
@@ -443,10 +542,9 @@ fn read_next_faces(
             // Shell can represent a flat wall as an offset of a plane.
             if matches!(surface.kind(), SurfaceKind::Plane(_)) {
                 let n = makepad_csg_brep_model::tess::oriented_normal(kernel, body, face, data.uv_domain.mid()).ok()?;
-                return crate::display::unit(n.to_array()).map(FaceShape::Plane);
+                return crate::display::unit(n.to_array());
             }
-            let bounds = face_bounding_box(kernel, body, face, false).ok()?;
-            Some(FaceShape::Curved([bounds.min().to_array(), bounds.max().to_array()]))
+            None
         }).collect::<Vec<_>>())
     })?;
     let _ = mesh.extrusion_next_faces.set(shapes.into());

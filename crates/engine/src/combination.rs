@@ -76,6 +76,26 @@ pub(crate) fn ineffective_copy<T>(
     false
 }
 
+/// [`ineffective_copy`] from each tool's own effect, in tool order: the volume it removes
+/// (`Difference`) or adds (`Union`) where the tools before it have already acted. The same
+/// test as applying the tools one by one to the whole part, without integrating the part
+/// once per tool.
+pub(crate) fn ineffective_by_effects(
+    solid: &Solid, mode: BoolMode, mut volume: f64, effects: &[f64],
+) -> bool {
+    for ((_, is_copy), effect) in solid.feature_copy_tools().zip(effects) {
+        let next = if mode == BoolMode::Union { volume + effect } else { volume - effect };
+        if is_copy && same_volume(volume, next, true) { return true; }
+        volume = next;
+    }
+    false
+}
+
+/// Two boxes that may share a point, with `margin` to spare (mm).
+pub(crate) fn boxes_meet(a: ([f64; 3], [f64; 3]), b: ([f64; 3], [f64; 3]), margin: f64) -> bool {
+    (0..3).all(|i| a.0[i] - margin <= b.1[i] && b.0[i] - margin <= a.1[i])
+}
+
 // Count outward shells only. Inner cavity shells have negative oriented volume.
 // Work in feature coordinates and weld tessellation seams below modelling precision.
 pub(crate) fn pieces(mesh: &Mesh) -> usize {

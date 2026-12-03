@@ -6,6 +6,7 @@
 //! the kernel into an error. [`tess`] turns a body into a watertight triangle mesh to a
 //! chord tolerance; [`query`] answers exact questions (mass, edges, faces, distances).
 
+pub mod cost;
 pub mod engine;
 pub mod guard;
 pub mod names;
