@@ -13,6 +13,8 @@ pub struct DraftExtrusion {
     sketch: ItemId,
     mode: CombineMode,
     depth: f64,
+    /// A Revolve Cut: the sketch turned about this axis by this angle instead of extruded.
+    turn: Option<(crate::RevolveAxis, f64)>,
     omitted: HashSet<ItemId>,
 }
 
@@ -45,6 +47,27 @@ impl DraftExtrusion {
         Ok(self)
     }
 
+    /// Revolve Cut: the same choice of part and the same checks as Extrude Cut, with the
+    /// sketch turned about `axis` (decision N-093).
+    pub fn with_turn(mut self, axis: crate::RevolveAxis, angle: f64) -> Result<Self, String> {
+        if !valid_angle(angle) {
+            return Err("The revolve angle must be greater than zero and at most 360 degrees.".into());
+        }
+        self.document.check_revolve_axis(self.sketch, axis)?;
+        self.turn = Some((axis, angle));
+        Ok(self)
+    }
+
+    /// The command's name, as the refusals say it.
+    pub fn command(&self) -> &'static str {
+        match (self.mode, self.turn.is_some()) {
+            (CombineMode::Cut, true) => "Revolve Cut",
+            (CombineMode::Cut, false) => "Extrude Cut",
+            (_, true) => "Revolve",
+            (_, false) => "Extrude",
+        }
+    }
+
     /// Whether the draft must have exact bodies to choose its part: a cut from a plane over
     /// several parts. Otherwise its check is the command's, and the exact body is the
     /// display worker's business (N-088).
@@ -74,10 +97,13 @@ impl DraftExtrusion {
         }
         if stop() { return Err(error("Build cancelled.")); }
         if matches.len() > 1 {
-            return Err(error(format!("The cut meets {}. Shift-select the part to cut and press Extrude Cut again.", matches.join(", "))));
+            return Err(error(format!("The cut meets {}. Shift-select the part to cut and press {} again.", matches.join(", "), self.command())));
         }
         if !unverified.is_empty() {
-            return Err(error(format!("Solid could not check whether the cut meets {}. Shift-select the part to cut and press Extrude Cut again.", unverified.join(", "))));
+            return Err(error(format!("Solid could not check whether the cut meets {}. Shift-select the part to cut and press {} again.", unverified.join(", "), self.command())));
+        }
+        if self.turn.is_some() {
+            return prepared.ok_or_else(|| error("The cut meets no part, so it removes no material. Move the sketch onto the part."));
         }
         prepared.ok_or_else(|| error("The cut does not reach any part at its starting depth. Move the sketch closer to the part."))
     }
@@ -86,7 +112,7 @@ impl DraftExtrusion {
         let Self { revision, document, sketch, mode, omitted, .. } = self;
         let (revision, sketch, mode) = (*revision, *sketch, *mode);
         let depth = self.depth;
-        let directions: &[f64] = if mode == CombineMode::Union {
+        let directions: &[f64] = if mode == CombineMode::Union || self.turn.is_some() {
             &[depth]
         } else if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
             &[-depth]
@@ -103,8 +129,11 @@ impl DraftExtrusion {
         for &height in directions {
             if stop() { return Err(error("Build cancelled.")); }
             let mut candidate = document.build_snapshot();
-            let result = candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?;
-            if mode == CombineMode::Cut && height < 0. {
+            let result = match self.turn {
+                Some((axis, angle)) => candidate.revolve_on_body(mode, stock, sketch, axis, angle).map_err(error)?,
+                None => candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?,
+            };
+            if mode == CombineMode::Cut && height < 0. && self.turn.is_none() {
                 candidate.change(result.0, |item| {
                     if let Kind::Combine { negative_default, .. } = &mut item.kind {
                         *negative_default = true;
@@ -204,7 +233,7 @@ impl Document {
         self.check_wrap(stock, sketch, true)?;
         if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
         Ok(DraftExtrusion {
-            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, depth: DEFAULT_EXTRUSION_DEPTH, omitted: HashSet::new(),
+            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
         })
     }
 
@@ -221,7 +250,7 @@ impl Document {
         }
         Ok(DraftExtrusion {
             revision: self.revision(), document: self.build_snapshot(), stocks, sketch,
-            mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, omitted: HashSet::new(),
+            mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
         })
     }
 

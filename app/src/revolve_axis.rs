@@ -11,6 +11,10 @@ pub(crate) struct RevolveAsk {
     pub revision: u64,
     pub sketch: ItemId,
     pub choices: Vec<(String, RevolveAxis)>,
+    /// Revolve, or Revolve Cut, which asks in the same words (decision N-093).
+    pub feature: features::Feature,
+    /// What was selected when it asked: the sketch, and for Revolve Cut perhaps the part.
+    pub selection: Vec<ItemId>,
     /// The list has not been shown yet.
     pub show: bool,
 }
@@ -51,7 +55,12 @@ impl State {
 
     /// The choices offered when Revolve asks, and the sentence that asks. An axis the whole
     /// profile stays on one side of comes before one it crosses.
+    #[cfg(test)]
     pub(super) fn revolve_question(&self, sketch: ItemId) -> (Vec<(String, RevolveAxis)>, String) {
+        self.turn_question(sketch, "Revolve")
+    }
+
+    fn turn_question(&self, sketch: ItemId, command: &str) -> (Vec<(String, RevolveAxis)>, String) {
         let name = |axis| self.doc.revolve_axis_name(sketch, axis);
         let fits = |axis| self.doc.check_revolve_axis(sketch, axis).is_ok();
         let lines = self.doc.revolve_centrelines(sketch);
@@ -60,9 +69,9 @@ impl State {
         choices.sort_by_key(|&axis| !fits(axis));
         let sketch_name = self.doc.item(sketch).map_or("The sketch", |i| i.name.as_str());
         let mut text = if lines.is_empty() {
-            format!("Revolve needs an axis: {sketch_name} has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve")
+            format!("{command} needs an axis: {sketch_name} has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press {command}")
         } else {
-            format!("Revolve needs an axis: {sketch_name} has {} centrelines. Choose one from the list, or Vertical axis or Horizontal axis", lines.len())
+            format!("{command} needs an axis: {sketch_name} has {} centrelines. Choose one from the list, or Vertical axis or Horizontal axis", lines.len())
         };
         match (fits(RevolveAxis::Vertical), fits(RevolveAxis::Horizontal)) {
             (true, false) => text.push_str(". The profile crosses the Horizontal axis, so Vertical axis is first"),
@@ -75,14 +84,15 @@ impl State {
     }
 
     /// Revolve has no axis to take: say what to pick and wait.
-    pub(super) fn ask_revolve_axis(&mut self, sketch: ItemId) -> String {
-        let (choices, text) = self.revolve_question(sketch);
-        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, show: true });
+    pub(super) fn ask_revolve_axis(&mut self, sketch: ItemId, feature: features::Feature) -> String {
+        let command = if feature == features::Feature::RevolveCut { "Revolve Cut" } else { "Revolve" };
+        let (choices, text) = self.turn_question(sketch, command);
+        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, selection: self.selection.clone(), show: true });
         text
     }
 
     pub(crate) fn revolve_waiting(&self) -> bool {
-        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.selection == [ask.sketch] && self.editor.is_none())
+        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.selection == ask.selection && self.editor.is_none())
     }
 
     /// The person chose the axis Revolve waited for: build about it.
@@ -91,7 +101,7 @@ impl State {
         let Some(ask) = self.revolve_ask.take().filter(|_| waiting) else {
             return "Press Revolve again to choose its axis".into();
         };
-        self.selection = vec![ask.sketch];
+        self.selection = ask.selection.clone();
         self.revolve_chosen = Some((self.doc.revision(), ask.sketch, axis));
         if let Err(reason) = self.doc.check_revolve_axis(ask.sketch, axis) {
             let name = self.doc.revolve_axis_name(ask.sketch, axis);
@@ -101,7 +111,7 @@ impl State {
             self.revolve_ask = Some(ask);
             return format!("{name} cannot be the axis: {}. Choose another", reason.trim_end_matches('.'));
         }
-        self.make_feature(features::Feature::Revolve)
+        self.make_feature(ask.feature)
     }
 }
 
@@ -111,7 +121,8 @@ impl App {
         let Some(ask) = self.s.revolve_ask.as_mut().filter(|ask| ask.show) else { return };
         ask.show = false;
         let entries = ask.choices.clone();
-        let rect = self.ui.widget(cx, ids!(revolve)).area().rect(cx);
+        let button = if ask.feature == features::Feature::RevolveCut { ids!(revolve_cut) } else { ids!(revolve) };
+        let rect = self.ui.widget(cx, button).area().rect(cx);
         self.open_revolve_choices(cx, rect.pos + dvec2(0., rect.size.y), entries);
     }
 

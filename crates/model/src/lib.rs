@@ -22,6 +22,8 @@ mod tests;
 mod temp_place;
 #[cfg(test)]
 mod extrusion_tests;
+#[cfg(test)]
+mod revolve_cut_tests;
 
 pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, FileSnapshot, DrawRelation, FixedFace, LooseCurve, SketchDatum, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternDirection, PatternKind, Sketch, SketchAttachment};
 pub use document::{RevolveAxis, SketchEditResult, SketchPattern, SketchPatternLayout, SketchPatternMember};

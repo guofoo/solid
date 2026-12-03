@@ -355,6 +355,42 @@ impl Document {
         Ok((id, self.inputs_of(id)[1].id))
     }
 
+    /// A Revolve Cut or a Revolve that joins its part: the sketch turned about `axis` and
+    /// combined with the displayed stock, as [`Document::extrude_on_body`] does for an
+    /// extrusion. The Revolve keeps its own row under the Cut or Union, as an Extrude does.
+    pub fn revolve_on_body(
+        &mut self,
+        mode: CombineMode,
+        stock: ItemId,
+        sketch: ItemId,
+        axis: crate::RevolveAxis,
+        angle: f64,
+    ) -> Result<(ItemId, ItemId), String> {
+        self.check_wrap(stock, sketch, true)?;
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        self.check_revolve_axis(sketch, axis)?;
+        let parent = self.parent_of(stock).map(|id| inverse(self.world_pose(id)));
+        let mut refusal = None;
+        let id = self.wrap_body(stock, |doc| {
+            let tool = doc.revolve_on(sketch, axis, angle).map_err(|reason| refusal = Some(reason)).ok()?;
+            if let Some((pos, rot)) = parent {
+                doc.set_position(tool, pos);
+                doc.set_rotation(tool, rot);
+            }
+            doc.combine(mode, &[stock, tool])
+        });
+        let id = id.ok_or_else(|| refusal.unwrap_or_else(|| "Select an unused sketch with a closed outline".into()))?;
+        Ok((id, self.inputs_of(id)[1].id))
+    }
+
+    /// The Revolve under a Cut or Union made by Revolve Cut or by a Revolve that joined its
+    /// part, with the stock it acts on: `(stock, revolve)`.
+    pub fn revolve_feature_inputs(&self, id: ItemId) -> Option<(ItemId, ItemId)> {
+        let Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, inputs, .. } = &self.item(id)?.kind else { return None };
+        let &[stock, tool] = inputs.as_slice() else { return None };
+        matches!(self.item(tool)?.kind, Kind::Revolve { .. }).then_some((stock, tool))
+    }
+
     /// Insert a combination around the displayed stock, retaining its place in the tree.
     pub fn combine_on_face(&mut self, mode: CombineMode, stock: ItemId, tool: ItemId) -> Option<ItemId> {
         self.combine_at(mode, &[stock, tool]).ok()
