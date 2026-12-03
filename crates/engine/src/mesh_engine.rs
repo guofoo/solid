@@ -228,8 +228,10 @@ impl MeshEngine {
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
             }
         };
-        let resolve = bindings.prepare(&mut prepared, &[], &mut exact);
-        let result = match resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact)) {
+        let resolve = bindings.prepare(&mut prepared, &[], &|| stop() || deadline.expired(), &mut exact);
+        let final_build = resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact));
+        timed_out |= deadline.expired();
+        let result = match final_build {
             Ok(Some(mesh)) => mesh,
             Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, Approximation::TimedOut)).ok_or_else(timeout_error),
@@ -283,7 +285,7 @@ impl MeshEngine {
     pub(crate) fn named_preview(&mut self, solid: &Solid, hints: &[crate::bindings::Hint], stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let mut prepared = solid.clone();
         let mut bindings = crate::bindings::Bindings::default();
-        bindings.prepare(&mut prepared, hints, &mut |source, input| {
+        bindings.prepare(&mut prepared, hints, stop, &mut |source, input| {
             use crate::bindings::ResolveInput::*;
             match input {
                 Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),

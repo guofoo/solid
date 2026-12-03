@@ -1,4 +1,7 @@
 //! Resolve an end condition in the Boolean's frame, then use the ordinary extrusion and Boolean.
+mod cap;
+mod cylinder;
+mod first_wall;
 use crate::display::{dot, sub};
 use crate::{BoolMode, BuildError, Mesh, P3, PickName, Profile, SketchFrame, Solid};
 
@@ -61,7 +64,15 @@ impl<'a> Sweep<'a> {
     }
 }
 
-pub(crate) fn resolve(stock: Box<Solid>, mut tool: Solid, mode: BoolMode, end: &ExtrusionLimit, mesh: &Mesh) -> Result<Solid, BuildError> {
+pub(crate) fn resolve(
+    stock: Box<Solid>,
+    mut tool: Solid,
+    mode: BoolMode,
+    end: &ExtrusionLimit,
+    mesh: &Mesh,
+    stop: &dyn Fn() -> bool,
+    mut built: impl FnMut(&Solid) -> Result<Option<std::sync::Arc<Mesh>>, BuildError>,
+) -> Result<Solid, BuildError> {
     let mut sweep = Sweep::from_tool(&mut tool)?;
     if sweep.both && !matches!(end, ExtrusionLimit::ThroughAll) {
         return Err(BuildError::new("Choose one side for Up to Face or Up to Next."));
@@ -76,15 +87,26 @@ pub(crate) fn resolve(stock: Box<Solid>, mut tool: Solid, mode: BoolMode, end: &
         }
         ExtrusionLimit::Face(name) => to_face(&mut sweep, mesh, name)?,
         ExtrusionLimit::Next => {
-            let depth = next_layer(&sweep, mesh, mode)?;
+            let depth = next_layer(&sweep, mesh, mode, stop)?;
             sweep.set_depth(depth);
             None
         }
     };
+    let cap = (mode == BoolMode::Difference && matches!(end, ExtrusionLimit::Next)
+        && sweep.signed_height.abs() < through_all(&sweep, mesh))
+        .then(|| cap::EndCap::new(&sweep));
     if let Some(clip) = clip {
         tool = Solid::Boolean { mode: BoolMode::Intersection, a: Box::new(tool), tools: vec![clip] };
     }
-    Ok(Solid::Boolean { mode, a: stock, tools: vec![tool] })
+    let result = Solid::Boolean { mode, a: stock, tools: vec![tool] };
+    if let Some(cap) = cap {
+        // If a faceted trim gave an end still inside material, the exact difference
+        // has a planar floor cut by the tool cap. It must never pass as a through wall.
+        let output = built(&result)?
+            .ok_or_else(|| BuildError::new("The exact build could not verify the Up to Next cut."))?;
+        cap.check(mesh, &output, stop)?;
+    }
+    Ok(result)
 }
 
 fn through_all(sweep: &Sweep<'_>, mesh: &Mesh) -> f64 {
@@ -144,26 +166,7 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
     Ok(Some(Solid::Placed { solid: Box::new(Solid::Box { size: [2. * reach, 2. * reach, reach] }), position, rotation }))
 }
 
-/// A planar boundary clipped to one outline's rectangular footprint.
-struct Crossing {
-    low: f64,
-    high: f64,
-    area: f64,
-    facing: f64,
-    polygon: Vec<P3>,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) enum FaceShape {
-    Plane(P3),
-    Curved([P3; 2]),
-}
-
-fn ambiguous_next() -> BuildError {
-    BuildError::new("Up to Next could not verify one flat boundary across the whole profile.")
-}
-
-fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, BuildError> {
+fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool) -> Result<f64, BuildError> {
     if !mesh.exact {
         return Err(BuildError::new("Up to Next needs an exact body."));
     }
@@ -173,124 +176,5 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, Bui
     let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
-    let project = |p| axes.map(|axis| dot(sub(p, origin), axis));
-    let shape = |index| mesh.extrusion_next_faces.get().and_then(|faces| faces.get(index))
-        .and_then(Option::as_ref);
-    let normal = |index: usize| mesh.face_info[index].normal.or_else(|| match shape(index) {
-        Some(FaceShape::Plane(normal)) => Some(*normal),
-        _ => None,
-    });
-    let triangles: Vec<_> = mesh.indices.chunks_exact(3).zip(&mesh.face_of).filter_map(|(tri, &face)| {
-        let normal = normal(face as usize)?;
-        let facing = dot(normal, axes[2]);
-        let corners = [tri[0], tri[1], tri[2]].map(|i| project(mesh.source_positions[i as usize]));
-        Some((corners, facing))
-    }).collect();
-    let curve_boxes: Vec<_> = (0..mesh.face_info.len()).filter_map(|index| {
-        if normal(index).is_some() { return None; }
-        let bounds = match shape(index) {
-            Some(FaceShape::Curved(bounds)) => Some(*bounds),
-            _ => mesh.exact_bounds,
-        };
-        let bounds = bounds.map(|bounds| {
-            let mut frame = axes.map(|axis| projected_range(bounds, origin, axis));
-            if let Some(circle) = mesh.round_face(index) {
-                // Some trimmed cylindrical faces have no kernel face box.
-                // Every point is on the cylinder and inside the body's bounds.
-                let [near, far] = projected_range(bounds, circle.center, circle.axis);
-                for (range, axis) in frame.iter_mut().zip(axes) {
-                    let along = dot(circle.axis, axis);
-                    let radius = circle.diameter * 0.5 * (1. - along * along).max(0.).sqrt();
-                    let center = dot(sub(circle.center, origin), axis);
-                    let axial = [along * near, along * far];
-                    range[0] = range[0].max(center + axial[0].min(axial[1]) - radius);
-                    range[1] = range[1].min(center + axial[0].max(axial[1]) + radius);
-                }
-            }
-            frame
-        });
-        Some((index, bounds))
-    }).collect();
-
-    let mut result: Option<f64> = None;
-    for outline in &sweep.profile.outlines {
-        let [lo, hi] = outline.bounds();
-        let next = planar_layer(&triangles, lo, hi, mode, tolerance);
-        // Use the analytic surface bounds. Curves outside this outline or after
-        // its verified boundary cannot change where the extrusion stops.
-        let reach = next.as_ref().copied().unwrap_or(f64::INFINITY);
-        if let Some((index, _)) = curve_boxes.iter().find(|(_, bounds)| bounds.is_none_or(|[x, y, z]| {
-            x[1] > lo[0] - tolerance && x[0] < hi[0] + tolerance
-                && y[1] > lo[1] - tolerance && y[0] < hi[1] + tolerance
-                && z[1] > -tolerance && z[0] <= reach + tolerance
-        })) {
-            let name = mesh.face_description(*index).map(str::to_owned)
-                .unwrap_or_else(|| format!("face {}", index + 1));
-            return Err(BuildError::new(format!("Up to Next could not clear the curved face ({name}) along the profile.")));
-        }
-        let depth = next?;
-        if result.is_some_and(|other| (other - depth).abs() > tolerance) { return Err(ambiguous_next()); }
-        result = Some(depth);
-    }
-    result.ok_or_else(ambiguous_next)
-}
-
-fn projected_range([min, max]: [P3; 2], origin: P3, axis: P3) -> [f64; 2] {
-    let low = std::array::from_fn(|i| if axis[i] < 0. { max[i] } else { min[i] });
-    let high = std::array::from_fn(|i| if axis[i] < 0. { min[i] } else { max[i] });
-    [dot(sub(low, origin), axis), dot(sub(high, origin), axis)]
-}
-
-fn planar_layer(triangles: &[([P3; 3], f64)], lo: [f64; 2], hi: [f64; 2],
-    mode: BoolMode, tolerance: f64) -> Result<f64, BuildError> {
-    let footprint = (hi[0] - lo[0]) * (hi[1] - lo[1]);
-    if !footprint.is_finite() || footprint <= 0. { return Err(ambiguous_next()); }
-    let mut hits = Vec::new();
-    let mut entry = Vec::new();
-    for &(corners, facing) in triangles {
-        let polygon = crate::footprint::clip(corners.to_vec(), lo, hi);
-        let area = crate::footprint::area(&polygon);
-        if area <= footprint * 1e-14 { continue; }
-        let [low, high] = polygon.iter().fold([f64::INFINITY, f64::NEG_INFINITY],
-            |[low, high], p| [low.min(p[2]), high.max(p[2])]);
-        let hit = Crossing { low, high, area, facing, polygon };
-        if high > tolerance {
-            hits.push(hit);
-        } else if low >= -tolerance && facing <= -(1. - 1e-9) {
-            entry.push(hit);
-        }
-    }
-    hits.sort_by(|a, b| a.low.total_cmp(&b.low));
-    let mut first = 0;
-    while let Some(hit) = hits.get(first) {
-        let depth = hit.low;
-        let facing = hit.facing.signum();
-        let end = first + hits[first..].partition_point(|hit| hit.low - depth <= tolerance);
-        let layer = &hits[first..end];
-        if depth <= tolerance || layer.iter().any(|hit| hit.high - depth > tolerance
-            || facing * hit.facing < 1. - 1e-9) {
-            return Err(ambiguous_next());
-        }
-        let area: f64 = layer.iter().map(|hit| hit.area).sum();
-        let same = |a: f64, b: f64| (a - b).abs() <= footprint * 1e-8;
-        if !same(area, footprint) {
-            // A notch can hang over a flat, open rim. Only the portion that
-            // entered the wall is allowed to exit here, without picking a
-            // second depth for the part of the profile in air.
-            if mode != BoolMode::Difference || facing < 0. || first != 0
-                || !same(area, entry.iter().map(|hit| hit.area).sum()) {
-                return Err(ambiguous_next());
-            }
-            let overlap: f64 = entry.iter().flat_map(|start| layer.iter().map(move |end|
-                crate::footprint::overlap(start.polygon.clone(), &end.polygon))).sum();
-            if !same(area, overlap) { return Err(ambiguous_next()); }
-        }
-        match mode {
-            BoolMode::Union if facing < 0. => return Ok(depth),
-            BoolMode::Difference if facing > 0. => return Ok(depth),
-            BoolMode::Difference => first = end,
-            _ => return Err(ambiguous_next()),
-        }
-    }
-    Err(BuildError::new("Up to Next found no material boundary in the extrusion direction."))
+    first_wall::depth(sweep, mesh, mode, |p| axes.map(|axis| dot(sub(p, origin), axis)), tolerance, stop)
 }

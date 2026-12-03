@@ -20,6 +20,12 @@ One entry per version: what a user can now do, and what is known not to work yet
   profile refused as crossing the axis. Steps, tapers, a cone's tip, a half circle (a
   ball), fillet arcs and partial angles are exact. A profile that crosses the axis is
   still refused with the reason.
+- Up to Next cuts through the first wall under the drawn profile. A 20 by 10 opening in
+  the 3 mm back wall takes out 600 mm3 with the outer edge chamfered or rounded. A 6 mm
+  oil hole drilled from above the pillow block opens into its round bore and follows it
+  when the bore changes. If another wall starts before the whole tool clears the first,
+  the notice names the faces and suggests Blind or Up to Face. A cutter that just fits
+  a circular opening clears it. A boss still needs a flat face.
 
 **Known problems**
 

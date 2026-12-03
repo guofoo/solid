@@ -26,6 +26,53 @@ pub(crate) struct FaceTrim {
     seat: Option<crate::RoundGeometry>,
 }
 
+impl FaceTrim {
+    /// Complete circles project as circles when the sweep is normal to this face.
+    pub(crate) fn sweep_footprint(
+        &self,
+        project: &impl Fn(P3) -> P3,
+        [lo, hi]: [crate::P2; 2],
+    ) -> Option<(crate::sketch::footprint::Footprint, [crate::P2; 2])> {
+        let region = self.region.as_ref()?;
+        if !region.curved() {
+            return None;
+        }
+        let project = |p| {
+            let [x, y, _] = project(p);
+            [x, y]
+        };
+        let mut bounds = [[f64::INFINITY; 2], [f64::NEG_INFINITY; 2]];
+        let mut enclose = |p: crate::P2| {
+            for i in 0..2 {
+                bounds[0][i] = bounds[0][i].min(p[i]);
+                bounds[1][i] = bounds[1][i].max(p[i]);
+            }
+        };
+        let mut lines = Vec::new();
+        let mut circles = Vec::new();
+        for edge in &region.boundaries {
+            match *edge {
+                Boundary::Segment(pair) => {
+                    let [a, b] = pair.map(project);
+                    enclose(a);
+                    enclose(b);
+                    lines.push([a, b]);
+                }
+                Boundary::Circle { center, radius } => {
+                    let p = project(center);
+                    enclose(p.map(|v| v - radius));
+                    enclose(p.map(|v| v + radius));
+                    circles.push((p, radius));
+                }
+            }
+        }
+        if !circles.iter().any(|&(p, r)| (0..2).all(|i| p[i] + r >= lo[i] && p[i] - r <= hi[i])) {
+            return None;
+        }
+        Some((crate::sketch::footprint::Footprint::from_trims(lines, circles), bounds))
+    }
+}
+
 impl Mesh {
     /// A counterbore seat can supply its hole axis or its bounded planar face.
     pub fn counterbore_axis(&self, face: u32) -> Option<crate::RoundGeometry> {

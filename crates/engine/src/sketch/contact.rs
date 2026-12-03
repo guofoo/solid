@@ -39,7 +39,7 @@ fn dot(a: P2, b: P2) -> f64 {
 const END: f64 = 16. * f64::EPSILON;
 
 impl Boundary {
-    fn at(&self, t: f64) -> P2 {
+    pub(super) fn at(&self, t: f64) -> P2 {
         match self {
             Self::Line(_, b) if t == 1. => *b,
             Self::Line(a, b) => std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t),
@@ -73,7 +73,7 @@ impl Boundary {
 
     // Emit each isolated intersection and whether it crosses both open curves.
     // For coincident stretches emit their endpoints, and return true.
-    fn contacts(&self, b: &Self, mut visit: impl FnMut(P2, f64, f64, bool)) -> bool {
+    pub(super) fn contacts(&self, b: &Self, mut visit: impl FnMut(P2, f64, f64, bool)) -> bool {
         let mut hit = |p: P2, transversal: bool| {
             let (s, t) = (self.parameter(p), b.parameter(p));
             if (-END..=1. + END).contains(&s) && (-END..=1. + END).contains(&t) {
@@ -163,7 +163,7 @@ impl Boundary {
 
     // Half-open horizontal ray test. Split an arc at its vertical extrema so
     // each piece crosses the ray at most once, just like a straight segment.
-    fn crosses_ray(&self, p: P2) -> bool {
+    pub(super) fn crosses_ray(&self, p: P2) -> bool {
         match self {
             Self::Line(a, b) => {
                 (a[1] > p[1]) != (b[1] > p[1]) && p[0] < a[0] + (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1])
