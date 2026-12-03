@@ -208,10 +208,10 @@ with opened(hub, 'hub-reopened') as w:
 
 cylinder = out/'cylinder.solid'
 cylinder.write_text(json.dumps(dict(format='solid-document', version=1, units='mm', next_id=2,
-    items=[dict(id=1, name='Cylinder', shape=dict(type='cylinder', radius=20., height=30.),
+    items=[dict(id=1, name='Drill stock', shape=dict(type='cylinder', radius=20., height=30.),
               position=[0.,0.,0.], rotation=[0.,0.,0.], color=[138,160,186],visible=True)])))
 with opened(cylinder, 'command-first') as w:
-    selected(w, 'Cylinder')
+    selected(w, 'Drill stock')
     exact_volume(w, math.pi*400*30)
     w.press('Front')
     w.press('Fit')
@@ -222,6 +222,7 @@ with opened(cylinder, 'command-first') as w:
     w.click(x+width//2+25,y+height//2)
     w.expect('Created Hole 1')
     exact_volume(w, math.pi*400*30-2*half_steinmetz(20.,2.5))
+    w.expect('button "Other end"')
     w.press('Other end')
     w.expect('Measuring From end from the other end')
     exact_volume(w, math.pi*400*30-2*half_steinmetz(20.,2.5))

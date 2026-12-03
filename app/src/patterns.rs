@@ -539,7 +539,7 @@ impl State {
             let solid = creation.preview(source, &item, whole_body, self.doc.new_feature_tag(tool.label()));
             return Ok(self.stage_pattern(body, Stage::Feature(creation, None), solid, None));
         }
-        let immediate_mirror = matches!(tool, PatternTool::Mirror) && !item.kind.repeatable();
+        let immediate_mirror = matches!(tool, PatternTool::Mirror) && (!item.kind.repeatable() || radial.is_some());
         if matches!(tool, PatternTool::Mirror) && mirror_plane.is_none() {
             self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector });
             self.tool = Tool::Select;
@@ -547,8 +547,8 @@ impl State {
         }
         let source = self.displayed_solid(body, immediate_mirror).ok_or_else(need)?;
         let (stage, solid) = match tool {
-            PatternTool::Mirror if !item.kind.repeatable() => {
-                let creation = Creation::Mirror { plane: mirror_plane.unwrap(), whole_body: true };
+            PatternTool::Mirror if immediate_mirror => {
+                let creation = Creation::Mirror { plane: mirror_plane.unwrap(), whole_body };
                 let solid = creation.preview(source, &item, whole_body, self.doc.new_feature_tag(tool.label()));
                 (Stage::Feature(creation, None), solid)
             }
@@ -646,7 +646,12 @@ impl State {
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid, None))
             }
             Stage::Feature(creation, fallback) => {
-                if fallback.is_none() {
+                // Up to Next verifies every drill after the exact Boolean.
+                // If a command has used its allowance, let the display worker
+                // finish the new row under the normal exact build allowance.
+                let wait_for_display = self.doc.cylinder_hole(body).is_some()
+                    && result.as_ref().err().is_some_and(BuildError::gave_up_for_time);
+                if fallback.is_none() && !wait_for_display {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
                 let repeatable = item.kind.repeatable();
@@ -675,6 +680,10 @@ impl State {
                 };
                 self.selection = vec![id];
                 self.picks.clear();
+                if wait_for_display {
+                    return Some(Progress::Status(format!("Created {}. Its exact body is still being built",
+                        self.doc.item(id)?.name)));
+                }
                 // A repeat inserted inside a part is measured as a feature, as a new extrusion
                 // is: its preview is not the part's body and must not stand in for its own.
                 let inner = self.doc.parent_of(id).is_some() && self.rollback_body() != Some(id);
