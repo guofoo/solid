@@ -239,6 +239,5 @@ with window(gauge) as w:
 with window(gauge) as w:
     w.tree('Reference gauge');w.press('Reference gauge');w.see('Reference gauge position (mm)')
     w.press('Fit');w.frame('12-imported-heading')
-print('PASS v0.28',flush=True)
 PY
 demo_passed

@@ -81,7 +81,7 @@ for stem, volumes, area, faces in samples:
     close(sum(b['area'] for b in bodies), area)
     export(second, third)
     assert data(second) == data(third), stem
-    print(f'PASS {stem}: {len(bodies)} solid(s), volumes {volumes}, stable STEP', flush=True)
+    print(f'ok   {stem}: {len(bodies)} solid(s), volumes {volumes}, stable STEP', flush=True)
 
 inch = fixtures / 'inch-tetrahedron.stp'
 metric = out / 'metric.step'
@@ -252,7 +252,7 @@ export(again, stl)
 mesh = stl.read_bytes()
 count, = struct.unpack_from('<I', mesh, 80)
 assert count > 0 and len(mesh) == 84 + count*50
-print('PASS hole and fillet on named imported geometry, section, save and reopen without the source, STEP and STL.')
-print('PASS v0.27: inch conversion, partial success, error location, previous output preserved.')
+print('ok   hole and fillet on named imported geometry, section, save and reopen without the source, STEP and STL.')
+print('ok   v0.27: inch conversion, partial success, error location, previous output preserved.')
 PY
 demo_passed

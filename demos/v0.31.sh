@@ -376,6 +376,5 @@ with opened(plate,'plate-reopened') as w:
     holes=[i['hole'] for i in saved['items'] if 'hole' in i]
     assert all('sketch' in h and 'at' not in h for h in holes), holes
 print('ok  6 saved at version 33 and reopened to the same part',flush=True)
-print('PASS v0.31')
 PY
 demo_passed

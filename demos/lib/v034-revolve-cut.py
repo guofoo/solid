@@ -188,4 +188,3 @@ with opened(first, 'command-first-groove') as w:
     w.expect('Cut 1 cuts 360 degrees about Horizontal axis')
     exact_volume(w, before-groove(10, 9, 1.5))
     print('ok  8 Revolve Cut pressed first, then the sketch picked', flush=True)
-print('PASS')

@@ -182,6 +182,5 @@ with opened(part) as w:
     assert '(rolled back)' not in w.ui() and '(failed)' not in w.ui()
     w.frame('04-reopened')
 print('ok   groove inserted before named hole and round, undo/redo, fresh edge pick, base/tool refusals and reopen',flush=True)
-print('PASS v0.16',flush=True)
 PY
 demo_passed

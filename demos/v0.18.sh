@@ -75,6 +75,6 @@ right=dict(copy.deepcopy(box),id=6,name='Right',position=[20,0,0])
 failed=item(7,'Empty intersection',combine=dict(mode='intersect',inputs=[5,6]))
 message=export(save('failure',[box,left,right,failed]),'failure')
 assert 'Exported 1 body to ' in message and 'Empty intersection' in message and 'share no volume' in message,message
-print('PASS v0.18: four samples, exact and omitted roots, failed feature, and preservation of older output.')
+print('ok   v0.18: four samples, exact and omitted roots, failed feature, and preservation of older output.')
 PY
 demo_passed

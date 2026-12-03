@@ -244,6 +244,5 @@ for sample,targets in [
         end=next(n for n,i in enumerate(data['items']) if i['name']==target)
         check_panel(label,data['items'][:end+1],target,data['version'])
 
-print('PASS')
 PY
 demo_passed
