@@ -52,7 +52,7 @@ fn fillet_first_rounds_four_corners_in_four_clicks_with_one_undo_each() {
         let sketch = features::sketch(&app.s.doc, id).unwrap();
         assert_eq!(sketch.curves.iter().filter(|(_, c)| matches!(c, Curve::Arc { .. })).count(), corner as usize);
         assert_eq!(sketch.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::Radius(_, r) if *r == 8.)).count(), corner as usize);
-        assert!(app.ui.label(&cx, ids!(status)).text().contains("Corner rounded at 8 mm. Click a corner"));
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Corner rounded at 8 mm. Pick a corner"));
         assert!(app.s.editor.as_ref().unwrap().gathering_picks());
     }
     press(&mut app, &mut cx, fillet);

@@ -82,7 +82,7 @@ impl PickCommand {
         let has_curve = picks.iter().any(|p| matches!(p, Pick::Curve(_)));
         let has_centre = picks.iter().any(|p| matches!(p, Pick::Point(_) | Pick::Datum(SketchDatum::Origin)));
         match self {
-            Self::Fillet => "Click a corner to round it. Enter a Radius to change the size.",
+            Self::Fillet => "Pick a corner to round it. Enter a Radius to change the size.",
             Self::Copy(CopyTool::Mirror) => "Pick curves to mirror, then click a centreline or sketch axis. For a drawing line, pick it last and press Return or Apply.",
             Self::Copy(CopyTool::Offset) if !picks.is_empty() => "Enter the signed distance in Size and press Return to offset the chain.",
             Self::Copy(CopyTool::Offset) => "Enter a signed distance in Size. Click a curve to offset its chain.",
@@ -274,7 +274,6 @@ impl App {
         e.pending_copy = None;
         e.picked.clear();
         e.source_picks.clear();
-        e.drawing.choose(SketchTool::Pick);
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, "Sketch command cancelled");
