@@ -138,6 +138,5 @@ assert all(n==1 and uses[b,a]==1 for (a,b),n in uses.items())
 window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','565 mm3',mesh=True)
 if display_failures:
     raise SystemExit('FAIL on the window\n'+'\n'.join(display_failures))
-print('PASS')
 PY
 demo_passed

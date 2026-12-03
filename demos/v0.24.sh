@@ -356,6 +356,5 @@ with opened(repair,'repair') as w:
     w.field(4,'20')
     w.frame('repaired-plane')
 print('ok   a deleted face is named, and Use Pick repairs the plane',flush=True)
-print('PASS')
 PY
 demo_passed

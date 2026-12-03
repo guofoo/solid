@@ -253,4 +253,3 @@ with opened(ball, 'ball') as w:
     w.expect('press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole')
     assert 'Created Hole' not in w.ui()
     print('ok  7 a ball asks for Plane, Sketch on Face, Point and Hole', flush=True)
-print('PASS')
