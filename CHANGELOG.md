@@ -2,6 +2,25 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.33.6: the status while a part is checked (2026-12-03)
+
+- A feature after the one that failed is no longer called failed while the part is still
+  being built. On the designer's bracket, Chamfer 1 to 15 read "Hole 1 failed. The features
+  after it are being checked", with Hole 1 and Fillet 1 "(failed)", before it settled on
+  Chamfer 1. The part's features are built side by side and answer in no fixed order: Hole 1's
+  build, which holds the chamfer, came back failed before Chamfer 1's own answer, and the
+  window found no failed input under Hole 1 yet, so it took the failure for Hole 1's own. A
+  failed feature with an input still being built in this round, at any depth, now reads
+  "(checking)" in the tree and is left out of the status; the status names a failure only
+  when the feature's own build has said so. Now: "Size 15 mm. Checking the input to Fillet 1"
+  or the like while it runs, Hole 1, Cut 1 and Fillet 1 "(checking)", Chamfer 1 "(failed)"
+  once its answer is in, then "Chamfer 1 failed and is left out. Every other feature of Part 1
+  is built", as before. Tested on the bracket with the failure in the middle and in the last
+  feature, two in one round, an Undo and a second value while the round runs, and rolled
+  back; and on a part with a Mirror after a failing first feature.
+- Known: an approximate feature in the middle of a failing round is not tested on its own
+  (it is not a failure and never reads "failed").
+
 ## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still
