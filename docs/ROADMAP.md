@@ -645,10 +645,10 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | v0.34 "Straight on the part" (N-091): a Hole on a round face (on `main`, file version 38); Delete with what is built on it and a Fillet's edges changed (`v034edit`, Claude: handed back, in its merge round) | In work |
 | The sixth grade, on v0.33.5: 83 of 100 (85, 78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 22 of 25, 19 of 25, 16 of 20; all three parts finished and every exact volume right, but one diameter edit silently made a tube of a shaft | In the changelog under v0.33.5 |
 | v0.33.6: a point placed on a centreline, a line, an arc or an axis is tied to it; Fix pressed first; Undo stays inside an open sketch; Hole in the sketch toolbar (N-093; `snaprel`, Claude) | On `main` |
-| The status while a part is checked names only what failed (N-093) | Starting (Claude) |
-| A boss from a fixed sketch joins its part; a sketch follows its face when the pieces join again (N-093; `names3`, Codex) | In work |
+| v0.33.9: the status while a part is checked names only what failed (N-093; `words4`, Claude) | On `main` |
+| v0.33.8: a boss from a fixed sketch joins its part; a sketch follows its face when the pieces join again (file version 40; `names3`, Codex) | On `main` |
 | v0.33.7: a file that is opened and saved is the same file (N-094); a dimension to a round edge of the part (file version 39; `sketch5`, Codex) | On `main` |
-| A dimension edit leaves the centreline where it is; a sketch on a plane refers to the part's edges; a round edge seen edge on; a diameter to the sketch's own axis (N-093; `sketch6`, Codex) | In work |
+| v0.33.10: a dimension edit leaves the centreline where it is; a sketch on a plane refers to the part's edges; a round edge seen edge on; a diameter to the sketch's own axis (file version 41; `sketch6`, Codex) | On `main` |
 | Revolved Cut (N-093, into v0.34; `revcut`, Claude) | Starting |
 
 ## Later (pulled in by demand, order not fixed)

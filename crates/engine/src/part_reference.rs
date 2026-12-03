@@ -85,6 +85,9 @@ impl ProjectedCurve {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProjectedEdge {
     pub name: PickName,
+    /// The displayed body chosen by the user for a projection onto a free plane.
+    pub source: Option<u64>,
+    pub seen_edge_on: bool,
     pub curve: Option<ProjectedCurve>,
     pub boundary: bool,
     pub unique: bool,
@@ -155,14 +158,17 @@ impl ProjectedEdge {
 
     /// Returns whether the canonical curve runs opposite to this stored corner.
     fn orientation_for(&self, name: &PickName) -> Option<bool> {
-        if self.name.faces != name.faces {
+        let same = |ours: &[crate::SurfaceName], saved: &[crate::SurfaceName]| {
+            ours == saved || self.source.is_some() && same_original_surfaces(ours, saved)
+        };
+        if !same(&self.name.faces, &name.faces) {
             return None;
         }
         if let Some(first) = name.corner_first() {
             let matches = self
                 .corner_faces
                 .each_ref()
-                .map(|end| Some(end) == name.ends.first());
+                .map(|end| name.ends.first().is_some_and(|stored| same(end, stored)));
             let now_first = match matches {
                 [true, false] => true,
                 [false, true] => false,
@@ -170,7 +176,23 @@ impl ProjectedEdge {
             };
             Some(now_first != first)
         } else {
-            (name.ends.is_empty() || name.ends == self.name.ends).then_some(false)
+            (name.ends.is_empty() || name.ends.len() == self.name.ends.len() && self.name.ends.iter()
+                .zip(&name.ends).all(|(ours, saved)| same(ours, saved))).then_some(false)
+        }
+    }
+}
+
+// A whole-part repeat can give the surviving original an explicit "instance 0".
+// Preserve that edge's identity and continue distinguishing every actual copy.
+fn same_original_surfaces(a: &[crate::SurfaceName], b: &[crate::SurfaceName]) -> bool {
+    let mut a = a.iter().filter(|f| f.role != "instance 0");
+    let mut b = b.iter().filter(|f| f.role != "instance 0");
+    loop {
+        match (a.next(), b.next()) {
+            (None, None) => return true,
+            (Some(x), Some(y)) if x.item == y.item && x.role == y.role && x.curve == y.curve
+                && same_original_surfaces(&x.parents, &y.parents) => {}
+            _ => return false,
         }
     }
 }
@@ -253,7 +275,30 @@ impl SpatialCurve {
                 radius,
             } => {
                 let normal = unit(cross(sub(mid, a), sub(b, a)))?;
-                if dot(normal, n).abs() < 1. - 1e-10 {
+                let alignment = dot(normal, n).abs();
+                if alignment <= 1e-10 {
+                    // In the circle's plane the shared direction is the only coordinate
+                    // that survives. Use the analytic extrema, including those between
+                    // the three samples of a trimmed arc.
+                    let along = unit(cross(n, normal))?;
+                    let across = cross(normal, along);
+                    let coordinates = |p| {
+                        let d = sub(p, a);
+                        [dot(d, along), dot(d, across)]
+                    };
+                    let (start, through, end) = (coordinates(a), coordinates(mid), coordinates(b));
+                    let outline = if closed {
+                        let (center, _) = crate::arc_center(start, through, end).ok()?;
+                        crate::Outline::Circle { center, radius }
+                    } else {
+                        crate::Outline::Path { start, segments: vec![crate::Segment::Arc { through, to: end }] }
+                    };
+                    let [[lo, _], [hi, _]] = outline.bounds();
+                    let project = |t| on(std::array::from_fn(|i| a[i] + along[i] * t));
+                    return (hi - lo > crate::SMALLEST_LENGTH)
+                        .then(|| ProjectedCurve::Line { a: project(lo), b: project(hi) });
+                }
+                if alignment < 1. - 1e-10 {
                     return None;
                 }
                 let (a, mid, b) = (on(a), on(mid), on(b));
@@ -289,31 +334,74 @@ impl Mesh {
         if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
+        Ok(self.project_catalogue(frame, None, |e| selected.map_or_else(
+            || face.faces.iter().any(|s| e.name.faces.contains(s)),
+            |i| e.faces.contains(&i),
+        )))
+    }
+
+    /// A plane need not be supported by the body whose edge it projects.
+    pub fn project_part_edges(&self, source: u64, frame: SketchFrame) -> Result<Vec<ProjectedEdge>, BuildError> {
+        if !self.has_reference_geometry() {
+            return Err(BuildError::new("Part references need an exact support body."));
+        }
+        Ok(self.project_catalogue(frame, Some(source), |_| false))
+    }
+
+    fn project_catalogue(&self, frame: SketchFrame, source: Option<u64>, boundary: impl Fn(&PartEdge) -> bool) -> Vec<ProjectedEdge> {
         let (u, v, n) = frame.axes();
-        Ok(self
+        let mut edges: Vec<_> = self
             .part_edges
             .iter()
-            .map(|e| ProjectedEdge {
-                boundary: selected.map_or_else(
-                    || face.faces.iter().any(|s| e.name.faces.contains(s)),
-                    |i| e.faces.contains(&i),
-                ),
-                faces: e.faces,
-                unique: e.unique,
-                depth: [e.points[0], *e.points.last().unwrap()].map(|p| dot(sub(p, frame.position), n)),
-                corner_faces: e.corner_faces.clone(),
-                name: e.name.clone(),
-                trace: e
-                    .points
-                    .iter()
-                    .map(|p| {
+            .map(|e| {
+                let curve = e.shape.project(frame);
+                ProjectedEdge {
+                    source,
+                    seen_edge_on: matches!(e.shape, SpatialCurve::Round { .. })
+                        && matches!(curve, Some(ProjectedCurve::Line { .. })),
+                    boundary: boundary(e),
+                    faces: e.faces,
+                    unique: e.unique,
+                    depth: [e.points[0], *e.points.last().unwrap()].map(|p| dot(sub(p, frame.position), n)),
+                    corner_faces: e.corner_faces.clone(),
+                    name: e.name.clone(),
+                    trace: e.points.iter().map(|p| {
                         let d = sub(*p, frame.position);
                         [dot(d, u), dot(d, v)]
-                    })
-                    .collect(),
-                curve: e.shape.project(frame),
+                    }).collect(),
+                    curve,
+                }
             })
-            .collect())
+            .collect();
+        let faces = self.face_info.iter().enumerate().filter_map(|(face, info)| {
+            let normal = info.normal.filter(|normal| dot(*normal, n).abs() <= 1e-10)?;
+            let name = self.face_name(face)?.clone();
+            let along = unit(cross(n, normal))?;
+            let origin = self.face_boundaries.get(face)?.centroid;
+            let (lo, hi) = edges.iter().filter(|edge| edge.faces.contains(&(face as u32)))
+                .filter_map(|edge| edge.curve?.ends())
+                .flatten()
+                .map(|p| {
+                    let delta = sub(origin, frame.position);
+                    (p[0] - dot(delta, u)) * dot(along, u) + (p[1] - dot(delta, v)) * dot(along, v)
+                }).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), x| (lo.min(x), hi.max(x)));
+            if hi - lo <= crate::SMALLEST_LENGTH { return None; }
+            let on = |t| {
+                let d = sub(std::array::from_fn(|i| origin[i] + along[i] * t), frame.position);
+                [dot(d, u), dot(d, v)]
+            };
+            let [a, b] = [on(lo), on(hi)];
+            Some(ProjectedEdge {
+                name, source, seen_edge_on: true, boundary: false, unique: true,
+                depth: [dot(sub(info.middle, frame.position), n); 2],
+                faces: [face as u32; 2],
+                corner_faces: std::sync::Arc::new([vec![], vec![]]),
+                trace: [a, b].into(),
+                curve: Some(ProjectedCurve::Line { a, b }),
+            })
+        }).collect::<Vec<_>>();
+        edges.extend(faces);
+        edges
     }
 }
 

@@ -3,6 +3,36 @@ use crate::sketch_tools::{Drawing, Placement};
 use solid_engine::{Engine, MeshEngine};
 
 #[test]
+fn a_projected_edge_snap_keeps_grid_positions_already_on_that_edge() {
+    let mut doc = Document::new();
+    let stock = doc.add(solid_model::ShapeKind::Box);
+    doc.set_shape(
+        stock,
+        solid_model::Shape::Box {
+            width: 20.,
+            height: 10.,
+            depth: 10.,
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let frame = solid_engine::SketchFrame {
+        plane: solid_engine::Plane::Xy,
+        position: [0.; 3],
+        rotation: [0.; 3],
+    };
+    let support = Support {
+        edges: Arc::new(mesh.project_part_edges(stock, frame).unwrap()),
+        ..Default::default()
+    };
+    let snap = support.snap([3.11, 5.04], 0.2).unwrap();
+    assert_eq!(snap.clone().keep_grid(Some([3., 5.])).at, [3., 5.]);
+    assert_eq!(snap.clone().keep_grid(Some([3., 4.])).at, snap.at);
+    let corner = support.snap([9.96, 5.04], 0.2).unwrap();
+    assert_eq!(corner.clone().keep_grid(Some([9., 5.])).at, corner.at);
+}
+
+#[test]
 fn an_inferred_horizontal_line_keeps_both_part_snaps_and_alt_keeps_the_next_end_free() {
     let mut doc = Document::new();
     let stock = doc.add(solid_model::ShapeKind::Box);

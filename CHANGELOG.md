@@ -48,6 +48,43 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
+## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
+
+- Changing a dimension keeps its reference and the centrelines still whenever the sketch
+  can accommodate the change. A Revolve warns about an untied edge lying on its axis.
+  An edit that gives the Revolve a bore or removes one puts a notice on the feature.
+- In a sketch on a reference plane or a base plane, snap to a part's projected corner
+  or edge, press **Convert** to bring over an edge, or press **Dimension** to hold a
+  distance to it. One sketch can refer to several parts. If an edge disappears, Solid
+  names the lost reference and keeps the sketch where it was.
+- A rim or flat face seen edge on is a straight reference. A distance to the sketch's
+  Horizontal or Vertical axis offers **Radius** and **Diameter** under **Measure as**.
+  Files with the new projected references use version 41.
+
+**Known problems**
+
+- A tilted rim projects to an ellipse and cannot drive these dimensions.
+
+## v0.33.9: the status while a part is checked (2026-12-03)
+
+- A feature after the one that failed is no longer called failed while the part is still
+  being built. On the designer's bracket, Chamfer 1 to 15 read "Hole 1 failed. The features
+  after it are being checked", with Hole 1 and Fillet 1 "(failed)", before it settled on
+  Chamfer 1. The part's features are built side by side and answer in no fixed order: Hole 1's
+  build, which holds the chamfer, came back failed before Chamfer 1's own answer, and the
+  window found no failed input under Hole 1 yet, so it took the failure for Hole 1's own. A
+  failed feature with an input still being built in this round, at any depth, now reads
+  "(checking)" in the tree and is left out of the status, and so does a feature that waits for
+  a failed input while the part's round runs (it read "(waiting)", and the status "1 feature
+  waits for it"); the status names a failure only when the feature's own build has said so. Now: "Size 15 mm. Checking the input to Fillet 1"
+  or the like while it runs, Hole 1, Cut 1 and Fillet 1 "(checking)", Chamfer 1 "(failed)"
+  once its answer is in, then "Chamfer 1 failed and is left out. Every other feature of Part 1
+  is built", as before. Tested on the bracket with the failure in the middle and in the last
+  feature, two in one round, an Undo and a second value while the round runs, and rolled
+  back; and on a part with a Mirror after a failing first feature.
+- An approximate feature in the middle of such a round never reads "failed": a test holds it
+  (an approximate Mirror with a failing Chamfer after it).
+
 ## v0.33.8: a sketch belongs to its part (2026-12-03)
 
 - A sketch made on an unnamed flat face keeps its fixed plane and remembers the part it

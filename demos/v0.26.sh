@@ -274,9 +274,18 @@ with opened(bracket,'bracket') as w:
     w.press('Front'); w.press('Fit')
     selected(w,'Inset plane'); w.press('Sketch on Face')
     w.expect('Finish Sketch')
-    for point in [(6,36,30),(36,6,30)]:
+    w.expect('Pick a support edge or face')
+    ends=[(6,36,30),(36,6,30)]
+    for point in ends:
         w.click(*screen(w,((0,0,-40),(60,60,40)),point,'Front',30))
     w.rc('key','c=Escape','wait=1')
+    w.press('Pick')
+    # Test the Rib's automatic closure with a free sketch line. A click on
+    # the projected wall or base now ties the endpoint to that part surface.
+    for point in ends:
+        w.click(*screen(w,((0,0,-40),(60,60,40)),point,'Front',30))
+        w.press('Release Reference')
+        w.expect('Released the relation to the part.')
     w.press('Finish Sketch'); w.press('Rib')
     selected(w,'Rib 1')
     volume(w,54720+30*30*6/2,'centred 6 mm gusset')

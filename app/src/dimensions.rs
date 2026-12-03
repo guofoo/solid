@@ -366,6 +366,7 @@ pub fn state_note(doc: &Document, id: ItemId) -> String {
     if features::sketch(doc, id).is_some_and(|sk| sk.points.is_empty()) { return "Empty sketch".into(); }
     let mut state = state_text(&doc.item(id).unwrap().name, s.freedom);
     if let Some(hint) = doc.sketch_free_motion(id) { state.push_str(&format!(". {hint}")); }
+    if let Some(warning) = doc.sketch_axis_warning(id) { state.push_str(&format!(". {warning}")); }
     match build_note(doc, id) {
         Some(warning) => format!("{state}. {warning}"),
         None => state,
@@ -548,6 +549,9 @@ impl State {
             ..Default::default()
         };
         if let Some(note) = sk.outline_warning() {
+            panel.state.push_str(&format!(". {note}"));
+        }
+        if let Some(note) = self.doc.sketch_axis_warning(id) {
             panel.state.push_str(&format!(". {note}"));
         }
         let Some(e) = self.editor.as_ref().filter(|e| e.id == id) else {

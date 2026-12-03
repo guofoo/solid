@@ -335,6 +335,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
                 constraints: vec![],
             },
             curves: vec![(1, Some(1), name)],
+            sources: vec![],
             outlines: vec![],
             dimensions: vec![],
             axis: None,
