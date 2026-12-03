@@ -548,7 +548,7 @@ fn a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock() {
         };
         assert!(d.item(other).is_some() && d.parent_of(other).is_none());
         let file = d.to_json();
-        assert!(file.contains("\"version\": 38"));
+        assert!(file.contains("\"version\": 39"));
         let d = Document::from_json(&file).unwrap();
         assert_eq!(d.sketch_stock(s), Some((stock, false)));
         assert!(d.sketch_plane_query(s).is_none());

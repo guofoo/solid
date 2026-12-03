@@ -223,7 +223,7 @@ impl State {
                 if face.normal.is_some() {
                     (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
                 } else {
-                    (format!("Curved face {origin}, {qualifier}{area} mm2"), "Pick a flat face for Shell, Hole or Sketch on Face")
+                    (format!("Curved face {origin}, {qualifier}{area} mm2"), "Hole can drill on a cylinder. Shell and Sketch on Face need flat faces")
                 }
             }
         };

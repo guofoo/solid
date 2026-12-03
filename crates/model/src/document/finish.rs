@@ -19,7 +19,7 @@ impl Kind {
             (Self::Fillet { edges, .. } | Self::Chamfer { edges, .. }, FinishPick::Edges(new)) if !new.is_empty() => edges.clone_from(new),
             (Self::Shell { open, .. }, FinishPick::Face(face)) => *open = vec![*face],
             (Self::Shell { open, .. }, FinishPick::Faces(faces)) if !faces.is_empty() => open.clone_from(faces),
-            (Self::Hole { at, sketch: None, .. }, FinishPick::Face(face)) => *at = *face,
+            (Self::Hole { at, sketch: None, radial: None, .. }, FinishPick::Face(face)) => *at = *face,
             _ => return None,
         }
         kind.valid_modifier().then_some(kind)
@@ -106,7 +106,7 @@ impl Document {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
-        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None, reversed: false, to_next: false, side: Default::default() })
+        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None, reversed: false, to_next: false, side: Default::default(), radial: None })
     }
     pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
         positive(radius)
@@ -134,7 +134,7 @@ impl Document {
     }
     pub fn set_hole_pick(&mut self, id: ItemId, pick: FacePick) -> bool {
         pick.is_valid() && self.change(id, |item| {
-            if let Kind::Hole { at, sketch: None, .. } = &mut item.kind { *at = pick; }
+            if let Kind::Hole { at, sketch: None, radial: None, .. } = &mut item.kind { *at = pick; }
         })
     }
 
@@ -173,6 +173,7 @@ impl Document {
             || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
             return false;
         }
+        if self.cylinder_hole(id).is_some() && spec.shape != crate::HoleShape::Straight { return false; }
         self.change(id, |item| {
             let Kind::Hole { spec: old_spec, diameter: old, depth: old_depth, at, .. } = &mut item.kind else { return };
             if (*old_spec, *old, *old_depth) == (spec, diameter, depth) { return; }

@@ -21,6 +21,7 @@ pub(crate) enum ResolveInput {
     ExtrusionNext,
     SketchPlane,
     HoleReferences,
+    RadialHole,
     Bounds,
 }
 
@@ -554,6 +555,14 @@ impl Bindings {
                 hole_to_next(&mut hole, "Hole", stop, build)?;
                 *s = hole;
             }
+            Solid::RadialHole(hole) => {
+                self.prepare(&mut hole.stock, hints, stop, build)?;
+                let stock = build(&hole.stock, ResolveInput::RadialHole)?.ok_or_else(|| {
+                    BuildError::about_feature(&hole.label, format_args!("could not verify {} on the exact input.", hole.face.description))
+                })?;
+                let Solid::RadialHole(hole) = std::mem::replace(s, Solid::Invalid("Missing Hole.".into())) else { unreachable!() };
+                *s = hole.resolve(&stock)?;
+            }
             Solid::SketchHoles(holes) => {
                 self.prepare(&mut holes.stock, hints, stop, build)?;
                 let mesh = build(&holes.stock, ResolveInput::Bounds)?.ok_or_else(|| {
@@ -622,6 +631,7 @@ impl Bindings {
                 )?;
             }
             Solid::DeferredRepeat { solid, repeat, owner } => {
+                let radial_next = !repeat.whole_body && is_radial_next(solid);
                 self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
@@ -646,6 +656,13 @@ impl Bindings {
                     AlongEdge { name, spacing, count } => {
                         let delta = edge_direction(name)?.map(|x| x * *spacing);
                         Pattern { step: crate::PatternStep::Linear(delta), count: *count }
+                    }
+                    AlongCylinder { name, spacing, count } => {
+                        let mesh = lookup(name, "pattern")?;
+                        let i = mesh.face_index(name, "Pattern", "Choose X, Y or Z in Direction.")?;
+                        let axis = mesh.cylinder_axis(i).ok_or_else(|| BuildError::new(
+                            format!("{} no longer has a cylindrical axis.", name.description)))?;
+                        Pattern { step: crate::PatternStep::Linear(turn(axis).map(|v| v * *spacing)), count: *count }
                     }
                     GridAlongEdge { name, spacing, columns, second, rows } => {
                         let direction = edge_direction(name)?;
@@ -689,6 +706,11 @@ impl Bindings {
                 };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
                 *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
+                if radial_next {
+                    // A copy can meet a different wall or the keyway instead of
+                    // the bore. Each copied drill must find and verify its own gap.
+                    hole_to_next(s, "Hole", stop, build)?;
+                }
             }
             Solid::Boolean { a, tools, .. } => {
                 self.prepare(a, hints, stop, build)?;
@@ -851,6 +873,21 @@ impl Bindings {
         }
         self.hints.push(hint);
         Ok(())
+    }
+}
+
+// Walk the feature being repeated, without looking through a whole-body
+// copy or into the stock of a different feature.
+fn is_radial_next(mut seed: &Solid) -> bool {
+    let mut to_next = false;
+    loop {
+        match seed {
+            Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } => seed = solid,
+            Solid::DeferredRepeat { solid, repeat, .. } if !repeat.whole_body => seed = solid,
+            Solid::HoleToNext(solid) => { to_next = true; seed = solid; }
+            Solid::RadialHole(_) => return to_next,
+            _ => return false,
+        }
     }
 }
 

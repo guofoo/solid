@@ -6,7 +6,7 @@ fn slots(kind: &Kind) -> usize {
     match kind {
         Kind::Fillet {edges,..} | Kind::Chamfer {edges,..} => edges.len(),
         Kind::Shell {open,..} => open.len(),
-        Kind::Hole {sketch:None,..} => 1,
+        Kind::Hole {sketch:None, radial:None,..} => 1,
         _ => 0,
     }
 }
@@ -16,7 +16,7 @@ fn same_picks(a: &Kind, b: &Kind) -> bool {
         (Kind::Fillet {source:s, edges:p,..}, Kind::Fillet {source:t, edges:q,..}) |
         (Kind::Chamfer {source:s, edges:p,..}, Kind::Chamfer {source:t, edges:q,..}) => s==t && p==q,
         (Kind::Shell {source:s, open:p,..}, Kind::Shell {source:t, open:q,..}) => s==t && p==q,
-        (Kind::Hole {source:s, at:p, sketch:None,..}, Kind::Hole {source:t, at:q, sketch:None,..}) => s==t && p==q,
+        (Kind::Hole {source:s, at:p, sketch:None, radial:None,..}, Kind::Hole {source:t, at:q, sketch:None, radial:None,..}) => s==t && p==q,
         _ => false,
     }
 }

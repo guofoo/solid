@@ -359,6 +359,10 @@ impl App {
         let (planes, mut labels) = self.s.reference_scene();
         sketches.extend(planes);
         if let Some(inspector) = &self.inspector { labels.extend(inspector.labels()); }
+        if let Some((guide, label)) = self.s.cylinder_hole_overlay() {
+            sketches.push(guide);
+            labels.push(label);
+        }
         if self.s.measuring() {
             if let Some((guide, label, reference)) = self.s.measurement.overlay() {
                 sketches.extend(reference);

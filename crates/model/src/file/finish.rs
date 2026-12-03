@@ -27,7 +27,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed, to_next, side } => (
+        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed, to_next, side, radial } => (
             "hole",
             format!(
                 r#""source": {source}, "diameter": {diameter:?}, "depth": {}{}, {}{}"#,
@@ -44,7 +44,11 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                             DrillSide::PlaneSide(Some(true)) => r#", "from": "front""#,
                             DrillSide::PlaneSide(Some(false)) => r#", "from": "back""#,
                         }),
-                    None => format!(r#""at": {}"#, pick_text(*at)),
+                    None => match radial {
+                        Some(place) => format!(r#""cylinder": {{"from_end": {:?}, "angle": {:?}, "upper": {}}}"#,
+                            place.from_end, place.angle, place.upper),
+                        None => format!(r#""at": {}"#, pick_text(*at)),
+                    },
                 },
                 write_spec(*spec)
             ),
@@ -124,7 +128,25 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                     _ => return Err("has a hole side that is not \"plane\", \"front\" or \"back\"".into()),
                 },
             },
-            at: if v.get("sketch").is_some() && version >= super::SKETCH_HOLES_SINCE {
+            radial: match v.get("cylinder") {
+                None => None,
+                Some(_) if version < super::CYLINDER_HOLE_SINCE => return Err(format!(
+                    "needs file version {} for a Hole on a cylinder", super::CYLINDER_HOLE_SINCE)),
+                Some(_) if v.get("sketch").is_some() || v.get("at").is_some() =>
+                    return Err("has two placements for one Hole".into()),
+                Some(c) => {
+                    let location = solid_engine::CylinderLocation {
+                        from_end: c.get("from_end").and_then(number).ok_or("needs a number for From end")?,
+                        angle: c.get("angle").and_then(number).ok_or("needs a number for Angle")?,
+                        upper: c.get("upper").and_then(Value::as_bool).ok_or("needs the chosen end of the cylinder")?,
+                    };
+                    if !location.is_valid() || !(0. ..360.).contains(&location.angle) {
+                        return Err("has invalid coordinates for a Hole on a cylinder".into());
+                    }
+                    Some(location)
+                }
+            },
+            at: if v.get("cylinder").is_some() || v.get("sketch").is_some() && version >= super::SKETCH_HOLES_SINCE {
                 crate::document::UNUSED_ENTRY
             } else { pick(field("at")?)? },
         },

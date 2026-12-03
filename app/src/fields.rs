@@ -298,6 +298,9 @@ impl FieldExit {
                 if shown == text {
                     return None;
                 }
+                if let Some(message) = finish::edit_cylinder_hole_position(doc, id, i, text.trim()) {
+                    return Some(message);
+                }
                 if sketch.is_some() {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
