@@ -2,6 +2,47 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34 "Straight on the part" (2026-12-03)
+
+- **Delete with what is built on it.** Select a feature that others are built on and press
+  Delete: a bar names everything that will go, in the tree's order, and asks, as in
+  "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them", with
+  **Delete 3** (how many rows go) and **Cancel**. While it asks, the tree marks every row
+  that would go; a long list names the first four and says how many more. Yes removes them
+  all in one step: one Undo brings back every row with its name, place and values, and Redo
+  removes them again. Cancel, Escape, or any other command while the bar asks deletes
+  nothing. A view (Fit, the standard views) does not end the question.
+- What counts as *built on*: a feature on a body that is gone (so the first feature of a
+  part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
+  feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted
+  feature, a feature or sketch whose lasting name of a face or edge names a face the deleted
+  rows made (also in another part: "Fillet 2 in Part 2"), and a sketch or a Mirror on a deleted
+  Plane. A feature that merely comes later stays and is rebuilt on what is left; if it no
+  longer finds its place it shows as failed with its reason. Delete with nothing built on it,
+  and Shift+Delete, work as before, without a question. Several selected rows ask once.
+- **A Fillet's or a Chamfer's edges can be changed.** Select it: the panel shows how many
+  edges it has and **Edges** (also **Edit Edges** in the row's menu). Press it: the view shows
+  the part as it was just before the feature, with its edges lit. Click an edge to add it,
+  a lit edge to take it away; the count follows each click, and what is under the pointer
+  is named before the click. The last edge stays ("A Fillet needs an edge, so Fillet 1 keeps
+  this one. Delete removes Fillet 1"). **Finish** or Return applies the new set as one edit
+  that one Undo takes back; **Cancel Edges** or Escape keeps the feature as it was. The added
+  edges keep lasting names as the first ones do. A set that cannot be built is applied and
+  shows the Fillet as failed with its reason, and Undo takes it back. Two Fillets can now be
+  made one: add the second one's edge to the first, then delete the second.
+- A lit edge in an inside corner now shows (it was drawn under the faces that meet there).
+
+**Known problems**
+
+- Delete does not say beforehand which later features may fail: a feature that picked its
+  edge or face as a point without a lasting name cannot be told apart until it is rebuilt.
+- The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
+  is deleted on its own (as before); it goes with the feature when the feature is deleted as
+  something built on another row.
+- Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
+  be changed this way yet, and a feature cannot be dragged in the tree.
+- The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
+
 ## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still
