@@ -8,6 +8,7 @@ mod rib_contact;
 mod round;
 pub mod step;
 pub mod import;
+pub mod integral;
 
 pub(crate) const DISPLAY_CHORD: f64 = recipe::CHORD;
 
