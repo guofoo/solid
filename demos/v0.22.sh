@@ -316,6 +316,10 @@ sketch=next(i['sketch'] for i in contradiction['items'] if i['name']=='Sketch 1'
 targets=[c for c in sketch['constraints'] if c['type']=='distance_to_line' and c['number']==2]
 assert len(targets)==1
 sketch['constraints'].remove(targets[0])
+# The source has been resized since the points were saved. Start from the
+# centre shown by the two dimensions at that size.
+centre=next(p for p in sketch['points'] if p['id']==targets[0]['point'])
+centre['at']=[40.,30.]
 conflict.write_text(json.dumps(contradiction))
 with opened(conflict) as w:
     w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
