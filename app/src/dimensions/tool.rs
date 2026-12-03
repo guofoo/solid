@@ -117,6 +117,9 @@ impl State {
             }
             e.picked.push(pick);
         } else if !self.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.len() == 1) {
+            if self.editor.as_ref().is_some_and(|e| self.doc.item(e.id).is_some_and(|i| i.is_fixed_face_sketch())) {
+                return part_sketch::FIXED.into();
+            }
             return TOOL_HINT.into();
         }
         let e = self.editor.as_ref().unwrap();

@@ -40,8 +40,13 @@ fn take_id(next: &mut u64) -> Result<u32, String> {
     Ok(id)
 }
 
+/// Why a sketch made from a clicked face keeps only its authored placement.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FixedFace { Triangles, Ambiguous }
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    pub fixed_face: Option<FixedFace>,
     datums: datums::Datums,
     inputs: Arc<inspection::Inspected>,
     pub attachment: Option<Box<super::SketchAttachment>>,
@@ -81,6 +86,7 @@ impl Sketch {
             datums: Default::default(),
             inputs: Default::default(),
             attachment:None,
+            fixed_face: None,
             plane,
             outlines: vec![],
             construction: Default::default(),
@@ -448,11 +454,17 @@ impl Document {
 
     /// Insert and place a sketch in one undo step. Invalid coordinates leave the document alone.
     pub fn add_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3]) -> Option<ItemId> {
+        self.add_face_sketch_placed(plane, position, rotation, None)
+    }
+
+    pub fn add_face_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3], fixed: Option<FixedFace>) -> Option<ItemId> {
+        let mut sketch = Sketch::new(plane);
+        sketch.fixed_face = fixed;
         position
             .iter()
             .chain(&rotation)
             .all(|x| x.is_finite())
-            .then(|| self.insert_feature_placed("Sketch", Kind::Sketch(Sketch::new(plane)), position, rotation))
+            .then(|| self.insert_feature_placed("Sketch", Kind::Sketch(sketch), position, rotation))
     }
 
     fn insert_feature(&mut self, label: &str, kind: Kind) -> ItemId {

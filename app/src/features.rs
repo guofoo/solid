@@ -208,7 +208,7 @@ impl State {
             source_picks: vec![],
             source_point: None,
             choosing_reference: false,
-            on_picked_face: false,
+            on_picked_face: self.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()),
             picked: vec![],
             drag: None,
             last_fillet: None,

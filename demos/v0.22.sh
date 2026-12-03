@@ -322,14 +322,27 @@ with opened(conflict) as w:
     w.expect('Cut 1 (waiting)');w.frame('conflicting-dimension')
     w.press('Undo');w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
 print('ok  changing the support reports the conflicting dimension and Undo restores the cut',flush=True)
-# A triangle-only stock explains why the same command cannot make a part reference.
-with opened(document('mesh-only-stock',[box(1,'Stock',60,10,40)]),SOLID_ENGINE='mesh') as w:
+# A triangle-only body keeps its sketch at the picked height until explicitly reattached.
+fixed=document('mesh-only-stock',[box(1,'Stock',60,10,40)])
+with opened(fixed,SOLID_ENGINE='mesh') as w:
     w.press('Stock');w.expect('about ')
     w.press('Select');w.press('Top');w.key('KeyF');w.point(0,0,height=5)
-    w.expect('Picked: 1 face');w.press('Sketch on Face')
-    ui=w.expect('This face has no lasting name. Pick a flat face on an exact body.')
-    assert 'button "Finish Sketch"' not in ui and 'button "Sketch 1"' not in ui
-    w.press('Save');w.expect('Saved '+str(w.file))
-    assert len(json.loads(w.file.read_bytes())['items'])==1
-print('ok  a triangle-only body explains the refusal and saves no sketch',flush=True)
+    w.expect('Picked: 1 face');w.press('Sketch on Face');w.expect('button "Finish Sketch"')
+    w.expect('its body is built from triangles');w.expect('Use Replace Reference')
+    w.expect('Parallel to Top, 5 mm from it');w.expect('button "Sketch 1 (fixed)"')
+    w.frame('fixed-face');w.press('Convert');w.expect('Part references need an exact support body.')
+    w.press('Circle');w.point(6,-5,height=5);w.field(0,2);w.expect('1 closed outline')
+    w.finish()
+    saved=w.save()
+    assert not any(i.get('sketch',{}).get('part_curves') for i in saved['items'])
+    sketch=next(i for i in saved['items'] if 'sketch' in i)
+    assert abs(sketch['position'][1]-5)<1e-7 and not sketch['sketch'].get('support')
+with opened(fixed) as w:
+    w.volume('Stock',24000);w.press('Top');w.key('KeyF');w.press('Select')
+    w.press('Sketch 1 (fixed)');w.expect('Parallel to Top, 5 mm from it')
+    w.press('Replace Reference');w.expect('Pick a named flat face')
+    w.point(8,9,height=5);w.expect('Picked: 1 face');w.press('Replace Reference')
+    w.expect('Updated Sketch 1');w.expect('button "Sketch 1"')
+    assert next(i['sketch'] for i in w.save()['items'] if 'sketch' in i)['support']['body']==1
+print('ok  a triangle-only body saves a fixed sketch without references; Replace Reference attaches it after reopen',flush=True)
 PY

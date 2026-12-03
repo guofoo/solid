@@ -13,9 +13,11 @@ One entry per version: what a user can now do, and what is known not to work yet
   If the pieces join again, Solid asks for a fresh pick. A sketch attached before the cut
   still follows the common plane. A sketch or reference plane attached to one piece uses
   file version 36.
-- **Sketch on Face** needs a lasting name. If the body has only a triangle mesh or the
-  picked face cannot be distinguished from another, the command explains why and leaves
-  the document alone.
+- **Sketch on Face** can also start a sketch on a flat triangle-built face or a piece
+  that has no unique name. Its row reads “(fixed)” and its properties give the plane’s
+  placement. Draw and extrude as usual. The sketch stays where the face was picked.
+  To make it follow, select the sketch and use **Replace Reference** with a named flat face.
+  These fixed face sketches also use file version 36.
 
 **Known problems**
 
