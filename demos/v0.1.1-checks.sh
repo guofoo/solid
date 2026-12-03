@@ -330,6 +330,7 @@ rc ui act node="$node" focus wait=1 >/dev/null || fail "focusing the radius"
 click 0 -284.6
 expect "the title" "field.solid - Solid" title
 press Save
+expect_status "Saved $OUT/field.solid"
 cmp -s "$OUT/field.solid" "$OUT/field-saved.solid" || fail "leaving the field changed the saved document"
 grep -q '"radius": 12.34567' "$OUT/field.solid" || fail "the radius is not stored as typed"
 press "Cylinder 1"
