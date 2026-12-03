@@ -35,8 +35,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   cut across its axis, off the part, from an open sketch or over the whole part is refused
   and changes nothing.
 - Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
-  file version holds. A Revolve Cut from a "(fixed)" sketch cuts the part the sketch
-  remembers (v0.33.8), as Extrude Cut does.
+  file version holds.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
   turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
   the part in two pieces (it is made and nothing is said, as before).
