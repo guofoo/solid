@@ -10,7 +10,7 @@ impl Document {
         center: P2,
         size: P2,
         shared: Option<PointId>,
-        fix_origin: bool,
+        snap_origin: bool,
         corner: &[DrawRelation],
     ) -> Result<OutlineId, String> {
         let outline = Outline::Rect { center, size };
@@ -26,6 +26,9 @@ impl Document {
                     other => perimeter.push(other),
                 }
             }
+            if center_links.is_empty() && snap_origin && center == [0.; 2] {
+                center_links.push(DrawRelation::Origin(0));
+            }
             let center_id = match shared {
                 Some(point) => {
                     s.point(point)?;
@@ -40,9 +43,6 @@ impl Document {
             let diagonal = s.guide(a, b, ids)?;
             s.add_constraint(Constraint::Midpoint(center_id, diagonal), ids)?;
             s.draw_relations(&[], &[center_id], &center_links, first_new_point, ids)?;
-            if center_links.is_empty() && fix_origin && center == [0.; 2] && !s.constraints.iter().any(|(_, c)| *c == Constraint::Fix(center_id)) {
-                s.add_constraint(Constraint::Fix(center_id), ids)?;
-            }
             Ok(())
         })?;
         self.name_last_edit("Centre Rectangle");

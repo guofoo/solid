@@ -2,7 +2,7 @@
 use super::{number, OUTLINES_SINCE};
 use crate::{
     document::{valid_angle, valid_height, SketchIds},
-    Kind, Sketch,
+    Kind, Sketch, SketchPattern, SketchPatternLayout, SketchRowDirection,
 };
 use super::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
@@ -22,6 +22,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
     if datums.iter().any(Option::is_some) {
         let ids = datums.map(|id| id.map_or_else(|| "null".into(), |id| id.to_string()));
         let _ = write!(out, r#""datums": [{}], "#, ids.join(", "));
+    }
+    if !s.patterns.is_empty() {
+        write_patterns(out, &s.patterns);
     }
     if !s.part_curves.is_empty(){
         let refs=s.part_curves.iter().map(|(id,first)|format!("[{id},{}]",first.map_or_else(||"null".into(),|p|p.to_string()))).collect::<Vec<_>>();
@@ -104,6 +107,75 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         out.push('}');
     }
     out.push_str("]},\n");
+}
+
+fn write_patterns(out: &mut String, patterns: &[SketchPattern]) {
+    out.push_str(r#""patterns": ["#);
+    for (i, pattern) in patterns.iter().enumerate() {
+        if i != 0 { out.push_str(", "); }
+        out.push('{');
+        match pattern.layout {
+            SketchPatternLayout::Row { direction, count, spacing } => {
+                let _ = write!(out, r#""kind": "row", "count": {count:?}, "spacing": {spacing:?}, "#);
+                match direction {
+                    SketchRowDirection::X => out.push_str(r#""direction": "x", "#),
+                    SketchRowDirection::Y => out.push_str(r#""direction": "y", "#),
+                    SketchRowDirection::Line(id) => { let _ = write!(out, r#""direction": {id}, "#); }
+                }
+            }
+            SketchPatternLayout::Ring { count, pivot } => {
+                let _ = write!(out, r#""kind": "ring", "count": {count}, "pivot": {pivot}, "#);
+            }
+        }
+        let _ = write!(out, r#""seeds": {:?}, "copies": {:?}, "guides": {:?}, "relations": {:?}}}"#,
+            pattern.seeds, pattern.copies, pattern.guides, pattern.relations);
+    }
+    out.push_str("], ");
+}
+
+fn read_patterns(sketch: &mut Sketch, field: &Value, version: u64) -> Result<(), String> {
+    if version < super::SKETCH_PATTERNS_SINCE {
+        return Err(format!("sketch patterns require file version {}", super::SKETCH_PATTERNS_SINCE));
+    }
+    let mut all_copies = HashSet::new();
+    let mut all_guides = HashSet::new();
+    let mut all_relations = HashSet::new();
+    for v in field.as_arr().ok_or("needs a list of sketch patterns")? {
+        let count = |v: &Value| -> Result<usize, String> {
+            v.as_u64().and_then(|x| x.try_into().ok()).ok_or("needs a whole pattern count".into())
+        };
+        let counts = v.get("count").ok_or("needs a pattern count")?;
+        let layout = match v.get("kind").and_then(Value::as_str) {
+            Some("row") => {
+                let [cols, rows] = counts.as_arr().ok_or("needs two row counts")? else {
+                    return Err("needs two row counts".into());
+                };
+                let direction = v.get("direction").ok_or("needs a row direction")?;
+                let direction = match direction.as_str() {
+                    Some("x") => SketchRowDirection::X,
+                    Some("y") => SketchRowDirection::Y,
+                    _ => SketchRowDirection::Line(ids(direction)?),
+                };
+                SketchPatternLayout::Row { direction, count: [count(cols)?, count(rows)?], spacing: point(v, "spacing")? }
+            }
+            Some("ring") => SketchPatternLayout::Ring { count: count(counts)?, pivot: id(v, "pivot")? },
+            _ => return Err("has an unknown sketch pattern kind".into()),
+        };
+        let keys = |name| list(v, name)?.iter().map(ids).collect::<Result<Vec<_>, _>>();
+        let copies = list(v, "copies")?.iter().map(|v| {
+            v.as_arr().ok_or("needs a list of sketch curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()
+        }).collect::<Result<Vec<_>, _>>()?;
+        let pattern = SketchPattern { layout, seeds: keys("seeds")?, copies, guides: keys("guides")?, relations: keys("relations")? };
+        pattern.check(sketch)?;
+        if !pattern.copies.iter().flatten().all(|&id| all_copies.insert(id))
+            || !pattern.guides.iter().all(|&id| all_guides.insert(id))
+            || !pattern.relations.iter().all(|&id| all_relations.insert(id))
+        {
+            return Err("two sketch patterns own the same geometry or relation".into());
+        }
+        sketch.patterns.push(pattern);
+    }
+    Ok(())
 }
 
 fn write_constraint(out: &mut String, c: Constraint) {
@@ -324,6 +396,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             if !value.is_null() { *id = Some(ids(value)?); }
         }
         s.read_datums(datums)?;
+    }
+    if let Some(field) = entry.get("patterns") {
+        read_patterns(&mut s, field, version)?;
     }
     let stored = (s.points.clone(), s.curves.clone());
     if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {

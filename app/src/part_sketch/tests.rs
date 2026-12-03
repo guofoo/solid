@@ -297,7 +297,7 @@ fn command_first_dimension_takes_the_origin_over_a_support_face_and_then_a_named
     assert_eq!(edge.len(), 1);
 
     let sketch = s.doc.add_sketch(plane);
-    s.doc.attach_sketch(sketch, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    s.doc.attach_sketch(sketch, stock, name.clone(), grid, plane, (frame.position, frame.rotation)).unwrap();
     s.part_sketches.insert(sketch, support);
     s.enter_editor(sketch, SketchTool::Dimension, Vec::new());
 
@@ -312,6 +312,16 @@ fn command_first_dimension_takes_the_origin_over_a_support_face_and_then_a_named
     assert!(sk.outlines.is_empty());
     assert!(s.doc.undo());
     assert!(features::sketch(&s.doc, sketch).unwrap().points.is_empty());
+
+    let (u, _, _) = frame.axes();
+    let mut edge_frame = frame;
+    edge_frame.position = std::array::from_fn(|i| frame.position[i] + 40. * u[i]);
+    let support = Support::on_face(&input, &name, edge_frame).unwrap();
+    assert!(!support.at([0., 0.], 0.05, false).unwrap().is_empty());
+    s.part_sketches.insert(sketch, support);
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+    assert_eq!(s.pick_sketch_at([0., 0.], 0.05, false), "Selected Origin");
+    assert!(s.pick_sketch_at([0., 10.], 0.05, false).starts_with("Picked "));
 }
 
 #[test]

@@ -372,6 +372,10 @@ impl Sketch {
     }
 
     pub(super) fn remove_curves(&mut self, removed: &HashSet<CurveId>) {
+        self.remove_curves_keep_points(removed, &BTreeSet::new());
+    }
+
+    pub(super) fn remove_curves_keep_points(&mut self, removed: &HashSet<CurveId>, keep: &BTreeSet<PointId>) {
         let mut points = HashSet::new();
         for &(_, c) in &self.constraints {
             if let Constraint::FilletCorner(corner, line, _) = c {
@@ -396,6 +400,7 @@ impl Sketch {
                 points.remove(&p);
             }
         }
+        points.retain(|point| !keep.contains(point));
         self.arc_through.retain(|id, _| !removed.contains(id));
         self.points.retain(|(p, _)| !points.contains(p));
         self.constraints.retain(|(_, c)| !uses_removed(*c, &points, removed));

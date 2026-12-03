@@ -186,10 +186,10 @@ impl App {
         if self.s.editor.is_some() {
             self.s.section.picking_face = false;
         }
-        let s = &self.s;
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
         self.sync_mirror_pick(cx);
+        let s = &self.s;
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
         viewport.set_marked(cx, &marked);
@@ -278,6 +278,7 @@ impl App {
         self.refresh_constraint_rows(cx, &panel.rows);
         self.refresh_pick_labels(cx);
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
+        self.ui.view(cx, ids!(placement_fields)).set_visible(cx, !sketching);
         self.s.shown_fields.clear();
         let item_id = single.as_ref().map(|item| item.id);
         self.s.hole_draft = self.s.hole_draft.filter(|(id,rev,_)| Some(*id) == item_id && *rev == self.s.doc.revision());
@@ -297,7 +298,8 @@ impl App {
                 .label(cx, ids!(position_heading))
                 .set_text(cx, &self.s.position_heading(item.id));
             let extrusion = self.s.doc.extrusion_settings(item.id);
-            self.ui.widget(cx, ids!(size_heading)).set_visible(cx, !heading);
+            let shown = !heading && (!sketching || matches!(item.kind, solid_model::Kind::Sketch(_)));
+            self.ui.widget(cx, ids!(size_heading)).set_visible(cx, shown);
             let params = if heading { Vec::new() } else if sketching {
                 panel.fields
             } else if let Some(settings) = extrusion {
@@ -416,9 +418,9 @@ impl App {
             if item.is_body() {
                 self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
             }
-            if attached {
+            if !sketching && attached {
                 self.refresh_face_placement(cx,item.id);
-            } else {
+            } else if !sketching {
                 for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
                     self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
                 }
@@ -434,7 +436,7 @@ impl App {
     }
 
     pub(crate) fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
-        if self.s.props_item != Some(id) { return; }
+        if self.s.editor.is_some() || self.s.props_item != Some(id) { return; }
         let Some(item) = self.s.doc.item(id) else { return };
         if !self.s.doc.sketch_has_support(id) && item.reference_plane().is_none() { return; }
         let frame = self.s.plane_frame(id).or_else(|| self.s.doc.base_plane_sketch_frame(id))

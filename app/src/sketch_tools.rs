@@ -52,8 +52,7 @@ pub struct Drawing {
     completed: Option<Box<Drawing>>,
     completed_by_click: bool,
     free_return: bool,
-    // Set only on the completed draft. Its last segment owns these driving dimensions.
-    line_size: Option<(f64, Option<f64>)>,
+    line_sizes: Vec<(usize, f64, Option<f64>)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
@@ -220,6 +219,7 @@ impl Drawing {
                 None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
                 _ => ArcStage::Straight,
             };
+            self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
         }
         Effect::Preview
     }

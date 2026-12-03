@@ -2,6 +2,30 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
+
+- In **Line**, type a length and optional angle, then press Return to place the next
+  segment. Keep typing or clicking along the same chain. Returning to the first
+  corner closes the outline and keeps each typed dimension. Escape or double-click
+  at the last corner to keep it as an open path.
+- The sketch origin, endpoints and centres take priority over curves when you pick.
+  A point snapped to the origin keeps a removable **Coincident** relation. This
+  also anchors a Centre Rectangle, a circle or either centre of a slot.
+- In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
+  in the last field to make the copies. Turn on **Second direction** to make a grid.
+  Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
+  geometry and relations. Selecting an older row's seed or copy explains why Count
+  and Spacing are unavailable. Sketches with editable patterns use file version 31.
+- Sketch Row and Sketch Ring explain what to pick if the selection includes a
+  free-standing hole position. A ring takes the sketch origin, a curve endpoint
+  or a curve centre as its centre.
+- A part's size, position and rotation fields are hidden while you edit a sketch.
+- **Extrude Cut** from a free reference plane finds the part by itself when there is
+  one part or the cut reaches only one. If it reaches several, the status names
+  them and asks you to Shift-select the part to cut.
+- Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
+  its straight sides stay parallel.
+
 ## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
 
 - Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
