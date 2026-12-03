@@ -291,7 +291,7 @@ fn a_duplicated_picked_pattern_or_mirror_keeps_only_its_own_generators() {
         } else {
             let point = [0., 10., 15.];
             let edge = seed.edge_at(point).unwrap() as usize;
-            doc.pattern_on_edge(stock, 50., 2, seed.edge_name_at(edge, point).unwrap()).unwrap()
+            doc.pattern_on_edge(stock, 50., 2, seed.straight_edge_name(edge).unwrap()).unwrap()
         };
         let copy = doc.duplicate(&[root])[0];
         let copy_stock = doc.inputs_of(copy)[0].id;

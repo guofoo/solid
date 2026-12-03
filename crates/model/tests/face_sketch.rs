@@ -418,7 +418,7 @@ fn a_row_directed_by_an_edge_of_an_attached_boss_keeps_both_references_after_reo
     let boss_mesh = engine.build(&doc.tagged_solid_of(boss).unwrap()).unwrap();
     let hit = [0., 10., 20.];
     let edge = boss_mesh.edge_at(hit).unwrap();
-    let name = boss_mesh.edge_name_at(edge as usize, hit).unwrap();
+    let name = boss_mesh.straight_edge_name(edge as usize).unwrap();
     let row = doc.pattern_on_edge(boss, 100., 2, name).unwrap();
     let text = doc.to_json();
     assert!(text.contains("\"version\": 16"));
