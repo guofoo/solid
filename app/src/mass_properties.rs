@@ -306,7 +306,13 @@ fn fallback_primitive_properties_label_triangle_estimates() {
     let body = MeshEngine::new().build(&Solid::Cylinder { radius: 100001., top_radius: 100001., height: 1. }).unwrap();
     assert!(!body.exact);
     let m = BodyMeasures::from_mesh(&body);
-    assert!(m.size_and_volume().contains("about 31376694914 mm3"));
+    // pi r^2 h = 31,416,554,857.6 mm3; the facets alone hold 31,376,694,914 (N-088: written to
+    // the digits the facets bear out, no longer to the whole mm3).
+    let line = m.size_and_volume();
+    let written: f64 = line.split("about ").nth(2).unwrap().trim_end_matches(" mm3").parse().unwrap();
+    let truth = std::f64::consts::PI * 100001f64.powi(2);
+    assert!((written - truth).abs() <= solid_engine::shown_step(m.volume.error), "{line} for {truth}");
+    assert!((written - 31376694914.).abs() > 1e7, "{line}");
     assert!(m.area_and_centre(&solid_viewport::math::IDENTITY).contains("about"));
 }
 
