@@ -49,6 +49,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   "Selected the wall of Hole 1, copy 3 of Circular Pattern 1", "Axis of Hole 1, copy 2
   of Mirror 1". The original is still plain "Hole 1", and a copy of a whole body is named
   the same way ("the end of Box 1, copy 2 of Circular Pattern 1").
+- Selecting a Rib's row lights the rib's three faces and nothing of the base. On this
+  build the tester's bracket (Rib over a fillet, then a Hole) already did so in the
+  window; a test now holds it.
 
 **Known problems**
 

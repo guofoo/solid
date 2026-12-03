@@ -741,6 +741,25 @@ mod delete_picks {
     }
 
     #[test]
+    fn selecting_a_ribs_row_lights_the_rib_and_not_the_base() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tools/gate/parts/f1.solid");
+        let mut s = State::default();
+        s.doc = solid_model::Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let rib = s.doc.items().iter().find(|i| i.name == "Rib 1").unwrap().id;
+        let root = combine::root_of(&s.doc, rib).unwrap().id;
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+        assert!(mesh.exact);
+        s.accept_body(root, Ok(mesh.clone()));
+        s.selection = vec![rib];
+        s.lit_feature = Some(rib);
+        let lit: Vec<_> = s.highlighted_parts().into_iter().map(|(_, part)| {
+            let Part::Face(i) = part else { panic!("{part:?}") };
+            mesh.face_description(i as usize).unwrap().to_owned()
+        }).collect();
+        assert_eq!(lit, ["the side of Rib 1 along Line 1", "the start of Rib 1", "the end of Rib 1"]);
+    }
+
+    #[test]
     fn stock_and_added_faces_light_their_rows_in_both_directions_without_becoming_command_picks() {
         let (mut s,plate,tool,union)=boss();
         let stock=face(&s,union,plate);
