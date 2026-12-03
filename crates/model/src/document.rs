@@ -144,6 +144,15 @@ impl Item {
     }
 
     fn place(&self, solid: Solid) -> Solid {
+        // A suppressed operation contributes only its pose. Consecutive poses
+        // can be composed before the UI clones the display recipe.
+        if self.suppressed {
+            if let Solid::Placed { solid, position, rotation } = solid {
+                let (position, rotation) = solid_engine::compose_placements(
+                    (self.position, self.rotation), (position, rotation));
+                return Solid::Placed { solid, position, rotation };
+            }
+        }
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
 
