@@ -236,6 +236,34 @@ impl State {
         Some(input)
     }
 
+    /// An input of this feature, at any depth, is still being built in this round. The nested
+    /// worker answers a part's features in no fixed order, so a feature's build that contains
+    /// a failing input can come back first; until that input has answered, the failure is not
+    /// known to be this feature's own (N-090, the seventh by-hand session's finding 3).
+    pub(super) fn input_being_built(&self, id: ItemId) -> bool {
+        if self.history.row(id).is_some() { return false; }
+        let mut seen = std::collections::HashSet::new();
+        let mut inputs = self.evaluated_inputs(id);
+        while let Some(input) = inputs.pop() {
+            if !seen.insert(input.id) { continue; }
+            if input.shape().is_none() && (self.nested_builds.pending.contains(&input.id)
+                || self.root_builds.pending.contains(&input.id)) {
+                return true;
+            }
+            inputs.extend(self.evaluated_inputs(input.id));
+        }
+        false
+    }
+
+    /// The part this row belongs to is still in its round: its body is being built, or it
+    /// failed and its history is still to say what failed and what is left out.
+    pub(super) fn part_round_running(&self, id: ItemId) -> bool {
+        let Some(root) = root_of(&self.doc, id).map(|r| r.id) else { return false };
+        self.root_builds.pending.contains(&root) || self.failures.contains_key(&root)
+            && !self.history.parts.contains_key(&root)
+            && self.root_builds.submitted.iter().flatten().any(|(id, _)| *id == root)
+    }
+
     fn checking_input_history(&self, id: ItemId) -> bool {
         if self.history.receive.is_none() { return false; }
         let Some((revision, document, roots)) = &self.history.request else { return false };
@@ -262,13 +290,13 @@ impl State {
         let own = self.failures.get(&id)?;
         if self.checking_input_history(id) { return Some(FailureNote::CheckingHistory); }
         let item = self.doc.item(id)?;
+        if self.input_being_built(id) {
+            return Some(FailureNote::CheckingInput(&item.name));
+        }
         if let Some(cause) = self.failed_input(id) {
             return Some(FailureNote::Waiting {
                 item: &item.name, input: &cause.name, error: &self.failures[&cause.id],
             });
-        }
-        if self.evaluated_inputs(id).iter().any(|i| i.shape().is_none() && self.nested_builds.pending.contains(&i.id)) {
-            return Some(FailureNote::CheckingInput(&item.name));
         }
         Some(FailureNote::Reported(own))
     }
@@ -331,8 +359,12 @@ impl State {
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
                     } else if self.failures.contains_key(&item.id) {
-                        if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
-                        else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                        if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
+                        // A feature that waits for a failed input is checked while the round runs.
+                        else if self.failed_input(item.id).is_some() {
+                            if self.history.row(item.id).is_none() && self.part_round_running(item.id) { format!("{} (checking)",item.name) }
+                            else { format!("{} (waiting)",item.name) }
+                        }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {
@@ -587,7 +619,7 @@ impl State {
         // sketch command's receipt visible when a worker reports the resulting open profile.
         let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
         let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
-            && !self.checking_input_history(*id) && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
+            && !self.checking_input_history(*id) && !self.input_being_built(*id) && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
         if updates.is_empty() { return None; }
         if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
         let roots: std::collections::HashSet<_> = updates.iter()
@@ -596,6 +628,7 @@ impl State {
         let mut waiting = 0;
         for item in self.doc.items() {
             if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
+                || self.input_being_built(item.id)
                 || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
             if self.failed_input(item.id).is_some() { waiting += 1; }
             else { causes.push(&item.name); }
@@ -606,10 +639,7 @@ impl State {
         let first = causes.first()?;
         // The part's history is still to build what follows the first failure: until it has
         // answered, only that failure is known, and the rest is being checked (N-090).
-        let checking = |root: &ItemId| !self.history.parts.contains_key(root)
-            && (self.root_builds.pending.contains(root) || self.failures.contains_key(root)
-                && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root));
-        if roots.iter().any(checking) {
+        if roots.iter().any(|root| self.part_round_running(*root)) {
             return Some(format!("{first} failed. The features after it are being checked"));
         }
         let mut message = format!("{first} failed");
