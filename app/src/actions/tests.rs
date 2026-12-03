@@ -214,3 +214,52 @@ fn a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_
     app.command(&mut cx,Command::Delete);
     assert!(app.ui.label(&cx,ids!(status)).text().starts_with("Removed Fillet 1"));
 }
+
+#[test]
+fn a_pick_tool_names_what_the_pointer_rests_on_and_says_select_other_once() {
+    use solid_engine::Engine;
+    use solid_viewport::{view::PartHit, Part};
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.document_changed(&mut cx);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.document_changed(&mut cx);
+    let id = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let hover = |cx: &mut Cx, app: &mut App, part: Option<Part>| {
+        let hit = part.map(|part| {
+            let point = match part { Part::Edge(i) => mesh.edge_info[i as usize].middle, Part::Face(i) => mesh.face_info[i as usize].middle };
+            PartHit { body, part, point, normal: [0.; 3] }
+        });
+        let actions = cx.capture_actions(|cx| cx.widget_action(id, ViewportAction::PartHover(hit)));
+        app.handle_actions(cx, &actions);
+        app.ui.label(cx, ids!(status)).text()
+    };
+    // In Select, with no tool waiting for a pick, the status is the person's own.
+    app.status(&mut cx, "Opened box.solid");
+    assert_eq!(hover(&mut cx, &mut app, Some(Part::Edge(0))), "Opened box.solid");
+    // Fillet pressed first: the edge a click would pick is named before the tool's words,
+    // and the first time the right button's Select Other is said too.
+    app.command(&mut cx, Command::Finish(Finish::Fillet));
+    let prompt = app.ui.label(&cx, ids!(status)).text();
+    assert!(prompt.starts_with("Pick edges on one body to round"), "{prompt}");
+    assert_eq!(
+        hover(&mut cx, &mut app, Some(Part::Edge(0))),
+        format!("Under the pointer: Box 1 edge (front / right). {prompt} {}", parts::SELECT_OTHER_TIP)
+    );
+    // A face is named as one, since Fillet picks edges; Select Other is not said again.
+    let face = hover(&mut cx, &mut app, Some(Part::Face(0)));
+    assert!(face.starts_with("Under the pointer: ") && face.contains(", a face; this tool picks edges. Pick edges"), "{face}");
+    assert!(!face.contains("Select Other"), "{face}");
+    // Off the part, the tool's own words come back.
+    assert_eq!(hover(&mut cx, &mut app, None), prompt);
+    // A status written since is what the next hover keeps.
+    app.status(&mut cx, "Picked: 1 edge");
+    let next = hover(&mut cx, &mut app, Some(Part::Edge(1)));
+    assert!(next.starts_with("Under the pointer: Box 1 edge (") && next.ends_with(". Picked: 1 edge"), "{next}");
+    assert_eq!(hover(&mut cx, &mut app, None), "Picked: 1 edge");
+    // Escape leaves the tool, and the hover leaves the status alone again.
+    app.command(&mut cx, Command::Finish(Finish::Fillet));
+    let closed = app.ui.label(&cx, ids!(status)).text();
+    assert_eq!(hover(&mut cx, &mut app, Some(Part::Edge(0))), closed);
+}

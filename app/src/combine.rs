@@ -603,6 +603,13 @@ impl State {
             return updates.into_iter().next().map(|(_, message)| message);
         }
         let first = causes.first()?;
+        // The part's history is still to build what follows the first failure: until it has
+        // answered, only that failure is known, and the rest is being checked (N-090).
+        let checking = |root: &ItemId| self.failures.contains_key(root) && !self.history.parts.contains_key(root)
+            && self.root_builds.submitted.iter().flatten().any(|(id, _)| id == root);
+        if roots.iter().any(checking) {
+            return Some(format!("{first} failed. The features after it are being checked"));
+        }
         let mut message = format!("{first} failed");
         if causes.len() > 1 {
             let others = causes.len() - 1;
@@ -1583,4 +1590,50 @@ fn an_ordinary_diagnostic_is_not_read_as_a_feature_name() {
     s.accept_measure(a, Err(BuildError::new(message.clone())));
     s.accept_body(root, Err(BuildError::new("The union failed.")));
     assert!(s.failure_text(root).unwrap().ends_with(&message));
+}
+
+#[cfg(test)]
+#[test]
+fn the_status_never_says_failed_while_the_rows_are_being_checked() {
+    use crate::*;
+    let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let hole = app.s.doc.hole(stock, 3., None, solid_engine::FacePick {
+        point: [50.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    let fillet = app.s.doc.fillet(hole, 1., vec![]).unwrap();
+    let chamfer = app.s.doc.chamfer(fillet, 1., vec![]).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    // Every status and tree seen until the part's history has answered and nothing is checked.
+    let settle = |app: &mut App, cx: &mut Cx, root: ItemId| {
+        let mut seen: Vec<(String, Vec<String>)> = Vec::new();
+        let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        loop {
+            app.take_built(cx);
+            let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
+            let status = app.ui.label(cx, ids!(status)).text();
+            if seen.last().is_none_or(|(s, r)| *s != status || *r != rows) { seen.push((status, rows.clone())); }
+            if app.s.history.parts.contains_key(&root) && !rows.iter().any(|r| r.ends_with("(checking)")) { break; }
+            assert!(std::time::Instant::now() < end, "{seen:?}");
+            std::thread::yield_now();
+        }
+        for (status, rows) in &seen {
+            for row in rows.iter().filter_map(|r| r.strip_suffix(" (checking)")) {
+                assert!(!status.contains(&format!("{row} failed")) && !status.contains(&format!("{row} and")),
+                    "{row} is being checked: {status} ({seen:?})");
+            }
+            if rows.iter().any(|r| r.ends_with("(checking)")) {
+                assert!(!status.contains("other feature") && !status.contains("wait"), "{status} ({seen:?})");
+            }
+        }
+        seen.last().unwrap().0.clone()
+    };
+    assert_eq!(settle(&mut app, &mut cx, chamfer), "Hole 1 and Chamfer 1 failed. Showing Fillet 1");
+    app.command(&mut cx, Command::Undo);
+    let undone = settle(&mut app, &mut cx, fillet);
+    assert!(undone.ends_with("Hole 1 failed and is left out. Every other feature of Part 1 is built"), "{undone}");
+    // The designer's case: Redo of the failed feature.
+    app.command(&mut cx, Command::Redo);
+    let redone = settle(&mut app, &mut cx, chamfer);
+    assert!(redone.ends_with("Hole 1 and Chamfer 1 failed. Showing Fillet 1"), "{redone}");
 }

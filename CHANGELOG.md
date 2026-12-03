@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.33.3: a face keeps its name (2026-12-03)
+## Fix release (number given at the merge): a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still
   reads “the top of Extrude 1”. A boss or hole sketched there follows the base as it grows.
@@ -26,7 +26,54 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Two pieces with identical named borders, or two rims with identical generating faces
   and ends, cannot be told apart. Solid refuses a lasting reference in that case.
 
-## v0.33.1: sketch habits from the fifth by-hand session, and what the README's reader found (2026-12-03)
+
+## v0.33.3: Up to Next from every side, and the window's words (2026-12-03)
+
+- A Hole with Up to Next builds from every side of a revolved hub. The designer's tapped M5
+  from a plane at Right +30 was refused ("meets the curved face ... again before the whole
+  profile clears ..."), and built from Right -30, Front +30 and Front -30. The keyway leaves
+  the revolved bore as two faces that meet along a straight line at the revolve's seam, in
+  the plane of the sketch at +X, and that drill runs along it; because the bore also has a
+  trim against the chamfer's cone, every unpaired chord of the bore was taken as possibly
+  bowed, that straight line too, and its band of doubt let the far outside of the hub stand
+  for where the drill leaves its first wall. A chord that lies on a straight edge of its
+  face has no error and now has no band. The hole reads 93,529.607 mm3 from Right +30,
+  Right -30 and Front +30 (Blind 15 gave the same), and 93,569.168 from Front -30, where
+  the drill is over the keyway and leaves the wall into its slot (a hand integral of each
+  drill agrees to 0.0005). A cut in place of the Hole, a bore with two keyways and the same
+  hub revolved 180 degrees are tested too; the refusals of yesterday still refuse.
+- What a click will pick is named before the click. In a tool that waits for a pick (Fillet,
+  Chamfer, Shell, Hole, Mirror, the patterns, Rib, Cut, Plane, a Section's face, a hole from
+  two edges) the face or edge under the pointer was already lit; now the status names it,
+  "Under the pointer: Box 1 edge (front / right).", before the tool's own words, and a face
+  under Fillet or Chamfer is named as a face. The first time in a session it adds that the
+  right button offers Select Other, for a face or an edge behind it.
+- The status no longer says a feature failed while it is being checked. While the part's
+  history is still building what follows a failure, it names only that failure and says the
+  features after it are being checked; "failed" or "waits" comes when the build has said so.
+- A failed feature that is left out says so: "Mirror 1 failed and is left out. Every other
+  feature of Part 1 is built", in place of "The rest of Shell 1 is built without it".
+  `demos/v0.16.sh` quotes the new words (the same check).
+- A depth typed for a Mid Plane cut says "Mid Plane depth 4 mm", not "Blind depth".
+- With Fillet, Chamfer or another feature command pressed first, the panel is the tool's:
+  the fields of the feature selected before are no longer shown under it.
+- A rename to a name another row has is refused in words ("Another row is named Hole 1.
+  Each row needs a name of its own. Kept Hole 2"). New features already took a number past
+  every name in use; a test holds it. An older file with two rows of one name opens
+  unchanged and says so once, in the Opened status.
+- Plane pressed with nothing selected asks for its reference and waits: click a flat face
+  for a plane on it, Shift-click two parallel faces for a plane midway between them (Return
+  takes one), or press Front, Top or Right plane on the bar. Escape, Cancel Plane, Plane
+  again or another command leave it. With a selection it works as before.
+  `demos/v0.24.sh` pressed Plane with nothing selected and expected Top at 0: it now presses
+  **Top plane** after the prompt, and checks the same plane.
+- **Rebuild** is in every feature row's menu, not only where a build was given up, and
+  **Ctrl+B** (Cmd+B) rebuilds the selected row's part, or every part when nothing is selected.
+- Known: the Rebuild of a row builds its whole part afresh, not from that feature on; the
+  result is the same. A single injected pointer move after a jump is not reported as a hover
+  by the view (two are); a real pointer sends many.
+
+## v0.33.2: what the README's reader found, and the seam between the window and the geometry (2026-12-03)
 
 - A Hole can be patterned or mirrored when features follow it. Select **Hole 1** (on a face,
   at a sketch's points, or from a plane) with a Fillet after it and press **Linear Pattern**,
@@ -51,10 +98,14 @@ One entry per version: what a user can now do, and what is known not to work yet
   End list "Choose value". `demos/v0.33.sh` presses the Cut's End list by its new name.
 - The README names what a newcomer meets in the window: Duplicate, Shaded Edges, Marks,
   Both sides, Separate body, Suppressed and Suppress, Remove Feature and New, each as seen
-  on the hidden window. Select Other and Replace or Release Reference were not tried and
-  are not yet named.
+  on the hidden window, and **Select Other** in the right-click menu. Replace Reference and
+  Release Reference were not tried and are not yet named.
 - A test exports the tour's part to STEP, reads it back and builds it again: volume and area
   agree to the digits the window writes (71563.157 mm3).
+- The window now asks the engine and the document what a pick is, what may be a Mirror's
+  plane or a pattern's direction, and what a command built, and no longer works these out
+  for itself (decision N-089); a test fails when it does. Nothing a person sees has changed
+  by this.
 
 **Known problems**
 
@@ -64,10 +115,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   built differently is not known.
 - A body built from triangles still writes its volume to the whole mm3 and its area to the
   whole mm2, more digits than facets of 72 a turn can promise on a round part.
-
-## v0.33.2: the seam between the window and the geometry (2026-12-02)
-
-- The window now shares pick, feature and placement rules with the document and engine. Nothing a person sees has changed.
+- The window still holds some rules of its own: a pattern's default counts and the bounds
+  of its fields, Delete over a selection of several things, and the tolerances of a
+  repaired face.
+- A cylinder's rim is accepted as a Linear Pattern's direction and the pattern then fails.
+  A part turned to 90 degrees about one axis reads differently while it is dragged and in
+  its placement fields.
+- The repeat of a Hole that has features after it was checked by tests, not on the window.
 
 ## v0.33.1: sketch habits from the fifth by-hand session (2026-12-02)
 

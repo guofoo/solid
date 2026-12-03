@@ -130,6 +130,23 @@ impl TrimEdges {
     }
 }
 
+/// Whether both ends of `chord` lie on the straight edge `line`, between its ends.
+pub(super) fn along([a, b]: [P3; 2], chord: [P3; 2], tol: f64) -> bool {
+    use crate::display::{dot, sub};
+    let axis = sub(b, a);
+    let length2 = dot(axis, axis);
+    if length2 <= tol * tol {
+        return false;
+    }
+    chord.iter().all(|&p| {
+        let d = sub(p, a);
+        let t = dot(d, axis) / length2;
+        let off: P3 = std::array::from_fn(|i| d[i] - t * axis[i]);
+        let slack = tol / length2.sqrt();
+        (-slack..=1. + slack).contains(&t) && dot(off, off) <= tol * tol
+    })
+}
+
 /// Only a trim on the same branch can shorten an analytic cylindrical exit.
 fn trim_may_cover(exit: &Patch, trim: &Patch, tol: f64) -> bool {
     if (0..2).any(|i| exit.bounds[1][i] < trim.bounds[0][i] || trim.bounds[1][i] < exit.bounds[0][i]) {
@@ -246,6 +263,17 @@ mod tests {
                 assert!(trim_may_cover(&exit, &band(5.01), 1e-8));
             }
         }
+    }
+
+    #[test]
+    fn a_chord_is_along_a_straight_trim_only_between_its_ends_and_on_its_line() {
+        let line = [[10., 0., 0.], [10., 40., 0.]];
+        assert!(along(line, [[10., 22., 0.], [10., 27., 0.]], 1e-8));
+        assert!(along(line, [[10., 0., 0.], [10., 40., 0.]], 1e-8));
+        // Beside the line by a chord's error, or past its end, it may be a bowed trim.
+        assert!(!along(line, [[10., 22., 0.], [10., 27., 0.05]], 1e-8));
+        assert!(!along(line, [[10., 22., 0.], [10., 40.1, 0.]], 1e-8));
+        assert!(!along([[1.; 3], [1.; 3]], [[1.; 3], [1.; 3]], 1e-8));
     }
 
     #[test]

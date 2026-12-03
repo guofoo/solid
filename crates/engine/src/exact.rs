@@ -341,7 +341,7 @@ impl Exact {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
         for face in properties.faces {
-            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new() });
+            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));
@@ -476,6 +476,8 @@ impl Exact {
                                 f.normal.map(|n| (f.middle, n))
                             });
                         boundary.curved_trims.push(plane);
+                    } else if edge.kind == "line" && edge.points.len() >= 2 && crate::repeat::is_straight(&edge.points) {
+                        boundary.straight_trims.push([edge.points[0], *edge.points.last().unwrap()]);
                     }
                 }
             }

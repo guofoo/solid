@@ -65,6 +65,7 @@ impl App {
             self.size_action(cx, actions);
         }
         if self.mirror_choice_actions(cx, actions) { return; }
+        if self.plane_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
         self.display_actions(cx, actions);
@@ -244,6 +245,11 @@ impl App {
                         self.choose_section_face(cx, None);
                     }
                 }
+                ViewportAction::Pick { .. } if self.s.plane_waiting() => {
+                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.status(cx, planes::CHOOSE_PLANE);
+                    }
+                }
                 // A part pick, from the view or from Select Other, goes through accept_pointer_part.
                 ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
                     if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
@@ -405,6 +411,7 @@ impl App {
                         self.document_changed(cx);
                     }
                 }
+                ViewportAction::PartHover(hit) => self.part_hover(cx, hit),
                 ViewportAction::None | ViewportAction::PickSurface { .. } => {}
             }
         }
@@ -462,6 +469,7 @@ impl App {
             TreeInput::Name(id, heading, shift, double) => {
                 if !self.mirror_reference(cx, id) {
                     self.cancel_mirror_pick(cx);
+                    self.cancel_plane_pick(cx);
                     self.pick_tree_row(cx, id, heading, shift, double);
                 }
             }

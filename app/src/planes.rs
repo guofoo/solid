@@ -186,7 +186,83 @@ impl State {
     }
 }
 
+pub(super) const CHOOSE_PLANE: &str = "Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.";
+
+impl State {
+    pub(super) fn plane_waiting(&self) -> bool {
+        self.plane_pick == Some(self.doc.revision()) && self.editor.is_none()
+    }
+}
+
 impl App {
+    pub(super) fn sync_plane_pick(&self, cx: &mut Cx) {
+        self.ui.view(cx, ids!(plane_choice)).set_visible(cx, self.s.plane_waiting());
+    }
+
+    /// Leaves the wait for a plane's reference; true when there was one.
+    pub(super) fn cancel_plane_pick(&mut self, cx: &mut Cx) -> bool {
+        let waiting = self.s.plane_pick.take().is_some();
+        if waiting {
+            self.sync_plane_pick(cx);
+            self.sync_section(cx);
+        }
+        waiting
+    }
+
+    pub(super) fn plane_choice_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        if !self.s.plane_waiting() { return false; }
+        for (button, base) in [(ids!(plane_front), Plane::Xy), (ids!(plane_top), Plane::Xz), (ids!(plane_right), Plane::Yz)] {
+            if self.ui.button(cx, button).clicked(actions) {
+                self.cancel_plane_pick(cx);
+                self.s.picks.clear();
+                self.finish_plane(cx, None, ReferencePlane { support: PlaneSupport::Base(base), offset: 0. }, vec![]);
+                return true;
+            }
+        }
+        if self.ui.button(cx, ids!(cancel_plane)).clicked(actions) {
+            self.cancel_plane_pick(cx);
+            self.status(cx, "Plane cancelled");
+            return true;
+        }
+        false
+    }
+
+    /// Escape leaves the wait; Return makes the plane on the one face Shift-picked so far.
+    pub(super) fn plane_pick_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
+        if !self.s.plane_waiting() { return false; }
+        if key == KeyCode::Escape {
+            self.cancel_plane_pick(cx);
+            self.s.picks.clear();
+            self.status(cx, "Plane cancelled");
+            self.document_changed(cx);
+        } else if self.s.picks.is_empty() {
+            self.status(cx, CHOOSE_PLANE);
+        } else {
+            self.cancel_plane_pick(cx);
+            self.start_plane(cx, None);
+        }
+        true
+    }
+
+    /// A face picked while Plane waits: a click makes the plane on it at once; Shift-clicks
+    /// collect two parallel faces for a plane midway between them.
+    pub(super) fn plane_face(&mut self, cx: &mut Cx, hit: PickedPart, additive: bool) {
+        if !matches!(hit.part, Part::Face(_)) {
+            self.status(cx, CHOOSE_PLANE);
+            return;
+        }
+        if !additive { self.s.picks.clear(); }
+        let picked = self.s.pick_part(Some(hit), additive);
+        let faces = self.s.picks.iter().filter(|p| matches!(p.part, Part::Face(_))).count();
+        if !additive || faces >= 2 {
+            self.cancel_plane_pick(cx);
+            self.start_plane(cx, None);
+        } else {
+            self.status(cx, &format!("{picked}. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face"));
+            self.document_changed(cx);
+        }
+    }
+
     pub(super) fn start_plane(&mut self, cx: &mut Cx, replace: Option<ItemId>) {
         if self.s.picks.is_empty() {
             if let Some(id) = replace {
@@ -199,12 +275,15 @@ impl App {
                     cx,
                     "Pick the replacement flat face or faces, then press Use Pick",
                 );
+            } else if self.cancel_plane_pick(cx) {
+                // The command pressed again leaves it.
+                self.status(cx, "Plane cancelled");
             } else {
-                let plane = ReferencePlane {
-                    support: PlaneSupport::Base(Plane::Xz),
-                    offset: 0.,
-                };
-                self.finish_plane(cx, None, plane, vec![]);
+                // With nothing picked, Plane asks for its reference and waits (N-087, N-090).
+                self.s.plane_pick = Some(self.s.doc.revision());
+                self.status(cx, CHOOSE_PLANE);
+                self.sync_plane_pick(cx);
+                self.sync_section(cx);
             }
             return;
         }
@@ -414,6 +493,74 @@ impl App {
 mod tests {
     use super::*;
 
+    fn press(cx: &mut Cx, app: &mut App, path: &[LiveId]) {
+        let button = app.ui.button(cx, path);
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
+        });
+        app.handle_actions(cx, &actions);
+    }
+
+    #[test]
+    fn plane_with_nothing_picked_waits_and_takes_a_base_plane_a_face_or_leaves() {
+        use solid_engine::Engine;
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let body = app.s.doc.add(ShapeKind::Box);
+        let mesh = solid_engine::MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+        app.s.accept_body(body, Ok(mesh.clone()));
+        app.document_changed(&mut cx);
+        let planes = |app: &App| app.s.doc.items().iter().filter(|i| i.reference_plane().is_some()).count();
+        // Pressed again, Escape, or another command: it leaves without a plane.
+        app.command(&mut cx, Command::Plane);
+        assert!(app.s.plane_waiting());
+        app.command(&mut cx, Command::Plane);
+        assert!(!app.s.plane_waiting());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Plane cancelled");
+        app.command(&mut cx, Command::Plane);
+        assert!(app.plane_pick_key(&mut cx, KeyCode::Escape));
+        assert!(!app.s.plane_waiting() && !app.ui.view(&cx, ids!(plane_choice)).visible());
+        app.command(&mut cx, Command::Plane);
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        assert!(!app.s.plane_waiting());
+        assert_eq!(planes(&app), 0);
+        // Return with nothing picked keeps waiting and says what to pick.
+        app.command(&mut cx, Command::Plane);
+        assert!(app.plane_pick_key(&mut cx, KeyCode::ReturnKey));
+        assert!(app.s.plane_waiting());
+        // Front and Right from the list.
+        for (button, words) in [(ids!(plane_front), "from Front"), (ids!(plane_right), "from Right")] {
+            if !app.s.plane_waiting() { app.command(&mut cx, Command::Plane); }
+            press(&mut cx, &mut app, button);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            assert!(status.starts_with("Created Plane") && status.ends_with(words), "{status}");
+        }
+        assert_eq!(planes(&app), 2);
+        // A flat face clicked while it waits: the plane is made on that face.
+        app.pick_item(&mut cx, None, false, false);
+        app.command(&mut cx, Command::Plane);
+        let face = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal == Some([0., 1., 0.])).unwrap();
+        let hit = PickedPart { body, part: Part::Face(face as u32), point: mesh.face_info[face].middle, normal: [0., 1., 0.] };
+        app.accept_pointer_part(&mut cx, hit, false);
+        assert!(!app.s.plane_waiting());
+        let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while planes(&app) < 3 {
+            assert!(std::time::Instant::now() < end, "{}", app.ui.label(&cx, ids!(status)).text());
+            app.take_plane(&mut cx);
+            std::thread::yield_now();
+        }
+        let status = app.ui.label(&cx, ids!(status)).text();
+        assert!(status.starts_with("Created Plane 3 from the top of Box 1"), "{status}");
+        // Shift-clicks collect a face and wait for the second.
+        app.pick_item(&mut cx, None, false, false);
+        app.command(&mut cx, Command::Plane);
+        app.accept_pointer_part(&mut cx, hit, true);
+        assert!(app.s.plane_waiting() && app.pending_plane.is_none());
+        assert!(app.ui.label(&cx, ids!(status)).text().ends_with("or press Return for a plane on this face"));
+        assert!(app.plane_pick_key(&mut cx, KeyCode::ReturnKey));
+        assert!(!app.s.plane_waiting());
+        assert!(app.pending_plane.is_some());
+    }
+
     #[test]
     fn the_plane_button_starts_on_top_and_the_distance_field_accepts_length_units() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
@@ -425,6 +572,12 @@ mod tests {
             );
         });
         app.handle_actions(&mut cx, &actions);
+        // With nothing picked, Plane asks for its reference and waits (N-090).
+        assert!(app.s.selected_plane().is_none());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), CHOOSE_PLANE);
+        assert!(app.ui.view(&cx, ids!(plane_choice)).visible());
+        press(&mut cx, &mut app, ids!(plane_top));
+        assert!(!app.ui.view(&cx, ids!(plane_choice)).visible());
         let id = app.s.selected_plane().unwrap();
         assert_eq!(app.s.doc.item(id).unwrap().name, "Plane 1");
         assert_eq!(

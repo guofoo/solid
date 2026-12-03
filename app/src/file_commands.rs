@@ -368,6 +368,10 @@ impl App {
                     message.push_str(". ");
                     message.push_str(note);
                 }
+                if let Some(note) = repeated_names_note(&self.s.doc) {
+                    message.push_str(". ");
+                    message.push_str(&note);
+                }
                 self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
@@ -465,3 +469,15 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+/// An older file can hold two rows of one name; it opens, and says so once (N-090).
+pub(crate) fn repeated_names_note(doc: &Document) -> Option<String> {
+    match doc.repeated_names().as_slice() {
+        [] => None,
+        [one] => Some(format!("More than one row is named {one}: rename one so each name says which row it is")),
+        [first @ .., last] => Some(format!(
+            "More than one row is named {} or {last}: rename them so each name says which row it is",
+            first.join(", "),
+        )),
+    }
+}

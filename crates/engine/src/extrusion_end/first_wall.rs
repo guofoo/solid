@@ -297,6 +297,12 @@ pub(super) fn depth_and_faces(
                 }
             } else if let Some(boundary) = mesh.face_boundaries.get(face as usize).filter(|f| !f.curved_trims.is_empty()) {
                 rims.record(tri, face as usize, [lo, hi], senses, |i, j| {
+                    // A chord along a straight trim of the face has no error, whatever
+                    // the face's other trims are: the line where a revolved bore that a
+                    // keyway has opened is split at its seam is one (N-090).
+                    if boundary.straight_trims.iter().any(|&line| band::along(line, [world[i], world[j]], tol)) {
+                        return false;
+                    }
                     // An axial generator between a D bore and its flat is
                     // straight. A curved end trim elsewhere on the same face
                     // cannot bow that generator out into the tool.

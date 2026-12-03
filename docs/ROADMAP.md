@@ -609,11 +609,12 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | What | State |
 | --- | --- |
 | The fifth grade, on v0.33.1: 85 of 100 (78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 21 of 25, 21 of 25, 15 of 20; all three parts finished, every volume equal to the hand figure | In the changelog under v0.33.1 |
-| v0.33.1: the sketch habits of the fifth by-hand session | On `main`; in its release check |
-| v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | On `main` |
+| v0.33.1: the sketch habits of the fifth by-hand session | Tagged `v0.33.1` (2026-12-03 01:21) |
+| v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | Tagged `v0.33.2` (2026-12-03 02:20) |
 | A face keeps a lasting name through a cut and a mirror; Sketch on Face never lands on another plane (N-090) | Starting (Codex) |
 | The sketch: a true count of degrees of freedom, no redundant relation or dimension accepted, a diameter across a centreline, Sketch Mirror of points (N-090) | Starting (Codex) |
-| The false refusal of Up to Next from one side; feature commands pressed while the sketch is open; words and names | Starting (Claude) |
+| Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | Handed back, being merged as v0.33.3 |
+| Review H: v0.33 to v0.33.2 read and run by a reviewer who wrote none of it | Running (Claude) |
 | The seventh by-hand session and the sixth grade | After these |
 
 ## Later (pulled in by demand, order not fixed)

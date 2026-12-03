@@ -150,6 +150,8 @@ pub struct App {
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
+    #[rust]
+    pick_hover: parts::PickHover,
 }
 
 impl MatchEvent for App {
@@ -257,6 +259,9 @@ impl App {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {

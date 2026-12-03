@@ -1176,6 +1176,33 @@ impl Document {
         self.change(id, |item| item.name = name.to_string());
     }
 
+    /// A person's rename of a row: a name another row has is refused in words, since a
+    /// name says which row it is (N-090). One undo step.
+    pub fn rename_row(&mut self, id: ItemId, name: &str) -> Result<(), String> {
+        let name = name.trim();
+        let kept = self.item(id).ok_or("The row is no longer in the tree")?.name.clone();
+        if name.is_empty() { return Err(format!("Name cannot be empty. Kept {kept}")); }
+        if self.items.iter().any(|item| item.id != id && item.name.trim() == name) {
+            return Err(format!("Another row is named {name}. Each row needs a name of its own. Kept {kept}"));
+        }
+        self.rename(id, name);
+        Ok(())
+    }
+
+    /// Names that more than one row has, once each, as the second row of each is met. Files from before rows had
+    /// names of their own can hold them (N-090).
+    pub fn repeated_names(&self) -> Vec<String> {
+        let mut seen = HashSet::new();
+        let mut repeated = Vec::new();
+        for item in &self.items {
+            let name = item.name.trim();
+            if !seen.insert(name) && !repeated.iter().any(|r: &String| r == name) {
+                repeated.push(name.to_owned());
+            }
+        }
+        repeated
+    }
+
     /// Gives a primitive another shape or other sizes. Invalid shapes and combinations are
     /// ignored. One undo step.
     pub fn set_shape(&mut self, id: ItemId, shape: Shape) {
