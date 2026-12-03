@@ -260,7 +260,7 @@ impl Solid {
     }
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
-        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
+        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     /// Sub-builds used by commands can have rigid placement outside the document
@@ -318,6 +318,7 @@ impl Solid {
                 | Self::Mirror { solid, .. }
                 | Self::Pattern { solid, .. } => todo.push(solid),
                 Self::SketchHoles(holes) => todo.push(&holes.stock),
+                Self::RadialHole(hole) => todo.push(&hole.stock),
                 Self::HoleToNext(hole) => todo.push(hole),
                 Self::ExtrudeUntil { stock, tool, .. } => {
                     todo.push(stock);

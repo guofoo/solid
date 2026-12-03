@@ -102,6 +102,24 @@ pub struct DisplayProperties {
     pub cylinders: HashMap<u32, ([f64; 3], [f64; 3], f64)>,
 }
 
+// A swept circular arc can be stored as a rational extrusion surface. Use
+// the kernel's cylinder recognizer on its net, before meshing the face.
+fn display_cylinder(k: &Kernel, surface: &makepad_csg_brep::surface::surface::Surface) -> Option<([f64; 3], [f64; 3], f64)> {
+    use makepad_csg_brep::surface::{cone::Cone, surface::SurfaceKind};
+    let swept;
+    let cone = match surface.kind() {
+        SurfaceKind::Cone(cone) if cone.is_cylinder() => cone.as_ref(),
+        SurfaceKind::SurfOfExtrusion(_) => {
+            let SurfaceKind::SurfOfExtrusion(extrusion) = surface.kind_with_nurb(k).ok()? else { return None };
+            swept = Cone::is_nurb_surface_cylinder(k, extrusion.base(), 1.).ok()??;
+            &swept
+        }
+        _ => return None,
+    };
+    let frame = cone.rev().position();
+    Some((frame.origin().to_array(), frame.z_axis().to_array(), cone.base_radius()))
+}
+
 /// The sharp-edge selector needs the rails and supporting planes only.
 pub struct FinishEdges {
     pub edges: Vec<BrepEntity>,
@@ -911,16 +929,11 @@ impl Worker {
                     None => entities_of(k, copy, &kept.body, None)?,
                 };
                 let mut cylinders = HashMap::new();
-                if faces.iter().any(|face| face.kind == "cone") {
-                    use makepad_csg_brep::surface::surface::SurfaceKind;
+                if faces.iter().any(|face| matches!(face.kind, "cone" | "extrusion")) {
                     let original = brep::p1::faces(&kept.body, None)?;
                     for (face, id) in brep::p1::faces(copy, None)?.into_iter().zip(original) {
-                        let Some(surface) = copy.face(face)?.surface.as_ref() else { continue };
-                        if let SurfaceKind::Cone(cone) = surface.kind() {
-                            if cone.is_cylinder() {
-                                let frame = cone.rev().position();
-                                cylinders.insert(id.index(), (frame.origin().to_array(), frame.z_axis().to_array(), cone.base_radius()));
-                            }
+                        if let Some(cylinder) = copy.face(face)?.surface.as_ref().and_then(|surface| display_cylinder(k, surface)) {
+                            cylinders.insert(id.index(), cylinder);
                         }
                     }
                 }

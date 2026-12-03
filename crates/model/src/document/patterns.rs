@@ -44,6 +44,7 @@ pub enum PatternKind {
     },
     /// The direction comes from the edge name on the item.
     LinearEdge { spacing: f64, count: u32 },
+    LinearCylinder { spacing: f64, count: u32 },
     /// A missing first axis uses the edge name on the item.
     LinearGrid { axis: Option<Axis>, spacing: f64, count: u32, second: PatternDirection },
     CircularPick { angle: f64, count: u32 },
@@ -61,14 +62,14 @@ pub enum PatternKind {
 impl PatternKind {
     pub(super) fn name(self) -> &'static str {
         match self {
-            Self::Linear { .. } | Self::LinearEdge { .. } | Self::LinearGrid { .. } => "Linear Pattern",
+            Self::Linear { .. } | Self::LinearEdge { .. } | Self::LinearCylinder { .. } | Self::LinearGrid { .. } => "Linear Pattern",
             Self::Circular { .. } | Self::CircularPick { .. } => "Circular Pattern",
         }
     }
 
     pub fn count(self) -> u32 {
         match self {
-            Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::Circular { count, .. } | Self::CircularPick { count, .. } => count,
+            Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::LinearCylinder { count, .. } | Self::Circular { count, .. } | Self::CircularPick { count, .. } => count,
             Self::LinearGrid { count, second, .. } => count.saturating_mul(second.count),
         }
     }
@@ -88,7 +89,7 @@ impl PatternKind {
             return Some("count (must be from 2 to 200)");
         }
         match self {
-            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if !spacing.is_finite() || spacing == 0. => {
+            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } | Self::LinearCylinder { spacing, .. } if !spacing.is_finite() || spacing == 0. => {
                 Some("spacing (must be finite and nonzero)")
             }
             Self::Circular { angle, .. } | Self::CircularPick { angle, .. } if !valid_angle(angle) => {
@@ -108,7 +109,7 @@ impl PatternKind {
                 first: axis.delta(spacing), second: second.axis.delta(second.spacing), columns: count,
             },
             // Analytic bounds cannot query a named edge. `bounds` handles this case separately.
-            Self::LinearEdge { .. } | Self::LinearGrid { axis: None, .. } | Self::CircularPick { .. } => unreachable!("resolve the picked direction before making copies"),
+            Self::LinearEdge { .. } | Self::LinearCylinder { .. } | Self::LinearGrid { axis: None, .. } | Self::CircularPick { .. } => unreachable!("resolve the picked direction before making copies"),
             Self::Circular { axis, center, angle, count } => {
                 let mut degrees = [0.; 3];
                 degrees[axis.index()] = angle / f64::from(if angle == 360. { count } else { count - 1 });
@@ -133,7 +134,7 @@ impl PatternKind {
             });
         }
         match self {
-            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if spacing.abs() < solid_engine::SMALLEST_LENGTH =>
+            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } | Self::LinearCylinder { spacing, .. } if spacing.abs() < solid_engine::SMALLEST_LENGTH =>
                 Some(format!("Spacing must be at least {:.6} mm so the copies do not lie on one another", solid_engine::SMALLEST_LENGTH)),
             Self::Circular { angle, count, .. } | Self::CircularPick { angle, count }
                 if angle / f64::from(if angle == 360. { count } else { count.max(2) - 1 }) < solid_engine::SMALLEST_ANGLE =>
@@ -143,7 +144,7 @@ impl PatternKind {
     }
 
     pub(crate) fn uses_pick(self) -> bool {
-        self.uses_edge() || matches!(self, Self::CircularPick { .. })
+        self.uses_edge() || matches!(self, Self::CircularPick { .. } | Self::LinearCylinder { .. })
     }
 
     pub(crate) fn uses_edge(self) -> bool {
@@ -159,9 +160,9 @@ impl PatternKind {
 
     pub(super) fn bounds(self, source: [P3; 2]) -> [P3; 2] {
         let last = self.count() - 1;
-        if self.uses_edge() {
+        if self.uses_edge() || matches!(self, Self::LinearCylinder { .. }) {
             let (pad, second) = match self {
-                Self::LinearEdge { spacing, count } => (spacing.abs() * f64::from(count - 1), [0.; 3]),
+                Self::LinearEdge { spacing, count } | Self::LinearCylinder { spacing, count } => (spacing.abs() * f64::from(count - 1), [0.; 3]),
                 Self::LinearGrid { spacing, count, second, .. } =>
                     (spacing.abs() * f64::from(count - 1), second.axis.delta(second.spacing * f64::from(second.count - 1))),
                 _ => unreachable!(),
@@ -261,6 +262,10 @@ impl Kind {
             Self::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => {
                 let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
                 RepeatOperation::AlongEdge { name: Box::new(name), spacing, count }
+            }
+            Self::Pattern { pattern: PatternKind::LinearCylinder { spacing, count }, .. } => {
+                let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked cylinder.".into())); };
+                RepeatOperation::AlongCylinder { name: Box::new(name), spacing, count }
             }
             Self::Pattern { pattern: PatternKind::LinearGrid { axis: None, spacing, count, second }, .. } => {
                 let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
@@ -447,6 +452,15 @@ impl Document {
         if name.faces.len() != 2 { return None; }
         self.begin_group();
         let id = self.insert_pattern(body, PatternKind::LinearEdge { spacing, count });
+        if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
+        self.end_group();
+        id
+    }
+
+    pub fn pattern_along_cylinder(&mut self, body: ItemId, spacing: f64, count: u32, name: PickName) -> Option<ItemId> {
+        if name.faces.len() != 1 { return None; }
+        self.begin_group();
+        let id = self.insert_pattern(body, PatternKind::LinearCylinder { spacing, count });
         if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
         self.end_group();
         id
