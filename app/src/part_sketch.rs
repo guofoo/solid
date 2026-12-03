@@ -382,11 +382,18 @@ impl State {
             };
             let value = side(a, b, point_at(point)).abs() / distance(a, b);
             let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
-            let mut relations = vec![Constraint::DistanceToLine(point, c, value)];
+            // truth2: the measure without the solver's noise; the exact measure only where the
+            // sketch already fixes it a hair away.
+            let shown = crate::fields::without_noise(value);
+            let mut relations = vec![Constraint::DistanceToLine(point, c, shown)];
             if let Some(line) = parallel {
                 relations.push(Constraint::Parallel(line, c));
             }
-            doc.sketch_constrain_many(id, &relations)
+            doc.sketch_constrain_many(id, &relations).or_else(|why| {
+                if shown == value { return Err(why); }
+                relations[0] = Constraint::DistanceToLine(point, c, value);
+                doc.sketch_constrain_many(id, &relations)
+            })
         });
         match result {
             Ok(ids) => {

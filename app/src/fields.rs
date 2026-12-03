@@ -14,6 +14,38 @@ pub(crate) fn show_number(v: f64) -> String {
     text
 }
 
+/// A stored number in full, as a person edits it: every digit the file holds, where the
+/// labels show three decimals ([`show_number`]).
+pub(crate) fn full_number(v: f64) -> String {
+    if v == 0. { "0".into() } else { format!("{v}") }
+}
+
+/// A measure of the geometry without the solver's noise: rounded to the model's smallest
+/// length, 0.000001 mm (and an angle to 0.000001 degree, the same number of decimals), so a
+/// side the solver left at 19.999999998 is 20. A measure that would round to 0 keeps its value.
+pub(crate) fn without_noise(v: f64) -> f64 {
+    debug_assert_eq!(solid_engine::SMALLEST_LENGTH, solid_engine::SMALLEST_ANGLE);
+    match format!("{v:.6}").parse::<f64>() {
+        Ok(rounded) if rounded != 0. || v == 0. => if rounded == 0. { 0. } else { rounded },
+        _ => v,
+    }
+}
+
+/// A dimension made from the geometry (a click with Dimension, a distance to a part's edge),
+/// holding its measure [`without_noise`]. Relations and other constraints pass unchanged.
+pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engine::Constraint {
+    use solid_engine::Constraint::*;
+    match c {
+        Length(a, v) => Length(a, without_noise(v)),
+        Distance(a, b, v) => Distance(a, b, without_noise(v)),
+        DistanceToLine(a, b, v) => DistanceToLine(a, b, without_noise(v)),
+        Diameter(a, v) => Diameter(a, without_noise(v)),
+        Radius(a, v) => Radius(a, without_noise(v)),
+        Angle(a, b, v) => Angle(a, b, without_noise(v)),
+        other => other,
+    }
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum Field {
     Name,

@@ -36,7 +36,9 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 struct BuildPicks {
     repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
-    combination: Option<(csg::NodeId, csg::NodeId, Vec<csg::NodeId>)>,
+    /// The last cut or join as built: its result, its stock, and for each tool (one per
+    /// copy) the pieces it went in as, one after another (mesh_boolean::touching_pieces).
+    combination: Option<(csg::NodeId, csg::NodeId, Vec<Vec<csg::NodeId>>)>,
     hole_row: Option<crate::BuiltHoleRow>,
 }
 
@@ -200,14 +202,17 @@ impl MeshEngine {
                 volumes[tools.len()] = makepad_csg_mesh::volume::mesh_volume(&triangles).abs();
                 let mut bounds = stock.bounding_box();
                 if mode == BoolMode::Union && tools.len() > 1 {
-                    for (i,&tool) in tools.iter().enumerate() {
-                        let body = self.evaluator.mesh(&graph,tool,Some(stop)).map_err(|e|build_error(&graph,e))?;
-                        let tool_bounds = body.bounding_box();
+                    for (i,pieces) in tools.iter().enumerate() {
+                        let mut tool_bounds = makepad_csg_math::BBox3d::empty();
+                        for &piece in pieces {
+                            let body = self.evaluator.mesh(&graph,piece,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                            tool_bounds = tool_bounds.union(body.bounding_box());
+                        }
                         // A tool that extends the bounds necessarily adds material.
                         if bounds.contains(tool_bounds.min) && bounds.contains(tool_bounds.max) {
                             for count in [i,i+1] {
                                 if volumes[count].is_finite() { continue; }
-                                let prefix = push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union,a:base,b:tools[..count].to_vec()})?;
+                                let prefix = push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union,a:base,b:tools[..count].concat()})?;
                                 let partial = self.evaluator.mesh(&graph,prefix,Some(stop)).map_err(|e|build_error(&graph,e))?;
                                 volumes[count] = makepad_csg_mesh::volume::mesh_volume(&partial).abs();
                             }
@@ -228,8 +233,8 @@ impl MeshEngine {
                     report.ineffective_copy = crate::combination::ineffective_copy(
                         solid, base, volumes[0], false, |base, tool| {
                             check_cancelled(stop).ok()?;
-                            let part = lower(&mut graph, tool, self, stop, &mut BuildPicks::default()).ok()?;
-                            let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: vec![part] }).ok()?;
+                            let parts = lower_tool(&mut graph, tool, operation, self, stop, &mut BuildPicks::default()).ok()?;
+                            let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: parts }).ok()?;
                             let body = self.evaluator.mesh(&graph, result, Some(stop)).ok()?;
                             let volume = makepad_csg_mesh::volume::mesh_volume(&body).abs();
                             Some((result, volume))
@@ -725,10 +730,14 @@ fn lower(
             let cutters = round_tools(&tools.shafts)?;
             let heads = round_tools(&tools.heads)?;
             let source = if heads.is_empty() {source} else {
-                push(graph,csg::Op::Boolean {mode:csg::BoolMode::Difference, a:source,b:heads})?
+                let seated = push(graph,csg::Op::Boolean {mode:csg::BoolMode::Difference, a:source,b:heads.clone()})?;
+                check_boolean(graph, engine, csg::BoolMode::Difference, source, &heads, seated, stop)?;
+                seated
             };
             picks.hole_row = Some(tools.row);
-            csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
+            let drilled = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters.clone() })?;
+            check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
+            return Ok(drilled);
         }
         Solid::Shell { solid, thickness, open } => {
             crate::shell::check_cavity(solid, *thickness, open)?;
@@ -785,7 +794,9 @@ fn lower(
                 let (at, rotate) = step.placement(i);
                 copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
             }
-            csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies }
+            let joined = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies.clone() })?;
+            check_boolean(graph, engine, csg::BoolMode::Union, source, &copies, joined, stop)?;
+            return Ok(joined);
         }
         Solid::Boolean { mode, a, tools } => {
             let mode = match mode {
@@ -794,13 +805,52 @@ fn lower(
                 BoolMode::Intersection => csg::BoolMode::Intersection,
             };
             let a = lower(graph, a, engine, stop, picks)?;
-            let b = tools.iter().map(|tool| lower(graph, tool, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
+            let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
+            let b = pieces.concat();
             let joined = push(graph, csg::Op::Boolean { mode, a, b: b.clone() })?;
-            picks.combination = Some((joined, a, b));
+            check_boolean(graph, engine, mode, a, &b, joined, stop)?;
+            picks.combination = Some((joined, a, pieces));
             return Ok(joined);
         }
     };
     push(graph, op)
+}
+
+/// A cut's or a join's tool as the pieces the mesh boolean takes one after another
+/// ([`crate::mesh_boolean::touching_pieces`]); an intersection takes its tool whole.
+fn lower_tool(
+    graph: &mut csg::Graph,
+    tool: &Solid,
+    mode: csg::BoolMode,
+    engine: &mut MeshEngine,
+    stop: &dyn Fn() -> bool,
+    picks: &mut BuildPicks,
+) -> Result<Vec<csg::NodeId>, BuildError> {
+    let pieces = if mode == csg::BoolMode::Intersection { None } else { crate::mesh_boolean::touching_pieces(tool, stop)? };
+    match pieces {
+        Some(pieces) => pieces.iter().map(|piece| lower(graph, piece, engine, stop, picks)).collect(),
+        None => Ok(vec![lower(graph, tool, engine, stop, picks)?]),
+    }
+}
+
+/// Fails a cut or a join of triangles whose volume its stock and tools cannot explain
+/// ([`crate::mesh_boolean::check_volume`]). The meshes are the ones the result is built from,
+/// kept by the evaluator, so this costs one pass over their triangles.
+fn check_boolean(
+    graph: &csg::Graph,
+    engine: &mut MeshEngine,
+    mode: csg::BoolMode,
+    stock: csg::NodeId,
+    tools: &[csg::NodeId],
+    result: csg::NodeId,
+    stop: &dyn Fn() -> bool,
+) -> Result<(), BuildError> {
+    let mut volume = |id| {
+        engine.evaluator.mesh(graph, id, Some(stop)).map(|m| makepad_csg_mesh::volume::mesh_volume(&m)).map_err(|e| build_error(graph, e))
+    };
+    let stock = volume(stock)?;
+    let tools = tools.iter().map(|&t| volume(t)).collect::<Result<Vec<_>, _>>()?;
+    crate::mesh_boolean::check_volume(mode, stock, &tools, volume(result)?)
 }
 
 fn finite(what: &str, value: f64) -> Result<(), BuildError> {
