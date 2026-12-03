@@ -337,6 +337,8 @@ with opened(repair,'repair') as w:
     w.field(4,'20')
     selected(w,'Old stock')
     w.press('Delete')
+    # v0.34: Delete names the Plane built on the stock's face; the stock alone goes and the Plane fails.
+    w.press('Delete Old stock only')
     w.expect('Plane 1 (failed)')
     w.press('Plane 1 (failed)')
     w.expect('the top of Old stock (removed) is gone.')
