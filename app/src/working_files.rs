@@ -437,17 +437,15 @@ impl App {
         self.file_notifications(cx);
         let files = self.files.take().unwrap();
         let unanswered = matches!(files.held, Some(HeldCopy::Pending(_)));
-        {
-            cx.stop_timer(files.timer);
-            self.ui
-                .view(cx, ids!(recovery_offer))
-                .set_visible(cx, false);
-            self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
-            self.status(
-                cx,
-                "Recovery stopped. Save your document to keep your changes.",
-            );
-        }
+        cx.stop_timer(files.timer);
+        self.ui
+            .view(cx, ids!(recovery_offer))
+            .set_visible(cx, false);
+        self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
+        self.status(
+            cx,
+            "Recovery stopped. Save your document to keep your changes.",
+        );
         if unanswered {
             self.held_copy_answered(cx);
         }
