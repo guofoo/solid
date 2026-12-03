@@ -115,6 +115,7 @@ fn what_stays_keeps_its_place_in_the_world() {
     let world = d.world_matrix(cylinder);
     deleted(&mut d, &[block], "intersect-stock", |d, plan| {
         assert_eq!(plan.rows, [block, both]);
+        assert_eq!(plan.question(), "Delete Box 1 and what is built on it: Intersect 1? Cylinder 1 stays as a part of its own, where it is");
         assert_eq!(d.parent_of(cylinder), None);
         let now = d.world_matrix(cylinder);
         for (a, b) in now.iter().flatten().zip(world.iter().flatten()) { assert!((a - b).abs() < 1e-9, "{now:?} {world:?}"); }

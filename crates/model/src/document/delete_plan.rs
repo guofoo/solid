@@ -314,8 +314,28 @@ impl Document {
                 names(&ends), if ends.len() == 1 { "is" } else { "are" }));
         }
         // The first feature of a part: everything in it is built on it.
+        // Said only when it is: every row of the part goes.
+        let all_of = |root: ItemId| {
+            let mut tree = vec![root];
+            while let Some(row) = tree.pop() {
+                if !gone.contains(&row) { return false; }
+                tree.extend(self.inputs_of(row).into_iter().map(|i| i.id));
+            }
+            true
+        };
+        // What stays of a part whose rows above it go stands on its own, where it was.
+        let loose: Vec<_> = self.tree_order().into_iter()
+            .filter(|&id| !gone.contains(&id) && self.item(id).is_some_and(|i| i.is_body())
+                && self.parent_of(id).is_some_and(|p| gone.contains(&p)
+                    && self.item(p).and_then(|p| p.stock_input()) != Some(id)))
+            .collect();
+        if !loose.is_empty() {
+            sentences.push(format!("{} {} as a part of {}, where {}",
+                names(&loose), if loose.len() == 1 { "stays" } else { "stay" },
+                if loose.len() == 1 { "its own" } else { "their own" }, if loose.len() == 1 { "it is" } else { "they are" }));
+        }
         for (root, part) in self.part_headings() {
-            if whole(&gone, *root) && !(headings.contains(root) && selected.contains(root)) {
+            if all_of(*root) && !(headings.contains(root) && selected.contains(root)) {
                 let outside = rows.iter().any(|&id| self.top_of(id) != *root);
                 sentences.push(if outside {
                     format!("That is all of {part}, and what other parts build on it")
