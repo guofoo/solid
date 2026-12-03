@@ -339,6 +339,7 @@ impl MeshEngine {
         mesh.sketch_face_fill = bindings.sketch_face_fill;
         mesh.sketch_error = bindings.sketch_error;
         mesh.sketch_geometry = bindings.sketch_geometry;
+        mesh.referenced_revolves = bindings.referenced_revolves;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -436,7 +437,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = trace_start();
@@ -625,7 +626,7 @@ fn lower(
             return lower(graph, solid, engine, stop, picks);
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
-        Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
+        Solid::OnPlane(_) | Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
         Solid::SketchHoles(_) | Solid::RadialHole(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
         Solid::HoleToNext(_) => return Err(BuildError::new("Up to Next for a Hole needs an exact body.")),
         Solid::Rib { solid, path, thickness, flipped, include_stock } => {

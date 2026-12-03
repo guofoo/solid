@@ -47,6 +47,31 @@ impl Sketch {
 }
 
 impl Document {
+    pub fn sketch_axis_warning(&self, sketch: ItemId) -> Option<String> {
+        let parent = self.item(self.parent_of(sketch)?)?;
+        let Kind::Revolve { axis, .. } = parent.kind else { return None };
+        let s = self.sketch(sketch)?;
+        if s.cached_inspection().flatten().is_some_and(|pose| pose.freedom == 0) { return None; }
+        let axis_name = self.revolve_axis_name(sketch, s.named_axis(axis));
+        let axis_line = s.axis_line(s.named_axis(axis)).ok()?;
+        let mut g = s.geometry();
+        s.hold_part(&mut g);
+        let edge = g.untied_axis_edge(s.outlines.iter().flat_map(|(_, edges)| edges.iter().copied()), axis_line, axis).ok()??;
+        Some(format!("{} lies on the axis {} and is not tied to it", self.sketch_curve_name(sketch, edge)?, axis_name))
+    }
+
+    pub(in crate::document) fn revolve_touching(&self, feature: ItemId) -> Option<bool> {
+        let feature = self.item(feature).filter(|item| !item.suppressed)?;
+        let Kind::Revolve { sketch, axis, .. } = feature.kind else { return None };
+        let sketch = self.sketch(sketch)?;
+        if !sketch.part_curves.is_empty() { return None; }
+        Self::profile_touches_axis(sketch, axis)
+    }
+
+    pub(in crate::document) fn profile_touches_axis(s: &Sketch, axis: Option<CurveId>) -> Option<bool> {
+        s.profile().touches_revolve_axis(s.plane, s.axis_line(s.named_axis(axis)).ok()?)
+    }
+
     /// Authored centrelines and the axis of an existing Revolve take radial dimensions.
     pub fn is_axis_dimension_guide(&self, sketch: ItemId, axis: RevolveAxis) -> bool {
         let Some(s) = self.sketch(sketch) else { return false };
@@ -64,7 +89,8 @@ impl Document {
         let (_, constraint) = *s.constraints.iter().find(|r| r.0 == id)?;
         match constraint {
             Constraint::DiameterToLine(..) => Some(true),
-            Constraint::DistanceToLine(_, line, _) if self.is_axis_dimension_guide(sketch, s.named_axis(Some(line))) => Some(false),
+            Constraint::DistanceToLine(_, line, _) if s.datum_axis(line).is_some()
+                || self.is_axis_dimension_guide(sketch, s.named_axis(Some(line))) => Some(false),
             _ => None,
         }
     }

@@ -566,15 +566,16 @@ fn changing_a_circle_radius_keeps_its_free_centre() {
 }
 
 #[test]
-fn changing_a_length_or_a_distance_between_free_endpoints_moves_both_ends_equally() {
+fn a_free_length_moves_both_ends_and_a_two_point_distance_keeps_its_reference() {
     for length in [false, true] {
         let (mut d, s) = part();
         let l = d.sketch_add_curve(s, line([2., 7.], [12., 7.])).unwrap();
         let (a, b) = curve(&d, s, l).ends().unwrap();
         let dim = d.sketch_constrain(s, if length { Length(l, 10.) } else { Distance(a, b, 10.) }).unwrap();
         d.sketch_set_dimension(s, dim, 18.).unwrap();
-        near(point(&d, s, a)[0], -2., 1e-6);
-        near(point(&d, s, b)[0], 16., 1e-6);
+        let (first, second) = if length { (-2., 16.) } else { (-6., 12.) };
+        near(point(&d, s, a)[0], first, 1e-6);
+        near(point(&d, s, b)[0], second, 1e-6);
         assert_eq!(point(&d, s, a)[1], 7.);
         assert_eq!(point(&d, s, b)[1], 7.);
     }
