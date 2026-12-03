@@ -36,6 +36,17 @@ One entry per version: what a user can now do, and what is known not to work yet
   a round face is drilled from a point on a plane over it: press Plane for a plane over the
   face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch,
   then Hole".
+- Repairs from review F of v0.31, in the Hole at sketch points: whether a point is on the
+  part, and where its axis meets it, is decided by the faces' exact boundaries, the same at
+  every azimuth (a point 0.001 mm inside the opening of a bore no longer nicks its rim; one
+  0.02 mm inside a round cap drills at every angle); where only the display triangles can
+  answer and the axis passes within their chord of an edge, the point is refused in words.
+  Two points are one hole only when they are within 0.000001 mm in the sketch's plane,
+  wherever the part is (two holes 0.08 mm apart on a face 100 km from the origin stay two).
+  Deleting a picked point together with a line deletes both in one step. A newer edit no
+  longer waits for the points of a superseded build to be scanned. Sketch points takes the
+  hole's face from what its placement already resolved, not from a search of the display
+  triangles on the window's thread.
 - Files with a sketch Hole drilled from the other side, or a Hole Up to Next, are version 33
   (31 and 32 are kept for work in progress elsewhere). Older files open as before.
 - `demos/v0.4.sh` reads a through Hole's Depth as "Through All" where it read "through".
