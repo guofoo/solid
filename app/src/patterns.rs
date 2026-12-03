@@ -489,7 +489,7 @@ impl State {
                 }
             }
         }
-        let row = self.repeat_selection().ok_or_else(need)?;
+        let row = self.repeat_selection().ok_or_else(|| self.repeat_refusal(tool).unwrap_or_else(need))?;
         let (body, selector) = self.attached_repeat_seed(row)?;
         let item = self.pattern_item(body).filter(|item| item.is_body() && self.can_repeat(body)).ok_or_else(need)?;
         self.check_repeat_insertion(body)?;
