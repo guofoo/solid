@@ -617,8 +617,10 @@ fn recent_held_elsewhere(test: &str, root: &Path) -> std::process::Child {
         let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]);
         std::process::exit(0);
     }
+    // The child runs the test from its start and makes a Temp of its own, which its exit
+    // above never removes: it makes it inside this test's folder, which goes with this test.
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", test]).env(HOLDER, root)
+        .args(["--exact", test]).env(HOLDER, root).env("TMPDIR", root)
         .stdin(std::process::Stdio::piped()).spawn().unwrap();
     let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !root.join("holder-ready").exists() {
