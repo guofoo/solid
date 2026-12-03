@@ -529,6 +529,11 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
         app.command(&mut cx, Command::Pick(Some(hub), false));
     }
     app.command(&mut cx, command);
+    if matches!(command, Command::Delete) {
+        // v0.34: the bore names the hub's face, so Delete asks; the Union alone goes and the bore fails.
+        assert_eq!(app.s.delete_question.as_ref().and_then(|p| p.alone_label()), Some("Delete Union 1 only"));
+        app.command(&mut cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::Alone));
+    }
     let receipt = if matches!(command, Command::Delete) {
         "Removed Union 1 with its tool Extrude 1"
     } else {

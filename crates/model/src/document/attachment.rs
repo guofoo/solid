@@ -105,6 +105,53 @@ impl Document {
         self.check_reference(sketch, target, "A sketch cannot follow a face that depends on that sketch. Pick a face below its feature.")
     }
 
+    /// The part an item belongs to: the top of the history that holds it (N-089: the window
+    /// asks this and never works it out). `None` for an item the document does not have.
+    pub fn part_of(&self, item: ItemId) -> Option<ItemId> {
+        self.item(item)?;
+        self.ancestor_ids(item).last()
+    }
+
+    /// The part a sketch's feature is joined to, cut from, drilled into or ribbed onto, the
+    /// feature, and the words for how. `None` for a sketch with nothing built from it, or whose
+    /// feature is a body of its own: a separate body, or the first feature of a part.
+    pub fn sketch_held_by_part(&self, sketch: ItemId) -> Option<(ItemId, ItemId, &'static str)> {
+        let feature = self.parent_of(sketch)?;
+        let (mut child, mut how) = (sketch, None);
+        for id in self.ancestor_ids(feature) {
+            let held = match &self.item(id)?.kind {
+                Kind::Combine { mode, inputs, .. } if inputs.first() != Some(&child) => Some(match mode {
+                    CombineMode::Union => "a boss of",
+                    CombineMode::Cut => "a cut in",
+                    CombineMode::Intersect => "an intersection with",
+                }),
+                Kind::Hole { sketch: Some(s), .. } if *s == child => Some("a hole in"),
+                Kind::Rib { sketch: s, .. } if *s == child => Some("a rib of"),
+                _ => None,
+            };
+            how = how.or(held);
+            child = id;
+        }
+        how.map(|how| (child, feature, how))
+    }
+
+    fn part_words(&self, part: ItemId) -> String {
+        self.part_name(part).or_else(|| self.item(part).map(|i| i.name.clone())).unwrap_or_default()
+    }
+
+    /// Whether Replace Reference may move this sketch onto a face of `target`: never onto a
+    /// face that depends on the sketch, and never off the part its feature is joined to, cut
+    /// from or drilled into. Every door into Replace Reference asks this before it changes
+    /// anything, and [`Document::attach_sketch`] asks it again.
+    pub fn check_sketch_move(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {
+        self.check_sketch_support(sketch, target)?;
+        let Some((part, feature, how)) = self.sketch_held_by_part(sketch) else { return Ok(()) };
+        if self.part_of(target) == Some(part) { return Ok(()); }
+        let name = self.part_words(part);
+        let feature = self.item(feature).map(|i| i.name.as_str()).unwrap_or_default();
+        Err(format!("{feature} is {how} {name}. Pick a flat face of {name}."))
+    }
+
     pub(crate) fn check_reference(&self, user: ItemId, target: ItemId, reason: &str) -> Result<(), String> {
         let mut todo = vec![target];
         let mut seen = HashSet::new();
@@ -130,7 +177,7 @@ impl Document {
         plane: Plane,
         local: Pose,
     ) -> Result<String, String> {
-        self.check_sketch_support(id, target)?;
+        self.check_sketch_move(id, target)?;
         if self.has_projected_part_references(id) {
             return Err("Release the projected part edges before moving this sketch onto a face.".into());
         }
@@ -183,11 +230,33 @@ impl Document {
         } else {
             text.push_str(&format!(". It is now on {}.", name.description));
         }
+        // Onto another part (check_sketch_move allowed it): say what the sketch is now.
+        let new_part = self.part_of(target).filter(|&part| {
+            self.sketch_stock(id).and_then(|(stock, _)| self.part_of(stock)) != Some(part)
+        });
+        let mut own_body = false;
+        if let Some(part) = new_part {
+            let part = self.part_words(part);
+            let separate = self.sketch_stock(id).is_some_and(|(_, separate)| separate);
+            match (self.parent_of(id), self.sketch_held_by_part(id)) {
+                (None, _) if separate => text.push_str(&format!(" A feature made from it is a separate body on {part}.")),
+                (None, _) => text.push_str(&format!(" It now belongs to {part}: a boss, a cut or a Hole made from it goes into {part}.")),
+                (Some(feature), None) => {
+                    own_body = true;
+                    match self.part_of(feature).filter(|&own| own != feature) {
+                        // The first feature of a part: the whole part goes along.
+                        Some(own) => text.push_str(&format!(" {} stays a part of its own, now on {part}.", self.part_words(own))),
+                        None => text.push_str(&format!(" {} stays a separate body, now on {part}.", self.item(feature).unwrap().name)),
+                    }
+                }
+                (Some(_), Some(_)) => {}
+            }
+        }
         self.change(id, |item| {
             let Kind::Sketch(sk) = &mut item.kind else {
                 unreachable!()
             };
-            let separate = sk.attachment.as_ref().map(|a| a.separate)
+            let separate = own_body || sk.attachment.as_ref().map(|a| a.separate)
                 .or_else(|| sk.fixed_stock.map(|(_, separate)| separate))
                 .or_else(|| item.plane_link.map(|link| link.separate)).unwrap_or(false);
             sk.attachment = Some(Box::new(SketchAttachment { target, grid, separate }));
