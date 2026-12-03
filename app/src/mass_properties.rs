@@ -334,13 +334,14 @@ fn the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives() {
     let solid = s.doc.solid_of(id).unwrap();
     s.root_builds.pending.insert(id);
     s.root_builds.retrying.insert(id);
-    assert_eq!(s.measure(s.doc.item(id).unwrap()), "checking exact geometry again");
+    assert_eq!(s.measure(s.doc.item(id).unwrap()), "checking exact geometry: the exact body is still being built");
     let preview = MeshEngine::mesh_only().build(&solid).unwrap();
     s.accept_body(id, Ok(preview));
-    assert!(s.measure(s.doc.item(id).unwrap()).ends_with("(checking exact geometry again)"));
+    assert!(s.measure(s.doc.item(id).unwrap()).ends_with("(checking exact geometry: the exact body is still being built)"));
     s.accept_body(id, MeshEngine::new().build(&solid));
     s.root_builds.finish(id);
     assert!(!s.measure(s.doc.item(id).unwrap()).contains("checking"));
+    assert!(!s.measure(s.doc.item(id).unwrap()).contains("still being built"));
 }
 
 #[cfg(test)]

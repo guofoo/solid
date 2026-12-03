@@ -27,6 +27,7 @@ pub struct Measure {
 }
 
 pub(crate) fn bounds(k: &Kernel, b: &mut Body) -> Result<([f64; 3], [f64; 3]), BrepError> {
+    let _stage = crate::cost::stage("query.bounds");
     let bbox = brep_bounding_box(k, b, true)?;
     Ok((arr(bbox.min()), arr(bbox.max())))
 }
@@ -36,6 +37,8 @@ pub(crate) fn centroid(k: &Kernel, b: &mut Body) -> Result<[f64; 3], BrepError> 
 }
 
 pub(crate) fn volume_centre(k: &Kernel, b: &mut Body) -> Result<(f64, [f64; 3]), BrepError> {
+    let mut stage = crate::cost::stage("query.volume_centre");
+    if let Some(s) = &mut stage { s.items(makepad_csg_brep::topology::brep::p1::faces(b, None).map_or(0, |f| f.len())); }
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
     let (volume, centre) = brep_volume_centroid(k, b, DISPLAY_ACCURACY, &attrs)?;
@@ -61,10 +64,13 @@ pub fn measure(k: &Kernel, b: &mut Body) -> Result<Measure, BrepError> {
 /// Volume and area alone (mm³, mm²), integrated to `accuracy` ([`measure`]'s are to 1e-6),
 /// without [`measure`]'s mass properties, bounds and counts.
 pub fn volume_area(k: &Kernel, b: &mut Body, accuracy: f64) -> Result<(f64, f64), BrepError> {
+    let _stage = crate::cost::stage("query.volume_area");
     Ok((volume(k, b, accuracy)?, brep_area(k, b, accuracy)?))
 }
 
 pub(crate) fn volume(k: &Kernel, b: &mut Body, accuracy: f64) -> Result<f64, BrepError> {
+    let mut stage = crate::cost::stage("query.volume");
+    if let Some(s) = &mut stage { s.items(makepad_csg_brep::topology::brep::p1::faces(b, None).map_or(0, |f| f.len())); }
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
     Ok(brep_volume(k, b, accuracy, &attrs)?)

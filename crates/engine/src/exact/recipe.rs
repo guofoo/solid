@@ -44,13 +44,6 @@ pub(super) fn placed(
 // Subtract the combined cutters in one pass over the stock. A balanced tree
 // keeps each intermediate union short for a large group of disjoint holes.
 fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeId, BuildError> {
-    fn unite(graph: &mut Graph, tools: &[NodeId]) -> Result<NodeId, BuildError> {
-        if let [only] = tools { return Ok(*only); }
-        let (a, b) = tools.split_at(tools.len() / 2);
-        let a = unite(graph, a)?;
-        let b = unite(graph, b)?;
-        node(graph, Op::Boolean {mode: g::BoolMode::Union}, &[a, b])
-    }
     if tools.is_empty() { return Ok(stock); }
     let group = unite(graph, tools)?;
     node(graph, Op::Boolean {mode: g::BoolMode::Difference}, &[stock, group])
@@ -80,6 +73,22 @@ fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter],
     let cluster = node(graph, Op::Extrude {sketch:g::Sketch::new(circles), plane:g::Plane::Xz, height, both:true}, &[])?;
     Ok(Some((placed(graph, cluster, origin, rotation, [1.;3])?, cluster)))
 }
+
+/// The union of `tools` as a balanced tree.
+fn unite(graph: &mut Graph, tools: &[NodeId]) -> Result<NodeId, BuildError> {
+    match tools {
+        [] => return Err(unsupported()),
+        [only] => return Ok(*only),
+        _ => {}
+    }
+    let (a, b) = tools.split_at(tools.len() / 2);
+    let a = unite(graph, a)?;
+    let b = unite(graph, b)?;
+    node(graph, Op::Boolean {mode: g::BoolMode::Union}, &[a, b])
+}
+
+/// Outlines of one sketch that lie apart, each its own prism (a plate of vent holes).
+const SEPARATE_OUTLINE_LIMIT: usize = 256;
 
 fn unsupported() -> BuildError {
     BuildError::new("This recipe requires the mesh backend.")
@@ -243,14 +252,30 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT {
-                        return Err(explain(format!("more than {} tools in the sketch", crate::EXACT_GROUP_LIMIT)));
+                    if simple.outlines.len() > SEPARATE_OUTLINE_LIMIT {
+                        return Err(explain(format!("more than {SEPARATE_OUTLINE_LIMIT} outlines in the sketch")));
                     }
                     if simple.outlines.len() != profile.outlines.len() {
                         return Err(explain("an outline crosses itself"));
                     }
                     let order = simple.separate_contours(stop)?.ok_or_else(|| explain("the sketch outlines touch or cross"))?;
-                    if order.first() == Some(&(0, 0)) && rectangle_bounds(&simple.outlines[0]).is_some() && order[1..].iter().all(|&(depth, i)|
+                    let apart = order.len() > 1 && order.iter().all(|&(depth, _)| depth == 0);
+                    if !apart && simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT {
+                        return Err(explain(format!("more than {} tools in the sketch", crate::EXACT_GROUP_LIMIT)));
+                    }
+                    if apart {
+                        // Outlines side by side (a grid of holes): each prism is named as in
+                        // a chain of unions, and a balanced tree joins them, so no union
+                        // checks a body of more than half the prisms but the last.
+                        let mut prisms = Vec::with_capacity(order.len());
+                        for &(_, i) in &order {
+                            let outline = crate::Profile { outlines: vec![simple.outlines[i].clone()] };
+                            let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                            origins.contours.insert(prism.0 as usize, i);
+                            prisms.push(prism);
+                        }
+                        unite(graph, &prisms)?
+                    } else if order.first() == Some(&(0, 0)) && rectangle_bounds(&simple.outlines[0]).is_some() && order[1..].iter().all(|&(depth, i)|
                         depth == 1 && matches!(simple.outlines[i], crate::Outline::Circle { .. })) {
                         let id = node(graph, op(profile.sketch_cancellable(stop)?), &[])?;
                         origins.whole_profiles.insert(id.0 as usize);

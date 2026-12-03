@@ -4,6 +4,7 @@ use makepad_csg_cad::{self as cad, sketch::shape_loop};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 mod fill;
+pub(crate) mod footprint;
 pub use fill::SketchFillCache;
 
 pub type P2 = [f64; 2];

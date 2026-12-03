@@ -108,8 +108,11 @@ fn grid_of_holes(columns: u32, rows: u32, spacing: [f64; 2], depth: Option<f64>)
     let n = f64::from(columns * rows);
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 3., depth).unwrap();
     assert_eq!(p.doc.hole_positions_text(hole).unwrap(), format!("At the {n} points of Sketch 1"));
-    // The display worker's final answer: it gives an exact build 5, 10 and 15 s of CPU.
-    let body = final_body(&p.doc, hole);
+    // The display worker's final answer: one exact build of up to 120 s of CPU.
+    let (body, cost) = solid_engine::exact_cost(|| final_body(&p.doc, hole));
+    eprintln!("{n} {} holes: exact={} cpu_s={:.1} booleans={} integrals={} faces={}",
+        if depth.is_some() { "blind" } else { "through" }, body.exact, cost.cpu.as_secs_f64(),
+        cost.booleans, cost.volume_integrals, cost.faces_integrated);
     let expected = W * H * D - n * PI * 1.5f64.powi(2) * depth.unwrap_or(H);
     assert!(body.exact, "{:?}", body.approximation_reason());
     assert!(close(body.volume, expected), "{} {expected}", body.volume);
@@ -137,11 +140,13 @@ fn final_body(doc: &Document, id: ItemId) -> Arc<Mesh> {
     }
 }
 
-/// One test, so the two builds do not share the machine with each other: each is checked
-/// on the display worker's final answer, which allows 5, 10 and then 15 s of CPU.
+/// One test, so the builds do not share the machine with each other: each is checked on
+/// the display worker's final answer, one exact build of up to 120 s of CPU.
 #[test]
 fn forty_blind_and_a_hundred_through_holes_stay_exact() {
     grid_of_holes(8, 5, [10., 10.], Some(3.));
     grid_of_holes(10, 10, [9., 5.5], None);
+    // A hundred blind holes ran out of the old 15 s; they take about 19 s and end exact.
+    grid_of_holes(10, 10, [9., 5.5], Some(3.));
 }
 

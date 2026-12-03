@@ -454,7 +454,7 @@ impl Mesh {
 
 impl Bindings {
     fn resolve_face(
-        &mut self, on: &crate::OnFace, hints: &[Hint],
+        &mut self, on: &crate::OnFace, hints: &[Hint], stop: &dyn Fn() -> bool,
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<sketch::ResolvedFace, BuildError> {
         let key = Arc::as_ptr(&on.source.recipe) as usize;
@@ -462,7 +462,7 @@ impl Bindings {
             prepared.clone()
         } else {
             let mut input = (*on.source.recipe).clone();
-            self.prepare(&mut input, hints, build)?;
+            self.prepare(&mut input, hints, stop, build)?;
             let prepared = Arc::new(input);
             self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
             prepared
@@ -509,24 +509,25 @@ impl Bindings {
         &mut self,
         s: &mut Solid,
         hints: &[Hint],
+        stop: &dyn Fn() -> bool,
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
             Solid::OnFace(on) => {
                 use crate::SketchPlaneUse;
-                let face = self.resolve_face(on, hints, build)?;
+                let face = self.resolve_face(on, hints, stop, build)?;
                 let mut frame = face.placed;
                 let mut usage = std::mem::take(&mut on.usage);
                 let reference_plane = matches!(usage, SketchPlaneUse::Reference { .. });
                 if let SketchPlaneUse::Reference { offset, other, local, usage: next } = usage {
-                    let other = other.map(|face| self.resolve_face(&face, hints, build).map(|f| f.placed)).transpose()?;
+                    let other = other.map(|face| self.resolve_face(&face, hints, stop, build).map(|f| f.placed)).transpose()?;
                     frame = frame.reference(offset, other)?.in_frame(local);
                     usage = *next;
                 }
                 self.placed_sketch = true;
                 match &mut usage {
-                    SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, build)?,
-                    SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, build)?,
+                    SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, stop, build)?,
+                    SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, stop, build)?,
                     _ => (),
                 }
                 if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {
@@ -544,11 +545,11 @@ impl Bindings {
                 }
                 *s = frame.place_feature(usage)?;
                 if matches!(s, Solid::SketchHoles(_)) {
-                    self.prepare(s, hints, build)?;
+                    self.prepare(s, hints, stop, build)?;
                 }
             }
             Solid::SketchHoles(holes) => {
-                self.prepare(&mut holes.stock, hints, build)?;
+                self.prepare(&mut holes.stock, hints, stop, build)?;
                 let mesh = build(&holes.stock, ResolveInput::Bounds)?.ok_or_else(|| {
                     BuildError::about_feature(&holes.feature, "its body could not be built.")
                 })?;
@@ -562,7 +563,7 @@ impl Bindings {
                 *s = solid;
             }
             Solid::Tagged { tag, solid } => {
-                self.prepare(solid, hints, build)?;
+                self.prepare(solid, hints, stop, build)?;
                 // Each hole of a sketch is named by its point, so a reference to one hole
                 // stays on it when another point is added or deleted.
                 if let Some(ids) = self.sketch_hole_points.take() {
@@ -584,8 +585,8 @@ impl Bindings {
                 }
             }
             Solid::ExtrudeUntil { stock, tool, mode, end } => {
-                self.prepare(stock, hints, build)?;
-                self.prepare(tool, hints, build)?;
+                self.prepare(stock, hints, stop, build)?;
+                self.prepare(tool, hints, stop, build)?;
                 let target = match end {
                     crate::ExtrusionLimit::ThroughAll => ResolveInput::Bounds,
                     crate::ExtrusionLimit::Next => ResolveInput::ExtrusionNext,
@@ -607,10 +608,12 @@ impl Bindings {
                     *mode,
                     end,
                     &mesh,
+                    stop,
+                    |result| build(result, ResolveInput::Exact),
                 )?;
             }
             Solid::DeferredRepeat { solid, repeat, owner } => {
-                self.prepare(solid, hints, build)?;
+                self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
                 let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
@@ -664,9 +667,9 @@ impl Bindings {
                 *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }
             Solid::Boolean { a, tools, .. } => {
-                self.prepare(a, hints, build)?;
+                self.prepare(a, hints, stop, build)?;
                 for b in tools {
-                    self.prepare(b, hints, build)?;
+                    self.prepare(b, hints, stop, build)?;
                 }
             }
             Solid::Placed { solid, .. }
@@ -677,7 +680,7 @@ impl Bindings {
             | Solid::Holes { solid, .. }
             | Solid::Shell { solid, .. }
             | Solid::Pattern { solid, .. }
-            | Solid::Mirror { solid, .. } => self.prepare(solid, hints, build)?,
+            | Solid::Mirror { solid, .. } => self.prepare(solid, hints, stop, build)?,
             _ => {}
         }
         Ok(())

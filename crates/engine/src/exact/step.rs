@@ -2,7 +2,7 @@
 mod geometry;
 mod topology;
 
-use crate::{Engine, MeshEngine, Solid, P3};
+use crate::{MeshEngine, Solid, P3};
 use makepad_csg_brep_model::BrepError;
 
 pub(super) const TOL: f64 = 1e-5;
@@ -167,23 +167,11 @@ impl StepFile {
         }
         let matrix = crate::placement_matrix(position, rotation);
         let mut engine = MeshEngine::new();
-        // The interactive builder retries a timed-out exact recipe. Do the same
-        // here so a body that settled on the second attempt can be exchanged.
-        let mut previous = None;
-        let mesh = crate::display_worker::refine_while_quiet(
-            |allowance| {
-                if let Some(exact) = &mut engine.exact {
-                    exact.exchange_steps = Some(Vec::new());
-                }
-                let result = match previous.take() {
-                    None => engine.build(solid),
-                    Some(preview) => engine.refine_for(solid, preview, allowance, &|| false),
-                };
-                previous = Some(result.clone());
-                result
-            },
-            || true,
-        )
+        // The same recipe with the same CPU as the display's exact build.
+        if let Some(exact) = &mut engine.exact {
+            exact.exchange_steps = Some(Vec::new());
+        }
+        let mesh = crate::display_worker::cut_off(engine.build_within(solid, crate::mesh_engine::LAST_ALLOWANCE))
         .map_err(|e| StepError::Omitted(StepOmission::Failed(e)))?;
         if !mesh.exact {
             let reason = mesh
