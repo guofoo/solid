@@ -82,6 +82,11 @@ impl App {
             message.push_str(". ");
             message.push_str(&reason)
         }
+        // Two solids of one product name are said once, as on any open (N-090).
+        if let Some(note) = crate::file_commands::repeated_names_note(&doc) {
+            message.push_str(". ");
+            message.push_str(&note);
+        }
         self.close_save_choices(cx);
         self.s.initial_link_target = None;
         self.s.path = None;

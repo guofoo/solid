@@ -61,7 +61,7 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         }
         let quiet = app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
             && !rows.iter().any(|r| r.ends_with("(checking)"))
-            && app.s.doc.roots().iter().filter(|r| app.s.failures.contains_key(&r.id))
+            && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
                 .all(|r| app.s.history.parts.contains_key(&r.id));
         if quiet { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
@@ -227,5 +227,85 @@ fn an_approximate_feature_in_the_middle_of_a_failing_round_never_reads_failed() 
     assert!(seen.iter().all(|(status, rows)| !status.contains(&format!("{mirror_name} failed"))
         && !rows.iter().any(|r| r.starts_with(&format!("{mirror_name} (failed")))), "{seen:#?}");
 }
+
+/// The reviewer's bracket: Sketch 1's closed profile replaced by a point: Extrude 1, the
+/// first solid, cannot build, and every sketch and plane on the part stands on it.
+fn bracket_without_its_first_profile() -> String {
+    let start = BRACKET.find(r#""next_ids": [7, 7, 12]"#).unwrap();
+    let tail = r#""outlines": [{"id": 1, "curves": [1, 2, 3, 4, 5, 6]}]"#;
+    let end = BRACKET.find(tail).unwrap() + tail.len();
+    format!("{}{}{}", &BRACKET[..start],
+        r#""next_ids": [2, 1, 1], "points": [{"id": 1, "at": [2.0, 3.0]}], "curves": [], "constraints": [], "outlines": []"#,
+        &BRACKET[end..])
+}
+
+fn waiting_rows(seen: &[(String, Vec<String>)]) -> Vec<String> {
+    seen.last().unwrap().1.iter().filter(|r| r.contains(" (waiting")).cloned().collect()
+}
+
+fn broken_bracket() -> (Cx, App) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(&bracket_without_its_first_profile()).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    (cx, app)
+}
+
+/// Line 6 of Sketch 1 taken out: the first solid's profile is open and Extrude 1 cannot build.
+fn break_first_profile(app: &mut App, cx: &mut Cx) {
+    app.s.doc.sketch_remove_curve(1, 6).unwrap();
+    app.document_changed(cx);
+}
+
+fn assert_one_failure_and_its_waiters(seen: &[(String, Vec<String>)]) {
+    assert_round(seen, &["Extrude 1"]);
+    let (status, failed) = last(seen);
+    assert_eq!(failed, ["Extrude 1 (failed)"], "{status}");
+    // The part's summary, or a row's own answer that names what it waits for: one failure.
+    let summary = status.contains("Extrude 1 failed. ") && status.contains("wait for it");
+    let waits = status.contains("waits for Extrude 1, which failed");
+    assert!((summary || waits) && !status.contains("other feature"), "{status}");
+    let waiting = waiting_rows(seen);
+    for name in ["Plane 1", "Sketch 2", "Sketch 3", "Sketch 4", "Mirror 1", "Hole 1"] {
+        assert!(waiting.contains(&format!("{name} (waiting for Extrude 1)")), "{name}: {waiting:?}");
+    }
+}
+
+#[test]
+fn a_first_solid_that_cannot_build_is_the_one_failure_and_what_stands_on_it_waits() {
+    // The reviewer's file: Sketch 1's profile replaced by a point.
+    let (mut cx, mut app) = broken_bracket();
+    assert_one_failure_and_its_waiters(&round(&mut app, &mut cx));
+    // The designer's bracket, its first profile opened, then repaired with Undo.
+    let (mut cx, mut app) = opened(BRACKET);
+    break_first_profile(&mut app, &mut cx);
+    assert_one_failure_and_its_waiters(&round(&mut app, &mut cx));
+    app.command(&mut cx, Command::Undo);
+    let seen = round(&mut app, &mut cx);
+    assert_round(&seen, &["Extrude 1"]);
+    let (status, failed) = last(&seen);
+    assert!(failed.is_empty() && waiting_rows(&seen).is_empty(), "{status} {seen:?}");
+}
+
+#[test]
+fn a_repair_by_undo_before_the_last_answer_and_a_second_part_that_is_fine() {
+    let (mut cx, mut app) = opened(BRACKET);
+    let other = app.s.doc.add(ShapeKind::Box);
+    app.document_changed(&mut cx);
+    assert_round(&round(&mut app, &mut cx), &[]);
+    let box_name = app.s.doc.item(other).unwrap().name.clone();
+    break_first_profile(&mut app, &mut cx);
+    let seen = round(&mut app, &mut cx);
+    assert_one_failure_and_its_waiters(&seen);
+    assert!(seen.last().unwrap().1.contains(&box_name), "the other part is fine: {seen:?}");
+    // Broken again, and repaired by Undo before its first answers are taken.
+    app.command(&mut cx, Command::Redo);
+    app.take_built(&mut cx);
+    app.command(&mut cx, Command::Undo);
+    let seen = round(&mut app, &mut cx);
+    assert_round(&seen, &["Extrude 1"]);
+    assert!(last(&seen).1.is_empty() && waiting_rows(&seen).is_empty(), "{seen:?}");
+}
+
 
 mod drafts;

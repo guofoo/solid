@@ -176,7 +176,7 @@ with opened(file('repair',[stock,tool,trim],11)) as w:
     w.toggle('Suppressed')
     w.press('Sketch 1 (failed)')
     w.sees('the top of Plate is gone')
-    w.sees('Extrude 1 (waiting)')
+    w.sees('Extrude 1 (waiting for ')
     w.view('Top')
     w.centre()
     w.sees('Picked: 1 face')

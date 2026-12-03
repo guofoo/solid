@@ -108,7 +108,7 @@ with opened(plate) as w:
     w.see('Mirror 1 failed and is left out. Every other feature of Part 1 is built')
     w.press('Shell 1')
     tree=w.see('button "Mirror 1 (failed)"')
-    assert '(waiting)' not in tree and all(f'button "{name}"' in tree for name in ['Hole 1','Fillet 1','Chamfer 1','Fillet 2','Shell 1'])
+    assert '(waiting' not in tree and all(f'button "{name}"' in tree for name in ['Hole 1','Fillet 1','Chamfer 1','Fillet 2','Shell 1'])
     w.volume(19685.304,.002)
     w.frame('01-mirror-failed-rest-built')
     data=w.save(plate,lambda d: next(i for i in d['items'] if 'combine' in i)['position'][0]==-8)

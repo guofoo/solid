@@ -1206,12 +1206,15 @@ impl Document {
         let mut assigned = HashMap::new();
         for item in order.into_iter().rev() {
             let mut copy = item.clone();
-            if let Some(name)=&mut copy.part_name { name.push_str(" copy"); }
+            // A copy's names go through the one check: "Box 1 copy", then "Box 1 copy 2".
+            let given: Vec<&str> = copies.iter().filter_map(|c: &Item| c.part_name.as_deref()).chain(copies.iter().map(|c| c.name.as_str())).collect();
+            if let Some(name) = &copy.part_name { copy.part_name = Some(self.free_name(&format!("{name} copy"), &given)); }
             for id in copy.input_ids_mut() {
                 *id = assigned[id];
             }
             if item.id == root.id {
-                copy.name.push_str(" copy");
+                let given: Vec<&str> = copies.iter().filter_map(|c: &Item| c.part_name.as_deref()).chain(copies.iter().map(|c| c.name.as_str())).collect();
+                copy.name = self.free_name(&format!("{} copy", item.name), &given);
                 copy.position[0] += GAP;
                 copy.position[2] += GAP;
             } else {
@@ -1268,11 +1271,41 @@ impl Document {
         let name = name.trim();
         let kept = self.item(id).ok_or("The row is no longer in the tree")?.name.clone();
         if name.is_empty() { return Err(format!("Name cannot be empty. Kept {kept}")); }
-        if self.items.iter().any(|item| item.id != id && item.name.trim() == name) {
+        if self.name_in_use(name, Some(RowName::Item(id))) {
             return Err(format!("Another row is named {name}. Each row needs a name of its own. Kept {kept}"));
         }
         self.rename(id, name);
         Ok(())
+    }
+
+    /// The names the tree shows, one per row: each part's heading, then every item's name
+    /// except an imported stock's, whose row is its part's heading.
+    /// A row is a part's heading (by its root) or an item's (by its id).
+    pub(crate) fn row_names(&self) -> Vec<(RowName, &str)> {
+        let imported: HashSet<ItemId> = self.part_stock_ids().into_iter().map(|(_, stock)| stock)
+            .filter(|id| self.item(*id).is_some_and(|i| matches!(i.kind, Kind::Imported(_)))).collect();
+        let headings = self.part_headings().iter().map(|(root, name)| (RowName::Heading(*root), name.as_str()));
+        let items = self.items.iter().filter(|i| !imported.contains(&i.id)).map(|i| (RowName::Item(i.id), i.name.as_str()));
+        headings.chain(items).collect()
+    }
+
+    /// The one check every row's name goes through (N-090; review I, finding 12): a rename,
+    /// a part's heading, a Duplicate's copy, an imported part. A name is in use when another
+    /// row reads it. Names are compared with the spaces at their ends taken off and their case
+    /// kept: "Box 1" and "box 1" read differently in the tree, and no name the program makes
+    /// differs from another only in case, so only a person typing it can make such a pair.
+    /// `own` is the row this name is for, which may keep it.
+    pub fn name_in_use(&self, name: &str, own: Option<RowName>) -> bool {
+        let name = name.trim();
+        self.row_names().into_iter().any(|(row, other)| Some(row) != own && other.trim() == name)
+    }
+
+    /// `wanted`, or the first of "<wanted> 2", "<wanted> 3" and on that no row reads and none
+    /// of `also` (names given in the same edit) is.
+    pub(crate) fn free_name(&self, wanted: &str, also: &[&str]) -> String {
+        let taken = |name: &str| self.name_in_use(name, None) || also.iter().any(|a| a.trim() == name.trim());
+        if !taken(wanted) { return wanted.to_owned(); }
+        (2..).map(|n| format!("{wanted} {n}")).find(|name| !taken(name)).unwrap()
     }
 
     /// Names that more than one row has, once each, as the second row of each is met. Files from before rows had
@@ -1280,8 +1313,8 @@ impl Document {
     pub fn repeated_names(&self) -> Vec<String> {
         let mut seen = HashSet::new();
         let mut repeated = Vec::new();
-        for item in &self.items {
-            let name = item.name.trim();
+        for (_, name) in self.row_names() {
+            let name = name.trim();
             if !seen.insert(name) && !repeated.iter().any(|r: &String| r == name) {
                 repeated.push(name.to_owned());
             }
@@ -1782,4 +1815,12 @@ fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3
         })
     };
     [side(min, max), side(max, min)]
+}
+
+/// A row of the tree, for the one check of its name: a part's heading (by the part's root)
+/// or an item's row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowName {
+    Heading(ItemId),
+    Item(ItemId),
 }
