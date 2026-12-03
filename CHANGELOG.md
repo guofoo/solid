@@ -22,6 +22,51 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
+## v0.33.6: a profile is tied to what it was drawn on (2026-12-03)
+
+- **A point placed on a curve stays on it.** Click a corner onto a line, a centreline, an
+  arc, a circle or the sketch's own Horizontal or Vertical axis, and the point is tied to
+  that curve (a Coincident relation, point on curve), in the same step: one Undo takes the
+  point and its relation together. A click near a sketch curve puts the point on it; an
+  axis takes a point only where the grid puts it on the axis (X or Y zero). This works for every click that places a point: each
+  corner of a Line chain, Point, the corners of a Rectangle and the centre of a Centre
+  Rectangle, the centre of a Circle, the ends of a Centreline and of an arc, the centres
+  of a Slot, and a point dragged onto a curve and let go. The shaft of the seventh by-hand
+  session now stays solid: its diameter from 20 to 30 reads 28,274.334 mm3, not a tube of
+  25,132.741.
+- **You see the relation before you click.** With the pointer on a curve, the curve lights
+  up and the status names it: "The point goes on the centreline Line 1", "on Line 3", "on
+  the Horizontal axis". Where two lines cross, the point is tied to both. Hold **Alt** to
+  place the point free, as for every other snap.
+- A relation that adds nothing is not made: a bottom line drawn along a horizontal
+  centreline gets its two ends tied to it and no Horizontal of its own, and the status
+  counts only what was made. If a tie would clash with what the sketch already holds, the
+  drawing is added without it and the status says so.
+- Older files open as they were. To tie an old profile to its centreline, press
+  **Coincident** and click a corner and the centreline: one step per corner.
+- **Fix works command first.** Press Fix with nothing selected, then click points or
+  curves: each click fixes what it lands on (a curve by its points), and Fix stays ready
+  for the next. Escape or Fix again leaves it.
+- **Undo stays in the open sketch.** While a sketch is open, Undo takes back that visit's
+  edits one at a time and then stops: "Sketch 1 is as it was opened. Finish Sketch before
+  undoing earlier steps". Redo likewise. After Finish Sketch, Undo reaches the earlier
+  steps again.
+- **Hole in the sketch.** The sketch toolbar has a Hole button: it finishes the sketch and
+  drills a Hole at its free-standing points, as Extrude and Revolve pressed in a sketch do.
+  A sketch without a point says so and stays open.
+
+**Known problems**
+
+- After Finish Sketch, each edit of the visit is still its own Undo step; the visit is not
+  taken back in one.
+- A point is tied only where it is placed. A point that moves onto a curve later (a
+  dimension edited, a relation added) is not tied; neither is a point that lands on a
+  line's middle (no Midpoint relation is made: the snap does not show the middle).
+- Fix on a circle fixes its centre, not its size.
+- When a dimension is changed, the solver may still move a centreline that nothing fixes,
+  carrying the tied profile with it: the part stays solid, but the axis can move. That is
+  the second half of decision N-093, in the sketch's solver.
+
 ## v0.33.5: a face keeps its name (2026-12-03)
 
 - Sketch on the base between the fins after cutting a slot flush with it. The face still

@@ -363,7 +363,7 @@ with opened(plate,'row') as w:
     w.press('Circle')
     w.click(*screen(w,stock,(-30,5,0),'Top',5))
     w.enter(0,'10')
-    w.expect('Added closed outline')
+    w.expect('Outline added: 1 coincident')
     w.press('Dimension')
     shift_click(w,screen(w,stock,(-60,5,5),'Top',5))
     w.expect('Dimension: click a sketch point')
