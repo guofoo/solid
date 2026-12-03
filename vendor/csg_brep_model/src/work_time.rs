@@ -35,8 +35,13 @@ impl WorkTime {
     /// Read only on the coordinator thread that started this recipe. The wall
     /// watchdog also bounds a kernel that never reaches a CPU checkpoint.
     pub fn expired(&self) -> bool {
-        let ns = thread_cpu_ns().saturating_sub(self.host_start) + self.worker_ns.load(Ordering::Relaxed);
-        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.wall_limit
+        self.spent() >= self.allowance || self.start.elapsed() >= self.wall_limit
+    }
+
+    /// The CPU this recipe has used so far, on its coordinator and on the kernel worker.
+    /// Read only on the coordinator thread that started it, as [`Self::expired`].
+    pub fn spent(&self) -> Duration {
+        Duration::from_nanos(thread_cpu_ns().saturating_sub(self.host_start) + self.worker_ns.load(Ordering::Relaxed))
     }
 
     pub fn allowance(&self) -> Duration { self.allowance }
@@ -90,6 +95,16 @@ mod tests {
         budget.wall_limit = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
         budget.worker_ns.store(5_000_000_000, Ordering::Relaxed);
         assert!(budget.expired(), "gate mode must still charge kernel CPU");
+    }
+    #[test]
+    fn spent_counts_the_coordinator_and_the_kernel_worker() {
+        let budget = WorkTime::new(Duration::from_secs(5));
+        budget.worker_ns.store(2_000_000_000, Ordering::Relaxed);
+        let spent = budget.spent();
+        assert!(spent >= Duration::from_secs(2) && spent < Duration::from_secs(5), "{spent:?}");
+        assert!(!budget.expired());
+        budget.worker_ns.store(5_000_000_000, Ordering::Relaxed);
+        assert!(budget.spent() >= Duration::from_secs(5) && budget.expired());
     }
     #[test]
     fn cpu_from_several_kernel_calls_is_charged_to_the_same_recipe() {

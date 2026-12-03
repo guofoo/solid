@@ -12,7 +12,11 @@ use std::sync::Arc;
 use std::time::Duration;
 use makepad_csg_brep_model::work_time::WorkTime;
 
+/// The CPU an exact build has before a person is told that it is still being built.
 pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
+/// The CPU a display build has in all, for a build that is truly stuck (N-081): a part
+/// that can be exact on a busy machine's slower cores is well inside it.
+pub(crate) const LAST_ALLOWANCE: Duration = Duration::from_secs(120);
 
 /// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
 /// smooth and keeps volumes within 1% of exact.
@@ -43,6 +47,10 @@ pub struct MeshEngine {
     pub(crate) exact: Option<crate::exact::Exact>,
     preview_first: bool,
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
+    /// Called (perhaps more than once) when an exact build has used `first_allowance` and
+    /// goes on.
+    pub(crate) long_build: Option<Arc<dyn Fn() + Send + Sync>>,
+    pub(crate) first_allowance: Duration,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
     meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool), (Arc<Mesh>, u64)>,
@@ -101,7 +109,12 @@ impl MeshEngine {
             std::thread::sleep(Duration::from_millis(5));
         }
         self.retired_wait = None;
-        let bounded_stop = || stop() || deadline.expired();
+        let long = self.long_build.clone().filter(|_| deadline.allowance() > self.first_allowance);
+        let first = self.first_allowance;
+        let bounded_stop = || {
+            if let Some(notice) = long.as_ref().filter(|_| deadline.spent() >= first) { notice(); }
+            stop() || deadline.expired()
+        };
         let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
@@ -258,12 +271,20 @@ impl MeshEngine {
         Ok(Arc::new(mesh))
     }
 
+    /// The exact body of `solid` with `allowance` of CPU time, or the reason it is not
+    /// exact: for a command-line tool or a test that must have the exact answer and measures
+    /// it in CPU time (N-078). The display worker begins with [`FIRST_ALLOWANCE`].
+    pub fn build_within(&mut self, solid: &Solid, allowance: Duration) -> Result<Arc<Mesh>,BuildError> {
+        let preview = self.build_preview(solid, &|| false);
+        self.refine_for(solid, preview, allowance, &|| false)
+    }
+
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         self.refine_for(solid, preview, FIRST_ALLOWANCE, stop)
     }
 
     pub(crate) fn refine_for(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
-        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
+        let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,preview.ok(),allowance,stop)?;
             trace(&mesh,started);
@@ -311,6 +332,8 @@ impl MeshEngine {
             exact: crate::exact::enabled().then(crate::exact::Exact::default),
             preview_first: false,
             retired_wait: None,
+            long_build: None,
+            first_allowance: FIRST_ALLOWANCE,
             evaluator: evaluator(),
             meshes: HashMap::new(),
             asked: HashSet::new(),
@@ -341,7 +364,7 @@ impl Engine for MeshEngine {
         if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
-        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
+        let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,None,FIRST_ALLOWANCE,stop)?;
             trace(&mesh,started);
@@ -407,11 +430,16 @@ fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &d
     }
 }
 
-fn trace(mesh: &Mesh, started: Option<std::time::Instant>) {
-    if let Some(started) = started {
+fn trace_start() -> Option<(std::time::Instant, u64)> {
+    std::env::var_os("SOLID_ENGINE_TRACE").map(|_| (std::time::Instant::now(), makepad_csg_brep_model::cost::process_cpu()))
+}
+
+fn trace(mesh: &Mesh, started: Option<(std::time::Instant, u64)>) {
+    if let Some((started, cpu)) = started {
         let backend = if mesh.exact { "exact" } else { "mesh" };
-        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3}",
-            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000.);
+        let cpu = makepad_csg_brep_model::cost::process_cpu().saturating_sub(cpu);
+        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3} process_cpu_ms={:.1}",
+            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000., cpu as f64 / 1e6);
     }
 }
 
