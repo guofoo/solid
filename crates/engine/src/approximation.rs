@@ -27,6 +27,15 @@ pub(crate) enum Approximation {
 }
 
 impl Approximation {
+    /// Why an exact build was given up for time, in a row's words; None when it was not.
+    pub(crate) fn given_up(&self) -> Option<&'static str> {
+        match self {
+            Self::TimedOut | Self::Stuck => Some("out of CPU time"),
+            Self::Watchdog => Some("stopped by the watchdog"),
+            _ => None,
+        }
+    }
+
     pub(crate) fn reason(&self) -> &str {
         match self {
             Self::General => "the exact kernel could not verify this shape",
@@ -37,7 +46,7 @@ impl Approximation {
             Self::Finish => "the exact finish could not be verified. Try a smaller size",
             Self::Shell => "the exact shell could not be verified. Try a thinner wall",
             Self::TimedOut => TIMEOUT,
-            Self::Watchdog => "the exact build stopped at its elapsed time limit. Save and reopen the part to try again",
+            Self::Watchdog => "the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again",
             Self::Stuck => STUCK,
             Self::MeshOnly => FORCED,
             Self::Panicked => "an internal error stopped the exact build",
@@ -68,6 +77,12 @@ impl Mesh {
     /// Plain words for the properties panel. A pending preview may have no reason yet.
     pub fn approximation_reason(&self) -> Option<&str> {
         self.approximation.get().map(Approximation::reason)
+    }
+
+    /// Why the exact build of this body was given up for time (out of CPU, or stopped by
+    /// the watchdog): Rebuild may finish it (N-088). None when it was not given up.
+    pub fn exact_given_up(&self) -> Option<&'static str> {
+        self.approximation.get().and_then(Approximation::given_up)
     }
 }
 

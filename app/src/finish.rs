@@ -86,6 +86,9 @@ pub(super) struct PendingModifier {
     repair: bool,
     modifier: Modifier,
     size: Option<f64>,
+    /// The names of the picks on the exact body shown when the command was pressed: what the
+    /// row keeps when the command's own check is given up for time (N-088).
+    names: Vec<Option<solid_engine::PickName>>,
 }
 
 impl PendingModifier {
@@ -415,6 +418,7 @@ impl State {
                 Part::Edge(i)=>mesh.edge_name_at(i as usize,p.point),
             }).collect();
         }
+        let names = tag.picks.clone();
         let solid = feature.tagged(tag);
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {
@@ -424,6 +428,7 @@ impl State {
             repair,
             modifier,
             size,
+            names,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
     }
@@ -438,9 +443,13 @@ impl State {
             return None;
         }
         let mesh = match result {
-            Ok(mesh) => mesh,
+            Ok(mesh) => Some(mesh),
+            // Time never decides whether a feature exists (N-088): a check given up for time
+            // still makes the row, and the part builds in the background as after any edit.
+            Err(err) if err.gave_up_for_time() && !pending.repair => None,
             Err(err) => return Some(err.message),
         };
+        let Some(mesh) = mesh else { return self.insert_modifier(pending, None) };
         if pending.repair {
             let pick = mesh.repaired_hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
             let mut notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
@@ -457,23 +466,34 @@ impl State {
             } else { self.accept_body(body,Ok(mesh)); }
             return Some(notice);
         }
+        self.insert_modifier(pending, Some(mesh))
+    }
+
+    /// The new row in one undo step, with the command's checked body when there is one.
+    fn insert_modifier(&mut self, pending: PendingModifier, mesh: Option<Arc<Mesh>>) -> Option<String> {
+        let body = pending.body;
         let hole = matches!(pending.modifier, Modifier::Hole(_));
+        let names = mesh.as_ref().map_or(pending.names, |mesh| mesh.captured.clone());
         self.doc.begin_group();
         let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body, pending.size));
-        if let Some(id) = id { self.doc.set_pick_names(id, mesh.captured.clone()); }
+        if let Some(id) = id { self.doc.set_pick_names(id, names); }
         self.doc.end_group();
         let Some(id) = id else { return Some("The feature could not be inserted here".into()) };
         // Wrapping the picked body changes its parent, but its local face geometry is identical.
-        if hole && self.root_builds.finalized.contains(&body) {
+        if let Some(mesh) = mesh.as_ref().filter(|_| hole && self.root_builds.finalized.contains(&body)) {
             if let Some(source) = self.bodies.get(&body).filter(|b| b.current) {
-                let input = self.named_hole_input(body, &source.mesh, &mesh);
+                let input = self.named_hole_input(body, &source.mesh, mesh);
                 self.hole_inputs.insert(body, input);
             }
         }
         self.selection = vec![id];
         self.picks.clear();
+        let name = self.doc.item(id)?.name.clone();
+        let Some(mesh) = mesh else {
+            return Some(format!("Created {name}. Its exact body is still being built"));
+        };
         self.accept_body(id, Ok(mesh));
-        Some(format!("Created {}", self.doc.item(id)?.name))
+        Some(format!("Created {name}"))
     }
 
     pub(super) fn sketch_face_query(&self, id: ItemId, sketch: &solid_model::Sketch) -> Option<SketchFaceQuery> {

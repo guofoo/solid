@@ -38,6 +38,37 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.32.1: the repairs for the fifth by-hand session (2026-12-02)
 
+- Time no longer decides whether a new feature exists (N-088). A new Hole, Fillet, Chamfer,
+  Shell, pattern, Mirror or Extrude Cut was checked by a command worker of its own that had
+  built nothing yet: it built the whole part again exactly (6 to 7 s of CPU on the vented
+  cover and the bearing cap) inside an allowance of 5 s, and the command was dropped with
+  "Exact geometry timed out" and no row. Now the command takes the exact bodies the display
+  worker has already built (a store of the accepted exact bodies, shared by the engines of
+  the window) for the names of what was picked, is checked on the triangle preview, and makes
+  its row; the exact body is built by the display worker as after any edit, under the one
+  allowance of 120 s of CPU, and the panel says it is still being built meanwhile. Measured
+  in CPU on the designer's parts: a Hole on the cover from 5.0 s and dropped to 0.7 s (the
+  command) and 1.5 s (the exact body, in the display worker); on the cap from 5.0 s and
+  dropped to 0.5 s and 2.1 s; the cover's Hole and Mirror of a Hole make their rows after
+  1.6 s of the window's CPU and end exact.
+- Should a command's check still be given up for time, a Hole, Fillet, Chamfer or Shell makes
+  its row anyway ("Created Hole 3. Its exact body is still being built").
+- A row whose exact build was given up says why: "(not exact: out of CPU time)", "(not exact:
+  stopped by the watchdog)", or "(failed: ...)" when there was no preview. Its menu (right
+  button) then offers **Rebuild**, which builds the part again afresh with a new allowance.
+  The words "Try the build again" and "Save and reopen the part to try again" now name Rebuild.
+- An Extrude Cut from a plane over one part is checked on the preview too; over several
+  parts it still needs exact bodies to choose its part, as before.
+- Known problems: N2 (a Hole's Up to Next with Reverse Direction into the knob's bore) is not
+  repaired in this branch. Measured: the knob's stock costs 25.6 s of CPU on a cold engine
+  (the unreversed hole then ends exact at 21,950.969); given that, the reversed hole is not a
+  search that does not end: it is refused in 9 ms by Up to Next's re-entry check ("meets the
+  side of Extrude 1 along Arc 1 again before the whole profile clears the curved face"),
+  which looks wrong for a drill entering a 12.5 mm round wall over a 3 mm bore; the window's
+  "timed out" came from a build with a 5 s allowance over that 25.6 s stock. Rebuild is in the row's menu only, not yet as a button beside the
+  row's state in the panel. A new row does not say "(building)" in the tree; the panel's
+  mass line does. A cut over several parts still runs its exact check on the command worker,
+  which can run out of its 5 s and say so in words.
 - N7, the knob's Revolve 1 "volume 38288.16 mm3" against 38,288.271: the body and the window
   were right and the hand figure was not. pi x 12187.5 is 38,288.160; Pappus from the saved
   sketch, the same integral a hundred times finer and the STEP file read back by the

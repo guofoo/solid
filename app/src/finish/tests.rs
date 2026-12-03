@@ -181,6 +181,26 @@ fn a_refused_modifier_returns_the_engine_reason_and_preserves_picks_history_and_
 }
 
 #[test]
+fn a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names() {
+    // N-088: time never decides whether a feature exists. Undo takes the row away in one step.
+    for tool in MODIFIERS {
+        let (mut s, b, mesh) = box_scene();
+        if matches!(tool, Finish::Hole | Finish::Shell) { pick_face(&mut s, b, top(&mesh), [1., 10., 2.]); }
+        let before = s.doc.items().to_vec();
+        let job = s.modifier_job(tool).unwrap();
+        let reply = Built { revision: job.revision, bodies: vec![(b, Err(solid_engine::BuildError::out_of_time()))] };
+        let message = s.finish_modifier(reply).unwrap();
+        assert!(message.starts_with("Created ") && message.ends_with("still being built"), "{message}");
+        let id = s.selection[0];
+        assert_ne!(id, b);
+        assert_eq!(s.doc.inputs_of(id)[0].id, b);
+        assert!(!s.bodies.contains_key(&id), "the display worker builds the new row");
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
 fn a_worker_reply_cannot_finish_an_older_command_or_a_different_pick() {
     let (mut s, b, _) = box_scene();
     let first = s.modifier_job(Finish::Fillet).unwrap();
