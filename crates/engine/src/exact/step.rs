@@ -165,7 +165,7 @@ impl StepFile {
         if let Some(exact) = &mut engine.exact {
             exact.exchange_steps = Some(Vec::new());
         }
-        let mesh = crate::display_worker::cut_off(engine.build_within(solid, crate::mesh_engine::LAST_ALLOWANCE))
+        let mesh = engine.build_within(solid, crate::mesh_engine::LAST_ALLOWANCE)
         .map_err(|e| StepError::Omitted(StepOmission::Failed(e)))?;
         if !mesh.exact {
             let reason = mesh

@@ -18,6 +18,7 @@ pub(crate) enum Approximation {
     Finish,
     Shell,
     TimedOut,
+    Watchdog,
     /// The display build used its last allowance.
     Stuck,
     MeshOnly,
@@ -36,6 +37,7 @@ impl Approximation {
             Self::Finish => "the exact finish could not be verified. Try a smaller size",
             Self::Shell => "the exact shell could not be verified. Try a thinner wall",
             Self::TimedOut => TIMEOUT,
+            Self::Watchdog => "the exact build stopped at its elapsed time limit. Save and reopen the part to try again",
             Self::Stuck => STUCK,
             Self::MeshOnly => FORCED,
             Self::Panicked => "an internal error stopped the exact build",
@@ -66,10 +68,6 @@ impl Mesh {
     /// Plain words for the properties panel. A pending preview may have no reason yet.
     pub fn approximation_reason(&self) -> Option<&str> {
         self.approximation.get().map(Approximation::reason)
-    }
-
-    pub(crate) fn exact_build_timed_out(&self) -> bool {
-        matches!(self.approximation.get(), Some(Approximation::TimedOut))
     }
 }
 

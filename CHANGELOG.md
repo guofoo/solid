@@ -11,6 +11,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   islands of the original part.
 - A partial Revolve checks its faces and volume against the sketch. A bore too
   close to the axis to preserve its inner wall now reads “about” and says why.
+- If an exact build stops at its elapsed time limit, the feature row tells you
+  to save and reopen the part to retry. Advice to simplify the feature appears
+  when the build has used its two minutes of processor time.
 - In **Line**, type a length and optional angle, then press Return to place the next
   segment. Keep typing or clicking along the same chain. Returning to the first
   corner closes the outline and keeps each typed dimension. Escape or double-click
