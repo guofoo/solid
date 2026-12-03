@@ -543,3 +543,69 @@ fn a_pattern_or_a_through_hole_can_precede_another_bore_entry() {
         near(build(&mut engine, &doc, second).volume, stock.volume - 3.*wall);
     }
 }
+
+#[test]
+fn a_slanted_cylinder_end_is_measured_to_the_extreme_of_its_true_ellipse() {
+    for scale in [1., 10.] {
+        let mut doc = Document::new();
+        let r = 10. * scale;
+        let c = cylinder(&mut doc, r, 60. * scale);
+        let slab = doc.add(ShapeKind::Box);
+        doc.set_shape(slab, Shape::Box { width: 20.*r, height: 10.*r, depth: 20.*r });
+        let turn = [11., 0., 23.];
+        let m = solid_engine::placement_matrix([0.;3], turn);
+        let n = m.map(|row| row[1]);
+        doc.set_rotation(slab, turn);
+        doc.set_position(slab, [-5.*r*n[0], -2.*r-5.*r*n[1], -5.*r*n[2]]);
+        let body = doc.combine(CombineMode::Cut, &[c, slab]).unwrap();
+        let mut engine = MeshEngine::new();
+        let stock = build(&mut engine, &doc, body);
+        let anchor = pick(&stock, [0., 0., r], [0., 0., 1.]);
+        let distance = 2.*r + r*n[0].hypot(n[2])/n[1];
+        assert!((anchor.location.from_end-distance).abs() <= 0.5e-6, "{} versus {distance}", anchor.location.from_end);
+        assert!(anchor.guide.end.contains("extreme"), "{}", anchor.guide.end);
+        let hole = doc.hole_on_cylinder(body, anchor, 2.).unwrap();
+        doc.set_hole(hole, 2., Some(3.));
+        let saved = doc.to_json();
+        assert!(saved.contains(r#""version": 42"#));
+        let opened = Document::from_json(&saved).unwrap();
+        let guide = opened.cylinder_hole_guide(hole, &stock).unwrap();
+        assert!(guide.rays[1][1][1].abs() <= 0.5e-6);
+        assert!(opened.unknown_fields().is_none());
+        let old_distance = if scale == 1. { 24.740762 } else { 247.40762 };
+        let old_bytes = saved.replace(r#""version": 42"#, r#""version": 38"#)
+            .replace(r#", "exact_end": true"#, "")
+            .replace(&format!(r#""from_end": {:?}"#, guide.measured.from_end), &format!(r#""from_end": {old_distance}"#));
+        let mut old = Document::from_json(&old_bytes).unwrap();
+        let before = old.cylinder_hole_guide(hole, &stock).unwrap();
+        // Version 38 used the lowest tessellated vertex. Reconstruct that original
+        // physical seat, independently of the new trim-curve calculation.
+        let face = stock.face_at([0., 0., r], [0., 0., 1.]).unwrap();
+        let legacy_low = stock.indices.chunks_exact(3).zip(&stock.face_of)
+            .filter(|(_, id)| **id == face).flat_map(|(tri, _)| tri)
+            .map(|&i| stock.positions[i as usize][1] as f64).fold(f64::INFINITY, f64::min);
+        assert!((before.rays[1][1][1] - (legacy_low + old_distance)).abs() < 0.00002);
+        assert!((before.measured.from_end - before.rays[1][1][1] - distance).abs() <= 0.5e-6);
+        assert!(old.use_other_cylinder_end(hole, &before));
+        let after = old.cylinder_hole_guide(hole, &stock).unwrap();
+        assert!((after.rays[1][1][1] - before.rays[1][1][1]).abs() < 1.1e-6);
+
+    }
+}
+
+#[test]
+fn from_end_between_two_fillets_uses_the_named_shoulders() {
+    let mut doc = Document::new();
+    let part = cylinder(&mut doc, 12., 40.);
+    let fillets = doc.fillet(part, 2., vec![[12.,-20.,0.],[12.,20.,0.]]).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = build(&mut engine, &doc, fillets);
+    let p = pick(&stock,[12., -5., 0.], [1., 0., 0.]);
+    assert_eq!(p.location.from_end,15.);
+    assert!((p.guide.span - 40.).abs() < 1e-9);
+    let h = doc.hole_on_cylinder(fillets,p.clone(),2.).unwrap();
+    assert!(doc.use_other_cylinder_end(h,&p.guide));
+    let g = doc.cylinder_hole_guide(h,&stock).unwrap();
+    assert_eq!(g.measured.from_end,25.);
+    assert_ne!(g.end,p.guide.end);
+}

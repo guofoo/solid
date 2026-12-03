@@ -354,7 +354,8 @@ impl App {
                     params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
-                    params.push(("From end", finish::cylinder_coordinate(place.from_end)));
+                    let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
+                    params.push(("From end", finish::cylinder_coordinate(from_end)));
                     params.push(("Angle", finish::cylinder_coordinate(place.angle)));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {

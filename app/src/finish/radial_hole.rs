@@ -115,8 +115,8 @@ pub(crate) fn edit_position(
     id: ItemId,
     index: usize,
     text: &str,
+    mut anchor: solid_engine::CylinderLocation,
 ) -> Option<String> {
-    let mut anchor = doc.cylinder_hole(id)?;
     let length = index == 2;
     let quantity = if length {
         Quantity::Length

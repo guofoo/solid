@@ -1,5 +1,6 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
+mod cylinder_ends;
 mod chains;
 mod drill;
 mod names;
@@ -555,6 +556,7 @@ impl Exact {
                 }
             }
             mesh.cylinder_frames = crate::radial_hole::frames(&mesh, &adjacent, stop)?;
+            cylinder_ends::complete(&mut mesh.cylinder_frames, worker, steps, stop)?;
         }
         mesh.volume = volume;
         mesh.area = area;
