@@ -323,7 +323,9 @@ impl State {
             let mesh = &shown.body.mesh;
             let members = shown.render.picking.member_count(part);
             let (geometry, outline, pending) = match old.remove(&(body_id, part)) {
-                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline, old.pending),
+                // An overlay made before the body's picking groups were ready drew nothing:
+                // make it again rather than keep the empty one (v0.34, lit edges of Edges).
+                Some(old) if Arc::ptr_eq(mesh, &old.mesh) && (old.geometry.is_some() || old.pending) => (old.geometry, old.outline, old.pending),
                 _ if members > inline => (None, None, true),
                 _ => {
                     inline -= members;
@@ -459,7 +461,9 @@ impl SolidViewport {
                     }
                 }
                 Part::Edge(_) => {
-                    self.draw_edge.depth_factor = bias;
+                    // A picked edge in an inside corner lies under the faces that meet there:
+                    // pull it further forward so it stays lit (v0.34, a Fillet's edges).
+                    self.draw_edge.depth_factor = if overlay.picked { PICKED_EDGE_DEPTH } else { bias };
                     self.draw_edge.model = model;
                     self.draw_edge.color = vec4(color.x, color.y, color.z, 1.);
                     self.draw_edge.params = vec4(width * px, 1., w, h);
@@ -472,6 +476,9 @@ impl SolidViewport {
 
 /// A face's outline is this fraction of an edge's width.
 const FACE_OUTLINE: f32 = 0.6;
+
+/// How far forward a picked edge is drawn, as a factor of its depth.
+const PICKED_EDGE_DEPTH: f32 = 1. - 4e-4;
 
 fn overlay_style(picked: bool) -> (Vec4f, f32, f32) {
     if picked {

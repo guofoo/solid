@@ -22,24 +22,66 @@ One entry per version: what a user can now do, and what is known not to work yet
   Sketch on Face, Point, then Hole. Direct drilling from a bore's inside is left out.
   A spot face and picking a different face for the From end datum are left out.
 
-**Known problems** (found by review J on the Hole's part of this version, in repair)
+- **Delete with what is built on it.** Select a feature that others are built on and press
+  Delete: a bar names everything that will go, in the tree's order, and asks, as in
+  "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them", with
+  **Delete 3** (how many rows go) and **Cancel**. While it asks, the tree marks every row
+  that would go; a long list names the first four and says how many more. Yes removes them
+  all in one step: one Undo brings back every row with its name, place and values, and Redo
+  removes them again. Cancel, Escape, or any other command while the bar asks deletes
+  nothing. A view (Fit, the standard views) does not end the question. Where what is built
+  on it only names its faces or edges, the bar also offers **Delete Cut 1 only**: Cut 1 goes
+  alone and what named its faces stays, shown as failed with its reason, to be repaired.
+- What counts as *built on*: a feature on a body that is gone (so the first feature of a
+  part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
+  feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted
+  feature, a feature or sketch whose lasting name of a face or edge names a face the deleted
+  rows made (also in another part: "Fillet 2 in Part 2"), and a sketch or a Mirror on a deleted
+  Plane. A feature that merely comes later stays and is rebuilt on what is left; if it no
+  longer finds its place it shows as failed with its reason. Delete with nothing built on it,
+  and Shift+Delete, work as before, without a question. Several selected rows ask once.
+- **A Fillet's or a Chamfer's edges can be changed.** Select it: the panel shows how many
+  edges it has and **Edges** (also **Edit Edges** in the row's menu). Press it: the view shows
+  the part as it was just before the feature, with its edges lit. Click an edge to add it,
+  a lit edge to take it away; the count follows each click, and what is under the pointer
+  is named before the click. The last edge stays ("A Fillet needs an edge, so Fillet 1 keeps
+  this one. Delete removes Fillet 1"). **Finish** or Return applies the new set as one edit
+  that one Undo takes back; **Cancel Edges** or Escape keeps the feature as it was. The added
+  edges keep lasting names as the first ones do. A set that cannot be built is applied and
+  shows the Fillet as failed with its reason, and Undo takes it back. Two Fillets can now be
+  made one: add the second one's edge to the first, then delete the second.
+- A lit edge in an inside corner now shows (it was drawn under the faces that meet there).
 
-- A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
-  from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
-  the pair.
-- On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
-  from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
-  where the number puts it and stays there.
-- A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
-  where the same hole into a cylinder is exact.
-- The error the window allows for an exact volume is too small for a part with two or
-  more holes drilled across each other's axes, or one drilled into a cylinder that was
-  turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
-  the window writes (three decimals) was seen to be wrong.
-- Replace Reference onto a face of another part moves the sketch and leaves its boss in
-  the first part, standing on the second (since v0.33.5 for a sketch on a named face).
-- An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
-  part in a thousand: "about 5,752" for 5,759.6.
+**Known problems**
+
+- Delete does not say beforehand which later features may fail: a feature that picked its
+  edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
+- The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
+  is deleted on its own (as before); it goes with the feature when the feature goes as
+  something built on another row.
+- Which rows Delete acts on, for a selection made in the view, is still worked out by the
+  window rather than asked of the document.
+- Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
+  be changed this way yet, and a feature cannot be dragged in the tree.
+- Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
+  or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
+  of a row whose edge a sketch in another part converted.
+- The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
+- Found by a review of the Hole's part of this version (review J, 2026-12-03), in repair:
+  - A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
+    from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
+    the pair.
+  - On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
+    from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
+    where the number puts it and stays there.
+  - A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
+    where the same hole into a cylinder is exact.
+  - The error the window allows for an exact volume is too small for a part with two or
+    more holes drilled across each other's axes, or one drilled into a cylinder that was
+    turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
+    the window writes (three decimals) was seen to be wrong.
+  - An approximate Revolve writes "about" to the whole mm3 where its facets allow about one
+    part in a thousand: "about 5,752" for 5,759.6.
 
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
@@ -83,6 +125,23 @@ The repairs of review I's findings in the ties of v0.33.6 (decision N-095).
 - **Undo at the history's limit says so.** After 200 steps in an open sketch, Undo says
   that the history's limit is reached and earlier steps of this visit can no longer be
   undone, instead of saying the sketch is as it was opened.
+
+## v0.33.12: Replace Reference stays in its part (2026-12-03)
+
+- **Replace Reference** (and **Use Pick**) on a sketch whose boss, cut, Hole or rib belongs
+  to a part now keeps the sketch on that part. A face of another part is refused, and
+  nothing changes: "Extrude 2 is a boss of Part 1. Pick a flat face of Part 1." Before, the
+  sketch moved and its boss went with it, standing on the other part as a lump of the
+  first (review J). A face of the same part, a copy made by its own Pattern included, is
+  taken as before. A copy made by **Duplicate** is another part.
+- A sketch with nothing built from it may still move to any part, and then belongs to it:
+  the status says "It now belongs to Part 2", and a boss, a cut or a Hole made from it
+  goes into Part 2. A sketch whose boss is a separate body takes its body along, and the
+  status says "Extrude 2 stays a separate body, now on Part 2".
+- A piece of a face that a cut or a change of size removes whole is called gone, not
+  split: "the top of Box 1, the piece beside the right of Box 2 is gone: a cut or a
+  change of size removed all of it". A piece that a cut divides still "has split". Either
+  way Solid asks for a pick.
 
 ## v0.33.11: the repairs for review H (2026-12-03)
 

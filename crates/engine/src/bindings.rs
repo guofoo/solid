@@ -104,6 +104,19 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         }
         _ => {}
     }
+    // A face still in several pieces, none of them beside any of the borders that told this
+    // piece from the others: the piece was removed whole. It is gone, not split (review J,
+    // finding 7). Borders every piece has (the face's own outer sides) tell nothing.
+    let border = |p: &PickName| p.ends.iter().flatten().map(|f| f.without_instances()).collect::<std::collections::BTreeSet<_>>();
+    if hits.1.is_none() && name.faces.len() == 1 && candidates().take(2).count() > 1 {
+        let common = candidates().map(|(_, p)| border(p)).reduce(|a, b| &a & &b).unwrap_or_default();
+        let own: std::collections::BTreeSet<_> = border(name).difference(&common).cloned().collect();
+        if !own.is_empty() && candidates().all(|(_, p)| border(p).is_disjoint(&own)) {
+            return Err(BuildError::missing_pick(format!(
+                "{} is gone: a cut or a change of size removed all of it. {split_help}", name.description,
+            )).with_feature(label));
+        }
+    }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
         BuildError::new(format!("{} has split. {split_help}", name.description))
     } else {
