@@ -144,7 +144,7 @@ impl<'a> Curves<'a> {
                 let direction = sub(centre, near);
                 let far = [centre[0] + direction[0], centre[1] + direction[1]];
                 let anchor = along(far, direction, (v * 0.12).clamp(1., 6.));
-                (anchor, format!("Ø{}", show_number(v)), guides::linear([near, far], anchor))
+                (anchor, format!("Ø{}", show_number(v)), guides::diameter(centre, anchor, 2. * length(direction)))
             }
             Angle(a, b, v) => {
                 let entry = self.geometry.arc_angle_rays(a, b);
