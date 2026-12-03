@@ -173,7 +173,7 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
     let base = a.doc.mirror(stepped, Plane3::Yz, 0., false).unwrap();
     a.doc.set_suppressed(base, true);
     let mut e = MeshEngine::new();
-    let m = e.build(&a.doc.solid_of(base).unwrap()).unwrap();
+    let m = e.build(&a.doc.tagged_solid_of(base).unwrap()).unwrap();
     a.accept_body(base, Ok(m.clone()));
     let (s, c) = 23_f64.to_radians().sin_cos();
     let n = [-s, c, 0.];

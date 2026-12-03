@@ -41,10 +41,9 @@ pub(crate) struct PendingFaceSketch {
 impl State {
     fn apply_face_sketch(&mut self, body: ItemId, sketch: Option<ItemId>, at: Prepared) -> Result<String, String> {
         let local = (at.position, at.rotation);
+        let (name, grid, plane) = at.support
+            .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
         if let Some(id) = sketch {
-            let (name, grid, plane) = at
-                .support
-                .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
             self.picks.clear();
             self.sketch_frames.remove(&id);
@@ -52,16 +51,13 @@ impl State {
         }
         let pose = solid_engine::placement_from_matrix(self.doc.world_matrix(body));
         let (p, r) = compose_placements(pose, local);
-        let fixed = at.support.is_none();
         self.doc.begin_group();
         let added = self
             .doc
             .add_sketch_placed(at.plane, p, r)
             .ok_or_else(|| "The sketch placement is invalid".to_string())
             .and_then(|id| {
-                if let Some((name, grid, plane)) = at.support {
-                    self.doc.attach_sketch(id, body, name, grid, plane, local)?;
-                }
+                self.doc.attach_sketch(id, body, name, grid, plane, local)?;
                 Ok(id)
             });
         self.doc.end_group();
@@ -74,13 +70,7 @@ impl State {
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
-        if fixed {
-            Ok(format!(
-                "{message}. This face has no lasting name. Its sketch plane is fixed."
-            ))
-        } else {
-            Ok(message)
-        }
+        Ok(message)
     }
 
     #[cfg(test)]
@@ -172,7 +162,7 @@ impl App {
                 self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            self.document_changed(cx);
+            if answer.is_ok() { self.document_changed(cx); }
             self.status(cx, &answer.unwrap_or_else(|e| e));
         } else {
             let mesh = current.mesh.clone();
@@ -225,6 +215,21 @@ mod tests {
         app.take_face_sketch(&mut cx);
         assert!(app.pending_face_sketch.is_none() && app.s.doc.items().len() == 1);
     }
+    #[test]
+    fn a_flat_face_without_a_lasting_name_never_creates_a_sketch_or_an_undo_step() {
+        let mut state = State::default();
+        let body = state.doc.add(ShapeKind::Box);
+        let mesh = MeshEngine::new().build(&state.doc.solid_of(body).unwrap()).unwrap();
+        let i = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+        let point = mesh.face_info[i].middle;
+        state.accept_body(body, Ok(mesh));
+        state.pick_part(Some(PickedPart { body, part: Part::Face(i as u32), point, normal: [0., 1., 0.] }), false);
+        let before = (state.doc.to_json(), state.doc.undo_description(), state.doc.revision());
+        assert!(state.sketch_on_face().unwrap_err().contains("lasting name"));
+        assert_eq!(before, (state.doc.to_json(), state.doc.undo_description(), state.doc.revision()));
+        assert!(state.editor.is_none());
+    }
+
     #[test]
     fn a_new_face_sketch_can_snap_to_its_first_corner_before_the_scene_worker_returns() {
         let mut s=State::default();
