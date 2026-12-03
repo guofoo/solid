@@ -201,6 +201,26 @@ fn a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names() 
 }
 
 #[test]
+fn a_timed_out_fillet_keeps_the_entered_radius_and_the_picked_edge_name() {
+    let (mut s, body, mesh) = box_scene();
+    let point = mesh.edge_info[0].middle;
+    let name = mesh.edge_name_at(0, point).unwrap();
+    s.pick_part(Some(PickedPart { body, part: Part::Edge(0), point, normal: [0.; 3] }), false);
+    let before = s.doc.items().to_vec();
+    let job = s.modifier_job_sized(Finish::Fillet, 3.).unwrap();
+    let reply = Built {
+        revision: job.revision,
+        bodies: vec![(body, Err(solid_engine::BuildError::out_of_time()))],
+    };
+    assert_eq!(s.finish_modifier(reply).as_deref(), Some("Created Fillet 1. Its exact body is still being built"));
+    let item = s.doc.item(s.selection[0]).unwrap();
+    assert!(matches!(item.kind, Kind::Fillet { radius: 3., .. }));
+    assert_eq!(item.pick_names, [Some(name)]);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
+}
+
+#[test]
 fn a_worker_reply_cannot_finish_an_older_command_or_a_different_pick() {
     let (mut s, b, _) = box_scene();
     let first = s.modifier_job(Finish::Fillet).unwrap();
