@@ -38,8 +38,9 @@ pub(crate) struct EdgeEdit {
     /// still in it, then added ones) the display edge it stands for there; `None` is lost.
     lit_on: Option<Arc<Mesh>>,
     found: Vec<Option<u32>>,
-    /// How many lost edges the status has named.
+    /// How many lost edges the status has named, and whether it has counted every edge.
     told_lost: usize,
+    told_every: bool,
 }
 
 impl EdgeEdit {
@@ -89,13 +90,16 @@ impl State {
         }).collect();
         self.edge_edit = Some(EdgeEdit {
             id, submitted: false, every: edges.every, out: vec![false; stored.len()], stored,
-            added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), told_lost: 0,
+            added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), told_lost: 0, told_every: false,
         });
         self.repair_view = Some(id);
         self.tool = Tool::Select;
         self.picks.clear();
         self.seed_edge_edit();
-        if let Some(edit) = self.edge_edit.as_mut() { edit.told_lost = edit.lost().len(); }
+        if let Some(edit) = self.edge_edit.as_mut() {
+            edit.told_lost = edit.lost().len();
+            edit.told_every = edit.lit_on.is_some();
+        }
         self.edges_line()
     }
 
@@ -165,11 +169,14 @@ impl State {
         self.edge_edit.as_ref().is_some_and(|e| !e.lost().is_empty())
     }
 
-    /// The status, once, when the body arrives and shows that an edge of the set is lost.
+    /// The status, once, when the body arrives after Edges was pressed and shows that an edge
+    /// of the set is lost, or how many edges "every edge" is.
     pub(crate) fn edge_edit_news(&mut self) -> Option<String> {
         let edit = self.edge_edit.as_mut()?;
         let lost = edit.lost().len();
-        if lost <= edit.told_lost { return None; }
+        let counted = edit.every() && !edit.told_every && edit.lit_on.is_some();
+        edit.told_every |= edit.lit_on.is_some();
+        if lost <= edit.told_lost && !counted { return None; }
         edit.told_lost = lost;
         Some(self.edges_line())
     }

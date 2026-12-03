@@ -321,7 +321,7 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         app.command(&mut cx, Command::EditEdges);
         let entered = status(&app, &cx);
         let words = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap().description;
-        assert!(entered.contains("1 lost") && entered.contains(&words) && entered.contains("Take Away Lost"), "{entered}");
+        assert!(entered.contains("1 lost") && entered.to_lowercase().contains(&words.to_lowercase()) && entered.contains("Take Away Lost"), "{entered}");
         assert!(app.s.picks.is_empty(), "nothing is lit in the lost edge's place");
         assert_eq!(count(&app, &cx), "1 edge, 1 lost");
         assert!(app.ui.widget(&cx, ids!(take_away_lost)).visible());
@@ -485,4 +485,38 @@ fn edges_chosen_then_the_part_resized_before_finish_follow_the_part() {
     assert!(status(&app, &cx).ends_with("now has 2 edges"), "{}", status(&app, &cx));
     let hand = 44. * 600. - 2. * 44. * (1. - PI / 4.);
     assert!(close(volume(&app.s.doc, f), hand), "{} against {hand}", volume(&app.s.doc, f));
+}
+
+/// Edges pressed before the body before the feature is drawn: when it arrives, the status
+/// counts every edge, or names an edge that is lost, once.
+#[test]
+fn the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let f = app.s.doc.fillet(b, 2., vec![]).unwrap();
+    app.s.selection = vec![f];
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).starts_with("Fillet 1 rounds every edge of its part. Click a lit edge"), "{}", status(&app, &cx));
+    exact_input(&mut app, b);
+    app.refresh_scene_selection(&mut cx);
+    assert!(status(&app, &cx).starts_with("Fillet 1 rounds every edge of its part: 12 edges."), "{}", status(&app, &cx));
+    app.status(&mut cx, "something else");
+    app.refresh_scene_selection(&mut cx);
+    assert_eq!(status(&app, &cx), "something else", "said once");
+    app.command(&mut cx, Command::CancelEdges);
+    // A rim whose Hole is gone, named when the body arrives.
+    let b = app.s.doc.add(ShapeKind::Box);
+    let h = app.s.doc.hole(b, 8., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    let m = MeshEngine::new().build(&app.s.doc.tagged_solid_of(h).unwrap()).unwrap();
+    let rim = [4., 10., 0.];
+    let g = app.s.doc.fillet(h, 1., vec![rim, TOP_BACK]).unwrap();
+    app.s.doc.set_pick_names(g, [rim, TOP_BACK].iter().map(|&p| m.edge_name(m.edge_at(p).unwrap() as usize)).collect());
+    assert!(app.s.doc.release(h));
+    app.s.bodies.clear();
+    app.s.selection = vec![g];
+    app.command(&mut cx, Command::EditEdges);
+    assert!(!status(&app, &cx).contains("lost"), "{}", status(&app, &cx));
+    exact_input(&mut app, b);
+    app.refresh_scene_selection(&mut cx);
+    assert!(status(&app, &cx).contains("2 edges, 1 lost") && status(&app, &cx).contains("Take Away Lost"), "{}", status(&app, &cx));
 }

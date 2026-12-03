@@ -62,9 +62,12 @@ impl FinishEdges {
     /// The status with edges whose names are gone: each is named, and how to take it out.
     pub fn status_lost(&self, count: usize, lost: &[String]) -> String {
         let [first, more @ ..] = lost else { return self.status(count) };
-        let gone = if more.is_empty() { format!("{first} is gone") } else { format!("{first} and {} more are gone", more.len()) };
-        format!("{}: {}. {gone}, and stays in the set as it was saved until Take Away Lost takes it out. {}",
-            self.name, Self::edit_count(count, lost.len()), Self::HOW)
+        let mut gone = if more.is_empty() { format!("{first} is gone") } else { format!("{first} and {} more are gone", more.len()) };
+        if let Some(c) = gone.get(..1) { gone.replace_range(..1, &c.to_uppercase()); }
+        let stays = if more.is_empty() { "it stays as saved until Take Away Lost takes it out" }
+            else { "they stay as saved until Take Away Lost takes them out, one a press" };
+        format!("{}: {}. {gone}; {stays}. Click an edge to add it, a lit edge to take it away; Return applies",
+            self.name, Self::edit_count(count, lost.len()))
     }
 
     /// The first edge taken away from a feature on every edge: said once, with what the set becomes.
@@ -116,7 +119,7 @@ impl FinishEdges {
     pub fn applied(&self, count: usize) -> String { format!("{} now has {}", self.name, edges(count)) }
     /// Finish applied, and the new set could not be built.
     pub fn applied_failed(&self, count: usize, reason: &str) -> String {
-        format!("{} now has {}, and it failed: {reason}. Undo takes the edit back", self.name, edges(count))
+        format!("{} now has {}, and it failed: {}. Undo takes the edit back", self.name, edges(count), reason.trim_end_matches('.'))
     }
 }
 
