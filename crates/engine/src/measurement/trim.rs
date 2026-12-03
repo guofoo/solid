@@ -188,7 +188,7 @@ impl Region {
         for &edge in edges {
             let first = *edge.points.first()?;
             let last = *edge.points.last()?;
-            boundaries.push(if edge.kind == "line" {
+            boundaries.push(if crate::repeat::straight_edge(edge) {
                 Boundary::Segment([first, last])
             } else if edge.kind == "circle" && norm2(sub(first, last)) < 1e-18 {
                 let circle = crate::repeat::circular_edge(&edge.points, std::iter::once(edge))?;
