@@ -361,7 +361,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::ExtrudeUntil { .. })) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = trace_start();
@@ -552,6 +552,7 @@ fn lower(
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
         Solid::SketchHoles(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
+        Solid::HoleToNext(_) => return Err(BuildError::new("Up to Next for a Hole needs an exact body.")),
         Solid::Rib { solid, path, thickness, flipped, include_stock } => {
             let stock = lower(graph, solid, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e|build_error(graph,e))?;
@@ -665,7 +666,8 @@ fn lower(
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let seed = if let Solid::Holes {seed,..}=solid {*seed} else {None};
             let along = matches!(solid, Solid::Holes { seed: None, .. });
-            let tools = shape.cutters(&input, *diameter, *depth, entries, seed, along, stop)?;
+            let ends = if let Solid::Holes { ends, .. } = solid { ends.as_slice() } else { &[] };
+            let tools = shape.cutters(&input, *diameter, *depth, ends, entries, seed, along, stop)?;
             let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
                 parts.iter().map(|part| {
                     let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,

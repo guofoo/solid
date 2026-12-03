@@ -106,7 +106,7 @@ impl Document {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
-        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None, reversed: false })
+        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None, reversed: false, to_next: false })
     }
     pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
         positive(radius)
@@ -136,6 +136,21 @@ impl Document {
         pick.is_valid() && self.change(id, |item| {
             if let Kind::Hole { at, sketch: None, .. } = &mut item.kind { *at = pick; }
         })
+    }
+
+    /// Whether the Hole goes Up to Next.
+    pub fn hole_to_next(&self, id: ItemId) -> Option<bool> {
+        match self.item(id)?.kind {
+            Kind::Hole { to_next, .. } => Some(to_next),
+            _ => None,
+        }
+    }
+
+    /// Up to Next (N-082, N-083), or back to the Hole's Blind depth or Through All. One undo
+    /// step; false when nothing changes.
+    pub fn set_hole_to_next(&mut self, id: ItemId, value: bool) -> bool {
+        self.hole_to_next(id).is_some_and(|v| v != value)
+            && self.change(id, |item| if let Kind::Hole { to_next, .. } = &mut item.kind { *to_next = value; })
     }
 
     pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {

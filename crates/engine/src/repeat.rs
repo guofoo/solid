@@ -30,7 +30,7 @@ impl Repeat {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_)))
+            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::HoleToNext(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
         }
@@ -127,25 +127,29 @@ impl Repeat {
                     })
                 }).collect::<Option<_>>()?,
             }),
-            Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at]),
-            Solid::Holes { solid, shape, diameter, depth, seed, picks } => self.holes(*solid, shape, diameter, depth, seed, &picks),
+            Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at], &[]),
+            Solid::Holes { solid, shape, diameter, depth, seed, picks, ends } => self.holes(*solid, shape, diameter, depth, seed, &picks, &ends),
             passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),
             error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
     }
 
-    fn holes(&self, solid: Solid, shape: crate::HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, entries: &[FacePick]) -> Option<Solid> {
+    fn holes(&self, solid: Solid, shape: crate::HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, entries: &[FacePick], ends: &[f64]) -> Option<Solid> {
         let place = |at| placed_pick(at, self.position, self.rotation);
         let mut picks = Vec::new();
+        // Each copy keeps the depth of the entry it copies.
+        let copies;
         match self.operation {
             RepeatOperation::Pattern { step, count } => {
+                copies = count as usize;
                 for i in 0..count {
                     let (position, rotation) = step.placement(i);
                     picks.extend(entries.iter().map(|&at| placed_pick(place(at), position, rotation)));
                 }
             }
             RepeatOperation::Mirror { plane, offset, keep } => {
+                copies = 1 + usize::from(keep);
                 let axis = mirror_axis(plane);
                 if keep { picks.extend(entries.iter().copied().map(place)); }
                 picks.extend(entries.iter().map(|&entry| {
@@ -156,6 +160,7 @@ impl Repeat {
                 }));
             }
             RepeatOperation::Across { face, keep } => {
+                copies = 1 + usize::from(keep);
                 if keep { picks.extend(entries.iter().copied().map(place)); }
                 picks.extend(entries.iter().copied().map(place).map(|at| {
                     use crate::display::{dot, sub};
@@ -167,7 +172,8 @@ impl Repeat {
             }
             _ => return None,
         }
-        Some(Solid::Holes { solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks })
+        let ends = ends.repeat(if ends.is_empty() { 0 } else { copies });
+        Some(Solid::Holes { solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks, ends })
     }
 }
 

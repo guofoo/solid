@@ -26,11 +26,12 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed } => (
+        Kind::Hole { source, spec, diameter, depth, at, sketch, reversed, to_next } => (
             "hole",
             format!(
-                r#""source": {source}, "diameter": {diameter:?}, "depth": {}, {}{}"#,
+                r#""source": {source}, "diameter": {diameter:?}, "depth": {}{}, {}{}"#,
                 depth.map_or_else(|| "null".into(), |d| format!("{d:?}")),
+                if *to_next { r#", "end": "next""# } else { "" },
                 match sketch {
                     // The holes are where the sketch's points are; no coordinates are stored.
                     Some(sketch) if *reversed => format!(r#""sketch": {sketch}, "reversed": true"#),
@@ -90,6 +91,12 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                 None => None,
                 Some(_) if version < super::SKETCH_HOLES_SINCE => return Err(format!("needs file version {} for a hole at the points of a sketch", super::SKETCH_HOLES_SINCE)),
                 Some(id) => Some(id.as_u64().ok_or("needs a sketch id for its hole positions")?),
+            },
+            to_next: match v.get("end") {
+                None => false,
+                Some(_) if version < super::HOLE_DIRECTION_SINCE => return Err(format!("needs file version {} for a hole Up to Next", super::HOLE_DIRECTION_SINCE)),
+                Some(end) if end.as_str() == Some("next") => true,
+                Some(_) => return Err("has a hole end that is not \"next\"".into()),
             },
             reversed: match v.get("reversed") {
                 None => false,

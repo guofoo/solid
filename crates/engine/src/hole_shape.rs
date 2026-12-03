@@ -91,18 +91,19 @@ impl HoleShape {
         mesh: &TriMesh,
         diameter: f64,
         depth: Option<f64>,
+        ends: &[f64],
         entries: &[FacePick],
         seed: Option<FacePick>,
         along: bool,
         stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
         let bounds = mesh.bounding_box();
-        self.cutters_at(diameter, depth, entries, seed, along, (bounds.max - bounds.min).length(),
+        self.cutters_at(diameter, depth, ends, entries, seed, along, (bounds.max - bounds.min).length(),
             |point, normal, along| if along { crate::finish::axis_start(mesh, point, normal) } else { crate::finish::hole_start(mesh, point, normal) }, stop)
     }
 
     pub(crate) fn cutters_at(
-        self, diameter: f64, depth: Option<f64>, entries: &[FacePick], seed: Option<FacePick>, along: bool,
+        self, diameter: f64, depth: Option<f64>, ends: &[f64], entries: &[FacePick], seed: Option<FacePick>, along: bool,
         span: f64, mut surface_at: impl FnMut(P3, P3, bool) -> Result<FacePick, BuildError>, stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
         // `along`: each entry is an axis (N-083), found on this body by itself, and the hole
@@ -114,9 +115,10 @@ impl HoleShape {
             let n = crate::finish::normal(s)?;
             Ok::<_, BuildError>(dot(sub(surface_at(s.point, n)?.point, s.point), n))
         }).transpose()?;
-        let length = depth.unwrap_or(span + 2.);
         let radius = diameter / 2.;
-        let recess = self.recess(diameter, depth)?;
+        // Up to Next gives each entry its own depth; a seat must fit within the shortest.
+        let shortest = ends.iter().copied().reduce(f64::min);
+        let recess = self.recess(diameter, shortest.or(depth))?;
         let mut locations = crate::finish::DrillLocations::default();
         let mut shafts = Vec::with_capacity(entries.len());
         let mut heads = Vec::new();
@@ -133,6 +135,7 @@ impl HoleShape {
                 if lift > 0. { clearance = clearance.min(span) + lift; }
             }
             locations.record(start, normal);
+            let length = ends.get(index).copied().or(depth).unwrap_or(span + 2.);
             let cutter = |bottom, top, length, extension| RoundCutter {
                 bottom,
                 top,

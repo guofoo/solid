@@ -122,6 +122,7 @@ impl SketchHoles {
             // their mirrored and patterned copies.
             seed: on_faces.then(|| picks[0]),
             picks,
+            ends: Vec::new(),
         };
         Ok((solid, ids))
     }
@@ -131,14 +132,14 @@ impl SketchHoles {
 /// which both backends find a remembered entry again (`finish::DRILL_AXIAL_TOLERANCE`).
 pub(crate) const ROUND_ENTRY_LIFT: f64 = 0.5;
 
-struct Hit {
-    face: u32,
-    point: P3,
+pub(crate) struct Hit {
+    pub face: u32,
+    pub point: P3,
 }
 
 /// Where the line through `p` along `drill` first enters `mesh`, coming from far away on
 /// the side `drill` comes from: the entering hit with the least parameter along the line.
-fn first_entry(mesh: &Mesh, p: P3, drill: P3) -> Option<Hit> {
+pub(crate) fn first_entry(mesh: &Mesh, p: P3, drill: P3) -> Option<Hit> {
     mesh.face_triangles().filter_map(|(face, [a, b, c])| {
         let normal = cross(sub(b, a), sub(c, a));
         let denom = dot(normal, drill);

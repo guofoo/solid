@@ -322,3 +322,110 @@ impl HoleAt for Document {
         (self, hole)
     }
 }
+
+// Up to Next (N-082): the drill goes through the wall it first enters and stops in the void
+// behind it. Over a drill of radius r entirely inside the bore's width, the material it
+// removes lies between the outer surface and the bore: S(R, r) - S(RB, r) for a centred drill
+// (closed form), the same integrals numerically off the centre line.
+
+fn up_to_next(t: &mut Tube, r: f64) -> ItemId {
+    let hole = t.doc.hole_at_sketch_points(t.tube, t.sketch, HoleSpec::default(), 2. * r, None).unwrap();
+    assert!(t.doc.set_hole_to_next(hole, true));
+    hole
+}
+
+#[test]
+fn an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore() {
+    let r = 3.;
+    for offset in [R + 15., R, R / 2.] {
+        let mut t = tube_under_plane(offset, &[[0., 0.]]);
+        let hole = up_to_next(&mut t, r);
+        let body = exact(&t.doc, hole);
+        let removed = steinmetz_half(R, r) - steinmetz_half(RB, r);
+        assert!(close(body.volume, tube_volume() - removed, 1e-7), "offset {offset}: {} {}", body.volume, tube_volume() - removed);
+    }
+    // The boss grows through its plane, then the bore grows: it still ends in the bore.
+    let mut t = tube_under_plane(R + 2., &[[0., 0.]]);
+    let hole = up_to_next(&mut t, r);
+    let outer = t.doc.inputs_of(t.tube)[0].id;
+    let inner = t.doc.inputs_of(t.tube)[1].id;
+    for (big, bore) in [(30., RB), (30., 14.)] {
+        t.doc.set_shape(outer, Shape::Cylinder { radius: big, height: L });
+        t.doc.set_shape(inner, Shape::Cylinder { radius: bore, height: L + 20. });
+        let body = exact(&t.doc, hole);
+        let tube = PI * (big * big - bore * bore) * L;
+        let removed = steinmetz_half(big, r) - steinmetz_half(bore, r);
+        assert!(close(body.volume, tube - removed, 1e-7), "{big} {bore}: {} {}", body.volume, tube - removed);
+    }
+    // Undo, Redo and the file keep it.
+    let text = t.doc.to_json();
+    assert!(text.contains("\"end\": \"next\"") && text.contains("\"version\": 33"), "{text}");
+    let reopened = Document::from_json(&text).unwrap();
+    assert_eq!(reopened.hole_to_next(hole), Some(true));
+    assert!(t.doc.set_hole_to_next(hole, false));
+    assert!(t.doc.undo());
+    assert_eq!(t.doc.hole_to_next(hole), Some(true));
+    assert!(t.doc.redo());
+    assert_eq!(t.doc.hole_to_next(hole), Some(false));
+}
+
+#[test]
+fn up_to_next_off_the_centre_line_from_below_and_mirrored() {
+    let r = 3.;
+    let x0 = 4.;
+    let removed = over_disc(R, r, x0, 0.) - over_disc(RB, r, x0, 0.);
+    let mut t = tube_under_plane(R + 10., &[[x0, 0.]]);
+    let hole = up_to_next(&mut t, r);
+    assert!(close(exact(&t.doc, hole).volume, tube_volume() - removed, 1e-7));
+    // A Mirror across the Right plane makes its twin, which ends in the bore too.
+    let mirror = t.doc.mirror_with_mode(hole, solid_engine::Plane3::Yz, 0., true, false).unwrap();
+    let body = exact(&t.doc, mirror);
+    assert!(close(body.volume, tube_volume() - 2. * removed, 1e-7), "{} {}", body.volume, tube_volume() - 2. * removed);
+    // From a plane below the part with Reverse Direction: the bottom wall, the same volume.
+    let mut t = tube_under_plane(-R - 10., &[[x0, 0.]]);
+    let hole = up_to_next(&mut t, r);
+    assert!(t.doc.set_hole_reversed(hole, true));
+    assert!(close(exact(&t.doc, hole).volume, tube_volume() - removed, 1e-7));
+}
+
+#[test]
+fn two_points_up_to_next_stop_each_at_their_own_wall() {
+    let r = 2.;
+    let mut t = tube_under_plane(R + 10., &[[0., 0.], [6., 10.]]);
+    let hole = up_to_next(&mut t, r);
+    let removed = steinmetz_half(R, r) - steinmetz_half(RB, r) + over_disc(R, r, 6., 0.) - over_disc(RB, r, 6., 0.);
+    let body = exact(&t.doc, hole);
+    assert!(close(body.volume, tube_volume() - removed, 1e-7), "{} {}", body.volume, tube_volume() - removed);
+}
+
+#[test]
+fn up_to_next_into_a_solid_block_is_refused_with_what_would_work() {
+    let mut doc = Document::new();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 40., height: 20., depth: 40. });
+    let datum = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 40. }, vec![]).unwrap();
+    let sketch = doc.add_sketch_on_plane(datum).unwrap();
+    doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
+    let hole = doc.hole_at_sketch_points(block, sketch, HoleSpec::default(), 4., None).unwrap();
+    assert!(doc.set_hole_to_next(hole, true));
+    assert_eq!(build(&doc, hole).unwrap_err(),
+        "Hole 1: Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth.");
+}
+
+#[test]
+fn a_hole_on_a_face_up_to_next_stops_in_the_cavity_under_it() {
+    // A 40 x 20 x 40 block with a 20 x 6 slot through it along Z, 3 below the middle... centred.
+    let mut doc = Document::new();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 40., height: 20., depth: 40. });
+    doc.set_position(block, [0.; 3]);
+    let slot = doc.add(ShapeKind::Box);
+    doc.set_shape(slot, Shape::Box { width: 20., height: 6., depth: 60. });
+    doc.set_position(slot, [0.; 3]);
+    let part = doc.combine(CombineMode::Cut, &[block, slot]).unwrap();
+    let hole = doc.hole(part, 4., Some(5.), solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    assert!(doc.set_hole_to_next(hole, true));
+    let body = exact(&doc, hole);
+    let solid = 40. * 20. * 40. - 20. * 6. * 40.;
+    assert!(close(body.volume, solid - PI * 4. * 7., 1e-9), "{}", body.volume);
+}

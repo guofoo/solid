@@ -527,6 +527,12 @@ impl Bindings {
                     self.prepare(s, hints, stop, build)?;
                 }
             }
+            Solid::HoleToNext(hole) => {
+                self.prepare(hole, hints, stop, build)?;
+                let mut hole = std::mem::replace(hole.as_mut(), Solid::Invalid("Missing hole.".into()));
+                hole_to_next(&mut hole, "Hole", stop, build)?;
+                *s = hole;
+            }
             Solid::SketchHoles(holes) => {
                 self.prepare(&mut holes.stock, hints, stop, build)?;
                 let mesh = build(&holes.stock, ResolveInput::Bounds)?.ok_or_else(|| {
@@ -806,6 +812,47 @@ impl Bindings {
         }
         self.hints.push(hint);
         Ok(())
+    }
+}
+
+/// Give a prepared Hole, or Hole at sketch points, the depth at which each drill leaves the
+/// first wall it enters (N-082, N-083), worked out on its exact stock.
+fn hole_to_next(
+    s: &mut Solid,
+    label: &str,
+    stop: &dyn Fn() -> bool,
+    build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
+) -> Result<(), BuildError> {
+    let refuse = |e: BuildError| if matches!(e.kind, crate::BuildErrorKind::Cancelled) { e } else { BuildError::about_feature(label, e.message) };
+    match s {
+        Solid::Tagged { tag, solid } => hole_to_next(solid, &tag.label.clone(), stop, build),
+        Solid::Placed { solid, .. } => hole_to_next(solid, label, stop, build),
+        Solid::Hole { solid, diameter, depth, at, .. } => {
+            let mesh = build(solid, ResolveInput::ExtrusionNext)?
+                .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;
+            let (_, start) = mesh.hole_entry(*at)
+                .ok_or_else(|| BuildError::about_feature(label, "The face is no longer at the stored point. Pick it again."))?;
+            let drill = crate::finish::normal(*at)?.map(|v| -v);
+            *depth = Some(crate::extrusion_end::drill_next_depth(&mesh, start.point, drill, *diameter / 2., stop).map_err(refuse)?);
+            Ok(())
+        }
+        Solid::Holes { solid, diameter, picks, seed, ends, .. } => {
+            let mesh = build(solid, ResolveInput::ExtrusionNext)?
+                .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;
+            let mut found = Vec::with_capacity(picks.len());
+            for &at in picks.iter() {
+                let drill = crate::finish::normal(at)?.map(|v| -v);
+                let start = if seed.is_none() {
+                    crate::sketch_holes::first_entry(&mesh, at.point, drill).map(|hit| hit.point)
+                } else {
+                    mesh.hole_entry(at).map(|(_, entry)| entry.point)
+                }.ok_or_else(|| BuildError::about_feature(label, "The hole axis no longer meets the body."))?;
+                found.push(crate::extrusion_end::drill_next_depth(&mesh, start, drill, *diameter / 2., stop).map_err(refuse)?);
+            }
+            *ends = found;
+            Ok(())
+        }
+        _ => Err(BuildError::about_feature(label, "Up to Next is for a Hole.")),
     }
 }
 

@@ -81,7 +81,7 @@ impl Document {
     pub fn hole_at_sketch_points(&mut self, body: ItemId, sketch: ItemId, spec: crate::HoleSpec,
         diameter: f64, depth: Option<f64>) -> Result<ItemId, String> {
         self.check_hole_sketch(body, sketch)?;
-        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch), reversed: false };
+        let kind = Kind::Hole { source: body, spec, diameter, depth, at: UNUSED_ENTRY, sketch: Some(sketch), reversed: false, to_next: false };
         if !kind.valid_modifier() || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
             return Err("The hole's sizes are not valid.".into());
         }

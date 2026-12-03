@@ -14,12 +14,14 @@ pub(super) fn cutters(
     shape: HoleShape,
     diameter: f64,
     depth: Option<f64>,
+    ends: &[f64],
     entries: &[FacePick],
     seed: Option<FacePick>,
     along: bool,
     stop: &dyn Fn() -> bool,
 ) -> Result<crate::hole_shape::Cutters, BuildError> {
     let entries = entries.to_vec();
+    let ends = ends.to_vec();
     worker.read_body_cancellable(steps, Some(stop), move |k, b| {
         let bounds = makepad_csg_brep::query::api_queries::brep_bounding_box(k, b, true)?;
         let span = (bounds.max() - bounds.min()).length();
@@ -33,6 +35,7 @@ pub(super) fn cutters(
         Ok(shape.cutters_at(
             diameter,
             depth,
+            &ends,
             &entries,
             seed,
             along,

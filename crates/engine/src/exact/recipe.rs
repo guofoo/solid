@@ -665,7 +665,8 @@ pub(super) fn lower(
             };
             let source = child(graph, body)?;
             let along = matches!(solid, Solid::Holes { seed: None, .. });
-            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, entries, seed, along, stop)?;
+            let ends = if let Solid::Holes { ends, .. } = solid { ends.clone() } else { Vec::new() };
+            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, &ends, entries, seed, along, stop)?;
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
             let make_cutter = |graph: &mut Graph,
