@@ -68,6 +68,29 @@ degrees made one by one; a hole opposite a flat (a D shaft); From end on a cylin
 between two fillets; the obround's other end and a slot (the hole from inside a slot's
 round end); Other end pressed twice quickly.
 
+5. **Up to Next into a clear conical bore is built (review I, finding 9).** A second
+   review (docs/notes/2026-12-03/review-i-claude-written-work.md, finding 9, and the
+   "guard" part of its probe ledger; `cone-generator.log` and `closed-forms.log` in
+   /private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/reviewI )
+   revolved a sleeve 10 long, outside radius 12, inside radius 5 + 0.2 y, and cut
+   radially from +X with a rectangle of 2 by 1 over y = 4 to 6: the two bore walls are at
+   least 11.55 apart across the whole tool, a blind stop at x = 0 gives 3,370.441128,
+   and Up to Next reports that the tool meets the wall again too soon. A half revolve,
+   with real generator edges beside the cut, is refused too (blind: 1,685.220564). A
+   cone's facets take the conservative whole-triangle branch in `first_wall.rs` (about
+   line 292) before the straight-trim check that was added for a hub's seam. It is a safe
+   refusal and a false one: a cone's generators are straight, and its exit can be worked
+   out by formula as a cylinder's is. Build it, exact, with volumes against the closed
+   forms the reviewer gives; every refusal that is right today stays.
+6. **A straight edge is straight at any size (the same review, "suspected").** The test
+   that takes a kernel edge of kind "line" as a straight trim
+   (`crates/engine/src/exact.rs` about lines 477 to 483, `crates/engine/src/repeat.rs`
+   `is_straight`, about line 360) accepted a line a million mm long with a bow of 0.005 mm
+   in its middle and rejects a bow of 0.0001 on a line of 10: its tolerance grows with
+   the length. The reviewer could not make a wrong body from it. Make the test an
+   absolute one, in the units the chord test beside it uses, and say what a "line" edge
+   whose points are not straight is then taken for (curved: the safe side).
+
 ## Not yours
 
 The same review found that the error allowed for an exact volume is too small for parts
@@ -106,7 +129,7 @@ included; `demos/v0.34.sh` five times; `demos/v0.26.sh`, `demos/v0.31.sh` and
 `demos/v0.32.sh` three times each; every other `demos/*.sh` once;
 `cargo test --release --offline --no-fail-fast`; `tools/gate/volumes.sh`; the facade's
 tests if you touched it (one of them waits fifteen minutes for a watchdog on purpose: let
-it). Timebox: about two and a half hours. Order: 1, 2, 4, 3. When time runs short, stop
+it). Timebox: about three hours. Order: 1, 2, 4, 5, 6, 3. When time runs short, stop
 at a clean commit and say what is done.
 
 ## What to hand back
