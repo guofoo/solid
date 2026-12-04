@@ -130,12 +130,19 @@ impl HoleShape {
                     "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
                     index + 1)) } else { e }
             })?;
+            let mut start = start;
             if along {
                 // An entry found along its axis (N-083) may be round and steep there: the
                 // drill reaches back to where it was put, outside the surface, and no further
                 // than across the part.
                 let lift = dot(sub(at.point, start), normal);
-                if lift > 0. { clearance = clearance.min(span) + lift; }
+                if lift > crate::hole_copies::along_window() {
+                    // No face where it was put (a copy over a pocket, a hole or a lower
+                    // step): the copy is its seed's drill moved, and begins where it was put
+                    // (`hole_copies`).
+                    start = at.point;
+                    clearance = clearance.min(span);
+                } else if lift > 0. { clearance = clearance.min(span) + lift; }
             }
             locations.record(start, normal);
             let length = ends.get(index).copied().or(depth).unwrap_or(span + 2.);

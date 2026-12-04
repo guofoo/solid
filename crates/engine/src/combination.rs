@@ -47,7 +47,7 @@ impl CombinationReport {
     }
 }
 
-fn same_volume(a: f64, b: f64, exact: bool) -> bool {
+pub(crate) fn same_volume(a: f64, b: f64, exact: bool) -> bool {
     let scale = a.abs().max(b.abs());
     let rounding = 128. * f64::EPSILON * scale;
     // The B-rep volume integral may be asked for a relative accuracy of 1e-9, so

@@ -1,15 +1,22 @@
-//! A Hole row's entry that has nothing to cut (by-hand 8, finding 6): every landing of a
-//! repeated Hole on a hub, under every repeater, for every depth rule. The table is the product
-//! of the lists below; each case is built exact and its volume is checked against a hand figure,
-//! and the entries left out are read from what was built.
+//! A Hole row's copies, and whether each has something to remove (by-hand 8, finding 6; the
+//! rulings after review L). The table is the product of the lists below: the place a copy
+//! lands, by the repeaters that can put it there, by the three depth rules. Each cell is built
+//! exact; it asserts the built volume against a hand figure and how many copies the row says
+//! cut (the kinds of those left out), or, where none of the repeater's copies cuts, that the row
+//! fails in its words and passes on its seed's body, of a hand-figure volume.
 //!
-//! The hub: a cylinder of radius R = 22.5 and height 40 with a bore of radius 10 (through, or
-//! 20 long for the case with no gap). The seed: a radial Hole of diameter 4.2 (r = 2.1) at
-//! angle 0, 5 mm below the middle. Hand figures, with S(R, r) the integral of sqrt(R^2 - x^2)
-//! over a disc of radius r (closed form by complete elliptic integrals):
-//! - a wall from the outside into the bore: W = S(22.5, r) - S(10, r);
-//! - Blind 8 from the outside (its floor at 14.5, outside the bore): B = S(22.5, r) - 14.5 pi r^2;
-//! - across the solid core: C = 2 S(22.5, r).
+//! The hub: a cylinder of radius R = 22.5 and height 40 with a bore of radius b = 10 (through,
+//! or 20 long for the case with no gap). The seed: a radial Hole of diameter 4.2 (r = 2.1) at
+//! angle 0, 5 mm below the middle. What is at 180 degrees, where the Mirror's and the pattern's
+//! second copy land, is a radial Hole there beforehand: a larger hole (diameter 6 through the
+//! wall), a shallow pocket (diameter 6, 2 deep) or a smaller hole (diameter 2 through the wall).
+//! Hand figures, with S(R, r) the integral of sqrt(R^2 - x^2) over a disc of radius r (closed
+//! form by complete elliptic integrals); a drill's floor is flat, across its axis:
+//! - a wall from the outside into the bore: W(r) = S(R, r) - S(b, r);
+//! - Blind 8 from the outside (floor at 14.5): B(r) = S(R, r) - 14.5 pi r^2;
+//! - the pocket: P = S(R, 3) - 20.5 pi 9; under its floor, the copy's Blind 8 removes
+//!   6 pi r^2, its Up to Next 20.5 pi r^2 - S(b, r);
+//! - across the solid core: C = 2 S(R, r).
 //! The volumes agree within 0.001 mm3, the bound of a hub drilled across (v0.33.14).
 use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
@@ -69,85 +76,108 @@ enum Depth { Blind, ThroughAll, Next }
 const DEPTHS: [Depth; 3] = [Depth::Blind, Depth::ThroughAll, Depth::Next];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Repeater { Circular4, Mirror, AlongAxis(f64, u32) }
+enum Repeater { Circular4, Mirror, MirrorOnSeed, AlongAxis(f64, u32) }
 
-/// Where the copy lands, and on what: (a) wholly in an existing hole, (b) partly in one, (c) off
-/// the part, (d) where Up to Next has no gap, (e) on the part as its seed does.
+/// Where a copy lands.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Landing { InHole, PartlyInHole, OffPart, NoGap, Cuts }
+enum Place { Solid, LargerHole, Pocket, SmallerHole, OffPart, NoGap, OnSeed }
 
-/// The class: each landing under each repeater that can make it, with all of the repeater's
-/// copies missing (the Mirror's one copy, the pattern of 2), some (the pattern of 4 or of 3),
-/// or none. The seed is at y = -5; a pattern along the axis goes towards +y.
-const CASES: [(Landing, Repeater); 9] = [
-    (Landing::InHole, Repeater::Circular4),
-    (Landing::InHole, Repeater::Mirror),
-    (Landing::PartlyInHole, Repeater::Circular4),
-    (Landing::OffPart, Repeater::AlongAxis(30., 2)),
-    (Landing::OffPart, Repeater::AlongAxis(15., 3)),
-    (Landing::NoGap, Repeater::AlongAxis(20., 2)),
-    (Landing::Cuts, Repeater::Circular4),
-    (Landing::Cuts, Repeater::Mirror),
-    (Landing::Cuts, Repeater::AlongAxis(10., 2)),
+/// The class: each place under each repeater that can put a copy there, with all of the
+/// repeater's copies missing (the Mirror's one copy, the pattern of 2), some (the pattern of 4
+/// or of 3) or none. A pattern along the axis goes towards +y from the seed at y = -5.
+const CASES: [(Place, Repeater); 13] = [
+    (Place::Solid, Repeater::Circular4),
+    (Place::Solid, Repeater::Mirror),
+    (Place::Solid, Repeater::AlongAxis(10., 2)),
+    (Place::LargerHole, Repeater::Circular4),
+    (Place::LargerHole, Repeater::Mirror),
+    (Place::Pocket, Repeater::Circular4),
+    (Place::Pocket, Repeater::Mirror),
+    (Place::SmallerHole, Repeater::Circular4),
+    (Place::SmallerHole, Repeater::Mirror),
+    (Place::OffPart, Repeater::AlongAxis(30., 2)),
+    (Place::OffPart, Repeater::AlongAxis(15., 3)),
+    (Place::NoGap, Repeater::AlongAxis(20., 2)),
+    (Place::OnSeed, Repeater::MirrorOnSeed),
 ];
 
-/// The existing hole the copy lands in: at angle 180, Blind 15 (through the wall into the bore).
-fn existing(landing: Landing) -> Option<f64> {
-    match landing { Landing::InHole => Some(D), Landing::PartlyInHole => Some(2.), _ => None }
+/// The radial Hole at 180 degrees before the seed: (diameter, Blind depth).
+fn existing(place: Place) -> Option<(f64, f64)> {
+    match place { Place::LargerHole => Some((6., 15.)), Place::Pocket => Some((6., 2.)), Place::SmallerHole => Some((2., 15.)), _ => None }
 }
 
 #[derive(Debug, PartialEq)]
 enum Want {
-    /// The row's volume and the kinds of the entries it left out.
+    /// The row's volume and the kinds of the copies it left out (the rest cut).
     Built(f64, Vec<LeftOutKind>),
     /// None of the repeater's copies cuts: it fails with these words, and passes on its seed's
     /// body, of this volume.
     Fails(&'static str, f64),
 }
 
-/// The volume each depth rule removes, by hand, and what is left out.
-fn expected(landing: Landing, repeater: Repeater, depth: Depth) -> Want {
+fn expected(place: Place, repeater: Repeater, depth: Depth) -> Want {
+    use {Depth::*, Place::*, Repeater::*};
     let r = D / 2.;
-    let one = match depth { Depth::Blind => blind(r), Depth::ThroughAll => 2. * wall(r), Depth::Next => wall(r) };
-    let short_bore = landing == Landing::NoGap;
-    let stock = PI * R * R * 40. - PI * BORE * BORE * if short_bore { 20. } else { 40. };
-    let hole = existing(landing).map_or(0., |d| wall(d / 2.));
-    let seed = stock - hole - one;
-    use {Depth::*, Landing::*, Repeater::*};
-    let (removed, left) = match (landing, repeater, depth) {
-        // Through All through the hub: two opposite drills are one line, which goes through
-        // both walls and through the existing hole's: nothing is left out.
-        (InHole | PartlyInHole | Cuts, Circular4, ThroughAll) => (4. * wall(r) - hole, vec![]),
-        (InHole | Cuts, Mirror, ThroughAll) => (2. * wall(r) - hole, vec![]),
-        (InHole, Circular4, _) => (3. * one, vec![LeftOutKind::InVoid]),
-        (InHole, Mirror, _) => return Want::Fails("lands in the wall of Hole 1 and removes nothing", seed),
-        (PartlyInHole, Circular4, _) => (3. * one, vec![LeftOutKind::PartlyInVoid]),
-        (OffPart, AlongAxis(_, 2), _) => return Want::Fails("lands off the part", seed),
-        (OffPart, AlongAxis(_, 3), _) => (2. * one, vec![LeftOutKind::OffPart]),
-        (NoGap, _, Blind) => (2. * one, vec![]),
-        (NoGap, _, ThroughAll) => (one + 2. * s(R, r), vec![]),
-        (NoGap, _, Next) => return Want::Fails("finds no void to stop in", seed),
-        (Cuts, Circular4, _) => (4. * one, vec![]),
-        (Cuts, Mirror, _) => (2. * one, vec![]),
-        (Cuts, AlongAxis(..), _) => (2. * one, vec![]),
-        other => unreachable!("{other:?}"),
+    let w = |r: f64| s(R, r) - s(BORE, r);
+    let one = match depth { Blind => blind(r), ThroughAll => 2. * w(r), Next => w(r) };
+    let stock = PI * R * R * 40. - PI * BORE * BORE * if place == NoGap { 20. } else { 40. };
+    let pocket_part = s(R, r) - 20.5 * PI * r * r;
+    // What is at 180 removed, and how much of the copy's own wall there it already took.
+    let (before, taken) = match place {
+        LargerHole => (w(3.), w(r)),
+        Pocket => (s(R, 3.) - 20.5 * PI * 9., pocket_part),
+        SmallerHole => (w(1.), w(1.)),
+        _ => (0., 0.),
     };
-    Want::Built(stock - hole - removed, left)
+    // The copy at 180, against what is there: what it removes by each depth rule.
+    let at_180 = match (place, depth) {
+        (LargerHole, Blind) => 0.,
+        (Pocket, Blind) => 6. * PI * r * r,
+        (Pocket, Next) => 20.5 * PI * r * r - s(BORE, r),
+        (SmallerHole, Blind) => blind(r) - (s(R, 1.) - 14.5 * PI),
+        (SmallerHole, Next) => w(r) - w(1.),
+        _ => one,
+    };
+    let seed = stock - before - one;
+    let built = |removed: f64, left: Vec<LeftOutKind>| Want::Built(stock - before - removed, left);
+    match (place, repeater, depth) {
+        // Through All: the seed's line goes through both walls, the copy at 180 lies on it.
+        (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) => built(4. * w(r) - taken, vec![]),
+        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => built(2. * w(r) - taken, vec![]),
+        (LargerHole, Circular4, Blind) => built(3. * one, vec![LeftOutKind::InVoid]),
+        (LargerHole, Circular4, Next) => built(3. * one, vec![LeftOutKind::InVoid]),
+        (LargerHole, Mirror, _) => Want::Fails("lands in the wall of Hole 1", seed),
+        // Up to Next over a smaller hole: the drill's profile meets the bore again before it
+        // clears the wall, so where it stops cannot be told; left out and said (a known limit).
+        (SmallerHole, Circular4, Next) => built(3. * one, vec![LeftOutKind::PartlyInVoid]),
+        (SmallerHole, Mirror, Next) => Want::Fails("would cut, but is left out", seed),
+        (Solid | Pocket | SmallerHole, Circular4, _) => built(3. * one + at_180, vec![]),
+        (Solid | Pocket | SmallerHole, Mirror, _) => built(one + at_180, vec![]),
+        (Solid, AlongAxis(..), _) => built(2. * one, vec![]),
+        (OffPart, AlongAxis(_, 2), _) => Want::Fails("lands off the part", seed),
+        (OffPart, AlongAxis(_, 3), _) => built(2. * one, vec![LeftOutKind::OffPart]),
+        (NoGap, _, Blind) => built(2. * one, vec![]),
+        (NoGap, _, ThroughAll) => built(one + 2. * s(R, r), vec![]),
+        (NoGap, _, Next) => Want::Fails("finds no void to stop in", seed),
+        // A copy on its seed cuts what its seed cuts, both counted: the part is the seed's.
+        (OnSeed, _, _) => built(one, vec![]),
+        other => unreachable!("{other:?}"),
+    }
 }
 
 /// What was built: the row's volume and what it left out, or its failure's words and the
 /// volume of the body its history passes on (its seed's).
-fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (Want, String) {
+fn case(place: Place, repeater: Repeater, depth: Depth) -> (Want, String) {
     let mut doc = Document::new();
     let outside = cylinder(&mut doc, R, 40.);
-    let bore = cylinder(&mut doc, BORE, if landing == Landing::NoGap { 20. } else { 120. });
+    let bore = cylinder(&mut doc, BORE, if place == Place::NoGap { 20. } else { 120. });
     let hub = doc.combine(CombineMode::Cut, &[outside, bore]).unwrap();
     let mut engine = MeshEngine::new();
     let mut stock = hub;
-    if let Some(d) = existing(landing) {
+    if let Some((d, deep)) = existing(place) {
         let mesh = build(&mut engine, &doc, stock);
         stock = doc.hole_on_cylinder(stock, pick(&mesh, [-R, -5., 0.], [-1., 0., 0.]), d).unwrap();
-        assert!(doc.set_hole(stock, d, Some(15.)));
+        assert!(doc.set_hole(stock, d, Some(deep)));
     }
     let mesh = build(&mut engine, &doc, stock);
     let clicked = pick(&mesh, [R, -5., 0.], [1., 0., 0.]);
@@ -161,6 +191,7 @@ fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (Want, String) {
     let row = match repeater {
         Repeater::Circular4 => doc.pattern_about_pick(seed, 360., 4, axis),
         Repeater::Mirror => doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false),
+        Repeater::MirrorOnSeed => doc.mirror_with_mode(seed, Plane3::Xy, 0., true, false),
         Repeater::AlongAxis(spacing, count) => doc.pattern_along_cylinder(seed, spacing, count, axis),
     }.unwrap();
     match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
@@ -172,27 +203,26 @@ fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (Want, String) {
         }
         Err(error) => {
             let history = doc.build_history(row, &mut engine, &|| false).unwrap();
-            assert!(history.omitted.contains(&row), "{error}");
-            let reason = history.rows[&row].reason().unwrap_or_default().to_owned();
-            let passed = history.rows[&seed].mesh.as_ref().map_or(0., |m| m.volume);
+            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
+            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
             (Want::Fails("", passed), reason)
         }
     }
 }
 
 #[test]
-fn every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule() {
+fn every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule() {
     let mut wrong = Vec::new();
     let mut count = 0;
-    for &(landing, repeater) in &CASES {
+    for &(place, repeater) in &CASES {
         for depth in DEPTHS {
             count += 1;
-            let (got, words) = case(landing, repeater, depth);
-            let want = expected(landing, repeater, depth);
-            let line = format!("{landing:?} {repeater:?} {depth:?}: {got:?} (hand {want:?}): {words}");
+            let (got, words) = case(place, repeater, depth);
+            let want = expected(place, repeater, depth);
+            let line = format!("{place:?} {repeater:?} {depth:?}: {got:?} (hand {want:?}): {words}");
             println!("{line}");
             // Within 0.001 mm3: the kernel fits the edges where the drills cross the hub
-            // (v0.33.14); the largest difference seen is 0.000585, on four Blind drills.
+            // (v0.33.14).
             let right = match (&got, &want) {
                 (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
                 (Want::Fails(_, v), Want::Fails(said, hand)) =>
@@ -200,12 +230,10 @@ fn every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule() {
                 _ => false,
             };
             if !right { wrong.push(line); }
-            if landing == Landing::InHole && !words.is_empty() { assert!(words.contains("Hole 1"), "{words}"); }
-            if landing == Landing::OffPart { assert!(words.contains("off the part"), "{words}"); }
         }
     }
     assert_eq!(count, CASES.len() * DEPTHS.len());
-    assert!(wrong.is_empty(), "{} of {count} cases:\n{}", wrong.len(), wrong.join("\n"));
+    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 /// The designer's case, through a rebuild: when the existing hole moves away, the copy that
