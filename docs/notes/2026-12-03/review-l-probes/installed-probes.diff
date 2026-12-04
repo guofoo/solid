@@ -1,226 +1,310 @@
-diff --git a/crates/model/src/document/delete_table.rs b/crates/model/src/document/delete_table.rs
-index 2a4dcfe2..defb3c11 100644
---- a/crates/model/src/document/delete_table.rs
-+++ b/crates/model/src/document/delete_table.rs
-@@ -324,3 +324,221 @@ fn the_table_by_every_route() {
-     assert!(only > 0);
-     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+diff --git a/app/src/edge_edit/tests.rs b/app/src/edge_edit/tests.rs
+index cb48fb44..fd849b56 100644
+--- a/app/src/edge_edit/tests.rs
++++ b/app/src/edge_edit/tests.rs
+@@ -733,3 +733,305 @@ fn edges_names_the_edge_under_the_pointer() {
+     let words = app.s.part_words(&at).unwrap();
+     assert!(status(&app, &cx).starts_with(&format!("Under the pointer: {words}. Fillet 1: 1 edge")), "{}", status(&app, &cx));
  }
 +
-+// ---- review L delete4 probes (throw-away) ----
-+fn l_box(d: &mut Document, w: f64, at: [f64; 3]) -> ItemId {
-+    let b = d.add(ShapeKind::Box);
-+    d.set_shape(b, crate::Shape::Box { width: w, height: w, depth: w });
-+    d.set_position(b, at);
-+    d.set_rotation(b, [0.; 3]);
-+    b
++// ---- review L probes (throw-away) ----
++fn l_preview(doc: &solid_model::Document, id: ItemId) -> Arc<Mesh> {
++    MeshEngine::mesh_only().build(&doc.tagged_solid_of(id).unwrap()).unwrap()
 +}
-+fn l_vol(d: &Document, id: ItemId) -> Option<f64> {
-+    MeshEngine::new().build_within(&d.tagged_solid_of(id)?, std::time::Duration::from_secs(900)).ok().map(|m| m.volume)
++fn l_names(m: &Mesh, pts: &[[f64; 3]]) -> Vec<Option<solid_engine::PickName>> {
++    pts.iter().map(|&p| m.edge_name(m.edge_at(p).unwrap() as usize)).collect()
 +}
-+/// Delete `del` as the window does (asked or not), print what was named, what went, the
-+/// receipt, dangling references, waits, root volumes, and the bytes after Undo.
-+fn l_delete(d: &mut Document, del: ItemId, alone: bool, tag: &str) {
-+    let json = d.to_json();
-+    let names: HashMap<ItemId, String> = d.items().iter().map(|i| (i.id, i.name.clone())).collect();
-+    let before_roots: Vec<(String, Option<f64>)> = d.roots().into_iter().filter(|r| r.is_body()).map(|r| (r.name.clone(), l_vol(d, r.id))).collect();
-+    let plan = d.delete_plan(&[del], &HashSet::new());
-+    let plan = match plan { Ok(p) => p, Err(e) => { println!("{tag}: plan refused: {e}"); return; } };
-+    let msg = if alone { d.delete_rows(&[del], &HashSet::new()).map(|r| r.1) }
-+        else if plan.asks() { d.delete_planned(&plan).map(|r| r.1) } else { d.delete_unasked(&[del], &HashSet::new()).map(|r| r.1) };
-+    let left: HashSet<_> = d.items().iter().map(|i| i.id).collect();
-+    let removed: Vec<_> = names.iter().filter(|(id, _)| !left.contains(id)).map(|(_, n)| n.clone()).collect();
-+    let mut dangling = vec![];
-+    for item in d.items() { for (k, o) in d.references_of(item.id) { if !left.contains(&o) { dangling.push(format!("{} {k:?}->{}", item.name, names[&o])); } } }
-+    let roots: Vec<(String, Option<f64>)> = d.roots().into_iter().filter(|r| r.is_body()).map(|r| (r.name.clone(), l_vol(d, r.id))).collect();
-+    let mut fails = vec![];
-+    for root in d.roots().into_iter().filter(|r| r.is_body()).map(|r| r.id).collect::<Vec<_>>() {
-+        let h = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
-+        for (id, r) in &h.rows { if r.failure.is_some() || r.waiting_for.is_some() { fails.push(format!("{} failure={:?} waits={:?}", names.get(id).cloned().unwrap_or_default(), r.failure, r.waiting_for)); } }
-+    }
-+    let undo = d.undo() && d.to_json() == json;
-+    println!("{tag}: asks={} question={:?} alone={:?}\n  receipt={msg:?}\n  removed={removed:?}\n  roots before={before_roots:?}\n  roots after={roots:?}\n  dangling={dangling:?}\n  failures={fails:?}\n  undo same bytes={undo}", plan.asks(), plan.question(), plan.alone_label());
++fn l_desc(doc: &solid_model::Document, f: ItemId) -> String {
++    let s = doc.finish_edges(f).unwrap();
++    format!("points={:?} names={:?}", s.points, s.names.iter().map(|n| n.as_ref().map(|n| n.description.clone())).collect::<Vec<_>>())
 +}
 +
++/// L1: while checking (preview after widening), the person clicks the real front/right edge,
++/// which the preview does not light. Then the exact body arrives, then Finish.
 +#[test]
-+fn l1_needs_body_by_hand() {
-+    // base 40 cube; slab 20 cube; maker 6 cube, all centred: inner = slab - maker = 7784; outer = 64000 - 7784 = 56216.
-+    for (tag, mode) in [("Cut-tool", CombineMode::Cut), ("Intersect-tool", CombineMode::Intersect)] {
-+        for alone in [false, true] {
-+            let mut d = Document::new();
-+            let base = l_box(&mut d, 40., [0.; 3]);
-+            let slab = l_box(&mut d, 20., [0.; 3]);
-+            let maker = l_box(&mut d, 6., [0.; 3]);
-+            let inner = d.combine(CombineMode::Cut, &[slab, maker]).unwrap();
-+            let outer = d.combine(mode, &[base, inner]).unwrap();
-+            println!("L1 {tag} alone={alone}: before outer={:?} (hand {})", l_vol(&d, outer), if mode == CombineMode::Cut { 56216. } else { 7784. });
-+            l_delete(&mut d, inner, alone, &format!("L1 {tag} alone={alone} delete inner Cut (hand after: {})", if mode == CombineMode::Cut { "56000 with the slab as tool" } else { "8000" }));
++fn l1_add_during_checking_the_edge_the_set_already_holds() {
++    use solid_model::Shape;
++    const FR: [f64; 3] = [20., 0., 15.];
++    const BB: [f64; 3] = [0., -10., -15.];
++    for commit in ["window", "meshonly"] {
++        let (mut cx, mut app) = widget_tree_without_a_window();
++        let b = app.s.doc.add(ShapeKind::Box);
++        let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
++        let names = l_names(&named, &[FR, BB]);
++        let f = app.s.doc.fillet(b, 1., vec![FR, BB]).unwrap();
++        app.s.doc.set_pick_names(f, names.clone());
++        app.s.doc.set_shape(b, Shape::Box { width: 60., height: 20., depth: 30. });
++        let hand = 60. * 20. * 30. - 80. * (1. - PI / 4.);
++        println!("L1 {commit} before v={} hand={hand}", volume(&app.s.doc, f));
++        app.s.accept_body(b, Ok(l_preview(&app.s.doc, b)));
++        app.s.selection = vec![f];
++        app.command(&mut cx, Command::EditEdges);
++        println!("L1 {commit} enter: {} | {} | lit={}", status(&app, &cx), count(&app, &cx), app.s.picks.len());
++        let s = click(&mut app, &mut cx, b, [30., 0., 15.]);
++        println!("L1 {commit} click real FR on preview: {s} | {}", count(&app, &cx));
++        app.s.accept_body(b, Ok(MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap()));
++        app.refresh_scene_selection(&mut cx);
++        println!("L1 {commit} exact arrives: {} | {} | lit={}", status(&app, &cx), count(&app, &cx), app.s.picks.len());
++        if commit == "meshonly" {
++            app.s.modifier_worker = Some(solid_engine::TaskWorker::new(Box::new(MeshEngine::mesh_only()), Box::new(|| {})).unwrap());
 +        }
++        app.command(&mut cx, Command::FinishEdges);
++        answered(&mut app, &mut cx);
++        println!("L1 {commit} finish: {} | saved {}", status(&app, &cx), l_desc(&app.s.doc, f));
++        let built = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).map(|m| m.volume);
++        println!("L1 {commit} build after: {built:?} hand={hand}");
++        let re = reopened(&app.s.doc);
++        println!("L1 {commit} reopened build: {:?}", MeshEngine::new().build(&re.tagged_solid_of(f).unwrap()).map(|m| m.volume));
 +    }
-+    // The tool's only feature: an Extrude-less case, a tool that is a Fillet on a box (a finish), and a tool that is a primitive Cut operand deleted.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let slab = l_box(&mut d, 20., [0.; 3]);
-+    let round = d.fillet(slab, 1., vec![[10., 10., 0.]]).unwrap();
-+    let outer = d.combine(CombineMode::Cut, &[base, round]).unwrap();
-+    println!("L1 finish-only-tool before outer={:?}", l_vol(&d, outer));
-+    l_delete(&mut d, round, false, "L1 the tool's only feature is a Fillet, deleted (hand after 56000)");
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let slab = l_box(&mut d, 20., [0.; 3]);
-+    let _outer = d.combine(CombineMode::Cut, &[base, slab]).unwrap();
-+    l_delete(&mut d, slab, false, "L1 the tool is a primitive with no feature, deleted");
 +}
 +
++/// L2: a stored point that, on the preview, lies on another edge than its name's. A notch cut
++/// into a plate; Chamfer its left/bottom edge and a far edge; the notch moved 8 to the left so
++/// that the stale point of the left/bottom edge lies on the notch's right/bottom edge.
 +#[test]
-+fn l2_seed_cells_built_by_hand() {
-+    // Seed by ToolBranch: a Mirror of the inner Cut, made before the outer Cut uses it.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let slab = l_box(&mut d, 10., [12., 0., 0.]);
-+    let maker = l_box(&mut d, 3., [12., 0., 0.]);
-+    let inner = d.combine(CombineMode::Cut, &[slab, maker]).unwrap();
-+    let mirror = d.mirror_with_mode(inner, Plane3::Yz, 0., true, false);
-+    println!("L2 seed-toolbranch mirror={mirror:?}");
-+    if let Some(m) = mirror {
-+        let outer = d.combine(CombineMode::Cut, &[base, m]);
-+        println!("L2 seed-toolbranch outer={outer:?} vol={:?} (hand 64000 - 2*(1000-27) = {})", outer.and_then(|o| l_vol(&d, o)), 64000. - 2. * 973.);
-+        l_delete(&mut d, inner, false, "L2 Seed by ToolBranch: delete the inner Cut (the Mirror's seed)");
-+    }
-+    // Seed by FinishBetween: Cut, Fillet on it, Mirror of the Fillet; delete the Cut.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 20., [15., 0., 0.]);
-+    let maker = l_box(&mut d, 4., [15., 10., 0.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    let round = d.fillet(cut, 1., vec![[25., -10., 0.]]).unwrap();
-+    let mirror = d.mirror_with_mode(round, Plane3::Yz, 0., true, false);
-+    println!("L2 seed-finish mirror={mirror:?} vol={:?}", mirror.and_then(|m| l_vol(&d, m)));
-+    l_delete(&mut d, cut, false, "L2 Seed by FinishBetween: delete the Cut under the mirrored Fillet");
-+}
-+
-+#[test]
-+fn l3_routes_the_lists_lack() {
-+    // A pattern of a Mirror (two repeats at once) of a Cut; delete the Cut.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    let mirror = d.mirror_with_mode(cut, Plane3::Yz, 0., true, false).unwrap();
-+    let row = d.pattern(mirror, PatternKind::Linear { axis: crate::Axis::Z, spacing: 8., count: 2 });
-+    println!("L3 pattern-of-mirror row={row:?} vol={:?}", row.and_then(|r| l_vol(&d, r)));
-+    l_delete(&mut d, cut, false, "L3 pattern of a Mirror: delete the Cut");
-+    // A suppressed finish between.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    let round = d.fillet(cut, 1., vec![[20., 20., 0.]]).unwrap();
-+    d.set_suppressed(round, true);
-+    let s = d.add_sketch(Plane::Xz);
-+    d.sketch_add(s, Outline::Rect { center: [0.; 2], size: [2.; 2] }).unwrap();
-+    d.change(s, |i| {
-+        if let Kind::Sketch(sk) = &mut i.kind { sk.attachment = Some(Box::new(crate::SketchAttachment { target: round, grid: GRID, separate: true })); }
-+        i.pick_names = vec![Some(PickName::new(vec![face(maker)], "a face of the cutter".into()))];
-+    });
-+    l_delete(&mut d, cut, false, "L3 suppressed Fillet between, sketch on the maker's face: delete the Cut");
-+    // A Duplicate of a part: delete a row of the original.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    let copies = d.duplicate(&[cut]);
-+    println!("L3 duplicate copies={copies:?}");
-+    l_delete(&mut d, cut, false, "L3 duplicate: delete the original Cut");
-+    // A moved part: the Cut at the top is moved in the world, then deleted.
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    d.set_position(cut, [30., 0., 0.]);
-+    d.set_rotation(cut, [0., 30., 0.]);
-+    let w_base = d.world_matrix(base);
-+    l_delete(&mut d, cut, false, "L3 moved part: delete its top Cut");
-+    let _ = w_base;
-+}
-+
-+#[test]
-+fn l4_moved_part_keeps_place() {
-+    let mut d = Document::new();
-+    let base = l_box(&mut d, 40., [0.; 3]);
-+    let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+    let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+    d.set_position(cut, [30., 0., 0.]);
-+    d.set_rotation(cut, [0., 30., 0.]);
-+    let before = d.world_matrix(base);
-+    d.delete_unasked(&[cut], &HashSet::new()).ok();
-+    let plan = d.delete_plan(&[cut], &HashSet::new()).ok();
-+    let _ = plan;
-+    let after = d.item(base).map(|_| d.world_matrix(base));
-+    println!("L4 base world before={before:?}\nL4 base world after ={after:?}");
-+}
-+
-+/// L5: before any delete, does each cell's part build, and does the cell's row itself build?
-+#[test]
-+fn l5_what_each_cell_builds_before_the_delete() {
-+    let mut rows_failing = 0; let mut total = 0;
-+    for entry in entries() {
-+        for way in Route::ALL {
-+            let Ok(mut b) = route(way) else { continue };
-+            let Ok((row, delete, expect)) = cell(entry, &mut b) else { continue };
-+            total += 1;
-+            let d = &b.d;
-+            let names: HashMap<ItemId, String> = d.items().iter().map(|i| (i.id, i.name.clone())).collect();
-+            let mut fails = vec![];
-+            let mut row_state = "not in a part's history".to_string();
-+            for root in d.roots().into_iter().filter(|r| r.is_body()).map(|r| r.id).collect::<Vec<_>>() {
-+                let h = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
-+                for (id, r) in &h.rows {
-+                    if *id == row { row_state = format!("failure={:?} waits={:?} mesh={}", r.failure.as_ref().map(|e| e.message.chars().take(70).collect::<String>()), r.waiting_for, r.mesh.is_some()); }
-+                    if r.failure.is_some() || r.waiting_for.is_some() { fails.push(names[id].clone()); }
-+                }
-+            }
-+            if row_state.starts_with("failure=Some") || row_state.contains("waits=Some") { rows_failing += 1; }
-+            println!("L5 {entry:?} by {way:?}: row {} ({expect:?}) delete {}: {row_state}; failing before: {fails:?}", names[&row], names[&delete]);
++fn l2_a_click_during_checking_on_the_edge_lit_at_a_stale_point() {
++    use solid_model::{CombineMode, Shape};
++    for action in ["click-lit", "none"] {
++        let (mut cx, mut app) = widget_tree_without_a_window();
++        let d = &mut app.s.doc;
++        let a = d.add(ShapeKind::Box);
++        d.set_shape(a, Shape::Box { width: 60., height: 10., depth: 30. });
++        d.set_position(a, [0.; 3]);
++        let c = d.add(ShapeKind::Box);
++        d.set_shape(c, Shape::Box { width: 8., height: 6., depth: 6. });
++        d.set_position(c, [0., 5., 15.]);
++        let cut = d.combine(CombineMode::Cut, &[a, c]).unwrap();
++        let old = MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();
++        let left_bottom = [-4., 2., 13.5];
++        let far = [0., -5., -15.];
++        let pts = vec![left_bottom, far];
++        let ns = l_names(&old, &pts);
++        println!("L2 names {:?}", ns.iter().map(|n| n.as_ref().map(|n| n.description.clone())).collect::<Vec<_>>());
++        let ch = d.chamfer(cut, 0.5, pts.clone()).unwrap();
++        d.set_pick_names(ch, ns.clone());
++        let v0 = volume(d, ch);
++        d.set_position(c, [-8., 5., 15.]);
++        let v1 = MeshEngine::new().build(&d.tagged_solid_of(ch).unwrap()).map(|m| m.volume);
++        println!("L2 {action} v before move={v0} after move build={v1:?}");
++        let prev = l_preview(&app.s.doc, cut);
++        let exact = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cut).unwrap()).unwrap();
++        println!("L2 preview stored_edges={:?}", prev.stored_edges(&pts, &ns, ([0.; 3], [0.; 3])));
++        println!("L2 exact stored_edges={:?}", exact.stored_edges(&pts, &ns, ([0.; 3], [0.; 3])));
++        println!("L2 edge at stale point on exact: {:?} name {:?}", exact.edge_at(left_bottom), exact.edge_at(left_bottom).and_then(|e| exact.edge_name(e as usize)).map(|n| n.description));
++        println!("L2 {action} stored after move, before Edges: {}", l_desc(&app.s.doc, ch));
++        let faces_before: Vec<_> = app.s.doc.finish_edges(ch).unwrap().names.iter().map(|n| n.as_ref().map(|n| format!("{:?}", n.faces))).collect();
++        let j_before = app.s.doc.to_json();
++        app.s.accept_body(cut, Ok(prev));
++        app.s.selection = vec![ch];
++        app.command(&mut cx, Command::EditEdges);
++        println!("L2 {action} enter: {} | {} | lit={}", status(&app, &cx), count(&app, &cx), app.s.picks.len());
++        if action == "click-lit" {
++            let s = click(&mut app, &mut cx, cut, left_bottom);
++            println!("L2 {action} click edge lit at stale point: {s}");
 +        }
++        app.s.accept_body(cut, Ok(exact.clone()));
++        app.refresh_scene_selection(&mut cx);
++        println!("L2 {action} exact: {} | {} | lit={}", status(&app, &cx), count(&app, &cx), app.s.picks.len());
++        app.command(&mut cx, Command::FinishEdges);
++        answered(&mut app, &mut cx);
++        println!("L2 {action} finish: {} | saved {}", status(&app, &cx), l_desc(&app.s.doc, ch));
++        println!("L2 {action} build after: {:?}", MeshEngine::new().build(&app.s.doc.tagged_solid_of(ch).unwrap()).map(|m| m.volume));
++        let faces_after: Vec<_> = app.s.doc.finish_edges(ch).unwrap().names.iter().map(|n| n.as_ref().map(|n| format!("{:?}", n.faces))).collect();
++        println!("L2 {action} same bytes={} same faces={} undo-able={}", j_before == app.s.doc.to_json(), faces_before == faces_after, app.s.doc.can_undo());
++        println!("L2 {action} faces before {:?}\nL2 {action} faces after  {:?}", faces_before, faces_after);
 +    }
-+    println!("L5 {rows_failing} of {total} cells' rows fail or wait before anything is deleted");
 +}
 +
-+/// L6: the whole part by its heading (Shift+Delete), while another part stands on its face and
-+/// projects its edge.
++/// L3: Undo and Redo of an Edges edit made with a mesh-only commit, and a new Fillet made with
++/// a mesh-only answer: are the names kept?
 +#[test]
-+fn l6_whole_part_by_heading_with_another_part_on_it() {
-+    for (tag, separate) in [("separate", true), ("joined", false)] {
-+        let mut d = Document::new();
-+        let base = l_box(&mut d, 40., [0.; 3]);
-+        let maker = l_box(&mut d, 4., [10., 20., 5.]);
-+        let cut = d.combine(CombineMode::Cut, &[base, maker]).unwrap();
-+        let s = d.add_sketch(Plane::Xz);
-+        d.sketch_add(s, Outline::Rect { center: [0.; 2], size: [2.; 2] }).unwrap();
-+        d.change(s, |i| {
-+            if let Kind::Sketch(sk) = &mut i.kind {
-+                sk.attachment = Some(Box::new(crate::SketchAttachment { target: cut, grid: GRID, separate }));
-+                sk.projected_sources.insert(9, Some(cut));
-+                sk.part_curves.push((9, None));
-+            }
-+            i.pick_names = vec![Some(PickName::new(vec![face(base)], "a face".into())), edge(base, base)];
-+        });
-+        let e = raw(&mut d, "Extrude 9", Kind::Extrude { sketch: s, height: 3., both: false, draft: 0. });
-+        let json = d.to_json();
-+        let headings: HashSet<ItemId> = [cut].into_iter().collect();
-+        let plan = d.delete_plan(&[cut], &headings);
-+        match plan {
-+            Err(e) => println!("L6 {tag}: plan refused {e}"),
-+            Ok(plan) => {
-+                let names: HashMap<ItemId, String> = d.items().iter().map(|i| (i.id, i.name.clone())).collect();
-+                let msg = if plan.asks() { d.delete_planned(&plan).map(|r| r.1) } else { d.delete_unasked(&[cut], &headings).map(|r| r.1) };
-+                let left: HashSet<_> = d.items().iter().map(|i| i.id).collect();
-+                let removed: Vec<_> = names.iter().filter(|(id, _)| !left.contains(id)).map(|(_, n)| n.clone()).collect();
-+                let mut dangling = vec![];
-+                for item in d.items() { for (k, o) in d.references_of(item.id) { if !left.contains(&o) { dangling.push(format!("{} {k:?}->{}", item.name, names[&o])); } } }
-+                let sketch_now = d.item(s).and_then(|i| i.sketch().map(|sk| (sk.attachment.as_ref().map(|a| a.target), sk.projected_sources.clone())));
-+                println!("L6 {tag}: asks={} q={:?}\n  receipt={msg:?}\n  removed={removed:?} extrude stays={}\n  sketch now (attachment target, projections)={sketch_now:?}\n  dangling={dangling:?}\n  undo same bytes={}", plan.asks(), plan.question(), left.contains(&e), d.undo() && d.to_json() == json);
-+            }
-+        }
++fn l3_undo_redo_and_a_new_fillet_keep_names() {
++    use solid_model::Shape;
++    const FR: [f64; 3] = [20., 0., 15.];
++    const BB: [f64; 3] = [0., -10., -15.];
++    let (mut cx, mut app) = widget_tree_without_a_window();
++    let b = app.s.doc.add(ShapeKind::Box);
++    let named = exact_input(&mut app, b);
++    let names = l_names(&named, &[FR, BB]);
++    let f = app.s.doc.fillet(b, 1., vec![FR, BB]).unwrap();
++    app.s.doc.set_pick_names(f, names.clone());
++    let j0 = app.s.doc.to_json();
++    app.s.modifier_worker = Some(solid_engine::TaskWorker::new(Box::new(MeshEngine::mesh_only()), Box::new(|| {})).unwrap());
++    app.s.selection = vec![f];
++    app.command(&mut cx, Command::EditEdges);
++    click(&mut app, &mut cx, b, FR);
++    app.command(&mut cx, Command::FinishEdges);
++    answered(&mut app, &mut cx);
++    println!("L3 after edit: {}", l_desc(&app.s.doc, f));
++    let j1 = app.s.doc.to_json();
++    app.command(&mut cx, Command::Undo);
++    println!("L3 undo same bytes as before={} : {}", app.s.doc.to_json() == j0, l_desc(&app.s.doc, f));
++    app.command(&mut cx, Command::Redo);
++    println!("L3 redo same bytes as after={} : {}", app.s.doc.to_json() == j1, l_desc(&app.s.doc, f));
++    app.s.doc.set_shape(b, Shape::Box { width: 40., height: 28., depth: 38. });
++    let hand = 40. * 28. * 38. - 40. * (1. - PI / 4.);
++    println!("L3 resized: {:?} hand={hand}", MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).map(|m| m.volume));
++}
++#[test]fn i3_named_edge_on_a_resized_preview(){
++ let(mut cx,mut app)=widget_tree_without_a_window();let b=app.s.doc.add(ShapeKind::Box);
++ let exact=exact_input(&mut app,b);
++ let pts=vec![[20.,0.,15.],[0.,-10.,-15.]];let ns=pts.iter().map(|p|exact.edge_name(exact.edge_at(*p).unwrap() as usize)).collect::<Vec<_>>();let f=app.s.doc.fillet(b,1.,pts.clone()).unwrap();app.s.doc.set_pick_names(f,ns.clone());
++ app.s.doc.set_shape(b,solid_model::Shape::Box{width:60.,height:20.,depth:30.});
++ if let Some(dir)=std::env::var_os("I3_FIXTURES"){app.s.doc.save(&std::path::PathBuf::from(dir).join("widened-filleted.solid")).unwrap();}
++ let tagged=app.s.doc.tagged_solid_of(b).unwrap();let good=MeshEngine::new().build(&tagged).unwrap();let preview=MeshEngine::mesh_only().build(&tagged).unwrap();
++ let before=volume(&app.s.doc,f);println!("PERMANENT names={:?} preview_named={} exact_matches={:?} preview_matches={:?} before={before}",ns.iter().map(|n|&n.as_ref().unwrap().description).collect::<Vec<_>>(),preview.has_named_topology(),good.stored_edges(&pts,&ns,([0.;3],[0.;3])),preview.stored_edges(&pts,&ns,([0.;3],[0.;3])));
++ app.s.accept_body(b,Ok(preview));app.s.selection=vec![f];app.command(&mut cx,Command::EditEdges);println!("ON PREVIEW {}",status(&app,&cx));app.command(&mut cx,Command::TakeAwayLostEdge);println!("TAKE {}",status(&app,&cx));
++ app.s.accept_body(b,Ok(good));app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);
++ println!("AFTER named count={} v={} status={}",app.s.doc.finish_edges(f).unwrap().points.len(),volume(&app.s.doc,f),status(&app,&cx));
++}
++#[test]fn i3_finish_twice_undo_and_edit(){
++ let(mut cx,mut app)=widget_tree_without_a_window();let(b,f)=filleted(&mut app);exact_input(&mut app,b);let old=app.s.doc.to_json();app.command(&mut cx,Command::EditEdges);
++ click(&mut app,&mut cx,b,TOP_BACK);app.command(&mut cx,Command::FinishEdges);app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);
++ let stored=app.s.doc.finish_edges(f).unwrap();println!("DOUBLE slots={} status={}",stored.points.len(),status(&app,&cx));app.command(&mut cx,Command::Undo);
++ println!("UNDONE same={}",old==app.s.doc.to_json());app.s.selection=vec![f];exact_input(&mut app,b);app.command(&mut cx,Command::EditEdges);println!("REOPEN {} lit={}",status(&app,&cx),app.s.picks.len());
++}
++#[test]fn i3_edges_exits_and_delete(){for how in ["refuse","escape","plane","undo"]{
++ let(mut cx,mut app)=widget_tree_without_a_window();let(b,f)=filleted(&mut app);let unrelated=app.s.doc.add(ShapeKind::Sphere);app.s.doc.set_position(unrelated,[80.,0.,0.]);let m=exact_input(&mut app,b);app.s.selection=vec![f];app.command(&mut cx,Command::EditEdges);
++ if how=="refuse"{let i=m.face_at([0.,10.,0.],[0.,1.,0.]).unwrap();app.command(&mut cx,Command::Part(Some(PickedPart{body:b,part:Part::Face(i),point:[0.,10.,0.],normal:[0.,1.,0.]}),false));}else{click(&mut app,&mut cx,b,TOP_BACK);}
++ match how{"escape"=>app.handle_event(&mut cx,&Event::KeyDown(KeyEvent{key_code:KeyCode::Escape,modifiers:Default::default(),is_repeat:false,time:0.})),
++ "plane"=>{app.command(&mut cx,Command::Plane);},"undo"=>{app.command(&mut cx,Command::Undo);},_=>{}}
++ let selected=app.s.selection.clone();app.command(&mut cx,Command::Delete);println!("EDGES EXIT {how} initially={f} selected={selected:?} kept_box={} kept_fillet={} other={} q={:?}",app.s.doc.item(b).is_some(),app.s.doc.item(f).is_some(),app.s.doc.item(unrelated).is_some(),app.s.delete_question.as_ref().map(|q|q.question()));
++}}
++#[test]fn i3_six_clicks_at_every_worker_boundary(){
++ for replace_at in 0..=6 {
++ let(mut cx,mut app)=widget_tree_without_a_window();let b=app.s.doc.add(ShapeKind::Box);let tagged=app.s.doc.tagged_solid_of(b).unwrap();let named=MeshEngine::new().build(&tagged).unwrap();let prev=MeshEngine::mesh_only().build(&tagged).unwrap();let a=TOP_FRONT;let bck=TOP_BACK;let c=[0.,-10.,-15.];let initial=named.edge_name(named.edge_at(a).unwrap() as usize).unwrap();
++ let f=app.s.doc.fillet(b,1.,vec![a]).unwrap();app.s.doc.set_pick_names(f,vec![Some(initial)]);app.s.accept_body(b,Ok(prev));app.s.selection=vec![f];app.command(&mut cx,Command::EditEdges);
++ let mut seen=vec![];for(i,p)in[bck,c,bck,bck,c,c].into_iter().enumerate(){if i==replace_at{app.s.accept_body(b,Ok(named.clone()));}seen.push(click(&mut app,&mut cx,b,p));}
++ if replace_at==6{app.s.accept_body(b,Ok(named.clone()));}
++ app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);let spec=app.s.doc.finish_edges(f).unwrap();let stored=named.stored_edges(&spec.points,&spec.names,([0.;3],[0.;3]));let ids:std::collections::BTreeSet<_>=stored.iter().filter_map(|x|x.lit().map(|(i,_)|i)).collect();let want:std::collections::BTreeSet<_>=[a,bck,c].into_iter().map(|p|named.edge_at(p).unwrap()).collect();let v=volume(&app.s.doc,f);println!("RAPID {replace_at} seats={ids:?} expected={want:?} count={} actual={v} hand={} last={:?}",spec.points.len(),24000.-120.*(1.-PI/4.),seen.last());assert_eq!(ids,want);assert!((v-(24000.-120.*(1.-PI/4.))).abs()<1e-5);
++ }}
++#[test]fn i3_unnamed_positive_reply_strips_an_untouched_name(){
++ let(mut cx,mut app)=widget_tree_without_a_window();let body=app.s.doc.add(ShapeKind::Box);let e=exact_input(&mut app,body);let touched=TOP_FRONT;let kept=[0.,-10.,-15.];
++ let points=vec![touched,kept];let names:Vec<_>=points.iter().map(|p|e.edge_name(e.edge_at(*p).unwrap() as usize)).collect();let feature=app.s.doc.fillet(body,1.,points).unwrap();app.s.doc.set_pick_names(feature,names.clone());let old=app.s.doc.to_json();let q=app.s.doc.tagged_solid_of(body).unwrap();app.s.modifier_worker=Some(crate::TaskWorker::new(Box::new(MeshEngine::mesh_only()),Box::new(||{})).unwrap());app.s.accept_body(body,Ok(MeshEngine::mesh_only().build(&q).unwrap()));app.s.selection=vec![feature];app.command(&mut cx,Command::EditEdges);let start=status(&app,&cx);
++ let toggled=click(&mut app,&mut cx,body,touched);app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);let stored=app.s.doc.finish_edges(feature).unwrap();println!("STRIP start={start} picked={toggled} before={:?} after={:?} named count={} receipt={}",names.iter().map(|n|n.as_ref().map(|p|&p.description)).collect::<Vec<_>>(),stored.names.iter().map(|n|n.as_ref().map(|p|&p.description)).collect::<Vec<_>>(),stored.names.iter().flatten().count(),status(&app,&cx));let mut control=solid_model::Document::from_json(&app.s.doc.to_json()).unwrap();control.set_pick_names(feature,vec![names[1].clone()]);
++ let mut restored=solid_model::Document::from_json(&app.s.doc.to_json()).unwrap();for (label,doc) in [("edited",&mut restored),("old named control",&mut control)]{doc.set_shape(body,solid_model::Shape::Box{width:40.,height:28.,depth:38.});let result=MeshEngine::new().build(&doc.tagged_solid_of(feature).unwrap());println!("STRIP RESIZE {label} {:?} single-hand={}",result.map(|r|(r.exact,r.volume)),40.*28.*38.-40.*(1.-PI/4.));}
++}
++#[test]fn i3_edge_split_or_join(){use solid_model::{Shape,CombineMode};
++ for split in [true,false]{let(mut cx,mut app)=widget_tree_without_a_window();let d=&mut app.s.doc;
++ let a=d.add(ShapeKind::Box);d.set_shape(a,Shape::Box{width:60.,height:10.,depth:30.});d.set_position(a,[0.;3]);
++ let b=d.add(ShapeKind::Box);d.set_shape(b,Shape::Box{width:8.,height:6.,depth:6.});
++ let (z,new_z)=if split{(-15.,15.)}else{(15.,-15.)};d.set_position(b,[0.,5.,z]);let cut=d.combine(CombineMode::Cut,&[a,b]).unwrap();
++ let old=MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();let pts=vec![[-15.,5.,15.],[0.,-5.,-15.]];let ns=pts.iter().map(|&p|old.edge_name(old.edge_at(p).unwrap() as usize)).collect::<Vec<_>>();
++ let feature=d.chamfer(cut,0.5,pts.clone()).unwrap();d.set_pick_names(feature,ns.clone());let oldvol=MeshEngine::new().build(&d.tagged_solid_of(feature).unwrap()).unwrap().volume;
++ d.set_position(b,[0.,5.,new_z]);let new=MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();let before=MeshEngine::new().build(&d.tagged_solid_of(feature).unwrap()).map(|m|m.volume);
++ println!("TOPO split={split} oldvol={oldvol} rebuilt={before:?} matches={:?} names={:?}",new.stored_edges(&pts,&ns,([0.;3],[0.;3])),ns.iter().map(|n|n.as_ref().map(|n|(&n.description,n.ends.len()))).collect::<Vec<_>>());
++ app.s.accept_body(cut,Ok(new));app.s.selection=vec![feature];app.command(&mut cx,Command::EditEdges);println!("TOPO set split={split} {}",status(&app,&cx));
++ app.command(&mut cx,Command::TakeAwayLostEdge);app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);println!("TOPO finish split={split} n={} after={:?}",app.s.doc.finish_edges(feature).unwrap().points.len(),MeshEngine::new().build(&app.s.doc.tagged_solid_of(feature).unwrap()).map(|m|m.volume));
++ }}
++#[test]fn i3_every_after_an_upstream_gain(){use solid_model::{Shape,CombineMode};
++ for changed in [false,true]{let(mut cx,mut app)=widget_tree_without_a_window();let d=&mut app.s.doc;
++ let a=d.add(ShapeKind::Box);d.set_position(a,[0.;3]);let b=d.add(ShapeKind::Box);d.set_shape(b,Shape::Box{width:8.,height:6.,depth:6.});d.set_position(b,[0.;3]);
++ let u=d.combine(CombineMode::Union,&[a,b]).unwrap();let f=d.chamfer(u,0.25,vec![]).unwrap();let before=exact_input(&mut app,u);app.s.selection=vec![f];app.command(&mut cx,Command::EditEdges);
++ if changed{click(&mut app,&mut cx,u,[0.,-10.,-15.]);}
++ app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);app.s.doc.set_position(b,[0.,10.,0.]);let after=exact_input(&mut app,u);
++ let mesh=MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());println!("GAIN changed={changed} before_n={} after_n={} stored={} every={} built={:?}",before.edge_info.len(),after.edge_info.len(),app.s.doc.finish_edges(f).unwrap().points.len(),app.s.doc.finish_edges(f).unwrap().every,mesh.map(|m|(m.volume,m.exact)));}}
++
++#[test]fn i3_resize_split_or_join(){use solid_model::{Shape,CombineMode};
++ for split in [true,false]{let(mut cx,mut app)=widget_tree_without_a_window();let d=&mut app.s.doc;
++ let a=d.add(ShapeKind::Box);d.set_shape(a,Shape::Box{width:60.,height:10.,depth:30.});d.set_position(a,[0.;3]);
++ let b=d.add(ShapeKind::Box);d.set_shape(b,Shape::Box{width:8.,height:6.,depth:6.});
++ let (initial_depth,final_depth)=if split{(8.,24.)}else{(24.,8.)};d.set_shape(b,Shape::Box{width:8.,height:6.,depth:initial_depth});d.set_position(b,[0.,5.,5.]);let cut=d.combine(CombineMode::Cut,&[a,b]).unwrap();
++ let old=MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();let pts=vec![[-15.,5.,15.],[0.,-5.,-15.]];let ns=pts.iter().map(|&p|old.edge_name(old.edge_at(p).unwrap() as usize)).collect::<Vec<_>>();
++ let feature=d.chamfer(cut,0.5,pts.clone()).unwrap();d.set_pick_names(feature,ns.clone());let oldvol=MeshEngine::new().build(&d.tagged_solid_of(feature).unwrap()).unwrap().volume;
++ d.set_shape(b,Shape::Box{width:8.,height:6.,depth:final_depth});let new=MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();let before=MeshEngine::new().build(&d.tagged_solid_of(feature).unwrap()).map(|m|m.volume);
++ println!("SIZE-TOPO split={split} oldvol={oldvol} rebuilt={before:?} matches={:?} names={:?}",new.stored_edges(&pts,&ns,([0.;3],[0.;3])),ns.iter().map(|n|n.as_ref().map(|n|(&n.description,n.ends.len()))).collect::<Vec<_>>());
++ app.s.accept_body(cut,Ok(new));app.s.selection=vec![feature];app.command(&mut cx,Command::EditEdges);println!("SIZE-TOPO set split={split} {}",status(&app,&cx));
++ app.command(&mut cx,Command::TakeAwayLostEdge);app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);println!("SIZE-TOPO finish split={split} n={} after={:?}",app.s.doc.finish_edges(feature).unwrap().points.len(),MeshEngine::new().build(&app.s.doc.tagged_solid_of(feature).unwrap()).map(|m|m.volume));
++ }}
++#[test]fn i3_lasting_names_on_new_topology(){
++ use solid_model::{Shape,CombineMode};use solid_engine::Plane3;
++ for which in ["mixed","copy","groove","boss"]{
++ let(mut cx,mut app)=widget_tree_without_a_window();let d=&mut app.s.doc;
++ let stock=match which{
++ "mixed"=>{let a=d.add(ShapeKind::Box);d.set_position(a,[0.;3]);let b=d.add(ShapeKind::Box);d.set_shape(b,Shape::Box{width:10.,height:12.,depth:10.});d.set_position(b,[0.,12.,0.]);d.combine(CombineMode::Union,&[a,b]).unwrap()},
++ "copy"=>{let a=d.add(ShapeKind::Box);d.set_position(a,[0.;3]);d.mirror_with_mode(a,Plane3::Yz,28.,true,true).unwrap()},
++ "groove"=>{*d=solid_model::Document::open(&std::path::PathBuf::from(std::env::var_os("I3_FIXTURES").unwrap()).join("turn-shaft.solid")).unwrap();5},
++ _=>{let a=d.add(ShapeKind::Box);d.set_position(a,[0.;3]);let c=d.add(ShapeKind::Cylinder);d.set_shape(c,Shape::Cylinder{radius:5.,height:10.});d.set_position(c,[0.,12.,0.]);d.combine(CombineMode::Union,&[a,c]).unwrap()}};
++ let mesh=MeshEngine::new().build(&d.tagged_solid_of(stock).unwrap()).unwrap();let initial_v=mesh.volume;
++ let (one,two)=match which{"mixed"=>([0.,-10.,-15.],[0.,18.,5.]),"copy"=>([0.,10.,15.],[56.,10.,15.]),
++ "groove"=>([4.,12.,0.],[8.,12.,0.]),_=>([0.,-10.,-15.],[5.,17.,0.])};
++ let (i,j)=(mesh.edge_at(one).unwrap(),mesh.edge_at(two).unwrap());let n=mesh.edge_name(i as usize).unwrap();
++ let f=if which=="boss"{d.chamfer(stock,0.5,vec![one]).unwrap()}else{d.fillet(stock,0.5,vec![one]).unwrap()};d.set_pick_names(f,vec![Some(n)]);
++ let first=volume(&app.s.doc,f);app.s.accept_body(stock,Ok(mesh.clone()));app.s.selection=vec![f];app.command(&mut cx,Command::EditEdges);let receipt=click(&mut app,&mut cx,stock,two);app.command(&mut cx,Command::FinishEdges);answered(&mut app,&mut cx);
++ let after=MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());let result=after.map(|m|(m.volume,m.exact));let set=app.s.doc.finish_edges(f).unwrap();
++ let r=0.5;let length=mesh.edge_info[j as usize].length;let hand=if which=="mixed"||which=="copy"{initial_v-(mesh.edge_info[i as usize].length+length)*(1.-PI/4.)*r*r}
++ else if which=="boss"{initial_v-(40.*r*r/2.)-PI*(5.*r*r-r*r*r/3.)}
++ else{initial_v-2.*(2.*PI*((12.-r)*r*r*(1.-PI/4.)+r.powi(3)/6.))};
++ println!("SPECIAL {which} before={initial_v} one={first} result={result:?} hand={hand} msg={receipt} names={:?}",set.names.iter().map(|n|n.as_ref().map(|n|n.description.clone())).collect::<Vec<_>>());
++ }}
++
++/// L4: the clamp by hand figures, and one rim taken out, Finish, put back, Finish.
++#[test]
++fn l4_clamp_two_finishes() {
++    for (r, d) in [(10.0, 20.0), (12.0, 24.0)] {
++        let text = include_str!("clamp.solid")
++            .replace(r#""type": "circle", "center": 1, "radius": 10.0"#, &format!(r#""type": "circle", "center": 1, "radius": {r:.1}"#))
++            .replace(r#""type": "diameter", "curve": 1, "value": 20.0"#, &format!(r#""type": "diameter", "curve": 1, "value": {d:.1}"#));
++        let (mut cx, mut app) = widget_tree_without_a_window();
++        app.s.doc = solid_model::Document::from_json(&text).unwrap();
++        let (input, chamfer) = (11, 12);
++        let vin = volume(&app.s.doc, input);
++        let vch = volume(&app.s.doc, chamfer);
++        let rim = |r: f64| { let n = 200000; let f = |p: f64| (1. - (p - r)) * p * (1. / p).asin(); let h = 1. / n as f64;
++            let mut s = f(r) + f(r + 1.); for i in 1..n { s += if i % 2 == 1 { 4. } else { 2. } * f(r + i as f64 * h); }
++            PI * (r + 1. / 3.) - 2. * s * h / 3. };
++        println!("L4 r={r} input={vin:.6} chamfer={vch:.6} removed={:.6} hand two rims={:.6}", vin - vch, 2. * rim(r));
++        let j0 = app.s.doc.to_json();
++        let exact = MeshEngine::new().build(&app.s.doc.tagged_solid_of(input).unwrap()).unwrap();
++        app.s.accept_body(input, Ok(exact.clone()));
++        app.s.selection = vec![chamfer];
++        app.command(&mut cx, Command::EditEdges);
++        println!("L4 r={r} enter: {} | {}", status(&app, &cx), count(&app, &cx));
++        let rim_hit = app.s.picks[0];
++        app.command(&mut cx, Command::Part(Some(rim_hit), false));
++        println!("L4 r={r} out: {}", status(&app, &cx));
++        app.command(&mut cx, Command::FinishEdges);
++        answered(&mut app, &mut cx);
++        let v1 = volume(&app.s.doc, chamfer);
++        println!("L4 r={r} after 1st finish: {} | v={v1:.6} removed={:.6} hand one rim={:.6}", status(&app, &cx), vin - v1, rim(r));
++        app.s.accept_body(input, Ok(exact.clone()));
++        app.s.selection = vec![chamfer];
++        app.command(&mut cx, Command::EditEdges);
++        println!("L4 r={r} re-enter: {} | {}", status(&app, &cx), count(&app, &cx));
++        app.command(&mut cx, Command::Part(Some(rim_hit), false));
++        println!("L4 r={r} back: {}", status(&app, &cx));
++        app.command(&mut cx, Command::FinishEdges);
++        answered(&mut app, &mut cx);
++        let v2 = volume(&app.s.doc, chamfer);
++        println!("L4 r={r} after 2nd finish: {} | v={v2:.6} same as before={} bytes same={} | {}", status(&app, &cx), close(v2, vch), app.s.doc.to_json() == j0, l_desc(&app.s.doc, chamfer));
++        if app.s.doc.to_json() != j0 { println!("L4 r={r} orig {}", l_desc(&solid_model::Document::from_json(&j0).unwrap(), chamfer)); }
++    }
++}
++
++/// L5: a Fillet on every edge of a box made a list while Edges is checking (preview), then
++/// the exact body, Finish: are the 11 kept edges saved with names, and does a resize build?
++#[test]
++fn l5_every_made_a_list_while_checking() {
++    use solid_model::Shape;
++    for exact_first in [false, true] {
++        let (mut cx, mut app) = widget_tree_without_a_window();
++        let b = app.s.doc.add(ShapeKind::Box);
++        let f = app.s.doc.fillet(b, 1., vec![]).unwrap();
++        let drawn = if exact_first { MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap() } else { l_preview(&app.s.doc, b) };
++        app.s.accept_body(b, Ok(drawn));
++        app.s.selection = vec![f];
++        app.command(&mut cx, Command::EditEdges);
++        println!("L5 exact_first={exact_first} enter: {} | lit={}", status(&app, &cx), app.s.picks.len());
++        let s = click(&mut app, &mut cx, b, TOP_FRONT);
++        println!("L5 exact_first={exact_first} click: {s}");
++        app.s.accept_body(b, Ok(MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap()));
++        app.refresh_scene_selection(&mut cx);
++        println!("L5 exact_first={exact_first} exact: {} | {}", status(&app, &cx), count(&app, &cx));
++        app.command(&mut cx, Command::FinishEdges);
++        answered(&mut app, &mut cx);
++        let st = app.s.doc.finish_edges(f).unwrap();
++        println!("L5 exact_first={exact_first} finish: {} | n={} named={}", status(&app, &cx), st.points.len(), st.names.iter().filter(|n| n.is_some()).count());
++        app.s.doc.set_shape(b, Shape::Box { width: 50., height: 26., depth: 34. });
++        println!("L5 exact_first={exact_first} resized build: {:?}", MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).map(|m| (m.volume, m.exact)));
 +    }
 +}

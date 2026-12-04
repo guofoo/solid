@@ -1,0 +1,42 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: unused variable: `old`
+   --> app/src/edge_edit/tests.rs:957:232
+    |
+957 | ...s(feature,names.clone());let old=app.s.doc.to_json();let q=app.s.doc.tagged_solid_of(body).unwrap();app.s.modifier_worker=Some(c...
+    |                                 ^^^ help: if this is intentional, prefix it with an underscore: `_old`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 2 warnings (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.14s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+L4 r=10 input=42412.524030 chamfer=42349.601075 removed=62.922955 hand two rims=62.923108
+L4 r=10 enter: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges
+L4 r=10 out: Took away edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+L4 r=10 after 1st finish: Chamfer 1 now has 1 edge | v=42381.062552 removed=31.461478 hand one rim=31.461554
+L4 r=10 re-enter: Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 1 edge
+L4 r=10 back: Added edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+L4 r=10 after 2nd finish: Chamfer 1 now has 2 edges | v=42349.601075 same as before=true bytes same=false | points=[[7.416210387924776, 20.708189094244144, -15.0], [-6.65290397924032, 6.534152938535414, 15.0]] names=[Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1")]
+L4 r=10 orig points=[[-6.6529038595789824, 6.534153079844254, 15.0], [7.416210387924776, 20.708189094244144, -15.0]] names=[Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1")]
+L4 r=12 input=38385.789029 chamfer=38310.303662 removed=75.485367 hand two rims=75.490419
+L4 r=12 enter: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges
+L4 r=12 out: Took away edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+L4 r=12 after 1st finish: Chamfer 1 now has 1 edge | v=38348.046346 removed=37.742683 hand one rim=37.745209
+L4 r=12 re-enter: Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 1 edge
+L4 r=12 back: Added edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
+L4 r=12 after 2nd finish: Chamfer 1 now has 2 edges | v=38310.303662 same as before=true bytes same=false | points=[[7.416210387924776, 20.708189094244144, -15.0], [-8.067835832027043, 5.116868519093313, 15.0]] names=[Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1")]
+L4 r=12 orig points=[[-6.6529038595789824, 6.534153079844254, 15.0], [7.416210387924776, 20.708189094244144, -15.0]] names=[Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1")]
+test edge_edit::tests::l4_clamp_two_finishes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 851 filtered out; finished in 6.75s
+
