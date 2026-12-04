@@ -16,6 +16,13 @@ use solid_engine::*;
 use std::f64::consts::PI;
 use std::time::Duration;
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64, n: usize) -> f64 {
     let h = (b - a) / n as f64;
     let mut s = f(a) + f(b);
@@ -52,7 +59,7 @@ fn a_chamfer_on_a_rim_cut_by_a_slit_is_within_its_bound_of_the_closed_form() {
         let a = w / 2.;
         let slit_area = w * (height / 2. - yc) - (a * (r * r - a * a).sqrt() + r * r * (a / r).asin());
         let truth = width * height * t - PI * r * r * t - slit_area * t - 2. * (PI * c * c * (r + c / 3.) - in_slit(r, c, w));
-        let mesh = MeshEngine::new().build_within(&chamfered, Duration::from_secs(120)).unwrap();
+        let mesh = MeshEngine::new().build_within(&chamfered, hang()).unwrap();
         assert!(mesh.exact, "r {r} c {c} w {w}: {:?}", mesh.approximation_reason());
         let error = mesh.volume_error().unwrap();
         let written = rounded_within(mesh.volume, error);

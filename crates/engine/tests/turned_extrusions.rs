@@ -9,8 +9,15 @@ use solid_engine::*;
 use std::f64::consts::PI;
 use std::time::Duration;
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 fn build(solid: &Solid) -> std::sync::Arc<Mesh> {
-    let mesh = MeshEngine::new().build_within(solid, Duration::from_secs(120)).unwrap();
+    let mesh = MeshEngine::new().build_within(solid, hang()).unwrap();
     assert!(mesh.exact, "{:?}", mesh.approximation_reason());
     mesh
 }

@@ -11,6 +11,13 @@ use std::f64::consts::PI;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 fn parts() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/notes/2026-12-03/by-hand-8/parts")
 }
@@ -59,7 +66,7 @@ fn the_clamp_reads_its_closed_forms_and_reads_back_from_its_own_step_file() {
         let doc = Document::open(&parts().join(file)).unwrap();
         for ((id, what), truth) in [(5u64, "bore"), (10, "slit"), (11, "hole"), (12, "chamfer")].into_iter().zip(steps(width, height, r)) {
             let solid = doc.tagged_solid_of(id).unwrap();
-            let mesh = MeshEngine::new().build_within(&solid, Duration::from_secs(120)).unwrap();
+            let mesh = MeshEngine::new().build_within(&solid, hang()).unwrap();
             assert!(mesh.exact, "{file} {what}");
             let volume = mesh.shown_volume(doc.sketch_miss(id));
             let written = volume.shown();
@@ -85,7 +92,7 @@ fn the_clamp_reads_its_closed_forms_and_reads_back_from_its_own_step_file() {
             assert!((independent - truth).abs() < 1e-6, "{file}: the reader finds {independent} for {truth}");
             let imported = import_step(&text).unwrap();
             assert_eq!(imported.bodies.len(), 1, "{file}: {:?}", imported.omitted);
-            let back = MeshEngine::new().build_within(&Solid::Imported(imported.bodies[0].1.clone()), Duration::from_secs(120)).unwrap();
+            let back = MeshEngine::new().build_within(&Solid::Imported(imported.bodies[0].1.clone()), hang()).unwrap();
             let read = back.shown_volume(0.);
             eprintln!("{file} read back: {:.6} +- {:.1e}, written {}; native {written}; the reader {independent:.6}", read.value, read.error, read.shown());
             assert!((read.value - truth).abs() <= read.error, "{file}: read back {} for {truth}, beyond {}", read.value, read.error);

@@ -18,7 +18,8 @@ use crate::{Mesh, P3};
 /// An exact volume's error, as a share of the area (mm2) of its faces that are curved or have
 /// a curved edge, times the body's size (mm).
 pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
-/// An exact volume's rounding, as a share of the body's whole area times its size.
+/// An exact volume's rounding, as a share of what the kernel sums for it ([`Mesh::summed`]):
+/// forty times the double's own rounding, which a plate of 2.1e9 mm2 holds to 2.4e-16 of it.
 pub const EXACT_ROUNDING: f64 = 1e-14;
 /// How far an edge the kernel fitted (one that is not a line or a circle) is taken to lie from
 /// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm). On
@@ -27,6 +28,13 @@ pub const EXACT_ROUNDING: f64 = 1e-14;
 /// a chamfer of 1, a slit of 2): this is four times that. (On a cylinder, where it is
 /// measured, the most is 2.6e-6 mm.)
 pub const ASSUMED_FIT: f64 = 2e-4;
+/// The least a fitted edge is taken to miss a cylinder it bounds (mm), whatever its samples
+/// show: the kernel trims each face by a curve of its own parameters, which the samples of the
+/// edge in space do not see. Two equal bores crossing square meet in exact ellipses (their
+/// samples lie on both cylinders to 1e-14 mm), and yet the volume misses its closed form by up
+/// to what a miss of 9e-7 mm along them would make (review I, third pass, finding 5;
+/// `tests/crossing_bores.rs`): this is three times that.
+pub const FITTED_ON_A_CYLINDER: f64 = 3e-6;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
 /// A body built from triangles: its facets' shortfall from its round faces is worked out from
@@ -107,8 +115,8 @@ pub(crate) struct Fitted {
 /// What the edges the kernel fitted can move ([`Fitted`]): for each edge that is not a line or
 /// a circle (where two cylinders cross, say), its length times how far its points lie from
 /// each of its two faces, measured on its samples where the face is known by formula (a plane,
-/// a cylinder), else [`ASSUMED_FIT`]; for the volume, times the farthest of its points from the
-/// middle of the body's box.
+/// a cylinder; at least [`FITTED_ON_A_CYLINDER`] on a cylinder), else [`ASSUMED_FIT`]; for the
+/// volume, times the farthest of its points above or below the middle of the body's box.
 ///
 /// The kernel keeps such an edge as a curve fitted to the true intersection and trims each face
 /// by it, and the volume it integrates misses the true one by what such strips enclose. Drilled
@@ -134,7 +142,7 @@ pub(crate) fn fitted_trims(
                 let along = dot(d, axis);
                 let radial = sub(d, axis.map(|v| v * along));
                 (dot(radial, radial).sqrt() - radius).abs()
-            }).fold(0., f64::max)
+            }).fold(FITTED_ON_A_CYLINDER, f64::max)
         } else if let Some(&(at, normal)) = planes.get(&face) {
             points.iter().map(|p| dot(sub(*p, at), normal).abs()).fold(0., f64::max)
         } else {
@@ -152,7 +160,9 @@ pub(crate) fn fitted_trims(
     };
     for e in edges.iter().filter(|e| fitted_edge(e)) {
         let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
-        let reach = e.points.iter().map(|p| { let d = sub(*p, middle); dot(d, d).sqrt() }).fold(0., f64::max);
+        // The kernel integrates z n_z about the box's middle (vendor/csg_brep, face/p2.rs): a
+        // strip along this edge counts by how far it stands above or below that middle.
+        let reach = e.points.iter().map(|p| (p[2] - middle[2]).abs()).fold(0., f64::max);
         if strip.is_finite() && reach.is_finite() {
             fitted.area += strip;
             fitted.volume += strip * reach;
@@ -186,7 +196,25 @@ impl Mesh {
     /// the body is exact. `None` for a body built from triangles.
     pub fn volume_error(&self) -> Option<f64> {
         let size = self.size();
-        self.exact.then(|| (EXACT_VOLUME_ERROR * self.integrated_area() + EXACT_ROUNDING * self.area.abs()) * size + self.fitted.volume)
+        self.exact.then(|| EXACT_VOLUME_ERROR * self.integrated_area() * size + EXACT_ROUNDING * self.summed() + self.fitted.volume)
+    }
+
+    /// The size of what the kernel sums for the volume (mm3): it integrates z n_z over each face
+    /// about the middle of the body's box, so each flat face adds its area times its share
+    /// facing z times its centroid's height above that middle, and a curved face at most its
+    /// area times half the box's height. Rounding is a share of this, not of the area times the
+    /// whole size: a plate 34,567.9 x 30,432.2 x 0.3211 sums about its own volume, and keeps its
+    /// three decimals (review I, third pass, finding 13).
+    fn summed(&self) -> f64 {
+        let [lo, hi] = self.exact_bounds.unwrap_or_else(|| [self.min, self.max].map(|p| p.map(f64::from)));
+        let (middle, half) = ((lo[2] + hi[2]) / 2., (hi[2] - lo[2]).abs() / 2.);
+        if self.face_info.is_empty() || self.face_boundaries.len() != self.face_info.len() {
+            return self.area.abs() * half;
+        }
+        self.face_info.iter().zip(&self.face_boundaries).map(|(face, boundary)| match face.normal {
+            Some(n) => face.area.abs() * n[2].abs() * (boundary.centroid[2] - middle).abs(),
+            None => face.area.abs() * half,
+        }).sum()
     }
 
     /// How far [`Mesh::area`] can be off (mm2), when the body is exact.
