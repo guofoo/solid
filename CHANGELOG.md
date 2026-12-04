@@ -341,6 +341,21 @@ check and one more hour of the reviewer.
   it was put when it would cut (its rim takes the plate's side, or it is over a narrower
   hole). The Hole failed whole with "Point 3 of Sketch 1 is not over the part: its axis misses
   it". A Hole of one such point still says that.
+- A copy that lies under or over its seed's own face is on that face: it begins where its
+  axis meets the face and its depth is measured from there, as the seed's is. On a plate
+  turned by a hair (0.00001 to 1 degree), each copy of a Linear or Circular Pattern or a Mirror
+  lies a little under or over the top face and is drilled 6 deep from it; the row failed with
+  "makes nothing: ... begins inside the part". Which face is the seed's is decided by what it
+  is (its plane, and so also a piece of it a slot divides off), not by how far the copy is
+  from it.
+- Two rules, by design: a Hole at the points of a sketch drills each hole from the surface
+  its point is over (N-083), while a pattern's or mirror's copy is the seed's hole moved, its
+  depth measured from the seed's level; so over a step 1 mm lower, Blind 6 is 6 deep at a
+  point of a sketch and 5 deep in material for a copy.
+- A copy left out because it lands in a hole that is already there says so ("lands in the wall
+  of ... and removes nothing"), even where a face above it would also have it begin inside
+  the part: the designer's cover (Mirror 3 of its four countersunk holes) said "begins inside
+  the part".
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
@@ -365,9 +380,6 @@ check and one more hour of the reviewer.
   Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:
   "Up to Next has no wall to start from"). A Mirror with only such a copy says it "makes
   nothing", which is not the whole truth.
-- A point of a sketch over a lower step or a pocket is drilled from the face its axis meets
-  (N-083), while a pattern's copy there begins at its seed's level: Blind 6 at a point over a
-  step 1 mm lower is 6 deep, a copy there 5. Each is as decided; they differ.
 - Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
   rim in material (checked by the reviewer by hand). A repeated Hole counts a copy on its seed
   as cutting (judged on the part before the row); a repeated cut counts it as not (judged after

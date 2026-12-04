@@ -115,10 +115,13 @@ impl HoleShape {
         // is along it. Mirrored and patterned copies of such entries are axes too.
         let mut surface_at = |p, n| surface_at(p, n, along);
         use crate::display::{dot, sub};
-        let shift = seed.map(|s| {
+        // The seed's own face, where it begins: every copy on it is drilled from it.
+        let seed_face = seed.map(|s| {
             let n = crate::finish::normal(s)?;
-            Ok::<_, BuildError>(dot(sub(surface_at(s.point, n)?.point, s.point), n))
+            surface_at(s.point, n).map(|face| (dot(sub(face.point, s.point), n), face))
         }).transpose()?;
+        let shift = seed_face.map(|(shift, _)| shift);
+        let seed_face = seed_face.map(|(_, face)| face);
         let radius = diameter / 2.;
         // Up to Next gives each entry its own depth; a seat must fit within the shortest.
         let shortest = ends.iter().copied().reduce(f64::min);
@@ -136,11 +139,17 @@ impl HoleShape {
                 Some(shift) if !along => {
                     let n = crate::finish::normal(at)?;
                     let begin: P3 = std::array::from_fn(|i| at.point[i] + shift * n[i]);
-                    match crate::hole_copies::begins(line(begin, n)?, n) {
+                    match crate::hole_copies::begins(line(begin, n)?, n, seed_face) {
                         crate::hole_copies::Begins::OnFace(face) => {
                             // Across a radius, the uphill lip rises r*tan(inclination) along the bore axis.
+                            // A drill that leans on its face, by however little, reaches a
+                            // little further back (LEAN_CLEARANCE), so that the rim of its end
+                            // is never left touching the face (the exact kernel cannot verify a
+                            // rim that grazes a face leaning by a thousandth of a degree).
                             let tangent = crate::display::cross(face.normal, n);
-                            (face.point, n, radius * dot(tangent, tangent).sqrt() / dot(face.normal, n))
+                            let lean = dot(tangent, tangent).sqrt();
+                            let clearance = radius * lean / dot(face.normal, n);
+                            (face.point, n, if lean > 0. { clearance + crate::hole_copies::LEAN_CLEARANCE } else { clearance })
                         }
                         crate::hole_copies::Begins::InMaterial => return Err(BuildError::new(format!(
                             "Hole copy {} {}. Move the seed hole, change the pattern, or delete the repeat.", index + 1,

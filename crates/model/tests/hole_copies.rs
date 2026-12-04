@@ -571,3 +571,109 @@ fn a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver() {
         assert!(left.iter().all(|c| c.reason.contains("removes nothing (under 0.0005 mm3, measured with the drill that cuts)")), "{left:?}");
     }
 }
+
+// A Hole on the top face of a plate turned by a hair (review L of hole3, third round): every
+// copy lies a little under or over its seed's face, and is on that face. The plate: 60 x 10 x
+// 30 (18 000 mm3) turned about X, Y or Z by 1e-5, 1e-3, 0.01 or 1 degree, its top face at y =
+// 5 in its own frame. The Hole is put as the reviewer put it: at the turned plate's point over
+// x = -20 and with its turned normal, both read in the plate's frame, so that its axis leans by
+// the turn against the face and the face is found a little away along it; the copies at x = 0
+// and 20 (Linear Pattern of 3 along X) or at x = 20 (Circular Pattern of 2 about Y, Mirror
+// about the Right plane) then lie a little under or over the face, by up to 40 sin(turn). The
+// points of a sketch on the face are the control: on it, square to it. Each entry begins where
+// its axis meets the top face and is drilled along its own axis, at an angle t to the face's
+// normal (cos t = the y of its axis). A drill of disc a from a point of a plane removes a L to
+// a floor square to its axis at L (the wedges above and below the plane cancel), and a h / cos t
+// through a slab h thick; a counterbore's seat adds pi (8^2/4 - r^2) 4.4 the same way. So each
+// entry removes a 6 (Blind 6) or a 10 / cos t (Through All), plus the seat.
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum TurnAxis { X, Y, Z }
+const TURN_AXES: [TurnAxis; 3] = [TurnAxis::X, TurnAxis::Y, TurnAxis::Z];
+const TURNS: [f64; 4] = [1e-5, 1e-3, 0.01, 1.];
+
+fn turned(axis: TurnAxis, degrees: f64) -> P3 {
+    match axis { TurnAxis::X => [degrees, 0., 0.], TurnAxis::Y => [0., degrees, 0.], TurnAxis::Z => [0., 0., degrees] }
+}
+
+fn apply(m: &[[f64; 4]; 3], p: P3, w: f64) -> P3 {
+    std::array::from_fn(|i| m[i][0] * p[0] + m[i][1] * p[1] + m[i][2] * p[2] + m[i][3] * w)
+}
+
+/// The built volume (or the failure's words) and the hand figure.
+fn turned_case(kind: HoleType, axis: TurnAxis, degrees: f64, repeater: FlatRepeater, depth: Depth) -> (Result<f64, String>, f64, String) {
+    let mut doc = Document::new();
+    let rotation = turned(axis, degrees);
+    let plate = add_box(&mut doc, [60., 10., 30.], [0.; 3]);
+    doc.set_rotation(plate, rotation);
+    let m = solid_engine::placement_matrix([0.; 3], rotation);
+    let up = apply(&m, [0., 1., 0.], 0.);
+    let (spec, d, seat) = hole_type(kind);
+    let blind = match depth { Depth::Blind => Some(6.), _ => None };
+    let mut engine = MeshEngine::new();
+    let row = if repeater == FlatRepeater::SketchPoints {
+        let mesh = build(&mut engine, &doc, plate);
+        let face = mesh.face_at([-20., 5., 0.], [0., 1., 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sketch = doc.add_sketch(plane);
+        doc.attach_sketch(sketch, plate, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        for x in [-20., 0., 20.] { doc.sketch_add_point(sketch, [x, 0.], &[]).unwrap(); }
+        doc.hole_at_sketch_points(plate, sketch, spec, d, blind).unwrap()
+    } else {
+        let hole = doc.hole(plate, d, Some(6.), solid_engine::FacePick { point: apply(&m, [-20., 5., 0.], 1.), normal: up }).unwrap();
+        doc.set_hole_spec(hole, spec, d, blind);
+        match repeater {
+            FlatRepeater::Linear3 => doc.pattern(hole, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 20., count: 3 }),
+            FlatRepeater::Circular2 => doc.pattern(hole, solid_model::PatternKind::Circular { axis: solid_model::Axis::Y, center: [0.; 3], angle: 360., count: 2 }),
+            FlatRepeater::Mirror => doc.mirror_with_mode(hole, Plane3::Yz, 0., true, false),
+            FlatRepeater::SketchPoints => unreachable!(),
+        }.unwrap()
+    };
+    // Each entry's axis against the face's normal, in the world: the face's normal is the
+    // turned up; the seed's axis is its normal read in the plate's frame and turned with the
+    // plate, so turned twice; a Linear Pattern keeps it, the Circular Pattern turns it 180
+    // about Y, the Mirror flips its x. A point of a sketch is square to the face.
+    let dot3 = |a: P3, b: P3| a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    let seed_axis = apply(&m, up, 0.);
+    let copy_axis = match repeater {
+        FlatRepeater::Circular2 => [-seed_axis[0], seed_axis[1], -seed_axis[2]],
+        FlatRepeater::Mirror => [-seed_axis[0], seed_axis[1], seed_axis[2]],
+        _ => seed_axis,
+    };
+    let (cos_seed, cos_copy) = if repeater == FlatRepeater::SketchPoints { (1., 1.) } else { (dot3(seed_axis, up), dot3(copy_axis, up)) };
+    let r = d / 2.;
+    let seat_volume = seat.map_or(0., |(big, deep)| PI * (big * big - r * r) * deep);
+    let one = |cos: f64| PI * r * r * if depth == Depth::Blind { 6. } else { 10. / cos } + seat_volume;
+    let hand = 18000. - one(cos_seed) - one(cos_copy) * match repeater { FlatRepeater::Linear3 | FlatRepeater::SketchPoints => 2., _ => 1. };
+    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
+        Ok(built) => {
+            let left: Vec<_> = built.left_out.iter().map(|c| c.reason.clone()).collect();
+            (if built.exact { Ok(built.volume) } else { Err(format!("not exact: {:?}", built.approximation_reason())) }, hand, left.join("; "))
+        }
+        Err(e) => (Err(e.message), hand, String::new()),
+    }
+}
+
+#[test]
+fn every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face() {
+    let mut wrong = Vec::new();
+    let mut count = 0;
+    for kind in HOLE_TYPES {
+        for axis in TURN_AXES {
+            for degrees in TURNS {
+                for repeater in FLAT_REPEATERS {
+                    for depth in [Depth::Blind, Depth::ThroughAll] {
+                        count += 1;
+                        let (got, hand, left) = turned_case(kind, axis, degrees, repeater, depth);
+                        let line = format!("{kind:?} turned {degrees} about {axis:?} {repeater:?} {depth:?}: {got:?} (hand {hand}) {left}");
+                        println!("{line}");
+                        if !(got.as_ref().is_ok_and(|v| (v - hand).abs() <= 1e-3) && left.is_empty()) { wrong.push(line); }
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(count, HOLE_TYPES.len() * TURN_AXES.len() * TURNS.len() * FLAT_REPEATERS.len() * 2);
+    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
+}

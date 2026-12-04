@@ -1006,13 +1006,13 @@ fn land(
     // A Hole on a flat face: every entry begins where its seed begins, moved with the
     // pattern (the seed's own face found as a single Hole finds it, then the same offset for
     // each copy), and `hole_copies::begins` says what is there, as the build asks it.
-    let shift = match *seed {
+    let (shift, seed_face) = match *seed {
         Some(s) => match mesh.hole_entry(s) {
-            Some((_, entry)) => dot(sub(entry.point, s.point), crate::finish::normal(s)?),
+            Some((_, entry)) => (dot(sub(entry.point, s.point), crate::finish::normal(s)?), Some(entry)),
             // The seed has no face: the build says so in its own words.
             None => return Ok(Vec::new()),
         },
-        None => 0.,
+        None => (0., None),
     };
     let seated = !matches!(shape, crate::HoleShape::Straight);
     for (i, &at) in picks.iter().enumerate() {
@@ -1028,16 +1028,43 @@ fn land(
             // drill enters material at once and cuts. Otherwise it begins at its stored point.
             (start, lift, lift.is_some_and(|l| l <= window))
         } else {
-            match crate::hole_copies::begins(crate::hole_copies::line_hits(&mesh, begin, normal), normal) {
+            match crate::hole_copies::begins(crate::hole_copies::line_hits(&mesh, begin, normal), normal, seed_face) {
                 crate::hole_copies::Begins::OnFace(face) => (Some(face.point), Some(0.), true),
                 // In the air over a lower face, a pocket, a hole or off the part: it begins
                 // there, and what it cuts is measured below.
                 crate::hole_copies::Begins::InAir => (Some(begin), None, false),
                 // A row of one says so in its own words when it is built.
                 crate::hole_copies::Begins::InMaterial if count == 1 && !to_next => continue,
+                // Left out, with the reason it has: a drill begun there that would remove
+                // nothing (it lands in a hole that is already there) says so; one that would
+                // cut begins inside the part.
                 crate::hole_copies::Begins::InMaterial => {
                     keep[i] = false;
-                    words.push((i, crate::LeftOutKind::InMaterial, crate::hole_copies::begins_words(crate::LeftOutKind::InMaterial)));
+                    let length = if to_next { None } else { *depth };
+                    let off = crate::hole_copies::off_part(&mesh, begin, drill, radius, length);
+                    let removes = off || {
+                        if stock_volume.is_none() {
+                            stock_volume = match build(stock, ResolveInput::Exact) {
+                                Ok(Some(m)) if m.exact => Some(m.volume),
+                                Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+                                _ => Some(f64::NAN),
+                            };
+                        }
+                        let cutter = crate::hole_copies::drill_solid(&mesh, begin, drill, radius, length);
+                        let cut = Solid::Boolean { mode: crate::BoolMode::Difference, a: stock.clone(), tools: vec![cutter] };
+                        match build(&cut, ResolveInput::Exact) {
+                            Ok(Some(after)) if after.exact && stock_volume.is_some_and(f64::is_finite) =>
+                                !crate::combination::same_volume(stock_volume.unwrap_or_default(), after.volume, true),
+                            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+                            _ => true,
+                        }
+                    };
+                    if removes {
+                        words.push((i, crate::LeftOutKind::InMaterial, crate::hole_copies::begins_words(crate::LeftOutKind::InMaterial)));
+                    } else {
+                        let (kind, reason) = crate::hole_copies::describe(&mesh, begin, drill, radius, false);
+                        words.push((i, kind, format!("{reason}{}", crate::hole_copies::NOTHING)));
+                    }
                     continue;
                 }
             }

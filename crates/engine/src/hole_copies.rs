@@ -62,14 +62,20 @@ pub enum LeftOutKind {
     NoSeat,
 }
 
-/// How far a face may be from a flat-face copy's beginning and still be the face it begins
-/// on, in mm. Farther, the copy begins in the air above the part or inside it (`begins`).
+/// How far a face other than the seed's own may be from a flat-face copy's beginning and
+/// still be the face it begins on, in mm: the same point, to rounding. The seed's own face is
+/// found by what it is, not by a distance (`begins`).
 pub(crate) const ON_FACE: f64 = 1e-6;
+
+/// How much further back than its uphill lip a copy that leans on its face reaches, in mm: in
+/// the air above the face, it removes nothing there.
+pub(crate) const LEAN_CLEARANCE: f64 = 1e-3;
 
 /// Where a copy of a Hole on a flat face begins: its seed's beginning moved with the pattern.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Begins {
-    /// On a face of the part, facing out along the drill's back: drilled from that face.
+    /// On a face of the part, facing out along the drill's back: drilled from that face. The
+    /// seed's own face wherever the copy's axis meets it, above or below the copy's level.
     OnFace(crate::FacePick),
     /// In the air: over a lower face, a pocket, a hole or off the part. The copy is its
     /// seed's drill moved, and begins there; whether it cuts is measured (`bindings::land`).
@@ -78,25 +84,48 @@ pub(crate) enum Begins {
     InMaterial,
 }
 
+/// Whether `hit` is on the seed's own face: the face the seed begins on (`seed`, its point and
+/// outward normal), continued as that face runs, so also a piece of it that a slot or a hole
+/// divides off. A flat face is its plane: the same outward normal and the same plane, to the
+/// rounding of the part's coordinates. This is what the face is, not how far the copy is from
+/// it: a part turned by a hair puts every copy a little under or over its seed's face, and it
+/// is still that face.
+pub(crate) fn on_seed_face(seed: crate::FacePick, hit: crate::FacePick) -> bool {
+    let scale = seed.point.iter().chain(&hit.point).fold(1., |m: f64, v| m.max(v.abs()));
+    dot(seed.normal, hit.normal) >= 1. - 1e-12
+        && dot(sub(hit.point, seed.point), seed.normal).abs() <= 1e-9 * scale
+}
+
 /// The one rule for where a flat-face copy begins, from every crossing of its axis line with
 /// the part's faces: `(distance along the outward normal n from the beginning, the face's
-/// outward normal there and point)`. Both backends and the landing of a row's copies
-/// (`bindings::land`) ask it, each with the faces it has.
-pub(crate) fn begins(hits: impl IntoIterator<Item = (f64, crate::FacePick)>, n: P3) -> Begins {
+/// outward normal there and point)`, and the seed's own face (where the seed begins, `None`
+/// when it is not known). Both backends and the landing of a row's copies (`bindings::land`)
+/// ask it, each with the faces it has.
+///
+/// First, is the seed's own face on this copy's axis? Then the copy is on it, above or below
+/// its level, and begins where its axis meets it (the nearest such crossing to its level, if
+/// the face is in pieces). Otherwise the copy is over or under a different face: on it at its
+/// level (`ON_FACE`), in the air over it, or inside material under it.
+pub(crate) fn begins(hits: impl IntoIterator<Item = (f64, crate::FacePick)>, n: P3, seed: Option<crate::FacePick>) -> Begins {
+    let mut own: Option<(f64, crate::FacePick)> = None;
     let mut on: Option<(f64, crate::FacePick)> = None;
     let mut above: Option<(f64, bool)> = None;
     for (t, hit) in hits {
         let facing = dot(hit.normal, n);
         if facing.abs() < 1e-10 { continue; }
+        if facing > 0. && seed.is_some_and(|s| on_seed_face(s, hit)) {
+            if own.is_none_or(|(d, _)| t.abs() < d) { own = Some((t.abs(), hit)); }
+            continue;
+        }
         if t.abs() <= ON_FACE {
             if facing > 0. && on.is_none_or(|(d, _)| t.abs() < d) { on = Some((t.abs(), hit)); }
         } else if t > 0. && above.is_none_or(|(d, _)| t < d) {
             above = Some((t, facing > 0.));
         }
     }
-    match (on, above) {
-        (Some((_, face)), _) => Begins::OnFace(face),
-        (None, Some((_, true))) => Begins::InMaterial,
+    match (own, on, above) {
+        (Some((_, face)), _, _) | (None, Some((_, face)), _) => Begins::OnFace(face),
+        (None, None, Some((_, true))) => Begins::InMaterial,
         _ => Begins::InAir,
     }
 }
