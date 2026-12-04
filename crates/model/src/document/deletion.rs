@@ -122,8 +122,21 @@ impl Document {
                         return Err(plane_refusal(&name, &user.name));
                     }
                 }
+                // A row's own sketches go with it, and the receipt names each (v0.34.1, N-097):
+                // "Deleted Loft 1 with Sketch 1 and Sketch 2".
+                let mut under = Vec::new();
+                let mut tree: Vec<_> = work.inputs_of(id).into_iter().map(|i| i.id).collect();
+                while let Some(row) = tree.pop() {
+                    if let Some(i) = work.item(row) { under.push(i.name.clone()); }
+                    tree.extend(work.inputs_of(row).into_iter().map(|i| i.id));
+                }
+                under.sort();
                 work.remove(&[id]);
-                objects.push(name);
+                objects.push(match under.as_slice() {
+                    [] => name,
+                    [one] => format!("{name} with {one}"),
+                    [rest @ .., last] => format!("{name} with {} and {last}", rest.join(", ")),
+                });
                 continue;
             }
             let erase_tools = matches!(

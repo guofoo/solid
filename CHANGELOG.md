@@ -25,6 +25,13 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
   is, whenever its feature is taken out of a part that stays (with the question or without);
   it goes with the part when the whole part goes, and when it is itself built on what goes.
+- **What Delete says it removed is what it removed.** A Loft, a Sweep, an Extrude or a
+  Revolve deleted without a question takes its own sketches, and the receipt names them:
+  "Deleted Loft 1 with Sketch 1 and Sketch 2".
+- A Hole on a round face is named when a Cut on a tool's own branch may make the end it is
+  measured from (it moved 4 mm in silence before).
+- An edge projected from the inner body of an Intersect stays on that body when the
+  Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
 
 **Known problems**
 
