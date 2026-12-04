@@ -59,9 +59,12 @@ fn review_h_grid_counts_and_refusals() {
         assert_eq!(doc.to_json(), before, "{label} changed the document");
     }
     // copies that leave the part: rows at z = -18, 2, 22, 42 (the last is off the plate).
+    // Since v0.34.1 (by-hand 8, finding 6, and the ruling on it): the five copies off the plate
+    // are left out and said, and the fifteen that cut are built.
     assert!(doc.set_pattern(row, grid(Some(Axis::X), 14., 5, Axis::Z, 20., 4)));
-    let error = build(&doc, row).unwrap_err();
-    assert!(error.starts_with("Hole copy 16 does not land on the part."), "{error}");
+    let mesh = build(&doc, row).unwrap();
+    assert!((mesh.volume - (60000. - 15. * BORE)).abs() < 1e-3, "{}", mesh.volume);
+    assert_eq!(mesh.left_out.iter().filter(|c| c.owner == row && c.kind == solid_engine::LeftOutKind::OffPart).count(), 5);
 }
 
 #[test]
