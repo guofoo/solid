@@ -12,8 +12,8 @@ built three parts on it, finished all three with every exact volume right, and s
 for "it tells the truth" and 16 of 20 for "a SolidWorks user needs no guide". The mark for
 truth fell on one thing: a diameter edit silently made a tube of a solid shaft, because a
 profile clicked onto a centreline was not tied to it. Since then engineers repaired what
-that visit found, two reviewers found twenty-five more faults and most of those are
-repaired too, and a new version was built: a Hole straight on a round face, Delete with
+that visit found, reviewers found some fifty more faults in four passes and nearly all
+of those are repaired too, and a new version was built: a Hole straight on a round face, Delete with
 what is built on it, a Fillet's edges changed after it is made, and Revolve Cut. Each
 piece was checked by its own engineer and by scripts; nobody has used the result as a
 whole. You are that person. The architect will grade the product on your report, and the
@@ -46,8 +46,8 @@ before you write it down (measure it, read its panel, look at a picture from two
   the newest commands demos/lib/v034-cylinder-hole.py , v034-edges-delete.py and v034-revolve-cut.py .
 - What a user would read, for THIS build: /Users/edwardtan/git/solid-new/.worktrees/tester/README.md
   and the entries of /Users/edwardtan/git/solid-new/.worktrees/tester/CHANGELOG.md from the top
-  down to and including v0.22 (they have a how-to per version; the top thirteen, v0.34 and
-  v0.33.17 down to v0.33.6, are new since the last visit). Do not read source code or
+  down to and including v0.22 (they have a how-to per version; the top fifteen, v0.34 and
+  v0.33.19 down to v0.33.6, are new since the last visit). Do not read source code or
   docs/ : you are a user.
 - Your work folder, the only place you write:
   /private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/tester8
@@ -146,7 +146,11 @@ intent is what a SolidWorks user judges by:
   rib alone. On the sheave: delete the feature that makes the bore; read what would go;
   cancel. On the clamp: take one chamfered rim out of the Chamfer with its Edges, then
   put it back; press Fillet, pick an edge, then press another command in its place: is
-  anything built that you did not ask for?
+  anything built that you did not ask for? On the sheave: press Hole and click inside
+  the bore or on something the Hole tool refuses, read what it says, then press Delete,
+  and again with Escape before Delete: is anything gone that you did not select? The
+  same after a face that Plane refuses. In Edges: click edges quickly while the part is
+  still rebuilding, press Finish, and count what the Fillet then has.
 - In any part: Roll Back to before a hole, add a feature, Roll Forward; make a feature
   fail on purpose (the first feature of a part, too) and see what the rest does and what
   the window shows you to repair it; undo and redo through it; save, quit, reopen; edit,
@@ -157,9 +161,10 @@ intent is what a SolidWorks user judges by:
   under. Open each saved part, save it again without an edit, and compare the two files
   byte for byte (`cmp`).
 
-**4. The claims** (about 10 minutes). For each bullet of the entries for v0.34, v0.33.17,
-v0.33.16, v0.33.15, v0.33.14, v0.33.13 and v0.33.10 at the top of the changelog, one
-word: works, does not, or not tried, and for "does not" the steps.
+**4. The claims** (about 10 minutes). For each bullet of the entries for v0.34, v0.33.19,
+v0.33.18, v0.33.17, v0.33.16, v0.33.15, v0.33.14, v0.33.13, v0.33.12 and v0.33.10 at the
+top of the changelog, one word: works, does not, or not tried, and for "does not" the
+steps.
 
 **5. Ten minutes of trying to confuse it** in whatever way your experience suggests.
 
@@ -171,13 +176,15 @@ does);
 (c) the geometry comes out wrong, a number is wrong, something fails or hangs, or work is
 lost;
 (d) you need a workaround, and what it cost.
-Known, one line at most if you hit them: when the first feature of a part fails, sketches
-and planes on it are counted as failures of their own, and at the start of a rebuild some
-rows have no "(checking)" yet (in repair); two Duplicates of one part get the same name
-(in repair); a part drilled across a cylinder shows its volume to two decimals, and with
+Known, one line at most if you hit them: at the start of a rebuild some rows have no
+"(checking)" yet; Delete names a Hole on a round face whenever a feature between the
+face's maker and the Hole goes, and then does not offer "Delete ... only"; two solids of
+one product name in a STEP file open as two rows of one name; a part drilled across a
+cylinder shows its volume to two decimals, and with
 six or more such holes to one (by design: the window writes only the digits it can vouch
 for; your hand figure should agree to what is written); an approximate body is written
-with "about" to a few figures; Edges is refused while a part is rolled back; Revolve Cut
+with "about" to a few figures; Edges is refused while a part is rolled back or the
+feature is suppressed; Revolve Cut
 has no Reverse; a cut that leaves a part in two pieces is not announced; a profile typed
 as a chain keeps segment lengths (dimension the diameters yourself); features cannot be
 dragged to a new place in the tree; there is no spot face; a Hole on a cone or a ball
