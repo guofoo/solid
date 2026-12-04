@@ -235,7 +235,7 @@ demos v0.20 and v0.34 pass.
 **Left:** bodies with every edge filleted are written coarsely. Saddles are only measured,
 not proved. Branch `digits4` at 59d5a803.
 
-**`digits4a` (the Right-plane repair) merged by the architect on 2026-12-04 at 02:41**, on
+**`digits4a` (the Right-plane repair) merged by the architect on 2026-12-04 at 02:38**, on
 review L's reading that it moved nothing (its product code is the same as was reviewed).
 Alone on `main` before the merge: the engine's and the model's tests, 1,144 passed, 0
 failed; `tools/gate/volumes.sh`, 39 bodies, all as recorded; demos v0.10, v0.20 and v0.34
