@@ -37,6 +37,11 @@ const POSITIONS: [Position; 5] = [Position::StoodOn, Position::Standing, Positio
 enum Answer { All, Only, Cancel }
 const ANSWERS: [Answer; 3] = [Answer::All, Answer::Only, Answer::Cancel];
 
+/// The Intersect's maker: a box turned 45 degrees on the Z axis (in `route`), its lower edge about
+/// 10 mm above the base's middle, so that it takes the base's lower end and keeps its upper rim.
+const INTERSECT_MAKER: Shape = Shape::Box { width: 80., height: 80., depth: 40. };
+const INTERSECT_Y: f64 = 47.;
+
 /// A move and a turn of its own for the n-th row made.
 fn place(d: &mut Document, id: ItemId, n: f64) {
     d.set_position(id, [0.4 * n, -0.3 * n, 0.2 * n]);
@@ -53,7 +58,7 @@ fn build(d: &Document, id: ItemId) -> Result<Arc<Mesh>, String> {
 }
 
 /// A built document with its rows by tag.
-struct Cell { d: Document, tags: HashMap<&'static str, ItemId>, top: Option<ItemId> }
+struct Cell { d: Document, tags: HashMap<&'static str, ItemId>, top: Option<ItemId>, r: Route }
 
 impl Cell {
     fn id(&self, tag: &str) -> Option<ItemId> { self.tags.get(tag).copied() }
@@ -75,20 +80,26 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
         place(d, id, n - 1.);
         let p = d.item(id).unwrap().position;
         d.set_position(id, [p[0], p[1] + y, p[2]]);
+        if r == Route::IntersectTop && tag == "maker" {
+            // Turned on its edge: the edge where two of its faces meet lies inside the base, so
+            // the Intersect has an edge the maker alone made (a Projection's on that route).
+            let q = d.item(id).unwrap().rotation;
+            d.set_rotation(id, [q[0], q[1], q[2] + 45.]);
+        }
         tags.insert(tag, id);
         Some(id)
     };
     let Some(base) = add(&mut d, &mut tags, "base", ShapeKind::Cylinder, Shape::Cylinder { radius: 12., height: 40. }, 0.) else {
         // The part's first feature left out: an Intersect's operand stays where it stood.
         if r == Route::IntersectTop {
-            if let Some(m) = add(&mut d, &mut tags, "maker", ShapeKind::Box, Shape::Box { width: 40., height: 44., depth: 40. }, 7.) {
+            if let Some(m) = add(&mut d, &mut tags, "maker", ShapeKind::Box, INTERSECT_MAKER, INTERSECT_Y) {
                 let own = { let i = d.item(m).unwrap(); (i.position, i.rotation) };
                 let (p, r) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
                 d.set_position(m, p);
                 d.set_rotation(m, r);
             }
         }
-        return Cell { d, tags, top: None };
+        return Cell { d, tags, top: None, r };
     };
     let slab = Shape::Box { width: 40., height: 10., depth: 40. };
     let combine = |d: &mut Document, tags: &mut HashMap<&'static str, ItemId>, tag: &'static str, mode, stock: ItemId, tool: Option<ItemId>| -> ItemId {
@@ -118,14 +129,15 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
                     id
                 }
                 Route::FinishBetween if !skip.contains("finish") => {
-                    // The finish rounds the shortest edge the maker made: what the entries stand on
-                    // (the base's top rim, the maker's longest edge or a face) is the same without it.
+                    // The finish rounds the edge between two of the maker's own faces: what the
+                    // entries stand on (the base's top rim, the maker's longest edge with the base, a
+                    // face) is the same without it, and the kernel rounds it exactly, so that the
+                    // part's edges can be projected (a round edge between the maker's face and the
+                    // base's wall is rounded only approximately, and an approximate part projects
+                    // nothing).
                     let mesh = build(&d, m).unwrap();
                     let mk = tags.get("maker").copied();
-                    let (at, name) = (0..mesh.edge_info.len())
-                        .filter_map(|i| { let n = mesh.edge_name(i)?; mk.is_some_and(|mk| involves(&n, mk, false)).then_some((i, n)) })
-                        .min_by(|a, b| mesh.edge_info[a.0].length.total_cmp(&mesh.edge_info[b.0].length))
-                        .map(|(i, n)| (mesh.edge_info[i].middle, n))
+                    let (at, name) = edge_where(&mesh, |n| n.faces.iter().all(|f| Some(f.item) == mk))
                         .or_else(|| edge_where(&mesh, |n| involves(n, base, false)))
                         .unwrap();
                     let id = d.fillet(m, 0.2, vec![at]).unwrap();
@@ -154,7 +166,7 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
             let (mode, shape, y) = if r == Route::UnionTop {
                 (CombineMode::Union, Shape::Box { width: 10., height: 10., depth: 30. }, 22.)
             } else {
-                (CombineMode::Intersect, Shape::Box { width: 40., height: 44., depth: 40. }, 7.)
+                (CombineMode::Intersect, INTERSECT_MAKER, INTERSECT_Y)
             };
             let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, shape, y);
             let m = combine(&mut d, &mut tags, "M", mode, base, maker);
@@ -192,7 +204,7 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
         d.set_position(top, p);
         d.set_rotation(top, r);
     }
-    Cell { d, tags, top: Some(top) }
+    Cell { d, tags, top: Some(top), r }
 }
 
 /// The longest edge whose lasting name passes: the same edge in a document and in its oracle.
@@ -235,9 +247,11 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
             // An edge both of whose faces the base made, the one at its top where there is one: the
             // same edge in the document and in its oracle.
             let alone = |n: &PickName| n.faces.iter().chain(n.ends.iter().flatten()).all(|f| f.item == base);
-            // The rim away from the maker, by where it is (the cylinder calls its ends "start" and
-            // "end" by its own axis): there in the document and in its oracle alike.
-            let away = d.item(maker.unwrap_or(base)).map_or(1., |m| if m.position[1] > 0. { -1. } else { 1. });
+            // The rim away from the maker, by the route, by hand: the maker stands above the base on
+            // a Union on top and below it on every other route. Never by where a row stands in the
+            // document: without the maker (the oracle of deleting it) that reads the base's own
+            // place, and the oracle rounded the other rim (the nine cells off by 0.078 mm).
+            let away = if c.r == Route::UnionTop { -1. } else { 1. };
             let (at, name) = (0..mesh.edge_info.len())
                 .filter_map(|i| { let n = mesh.edge_name(i)?; alone(&n).then_some((i, n)) })
                 .max_by(|a, b| (away * mesh.edge_info[a.0].middle[1]).total_cmp(&(away * mesh.edge_info[b.0].middle[1])))
@@ -258,7 +272,12 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
             id
         }
         Entry::Face => {
-            let (at, name) = edge_where(&mesh, |n| made(n)).ok_or("no edge that the maker made")?;
+            // On FinishBetween the finish rounds the edge between two of the maker's own faces:
+            // the Face takes the longest edge the maker made with the base, the same edge in the
+            // document and in its oracle without the finish.
+            let own = |n: &PickName| maker.is_some_and(|m| n.faces.iter().all(|f| f.item == m));
+            let finish_between = c.r == Route::FinishBetween;
+            let (at, name) = edge_where(&mesh, |n| made(n) && !(finish_between && own(n))).ok_or("no edge that the maker made")?;
             let id = d.chamfer(top, 0.1, vec![at]).ok_or("no Chamfer here")?;
             d.set_pick_names(id, vec![Some(name)]);
             id
@@ -290,14 +309,33 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
                 let s = d.add_sketch(plane);
                 let query = d.sketch_plane_query(s).ok_or("no plane query")?;
                 let mesh = MeshEngine::new().build(&query).map_err(|e| e.message)?;
-                if let Some(edge) = mesh.sketch_edges.iter().find(|x| x.unique && x.curve.is_some() && x.source == Some(top) && made(&x.name)) {
+                // An edge the maker alone made first: what is re-pointed follows the face that
+                // names the edge (an Intersect's operand left on its own makes it).
+                let alone = |x: &solid_engine::ProjectedEdge| maker.is_some_and(|m| x.name.faces.iter().all(|f| f.item == m));
+                let line = |x: &solid_engine::ProjectedEdge| matches!(x.curve, Some(solid_engine::ProjectedCurve::Line { .. }));
+                if let Some(edge) = mesh.sketch_edges.iter().filter(|x| x.unique && x.curve.is_some() && x.source == Some(top) && made(&x.name))
+                    .max_by_key(|x| (alone(x), line(x))) {
                     found = Some((s, edge.clone()));
                     break;
                 }
                 d.remove(&[s]);
             }
             let (s, edge) = found.ok_or("no edge that the maker made projects into a sketch on Top or Front")?;
-            d.edit_on_part(s, None, |d| d.convert_edges(s, std::slice::from_ref(&edge), true).map(|_| ()))?;
+            // A point 3 mm off a projected line, with a dimension of 3 to it: the sketch solves
+            // only while the line is found on the part.
+            let point = match edge.curve {
+                Some(solid_engine::ProjectedCurve::Line { a, b }) => {
+                    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+                    let l = dx.hypot(dy);
+                    Some(d.sketch_add_point(s, [(a[0] + b[0]) / 2. - 3. * dy / l, (a[1] + b[1]) / 2. + 3. * dx / l], &[])?)
+                }
+                _ => None,
+            };
+            d.edit_on_part(s, None, |d| {
+                let c = d.convert_edges(s, std::slice::from_ref(&edge), true)?[0];
+                if let Some(p) = point { d.sketch_constrain(s, solid_engine::Constraint::DistanceToLine(p, c, 3.))?; }
+                Ok(())
+            })?;
             s
         }
         Entry::CylinderEnd => {
@@ -491,11 +529,31 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
     if a == Answer::Only {
         if breaks { skip.insert("dep"); }
-        if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) { skip.insert("finish"); }
+        if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) {
+            skip.insert("finish");
+            // The finish between rounds an edge the maker made, so it fails and passes its body
+            // on. A Cut whose tool did not build is skipped whole and passes its stock on
+            // (history's rule, `a_failed_tool_skips_its_whole_cut...`): the Tool's Cut is left
+            // out, and its tool with it, so the other box stands alone, uncut.
+            if e == Entry::Tool { skip.extend(["dep", "base"]); }
+        }
     }
+    // A Chamfer on an edge where the Intersect met its operand has no edge left when the
+    // Intersect goes: it fails and passes its body on, so the oracle leaves it out.
+    if r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) { skip.insert("dep"); }
     let mut oracle = route(r, &skip);
     if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     else if e == Entry::Tool { other_box(&mut oracle.d); }
+    // The oracle finishes the same edge as the document, by its lasting name: a finish on another
+    // edge of the same part can have the same volume and a different place (the nine Stock cells
+    // whose oracle rounded the other rim of the cylinder).
+    if matches!(e, Entry::Stock | Entry::Face | Entry::EdgeEnd) {
+        let words = |d: &Document, id: Option<ItemId>| id.and_then(|id| d.item(id))
+            .map(|i| i.pick_names.iter().flatten().map(|n| n.description.clone()).collect::<Vec<_>>());
+        if let (Some(now), Some(expected)) = (words(&c.d, c.id("dep")), words(&oracle.d, oracle.id("dep"))) {
+            if now != expected { faults.push(format!("the finish is on {now:?}, the oracle's on {expected:?}")); }
+        }
+    }
     match (parts(&c.d), parts(&oracle.d)) {
         (Ok(now), Ok(expected)) => if !close(&now, &expected) { faults.push(format!("parts {now:?}, by the oracle {expected:?}")); },
         (now, expected) => faults.push(format!("parts {now:?} / oracle {expected:?}")),
@@ -564,17 +622,10 @@ fn owners() -> Vec<Result<(), String>> {
 }
 
 /// Cells that do not pass yet, each asserted to still fail so that it is noticed when it starts
-/// to pass. The part after the delete and its oracle agree in volume to 1e-11 and both round the
-/// same rim; their bounds in the world differ by a move of about 0.078 mm. Whether the oracle or
-/// Delete is wrong is not yet found.
-const FAILING: [&str; 10] = [
-    // A Cut whose tool failed is skipped whole (history's rule, `a_failed_tool_skips_its_whole_cut...`);
-    // the oracle builds the Cut with the body the failed finish passes on.
-    "Tool by FinishBetween, StoodOn, Only",
-    "Stock by StockChain, StoodOn, All", "Stock by StockChain, Maker, All", "Stock by ToolBranch, Between, All",
-    "Stock by PatternCopy, StoodOn, All", "Stock by PatternCopy, Maker, All", "Stock by IntersectTop, StoodOn, All",
-    "Stock by IntersectTop, Maker, All", "Stock by FilletedCutter, StoodOn, All", "Stock by FilletedCutter, Maker, All",
-];
+/// to pass. None, since the Stock entry's rim is chosen by the route: its oracle had read the
+/// rim's side from where a row stood, and without the maker it rounded the other rim of the
+/// same cylinder (equal volume, bounds 0.078 mm apart); with the same rim they agree to 4e-7 mm.
+const FAILING: [&str; 0] = [];
 
 #[test]
 fn the_table_by_every_route_on_real_documents() {
