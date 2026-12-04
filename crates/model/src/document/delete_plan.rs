@@ -10,7 +10,8 @@
 //! | Stock: the body a finish, a Boolean or a repeat continues | that body is gone, down to its first feature | yes |
 //! | Seed: the feature a Pattern or Mirror repeats | the seed goes | yes |
 //! | Tool: a Cut's or Union's other bodies, with everything under them | the Cut goes (an Intersect's stay, in place) | yes, as going with it |
-//! | Sketch: an Extrude's, Revolve's, Sweep's, Loft's, Rib's or Hole-at-points' sketch | either goes | yes |
+//! | Sketch: an Extrude's, Revolve's, Sweep's or Loft's sketch | either goes | yes |
+//! | A Rib's or a Hole-at-points' sketch | the sketch goes: the feature goes; the feature goes out of a part that stays: the sketch stays, loose where it is, and waits for nothing | yes, or "stays" |
 //! | Face in a lasting name, and each face inside it (its parents) | the row that made the face goes | yes |
 //! | End face of a named edge (an edge's ends; a face's piece borders do not count, the face reunites) | the row that made it goes | yes |
 //! | Sketch on a face: its attachment | the body is gone (a finish taken out re-points it) | yes |
@@ -271,6 +272,16 @@ impl Document {
             found.extend(more.iter().copied());
             pending = more;
         }
+        // The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
+        // is, when its feature is taken out of a part that stays (as Delete on the feature alone
+        // does); it goes with the part when the whole part goes, and when it is itself built on
+        // what goes (v0.34.1).
+        let released: Vec<_> = gone.iter().copied().filter_map(|id| match self.item(id)?.kind {
+            Kind::Rib { sketch, .. } | Kind::Hole { sketch: Some(sketch), .. }
+                if !whole(&gone, id) && !ids.contains(&sketch) && !found.contains(&sketch) => Some(sketch),
+            _ => None,
+        }).collect();
+        for sketch in released { gone.remove(&sketch); }
         let selected: HashSet<_> = ids.iter().copied().collect();
         let in_selected_part = |id| ids.iter().any(|&s| self.top_of(s) == self.top_of(id));
         let mut rows = Vec::new();
@@ -355,7 +366,21 @@ impl Document {
         // its body, a repeat of it or a sketch on its plane cannot stand without it.
         // A Hole measured from an end that may go would be measured from another and move, so it is
         // not left behind.
-        let alone = (!built_on.is_empty() && ends.is_empty() && self.build_snapshot().delete_rows(ids, headings).is_ok())
+        // And only where what is left behind has a repair that works (v0.34.1): a sketch or a
+        // plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole
+        // (Use Pick on its input). What stands on those fails with them and builds again after.
+        let mut snapshot = self.build_snapshot();
+        let left_behind = snapshot.delete_rows(ids, headings).is_ok().then(|| {
+            let kept: HashSet<_> = snapshot.items.iter().map(|i| i.id).collect();
+            let gone_alone: HashSet<_> = self.items.iter().map(|i| i.id).filter(|id| !kept.contains(id)).collect();
+            built_on.iter().copied().filter(|&b| kept.contains(&b)
+                && self.references_of(b).iter().any(|(_, other)| gone_alone.contains(other)))
+                .collect::<Vec<_>>()
+        });
+        let repairable = |id: ItemId| self.item(id).is_some_and(|i| matches!(i.kind,
+            Kind::Sketch(_) | Kind::Plane(_) | Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. }));
+        let alone = (!built_on.is_empty() && ends.is_empty()
+            && left_behind.is_some_and(|direct| direct.into_iter().all(repairable)))
             .then(|| format!("Delete {} only", list(&asked)));
         Ok(DeletePlan {
             selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), question, alone, revision: self.revision,

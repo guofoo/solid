@@ -81,6 +81,14 @@ impl State {
                 self.failures.remove(&id);
             }
         }
+        // The part's history is final for every row in it: a row it built has no failure, even
+        // where a raw request for it failed earlier (v0.34.1: a sketch on a failed finish's face
+        // stands on the body the finish passes on, and does not wait).
+        let mut tree = vec![root];
+        while let Some(id) = tree.pop() {
+            if !history.rows.get(&id).is_some_and(|r| r.failure.is_some()) { self.failures.remove(&id); }
+            tree.extend(self.doc.inputs_of(id).into_iter().map(|i| i.id));
+        }
         if history.rows[&root].mesh.is_none()
             && !self.doc.item(root).is_some_and(|i| super::combine::has_open_profile(&self.doc, i))
             && !self.doc.item(root).is_some_and(

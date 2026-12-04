@@ -2,6 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.1 (Delete): a part keeps its body after "Delete ... only" (2026-12-03)
+
+- After any Delete a part has the body its remaining rows make. **Delete Union 1 only** on
+  the eighth by-hand session's plate now leaves the plate, its slot and its fillets built
+  (35,280 mm³); the Hole whose points stood on the bosses fails with its sketch and says where
+  to press ("Select Sketch 4, press Edit Sketch, click the lost curve and press Release
+  Reference ..."), and the Chamfer on the bosses fails with Use Pick. Before, every later
+  feature read "(waiting for Sketch 4)" for good and the part had no body.
+- **The repair works.** Edit Sketch on a sketch whose part edge is gone says, as it opens,
+  to click the lost curve and press Release Reference, or Shift-click a new edge and press
+  Replace Reference. Released, the holes are drilled again and nothing is failed but what
+  stood on the bosses alone.
+- **The view no longer draws what the part no longer has.** A part whose Hole lost its
+  points, or whose Rib failed, kept drawing its last body; it now draws what was built.
+- **A sketch on a failed finish's face does not wait.** A failed finish passes its body on
+  (N-050), and a sketch or a plane on it stands on that body, as when the finish is deleted:
+  after **Delete 6** the slot's sketch no longer reads "(waiting for Rib 1)".
+- **Delete ... only** is offered only where what is left behind can be repaired: a sketch or
+  a plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole (Use
+  Pick). A "(fixed)" sketch whose body went stays fixed where it is, on no part.
+- The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
+  is, whenever its feature is taken out of a part that stays (with the question or without);
+  it goes with the part when the whole part goes, and when it is itself built on what goes.
+
+**Known problems**
+
+- The bar does not say beforehand that a later feature with no reference to the deleted row
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
@@ -101,8 +130,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Delete does not say beforehand which later features may fail: a feature that picked its
   edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
-  is deleted on its own (as before); it goes with the feature when the feature goes as
-  something built on another row.
+  is taken out of a part that stays (rule since v0.34.1, with the question or without).
 - A Hole on a round face is named whenever a feature between the face's maker and the Hole
   goes, also when that feature makes neither end (which end it makes is known only after a
   build), and **Delete ... only** is then not offered: the Hole would be measured from
