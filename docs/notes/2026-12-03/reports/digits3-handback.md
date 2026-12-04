@@ -153,7 +153,7 @@ with 0.4.
 For the owner: the kernel measures and exports faces built by any non-identity scale
 wrong, even a scale that is a rotation.
 
-## The architect's reading, and why it went back before its review (00:50)
+## The architect's reading, and why it went back before its review (00:47)
 
 The repair is where an Extrude is placed (`recipe.rs:325`). The same frame scale is
 still passed to the kernel where a Loft is placed (`recipe.rs:453`), and how a Revolve, a
