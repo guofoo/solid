@@ -1,0 +1,127 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused imports: `LeftOutKind` and `Plane3`
+  --> crates/model/tests/l_hole_probe3.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^                                       ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `R` is never used
+  --> crates/model/tests/l_hole_probe3.rs:19:7
+   |
+19 | const R: f64 = 22.5;
+   |       ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `BORE` is never used
+  --> crates/model/tests/l_hole_probe3.rs:20:7
+   |
+20 | const BORE: f64 = 10.;
+   |       ^^^^
+
+warning: constant `D` is never used
+  --> crates/model/tests/l_hole_probe3.rs:21:7
+   |
+21 | const D: f64 = 4.2;
+   |       ^
+
+warning: constant `BLIND` is never used
+  --> crates/model/tests/l_hole_probe3.rs:22:7
+   |
+22 | const BLIND: f64 = 8.;
+   |       ^^^^^
+
+warning: function `cylinder` is never used
+  --> crates/model/tests/l_hole_probe3.rs:30:4
+   |
+30 | fn cylinder(doc: &mut Document, radius: f64, height: f64) -> ItemId {
+   |    ^^^^^^^^
+
+warning: function `pick` is never used
+  --> crates/model/tests/l_hole_probe3.rs:38:4
+   |
+38 | fn pick(mesh: &Mesh, point: P3, outward: P3) -> CylinderHolePick {
+   |    ^^^^
+
+warning: function `elliptic` is never used
+  --> crates/model/tests/l_hole_probe3.rs:43:4
+   |
+43 | fn elliptic(k: f64) -> (f64, f64) {
+   |    ^^^^^^^^
+
+warning: function `s` is never used
+  --> crates/model/tests/l_hole_probe3.rs:59:4
+   |
+59 | fn s(big: f64, r: f64) -> f64 {
+   |    ^
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe3.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+
+warning: function `blind` is never used
+  --> crates/model/tests/l_hole_probe3.rs:65:4
+   |
+65 | fn blind(r: f64) -> f64 { s(R, r) - (R - BLIND) * PI * r * r }
+   |    ^^^^^
+
+warning: function `hub` is never used
+  --> crates/model/tests/l_hole_probe3.rs:68:4
+   |
+68 | fn hub(doc: &mut Document) -> ItemId {
+   |    ^^^
+
+warning: `solid-model` (test "l_hole_probe3") generated 12 warnings (run `cargo fix --test "l_hole_probe3" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.24s
+     Running tests/l_hole_probe3.rs (target/release/build/solid-model/6eb7cad8da574975/out/l_hole_probe3-6eb7cad8da574975)
+
+running 4 tests
+P plate turned 0 deg about Z, pattern along world X: built 17773.805329 exact=true left out []
+P Blind 6: three sketch points: built 17173.805329 exact=true left out []
+P step 1 lower, Blind 6: built 17186.371700 exact=true left out []
+R step 1 Blind 6: hand 17186.371700; built Some(17186.37169955613); diff Some(2.3646862246096134e-10)
+P plate turned 0.00001 deg about Z, pattern along world X: FAILS makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(17924.60177192725)
+P plate turned 0.001 deg about Z, pattern along world X: FAILS makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(17924.60177626742)
+P plate turned 0.01 deg about Z, pattern along world X: FAILS makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: none of its 2 copies cuts: the first, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(17924.60177631391)
+test r_tilt ... ok
+P Blind 6: one point patterned: built 17186.371700 exact=true left out []
+R two paths Blind 6: sketch points Some(17173.805328942177), pattern Some(17186.37169955613), difference Some(-12.56637061395304)
+P step 1 lower, Through All: built 17035.575252 exact=true left out []
+R step 1 Through All: hand 17035.575252; built Some(17035.575252187737); diff Some(4.154571797698736e-9)
+P step 4 lower, Blind 6: built 15424.070811 exact=true left out []
+R step 4 Blind 6: hand 15424.070811; built Some(15424.07081140012); diff Some(1.1496013030409813e-9)
+P Through All: three sketch points: built 17035.575252 exact=true left out []
+P step 4 lower, Through All: built 15273.274364 exact=true left out []
+R step 4 Through All: hand 15273.274364; built Some(15273.274364033141); diff Some(6.479240255430341e-9)
+P step 2 lower, Blind 6: built 16598.938070 exact=true left out []
+R step 2 Blind 6: hand 16598.938070; built Some(16598.93807017069); diff Some(4.4019543565809727e-10)
+P Through All: one point patterned: built 17035.575252 exact=true left out []
+R two paths Through All: sketch points Some(17035.575252187737), pattern Some(17035.575252187737), difference Some(0.0)
+test r_two_paths ... ok
+P step 2 lower, Through All: built 16448.141623 exact=true left out []
+R step 2 Through All: hand 16448.141623; built Some(16448.141622802457); diff Some(4.514731699600816e-9)
+P step 0.5 lower, Blind 6: built 17480.088514 exact=true left out []
+R step 0.5 Blind 6: hand 17480.088514; built Some(17480.088514249204); diff Some(4.911271389573812e-10)
+P step 0.5 lower, Through All: built 17329.292067 exact=true left out []
+R step 0.5 Through All: hand 17329.292067; built Some(17329.292066880513); diff Some(4.110916052013636e-9)
+test r_steps ... ok
+R cover row 11 Cut 2: Ok((51160.24784046544, true))
+R cover row 12 Hole 1: Ok((51063.93027489154, true))
+R cover row 13 Mirror 1: Ok((50967.61270931764, true))
+R cover row 14 Mirror 2: Ok((50774.97757816984, true))
+P cover Mirror 3: FAILS makes nothing: none of its 4 copies cuts: the first, Hole copy 5, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: none of its 4 copies cuts: the first, Hole copy 5, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(50774.97757816984)
+R cover Mirror 3 kind "Mirror { source: 14, whole_body: false, plane: Yz, offset: 0.0, keep: true }"
+R cover Cut 2 bounds Some([[-75.0, -1.7763568394002505e-15, -45.0], [75.0, 7.000000000000001, 45.0]])
+R cover face at [-67.0, 4.0, -37.0] facing up: Some(9) Some("the top of Extrude 1")
+R cover face at [-67.0, 4.0, 37.0] facing up: Some(9) Some("the top of Extrude 1")
+R cover face at [67.0, 4.0, 37.0] facing up: Some(9) Some("the top of Extrude 1")
+R cover face at [67.0, 4.0, -37.0] facing up: Some(9) Some("the top of Extrude 1")
+test r_cover ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.46s
+

@@ -1,0 +1,53 @@
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/thread_local)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/git_oid)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/byteorder-lite)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/gif/weezl)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/mp4_index)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/filesystem_watcher)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/live_reload_core)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/video)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/webp)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/prof_stream)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/std)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/census)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/studio)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/futures)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/tween)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/alloc_guard)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/image_decode)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/live_id)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/svg)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/widgets/derive_widget)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/app_icons)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/h3-src/app)
+   Compiling solid-remote-client v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/h3-src/tools/remote)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/draw)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/widgets/core)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/widgets)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/h3-src/crates/viewport)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.32s

@@ -1,0 +1,94 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/h3-src/crates/model)
+warning: unused imports: `LeftOutKind` and `Plane3`
+  --> crates/model/tests/l_three.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^                                       ^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `R` is never used
+  --> crates/model/tests/l_three.rs:19:7
+   |
+19 | const R: f64 = 22.5;
+   |       ^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `BORE` is never used
+  --> crates/model/tests/l_three.rs:20:7
+   |
+20 | const BORE: f64 = 10.;
+   |       ^^^^
+
+warning: constant `D` is never used
+  --> crates/model/tests/l_three.rs:21:7
+   |
+21 | const D: f64 = 4.2;
+   |       ^
+
+warning: constant `BLIND` is never used
+  --> crates/model/tests/l_three.rs:22:7
+   |
+22 | const BLIND: f64 = 8.;
+   |       ^^^^^
+
+warning: function `cylinder` is never used
+  --> crates/model/tests/l_three.rs:30:4
+   |
+30 | fn cylinder(doc: &mut Document, radius: f64, height: f64) -> ItemId {
+   |    ^^^^^^^^
+
+warning: function `pick` is never used
+  --> crates/model/tests/l_three.rs:38:4
+   |
+38 | fn pick(mesh: &Mesh, point: P3, outward: P3) -> CylinderHolePick {
+   |    ^^^^
+
+warning: function `elliptic` is never used
+  --> crates/model/tests/l_three.rs:43:4
+   |
+43 | fn elliptic(k: f64) -> (f64, f64) {
+   |    ^^^^^^^^
+
+warning: function `s` is never used
+  --> crates/model/tests/l_three.rs:59:4
+   |
+59 | fn s(big: f64, r: f64) -> f64 {
+   |    ^
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_three.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+
+warning: function `blind` is never used
+  --> crates/model/tests/l_three.rs:65:4
+   |
+65 | fn blind(r: f64) -> f64 { s(R, r) - (R - BLIND) * PI * r * r }
+   |    ^^^^^
+
+warning: function `hub` is never used
+  --> crates/model/tests/l_three.rs:68:4
+   |
+68 | fn hub(doc: &mut Document) -> ItemId {
+   |    ^^^
+
+warning: `solid-model` (test "l_three") generated 12 warnings (run `cargo fix --test "l_three" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.88s
+     Running tests/l_three.rs (target/release/build/solid-model/eebf750d7da8a127/out/l_three-eebf750d7da8a127)
+
+running 1 test
+P Blind 6: three points: built 17173.805329 exact=true left out []
+P Blind 6: one point patterned: built 17186.371700 exact=true left out []
+P Blind 6: face Hole patterned: built 17186.371700 exact=true left out []
+R three ways Blind 6: [("three points", Some(17173.805328942177)), ("one point patterned", Some(17186.37169955613)), ("face Hole patterned", Some(17186.37169955613))]
+P Through All: three points: built 17035.575252 exact=true left out []
+P Through All: one point patterned: built 17035.575252 exact=true left out []
+P Through All: face Hole patterned: built 17035.575252 exact=true left out []
+R three ways Through All: [("three points", Some(17035.575252187737)), ("one point patterned", Some(17035.575252187737)), ("face Hole patterned", Some(17035.575252187737))]
+test r_three_ways ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.82s
+
