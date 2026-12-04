@@ -9,7 +9,7 @@
 //! |---|---|---|
 //! | Stock: the body a finish, a Boolean or a repeat continues | that body is gone, down to its first feature | yes |
 //! | Seed: the feature a Pattern or Mirror repeats | the seed goes | yes |
-//! | Tool: a Cut's or Union's other bodies, with everything under them | the Cut goes (an Intersect's stay, in place) | yes, as going with it |
+//! | Tool: a Cut's or Union's other bodies, with everything under them | the Cut goes (an Intersect's stay, in place); the Cut goes when its tool's body is gone (a feature taken out of a tool branch passes its body on) | yes, as going with it |
 //! | Sketch: an Extrude's, Revolve's, Sweep's or Loft's sketch | either goes | yes |
 //! | A Rib's or a Hole-at-points' sketch | the sketch goes: the feature goes; the feature goes out of a part that stays: the sketch stays, loose where it is, and waits for nothing | yes, or "stays" |
 //! | Face in a lasting name, and each face inside it (its parents) | the row that made the face goes | yes |
@@ -50,7 +50,9 @@ impl Reference {
     /// Whether the reference breaks only when the other row's body is gone altogether (a finish
     /// taken out of the part passes its body on, and the reference is re-pointed to it).
     fn needs_body(self) -> bool {
-        matches!(self, Self::Stock | Self::Attachment | Self::PlaneSupport | Self::FixedStock | Self::Projection)
+        // A tool is a body too: a finish or a Cut inside a tool branch passes its body on to the
+        // Boolean that uses it (v0.34.1, found by the table by every route).
+        matches!(self, Self::Stock | Self::Tool | Self::Attachment | Self::PlaneSupport | Self::FixedStock | Self::Projection)
     }
 }
 

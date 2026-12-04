@@ -13,6 +13,8 @@ mod radial_holes;
 pub(crate) use sketch_holes::UNUSED_ENTRY;
 mod deletion;
 mod delete_plan;
+#[cfg(test)]
+mod delete_table;
 mod finish_edges;
 pub use finish_edges::FinishEdges;
 pub use delete_plan::{DeleteChoice, DeletePlan, Reference, AMBIGUOUS_DELETE};
