@@ -1,0 +1,32 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.02s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 9 real (11 answers), 3 cannot be built:
+  Face by FilletedCutter, StoodOn: cannot be built: no edge that the maker made
+  EdgeEnd by FilletedCutter, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  Projection by FilletedCutter, StoodOn: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235529426) panicked at crates/model/tests/delete_table.rs:674:5:
+4 faults:
+Seed by FilletedCutter, StoodOn, All: Box 1 (maker) stays, but goes by the table; parts [(16000.0, [[3.127137375196199, -23.601624951561067, -39.09922554256523], [58.6318099486851, -5.135862984949949, 17.08647802745412]]), (18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])], by the oracle [(18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])]
+Attachment by FilletedCutter, StoodOn, All: Sketch 1 (dep) stays, but goes by the table; after the delete ["Sketch 1: Sketch 1: the top of Box 1 (removed) is gone. Pick a flat face."] fail
+PlaneSupport by FilletedCutter, StoodOn, All: Plane 1 (dep) stays, but goes by the table; after the delete ["Plane 1: Plane 1: the top of Box 1 (removed) is gone. Pick a flat face."] fail
+CylinderEnd by FilletedCutter, StoodOn, All: Box 1 (maker) stays, but goes by the table; parts [(16000.0, [[3.127137375196199, -23.601624951561067, -39.09922554256523], [58.6318099486851, -5.135862984949949, 17.08647802745412]]), (18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])], by the oracle [(18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.25s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 35.06
+user 60.97
+sys 2.02

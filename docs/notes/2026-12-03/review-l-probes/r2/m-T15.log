@@ -1,0 +1,44 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unreachable expression
+  --> crates/model/src/document/deletion.rs:51:17
+   |
+50 |                 return Err(refusal);
+   |                 ------------------- any code following this expression is unreachable
+51 |                 self.delete_planned(&plan).map(|(selection, message)| (selection, message, true))
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable expression
+   |
+   = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `plan`
+  --> crates/model/src/document/deletion.rs:49:21
+   |
+49 |                 let plan = self.delete_plan(ids, headings)?;
+   |                     ^^^^ help: if this is intentional, prefix it with an underscore: `_plan`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 2 warnings (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.36s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 2 real (2 answers), 0 cannot be built:
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235567082) panicked at crates/model/tests/delete_table.rs:674:5:
+1 faults:
+Extrude with its own sketch selected: refused: Sketch 1 was not deleted: Extrude 1 is built on it. Delete Extrude 1 to delete both; the route's part changed; Undo does not give the same bytes
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 5.10
+user 4.00
+sys 0.69

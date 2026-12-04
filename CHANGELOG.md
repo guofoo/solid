@@ -28,11 +28,34 @@ check and one more hour of the reviewer.
   by a curve it fitted, and the window now allows for it on every such edge.
 - A large flat plate keeps its three decimals: 34,567.8987 x 30,432.1689 x 0.3211 wrote
   337789540 and now writes 337789535.907, its true volume.
+- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
+  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
+  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
+  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
+  It is now built by a half turn: the window, the part opened from its STEP file and the
+  independent reader all give 96,115.920554, and the window writes 96115.921. The same holds
+  for every kind of solid drawn on Right: a Loft there read its area 0.0003 mm2 short, a
+  hole through a plate drawn there 0.0005 mm3 off once written to STEP. A part saved by
+  v0.34 opens in the same place and saves as the same bytes.
+- A ball or a round part built from triangles is written to the ten mm3 where its facets bear
+  that out, not the hundred: two balls of radius 10 read "about 8400" for 8,377.58, and now
+  "about 8380".
 - A STEP file Solid exports is one Solid can import. The clamp's chamfer had been built where
   it met the bore 0.000013 mm off its surface, past the file's own 0.00001, and its STEP file
   would not import; it now does, and reads back the clamp's true volume. Each solid an export
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
+
+- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
+  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
+  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
+  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
+  It is now built by a half turn, at the one place every kind of solid is placed: the
+  window, the part opened from its STEP file and the independent reader all give
+  96,115.920554, and the window writes 96115.921. The same holds for every kind of solid
+  drawn on Right: a Loft there read its area 0.0003 mm2 short, a hole through a plate drawn
+  there 0.0005 mm3 off once written to STEP. A part saved by v0.34 opens in the same place
+  and saves as the same bytes.
 
 **Delete: a part keeps its body, and Delete says what it removed**
 
@@ -211,6 +234,54 @@ check and one more hour of the reviewer.
 - **Plane says why it refuses a round face**, and what to do: a flat face, two parallel flat
   faces or a base plane; a plane through a round face's axis is not made yet.
 
+**A body built from triangles: the volume's bound holds the truth**
+
+- **"About" is never a figure its bound does not hold.** A box 40 x 20 x 30 with every edge
+  filleted 2, built from triangles, read "about 25000" for 23,701.69 (on `main`), and a box
+  with one edge filleted 5 was held to 23,784.86 +/- 0.43 for 23,785.40. Each side of a
+  body's round faces now falls short by between nothing and the most its facets can stand
+  off, worked out from the facets round each corner (whose leaning bounds the surface's
+  tangent there), not from the corner normals the mesh carries; the window writes the middle
+  of that, held to half of it. Only facets cut evenly (their corner normals' estimate is
+  0.62 to 0.71 of the most those normals show, and no more than the facets beside them
+  show) keep their estimate, held to 6 % of it: balls, cylinders, tori and cones still read
+  "about 4190", "about 6283", "about 9870". Held by a table of 32 bodies at a tenth, one and
+  ten times their size (96 cells, `crates/engine/tests/facet_table.rs`), each against its
+  closed form, and by the window's own numeral for the same cells.
+- The filleted boxes now read "about 24000" (every edge 2), "about 22000" (every edge 5) and
+  "about 23790" (one edge 5): true to the last digit written.
+- **A Shell's inside is measured too.** A ball shelled 0.3 read "about 380 mm3" and "Mass
+  about 0.38 g" for 365.794 while its exact body was built: the cavity a Shell makes from
+  triangles is the facets outside it moved in by the wall (on a grid, or exactly for a
+  prism), not cut from a surface of its own, and was taken for a flat or a cut one. Each
+  cavity triangle is now measured against the facet it was moved from (its distance less the
+  wall), and that facet's shortfall counts only for the part of its area the cavity does not
+  repeat. Held by a second table of 22 hollow bodies at three sizes (balls, cylinders, cones,
+  tori and rounded boxes shelled 0.3, 1 and 2, cylinders open at the top, blind and through
+  bores, a ball's pocket, a ring).
+
+**A typed value belongs to the field as it was when typed**
+
+- When another control of the panel changes what a field means, or whether it is there, a
+  value half-typed in the field is dropped and the field shows what is now true. A depth of
+  7 typed on a Blind Cut and not entered, End then set to Through All: the field reads
+  "Automatic", and Return, a click elsewhere or Escape keeps Through All (Return used to put
+  Blind back, with depth 7). The same for every row of a panel against every list (End, a
+  Hole's Kind and screw Size, an Axis, a Plane, Measure as), every check box (Both sides,
+  Reverse Direction, Second direction) and Other end, each against the rows it changes.
+- **A control that does not change what a field means leaves the typed value alone**:
+  a Fillet's Radius typed, Suppressed ticked, Return: the Radius is taken. Each row names
+  the controls it depends on (`panel_text::depends_on`): an extrusion's Depth its End, Both
+  sides and Reverse; Draft its End and Both sides; a Hole's Diameter and bore sizes its Kind
+  and screw Size; From end and Angle on a cylinder Other end; a pattern's second Count and
+  Spacing Second direction (the first ones nothing); a Revolve's Angle its Axis; a Mirror's
+  Offset its Plane; a Fillet's or Chamfer's size nothing; a dimension's Value its Measure
+  as. A row that names nothing there is taken to depend on the whole panel.
+- With the mouse, opening a list or clicking a box already enters what was typed first, as
+  before; what changes is a control changed while the field keeps the keyboard (a screen
+  reader's toggle, a list entry chosen with the field still focused). A value typed while a
+  build answers is still what is saved when nothing changed its field's meaning.
+
 **Known problems**
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
@@ -225,8 +296,6 @@ check and one more hour of the reviewer.
 - The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
   its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
   file is measured exactly on import; the part, by the kernel, is not.
-- The bracket of this morning reads 96115.921 both ways, and by hand 96,115.9203; an
-  independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
@@ -248,6 +317,10 @@ check and one more hour of the reviewer.
   the axis without a question when it is the only one. When a Revolve Cut's profile is on
   the far side of its axis the refusal says "Move the sketch onto the body" though it is
   on it.
+- A Shell of a part that is already shelled is drawn, until its exact body arrives, as
+  another body: a ball shelled 3 and then 1 reads "about 0 mm3" and stands at the origin
+  where the part is at (0, 20, 0); the exact body, when it comes, is right (older than
+  v0.34.1).
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
@@ -257,6 +330,23 @@ check and one more hour of the reviewer.
   feature's own row says whether it failed.
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
+- A body built from triangles with every edge filleted is written coarsely: the facets'
+  rows lean along the long edges where three fillets meet, and what they alone can stand off
+  there is a hundred to three hundred times what they do ("about 24000" for 23,701.69). The
+  same box shelled 1 or 2, at ten times its size, is written three places coarser than its
+  triangles' own miss (8,000,000 for 7,826,430): true, but coarser than the rule's two
+  places. A shelled ball, cylinder or torus is written to the ten or the hundred ("about
+  360" for 365.794): the cavity's corners lie off the true surface by up to the wall times
+  the square of the facets' lean, and that is held whole. The rule holds for a surface curved one way; a saddle (a torus's
+  inner side) is not proved, only measured (the tori in the table).
+- A value typed in the Sketch Row's fields (Count, Spacing, Direction) or in the section
+  view's offset is not yet dropped when the panel's other control changes; they are applied
+  together by Apply Row, and the section by its own Return. Rows a control adds (a Hole's
+  bore rows after Kind, the second direction's rows) are tested only as they go away.
+- Rows that name no dependency, and so drop a typed value at any change of their panel:
+  a planar Hole's X and Y (or Edge 1 and 2), a sketch Hole's Points and Sketch rows, a
+  primitive's sizes, a Shell's or Rib's thickness, a Plane's rows, a circular pattern's and a
+  pattern along an edge or a cylinder's rows, and a sketch's point and outline fields.
 - Deleting a Fillet on the rim of a cylinder's end, without a question, leaves a Hole placed on
   that end face failing: "the end of Cylinder 1, the piece beside the end of Cylinder 1 is
   gone. Pick the piece you want on the input, then press Use Pick", though the face is still

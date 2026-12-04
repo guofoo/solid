@@ -159,3 +159,56 @@ engineer, briefed from the branch's own files and the review (`rulings/delete5-b
 first whether the 0.078 mm is Delete or the comparison (a wrong part if it is Delete; my
 guess, to be tested, is two different facetings of the same round body); the Tool cell
 written from the rule; the two projection cells; all eleven faults again.
+
+## `delete4` finished by a fresh engineer (hand-back at `a78b3c7a`, 2026-12-04, about 02:00; in review L before it merges)
+
+**Can this be merged: Yes.** No cell fails, and nothing is set aside. All ten faults the
+table can reach fail it when put back, and the model's tests (705) and `demos.sh
+demos/v0.34.sh` pass. Branch `delete4` (worktree `.worktrees/v016`) is at its final merge
+of `main`, which brought only notes, and every target builds.
+
+- **Nine cells: the comparison was wrong, not Delete.** The comparison part chose which rim
+  to round from where a row stood. Without the maker it rounded the other end of the
+  cylinder ("start/wall" against "end/wall"). Volumes matched to 1.1e-8 mm3, and the bounds
+  were shifted by (0.007, 0.078, 0.078) mm. Rounding the same rim, they agree to 3.9e-7 mm
+  in bounds and 2.8e-9 mm3 in volume; the 1e-3 mm tolerance is unchanged. A new check now
+  asks that both parts round the same named edge: the old rule fails 12 cells by name.
+- **Tool cell:** its comparison part is now built from history's rule (a Cut whose tool
+  failed is skipped whole), so the other box stands uncut at 384,000 mm3. It passes.
+- **T13 and U9:** both are caught now. Two route parts changed: on FinishBetween the finish
+  rounds the maker's own edge, and on IntersectTop the maker box is turned 45 degrees.
+  Projection cells on both routes now build a dimension 3 mm off the projected line.
+- **Eleven faults:** T2 caught in 4 cells, T9 in 1, T11 in 17, T13 in 1, T14 in 2, T15 in 1,
+  U3 in 2, U4 in 2, U9 in 1, L4 in 4, D4 in 4. T12 cannot be reached by the table; the unit
+  test in `delete_plan.rs` holds it. The run was done twice, with the same result.
+- **Cells:** 318 in all, 177 real (376 answers), 0 failing, 141 not buildable: 20 the
+  document refuses; 37 have no row in that position; 84 the builder does not make.
+- **Time:** the table took 420 s wall in the model run; alone it took 389 s wall and 387 s
+  CPU, on one thread. The model's tests took 1,428 s wall and 2,099 s CPU.
+- **Found in Delete:** nothing.
+- **Found outside Delete (not checked in the window):** a 0.1 Chamfer where the Cut meets
+  the cylinder's end is built only approximately. It reads 20.86 mm3 below the plain cut,
+  where about 0.1 is expected.
+- **Shared file touched:** `CHANGELOG.md`.
+
+The architect's note: my guess about the 0.078 mm was wrong (not two facetings: the
+comparison part rounded the other rim). The Chamfer that reads 20.86 off was passed to
+the engineer on the estimate for bodies built from triangles, as a cell for its table.
+The model's tests now take 24 minutes of wall time on the busy machine, seven of them
+this table: accepted for the one table that holds this class, to be looked at again with
+the hang limit.
+
+**Reviewed again before its merge** (review L, 02:01 to 02:41,
+`../review-l-delete4-second-round.md`): clean. By the reviewer's own hand 13 of 14 faults
+put back are caught (the eleven listed, a kept body turned by a degree, a row left
+waiting; a receipt one row short only on the planned path). The nine cells: the
+comparison was wrong, not Delete (one cell worked by hand to its closed form). One blind
+spot: a Hole moved inside its part leaves the same volume and bounds. 141 of 318 cells
+are not built.
+
+**Merged by the architect on 2026-12-04 at 02:50** (no conflict). On the merged tree:
+every target compiled; the Delete tests, 21 passed, 0 failed (the table in 390 s); the
+model's library tests, 107 passed; `demos/v0.34.sh` passed. The blind spot, the receipt
+on the unasked path, a hand figure where the oracle and Delete share
+`compose_placements`, and the cells most wanted went to the same fresh engineer as a
+follow-up branch, `delete6`.

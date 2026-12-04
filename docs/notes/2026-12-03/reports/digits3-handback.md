@@ -200,3 +200,101 @@ extrusions, the mirrored parts, the bracket's test, the witness in the table of 
 and the changelog's bullet; every target compiles; its tests are running. The facets'
 estimate stays on `digits4` and goes to a fresh engineer (decision N-103: four rounds
 on the digits by one engineer today), from `rulings/facets-brief.md`.
+
+## The facets' estimate, finished by a fresh engineer (`digits4` at `59d5a803`, 2026-12-04, about 02:27; in review K before it merges)
+
+**Can this be merged: Yes, once it is reviewed, with one cell outside the acceptance.** In
+all 96 cells the true volume is inside the bound and the window's numeral is true to its
+last digit. One cell is written three places coarser than the body bears, where the rule
+allows two. The tests exempt it by name and the changelog lists it.
+
+**Rule:** each side of the round faces falls short by between nothing and the most its
+facets can stand off. That most is bounded by how far the facets around each corner lean,
+not by the mesh's corner normals, which were wrong on the fillets. The window writes the
+middle of that range, plus or minus half of it. Facets cut evenly (estimate 0.62 to 0.71
+of the most their normals show) keep their estimate, plus or minus 6 %.
+
+**Table:** 32 bodies x 3 sizes = 96 cells. One density only: the engine offers no second.
+Smallest margin: 0.01 of the bound (every edge filleted 2, x10). Coarsest:
+filleted-and-shelled box x10, three places.
+
+**Written now:** every edge filleted 2: "about 24000" (truth 23,701.69). One edge filleted
+5: "about 23790" (truth 23,785.40). Ball: "about 4190" (truth 4,188.79).
+
+**Delete table's chamfered cylinder:** a wrong number, not a wrong part. The Delete table
+reads the triangles' own volume. The triangles hold 15,813.12 against 15,833.25: the
+72-sided cylinder's usual 20 mm3 shortfall, the same on the plain cut. Before (a7cdff5b):
+15,825.33 +/- 12.21, written 15800. After: 15,828.81 +/- 15.69, written 15800.
+
+**Faults put back:** flat faces' triangles counted as round fails 21 cells. Bound narrowed
+to a tenth fails 68.
+
+**Checks:** engine tests and app mass_properties tests pass; volumes.sh 39/39 as recorded;
+demos v0.20 and v0.34 pass.
+
+**Left:** bodies with every edge filleted are written coarsely. Saddles are only measured,
+not proved. Branch `digits4` at 59d5a803.
+
+**`digits4a` (the Right-plane repair) merged by the architect on 2026-12-04 at 02:38**, on
+review L's reading that it moved nothing (its product code is the same as was reviewed).
+Alone on `main` before the merge: the engine's and the model's tests, 1,144 passed, 0
+failed; `tools/gate/volumes.sh`, 39 bodies, all as recorded; demos v0.10, v0.20 and v0.34
+passed. On the merged tree: every target compiled; the app's and the engine's tests,
+1,315 passed, 0 failed; the volumes table again as recorded.
+
+**The facets' estimate reviewed before its merge** (review K, 02:28 to 02:37): not clean.
+The table's truths are right and the rule held on the solid bodies the reviewer built,
+but it does not see the inner wall of a Shell: a ball of radius 10 shelled 0.3 (exact
+365.794) gets 377.75 +/- 1.52 and is written "about 380" while the exact body builds.
+Back to its engineer: every round face seen from both sides, and hollow bodies in the
+table.
+
+## The facets' estimate, second round: the inside of a Shell (`digits4` at `5be9c549`, 2026-12-04, about 03:00; in review K again)
+
+**Can this be merged: Yes, once it is reviewed again.** In every hollow cell the truth is
+inside the bound and the numeral is true. Three cells are three places coarse; they are
+named in the tests. Branch `digits4` at 5be9c549.
+
+**Why the inner wall was not seen:** it is not a set of chords of the inner surface. The
+Shell builds its cavity by moving the outer facets in by the wall, on a grid or exactly
+for a prism. So the cavity mirrors the outer shortfall, and the corner-normal estimate
+cannot see that.
+
+**The fix:** the cavity is now tagged with its wall thickness. Each cavity triangle is
+measured against the facet it came from (its distance less the wall). That facet's
+shortfall counts only for the area the cavity does not repeat.
+
+**Hollow table:** 22 bodies x 3 sizes = 66 cells. Worst margin is 0.15 of the bound. Ball
+and torus have no flat face, so they have no open version.
+
+**Written now (x1):** ball shelled 0.3: "about 360" (364.87 +/- 1.36; truth 365.79).
+Cylinder shelled 2: "about 3060" (3063.63 +/- 3.25; truth 3066.19).
+
+**Fault put back** (inner wall not seen): 19 cells fail.
+
+**Checks:** engine tests and app mass_properties pass; volumes.sh 39/39 as recorded; demos
+v0.20 and v0.34 pass.
+
+**Left:** coarse: rounded box shelled 1 and 2 at x10 (named in the tests). Shells are
+written to the ten or the hundred. Open cone and open rounded box are not in the table.
+One facet density only.
+
+**The facets' estimate reviewed again before its merge** (review K, 03:08 to 03:16):
+clean for everything the branch changes. Its three hollow bodies inside their bounds and
+within a step; "about 360" for 365.79 judged not misleading (the tens are forced by the
+bound; both tables use the same rule, within one step); eleven bodies one step to the
+side inside their bounds; with the faults put back, 22 and 27 failures. Found on the
+window and also on `main`: a Shell of an already shelled body is drawn from triangles as
+another body until the exact one arrives ("about 0 mm3", at the origin); listed in the
+changelog's known problems.
+
+**Merged by the architect on 2026-12-04 at 03:32.** The suite on the merged tree found
+what neither the engineer nor the reviewer had run: one test of the app,
+`sections::draft_tests::a_draft_edit_uses_degrees...`, expected an approximate frustum to
+read "about 5250 mm3"; under the new rule it reads "about 5247" (truth 5,247.895, within
+one step). The expectation was changed in the merge, with its reason in the test. The
+brief had told the engineer to run the engine's tests and the app's `mass_properties`
+tests: an engineer who changes what the window writes runs the app's whole test crate.
+On the merged tree after that: every target compiled; the engine's and the app's tests,
+passed (the app's 877, 0 failed); `tools/gate/volumes.sh`, 39 bodies, all as recorded;
+demos v0.20, v0.21 and v0.34 passed.

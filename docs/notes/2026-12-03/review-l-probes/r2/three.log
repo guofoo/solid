@@ -1,0 +1,37 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe2.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe2.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe2") generated 2 warnings (run `cargo fix --test "l_hole_probe2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.83s
+     Running tests/l_hole_probe2.rs (target/release/build/solid-model/be604c71d6128ccd/out/l_hole_probe2-be604c71d6128ccd)
+
+running 1 test
+P partly over a hole 4.2 wide, 2.5 deg off: Circular 4: built 50479.679017 exact=true left out []
+Q partly over a hole 4.2 wide, 2.5 deg off: stock 50877.272137; the seed removes 110.495585; three copies like it 50435.289798; built Some(50479.67901696487)
+P partly over a hole 4.2 wide, 2.5 deg off, Through All: Circular 4: built 50264.695107 exact=true left out []
+Q partly over a hole 4.2 wide, 2.5 deg off, Through All: stock 50877.272137; the seed removes 265.360388; three copies like it 49815.830586; built Some(50264.69510654284)
+[brep] the faces' names: tessellating face 5: 2 of 2 boundary edges did not survive triangulation; the entities are listed without them
+P rim only: over a hole 4.0 wide: Circular 4: built 50551.718699 exact=true left out []
+Q rim only: over a hole 4.0 wide: stock 50893.449017; the seed removes 110.495585; three copies like it 50451.466678; built Some(50551.71869909452)
+P sliver: over a hole 4.1999 wide: Circular 4: built 50545.794254 exact=true left out [(6, 2, 4, InVoid, "lands in the wall of Hole 1 and removes nothing")]
+Q sliver: over a hole 4.1999 wide: stock 50877.280423; the seed removes 110.495585; three copies like it 50435.298084; built Some(50545.79425394371)
+P thin wall: Blind 15 through a wall of 12.5: Circular 4: built 50356.447006 exact=true left out []
+Q thin wall: Blind 15 through a wall of 12.5: stock 51050.880621; the seed removes 173.608485; three copies like it 50356.446680; built Some(50356.44700585318)
+test q_three_places ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 10.01s
+

@@ -176,7 +176,12 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     }
     (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source, native_box);
     (mesh.volume, mesh.area, mesh.centre) = mass_properties(&points, &triangles);
-    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals));
+    // A triangle of a face found flat stands off nothing, whatever its corner normals: where a
+    // fillet meets a flat face tangent, the corners they share take a normal averaged over both.
+    let planar: Vec<bool> = mesh.face_of.iter().map(|&f| mesh.face_info.get(f as usize).is_some_and(|f| f.normal.is_some())).collect();
+        // A Shell's cavity that the kernel made on a grid: the wall it was hollowed by, per triangle.
+    let wall: Vec<f64> = origin.iter().map(|&i| crate::topology::cavity_wall(source.tag(i))).collect();
+    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar, &wall));
     Ok(mesh)
 }
 
@@ -194,13 +199,39 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
 /// facet's, linear in between, so the area it adds, half the mean square slope times the area,
 /// is at most `A/2 max |t_i|^2`: half of that is added, and all of it is its error (a sphere's
 /// facets, measured, fall short by nearly all of it). A flat facet, whose corner normals are its own, adds nothing.
-fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate::digits::Facets {
+fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool], wall: &[f64]) -> crate::digits::Facets {
+    // A triangle in the plane of a flat face it borders is flat too, though it was counted in
+    // the round face beside it (a sliver along a fillet's tangent line): grown edge by edge.
+    let mut planar = planar.to_vec();
+    planar.resize(triangles.len(), false);
+    {
+        let facet = |t: usize| { let p = triangles[t].map(|i| points[i as usize]); unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))) };
+        let mut by_edge: HashMap<(u32, u32), Vec<usize>> = HashMap::new();
+        for (t, tri) in triangles.iter().enumerate() {
+            for k in 0..3 { let (a, b) = (tri[k], tri[(k + 1) % 3]); by_edge.entry((a.min(b), a.max(b))).or_default().push(t); }
+        }
+        loop {
+            let mut grown = false;
+            for t in 0..triangles.len() {
+                if planar[t] { continue; }
+                let Some(own) = facet(t) else { continue };
+                let tri = triangles[t];
+                let beside_flat = (0..3).any(|k| {
+                    let (a, b) = (tri[k], tri[(k + 1) % 3]);
+                    by_edge.get(&(a.min(b), a.max(b))).is_some_and(|ts| ts.iter().any(|&o| o != t && planar[o] && facet(o).is_some_and(|n| dot(n, own) > 1. - 1e-10)))
+                });
+                if beside_flat { planar[t] = true; grown = true; }
+            }
+            if !grown { break; }
+        }
+    }
+    let planar = &planar[..];
     let mut f = crate::digits::Facets::default();
     let corner = |t: usize| -> ([V; 3], [V; 3]) { (triangles[t].map(|i| points[i as usize]), std::array::from_fn(|i| normals[t * 3 + i])) };
     let own = |p: &[V; 3]| unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
     let flat = |t: usize| {
         let (p, n) = corner(t);
-        own(&p).is_some_and(|o| n.iter().all(|n| dot(*n, o) > 1. - 1e-12))
+        planar.get(t).copied().unwrap_or(false) || own(&p).is_some_and(|o| n.iter().all(|n| dot(*n, o) > 1. - 1e-12))
     };
     // A tip: a point where more than two smooth sheets meet (a cone's point, which has a normal
     // per facet round it). Its corner normal is no surface's, so along an edge from a tip the
@@ -225,7 +256,46 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate
             beside.entry((a.min(b), a.max(b))).or_default().push(t);
         }
     }
+    // The facets round each point, and round the points within a hundred-thousandth of the
+    // body's size of it: a round face built from triangles can leave a crack of slivers between
+    // two rows of its facets (a fillet's, 2e-4 mm wide on a body of 54), whose points then have
+    // no facet of the next row round them.
+    let mut round: HashMap<u32, Vec<usize>> = HashMap::new();
+    for (t, tri) in triangles.iter().enumerate() {
+        for &c in tri { round.entry(c).or_default().push(t); }
+    }
+    let near = {
+        let (lo, hi) = points.iter().fold(([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]), |(lo, hi), p| (std::array::from_fn(|k| lo[k].min(p[k])), std::array::from_fn(|k| hi[k].max(p[k]))));
+        let size = (0..3).map(|k| (hi[k] - lo[k]).powi(2)).sum::<f64>().sqrt();
+        let gap = 1e-5 * size;
+        let cell = |p: &V| p.map(|v| (v / gap).floor() as i64);
+        let mut cells: HashMap<[i64; 3], Vec<u32>> = HashMap::new();
+        for c in round.keys() { cells.entry(cell(&points[*c as usize])).or_default().push(*c); }
+        let mut near: HashMap<u32, Vec<usize>> = HashMap::new();
+        if gap > 0. && gap.is_finite() {
+            for &c in round.keys() {
+                let [x, y, z] = cell(&points[c as usize]);
+                let mut ring = Vec::new();
+                for d in 0..27i64 {
+                    for &o in cells.get(&[x + d % 3 - 1, y + d / 3 % 3 - 1, z + d / 9 - 1]).into_iter().flatten() {
+                        let gone = sub(points[o as usize], points[c as usize]);
+                        if dot(gone, gone) <= gap * gap { ring.extend(round[&o].iter().copied()); }
+                    }
+                }
+                ring.sort_unstable();
+                ring.dedup();
+                near.insert(c, ring);
+            }
+        }
+        near
+    };
+    // A Shell's cavity: the area of it that repeats each facet outside it, and how far it lies
+    // from where the wall puts it.
+    let (repeated, repeated_wall, walls) = cavity_walls(points, triangles, wall);
+    f.walls = walls;
+    let walled = |t: usize| wall.get(t).is_some_and(|w| *w > 0.);
     for t in 0..triangles.len() {
+        if planar.get(t).copied().unwrap_or(false) || walled(t) { continue; }
         let (p, n) = corner(t);
         let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
         let Some(facet) = unit(twice) else { continue };
@@ -283,14 +353,160 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate
         }
         let steepest = tilt.iter().map(|t| dot(*t, *t)).fold(0., f64::max).sqrt().min(1.);
         let standoff = area * radius * (1. - (1. - steepest * steepest).sqrt());
-        let side = if volume < 0. { 1 } else { 0 };
-        f.sides[side].volume += volume;
-        f.sides[side].standoff += standoff;
-        for k in 0..3 { f.sides[side].moment[k] += volume * middle[k]; }
+        // What the facets beside it say: the surface bends across an edge by the angle between
+        // the two facets, so over the narrower of them it stands off at most its width times
+        // that angle over 8, across each of its edges, summed so that a surface curved both ways
+        // (a ball) is not cut short. Corner normals averaged across a region the triangle only
+        // reaches into (a long sliver from a fillet to the corner where three meet) can claim
+        // more (review L: a box with every edge filleted read 855 mm3 over).
+        let mut bend = 0f64;
+        for k in 0..3 {
+            let (a, b) = (triangles[t][k], triangles[t][(k + 1) % 3]);
+            let length = dot(sub(points[b as usize], points[a as usize]), sub(points[b as usize], points[a as usize])).sqrt();
+            if length <= 0. { continue; }
+            for &o in beside.get(&(a.min(b), a.max(b))).into_iter().flatten().filter(|&&o| o != t) {
+                let (q, _) = corner(o);
+                let twice_o = cross(sub(q[1], q[0]), sub(q[2], q[0]));
+                let Some(other) = unit(twice_o) else { continue };
+                let angle = dot(facet, other).clamp(-1., 1.).acos();
+                let width = (2. * area / length).min(dot(twice_o, twice_o).sqrt() / length);
+                bend += width * angle / 8.;
+            }
+        }
+        let most = area * bend;
+        // Where the corner normals claim more than the facets show, the estimate is not trusted
+        // (`FacetSide::doubt`); neither it nor the standoff is cut to what the facets show, for
+        // what they show is not a bound either: a sliver beside a facet takes the bend across
+        // their edge with its own width (review of digits4: a box with one edge filleted 5 was
+        // held to 0.43 where its facets fall 0.89 short).
+        let doubted = volume.abs() > most;
+        // The most the facet stands off by what the facets round its corners show (of any face:
+        // a flat face meets a fillet tangent, and the normal where they meet is the flat face's),
+        // whatever its corner normals say (they can be the middle of the next turn, not the
+        // surface's: a fillet's facets beside slivers). The surface's normal at a corner lies
+        // among those of the facets round it, so its tangent plane there leans off the facet by
+        // no more than theirs do, and a surface curved one way stays between the facet and that
+        // plane: at a point x of the facet, within min over corners c of max over the facets o
+        // round c of |(x - c) . tilt(o)| (tilt: how o's normal leans in the facet's plane, as a
+        // slope). Its mean over the facet, sampled, times the area. A face bulges out where the
+        // normals round it turn away from it, into the body where they turn towards it. Neither
+        // a tip (the facets round a cone's point face every way) nor a crease (a turn of more
+        // than [`CREASE_DEG`], where two round faces cross) is the surface turning.
+        let mut convex = 0f64;
+        let mut leans: Vec<(V, Vec<V>)> = Vec::with_capacity(3);
+        for (k, &c) in triangles[t].iter().enumerate() {
+            if tip(c) { continue; }
+            let mut slopes = Vec::new();
+            for &o in near.get(&c).or(round.get(&c)).into_iter().flatten() {
+                if o == t { continue; }
+                let (q, _) = corner(o);
+                let Some(other) = own(&q) else { continue };
+                let cos = dot(facet, other);
+                if cos < CREASE_DEG.to_radians().cos() { continue; }
+                let turned = sub(other, facet);
+                slopes.push(sub(other, facet.map(|v| v * cos)).map(|v| v / cos));
+                let there = [0, 1, 2].map(|k| (q[0][k] + q[1][k] + q[2][k]) / 3.);
+                convex += dot(turned, sub(there, middle));
+            }
+            // A corner with no facet round it that turns smoothly from this one tells nothing.
+            if !slopes.is_empty() { leans.push((p[k], slopes)); }
+        }
+        const SAMPLES: usize = 8;
+        let (mut sum, mut count) = (0f64, 0usize);
+        for i in 0..=SAMPLES {
+            for j in 0..=SAMPLES - i {
+                let (u, v) = (i as f64 / SAMPLES as f64, j as f64 / SAMPLES as f64);
+                let x = [0, 1, 2].map(|k| p[0][k] * (1. - u - v) + p[1][k] * u + p[2][k] * v);
+                let h = leans.iter().map(|(c, slopes)| { let d = sub(x, *c); slopes.iter().map(|s| dot(d, *s).abs()).fold(0., f64::max) }).fold(f64::INFINITY, f64::min);
+                if h.is_finite() { sum += h; count += 1; }
+            }
+        }
+        let held = if count > 0 { area * sum / count as f64 } else { 0. };
+        let held = if held.is_finite() { held } else { 0. };
+        let bulges = if convex < 0. { 1 } else { 0 };
+        // What the cavity repeats of this facet it takes back: only the rest of its area counts,
+        // and where the cavity repeats more than all of it (offset from a bore), the other way.
+        let share = 1. - repeated.get(t).copied().unwrap_or(0.) / area;
+        // The cavity moved in from a facet that leans off the surface by a lies off the true
+        // inner surface by more than the facet does: by up to the wall times (1 / cos a - 1),
+        // about a^2 / 2 (a cylinder's: the wall times (pi / n)^2 / 6 on average), with a no more
+        // than the facets round it lean (review K of digits4: the shelled cylinders).
+        let steep = leans.iter().flat_map(|(_, s)| s.iter()).map(|s| dot(*s, *s)).fold(0., f64::max);
+        let beyond = repeated_wall.get(t).copied().unwrap_or(0.) * steep / 2.;
+        if beyond.is_finite() && beyond > 0. {
+            if bulges == 0 { f.walls.offset += beyond / 2.; f.walls.spread += beyond / 2.; } else { f.walls.spread += beyond; }
+        }
+        let (volume, standoff, held) = (volume * share.abs(), standoff * share.abs(), held * share.abs());
+        let flip = |side: usize| if share < 0. { 1 - side } else { side };
+        let volume = if share < 0. { -volume } else { volume };
+        let bulges = flip(bulges);
+        if doubted {
+            // Its corner normals are not trusted: it falls short by up to the most of the three.
+            f.sides[bulges].doubt += standoff.max(held).max(volume.abs());
+        } else {
+            f.sides[bulges].held += held;
+            let side = if volume < 0. { 1 } else { 0 };
+            f.sides[side].volume += volume;
+            f.sides[side].standoff += standoff;
+            for k in 0..3 { f.sides[side].moment[k] += volume * middle[k]; }
+        }
         f.area += added_area;
         f.area_size += crate::digits::FACET_SPREAD * segments + unsure;
     }
     f
+}
+
+/// A Shell's cavity (review K of digits4: a ball shelled 0.3 was written "about 380" for
+/// 365.794) is not cut from a surface of its own: the kernel moved the facets outside it in by
+/// the wall (on a grid, or exactly for a prism), so it falls short of the true inner surface by
+/// what those facets fall short of the true outer one, and lies off it by how far it was put.
+/// Each of its triangles is measured against the facet it was moved from (the nearest facet
+/// outside it that faces the other way): its corners' distance to it, less the wall, is
+/// material it has too much of; and its area, given to that facet, is the part of the facet's
+/// shortfall it repeats. Returns that area per facet, the same times the wall, and the material
+/// with how far it can be off.
+fn cavity_walls(points: &[V], triangles: &[[u32; 3]], wall: &[f64]) -> (Vec<f64>, Vec<f64>, crate::digits::Walls) {
+    let mut repeated = vec![0.; triangles.len()];
+    let mut repeated_wall = vec![0.; triangles.len()];
+    let mut walls = crate::digits::Walls::default();
+    let walled = |t: usize| wall.get(t).is_some_and(|w| *w > 0.);
+    if !(0..triangles.len()).any(walled) { return (repeated, repeated_wall, walls); }
+    let vec = |p: V| makepad_csg_math::dvec3(p[0], p[1], p[2]);
+    let kept: Vec<usize> = (0..triangles.len()).filter(|&t| !walled(t)).collect();
+    if kept.is_empty() { return (repeated, repeated_wall, walls); }
+    let mut outside = TriMesh::new();
+    outside.vertices = points.iter().map(|p| vec(*p)).collect();
+    outside.triangles = kept.iter().map(|&t| triangles[t]).collect();
+    let bvh = makepad_csg_mesh::bvh::Bvh::build(&outside);
+    let facing = |t: usize| { let p = triangles[t].map(|i| points[i as usize]); unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))) };
+    for t in (0..triangles.len()).filter(|&t| walled(t)) {
+        let p = triangles[t].map(|i| points[i as usize]);
+        let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+        let area = dot(twice, twice).sqrt() / 2.;
+        let Some(own) = unit(twice) else { continue };
+        let middle = [0, 1, 2].map(|k| (p[0][k] + p[1][k] + p[2][k]) / 3.);
+        // A point's distance to the facet it was moved from: not to one it meets (the rim of an
+        // opening, the faces at its edge), which faces across it.
+        let from = |x: V| bvh.closest(vec(x)).and_then(|(d, _, k)| {
+            let o = *kept.get(k as usize)?;
+            facing(o).filter(|n| dot(*n, own) < -0.5).map(|_| (d, o))
+        });
+        let seen: Vec<(f64, usize)> = [p[0], p[1], p[2], middle].into_iter().filter_map(from).collect();
+        if seen.is_empty() {
+            // Nothing outside it to measure by: as far off as the wall.
+            walls.spread += area * wall[t];
+            continue;
+        }
+        let mean = seen.iter().map(|s| s.0).sum::<f64>() / seen.len() as f64;
+        let spread = seen.iter().map(|s| (s.0 - mean).abs()).fold(0., f64::max);
+        if !(mean.is_finite() && spread.is_finite()) { walls.spread += area * wall[t]; continue; }
+        walls.offset += area * (mean - wall[t]);
+        walls.spread += area * spread + if seen.len() < 4 { area * (mean - wall[t]).abs() } else { 0. };
+        let nearest = from(middle).map_or(seen[0].1, |s| s.1);
+        repeated[nearest] += area;
+        repeated_wall[nearest] += area * wall[t];
+    }
+    (repeated, repeated_wall, walls)
 }
 
 /// The normal of a corner that has no direction at all.

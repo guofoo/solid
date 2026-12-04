@@ -1,0 +1,56 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.15s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 12 real (15 answers), 26 cannot be built:
+  Seed by StockChain, Between: cannot be built: this route has no row between
+  Seed by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  Seed by ToolBranchTwoDeep, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, First: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, First: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, First: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, First: cannot be built: the document repeats only the last feature of a part's history
+  Seed by UnionTop, Between: cannot be built: this route has no row between
+  Seed by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Seed by FilletedCutter, Between: cannot be built: this route has no row between
+  Seed by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235584342) panicked at crates/model/tests/delete_table.rs:674:5:
+6 faults:
+Seed by StockChain, StoodOn, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+Seed by StockChain, Maker, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+Seed by UnionTop, StoodOn, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+Seed by UnionTop, Maker, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+Seed by FilletedCutter, StoodOn, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+Seed by FilletedCutter, Maker, All: Mirror 1 (dep) stays, but goes by the table; after the delete ["Mirror 1: Cylinder 1 cannot be repeated as a feature. Select a Hole, Cut or Union."] fail
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.54s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 21.42
+user 23.39
+sys 0.69
