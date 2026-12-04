@@ -82,3 +82,42 @@ through every route: a pattern or Mirror copy, or Sweep, Revolve or Rib owners.
 `git merge --no-ff delete3`, one conflict (the changelog), resolved as above. On the
 merged tree: every target compiled; the model's and the app's tests: 1,538 passed, 0
 failed; `tools/gate/demos.sh demos/v0.34.sh demos/v0.20.sh`: both passed.
+
+## Second branch, `delete4`: the table by every route (decision N-100)
+
+Handed back at `deed38dc`, in `.worktrees/v016`. **Not merged: it is reviewed on its
+branch first** (review L, third branch, in `.worktrees/v018`).
+
+**Can this be merged: Yes.** Branch `delete4` at deed38dc (main merged at 21:19; since then
+main has only notes). Every target builds, all 34 demos pass, 2113 tests pass, and the
+table of volumes reads "38, all as recorded".
+
+**The table** (`crates/model/src/document/delete_table.rs`): 18 entries x 6 routes = 108
+cells.
+- **Entries:** every `Reference` kind, with the Sketch line split into its 7 owners
+  (Extrude, Revolve, Revolve Cut, Loft, Sweep, Rib, Hole at points).
+- **Routes:** the stock chain, a tool branch one deep, a tool branch two deep, a Pattern
+  copy, a Mirror copy, and a finish between.
+- **Kept complete by the compiler:** both lists are matched exhaustively, so a new entry or
+  route does not compile without its cells.
+- **Checked in each cell after the delete:** whether the row goes or stays; that what went
+  equals what the bar named, or that the receipt names it; that nothing that stays has
+  moved in the world; that nothing that stays keeps a reference to a row that went; every
+  part's history: it has a body, and nothing waits for a row that did not fail on its own;
+  the same JSON after one Undo.
+- **Also with "Delete ... only":** 38 cells, wherever the bar offers it.
+- **10 cells cannot be built,** each says why by name: Seed on 5 routes (the document
+  repeats only the last feature of a part) and Plane link on 5 (a plane is deleted only
+  directly).
+
+**It found one fault, in 11 cells.** Deleting a Cut inside a Boolean's tool deleted the
+outer Cut and everything on it. The tool reference now breaks only when the tool's body is
+gone: the one rule in `Reference::needs_body`.
+
+**Bar says beforehand what will fail:** not done. Whether the Rib has anything to reach is
+known only by building the part without the row; the known problem now says so.
+
+**Tester's six tries:** I ran the tag build on the tester's own file. Releasing both lost
+circles repairs the part, which refutes my earlier guess. The cause is unconfirmed; my
+reading is that while any one lost curve remained, the tag left every row waiting; my
+branch now builds them either way.

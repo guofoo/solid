@@ -70,10 +70,33 @@ fn stages(tool: Tool) -> &'static [Stage] {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Exit { Escape, Cancel, Select, Plane, Delete, Undo, Redo }
+enum Exit { Escape, Cancel, Select, Plane, Delete, Undo, Redo, Open, OpenAnyway, New }
 
 /// Plane stands for another tool that reads picks (review I3, finding 10: a repair's face made a plane).
-const EXITS: [Exit; 7] = [Exit::Escape, Exit::Cancel, Exit::Select, Exit::Plane, Exit::Delete, Exit::Undo, Exit::Redo];
+/// Open, Open Anyway and New replace the document (review K, finding K1): Open reads a file by
+/// `open_from`, Open Anyway answers the bar for a file open in another copy, New is the command.
+/// A recent file and recovery read it the way Open does, and Import as a new document goes
+/// through the same `replace_document`; they are not rows of their own.
+const EXITS: [Exit; 10] = [Exit::Escape, Exit::Cancel, Exit::Select, Exit::Plane, Exit::Delete, Exit::Undo, Exit::Redo,
+    Exit::Open, Exit::OpenAnyway, Exit::New];
+
+/// Whether the exit swaps the document for another.
+fn replaces(exit: Exit) -> bool {
+    matches!(exit, Exit::Open | Exit::OpenAnyway | Exit::New)
+}
+
+/// The other document: two boxes, a sphere and a cylinder, with ids 1 to 4, the ids the first
+/// document's rows have too.
+fn other_file(folder: &crate::tests::temp_place::TempPlace) -> std::path::PathBuf {
+    let mut d = Document::new();
+    for kind in [ShapeKind::Box, ShapeKind::Sphere, ShapeKind::Cylinder, ShapeKind::Box] {
+        let id = d.add(kind);
+        d.set_position(id, [id as f64 * 50., 0., 0.]);
+    }
+    let path = folder.join("other.solid");
+    d.save(&path).unwrap();
+    path
+}
 
 /// A row the person selected before the visit, with which the tool still opens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -250,7 +273,30 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
 }
 
 fn leave(cx: &mut Cx, app: &mut App, tool: Tool, exit: Exit) {
+    let folder = crate::tests::temp_place::TempPlace::new("visit-replaced");
     match exit {
+        Exit::Open => {
+            app.open_from(cx, other_file(&folder));
+            if app.s.confirm_discard.is_some() { app.command(cx, Command::Discard(Discard::Open)); }
+            crate::tests::wait_for_file(cx, app);
+        }
+        Exit::OpenAnyway => {
+            // The person asked to open a file that is open in another copy; the bar stands.
+            let path = other_file(&folder);
+            app.s.open_elsewhere = Some((path.clone(), crate::state::Elsewhere::Open(path)));
+            app.answer_open_elsewhere(cx, true);
+            if app.s.confirm_discard.is_some() { app.command(cx, Command::Discard(Discard::Open)); }
+            crate::tests::wait_for_file(cx, app);
+        }
+        Exit::New => {
+            app.command(cx, Command::Discard(Discard::New));
+            if app.s.confirm_discard.is_some() { app.command(cx, Command::Discard(Discard::New)); }
+            // Rows made in the new document, with the ids the old one's had.
+            for kind in [ShapeKind::Box, ShapeKind::Sphere, ShapeKind::Cylinder, ShapeKind::Box] {
+                app.command(cx, Command::Add(kind));
+            }
+            app.command(cx, Command::Pick(None, false));
+        }
         Exit::Escape => key(cx, app, KeyCode::Escape, false),
         // What each tool's Cancel does.
         Exit::Cancel => {
@@ -296,13 +342,20 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
                 // Plane pressed in Plane's own visit is that tool's own command, not another tool.
                 for exit in EXITS.into_iter().filter(|&exit| !(tool == Tool::Plane && exit == Exit::Plane)) {
                     cells += 1;
-                    let want = oracle.entry((format!("{control:?}"), format!("{exit:?}")))
-                        .or_insert_with(|| expected(control, exit)).clone();
+                    let want = if replaces(exit) { String::new() } else {
+                        oracle.entry((format!("{control:?}"), format!("{exit:?}"))).or_insert_with(|| expected(control, exit)).clone()
+                    };
                     let (mut cx, mut app, f) = fixture();
                     select_control(&mut cx, &mut app, &f, control);
                     open(&mut cx, &mut app, tool);
                     reach(&mut cx, &mut app, &f, tool, stage);
+                    let first = app.s.doc.identity();
                     leave(&mut cx, &mut app, tool, exit);
+                    // A document replaced: Delete removes nothing of the new one.
+                    let want = if replaces(exit) {
+                        assert_ne!(app.s.doc.identity(), first, "{tool:?} {exit:?}: the document was not replaced");
+                        app.s.doc.to_json()
+                    } else { want };
                     // Plane opens a visit of its own; every other exit leaves no visit open.
                     let open_after = app.s.visit.is_some() && exit != Exit::Plane;
                     app.command(&mut cx, Command::Delete);
@@ -337,4 +390,29 @@ fn a_build_on_the_worker_outlives_the_visit_that_asked_for_it() {
         assert_eq!(app.s.selection, [made.id]);
         assert!(app.s.visit.is_none());
     }
+}
+
+/// A record of a selection belongs to its document: put back in another, it puts back nothing,
+/// even when the other has rows of the same ids, and even if a path swapped the document
+/// without `replace_document` (review K, finding K1).
+#[test]
+fn a_selection_taken_in_one_document_restores_nothing_in_another() {
+    let (_cx, mut app, f) = fixture();
+    app.s.selection = vec![f.body];
+    let record = app.s.pick_state();
+    let mut other = Document::new();
+    for _ in 0..6 { other.add(ShapeKind::Box); }
+    assert!(other.item(f.body).is_some(), "the other document has a row of the same id");
+    app.s.doc = other;
+    app.s.restore_pick_state(record);
+    assert!(app.s.selection.is_empty() && app.s.picks.is_empty());
+    // In its own document it puts back what it held, through edits and Undo.
+    let (_cx, mut app, f) = fixture();
+    app.s.selection = vec![f.body];
+    let record = app.s.pick_state();
+    app.s.selection.clear();
+    app.s.doc.add(ShapeKind::Box);
+    assert!(app.s.doc.undo());
+    app.s.restore_pick_state(record);
+    assert_eq!(app.s.selection, [f.body]);
 }

@@ -183,3 +183,65 @@ Dimensioning a feature from a neighbouring part is ordinary; the refusal's words
   - `combine.rs` adds the notice. Nothing that waits is changed.
 
 Ended (date): Thu Dec  3 22:21:44 PST 2026.
+
+---
+
+# Review K, part 2: fixh4 at 032b7bef, the repair of K1 (started Thu Dec 3 22:22:47 PST 2026)
+
+**Can fixh4 merge: Clean.** No loss of work and no wrong part or number confirmed. No new finding.
+
+How it was run:
+- Throw-away app tests: `probes-k/zz_k.rs` (the K1 probes) and `probes-k/zz_k2.rs` (new). They were added as modules under `app/src/visit/tests/` and removed; `visit/tests.rs` was restored and the worktree is clean.
+- Three hidden-window scripts: `probes-k/replace_window.py` (Recent, recovery, Import), `anyway_window.py` and `anyway_edit_window.py`.
+- The engineers' table on this branch: "15 tools, 584 cells", passing; their `a_selection_taken_in_one_document_restores_nothing_in_another` also passes.
+
+## K1, replayed
+- **`zz_k_open_anyway_while_a_tool_is_open`: repaired.** In the four cells that deleted Sphere 1 or Box 2 of the new file, Delete now says "Select something to delete" and the new file is unchanged.
+- **`zz_k_a_document_replaced_while_a_tool_is_open`: repaired.** The cells that removed row 2 of the opened file now leave it unchanged, and the visit no longer survives the replacement. (The probe's own Mirror cell panics on a stage the fixture does not reach, as before.)
+
+## Every way the document is replaced, with a tool open
+After each replacement the exits were Delete, Undo, Escape, Plane, a click in the view and Return, then Delete again. The new file's saved bytes or rows were checked each time.
+- **Open (`open_from`) and Open Anyway, in the dispatcher.** Nothing of the new document was deleted, selected or built in any case. The cases were:
+  - a Fillet, a Hole and an Extrude Cut on the worker;
+  - the Delete question standing, which is gone after;
+  - a rename typed and not committed, which does not reach the new row (the field shows "Sphere 1") and changes nothing on Return;
+  - a sketch open for editing, which is closed after;
+  - Roll Back set, which is cleared;
+  - Edges just finished.
+  - Undo in the new document says "Nothing to undo".
+- **Recent, on the hidden window.** Box 1 selected, Plane open with the top face picked ("Picked: 1 face"), then Recent, then b.solid. Every exit leaves b.solid's three rows, and Delete says "Select something to delete".
+- **Recovery after the remote `crash`, on the hidden window.** Restarted on the same private data folder, the offer reads "Recover a.solid from less than a minute ago". A Plane was opened with a face picked, then Open Recovered was pressed: "Opened recovered document with unsaved changes", with nothing selected.
+  - Delete, Undo, Escape and Plane did nothing to it.
+  - A click in the view then selected Box 2's edge, and Delete removed Box 2. That was my own click, the person's selection, and it is right.
+- **Import as a new document, on the hidden window.** A `.step` file from Recent was imported while a Plane was open with a face picked. Two bodies were imported; every exit left two rows, and Delete said "Select something to delete".
+- **Open Anyway while the bar stands.** With the "already open in another copy" bar shown, the window takes no tool pick and no edit: Box did not add a row and the title kept no "*". So the bar cannot be reached with unsaved work made after the question was answered. That is also why K1 was not reachable on the window.
+
+## A late answer
+A Fillet, a Hole (face picked, then Hole) and an Extrude Cut (profile, then Cut) were each on the worker at the replacement ("Building Hole" and so on). Their answers built nothing into the new document and failed nothing in it, by both routes.
+
+A Fillet made in the new document right after is not touched by any late answer. The large sketch-dimension solve on the worker is dropped by its revision check (`app/src/dimension_edit.rs:218`); revisions come from one counter for the whole run, so a new document never shares one.
+
+## What else names rows by id
+- Cleared by `replace_document`: the Delete question, the open sketch, tool states, waits, pending builds, picks, selection and the props item.
+- Cleared by `clear_builds`, which every route also calls (New, Open, Import, recovery): typed drafts (`panel_text`), Roll Back and its sketches, Section, the measurement, the history, failures and the hole inputs.
+- `pending_other_end`, `revolve_chosen` and `waiting_for_field` carry a revision.
+- I found nothing left that names a row by id alone.
+
+## Document::identity()
+- Two reads of the same file get different identities (192 and 194), and `Document::open` gets another (196).
+- The identity is kept through an edit, Undo and Redo, and a new document gets a new one.
+- It is not written to the file, so a reopened file is a new document.
+- It comes from the same process-wide counter as revisions (`next_revision`), so two documents of one run never share one. `build_snapshot` gets its own, and `adopt_staged` keeps the receiving document's.
+
+## Nothing lost that should stay
+- A Fillet just made, then New: "This document has unsaved changes. Click New again to discard them". The document stays until the second press.
+- Recovery kept the crashed session's Box 2.
+
+## Is the repair at one place?
+Yes. `replace_document` is the one swap: New, Open, Open Anyway, Recent (through `open_from`), recovery and Import all reach it, and `restore_pick_state` refuses a record from another identity.
+
+The table has Open, Open Anyway and New as exits. Recent, recovery and Import were probed here by hand: three window runs and two dispatcher routes, all clean.
+
+Not run: a second window (the app has none).
+
+Ended (date): Thu Dec  3 22:33:37 PST 2026.

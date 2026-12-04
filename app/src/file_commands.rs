@@ -60,7 +60,7 @@ impl App {
         self.s.added.clear();
         self.s.clear_builds();
         self.sketch_presentation = Default::default();
-        self.s.doc = Document::new();
+        self.replace_document(cx, Document::new());
         self.s.path = None;
         self.s.initial_link_target = None;
         self.s.disk_version = None;
@@ -329,9 +329,8 @@ impl App {
             }
             Ok(FileResult::Recovered(doc, version, lease, record, original)) => {
                 self.close_save_choices(cx);
-                self.s.editor = None;
                 self.sketch_presentation = Default::default();
-                self.s.doc = doc;
+                self.replace_document(cx, doc);
                 self.s.disk_version = version;
                 self.s.open_document = lease;
                 self.accept_recovery(cx, record, original);
@@ -359,10 +358,8 @@ impl App {
                 self.s.initial_link_target = None;
                 self.switched_working_file(cx, Some(&path), true);
                 self.s.disk_version = Some(version);
-                self.s.editor = None;
                 self.sketch_presentation = Default::default();
-                self.s.doc = doc;
-                self.s.selection.clear();
+                self.replace_document(cx, doc);
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
                 for note in self.s.doc.unknown_fields().into_iter().chain(self.s.doc.open_notes().iter().map(String::as_str)) {
                     message.push_str(". ");

@@ -52,3 +52,33 @@ back/bottom name. The clamp shows 2 edges, none lost, and names the edge under t
   load of 34 with five engineers each running the whole suite and every demo for their
   hand-back. From the next brief an engineer runs the tests and demos of what it touched;
   the whole suite and every demo are run once, on the merged tree, by the architect.
+
+## Second round, after review L (handed back at `66851bbe`, about 22:36)
+
+Can this be merged: Yes. `edges3` at `66851bbe`, `main` merged in, every target builds. App
+and engine tests: 1,283 passed, 0 failed. `demos/v0.34.sh` passes.
+
+**What I chose:** refuse, not hold. On a body that is not exact, nothing is lit as a
+member, and a click answers "Fillet 1 changes its edges on the exact body, which is still
+being built: click again when it is drawn". The v0.34 demo needed no change: it waits for
+its words, which come once the body is exact.
+
+**Your two findings:**
+- Finding 1: a stored point no longer picks out an edge. `stored_edges` answers only on the
+  exact body; elsewhere every edge is "unchecked".
+- Finding 2: the one place that adds an edge refuses a name the set already holds
+  (`same_edge_name`, in the engine).
+
+**Observation 3:**
+- A pattern's direction and axis now go through the same function, `build_edge_index`.
+- Its "cannot check" branch is reached by an engine test.
+
+**Table:** 4 drawing kinds x 4 clicks = 16 rows: (a) lit member, (b) real member, (c) the
+edge at a stale stored point, (d) an edge outside the set. Clicks are tried on entering
+and again after the exact body arrives. Each row asserts the saved names and the volume
+against hand figures. Your `l1` and `l2` probes are rows (b) and (c).
+
+**Not reached:** a part whose body is approximate to the end. There Edges never changes the
+set; this is in the known problems.
+
+Held for the same reviewer again (review L, after `delete4`).

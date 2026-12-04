@@ -18,6 +18,8 @@ use crate::*;
 
 /// The selection and picks as they were, to put back.
 pub(crate) struct PickState {
+    /// The document the record was taken in: in any other, it restores nothing.
+    document: u64,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
     part_owners: std::collections::HashSet<ItemId>,
@@ -39,13 +41,18 @@ pub(crate) struct Visit {
 impl State {
     /// What is selected and picked, to put back when a tool refuses a pick or a visit ends.
     pub(crate) fn pick_state(&self) -> PickState {
-        PickState { selection: self.selection.clone(), picks: self.picks.clone(),
+        PickState { document: self.doc.identity(), selection: self.selection.clone(), picks: self.picks.clone(),
             part_owners: self.part_owners.clone(), headings: self.headings.clone() }
     }
 
     /// Puts back what was selected, without what has gone from the document meanwhile.
+    /// A record taken in another document puts back nothing: its ids name that document's rows
+    /// (review K, finding K1).
     pub(crate) fn restore_pick_state(&mut self, before: PickState) {
-        let PickState { mut selection, mut picks, mut part_owners, mut headings } = before;
+        let PickState { document, mut selection, mut picks, mut part_owners, mut headings } = before;
+        if document != self.doc.identity() {
+            (selection, picks, part_owners, headings) = Default::default();
+        }
         selection.retain(|&id| self.doc.item(id).is_some());
         picks.retain(|pick| self.doc.item(pick.body).is_some());
         part_owners.retain(|&id| self.doc.item(id).is_some());
@@ -116,6 +123,40 @@ impl App {
         self.refresh_scene_selection(cx);
         self.document_changed(cx);
         true
+    }
+
+    /// The one way the window's document is swapped for another (New, Open, Open Anyway, a
+    /// recent file, recovery, Import as a new document): the open visit ends without putting
+    /// anything back, and everything that names rows of the old document by id goes with it.
+    pub(crate) fn replace_document(&mut self, cx: &mut Cx, doc: Document) {
+        self.s.visit = None;
+        self.s.feature_pick = None;
+        self.cancel_plane_pick(cx);
+        self.cancel_mirror_pick(cx);
+        self.cancel_delete_question(cx);
+        self.s.end_edge_edit();
+        self.s.revolve_ask = None;
+        self.s.revolve_chosen = None;
+        self.s.pending_revolve = None;
+        self.s.pending_modifier = None;
+        self.s.pending_pattern = None;
+        self.s.pending_sections = None;
+        self.s.pending_extrusion = None;
+        self.pending_plane = None;
+        self.pending_face_sketch = None;
+        self.s.sketch_pick_target = None;
+        self.s.repair_view = None;
+        self.s.hole_draft = None;
+        self.s.edge_hole = None;
+        self.s.lit_feature = None;
+        self.s.props_item = None;
+        self.s.editor = None;
+        self.s.selection.clear();
+        self.s.picks.clear();
+        self.s.part_owners.clear();
+        self.s.headings.clear();
+        self.s.pick_intent += 1;
+        self.s.doc = doc;
     }
 
     /// After every event and command: a visit none of whose state is left has ended.

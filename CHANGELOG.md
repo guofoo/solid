@@ -113,6 +113,12 @@ check and one more hour of the reviewer.
 - Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
 - A feature still being built when you press another command is still made, and selected
   when it comes.
+- **Opening another document while a tool is open no longer carries anything across.** With
+  a box selected and Fillet or Plane open, Open Anyway on a file open in another copy, then
+  Delete, removed a row of the new file with the same number ("Deleted Sphere 1"). Now New,
+  Open, Open Anyway, a recent file, recovery and Import as a new document all close the
+  tool and select nothing, and a selection remembered in one document is never put back in
+  another.
 
 **Known problems**
 
@@ -130,8 +136,8 @@ check and one more hour of the reviewer.
   will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
-  The class is held by a table of every tool, stage and exit (407 cells, by saved bytes); a
-  document replaced while a tool is open (New, a file opened, recovery) is not in it.
+  The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
+  a document replaced while a tool is open among the exits.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

@@ -1,0 +1,52 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: variable does not need to be mutable
+   --> app/src/sketch_tools/on_curve/tests/review.rs:369:10
+    |
+369 |     let (mut cx, mut app, id) = new_sketch();
+    |          ----^^
+    |          |
+    |          help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 2 warnings (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 24.37s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 2 tests
+T3 end-vs-curve pointer=[12.3, 20.3]
+T3 end-vs-curve HOVER: Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (12, 20); hold Alt to place it free [on_curve.at=Some("[12.0, 20.0]")]
+T3 end-vs-curve SAVED: new points [(5, [12.9, 21.0])]; constraints ["Coincident(5, 3)"]; part_curves 0 | status after: Point added: 1 coincident
+T1 beside projected edges [[[20.0, -15.0], [-20.0, -15.0]], [[20.0, 15.0], [20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[20.0, 15.0], [20.0, -15.0]], [[20.0, -15.0], [-20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[-20.0, 15.0], [20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[-20.0, -15.0], [20.0, -15.0]], [[-20.0, 15.0], [-20.0, -15.0]], [[20.0, -15.0], [20.0, 15.0]]]
+T1 beside line=1 pointer=[-0.13, -14.5] grid=[-0.0, -15.0]
+T1 beside HOVER: Point: click to place a point. Each point is a hole position [on_curve.at=None]
+T1 beside SAVED: new points [(3, [0.0, -14.5])]; constraints ["PointOn(3, 1)"]; part_curves 0 | status after: Point added: 1 coincident
+T3 crossing-vs-curve pointer=[12.3, 20.0]
+T3 crossing-vs-curve HOVER: Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (12, 20); hold Alt to place it free [on_curve.at=Some("[12.0, 20.0]")]
+T3 crossing-vs-curve SAVED: new points [(5, [13.200000000000001, 20.0])]; constraints ["PointOn(5, 1)", "PointOn(5, 2)"]; part_curves 0 | status after: Point added: 2 coincident
+T1 collinear projected edges [[[20.0, -15.0], [-20.0, -15.0]], [[20.0, 15.0], [20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[20.0, 15.0], [20.0, -15.0]], [[20.0, -15.0], [-20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[-20.0, 15.0], [20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[-20.0, -15.0], [20.0, -15.0]], [[-20.0, 15.0], [-20.0, -15.0]], [[20.0, -15.0], [20.0, 15.0]]]
+T1 collinear line=1 pointer=[-0.13, -15.0] grid=[-0.0, -15.0]
+T1 collinear HOVER: Point: click to place a point. Each point is a hole position [on_curve.at=None]
+T1 collinear SAVED: new points [(3, [0.0, -15.0])]; constraints ["PointOn(3, 1)"]; part_curves 0 | status after: Point added: 1 coincident
+T3 origin-vs-curve pointer=[0.3, 0.7]
+T3 origin-vs-curve HOVER: Point: click to place a point. Each point is a hole position. The point goes on the Origin, at (0, 0); hold Alt to place it free [on_curve.at=Some("[0.0, 0.0]")]
+T3 origin-vs-curve SAVED: new points [(3, [0.0, 0.0]), (4, [0.0, 0.0])]; constraints ["Coincident(3, 4)"]; part_curves 0 | status after: Point added: 1 coincident with the origin
+test sketch_tools::on_curve::tests::review::t3_kind_before_distance ... ok
+T1 crossing projected edges [[[20.0, -15.0], [-20.0, -15.0]], [[20.0, 15.0], [20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[20.0, 15.0], [20.0, -15.0]], [[20.0, -15.0], [-20.0, -15.0]], [[-20.0, -15.0], [-20.0, 15.0]], [[-20.0, 15.0], [20.0, 15.0]], [[20.0, 15.0], [-20.0, 15.0]], [[-20.0, -15.0], [20.0, -15.0]], [[-20.0, 15.0], [-20.0, -15.0]], [[20.0, -15.0], [20.0, 15.0]]]
+T1 crossing line=1 pointer=[-0.3, -15.0] grid=[-0.0, -15.0]
+T1 crossing HOVER: Point: click to place a point. Each point is a hole position [on_curve.at=None]
+T1 crossing SAVED: new points [(3, [-0.3, -15.0])]; constraints ["PointOn(3, 1)"]; part_curves 0 | status after: Point added: 1 coincident
+test sketch_tools::on_curve::tests::review::t1_projected_edge_beside_or_under_a_sketch_line ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 840 filtered out; finished in 0.19s
+
