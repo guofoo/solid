@@ -415,3 +415,72 @@ The hub's free end face is face 10. The set-screw rims are edge 33 (Hole 2) and 
 - The author's `plane_says_why_it_refuses_a_round_face` was not run separately.
 
 Ended (date): Fri Dec 4 00:01 PST 2026.
+
+---
+
+# Review K, part 2: draft2 at bf0f452e (started Fri Dec 4 01:22:33 PST 2026)
+
+**Can draft2 merge: Clean.** No loss of work and no wrong part or number confirmed. One design note (D1) for the architect: an unrelated toggle also drops a draft.
+
+The table: the whole of it passes, but it took 1,430 s of wall time and 7,176 s of user CPU plus 495 s of system for 13 tests. That is about two CPU-hours, while my other runs shared the machine; it is too slow for every merge (see the cut below).
+
+Probes:
+- `probes-k/d2_look.py`, `d2_pairs_window.py` and `d2_harm_window.py` ran on the hidden window, on copies of by-hand-7's `bracket.solid`.
+- `probes2/zz_review_j2_typed.rs` (N4) was copied in and removed.
+- The worktree ends clean.
+
+## N4
+- `review_j2_typed_end_and_delete`: Cut 1 is made Blind, depth 7 is typed, End is set to Through All, then the held answer and Return. The field shows "Automatic", and the file holds (ThroughAll, −10) in both the older and same-revision variants. Before the repair it held Blind 7. **Repaired.**
+- On the hidden window, the accessibility press of "Choose end" then "Blind", with 7 typed in Extrude 1's Depth: the field keeps 7 and the file holds Blind with height 7. Opening the list commits the draft first, as the author says, so the stale case cannot be reached this way.
+
+## Pairs on the hidden window
+Each pair: type without Return, change the control by the accessibility press (toggle, or a list press then a menu item), press the Return key, Save, read the file.
+
+| Typed | Control | Field after | File |
+| --- | --- | --- | --- |
+| Extrude 1 Depth 7 | Both sides off | 100 | both false, height 100 |
+| Cut 1 Depth 7 | Reverse Direction | Automatic | through_all, negative_default true |
+| Hole 1 Diameter 9 | Kind → Counterbore | 6.6 | Counterbore M6, diameter 6.6, bore 11 × 6.8 |
+| Hole 1 Diameter 9 | Suppressed | 6.6 | suppressed, diameter 6.6 |
+| Mirror 1 Offset 5 | Keep Original off | 0 | keep false, offset 0 |
+| Extrude 1 Depth 7 | End list → Blind | 7 | Blind, height 7 (the draft is committed when the list opens) |
+
+In every row the file holds what the controls left and never a stale draft.
+
+- **D1 (design, visible, not silent):** Keep Original does not change what Offset means, and Suppressed does not change what Diameter means. Yet the draft is dropped, because `Meaning` hashes every control of the panel, and the typed 5 or 9 is lost. The ruling's class is "changes what a field means, or whether it applies". Suppressed may fit "whether it applies"; Keep Original does not. The field shows the true value after the toggle, so nothing is lost without being seen. This is only reachable with the keyboard, since a mouse click on a check box blurs and commits first.
+
+## The other side: is a draft dropped when the person changed nothing?
+On the hidden window, with each field typed while the window still showed "(checking exact geometry)" or "building", then left to settle, Return, Save:
+- Extrude 1 Draft 1: 10 of 10 files hold 1.
+- Hole 1 Diameter 7: 10 of 10 hold 7.
+- Mirror 1 Offset 2: 10 of 10 hold 2.
+
+From the code:
+- Captions are `&'static str`.
+- List values come from the document, not from answers.
+- Check boxes are set from the document before `Meaning` is computed.
+- Hidden check boxes keep a stale value from an earlier selection, but it stays constant while one item is selected.
+
+I found no route where an answer changes the meaning.
+
+**Not run:** a rename of another row, a second part answering, Undo in another field, and a sketch solve answer under a typed dimension.
+
+## The table
+- **On this commit:** 13 of 13 pass, in 1,428.6 s. Its MEANING lines are captured, so I did not count the runs; the author says 588.
+- **The app test run without it:** not timed separately; not run.
+- **Why it is slow:** every run calls `opened(BRACKET)`, then the fixture, then a Chamfer of 15 to hold a failed history (a full worker build of the bracket). Then the change, a `round` (another build), a Save and `wait_for_file`. That is about three whole-part builds per run, with exact geometry, times 588 runs. The cylinder-hole panel alone is 144 runs.
+- **The cheapest honest cut:**
+  1. **Escape adds no catch.** With the repair out, every run fails whatever the exit, because the run fails on "the row still shows the stale value" before Escape matters. One exit per pair is enough: Return, and keep Blur for one pair per panel. That cuts the runs to a third.
+  2. **Order the answer before and after only for rows where an answer can arrive.** That is the rows whose panel has a build in flight, which is every panel here; so instead keep "after" for one control per panel.
+  3. **Use a smaller fixture than the bracket.** A box with the one feature under test, plus a feature that fails for the held answer.
+  - With 1 and 2, a panel runs every (row, control) pair once with Return, plus a few Blur and answer-after runs. That is about 110 runs instead of 588, and still fails 100% with the repair out, since each failing pair fails on Return.
+  - Keep the full table behind an ignored test for release checks.
+
+## Faults put back
+- **Repair out** (`Meaning::of` returns 0): Mirror 30 of 30, Extrude 36 of 36, Hole on a cylinder 144 of 144 runs fail; 210 of 210 in the three panels I ran. The other 8 panels were not run with the repair out.
+- **The opposite fault** (drop on every refresh, `draft1`'s): **not run.** Each build and panel run took over 20 minutes on the shared machine, beyond the time box.
+
+## Left by the author
+**Not run:** rows a control adds, Sketch Row fields and section fields.
+
+Ended (date): Fri Dec 4 01:49 PST 2026.
