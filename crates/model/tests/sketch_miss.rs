@@ -7,6 +7,13 @@ use solid_engine::{rounded_within, shown_step, Constraint, MeshEngine, Outline, 
 use solid_model::Document;
 use std::time::Duration;
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 fn block() -> (Document, u64, u64) {
     let mut doc = Document::new();
     let s = doc.add_sketch(Plane::Xy);
@@ -24,7 +31,7 @@ fn a_stored_sketch_off_its_dimensions_writes_no_digit_they_contradict_and_a_solv
     // Solved by this app: its miss is rounding, and the volume keeps three decimals.
     let (doc, s, ex) = block();
     let solved_miss = doc.sketch_miss(ex);
-    let mesh = engine.build_within(&doc.tagged_solid_of(ex).unwrap(), Duration::from_secs(120)).unwrap();
+    let mesh = engine.build_within(&doc.tagged_solid_of(ex).unwrap(), hang()).unwrap();
     assert!(mesh.exact);
     let volume = mesh.shown_volume(solved_miss);
     eprintln!("solved: miss {solved_miss:.1e} mm, {:.6} +- {:.1e}, written {}", volume.value, volume.error, rounded_within(volume.value, volume.error));
@@ -42,7 +49,7 @@ fn a_stored_sketch_off_its_dimensions_writes_no_digit_they_contradict_and_a_solv
     let miss = stored.sketch_miss(ex);
     assert!((miss - 9.9e-7).abs() < 1e-9, "the sketch misses Length 1 = 400 by {miss}");
     assert_eq!(stored.sketch_miss(s), miss, "the sketch itself");
-    let mesh = engine.build_within(&stored.tagged_solid_of(ex).unwrap(), Duration::from_secs(120)).unwrap();
+    let mesh = engine.build_within(&stored.tagged_solid_of(ex).unwrap(), hang()).unwrap();
     assert!(mesh.exact);
     let volume = mesh.shown_volume(miss);
     let written = volume.shown();
