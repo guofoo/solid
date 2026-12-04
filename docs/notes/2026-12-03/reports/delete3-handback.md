@@ -77,7 +77,7 @@ through every route: a pattern or Mirror copy, or Sweep, Revolve or Rib owners.
 - The engineer's explanation of why the tester's six repair tries failed is a best
   guess, not checked on the old build.
 
-## The merge (architect, 21:15)
+## The merge (architect, 21:11)
 
 `git merge --no-ff delete3`, one conflict (the changelog), resolved as above. On the
 merged tree: every target compiled; the model's and the app's tests: 1,538 passed, 0
