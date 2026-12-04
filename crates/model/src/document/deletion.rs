@@ -195,9 +195,7 @@ impl Document {
             messages.push(format!("Deleted {}", objects.join(", ")));
         }
         if self.items != work.items {
-            self.record();
-            self.items = work.items;
-            self.structure_changed();
+            self.adopt_staged(work);
         }
         survivors.retain(|&id| self.item(id).is_some());
         survivors.dedup();
