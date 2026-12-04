@@ -197,3 +197,18 @@ the engineer on the estimate for bodies built from triangles, as a cell for its 
 The model's tests now take 24 minutes of wall time on the busy machine, seven of them
 this table: accepted for the one table that holds this class, to be looked at again with
 the hang limit.
+
+**Reviewed again before its merge** (review L, 02:01 to 02:41,
+`../review-l-delete4-second-round.md`): clean. By the reviewer's own hand 13 of 14 faults
+put back are caught (the eleven listed, a kept body turned by a degree, a row left
+waiting; a receipt one row short only on the planned path). The nine cells: the
+comparison was wrong, not Delete (one cell worked by hand to its closed form). One blind
+spot: a Hole moved inside its part leaves the same volume and bounds. 141 of 318 cells
+are not built.
+
+**Merged by the architect on 2026-12-04 at 02:50** (no conflict). On the merged tree:
+every target compiled; the Delete tests, 21 passed, 0 failed (the table in 390 s); the
+model's library tests, 107 passed; `demos/v0.34.sh` passed. The blind spot, the receipt
+on the unasked path, a hand figure where the oracle and Delete share
+`compose_placements`, and the cells most wanted went to the same fresh engineer as a
+follow-up branch, `delete6`.

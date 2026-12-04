@@ -75,6 +75,15 @@ check and one more hour of the reviewer.
   measured from (it moved 4 mm in silence before).
 - An edge projected from the inner body of an Intersect stays on that body when the
   Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
+- **Deleting a feature inside a Boolean's tool** (a Cut that shaped a cutter) takes it out
+  of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
+  Before, the outer Cut and everything that stood on it were deleted with it.
+- What Delete does is held by a table of real documents, every way one row stands on another
+  by every route to it (318 cells, 177 of them built, none failing): after each delete the part
+  is measured against the same part built without what went, to its volume and its place in
+  the world, and every fault found in Delete this week fails it when put back. A body that
+  stays after Delete is where it was: the table had read a move of 0.078 mm, which was its
+  own comparison rounding the other end of a cylinder.
 
 **A tool's picks: leaving a tool leaves what you had selected**
 
@@ -247,7 +256,8 @@ check and one more hour of the reviewer.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
-  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone): that is
+  known only by building the part without the row, which the bar does not do.
 - A radius to the sketch's own Vertical axis reads "Distance" in the list of dimensions
   while its panel shows "Measure as: Radius".
 - In one Line chain, two corners placed on the same edge of the part (one on the edge,
