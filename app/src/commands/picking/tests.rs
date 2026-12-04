@@ -488,13 +488,13 @@ fn select_first_still_applies_at_once_after_a_tool_was_left() {
 fn only_what_the_tool_made_in_this_visit_stays_selected_when_it_is_left() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let f = two_parts_and_a_point_sketch(&mut app);
+    let first_made = app.s.doc.next_item_id();
     app.command(&mut cx, Command::Finish(Finish::Hole));
-    let pick = app.s.feature_pick.unwrap();
     app.s.selection = vec![f.body];
-    assert!(app.s.made_in_visit(pick).is_empty(), "the Hole that was there before is not the tool's");
+    assert!(app.s.made_since(first_made).is_empty(), "the Hole that was there before is not the tool's");
     let made = app.s.doc.hole(f.body, 3., None, solid_engine::FacePick { point: [5., 10., 5.], normal: [0., 1., 0.] }).unwrap();
     app.s.selection = vec![made];
-    assert_eq!(app.s.made_in_visit(pick), [made]);
+    assert_eq!(app.s.made_since(first_made), [made]);
     assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
     assert_eq!(app.s.selection, [made]);
 }

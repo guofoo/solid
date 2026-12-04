@@ -16,6 +16,14 @@ pub(super) struct Pending {
     selected: Vec<ItemId>,
 }
 
+impl State {
+    /// A visit ended while its section feature was on the worker: it goes on (`visit.rs`).
+    pub(crate) fn rebase_pending_sections(&mut self) {
+        let selection = self.selection.clone();
+        if let Some(pending) = &mut self.pending_sections { pending.selected = selection; }
+    }
+}
+
 struct SectionJob {
     request: u64,
     candidates: Vec<(Kind, Solid)>,

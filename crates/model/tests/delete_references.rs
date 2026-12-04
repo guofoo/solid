@@ -252,3 +252,47 @@ fn a_sketch_in_another_part_on_a_patterns_face_is_named_with_its_part() {
         assert!(d.item(other).is_some() && d.item(block).is_some());
     });
 }
+
+#[test]
+fn a_hole_measured_from_an_end_a_nested_cutter_made_on_the_tool_branch_is_named() {
+    // Review I, third pass, finding 4: a slab shortens the cylinder; on the slab's own branch a
+    // Cut makes the slab's top face, which is the end the Hole is measured from.
+    let mut d = Document::new();
+    let shaft = d.add(ShapeKind::Cylinder);
+    d.set_shape(shaft, Shape::Cylinder { radius: 12., height: 40. });
+    d.set_position(shaft, [0.; 3]);
+    let slab = d.add(ShapeKind::Box);
+    d.set_shape(slab, Shape::Box { width: 60., height: 12., depth: 60. });
+    d.set_position(slab, [0., -16., 0.]);
+    let cutter = d.add(ShapeKind::Box);
+    d.set_shape(cutter, Shape::Box { width: 70., height: 8., depth: 70. });
+    d.set_position(cutter, [0., -10., 0.]);
+    let nested = d.combine(CombineMode::Cut, &[slab, cutter]).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[shaft, nested]).unwrap();
+    let stock = MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+    let (point, normal) = ([12., -5., 0.], [1., 0., 0.]);
+    let found = stock.face_at(point, normal).unwrap();
+    let picked = stock.cylinder_hole_pick(MeshHit { part: MeshPart::Face(found), point, normal }).unwrap().unwrap();
+    let hole = d.hole_on_cylinder(cut, picked, 2.).unwrap();
+    deleted(&mut d, &[nested], "nested-end", |d, plan| {
+        assert!(plan.built_on.contains(&hole), "{}", plan.question());
+        assert!(plan.question().contains("Hole 1 is measured from an end"), "{}", plan.question());
+        assert!(d.item(hole).is_none() && d.item(shaft).is_some());
+    });
+}
+
+#[test]
+fn a_loft_or_a_sweep_deleted_without_a_question_names_the_sketches_that_go_with_it() {
+    // Review I, third pass, finding 3.
+    use solid_engine::Outline;
+    let mut d = Document::new();
+    let low = d.add_sketch(Plane::Xz);
+    d.sketch_add(low, Outline::Rect { center: [0.; 2], size: [20.; 2] }).unwrap();
+    let high = d.add_sketch_placed(Plane::Xz, [0., 20., 0.], [0.; 3]).unwrap();
+    d.sketch_add(high, Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    let loft = d.loft(&[low, high]).unwrap();
+    assert!(!plan(&d, &[loft]).asks());
+    let (_, message, _) = d.delete_unasked(&[loft], &HashSet::new()).unwrap();
+    assert_eq!(message, "Deleted Loft 1 with Sketch 1 and Sketch 2");
+    assert!(d.items().is_empty());
+}

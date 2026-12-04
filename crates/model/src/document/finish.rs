@@ -307,18 +307,23 @@ impl Document {
             sketch.visible = true;
         }
         for item in &mut self.items {
-            let survivor = |slot: usize| item.pick_names.get(slot).and_then(Option::as_ref)
+            // One choice of survivor for everything re-pointed (v0.34.1, N-097): the released
+            // operand of an Intersect that makes the named face, else the body passed on.
+            let names = item.pick_names.clone();
+            let survivor = |slot: usize| names.get(slot).and_then(Option::as_ref)
                 .and_then(|name| name.faces.first())
                 .and_then(|face| released_tools.get(&face.item)).copied().unwrap_or(source);
             match &mut item.kind {
                 Kind::Sketch(sk) => {
                     if let Some((stock, _)) = &mut sk.fixed_stock {
-                        if *stock == id { *stock = source; }
+                        if *stock == id { *stock = survivor(0); }
                     }
-                    // A projection of an edge through the finish that goes now comes from the body
-                    // it passes on (v0.34, N-097).
-                    for target in sk.projected_sources.values_mut().flatten() {
-                        if *target == id { *target = source; }
+                    // A projected edge's name is in the slot after the face's, in the order of
+                    // the part curves.
+                    let slots: Vec<_> = sk.part_curves.iter().map(|r| r.0).collect();
+                    for (curve, target) in sk.projected_sources.iter_mut() {
+                        let slot = slots.iter().position(|c| c == curve).map_or(usize::MAX, |i| i + 1);
+                        if *target == Some(id) { *target = Some(survivor(slot)); }
                     }
                     if let Some(a) = sk.attachment.as_mut().filter(|a| a.target == id) {
                         a.target = survivor(0);

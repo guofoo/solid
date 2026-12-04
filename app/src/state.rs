@@ -166,6 +166,8 @@ pub(crate) struct State {
     pub(crate) unmapped_view_rows: std::collections::HashSet<ItemId>,
     pub(crate) editor: Option<Editor>,
     pub(crate) feature_pick: Option<commands::picking::FeaturePick>,
+    /// The open tool's visit: what was selected when it opened (`visit.rs`).
+    pub(crate) visit: Option<crate::visit::Visit>,
     pub(crate) show_marks: bool,
     pub(crate) tool: Tool,
     pub(crate) section: inspect_view::SectionSettings,
@@ -598,6 +600,7 @@ impl Default for State {
             revolve_worker: None,
             pending_revolve: None,
             revolve_ask: None,
+            visit: None,
             revolve_chosen: None,
             pending_extrusion: None,
             pending_pattern: None,
