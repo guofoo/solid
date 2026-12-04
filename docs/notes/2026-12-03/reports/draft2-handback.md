@@ -1,0 +1,52 @@
+# draft2: a typed value belongs to the field as it was when typed (review J2, N4)
+
+Engineer: a fresh Claude engineer (Opus, high effort), from `rulings/draft2-brief.md`.
+Worktree `.worktrees/v015`, branch `draft2`, handed back at `bf0f452e` on 2026-12-04 at
+about 01:20. **Not merged: reviewed on its branch first** (review K, sent at 01:22).
+
+## The hand-back, as given
+
+**Can this be merged: Yes.** The class is repaired in one place, and its table fails with
+the repair taken out. Commits `a64f3572` and merge `bf0f452e` on `draft2`, worktree
+/Users/edwardtan/git/solid-new/.worktrees/v015.
+
+**What the reviewer's case really did on the hidden window:** With the mouse, or a
+screen-reader press, opening the End list first enters the typed depth ("Blind depth 9
+mm"), so End stays Through All. That exact case cannot be reached from the window. The
+fault was real for any control changed while the field kept the keyboard: a screen-reader
+toggle of Both sides, with 4 typed, saved Blind depth 4. With the repair, the same toggle
+with 7 typed shows 10, and the saved file has Mid Plane with depth 10.
+
+**The one place:** `Binding::Property` now carries the row's meaning: every caption, every
+row that has a list, every check box, and Other end. So `publish_panel_text` drops the
+draft (`panel_text.rs` `Meaning::of`, computed in `refresh_selection_panels`).
+
+**The table:** `app/src/refresh/tests/meanings.rs` builds its rows from the panels as
+shown, and its check boxes from the layout. It covers 11 panels and about 98 (row, control
+value) pairs. Each pair runs with Return, blur and Escape, with the build's answer
+released before and after the change: 588 runs. Each run checks the saved file.
+- **Beyond N4 it covers:** Both sides, Reverse, Suppressed, Hole Kind, screw Size and
+  depth, Other end, pattern axis and second direction, Mirror plane and Keep/Whole,
+  Revolve axis, and Measure as.
+- **Repair taken out:** 160 of 174 runs failed across 6 tables, the reviewer's case among
+  them.
+
+**Passing:** draft1's tests and finish tests (115 tests), all release targets after the
+merge, demos v0.14, v0.23, v0.32, v0.33 and v0.34 (5 passed).
+
+**Left:**
+- Sketch Row and section fields.
+- Rows a control adds.
+- 7 tables last ran before a fixture refactor.
+- The full table takes about 20 minutes.
+
+**Shared files touched:** `refresh.rs`, `panel_text.rs`, `field_choices.rs` (`labels` made
+`pub(super)`), `refresh/tests.rs`, `CHANGELOG.md`.
+
+## The architect's note
+
+Two things given to the reviewer beyond the usual: the table's time (twenty minutes for
+one table is too much for a suite that every merge runs: what makes it slow and the
+cheapest honest cut), and the other side of this repair, where it can do harm: a draft
+dropped because "the meaning" was computed as changed when the person changed nothing
+(a late answer changing a caption or re-making a list).
