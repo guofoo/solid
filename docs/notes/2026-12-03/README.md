@@ -308,7 +308,7 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   (Codex, the input queue's engineer).
 - The seventh grade waits for the third pass of review I (the mark for the code).
 
-## State at 19:40: "withdraw v0.34", the seventh grade 76, v0.34.1 in repair
+## State at 19:30: "withdraw v0.34", the seventh grade 76, v0.34.1 in repair
 
 - **The third pass of review I** (Codex, 17:54 to 19:24;
   `review-i3-second-repairs-and-revolve-cut.md`, probes in `review-i3-probes/`): all 22
@@ -322,7 +322,7 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   case passes, with a table generated from the lists that define it. The guards on the
   source are not taken further.
 - **Running, five in all**: `revcut2`, `delete3`, `digits3` (each with a follow-up from
-  the review), `fixh3` (Claude, `.worktrees/v017`, since 19:35: a tool's picks are not
+  the review), `fixh3` (Claude, `.worktrees/v017`, since 19:28: a tool's picks are not
   the selection), `sketch8` (Codex). Waiting for a place: `edges3`, the ties, the status
   and names, the Hole's pattern copy (Codex), Plane's second face, End back to Blind
   (Codex). All in `rulings/by-hand-8-assignments.md`.

@@ -181,7 +181,7 @@ repaired.
   early ends the demo as passed. These are not repaired further: see
   `docs/ARCHITECTURE.md` for what the guards hold.
 
-**Architect's grade, given on 2026-12-03 at 19:40 on this release: 76 of 100** (90
+**Architect's grade, given on 2026-12-03 at 19:30 on this release: 76 of 100** (90
 passes; decision N-046). The grades before it: 83 on v0.33.5, 85 on v0.33.1, 78 on v0.32,
 72 on v0.30.6, 66 on v0.30.5.
 
