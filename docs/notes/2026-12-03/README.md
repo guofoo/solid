@@ -365,6 +365,34 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   part headings with Plane's second face; the Hole's pattern copy on an existing hole;
   End going back to Blind; the digits' open questions.
 
+## State at 22:58: the first evening under "reviewed before it merges"
+
+- **Reviews before the merge, so far** (Claude reviewers who wrote none of the code; the
+  Codex reviewer's probes and method as their brief): review K on `main`'s three merged
+  repairs (clean but for K1, a document replaced while a tool is open: repaired as
+  `fixh4`); `edges3` (not clean, then clean: `review-l-edges3-before-merge.md`,
+  `review-l-edges3-second-round.md`); `revcut2` (one regression, R1, back to its
+  engineer: `review-k-repairs-before-merge.md`); `ties3` (a wrong part new on the branch,
+  back to its engineer: `review-l-ties3-before-merge.md`); `fixh4` (clean); `delete4` (the
+  repair right, the table hollow, back to its engineer:
+  `review-l-delete4-before-merge.md`). Five branches reviewed, four sent back at least
+  once, each for a fault that would otherwise be on `main`.
+- **On `main` now** (v0.34.1, not tagged): `digits3`, `delete3`, `fixh3`, `fixh4` (22:39),
+  `edges3` (22:57).
+- **Running, five in all**: `revcut2` (R1: a cut cuts the part its profile meets), `ties3`
+  (the part's edges as candidates of the one function; nearer wins unless more specific
+  on the same curve), `delete4` (the table made of real documents and tested by putting
+  faults back), review K on `sketch8a` (the sketch's repairs, split from the held
+  capability), `words6` (Claude, `.worktrees/fixhist`: the status count, part headings,
+  Measure).
+- Waiting for a place: a follow-up for Edges (a test that holds the kept names; a click
+  on a body no longer current); the Hole's pattern copy on an existing hole and End going
+  back to Blind (new Claude engineers: their authors were Codex sessions); the digits'
+  open questions.
+- From this evening an engineer runs the tests and demos of what it touched; the whole
+  suite and every demo are run on the merged tree by the architect (five engineers each
+  running everything put the machine at a load of 34 and timed out two tests).
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.

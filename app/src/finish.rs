@@ -33,6 +33,16 @@ impl FinishReply {
     }
 }
 
+/// The names a finishing feature keeps after its worker's answer (review I3, finding 14): the
+/// answer's name for each pick where it found one, and the name sent with the pick where it
+/// found none. An answer without names (an approximate body, a mesh-only build) is no
+/// evidence about names, so a name already held is never dropped for it.
+fn kept_names(sent: &[Option<solid_engine::PickName>], answer: Vec<Option<solid_engine::PickName>>) -> Vec<Option<solid_engine::PickName>> {
+    let count = sent.len().max(answer.len());
+    let mut answer = answer.into_iter();
+    (0..count).map(|i| answer.next().flatten().or_else(|| sent.get(i).cloned().flatten())).collect()
+}
+
 pub(super) fn submit_finish(worker: &TaskWorker<ModifierReply>, job: Job) {
     let request = job.revision;
     let (body, recipe) = job.bodies.into_iter().next().expect("finish job builds one body");
@@ -515,7 +525,7 @@ impl State {
             let solid_model::FinishPick::Edges(set) = pending.modifier.pick() else { return None };
             let count = set.len();
             let (names, failure) = match result {
-                Ok(checked) => (checked.picks, None),
+                Ok(checked) => (kept_names(&pending.names, checked.picks), None),
                 Err(err) => (pending.names, Some(err.message)),
             };
             if !self.doc.apply_repick(body, &pending.modifier.pick(), names) {
@@ -540,6 +550,7 @@ impl State {
         let Some(checked) = checked else { return self.insert_modifier(pending, None) };
         if pending.repair {
             let CheckedFinish { mesh, picks, hole_entry } = checked;
+            let picks = kept_names(&pending.names, picks);
             let pick = hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
             let mut notice = self.doc.repick_notice(body, &pick, &picks)?;
             if let Some((_, kept)) = hole_entry {
@@ -563,7 +574,7 @@ impl State {
         let body = pending.body;
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         let (mesh, names) = match checked {
-            Some(checked) => (Some(checked.mesh), checked.picks),
+            Some(checked) => (Some(checked.mesh), kept_names(&pending.names, checked.picks)),
             None => (None, pending.names),
         };
         self.doc.begin_group();
