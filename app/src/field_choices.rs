@@ -166,7 +166,7 @@ impl App {
         let exit = FieldExit::Return(value);
         if self.start_field_edit(cx, key, id, field, &shown, &exit) { return; }
         if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
-            self.status(cx, &message);
+            self.field_answer(cx, &message);
             self.document_changed(cx);
         }
     }

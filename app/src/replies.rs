@@ -50,7 +50,7 @@ impl App {
             if self.start_field_edit(cx, key, id, field, shown, &exit) { return Some(false); }
             if let Some(message) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 let changed = revision != self.s.doc.revision();
-                if changed { self.document_changed(cx); } else { self.status(cx, &message); }
+                if changed { self.document_changed(cx); } else { self.field_answer(cx, &message); }
                 return Some(changed);
             }
         }

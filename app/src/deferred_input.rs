@@ -619,7 +619,7 @@ impl App {
             return;
         }
         if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
-            self.status(cx, &message);
+            self.field_answer(cx, &message);
             self.document_changed(cx);
         }
         if cancel_dimension {

@@ -74,7 +74,7 @@ impl App {
             }
         }
         if let Some(message) = message {
-            self.status(cx, &message);
+            self.field_answer(cx, &message);
             self.document_changed(cx);
         }
         if cancel_dimension { self.cancel_dimension_tool(cx); }
