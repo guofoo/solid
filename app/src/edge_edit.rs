@@ -80,11 +80,6 @@ impl EdgeEdit {
     fn summary(&self) -> (usize, usize, bool) { (self.lost().len(), self.unchecked(), self.lit_on.is_some()) }
 }
 
-/// Two lasting names of one edge: the faces it lies between and the faces at its ends.
-fn same_edge(a: Option<&PickName>, b: Option<&PickName>) -> bool {
-    matches!((a, b), (Some(a), Some(b)) if a.faces == b.faces && a.ends == b.ends)
-}
-
 impl State {
     fn edited_edges(&self) -> Option<solid_model::FinishEdges> {
         self.doc.finish_edges(self.edge_edit.as_ref()?.id)
@@ -247,7 +242,7 @@ impl State {
         if put_back.is_empty() {
             let Some(slot) = slot_of(edge, hit.point) else { return edges.not_an_edge() };
             // A set never holds the same edge twice: a name it holds already is not added.
-            if edit.set().iter().any(|held| same_edge(held.name.as_ref(), slot.name.as_ref())) {
+            if edit.set().iter().any(|held| solid_engine::same_edge_name(held.name.as_ref(), slot.name.as_ref())) {
                 return edges.already_in(&what, &self.edges_line());
             }
             edit.added.push(EdgeSlot { words: what.clone(), ..slot });

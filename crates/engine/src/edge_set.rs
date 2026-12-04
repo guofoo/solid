@@ -39,6 +39,12 @@ impl StoredEdge {
     }
 }
 
+/// Two lasting names of one edge: the faces it lies between and the faces at its ends. A set of
+/// a Fillet's or a Chamfer's edges never holds one edge twice (review L, finding 2).
+pub fn same_edge_name(a: Option<&PickName>, b: Option<&PickName>) -> bool {
+    matches!((a, b), (Some(a), Some(b)) if a.faces == b.faces && a.ends == b.ends)
+}
+
 impl Mesh {
     /// The one answer to "is this named edge found on this body" (see [`NamedEdge`]).
     pub fn named_edge(&self, name: &PickName, label: &str) -> NamedEdge {

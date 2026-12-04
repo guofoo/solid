@@ -94,6 +94,12 @@ check and one more hour of the reviewer.
   body, the mesh-only engine) keeps every name the feature held. On v0.34 such an answer
   erased the name of an edge nobody touched, and the Fillet failed after the next resize.
 - Edges names the edge under the pointer before the click, as v0.34 said it did.
+- What Edges lights is what a click acts on, and it is the build's answer. While the part is
+  still drawn from its preview, no edge is lit as one of the feature's (v0.34 lit the edge
+  that lay at a stored point, which after a notch moved was another edge, and a click on it
+  took the real one out), and a click says to click again when the part is drawn exactly.
+- A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
+  where the preview did not light it).
 
 **Known problems**
 
@@ -113,9 +119,9 @@ check and one more hour of the reviewer.
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (407 cells, by saved bytes); a
   document replaced while a tool is open (New, a file opened, recovery) is not in it.
-- On a part whose exact body is never made (approximate to the end), Edges keeps saying it is
-  checking the named edges and never calls one lost; the feature's own row says whether it
-  failed.
+- On a part whose exact body is never made (approximate to the end, or the mesh-only
+  engine), Edges keeps saying it is checking the edges and no click changes them; the
+  feature's own row says whether it failed.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
