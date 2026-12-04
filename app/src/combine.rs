@@ -377,12 +377,10 @@ impl State {
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
                     } else if self.failures.contains_key(&item.id) {
-                        if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
+                        if let Some(cause) = self.waits_for(item) { format!("{} (waiting for {})", item.name, cause.name) }
+                        else if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
                         // A feature that waits for a failed input is checked while the round runs.
-                        else if let Some(cause) = self.failed_input(item.id) {
-                            if self.history.row(item.id).is_none() && self.part_round_running(item.id) { format!("{} (checking)",item.name) }
-                            else { format!("{} (waiting for {})", item.name, cause.name) }
-                        }
+                        else if self.failed_input(item.id).is_some() { format!("{} (checking)",item.name) }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {
@@ -401,6 +399,31 @@ impl State {
             }
         }
         rows
+    }
+
+    /// What this row waits for, when the tree reads "(waiting for X)": a failure that is not
+    /// its own, the round over for its part. The tree's rows and the status's count both
+    /// ask this one function (review I3, finding 11).
+    pub(super) fn waits_for(&self, item: &Item) -> Option<&Item> {
+        if item.suppressed || !self.failures.contains_key(&item.id)
+            || self.checking_input_history(item.id) || self.input_being_built(item.id) { return None; }
+        let cause = self.failed_input(item.id)?;
+        (self.history.row(item.id).is_some() || !self.part_round_running(item.id)).then_some(cause)
+    }
+
+    /// How many rows of the tree read "(waiting for X)" with X one of `causes`, in every
+    /// part, now: the number the status gives.
+    pub(super) fn waiting_count(&self, causes: &[ItemId]) -> usize {
+        let rolled = self.rolled_rows();
+        self.doc.items().iter()
+            .filter(|i| !rolled.contains(&i.id) && self.tree_shows(i))
+            .filter(|i| self.waits_for(i).is_some_and(|cause| causes.contains(&cause.id)))
+            .count()
+    }
+
+    /// An item the tree lists as a row of its own (an imported stock's row is its heading).
+    fn tree_shows(&self, item: &Item) -> bool {
+        !(matches!(item.kind, Kind::Imported(_)) && self.doc.parent_of(item.id).is_some_and(|p| self.doc.item(p).is_some_and(Item::is_body)))
     }
 
     fn feature_building(&self, item: &Item) -> bool {
@@ -682,15 +705,18 @@ impl State {
         let roots: std::collections::HashSet<_> = updates.iter()
             .filter_map(|(id, _)| root_of(&self.doc, *id).map(|i| i.id)).collect();
         let mut causes = Vec::new();
-        let mut waiting = 0;
+        let mut cause_ids = Vec::new();
+        let mut after = 0;
         for item in self.doc.items() {
             if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
                 || self.input_being_built(item.id)
                 || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
-            if self.failed_input(item.id).is_some() { waiting += 1; }
-            else { causes.push(&item.name); }
+            if self.failed_input(item.id).is_none() { causes.push(&item.name); cause_ids.push(item.id); }
+            else { after += 1; }
         }
-        if causes.len() + waiting < 2 {
+        // The number said is the tree's own count, in every part (review I3, finding 11).
+        let waiting = self.waiting_count(&cause_ids);
+        if causes.len() + after < 2 {
             return updates.into_iter().next().map(|(_, message)| message);
         }
         let first = causes.first()?;
@@ -723,7 +749,14 @@ impl State {
                 return Some(format!("{} could not be built: {error}", item.name));
             }
         }
-        Some(note.into_error().message)
+        // A row that waits for a failure the status has already counted is counted again,
+        // not named on its own (review I3, finding 11).
+        let waiting = matches!(note, FailureNote::Waiting { .. });
+        let message = note.into_error().message;
+        if waiting && self.wait_summary.is_some() {
+            if let Some(summary) = self.wait_summary_now() { return Some(summary); }
+        }
+        Some(message)
     }
 
     // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
