@@ -208,6 +208,13 @@ impl State {
             }
         }
         match self.selection.as_slice() {
+            // A sketch whose part edge is gone says, as it opens, where to press (v0.34.1).
+            &[id] if sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()) && self.failure_text(id).is_some() => {
+                let reason = self.failure_text(id).unwrap_or_default();
+                self.enter_editor(id, SketchTool::Pick, Vec::new());
+                format!("{} Click the lost curve, then press Release Reference to keep it as a sketch curve, or Shift-click a new edge and press Replace Reference",
+                    reason.trim_end_matches(|c| c == '.' || c == ' ').to_string() + ".")
+            }
             &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick, Vec::new()),
             _ => "Select a sketch in the tree to edit it".into(),
         }

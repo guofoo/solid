@@ -10,7 +10,8 @@
 //! | Stock: the body a finish, a Boolean or a repeat continues | that body is gone, down to its first feature | yes |
 //! | Seed: the feature a Pattern or Mirror repeats | the seed goes | yes |
 //! | Tool: a Cut's or Union's other bodies, with everything under them | the Cut goes (an Intersect's stay, in place) | yes, as going with it |
-//! | Sketch: an Extrude's, Revolve's, Sweep's, Loft's, Rib's or Hole-at-points' sketch | either goes | yes |
+//! | Sketch: an Extrude's, Revolve's, Sweep's or Loft's sketch | either goes | yes |
+//! | A Rib's or a Hole-at-points' sketch | the sketch goes: the feature goes; the feature goes out of a part that stays: the sketch stays, loose where it is, and waits for nothing | yes, or "stays" |
 //! | Face in a lasting name, and each face inside it (its parents) | the row that made the face goes | yes |
 //! | End face of a named edge (an edge's ends; a face's piece borders do not count, the face reunites) | the row that made it goes | yes |
 //! | Sketch on a face: its attachment | the body is gone (a finish taken out re-points it) | yes |
@@ -19,7 +20,7 @@
 //! | "(fixed)" sketch's stock (40) | the body is gone (re-pointed likewise); it then goes too | yes |
 //! | Projection of a part's edge into a sketch on a plane (41) | the body is gone (re-pointed likewise); the edge's name is a lasting name as above | yes |
 //! | Dimension to a round edge (39) | through the converted edge's lasting name, as above | yes |
-//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or any feature between the face's maker and the Hole goes, since that may make the end it is measured from | yes, with a sentence that it is measured from an end |
+//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or any row under the Hole but the maker goes (its stock chain and every Boolean's tool branch), since that may make the end it is measured from | yes, with a sentence that it is measured from an end |
 //! | Point tied to a curve | never between rows: inside one sketch | not a reference between rows |
 //! | A point picked without a lasting name | cannot be told; the row stays and a rebuild says if it fails | no: cannot be known |
 //!
@@ -177,10 +178,14 @@ impl Document {
         // face's maker and the Hole may make that end.
         if let Kind::Hole { radial: Some(_), source, .. } = item.kind {
             let maker = item.pick_names.first().and_then(Option::as_ref).and_then(|n| n.faces.first()).map(|f| f.item);
-            let mut below = Some(source);
-            while let Some(row) = below.filter(|&r| Some(r) != maker) {
+            // Every row under the Hole but the face's maker and what it is made from: the stock
+            // chain, and a Boolean's tool branch too, where a nested Cut can make the end
+            // (v0.34.1, review I third pass, finding 4).
+            let mut below = vec![source];
+            while let Some(row) = below.pop() {
+                if Some(row) == maker { continue; }
                 out.push((Reference::CylinderEnd, row));
-                below = self.item(row).and_then(|i| i.stock_input());
+                below.extend(self.inputs_of(row).into_iter().map(|i| i.id));
             }
         }
         out
@@ -271,6 +276,16 @@ impl Document {
             found.extend(more.iter().copied());
             pending = more;
         }
+        // The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
+        // is, when its feature is taken out of a part that stays (as Delete on the feature alone
+        // does); it goes with the part when the whole part goes, and when it is itself built on
+        // what goes (v0.34.1).
+        let released: Vec<_> = gone.iter().copied().filter_map(|id| match self.item(id)?.kind {
+            Kind::Rib { sketch, .. } | Kind::Hole { sketch: Some(sketch), .. }
+                if !whole(&gone, id) && !ids.contains(&sketch) && !found.contains(&sketch) => Some(sketch),
+            _ => None,
+        }).collect();
+        for sketch in released { gone.remove(&sketch); }
         let selected: HashSet<_> = ids.iter().copied().collect();
         let in_selected_part = |id| ids.iter().any(|&s| self.top_of(s) == self.top_of(id));
         let mut rows = Vec::new();
@@ -355,7 +370,21 @@ impl Document {
         // its body, a repeat of it or a sketch on its plane cannot stand without it.
         // A Hole measured from an end that may go would be measured from another and move, so it is
         // not left behind.
-        let alone = (!built_on.is_empty() && ends.is_empty() && self.build_snapshot().delete_rows(ids, headings).is_ok())
+        // And only where what is left behind has a repair that works (v0.34.1): a sketch or a
+        // plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole
+        // (Use Pick on its input). What stands on those fails with them and builds again after.
+        let mut snapshot = self.build_snapshot();
+        let left_behind = snapshot.delete_rows(ids, headings).is_ok().then(|| {
+            let kept: HashSet<_> = snapshot.items.iter().map(|i| i.id).collect();
+            let gone_alone: HashSet<_> = self.items.iter().map(|i| i.id).filter(|id| !kept.contains(id)).collect();
+            built_on.iter().copied().filter(|&b| kept.contains(&b)
+                && self.references_of(b).iter().any(|(_, other)| gone_alone.contains(other)))
+                .collect::<Vec<_>>()
+        });
+        let repairable = |id: ItemId| self.item(id).is_some_and(|i| matches!(i.kind,
+            Kind::Sketch(_) | Kind::Plane(_) | Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. }));
+        let alone = (!built_on.is_empty() && ends.is_empty()
+            && left_behind.is_some_and(|direct| direct.into_iter().all(repairable)))
             .then(|| format!("Delete {} only", list(&asked)));
         Ok(DeletePlan {
             selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), question, alone, revision: self.revision,
@@ -588,5 +617,24 @@ mod tests {
             }
         }
         assert!(pairs >= 3, "{pairs}");
+    }
+
+    #[test]
+    fn an_inner_operands_projected_edge_follows_it_when_the_intersect_goes() {
+        // Review I, third pass, finding 9: one function chooses the survivor, for attachments
+        // and projections alike.
+        let mut d = Document::new();
+        let cube = d.add(ShapeKind::Box);
+        let inner = d.add(ShapeKind::Box);
+        let both = d.combine(CombineMode::Intersect, &[cube, inner]).unwrap();
+        let sketch = sketch_with(&mut d, |sk| { sk.projected_sources.insert(7, Some(both)); });
+        d.change(sketch, |i| {
+            if let Kind::Sketch(sk) = &mut i.kind { sk.part_curves.push((7, None)); }
+            i.pick_names = vec![None, Some(PickName::new(vec![face(inner), face(inner)], "an edge of Box 2".into()))];
+        });
+        let asked = plan(&d, &[both]);
+        assert!(!asked.rows.contains(&sketch), "{}", asked.question());
+        d.delete_unasked(&[both], &HashSet::new()).unwrap();
+        assert_eq!(d.item(sketch).unwrap().sketch().unwrap().projected_sources[&7], Some(inner));
     }
 }

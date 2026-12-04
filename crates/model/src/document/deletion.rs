@@ -1,5 +1,6 @@
 //! Selection deletion is transactional, including when two selected rows share a tree.
 use super::{CombineMode, Document, ItemId, Kind};
+use std::collections::HashSet;
 use solid_engine::compose_placements;
 
 /// A plane that something refers to is not deleted.
@@ -121,8 +122,21 @@ impl Document {
                         return Err(plane_refusal(&name, &user.name));
                     }
                 }
+                // A row's own sketches go with it, and the receipt names each (v0.34.1, N-097):
+                // "Deleted Loft 1 with Sketch 1 and Sketch 2".
+                let mut under = Vec::new();
+                let mut tree: Vec<_> = work.inputs_of(id).into_iter().map(|i| i.id).collect();
+                while let Some(row) = tree.pop() {
+                    if let Some(i) = work.item(row) { under.push(i.name.clone()); }
+                    tree.extend(work.inputs_of(row).into_iter().map(|i| i.id));
+                }
+                under.sort();
                 work.remove(&[id]);
-                objects.push(name);
+                objects.push(match under.as_slice() {
+                    [] => name,
+                    [one] => format!("{name} with {one}"),
+                    [rest @ .., last] => format!("{name} with {} and {last}", rest.join(", ")),
+                });
                 continue;
             }
             let erase_tools = matches!(
@@ -193,6 +207,15 @@ impl Document {
         let feature = !messages.is_empty();
         if !objects.is_empty() {
             messages.push(format!("Deleted {}", objects.join(", ")));
+        }
+        // Nothing keeps a row that went as its owner: a "(fixed)" sketch whose stock went stays
+        // fixed where it is, on no part (v0.34.1, N-097). An edge projected from a body that went
+        // keeps its source, and its sketch says the edge is gone, to be released or replaced.
+        let left: HashSet<_> = work.items.iter().map(|i| i.id).collect();
+        for item in &mut work.items {
+            if let Kind::Sketch(sk) = &mut item.kind {
+                if sk.fixed_stock.is_some_and(|(stock, _)| !left.contains(&stock)) { sk.fixed_stock = None; }
+            }
         }
         if self.items != work.items {
             self.adopt_staged(work);
