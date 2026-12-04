@@ -106,6 +106,13 @@ check and one more hour of the reviewer.
   took the real one out), and a click says to click again when the part is drawn exactly.
 - A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
   where the preview did not light it).
+- The body that answers is the exact body of the part as it now is: in the moment after an
+  edit upstream, while the old exact body is still drawn, nothing is lit as one of the
+  feature's and a click is refused in the same words as on a preview.
+- When what the feature stands on did not build and leaves no body, Edges says so
+  ("Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be
+  changed until it does") and no click changes the set; Escape leaves as before. A Fillet
+  that failed passes its body on, so Edges on a Chamfer built on it works as on any other.
 
 **The sketch: the notice tells the truth, and a feasible size is accepted**
 
@@ -208,10 +215,6 @@ check and one more hour of the reviewer.
 - On a part whose exact body is never made (approximate to the end, or the mesh-only
   engine), Edges keeps saying it is checking the edges and no click changes them; the
   feature's own row says whether it failed.
-- In Edges, in the moment after an edit upstream and before its preview is drawn, the
-  body still shown is the old exact one and a click on it still adds an edge (what is
-  saved is right). When the part's build fails, Edges still says "Click an edge to add
-  it".
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
 
