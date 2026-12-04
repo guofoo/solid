@@ -50,3 +50,36 @@ one table is too much for a suite that every merge runs: what makes it slow and 
 cheapest honest cut), and the other side of this repair, where it can do harm: a draft
 dropped because "the meaning" was computed as changed when the person changed nothing
 (a late answer changing a caption or re-making a list).
+
+## Second round, after review K (handed back at `38b00844`, 2026-12-04, about 02:20)
+
+The review (01:22 to 01:48, `../review-k-repairs-before-merge.md`): clean; the table
+passes but took 1,429 s of wall time; a typed value is also dropped by a control that
+does not change its meaning (Keep Original, Suppressed).
+
+**Can this be merged: Yes.** Both points are done on `draft2` (`38b00844`; `main` merged at
+`eb007ad2`, every target builds).
+
+**Table:** 588 runs, 1,429 s wall, about 7,670 s CPU before; now 131 runs, 114 s wall, 871
+s CPU (764 user, 107 sys). Each panel opens one window, reset by Undo between runs. Each
+pair runs once with Return; the first pair of a panel adds blur, Escape and the answer
+released after. The bracket stays.
+
+**Repair out, failures per panel:** Extrude Cut 8/8, Extrude 8/9, Mirror 5/8, Revolve 3/4,
+axis dimension 4/4, sketch Hole 26/33, cylinder Hole 6/27. Every dependent Return run
+fails, except two second-direction rows that the toggle hides. Fillet, Chamfer and both
+Patterns have no dependent pair, so they pass.
+
+**Opposite fault (drop on every refresh):** 9 of my 14 tests fail, and 11 of `draft1`'s.
+
+**Fields that name their controls** (`panel_text::depends_on`): extrusion End and Depth,
+Extrude Draft, Hole Diameter and bore rows, cylinder From end and Angle, pattern Count and
+Spacing, Revolve Angle, Mirror Offset, Fillet and Chamfer size, dimension Value.
+
+**Fallback:** planar Hole X/Y, sketch Hole Points and Sketch, primitives, Shell and Rib,
+Plane, other patterns, sketch point and outline fields.
+
+**Is it lost:** no, in all three (file Offset 7.25): rename of another row, another part
+answering, the Undo command.
+
+**Checks:** app tests 869 passed; demos 5 of 5 passed.
