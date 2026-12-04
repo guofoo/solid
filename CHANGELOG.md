@@ -118,6 +118,29 @@ check and one more hour of the reviewer.
 - A radius measured to a drawn centreline reads Radius in the list of dimensions, not
   Distance.
 
+**A point clicked on a crossing is saved there, tied to what the status named**
+
+- Click a point exactly where two lines cross, beside a grid line or on two lines that
+  overlap: it is saved where they cross and tied to every line through that place. Before,
+  a crossing at X 10.4 beside a line at the grid's X 10 was saved at (10, 20) and tied to
+  the line at X 10, and the line under the pointer was left free.
+- What the status names before the click is what is saved: the place, now written in the
+  status ("The point goes on Line 3 and Line 1, at (10.4, 20)"), and everything the point is
+  tied to. The hover and the click ask one question of the document, with every kind of
+  target in it: a point of the sketch, the origin, a crossing, a curve, a sketch axis, and in
+  a sketch on a face the part's edges, their ends and centres.
+- The curve under the pointer wins, unless something more exact on that same curve is within
+  the snap's reach (its end, a crossing on it), which wins so that an outline still closes
+  on its first corner; a point that is not on that curve wins only when it is nearer the
+  pointer than the curve. The grid comes last, and nothing after the answer moves the point.
+  Where two of a kind are exactly as near, the same one wins every time and the status says
+  "the nearest of 2 alike".
+- In a sketch on a face, a click beside the part's edge and a sketch line saves what the
+  hover named; before, the hover showed the part's edge and the click saved on the sketch
+  line.
+- A point that lands at the origin by way of an axis or the grid is said to be on the origin,
+  as it is saved; a rim's centre at the origin is tied to both.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -134,6 +157,10 @@ check and one more hour of the reviewer.
   will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
 - A radius to the sketch's own Vertical axis reads "Distance" in the list of dimensions
   while its panel shows "Measure as: Radius".
+- In one Line chain, two corners placed on the same edge of the part (one on the edge,
+  one on its end) convert that edge into the sketch twice; the sketch solves as before.
+- Within the snap's reach of a line's end a point goes to the end, as the status says: to
+  tie a point to the line that close to its end, zoom in.
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
@@ -145,6 +172,8 @@ check and one more hour of the reviewer.
   body still shown is the old exact one and a click on it still adds an edge (what is
   saved is right). When the part's build fails, Edges still says "Click an edge to add
   it".
+- Where nothing is within the snap's reach, the grid can put a point on a place where three
+  lines pass, untied, and the status names nothing (older than v0.34.1).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
@@ -310,8 +339,7 @@ repaired.
   listed above). There is no Collinear. Plane takes a second face only with Shift.
 - A Circular Pattern of an Up to Next Hole fails when a copy lands on a hole that is
   already there, and gives a reason that is not true. Edges says "2 edges, 2 lost" on a
-  Chamfer that is built, after its bore was resized. A point clicked on a crossing next
-  to a grid point can be put on the grid point and tied to other lines. The status can
+  Chamfer that is built, after its bore was resized. The status can
   count fewer waiting features than the tree shows when the wait crosses parts; two parts
   can end with the same heading. A typed depth with End then changed puts End back to
   Blind on Return. A feasible typed dimension is sometimes refused as conflicting.

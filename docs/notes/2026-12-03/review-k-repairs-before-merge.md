@@ -275,3 +275,143 @@ Started 22:34:24 PST. Worktree reviewB detached at c2931500; `git diff main...HE
 Every product test file in `solid-model`: 700 passed, 0 failed, no comparison mismatch printed (a mismatch panics); sketch_anchors took 359 s under the comparison. The run was stopped at 23:04 while it was running my own probes after the product's files. A first run beside the scan probes failed two exact_profiles tests with "the exact build timed out" (pillow block, busy machine); the second run passed all 9 there.
 
 Verdict: Clean. Finished 23:05 PST; the worktree is clean.
+
+---
+
+# Review K, part 2: revcut2 again at df34329f, round two (started Thu Dec 3 23:06:50 PST 2026)
+
+**Can revcut2 merge: Clean.** No loss of work, no wrong part or number confirmed. One note for whoever merges: the merge with sketch8a conflicts in `document.rs` (see below).
+
+Probes: `probes-k/zzk_rc3.rs` (the rule to the side, the axis, edits after the commands that do not stage, copies and roll-back, Through All), `zzk_rc3_rib.rs`, `rc3_sheave_window.py` (hidden window). All removed from the worktree, which ends clean.
+
+## R1 and R2
+- **R1: repaired.** A profile over B with a dimension to A's edge now cuts B, by Extrude Cut and by Revolve Cut. The author's six cases pass (`revolve_cut` model tests: 8 passed; app `cut_part`: 4 passed).
+- **R2: the author's reason holds.** `edit_on_part` commits its one row through `change()`. `change()` raises the Revolve-touching notice and, on sketch8a, records the sketch's motion; `adopt_staged`'s whole-row commit would skip both. Both paths now hand over the allocators through the one function, `adopt_allocators`, so they cannot disagree. `edit_on_part` adopts the allocators whenever the copy's revision moved, even if the row came back equal. That is harmless, since ids only go up. Rows other than its own that the closure might touch are dropped, as before.
+- **Merging after sketch8a.** `git merge-tree` of revcut2 against main plus sketch8a conflicts in `document.rs`, in `build_snapshot`. sketch8a removes `sketch_edit_values` and `previous_dimension_values`; revcut2 adds the two allocator lines and `adopt_staged`/`adopt_allocators` there. The correct resolution keeps revcut2's `doc.next_outline_id`/`doc.sketch_ids` lines and both functions, and drops `sketch_edit_values` and `previous_dimension_values`. Taking sketch8a's side of that hunk would drop the two lines, and the I3-8 ids would come back (the author's `a_sketch_turned_about_a_fresh_axis…` test catches it). `references.rs` merges by itself, and correctly: the motions are popped, then `adopt_allocators(candidate)`.
+
+## The rule, one step to the side
+
+Boxes are 20x10x10, centred. Sketches are on Front unless said otherwise. Revolve Cut turns the profile 90° about Vertical (C5: 360°). Every volume is exact and matches the hand figure.
+
+| Case | Extrude Cut | Revolve Cut |
+| --- | --- | --- |
+| C1: meets A (x 4..10), touches B's face | A, −120 (6·4·5) | A, −149.7345 (numeric 149.7344) |
+| C1b: between the faces, meets neither | refused "does not reach any part at its starting depth. Move the sketch closer to the part" (true) | A, −8.6777 (numeric 8.6768): the quarter sweep really enters A's corner |
+| C2: a 0.1 sliver of A, B squarely | asks "The cut meets Part 1, Part 2. Shift-select…" (true, by the rule) | the same |
+| C3: on A's top face, the profile reaching over B | A only, −400 (10·4·10); B 2000 | A only, −400 (quarter disc covers A's 10x10 corner); see W1 for the other side |
+| C4: profile over A, B behind (and C in front) | A, −80; set to Through All: A still 1920, B and C untouched (one direction, so −80 is right for A) | A, −75.398 (numeric 75.398) |
+| C4b: a plane at z −15 between A and B, reaching neither | refused, "does not reach any part…" (true) | refused "The cut meets no part" (true) |
+| C6: a plane at z −8, meeting A 7 deep one way, B 3 deep the other | asks, naming both (true) | refused "meets no part" (true for the side it turns to) |
+| C5: the ring meets B, the flat profile meets nothing | — | B, −325.4753 (numeric 325.4709, quadrature error) |
+| C5b: the profile over A, the ring also meets B | A, −80 | asks, naming both (true) |
+| Pattern copy's face / Mirror copy's face | the pattern / the Mirror, −160 | the same, −50.265 (π·16/4·4) |
+| Rolled back to A, profile over B | refused "removes no material. Move the sketch onto the body" (true) | the same |
+| Rolled back to A, profile over A | A, −80 | A, −75.398 |
+
+What SolidWorks does, to the best of my knowledge:
+- **C3:** a cut sketched on A's face, with the default Feature Scope (Auto-select), cuts every body it passes through, so B would lose 400 too. Solid cuts A only.
+- **C4 Through All:** SolidWorks cuts every body the cut passes through, so the part behind A would be cut too. Solid cuts A only, the part behind is left as it was, and nothing says so.
+
+Both follow from the rule of one part per cut (N-093, which was already the rule on main). They are not a regression and not a wrong number by the rule, but a person who knows SolidWorks may expect the other result. I'd put this in Later or on the rule, not on this branch.
+
+- **W1 (words, minor, not a regression).** On A's face with the profile on the other side of the axis (rect −30..0), Revolve Cut turns it up out of A. The refusal says "The cut removes no material. Move the sketch onto the body", but the sketch is on the body. What would help is reversing the turn or moving the profile across the axis.
+
+## The axis
+- A loose line drawn as an ordinary line (not construction) beside the profile counts as a centreline (`revolve_centrelines` = [Line 5]). Being the only one, it is taken without a question. A construction line counts the same.
+- A line drawn collinear with a projection of the part's edge counts (Line 6), and the projection does not.
+- So yes: a line the person did not draw as a centreline is taken as the axis without asking. This was so on main before this branch, which only added the projection filter. As far as I know, SolidWorks picks up a single centreline by itself but not an ordinary line. **A1 (pre-existing, for Later):** count only construction lines as centrelines, or ask when the only one is an ordinary line.
+
+## Edits straight after the commands that do not stage
+After Sketch Mirror, Loft (both sections), Sweep (profile, and the path), Revolve about a drawn line, and Rib: a point, a line and a Length dimension are each accepted in the sketch. Delete of the feature then Undo gives the same bytes. The saved `next_ids` are unchanged after Delete and Undo, and after reopening the saved bytes. The one exception is the Sweep path, which refuses a second line: "The path sketch needs exactly one connected path…", which is true. **Not run:** Hole at points.
+
+## On the hidden window, this commit
+- `tools/gate/demos.sh demos/v0.34.sh`: "PASS v0.34", "demos: 1 passed, 0 did not" (23:08:58).
+- `sheave-built.solid`:
+  - Revolve 1 is 61,826.543 and Cut 1 is 57,009.435. The groove removes 4,817.108 against Pappus' 2π(115/3)·20 = 4,817.109.
+  - Rim Ø80→100: no motion notice. Revolve 1 becomes 83,817.692, Cut 1 79,311.470.
+  - Cut 1 shows "The cut leaves the part in 2 pieces that do not touch", both in the status line and in the panel.
+  - The window was quit with the remote client.
+  - My first run waited 900 s for a "Hole 3" row the tree did not show. I stopped the script, and the window had already closed when I sent quit. The rerun passed.
+
+## Also run
+- `cargo test --release --offline -p solid-model -p solid-engine --no-fail-fast` on df34329f: 1,134 passed, 0 failed (23:41). This covers the checks the author did not rerun after the last merge of main.
+- Not completed: a midway plane between faces of two different parts, and a plane offset from A's face with the profile reaching only B (`probes-k/zzk_rc3_planes.rs`). The probe's face lookup found no face at the point I gave and panicked; that is my setup, not the product. From the code, `sketch_stock` takes the first face's part for a midway plane (`plane_stock`), so the cut goes to the part of the face picked first. I did not see that on a run. A plane offset from Front (C4b, C6) was run.
+- Not run: Hole at points.
+
+Ended (date): Thu Dec 3 23:42 PST 2026. The worktree is clean; no app of mine is running.
+
+---
+
+# Review K, part 2: words6 at d1d89ffa (started Thu Dec 3 23:47:52 PST 2026)
+
+**Can words6 merge: Clean.** No loss of work and no wrong part or number confirmed. Measure on the sheave names the two picked things and gives the nearest distance, 5.35 mm, which is right.
+
+Probes:
+- `probes-k/zzk_w6_fixtures.rs` and `zzk_w6_headfix.rs` write the window fixtures.
+- `w6_count_window.py` and `w6_heads_window.py` run on the hidden window.
+- `zzk_w6_names.rs` (model), `zzk_w6_count.rs` and `zzk_w6_roll.rs` (app, `refresh::tests`), `zzk_w6_measure.rs` (app, `measurement::tests`).
+- All were removed from the worktree, which ends clean at d1d89ffa. I briefly stashed one of my own probe lines; that stash is dropped.
+
+## The count, on the hidden window
+- Fixtures: the by-hand-7 bracket with a separate boss (circle Ø6, 5 tall). The boss is on Extrude 1's top face directly, or on Plane 1. Sketch 1's Line 6 is removed, so Extrude 1 fails. These are the author's set-ups, written to file.
+- Five runs of each case, each read after the open and again after Ctrl+B. A read counts only once no row reads "(checking)", and each is read three more times.
+- All 20 reads: "Extrude 1 failed. 14 features wait for it" with 14 "(waiting for …)" rows in the tree. The rereads never moved. No mismatch.
+
+## Putting the faults back (each reverted after)
+1. **The count reads only the failed part's rows.** Changed only at `build_failure_status` (`waiting = after`), every app test passes. `wait_summary_now`/`refresh_wait_count` say the right number on the next answer, so the fault does not survive. Changed in the shared `waiting_count` (only rows of the cause's part), `refresh::tests::the_status_counts_the_waiting_rows_the_tree_shows_in_every_part` fails.
+2. **A waiting row's line replaces the summary** (`if false && waiting …`): the same test fails, at line 365.
+3. **The headings are left out of the default-number search.** With both halves out, `row_names::every_place_a_name_is_made…` fails at line 135 (the heading "Part 3"). With only the new-row half out, it fails at line 143 ("Box 3").
+4. **No renumbering when an operand comes back** (`rename_returned_rows` returns at once): the same test fails.
+
+All four are caught.
+
+## The count, one step to the side (app harness: the real worker, `round`)
+- **The failure repaired by the app's Undo:** "Undo deletion of Line 6 from Sketch 1". No rows wait, and no count or summary is left.
+- **Undo while the round runs** (Plane 1 case): the same; it ends "Undo deletion…", with 0 waiting.
+- **A later, unrelated Box:** it ends "Extrude 1 failed. 14 features wait for it", with 14 rows.
+- **Hole 1 suppressed:** it ends at 12 and 12.
+- **Three parts deep** (a third part on the boss's top face): 16 and 16.
+- **The satellite's own circle broken as well:** the satellite boss waits for Extrude 1 and is counted (14 and 14). Its own failure is not reached, so this is not two independent failures. **Not run:** two independent parts failing at once.
+- **Did the count change while the tree did not?** Never, in any sequence.
+- **A harness artifact, not seen through a command:** an edit made straight on the document leaves the old summary over a tree of "(checking)" rows for one frame. Through the app's commands the command's own status replaces it.
+- **Roll Back** (before Hole 1, before Mirror 1, with Extrude 1 broken):
+  - It ends "Extrude 1 failed. 8 (6) features wait for it", with 8 (6) rows.
+  - While the rolled-back round ran, the tree showed "Plane 1 (failed)" and "Chamfer 1 (failed)" for one frame each, and the status said "Chamfer 1 could not be built: Plane 1: could not verify the end of Extrude 1." Then it settled.
+  - The rows' labels come from the same branch (failed_input is None while Extrude 1's failure is not yet re-reported), so I believe this predates words6. **Not checked on main.**
+
+## Names
+On the hidden window:
+- **Case 1:** Part 1 renamed "Part 2", then Cylinder: the heading is "Part 3", and "Part 2" is shown once. Save, Undo, Redo and reopen keep it.
+- **Case 2:** a Box and a Peg part, Intersected and headed "Peg"; then Intersect 1 selected and Delete. The status says "Removed Intersect 1. Its inputs stay as separate bodies. Shift+Delete removes the whole part. Peg came back beside another Peg, so it is Peg 2 now". The headings are "Peg 2" (the Cylinder) and "Peg" (the Box). Undo goes back; Redo shows Peg 2 and Peg, without saying it again. The reopened saved file keeps them apart.
+
+Model, one step to the side (`repeated_names` empty after each):
+- **Duplicate of a part headed Bracket:** "Bracket copy".
+- **Mirror (keep) of a part headed Peg:** one part, "Peg".
+- **Delete of a Union only:** "Removed Union 1 with its tool Cylinder 1. Box 1 stays". The tool goes, so nothing comes back to be named; that is the delete3 rule. Undo and Redo are clean, and so is the reopen.
+- **Renames that differ only in case or spaces:**
+  - Headings "Peg" and "peg" are both accepted, as are "Peg" and " PEG" (trimmed to "PEG"). The names count as different. As far as I know, SolidWorks also treats feature names case by case; I did not check this.
+  - "Peg " is refused: "Another row is named Peg…", which is true.
+  - A row renamed to a name that differs only in case from a heading is refused.
+- **A row the person named returning beside another of its name:** renamed with a note, once (Peg → Peg 2). No row was renamed without a note.
+- **Not run:** a pattern's copy made its own part, a STEP import of two same-named solids (known), a recovered document, Delete with what is built on it then Undo. My probe's Undo after a refused Delete undid the earlier rename, which is my mistake, not the product's.
+
+## Delete and waiting
+- `delete_plan.rs`/`deletion.rs` only carry the work copy's `name_notes`. What Delete names or removes is unchanged.
+- `delete_only_states` (3), `delete_references` (10) and `row_names` (7) pass.
+- `combine.rs`: `waits_for` still requires the row's own failure entry and a failed input. A failed row with no failed input still reads "(failed)". A row with a failed input but no failure of its own reads "(checking)", as before when the round runs. Nothing waits for a row that is neither building nor failed.
+
+## Measure: the designer's sheave (app harness, the window's own `measurement_point` and `Measurement::pick`, exact body)
+The hub's free end face is face 10. The set-screw rims are edge 33 (Hole 2) and edge 36 (Hole 3). Both orders give the same reading:
+- "Edge between Revolve 1 and Hole 2 to the side of Revolve 1 along Line 13: about 5.35 mm. Edge between Revolve 1 and Hole 2, 5.188 mm"
+- "… Hole 3 …: about 5.35 mm. Edge between Revolve 1 and Hole 3, 10.375 mm"
+
+5.35 = 30 − (23 + 1.65), the nearest distance between the two things picked. It names both picks and is not a wrong number. "About 15 to an axis" did not appear.
+
+- **M1 (minor, likely predates words6):** Hole 2's rim crosses the revolve's seam, so it is two edges. One pick reads 5.188 mm, half the rim's 10.375. Hole 3's whole rim reads 10.375. The length is true of the picked edge, but a SolidWorks user expects one rim.
+- **Not run on the hidden window:** picking a 3.3 mm rim needs clicks in the 3D view that I could not place reliably in the time, and the remote control has no pick-by-world-point. The window does open the sheave.
+
+## Plane
+- **P1 (code reading, not confirmed):** `plane_face` says "this face is round" for any face whose body mesh gives no flat normal, including when the body has no mesh at that moment (`bodies.get` None), where the words would not be true.
+- The author's `plane_says_why_it_refuses_a_round_face` was not run separately.
+
+Ended (date): Fri Dec 4 00:01 PST 2026.

@@ -76,3 +76,16 @@ Checks: model ties 9; app 846; model with SOLID_SKETCH_COMPARE=1, 698; tools/gat
 Left: review finding 5, listed.
 
 Held for the same reviewer again (review L, after `edges4`).
+
+**Reviewed again before its merge** (review L, 23:26 to 23:32,
+`../review-l-ties3-second-round.md`): clean. In every case run, unit and hidden window,
+the point was saved where the hover named it, with the ties it named. The table holds
+"what is said is saved" (the review's finding 1 put back fails it); which target wins is
+held by tests of its own, not by the table. Left as known: two corners of one chain on
+the same edge of the part convert that edge twice; within the snap's reach of a line's
+end a point goes to the end.
+
+**Merged by the architect at 00:03 on 2026-12-04** (one conflict, the changelog, both
+pieces kept). On the merged tree: every target compiled; the model's tests with
+`SOLID_SKETCH_COMPARE=1`: 701 passed, 0 failed; the app's: 852 passed, 0 failed;
+`tools/gate/demos.sh` on v0.8, v0.14, v0.31 and v0.33: all four passed.

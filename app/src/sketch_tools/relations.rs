@@ -73,8 +73,7 @@ impl Relations {
             }
         }
         if placement.point.is_none() && !placement.free {
-            for tie in on {
-                let relation = tie.relation(i);
+            for relation in on.into_iter().filter_map(|tie| tie.relation(i)) {
                 if !self.inferred.contains(&relation) {
                     self.inferred.push(relation);
                 }
@@ -144,6 +143,7 @@ impl Relations {
 }
 
 impl Drawing {
+    #[cfg(test)]
     pub fn place(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
         self.place_tied(p, reach, at, Vec::new())
     }
@@ -339,12 +339,18 @@ impl Drawing {
         }).unwrap_or_else(|e|e)
     }
 
-    pub(crate) fn place_on_part(&mut self,snap:crate::part_sketch::Snap,reach:f64,placement:Placement)->Effect {
-        let i=self.placements.len();
-        self.part_snaps.retain(|(k,_)|*k<i);
-        let at=snap.at;
-        self.part_snaps.push((i,snap));
-        self.place(at,reach,placement)
+    #[cfg(test)]
+    pub(crate) fn place_on_part(&mut self, snap: crate::part_sketch::Snap, reach: f64, placement: Placement) -> Effect {
+        self.place_landed(snap.at, reach, placement, Vec::new(), vec![snap])
+    }
+
+    /// Place a point the document decided (N-095): at `p`, tied to the sketch's curves `on` and
+    /// to the part's edges `part` (converted into the sketch when the drawing is added).
+    pub(crate) fn place_landed(&mut self, p: P2, reach: f64, placement: Placement, on: Ties, part: Vec<crate::part_sketch::Snap>) -> Effect {
+        let i = self.placements.len();
+        self.part_snaps.retain(|(k, _)| *k < i);
+        self.part_snaps.extend(part.into_iter().map(|snap| (i, snap)));
+        self.place_tied(p, reach, placement, on)
     }
 
     fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
@@ -380,14 +386,14 @@ impl Drawing {
                 let mut corner = links.to_vec();
                 draft.rectangle_sizes(size, &mut corner);
                 if placement.point.is_none() && !placement.free {
-                    corner.extend(draft.tie(0).into_iter().map(|tie| tie.relation(4)));
+                    corner.extend(draft.tie(0).into_iter().filter_map(|tie| tie.relation(4)));
                 }
                 if let Some(&(at, Placement { point, free: false })) = draft.placements.get(1) {
                     let corners = rectangle_corners(&Outline::Rect { center, size });
                     let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();
                     if let Some(p) = point { corner.push(DrawRelation::Shared(i,p)); }
                     if at == [0.; 2] { corner.push(DrawRelation::Origin(i)); }
-                    if point.is_none() { corner.extend(draft.tie(1).into_iter().map(|tie| tie.relation(i))); }
+                    if point.is_none() { corner.extend(draft.tie(1).into_iter().filter_map(|tie| tie.relation(i))); }
                 }
                 return match doc.sketch_centre_rectangle(id, center, size, placement.point.filter(|_| !placement.free), !placement.free, &corner) {
                     Ok(_) => "Added Centre Rectangle".into(),
