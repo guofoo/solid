@@ -701,15 +701,17 @@ impl State {
             .filter_map(|(id, _)| root_of(&self.doc, *id).map(|i| i.id)).collect();
         let mut causes = Vec::new();
         let mut cause_ids = Vec::new();
+        let mut after = 0;
         for item in self.doc.items() {
             if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
                 || self.input_being_built(item.id)
                 || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
             if self.failed_input(item.id).is_none() { causes.push(&item.name); cause_ids.push(item.id); }
+            else { after += 1; }
         }
-        // The tree's own count, in every part (review I3, finding 11).
+        // The number said is the tree's own count, in every part (review I3, finding 11).
         let waiting = self.waiting_count(&cause_ids);
-        if causes.len() + waiting < 2 {
+        if causes.len() + after < 2 {
             return updates.into_iter().next().map(|(_, message)| message);
         }
         let first = causes.first()?;
