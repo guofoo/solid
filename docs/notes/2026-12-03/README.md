@@ -252,6 +252,34 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 - Next: merge the four repairs; a release check on that tree; tag v0.34; the eighth
   by-hand session and the seventh grade.
 
+## State at 17:55: v0.34 is tagged
+
+- **Tag `v0.34`** on `ae3904c6` (decision N-098), with v0.33.6 to v0.33.19 inside it. The
+  five repairs of the second pass are all on `main`: `replaceref2` (14:46), `tmpnames3`
+  (15:14), `delete2` (15:57), `edges2` (16:04, after one round: a new test looked for a
+  failure before the round had ended), `fixh2` (17:01; `reports/fixh2-handback.md`).
+- **The release check** (`run/gate4.sh v0.34b v0.34 4` on `0ad822c3`, 17:01 to 17:51 at a
+  load of 2 to 5, nothing else running): 34 demo scripts passed and 0 did not; 2,097 tests
+  passed, 0 failed, 8 ignored; `demos/v0.34.sh` four more times, all passed; the solver
+  comparison 690 passed; the table of volumes 38 bodies, all as recorded; no app left
+  running. The tag's commit differs from the checked one only in documents. Fifty minutes
+  with the machine to itself, where the same check took 67 at a load of 10 and 76 at 45.
+- **Running since 17:55, three of the five places** (N-096), all on the tag:
+  the eighth by-hand session (Claude, build in `.worktrees/tester`, work folder `tester8`;
+  `rulings/by-hand-8-brief.md`); the third pass of review I (Codex `gpt-6.2-astra`, the
+  same session `01a23ca1-9714-7630-a5a8-9e2af96abc5c`, `.worktrees/reviewB`;
+  `rulings/review-i-pass3.md`; on the Claude-written repairs, Revolve Cut and v0.33.16 to
+  v0.33.18); the second pass of review J (Claude, the same reviewer, `.worktrees/reviewA`;
+  `rulings/review-j-pass2.md`; on the Codex-written v0.33.13 to v0.33.15).
+- No engineer is building: the next batch is ordered by what these three find. A finding
+  of loss of work is repaired first, as v0.34.1.
+- The architect's slip at 17:52: a command meant to print the app's version started the
+  tester's build with a real window (the app has no such flag and took it for a file
+  name). Stopped after two minutes with TaskStop; nothing was written in the app's data
+  folder; the owner's own running instance was not touched.
+- For the owner, unchanged: the kernel's fitted edge where two cylinders cross
+  (`reports/digits2-handback.md`).
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.
