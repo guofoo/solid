@@ -350,10 +350,13 @@ impl App {
             match tie {
                 Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
                 Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
+                // A point or the origin: the place itself is lit below.
+                Tie::Point(_) | Tie::Origin => {}
             }
         }
+        // The place the point will be saved at, lit as the status names it.
         Some(SceneSketch { id, matrix: self.s.sketch_matrix(id), look: SketchLook::Preview, lines: Arc::new(lines),
-            points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+            points: Arc::new(vec![vertex(on.at)]), fill_positions: Arc::default(), fill_indices: Arc::default() })
     }
     pub(super) fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {

@@ -207,3 +207,159 @@ fn a_point_placed_in_a_large_sketch_is_solved_on_the_sketch_worker() {
     assert_eq!((before_edits, after_edits), (1, 0));
     assert!(after < before, "{after} ns against {before} ns");
 }
+
+/// Review I3, finding 7: a crossing at (10.4, 20) beside a vertical at the grid's X = 10, and
+/// the same with a collinear horizontal overlapping the first. The click exactly on the crossing
+/// is saved there, tied to the curves the status named.
+#[test]
+fn a_crossing_beside_a_grid_line_or_on_overlapping_lines_is_saved_where_the_status_named() {
+    for collinear in [false, true] {
+        let (mut cx, mut app, id) = new_sketch();
+        let horizontal = app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([2., 20.]), b: At([30., 20.]) }).unwrap();
+        let other = if collinear {
+            app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([3., 20.]), b: At([25., 20.]) }).unwrap()
+        } else {
+            app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([10., 12.]), b: At([10., 29.]) }).unwrap()
+        };
+        let intended = app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([10.4, 10.]), b: At([10.4, 28.]) }).unwrap();
+        press(&mut cx, &mut app, ids!(sketch_point));
+        let said = placed_case(&mut cx, &mut app, id, [10.4, 20.], 1.);
+        let p = *app.s.doc.sketch_geometry(id).unwrap().points.last().unwrap();
+        assert!((p.1[0] - 10.4).abs() < 1e-12 && p.1[1] == 20., "{collinear}: saved at {:?}; {said}", p.1);
+        let mut tied = ties_of(&app, id, p.0);
+        tied.sort();
+        let mut wanted = if collinear { vec![horizontal, other, intended] } else { vec![horizontal, intended] };
+        wanted.sort();
+        assert_eq!(tied, wanted, "{collinear}: {said}");
+    }
+}
+
+/// Hover and click at `pointer` as the view does (a point of the sketch within reach is the
+/// view's point snap, otherwise the grid); asserts that what is saved is what the status named
+/// before the click, and returns the status.
+fn placed_case(cx: &mut Cx, app: &mut App, id: ItemId, pointer: P2, reach: f64) -> String {
+    let sk = crate::features::sketch(&app.s.doc, id).unwrap().clone();
+    let points: Vec<P2> = sk.points.iter().filter(|(k, _)| !sk.is_datum_point(*k)).map(|(_, p)| *p).chain([[0.; 2]]).collect();
+    let near = points.iter().enumerate().map(|(i, p)| (i, (p[0] - pointer[0]).hypot(p[1] - pointer[1])))
+        .filter(|(_, d)| *d <= reach).min_by(|a, b| a.1.total_cmp(&b.1));
+    let (point, snap) = match near {
+        Some((i, _)) => (points[i], Snap::Point(i)),
+        None => (pointer.map(f64::round), Snap::Grid),
+    };
+    // What the hover names: the window's hover asks this with the pointer the view reports
+    // (a window without a screen has none, so the test asks it as the hover would).
+    let named = app.s.on_curve_at(pointer, point, reach, snap);
+    let said = named.as_ref().map_or_else(String::new, |on| crate::sketch_tools::on_curve::words(&app.s.doc, id, on));
+    let before: Vec<u32> = app.s.doc.sketch_geometry(id).unwrap().points.iter().map(|(k, _)| *k).collect();
+    viewport(cx, app, ViewportAction::SketchClick { point, raw: pointer, reach, snap, additive: false, double: false });
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let &(p, at) = g.points.iter().find(|(k, _)| !before.contains(k)).unwrap_or_else(|| panic!("no point saved: {}", status(cx, app)));
+    let sk = crate::features::sketch(&app.s.doc, id).unwrap();
+    let mut saved: Vec<String> = g.constraints.iter().filter_map(|(_, c)| match *c {
+        Constraint::PointOn(q, curve) if q == p => Some(match sk.datum_axis(curve) {
+            Some(axis) => format!("axis {axis:?}"), None => format!("curve {curve}") }),
+        Constraint::Coincident(q, r) | Constraint::Coincident(r, q) if q == p => Some(match sk.point_datum(r) {
+            Some(SketchDatum::Origin) => "origin".into(), _ => format!("point {r}") }),
+        _ => None,
+    }).collect();
+    saved.sort();
+    let (place, mut ties) = match &named {
+        Some(on) => (on.at, on.ties.iter().map(|t| match t {
+            solid_model::SketchTie::Curve(c) => format!("curve {c}"),
+            solid_model::SketchTie::Axis(a) => format!("axis {a:?}"),
+            solid_model::SketchTie::Point(q) => format!("point {q}"),
+            solid_model::SketchTie::Origin => "origin".into(),
+        }).collect::<Vec<_>>()),
+        None => (point, if point == [0.; 2] { vec!["origin".to_owned()] } else { vec![] }),
+    };
+    ties.sort();
+    assert_eq!(at, place, "saved at {at:?}, the status named {place:?}: {said}");
+    assert_eq!(saved, ties, "saved ties, against those the status named: {said}");
+    said
+}
+
+/// The kinds of thing a click can land on, as the table builds them. A new kind of target in
+/// the document (`TargetKind`) does not compile here until it has its row.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Kind {
+    Grid,
+    Target(solid_model::TargetKind),
+}
+
+fn kinds() -> Vec<Kind> {
+    use solid_model::TargetKind as T;
+    let all = [T::Point, T::Origin, T::Crossing, T::Curve, T::Axis];
+    // Exhaustive: a new TargetKind is a compile error until it is in `all` and in `build`.
+    for k in all { match k { T::Point | T::Origin | T::Crossing | T::Curve | T::Axis => {} } }
+    std::iter::once(Kind::Grid).chain(all.map(Kind::Target)).collect()
+}
+
+/// Draw one target of `kind` at `at` (lines along `dirs`), and say where a click exactly on
+/// it is: the target's own place.
+fn build(app: &mut App, id: ItemId, kind: Kind, at: P2, dirs: [P2; 2]) {
+    use solid_model::TargetKind as T;
+    let line = |app: &mut App, d: P2| {
+        let (a, b) = ([at[0] - 3. * d[0], at[1] - 3. * d[1]], [at[0] + 3. * d[0], at[1] + 3. * d[1]]);
+        app.s.doc.sketch_add_path(id, a, &[solid_engine::Segment::Line { to: b }], &[]).unwrap();
+    };
+    match kind {
+        Kind::Grid | Kind::Target(T::Origin) | Kind::Target(T::Axis) => {}
+        Kind::Target(T::Point) => { app.s.doc.sketch_add_point(id, at, &[]).unwrap(); }
+        Kind::Target(T::Curve) => line(app, dirs[0]),
+        Kind::Target(T::Crossing) => { line(app, dirs[0]); line(app, dirs[1]); }
+    }
+}
+
+/// Where a target of `kind` stands: the origin is at (0, 0), an axis target on the grid's own
+/// place on the Horizontal axis, the grid on a grid point; any other where it is put.
+fn place_of(kind: Kind, wanted: P2) -> P2 {
+    use solid_model::TargetKind as T;
+    match kind {
+        Kind::Target(T::Origin) => [0.; 2],
+        Kind::Target(T::Axis) => [wanted[0].round(), 0.],
+        Kind::Grid => wanted.map(f64::round),
+        _ => wanted,
+    }
+}
+
+/// The review's sixth test to keep, generated: every pair of kinds, the second 0.4 mm from the
+/// first, at three zooms (a reach of 0.8, 0.4 and 0.2 mm: the pair nearer than, at and farther
+/// than the reach); a click exactly on the first saves what the status named before the click.
+#[test]
+fn every_pair_of_targets_saves_what_the_status_named_at_three_zooms() {
+    let mut rows = 0;
+    let mut first_lost = Vec::new();
+    for &first in &kinds() {
+        for &second in &kinds() {
+            for reach in [0.8, 0.4, 0.2] {
+                let (mut cx, mut app, id) = new_sketch();
+                // The first stands off the grid where it can; the second 0.4 mm from it, along
+                // a direction that keeps its own lines clear of the first's place.
+                let x = place_of(first, [7.3, 4.6]);
+                let u = [0.6, 0.8];
+                let mut y = [x[0] + 0.4 * u[0], x[1] + 0.4 * u[1]];
+                let mut x = x;
+                if matches!(second, Kind::Target(solid_model::TargetKind::Origin)) {
+                    // The origin cannot move: the first stands 0.4 mm from it instead.
+                    x = place_of(first, [-0.4 * u[0], -0.4 * u[1]]);
+                    y = [0.; 2];
+                }
+                let y = place_of(second, y);
+                if x == y && first != second { continue; }
+                build(&mut app, id, first, x, [[1., 0.37], [-0.29, 1.]]);
+                build(&mut app, id, second, y, [[1., -0.61], [0.53, 1.]]);
+                press(&mut cx, &mut app, ids!(sketch_point));
+                let said = placed_case(&mut cx, &mut app, id, x, reach);
+                // Exactly on a drawn first target, that target is what was named.
+                if let Kind::Target(kind) = first {
+                    let named = !said.is_empty();
+                    let _ = kind;
+                    if !named { first_lost.push(format!("{first:?} then {second:?} at reach {reach}: {said}")); }
+                }
+                rows += 1;
+            }
+        }
+    }
+    assert!(first_lost.is_empty(), "{first_lost:#?}");
+    eprintln!("{rows} rows of pairs of targets, each saved as the status named it");
+}

@@ -382,29 +382,37 @@ impl App {
                             }
                         }
                         let free = snap == solid_viewport::Snap::Free;
+                        // What the click lands on, decided by the document as the hover was
+                        // (N-095): the place and its ties, never worked out again below.
+                        let on = if e.drawing.tool == SketchTool::Trim { None } else { self.s.on_curve_at(raw, point, reach, snap) };
+                        let e = self.s.editor.as_mut().unwrap();
                         let existing = match snap {
                             solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
                                 .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
                             _ => None,
                         };
                         let point = if e.drawing.tool == SketchTool::Trim { raw } else { point };
-                        let at_origin = matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2];
+                        let existing = match &on { Some(on) => on.point(), None => existing };
+                        let point = on.as_ref().map_or(point, |on| on.at);
+                        let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
+                            || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
                         if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
                             && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
                             && self.s.nested_builds.pending.contains(&e.id) {
                             self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
                             continue;
                         }
-                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
+                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || on.is_some() || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(raw,reach))
                                 .map(|source| source.keep_grid((snap == solid_viewport::Snap::Grid).then_some(point)))
                         };
-                        // A point placed on a curve is tied to it (N-093).
-                        let on = if source.is_some() || existing.is_some() { None } else { self.s.on_curve_at(raw, point, reach, snap) };
                         let e = self.s.editor.as_mut().unwrap();
-                        let point = on.as_ref().map_or(point, |on| on.at);
                         let placement=sketch_tools::Placement {point:existing,free};
-                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place_tied(point,reach,placement,on.map_or_else(Vec::new,|on|on.ties))};
+                        // A point on a sketch point is that point (Placement::point) and on the
+                        // origin is at the origin; every curve it lands on is a tie (N-093).
+                        let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
+                            .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
+                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place_tied(point,reach,placement,ties)};
                         self.drawing_effect(cx, effect);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");

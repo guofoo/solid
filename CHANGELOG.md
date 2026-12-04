@@ -34,6 +34,22 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+**A point clicked on a crossing is saved there, tied to what the status named**
+
+- Click a point exactly where two lines cross, beside a grid line or on two lines that
+  overlap: it is saved where they cross and tied to every line through that place. Before,
+  a crossing at X 10.4 beside a line at the grid's X 10 was saved at (10, 20) and tied to
+  the line at X 10, and the line under the pointer was left free.
+- What the status names before the click is what is saved: the place, now written in the
+  status ("The point goes on Line 3 and Line 1, at (10.4, 20)"), and every curve the point
+  is tied to. One place in the document decides it for every kind of target (a point of the
+  sketch, the origin, a crossing, a curve, a sketch axis): the nearest to the pointer wins,
+  something drawn always wins over the grid, and nothing after it moves the point. Where
+  two are exactly as near, the same one wins every time and the status says "the nearest of
+  2 alike".
+- A point that lands at the origin by way of an axis or the grid is said to be on the origin,
+  as it is saved.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -46,6 +62,8 @@ check and one more hour of the reviewer.
   independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
+- A projected edge of the part, in a sketch on a face, is still snapped to on its own path,
+  before the document's ranking: near a sketch curve the part's edge wins whatever is nearer.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
@@ -215,8 +233,7 @@ repaired.
   listed above). There is no Collinear. Plane takes a second face only with Shift.
 - A Circular Pattern of an Up to Next Hole fails when a copy lands on a hole that is
   already there, and gives a reason that is not true. Edges says "2 edges, 2 lost" on a
-  Chamfer that is built, after its bore was resized. A point clicked on a crossing next
-  to a grid point can be put on the grid point and tied to other lines. The status can
+  Chamfer that is built, after its bore was resized. The status can
   count fewer waiting features than the tree shows when the wait crosses parts; two parts
   can end with the same heading. A typed depth with End then changed puts End back to
   Blind on Return. A feasible typed dimension is sometimes refused as conflicting.
