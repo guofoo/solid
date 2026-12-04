@@ -213,7 +213,7 @@ on the unasked path, a hand figure where the oracle and Delete share
 `compose_placements`, and the cells most wanted went to the same fresh engineer as a
 follow-up branch, `delete6`.
 
-## Follow-up branch `delete6`: the blind spot closed, and two faults the table found in Delete (hand-back at `db9cfb1b`, 2026-12-04, about 03:35)
+## Follow-up branch `delete6`: the blind spot closed, and two faults the table found in Delete (hand-back at `db9cfb1b`, 2026-12-04, about 03:45)
 
 **Can this be merged: Yes**, after its review. Branch `delete6` (in `.worktrees/v016`,
 commit db9cfb1b) is cut from delete4's head and has `main` merged in. All targets build,
