@@ -85,8 +85,8 @@ impl FinishEdges {
     }
 
     /// Edges while the body before the feature did not build: nothing can be clicked on it.
-    pub fn input_failed(&self) -> String {
-        format!("{} did not build, so the edges of {} cannot be changed until it does. Escape keeps {} as it was", self.input_name, self.name, self.name)
+    pub fn input_failed(&self, cause: &str) -> String {
+        format!("{cause} did not build, so {} has no body to stand on and its edges cannot be changed until it does. Escape keeps {} as it was", self.name, self.name)
     }
 
     /// A click on an edge the set holds already, by its name.

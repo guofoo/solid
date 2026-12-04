@@ -80,7 +80,26 @@ impl EdgeEdit {
     fn summary(&self) -> (usize, usize, bool) { (self.lost().len(), self.unchecked(), self.lit_on.is_some()) }
 }
 
+/// What the feature being changed stands on, as the build answers it (N-050: a failed finish
+/// passes its body on, so a feature on it has a body).
+#[derive(Debug, PartialEq)]
+enum StandsOn { Body, NoBody(String), Waiting }
+
 impl State {
+    /// The body `input` gives the feature on it, by the part's history: no body when the
+    /// history says the input failed with nothing to pass on (the feature waits for `cause`);
+    /// waiting while an input has failed and the history has not answered yet.
+    fn stands_on(&self, input: ItemId) -> StandsOn {
+        let Some(edit) = self.edge_edit.as_ref() else { return StandsOn::Body };
+        if let Some(row) = self.history.row(edit.id) {
+            return match row.waiting_for.and_then(|cause| self.doc.item(cause)) {
+                Some(cause) => StandsOn::NoBody(cause.name.clone()),
+                None => StandsOn::Body,
+            };
+        }
+        if self.failed_input(edit.id).is_none() && !self.failures.contains_key(&input) { StandsOn::Body } else { StandsOn::Waiting }
+    }
+
     fn edited_edges(&self) -> Option<solid_model::FinishEdges> {
         self.doc.finish_edges(self.edge_edit.as_ref()?.id)
     }
@@ -117,7 +136,7 @@ impl State {
         let Some(edit) = self.edge_edit.as_ref().filter(|e| !e.submitted) else { return false };
         // A body that is not the document's present one (an edit upstream is being built) is
         // no answer: nothing of it is lit as a member, and no click acts on it (review L2).
-        let Some(body) = self.bodies.get(&edges.input).filter(|b| b.current && self.failure_text(edges.input).is_none()) else {
+        let Some(body) = self.bodies.get(&edges.input).filter(|b| b.current && self.stands_on(edges.input) == StandsOn::Body) else {
             let edit = self.edge_edit.as_mut().unwrap();
             if edit.lit_on.take().is_none() { return false; }
             edit.found.clear();
@@ -166,7 +185,11 @@ impl State {
     /// The status line while the edges are being changed.
     fn edges_line(&self) -> String {
         let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return String::new() };
-        if self.failure_text(edges.input).is_some() { return edges.input_failed(); }
+        match self.stands_on(edges.input) {
+            StandsOn::NoBody(cause) => return edges.input_failed(&cause),
+            StandsOn::Waiting => return edges.status_checking(edit.set().len(), edit.set().len()),
+            StandsOn::Body => {}
+        }
         if edit.every() { return edges.status_every(self.edge_counts().map(|(n, _)| n)); }
         let count = edit.set().len();
         let lost = edit.lost();
@@ -205,7 +228,11 @@ impl State {
         let Some(hit) = hit else { return self.edges_line() };
         if hit.body != edges.input { return edges.other_part(); }
         let Part::Edge(edge) = hit.part else { return edges.not_an_edge() };
-        if self.failure_text(edges.input).is_some() { return edges.input_failed(); }
+        match self.stands_on(edges.input) {
+            StandsOn::NoBody(cause) => return edges.input_failed(&cause),
+            StandsOn::Waiting => return edges.checking_click(),
+            StandsOn::Body => {}
+        }
         // What is lit is what a click acts on, and it is the build's answer: only the exact
         // body of the document's present revision has one, so no click changes the set on any
         // other drawing (review L).

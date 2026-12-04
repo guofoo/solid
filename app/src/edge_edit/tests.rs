@@ -827,19 +827,70 @@ fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
     assert_eq!(rows, DRAWN.len() * CLICKS.len());
 }
 
-/// The body before the feature did not build (an error, not an approximate body): Edges says
-/// so, no click changes the set, and Escape leaves as before (review L, the second round).
+/// The part's history as the display worker answers it, installed for `root`; and a second
+/// build of it for the test to read.
+fn history_of(app: &mut App, root: ItemId) -> solid_model::HistoryBuild {
+    let build = || app.s.doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+    let (installed, read) = (build(), build());
+    app.s.history.parts.insert(root, installed);
+    read
+}
+
+/// What the feature stands on is the build's answer (review L, edges4; N-050). A Chamfer on a
+/// Fillet that failed but passes its body on has a body: Edges works on it, the set changes
+/// and the volume is the hand figure. A Fillet on a first feature that did not build has none:
+/// refused in words that name it. Before the history answers, an input that failed is waited
+/// for: refused as while checking.
 #[test]
-fn edges_on_a_part_that_did_not_build_says_so_and_changes_nothing() {
+fn edges_stands_on_the_body_the_build_gives_the_feature() {
+    // A failed finish passes its body on.
     let (mut cx, mut app) = widget_tree_without_a_window();
-    let (b, f) = filleted(&mut app);
-    let json = app.s.doc.to_json();
-    app.s.failures.insert(b, solid_engine::BuildError::new("Box 1 could not be built."));
+    let b = app.s.doc.add(ShapeKind::Box);
+    let failed = app.s.doc.fillet(b, 1., vec![[0., 0., 0.]]).unwrap();
+    let c = app.s.doc.chamfer(failed, 1., vec![TOP_FRONT]).unwrap();
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+    app.s.doc.set_pick_names(c, vec![mesh.edge_name(mesh.edge_at(TOP_FRONT).unwrap() as usize)]);
+    let history = history_of(&mut app, c);
+    assert!(history.rows[&failed].failure.is_some() && history.rows[&c].failure.is_none(), "the Fillet fails, the Chamfer builds");
+    app.s.failures.insert(failed, history.rows[&failed].failure.clone().unwrap());
+    app.s.accept_body(failed, Ok(history.rows[&failed].mesh.clone().expect("the failed Fillet passes its body on")));
+    app.s.selection = vec![c];
     app.command(&mut cx, Command::EditEdges);
-    let said = "Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was";
+    assert!(status(&app, &cx).starts_with("Chamfer 1: 1 edge. Click an edge"), "{}", status(&app, &cx));
+    assert_eq!(app.s.picks.len(), 1);
+    assert!(click(&mut app, &mut cx, failed, TOP_BACK).starts_with("Added "), "{}", status(&app, &cx));
+    app.command(&mut cx, Command::FinishEdges);
+    answered(&mut app, &mut cx);
+    assert_eq!(app.s.doc.finish_edges(c).unwrap().points.len(), 2);
+    let built = app.s.doc.build_history(c, &mut MeshEngine::new(), &|| false).unwrap();
+    let v = built.rows[&c].mesh.as_ref().unwrap().volume;
+    assert!(close(v, 24000. - 2. * 40. * 0.5), "two edges of 40 chamfered 1: {v}");
+
+    // A body that is not there (an Intersect of two parts apart): the Fillet on it has
+    // nothing to stand on.
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let a0 = app.s.doc.add(ShapeKind::Box);
+    let far = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_position(far, [1000., 0., 0.]);
+    let a = app.s.doc.combine(solid_model::CombineMode::Intersect, &[a0, far]).unwrap();
+    let f = app.s.doc.fillet(a, 1., vec![TOP_FRONT]).unwrap();
+    let json = app.s.doc.to_json();
+    // Before the history answers, the failed input is waited for.
+    app.s.failures.insert(a, solid_engine::BuildError::new("Intersect 1 leaves nothing."));
+    app.s.selection = vec![f];
+    app.command(&mut cx, Command::EditEdges);
+    assert!(status(&app, &cx).contains("Checking its edges on the exact body"), "{}", status(&app, &cx));
+    let hit = PickedPart { body: a, part: Part::Edge(0), point: TOP_FRONT, normal: [0., 1., 0.] };
+    app.command(&mut cx, Command::Part(Some(hit), false));
+    assert!(status(&app, &cx).starts_with("Fillet 1 changes its edges on the exact body"), "{}", status(&app, &cx));
+    // The history answers: no body.
+    let history = history_of(&mut app, f);
+    assert_eq!(history.rows[&f].waiting_for, Some(a), "the Fillet waits for Intersect 1");
+    app.command(&mut cx, Command::CancelEdges);
+    app.command(&mut cx, Command::EditEdges);
+    let said = "Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be changed until it does. Escape keeps Fillet 1 as it was";
     assert_eq!(status(&app, &cx), said);
     assert!(app.s.picks.is_empty(), "nothing lit");
-    let hit = PickedPart { body: b, part: Part::Edge(0), point: TOP_RIGHT, normal: [0., 1., 0.] };
     app.command(&mut cx, Command::Part(Some(hit), false));
     assert_eq!(status(&app, &cx), said);
     app.command(&mut cx, Command::FinishEdges);
@@ -847,7 +898,6 @@ fn edges_on_a_part_that_did_not_build_says_so_and_changes_nothing() {
     app.handle_event(&mut cx, &Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0. }));
     assert!(app.s.edge_edit.is_none());
     assert_eq!(app.s.doc.to_json(), json);
-    let _ = f;
 }
 
 /// Review L, second round, the third place an answer's names replace a feature's: Edges'

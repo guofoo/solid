@@ -109,9 +109,10 @@ check and one more hour of the reviewer.
 - The body that answers is the exact body of the part as it now is: in the moment after an
   edit upstream, while the old exact body is still drawn, nothing is lit as one of the
   feature's and a click is refused in the same words as on a preview.
-- When the part before the feature did not build, Edges says so ("Box 1 did not build, so
-  the edges of Fillet 1 cannot be changed until it does") and no click changes the set;
-  Escape leaves as before.
+- When what the feature stands on did not build and leaves no body, Edges says so
+  ("Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be
+  changed until it does") and no click changes the set; Escape leaves as before. A Fillet
+  that failed passes its body on, so Edges on a Chamfer built on it works as on any other.
 
 **The sketch: the notice tells the truth, and a feasible size is accepted**
 
