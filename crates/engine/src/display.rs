@@ -176,7 +176,10 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     }
     (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source, native_box);
     (mesh.volume, mesh.area, mesh.centre) = mass_properties(&points, &triangles);
-    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals));
+    // A triangle of a face found flat stands off nothing, whatever its corner normals: where a
+    // fillet meets a flat face tangent, the corners they share take a normal averaged over both.
+    let planar: Vec<bool> = mesh.face_of.iter().map(|&f| mesh.face_info.get(f as usize).is_some_and(|f| f.normal.is_some())).collect();
+    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar));
     Ok(mesh)
 }
 
@@ -194,13 +197,39 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
 /// facet's, linear in between, so the area it adds, half the mean square slope times the area,
 /// is at most `A/2 max |t_i|^2`: half of that is added, and all of it is its error (a sphere's
 /// facets, measured, fall short by nearly all of it). A flat facet, whose corner normals are its own, adds nothing.
-fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate::digits::Facets {
+fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool]) -> crate::digits::Facets {
+    // A triangle in the plane of a flat face it borders is flat too, though it was counted in
+    // the round face beside it (a sliver along a fillet's tangent line): grown edge by edge.
+    let mut planar = planar.to_vec();
+    planar.resize(triangles.len(), false);
+    {
+        let facet = |t: usize| { let p = triangles[t].map(|i| points[i as usize]); unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))) };
+        let mut by_edge: HashMap<(u32, u32), Vec<usize>> = HashMap::new();
+        for (t, tri) in triangles.iter().enumerate() {
+            for k in 0..3 { let (a, b) = (tri[k], tri[(k + 1) % 3]); by_edge.entry((a.min(b), a.max(b))).or_default().push(t); }
+        }
+        loop {
+            let mut grown = false;
+            for t in 0..triangles.len() {
+                if planar[t] { continue; }
+                let Some(own) = facet(t) else { continue };
+                let tri = triangles[t];
+                let beside_flat = (0..3).any(|k| {
+                    let (a, b) = (tri[k], tri[(k + 1) % 3]);
+                    by_edge.get(&(a.min(b), a.max(b))).is_some_and(|ts| ts.iter().any(|&o| o != t && planar[o] && facet(o).is_some_and(|n| dot(n, own) > 1. - 1e-10)))
+                });
+                if beside_flat { planar[t] = true; grown = true; }
+            }
+            if !grown { break; }
+        }
+    }
+    let planar = &planar[..];
     let mut f = crate::digits::Facets::default();
     let corner = |t: usize| -> ([V; 3], [V; 3]) { (triangles[t].map(|i| points[i as usize]), std::array::from_fn(|i| normals[t * 3 + i])) };
     let own = |p: &[V; 3]| unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
     let flat = |t: usize| {
         let (p, n) = corner(t);
-        own(&p).is_some_and(|o| n.iter().all(|n| dot(*n, o) > 1. - 1e-12))
+        planar.get(t).copied().unwrap_or(false) || own(&p).is_some_and(|o| n.iter().all(|n| dot(*n, o) > 1. - 1e-12))
     };
     // A tip: a point where more than two smooth sheets meet (a cone's point, which has a normal
     // per facet round it). Its corner normal is no surface's, so along an edge from a tip the
@@ -226,6 +255,7 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate
         }
     }
     for t in 0..triangles.len() {
+        if planar.get(t).copied().unwrap_or(false) { continue; }
         let (p, n) = corner(t);
         let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
         let Some(facet) = unit(twice) else { continue };
@@ -283,7 +313,35 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V]) -> crate
         }
         let steepest = tilt.iter().map(|t| dot(*t, *t)).fold(0., f64::max).sqrt().min(1.);
         let standoff = area * radius * (1. - (1. - steepest * steepest).sqrt());
+        // What the facets beside it say: the surface bends across an edge by the angle between
+        // the two facets, so over the narrower of them it stands off at most its width times
+        // that angle over 8, across each of its edges. Corner normals averaged across a region the triangle only reaches
+        // into (a long sliver from a fillet to the corner where three meet) can claim more:
+        // the estimate and the standoff are held to what the facets show, summed over its edges
+        // so that a surface curved both ways (a ball) is not cut short (review L: a box with
+        // every edge filleted read 855 mm3 over).
+        let mut bend = 0f64;
+        for k in 0..3 {
+            let (a, b) = (triangles[t][k], triangles[t][(k + 1) % 3]);
+            let length = dot(sub(points[b as usize], points[a as usize]), sub(points[b as usize], points[a as usize])).sqrt();
+            if length <= 0. { continue; }
+            for &o in beside.get(&(a.min(b), a.max(b))).into_iter().flatten().filter(|&&o| o != t) {
+                let (q, _) = corner(o);
+                let twice_o = cross(sub(q[1], q[0]), sub(q[2], q[0]));
+                let Some(other) = unit(twice_o) else { continue };
+                let angle = dot(facet, other).clamp(-1., 1.).acos();
+                let width = (2. * area / length).min(dot(twice_o, twice_o).sqrt() / length);
+                bend += width * angle / 8.;
+            }
+        }
+        let most = area * bend;
+        // Where the corner normals claim more than the facets show, neither is trusted: what
+        // was cut off, and the whole of what the facets allow, go to the bound.
+        let doubt = if volume.abs() > most { volume.abs() + most } else { 0. };
+        let volume = volume.signum() * volume.abs().min(most);
+        let standoff = standoff.min(1.5 * most);
         let side = if volume < 0. { 1 } else { 0 };
+        f.sides[side].doubt += doubt;
         f.sides[side].volume += volume;
         f.sides[side].standoff += standoff;
         for k in 0..3 { f.sides[side].moment[k] += volume * middle[k]; }

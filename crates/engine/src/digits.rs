@@ -48,7 +48,7 @@ pub const FACET_SPREAD: f64 = 0.4;
 /// 2.7 % of the truth (a frustum; a cylinder 0.06 %, a ball 0.2 %, a torus 0.2 %), and this is
 /// four times that. Review K2: two balls built from triangles read "about 8400" where the
 /// estimate, 8,377.53, is within 0.05 of 8,377.58.
-pub const FACET_SPREAD_EVEN: f64 = 0.1;
+pub const FACET_SPREAD_EVEN: f64 = 0.06;
 /// A body built from triangles: what is left besides its round faces, as a share of its area
 /// times its size (welds and the sums' own rounding).
 pub const FACET_ROUNDING: f64 = 1e-12;
@@ -61,6 +61,8 @@ pub(crate) struct FacetSide {
     pub(crate) volume: f64,
     pub(crate) moment: P3,
     pub(crate) standoff: f64,
+    /// What facets whose corner normals claimed more than their neighbours show could be off.
+    pub(crate) doubt: f64,
 }
 
 impl FacetSide {
@@ -71,11 +73,11 @@ impl FacetSide {
         if self.standoff == 0. || (0.55..=0.8).contains(&share) {
             // Facets cut evenly from a surface fall short by two thirds of their standoff;
             // where they all do, the estimate is held to a tenth of itself.
-            let spread = if (0.62..=0.71).contains(&share) { FACET_SPREAD_EVEN } else { FACET_SPREAD };
-            return (self.volume, self.moment, spread * self.volume.abs());
+            let spread = if (0.62..=0.71).contains(&share) && self.doubt == 0. { FACET_SPREAD_EVEN } else { FACET_SPREAD };
+            return (self.volume, self.moment, spread * self.volume.abs() + self.doubt);
         }
         let half = self.standoff / 2. * self.volume.signum();
-        (half, centre.map(|c| c * half), self.standoff / 2.)
+        (half, centre.map(|c| c * half), self.standoff / 2. + self.doubt)
     }
 }
 
