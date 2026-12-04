@@ -112,6 +112,13 @@ fn every_kind_of_solid_on_every_base_plane_holds_its_closed_form_and_reads_back(
             println!("CELL {what} on {plane:?}: {:.9} for {truth:.9}, read back {read:.9}; box {:?}; {}",
                 mesh.volume, mesh.exact_bounds.map(|b| b.map(|p| p.map(|c| (c * 1e6).round() / 1e6 + 0.))), faces(&mesh));
             if (mesh.volume - truth).abs() > 1e-6 { failed.push(format!("{what} on {plane:?}: {} for {truth}", mesh.volume)); }
+            // Where it was drawn: the box of the triangles the mesh engine builds from the same
+            // recipe by its own route (its round faces' chords fall inside by under 0.25 here).
+            let facets = MeshEngine::mesh_only().build(&solid).unwrap();
+            let [lo, hi] = mesh.exact_bounds.unwrap();
+            if (0..3).any(|k| (lo[k] - f64::from(facets.min[k])).abs() > 0.25 || (hi[k] - f64::from(facets.max[k])).abs() > 0.25) {
+                failed.push(format!("{what} on {plane:?}: placed at {:?}, the mesh engine at {:?} {:?}", [lo, hi], facets.min, facets.max));
+            }
             // A prism of the D: its two Ds and its side, 2 x 8 pi + (8 + 4 pi) 7.5, held to the
             // area's bound (a D built through a scale read 25.132724 for 8 pi = 25.132741).
             let prism = 16. * PI + (8. + 4. * PI) * 7.5;
