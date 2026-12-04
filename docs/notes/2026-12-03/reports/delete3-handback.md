@@ -121,3 +121,41 @@ known only by building the part without the row; the known problem now says so.
 circles repairs the part, which refutes my earlier guess. The cause is unconfirmed; my
 reading is that while any one lost curve remained, the tag left every row waiting; my
 branch now builds them either way.
+
+## `delete4`, third hand-back (2026-12-04, about 00:50): the table runs; ten cells fail; nine of eleven faults caught
+
+**Can this be merged: No.** Ten cells still fail. Nine of them may be a real misplacement
+after Delete (0.078 mm), not found. Two mutations are not caught. Branch `delete4` at
+5f619be7; the table runs without `#[ignore]`. The model's 698 tests pass and
+`tools/gate/demos.sh demos/v0.34.sh` passes (run before the last history change was taken
+back).
+
+**Mutations** (`delete_table_mutations.md`), with the ten failing cells set aside: T2
+caught, 4 cells; T9 caught, 1 cell (Stock by IntersectTop, First); T11 caught, 13 cells;
+T13 not caught: no Projection cell on FinishBetween builds; T14 caught, 2 cells (EdgeEnd
+by UnionTop); T15 caught, 1 cell; U3 caught (Loft); U4 caught, 2 cells; U9 not caught: no
+Projection cell on IntersectTop builds; L4 caught, 4 cells; D4 caught, 4 cells. T12 cannot
+be reached from a document built of named primitives; the unit test in `delete_plan.rs`
+holds it.
+
+**Stock cells:** the two rims are now chosen by place, not by role name. Nine cells still
+differ from their oracle by a move of about 0.078 mm at equal volume. Whether Delete or
+the oracle is wrong is not found; they are listed by name in `FAILING` and asserted to
+still fail.
+
+**Tool by FinishBetween, StoodOn, Only:** history skips a Cut whose tool failed. My
+attempt to change that rule broke `a_failed_tool_skips_its_whole_cut...`, so I kept the
+rule and listed this cell as failing.
+
+**Counts:** 318 cells; 146 real (297 answers), 10 of them listed as failing; 172 cannot be
+built, each with its reason. Last full run (before the last 3 cells were moved onto the
+failing list): 351 s wall, about 2,000 s CPU for the model's tests.
+
+## The architect's reading (00:52): a fresh engineer takes the branch
+
+This was the fifth round on Delete's class by the engineer who wrote it, and the table is
+now real and catches nine of eleven faults. By decision N-103 the rest goes to a fresh
+engineer, briefed from the branch's own files and the review (`rulings/delete5-brief.md`):
+first whether the 0.078 mm is Delete or the comparison (a wrong part if it is Delete; my
+guess, to be tested, is two different facetings of the same round body); the Tool cell
+written from the rule; the two projection cells; all eleven faults again.
