@@ -50,14 +50,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   nothing. A view (Fit, the standard views) does not end the question. Where what is built
   on it only names its faces or edges, the bar also offers **Delete Cut 1 only**: Cut 1 goes
   alone and what named its faces stays, shown as failed with its reason, to be repaired.
-- What counts as *built on*: a feature on a body that is gone (so the first feature of a
-  part takes the whole part; the bar says "That is all of Part 1, as Shift+Delete"), a
-  feature that uses the deleted row as a tool or a sketch, a Pattern or Mirror of the deleted
-  feature, a feature or sketch whose lasting name of a face or edge names a face the deleted
-  rows made (also in another part: "Fillet 2 in Part 2"), and a sketch or a Mirror on a deleted
-  Plane. A feature that merely comes later stays and is rebuilt on what is left; if it no
-  longer finds its place it shows as failed with its reason. Delete with nothing built on it,
-  and Shift+Delete, work as before, without a question. Several selected rows ask once.
+- What counts as *built on*, read from every way one row stands on another (decision
+  N-097): a feature on a body that is gone (so the first feature of a part takes the whole
+  part; the bar says "That is all of Part 1, as Shift+Delete" only when it is); a feature
+  that uses the deleted row as a tool or a sketch; a Pattern or Mirror of it; anything whose
+  lasting name of a face or edge names a face the deleted rows made, the faces at an edge's
+  ends included (also in another part: "Fillet 2 in Part 2"); a sketch on a face, a plane on
+  a face, a "(fixed)" sketch or an edge projected into a sketch on a plane, when the body it
+  was on is gone; a sketch or a Mirror on a deleted Plane; and a Hole on a round face when
+  what goes comes between the face's maker and the Hole ("Hole 1 is measured from an end of
+  a round face that what goes may make"). A Cut's or Union's tool goes with everything under
+  it (a filleted cutter with its box), and the bar names each. A row selected with its own
+  sketch goes with it. A feature that merely comes later stays and is rebuilt on what is
+  left; if it no longer finds its place it shows as failed with its reason. Delete with
+  nothing built on it, and Shift+Delete, work as before, without a question. Several
+  selected rows ask once.
+- What stays keeps its place in the world: the body that stays of an Intersect, or a sketch
+  left by a Hole, keeps the pose it had. A finish taken out passes its body on, and a sketch,
+  a plane or a projected edge that stood on the finish now stands on that body.
 - **A Fillet's or a Chamfer's edges can be changed.** Select it: the panel shows how many
   edges it has and **Edges** (also **Edit Edges** in the row's menu). Press it: the view shows
   the part as it was just before the feature, with its edges lit. Click an edge to add it,
@@ -68,6 +78,22 @@ One entry per version: what a user can now do, and what is known not to work yet
   edges keep lasting names as the first ones do. A set that cannot be built is applied and
   shows the Fillet as failed with its reason, and Undo takes it back. Two Fillets can now be
   made one: add the second one's edge to the first, then delete the second.
+- Edges keeps the set by the lasting names the feature stores, from the first click to
+  Finish, not by the numbers of the edges on screen: when the exact body replaces the
+  preview while you choose, Finish applies what you chose, and Finish with nothing changed
+  makes no edit and no Undo step.
+- A Fillet or a Chamfer on every edge (made with nothing picked) shows "every edge" in the
+  panel; Edges lights every edge it rounds and counts them. Taking one away makes it a list
+  of the others, by name, and the status says so once: an edge the part gains later is then
+  not rounded. Putting that edge back before Finish leaves it on every edge.
+- An edge whose name is gone (its maker was deleted or moved away) is shown as lost: the
+  count says "2 edges, 1 lost" and the status names it. It stays in the set exactly as it
+  was saved, failing the feature, until **Take Away Lost** takes it out; it is never bound to
+  another edge that lies where it was.
+- After Finish the edit is over: a click or a key before the answer waits and is then an
+  ordinary click or key, and another command always leaves Edges. Edges on a suppressed
+  Fillet says "Unsuppress it, then press Edges"; while the part is rolled back it says
+  "Roll Forward to the end of the part, then press Edges".
 - A lit edge in an inside corner now shows (it was drawn under the faces that meet there).
 
 **Known problems**
@@ -77,29 +103,23 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
   is deleted on its own (as before); it goes with the feature when the feature goes as
   something built on another row.
-- Which rows Delete acts on, for a selection made in the view, is still worked out by the
-  window rather than asked of the document.
-- Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
-  be changed this way yet, and a feature cannot be dragged in the tree.
-- Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
-  or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
-  of a row whose edge a sketch in another part converted.
+- A Hole on a round face is named whenever a feature between the face's maker and the Hole
+  goes, also when that feature makes neither end (which end it makes is known only after a
+  build), and **Delete ... only** is then not offered: the Hole would be measured from
+  another end and move.
+- Edges is refused while a part is rolled back or the feature is suppressed. A Shell's
+  faces cannot be changed this way yet, and a feature cannot be dragged in the tree.
+- Which edges "every edge" lights is the sharp edges of the body as drawn; the kernel rounds
+  its own list of every edge. The two agree on a block (a test holds it, Fillet and
+  Chamfer); other parts are not yet tried.
+- Not yet tried by a test: Edges on a Fillet along a Hole's rim and on a Fillet that a
+  Mirror or a Pattern repeats; Delete of a sketch that a Hole drills at the points of, and
+  Delete of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
 **Not tagged yet, by decision N-097.** A review of this version's Delete and Edges (the
-second pass of review I, 2026-12-03) found faults that must be repaired first. Until they
-are, on this build:
-
-- **Delete can remove or leave what it did not name.** Deleting a Cut whose cutter was
-  filleted removes the cutter's box without naming it and leaves a Chamfer on its wall
-  failed; deleting the first feature of such a part says the whole part goes and leaves
-  the cutter as a part of its own. Deleting an Intersect's first body moves the body that
-  stays. Deleting the cut that made a cylinder's end moves a Hole measured from that end,
-  with no question. A "(fixed)" sketch keeps a deleted body as its part.
-- **Finish in Edges can discard what you changed.** If the exact body arrives while the
-  edges are being chosen, Finish says "nothing changed" and keeps the old set. On a
-  Fillet of all edges, adding one edge makes it a Fillet of that one edge. A Fillet whose
-  edge is lost can have it bound to another body's edge when a different edge is added.
+second pass of review I, 2026-12-03) found faults that must be repaired first. The ones
+listed here are repaired on this build (v0.33.18 and the merges of Delete and Edges).
 
 **From the first pass of that review**, the faults that held the tag under decision N-095
 are repaired (v0.33.12 to v0.33.17 below). Still in repair:

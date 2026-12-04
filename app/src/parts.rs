@@ -171,32 +171,18 @@ impl State {
         self.doc.picked_surface(item, &built.mesh, hit.mesh_hit()).ok()?.delete_row(built.current)
     }
 
+    /// What the window saw of the selection; the document says which rows Delete acts on (N-097).
     pub(super) fn delete_targets(&self) -> Result<Vec<ItemId>, &'static str> {
-        const AMBIGUOUS: &str = "For this pick, select the feature in the tree, or use Shift+Delete for the whole part";
-        let mut targets = Vec::new();
-        let mut picked = None;
-        for &row in &self.selection {
+        let choices: Vec<_> = self.selection.iter().map(|&row| {
             let body = if self.repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
-            if self.unmapped_view_rows.contains(&row) && !self.doc.plain_delete_body(row) { return Err(AMBIGUOUS); }
-            let mut hits = self.picks.iter().filter(|hit| hit.body == body).peekable();
-            if hits.peek().is_none() {
-                if self.part_owners.contains(&row) || self.unmapped_view_rows.contains(&row) {
-                    if !self.doc.plain_delete_body(row) { return Err(AMBIGUOUS); }
-                    if picked.is_some_and(|id| id != row) { return Err(AMBIGUOUS); }
-                    picked = Some(row);
-                    continue;
-                }
-                targets.push(row);
-            } else {
-                for hit in hits {
-                    let owner = self.picked_delete_row(hit).ok_or(AMBIGUOUS)?;
-                    if picked.is_some_and(|id| id != owner) { return Err(AMBIGUOUS); }
-                    picked = Some(owner);
-                }
+            solid_model::DeleteChoice {
+                row,
+                part_in_view: self.part_owners.contains(&row),
+                unmapped: self.unmapped_view_rows.contains(&row),
+                picked: self.picks.iter().filter(|hit| hit.body == body).map(|hit| self.picked_delete_row(hit)).collect(),
             }
-        }
-        if let Some(owner) = picked { targets.push(owner); }
-        Ok(targets)
+        }).collect();
+        self.doc.delete_rows_of(&choices)
     }
 
     pub(super) fn picked_hint(&self) -> Option<String> {

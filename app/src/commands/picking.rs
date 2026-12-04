@@ -379,7 +379,9 @@ impl App {
 
     /// Close the tool and drop what was picked inside it. What the tool made in this visit
     /// (the Holes the Hole tool drilled) stays selected; nothing else does (review I2, finding 1).
-    fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
+    pub(super) fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
+        // Edges is left as a tool is: what it lit is not the next command's pick (N-097).
+        if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
         let pick = self.s.feature_pick.take()?;
         let made = self.s.made_in_visit(pick);
         if !self.s.picks.is_empty() || made != self.s.selection {

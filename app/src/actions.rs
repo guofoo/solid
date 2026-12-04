@@ -145,6 +145,7 @@ impl App {
             (ids!(edit_edges), Command::EditEdges),
             (ids!(finish_edges), Command::FinishEdges),
             (ids!(cancel_edges), Command::CancelEdges),
+            (ids!(take_away_lost), Command::TakeAwayLostEdge),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
             (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
             (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),

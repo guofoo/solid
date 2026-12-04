@@ -441,7 +441,7 @@ impl State {
             }
             Ok(_) => {}
         }
-        match self.doc.delete_rows(&targets,&self.headings) {
+        match self.doc.delete_unasked(&targets,&self.headings) {
             Err(reason) => reason,
             Ok((selection, mut message, feature)) => {
                 self.selection = selection;
