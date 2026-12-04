@@ -1,5 +1,6 @@
 //! Retain the operation that made a triangle through mesh booleans and placements.
-//! Zero is an ordinary surface. A cavity tag records its sampling scale in mm.
+//! Zero is an ordinary surface. A cavity tag records the wall it was hollowed by, in mm (as the
+//! bits of an f32), and with it the scale it was sampled at.
 use crate::{display::CREASE_DEG, BuildError, P3};
 use makepad_csg_cad::{feature_edges, EdgeChain};
 use makepad_csg_graph::{Graph, NodeId, Op};
@@ -22,12 +23,31 @@ pub(super) fn rounded_box_node(graph: &Graph, mut id: NodeId) -> Option<NodeId> 
     }
 }
 
-fn cavity_cell(tag: u32) -> f64 {
+/// The wall (mm) a triangle of a Shell's cavity was hollowed by: a face the kernel made on a
+/// grid, offset from the faces outside it, whose corners are not on a surface of their own.
+/// Zero for every other triangle (an ordinary tag is a small number, whose bits as an f32 are
+/// far below a thousandth).
+/// A cavity offset exactly from the facets outside it (a prism's, `shell::exact_shell`) is
+/// tagged with its wall negated: it was not sampled on a grid.
+pub(super) fn cavity_wall(tag: u32) -> f64 {
     if tag == ROUND || tag == PLANAR {
-        0.
-    } else {
-        f32::from_bits(tag) as f64
+        return 0.;
     }
+    let wall = (f32::from_bits(tag) as f64).abs();
+    if wall.is_finite() && wall >= 1e-6 { wall } else { 0. }
+}
+
+/// The tag of a cavity offset exactly from the facets outside it by `wall` mm.
+pub(super) fn offset_wall_tag(wall: f64) -> u32 {
+    (-(wall as f32)).to_bits()
+}
+
+/// The cell the kernel's Shell samples its cavity at (`csg_graph` eval, `shell`), for a wall;
+/// none for a cavity offset exactly.
+fn cavity_cell(tag: u32) -> f64 {
+    let sampled = f32::from_bits(tag) > 0.;
+    let wall = cavity_wall(tag);
+    if wall > 0. && sampled { (wall / 3.).clamp(0.1, 2.) } else { 0. }
 }
 
 // Makepad uses this weld in feature_edges. Keep original doubles for the geometry.
@@ -48,8 +68,7 @@ pub(super) fn tag_shell(
     // Op::Shell projects the nearest source tag onto *every* output triangle.
     // Recover the actual exterior by distance on the source, in the same frame.
     let bvh = Bvh::build(source);
-    let cell = (thickness / 3.).clamp(0.1, 2.);
-    let cavity = (cell as f32).to_bits();
+    let cavity = (thickness as f32).to_bits();
     let mut tags = Vec::with_capacity(shell.triangles.len());
     for i in 0..shell.triangles.len() {
         if i % 256 == 0 && stop() {

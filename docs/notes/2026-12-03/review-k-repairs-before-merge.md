@@ -628,3 +628,76 @@ Size ×0.99, ×1.005, ×1.01 and fillet ×0.99, ×1.005, ×1.01, in ten combinat
 - The torus or cone variants of the shell defect, and a Shell with an open face.
 
 Ended (date): Fri Dec 4 02:37 PST 2026.
+
+---
+
+# Review K, part 2: digits4 round two, at 5be9c549 (started Fri Dec 4 03:08:07 PST 2026)
+
+**Can digits4 merge: Clean, for everything this branch changes.**
+- No truth is outside its bound in the volume this branch computes.
+- No numeral is more than one step from the truth.
+
+One wrong number is confirmed on the hidden window, but it is not this branch's: it is the same on main.
+- A ball r10 shelled 3, then shelled 1, is drawn from triangles as a different body from the exact one.
+  - The triangle body is 1,839.8 mm3 with its centre at (0, 0, 0).
+  - The exact body is 1,135.162 mm3 with its centre at (0, 20, 0).
+- While the exact body builds, the window writes "about 0 mm3", "Mass about 0 g" and "about 3690 mm2".
+  - The exact area is 2,274.513, so the area numeral is wrong, and so is the centre.
+  - "About 0" is within its step of 10,000, so it passes the rule, but it misleads.
+- On main the same preview writes "about 1800" and "about 3700". It needs its own repair, in the Shell's triangle body, not in the digits.
+
+Probes:
+- `probes-k/zzk_g5.rs` (engine; also run on the scratch copy of main).
+- `zzk_g5_fix.rs` (model, writes the window's fixtures).
+- `g5_window.py` (hidden window).
+- The worktree ends clean.
+
+## The three bodies of last time
+| Body | Truth (by hand) | Value ± bound | Written in the engine | On the window while exact builds | Then |
+| --- | --- | --- | --- | --- | --- |
+| Ball shelled 0.3 | 4/3 π(1000 − 9.7³) = 365.794 | 364.867 ± 1.356 | about 360 | "about 360 mm3", "Mass about 0.36 g", "about 2440 mm2" | 365.794, 0.366 g, 2439.007 mm2 |
+| Ball shelled 1 | 4/3 π(1000 − 729) = 1135.162 | 1132.985 ± 5.709 | about 1100 | "about 1100 mm3", "about 2270 mm2" | 1135.162 |
+| Cylinder r10 h20 shelled 2 | π(100·20 − 64·16) = 3066.194 | 3063.628 ± 3.248 | about 3060 | "about 3060 mm3", "about 3090 mm2" | 3066.194 |
+
+All three are inside their bounds now, and every numeral is within one step.
+
+## "True to its last digit"
+- The hollow table asserts `|written − truth| ≤ shown_step(error)`. The exact-volume test in `mass_properties.rs` asserts the same: within one step.
+- **Is the rounding to tens forced?** Yes. The step is the smallest power of ten at least twice the error: 2 × 1.356 = 2.71, so the step is 10. Writing 365 would claim a units digit that an error of ±1.36 does not vouch for under the same rule.
+- **Why it reads 360:** the value 364.87 sits just under the rounding line at 365, so it rounds to 360 while the truth, 365.79, rounds to 370.
+- **My judgement:** "about 360" for 365.79 is one step off at most, and it says "about". A designer is not misled by more than the digit the window declines to vouch for. Not a fault.
+
+## One step to the side of the Shell's path
+| Body | Truth | Value ± bound | Written | |
+| --- | --- | --- | --- | --- |
+| Ball less a ball r9.7 (not a Shell) | 365.79 | 365.79 ± 1.52 | 370 | ok, but 3 places coarse; not named in the tests |
+| Box less a rounded box 38×18×28 r3 | 5460.80 | 5324.66 ± 137.70 | 5000 | ok (margin 0.011) |
+| Box less a rounded box 39.4×19.4×29.4 r4.7 | 3061.24 | 2880.01 ± 185.06 | 3000 | ok (0.021) |
+| Ball shelled 3, then 1 (exact truth) | 1135.16 | 1827.05 ± 822.16 | 0 | inside, within a step; the triangle body is another body (see above) |
+| Cylinder shelled 1, top open (exact 1448.27) | 1448.27 | 1446.56 ± 2.46 | 1450 | ok |
+| … with a hole r2 drilled through both walls (exact 1423.00) | 1423.00 | 1421.18 ± 2.38 | 1420 | ok |
+| Rounded box r2 shelled 3 (inner corners sharp) | 12277.69 | 12410.77 ± 343.58 | 12000 | ok |
+| Rounded box r5 shelled 1 | 4151.98 | 4187.90 ± 66.48 | 4000 | ok (outside on main) |
+| Ball shelled 1, mirrored | 2270.32 | 2265.97 ± 11.42 | 2300 | ok |
+| Ball shelled 1, patterned 3 | 3405.49 | 3398.95 ± 17.13 | 3400 | ok |
+| Torus 20/5 shelled 1 | 3553.06 | 3530.29 ± 31.99 | 3500 | ok (outside on main) |
+| Cone shelled 1 (exact 861.02) | 861.02 | 861.77 ± 9.38 | 900 | ok |
+
+**Not run:** a Shell of an imported body.
+
+## Faults put back (the hollow table's 66 cells)
+- **The inner wall not seen** (every wall tag read as 0): 22 failure lines. The worst is the ball shelled 0.3 at −6.86 of its bound.
+- **The cavity counted twice** (the outer facet's shortfall not cut by the area the cavity repeats): 27 failure lines. The worst is a cylinder shelled 0.3, top open, ×10, at −5.03.
+- Both are caught.
+
+## The first round's table and the exact bodies
+- `facet_table`, both tests (96 solid cells and 66 hollow): pass.
+- `tools/gate/volumes.sh`: "39 bodies compared, 0 not compared, all as recorded".
+- `the_volume_the_window_writes_is_true_to_its_last_digit`: passes.
+
+## Not run
+- A Shell of an imported body.
+- Densities other than the engine's one.
+- An open cone and an open rounded box (also not in the author's table).
+
+Ended (date): Fri Dec 4 03:16 PST 2026.

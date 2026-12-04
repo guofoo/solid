@@ -248,3 +248,53 @@ but it does not see the inner wall of a Shell: a ball of radius 10 shelled 0.3 (
 365.794) gets 377.75 +/- 1.52 and is written "about 380" while the exact body builds.
 Back to its engineer: every round face seen from both sides, and hollow bodies in the
 table.
+
+## The facets' estimate, second round: the inside of a Shell (`digits4` at `5be9c549`, 2026-12-04, about 03:00; in review K again)
+
+**Can this be merged: Yes, once it is reviewed again.** In every hollow cell the truth is
+inside the bound and the numeral is true. Three cells are three places coarse; they are
+named in the tests. Branch `digits4` at 5be9c549.
+
+**Why the inner wall was not seen:** it is not a set of chords of the inner surface. The
+Shell builds its cavity by moving the outer facets in by the wall, on a grid or exactly
+for a prism. So the cavity mirrors the outer shortfall, and the corner-normal estimate
+cannot see that.
+
+**The fix:** the cavity is now tagged with its wall thickness. Each cavity triangle is
+measured against the facet it came from (its distance less the wall). That facet's
+shortfall counts only for the area the cavity does not repeat.
+
+**Hollow table:** 22 bodies x 3 sizes = 66 cells. Worst margin is 0.15 of the bound. Ball
+and torus have no flat face, so they have no open version.
+
+**Written now (x1):** ball shelled 0.3: "about 360" (364.87 +/- 1.36; truth 365.79).
+Cylinder shelled 2: "about 3060" (3063.63 +/- 3.25; truth 3066.19).
+
+**Fault put back** (inner wall not seen): 19 cells fail.
+
+**Checks:** engine tests and app mass_properties pass; volumes.sh 39/39 as recorded; demos
+v0.20 and v0.34 pass.
+
+**Left:** coarse: rounded box shelled 1 and 2 at x10 (named in the tests). Shells are
+written to the ten or the hundred. Open cone and open rounded box are not in the table.
+One facet density only.
+
+**The facets' estimate reviewed again before its merge** (review K, 03:08 to 03:16):
+clean for everything the branch changes. Its three hollow bodies inside their bounds and
+within a step; "about 360" for 365.79 judged not misleading (the tens are forced by the
+bound; both tables use the same rule, within one step); eleven bodies one step to the
+side inside their bounds; with the faults put back, 22 and 27 failures. Found on the
+window and also on `main`: a Shell of an already shelled body is drawn from triangles as
+another body until the exact one arrives ("about 0 mm3", at the origin); listed in the
+changelog's known problems.
+
+**Merged by the architect on 2026-12-04 at 03:32.** The suite on the merged tree found
+what neither the engineer nor the reviewer had run: one test of the app,
+`sections::draft_tests::a_draft_edit_uses_degrees...`, expected an approximate frustum to
+read "about 5250 mm3"; under the new rule it reads "about 5247" (truth 5,247.895, within
+one step). The expectation was changed in the merge, with its reason in the test. The
+brief had told the engineer to run the engine's tests and the app's `mass_properties`
+tests: an engineer who changes what the window writes runs the app's whole test crate.
+On the merged tree after that: every target compiled; the engine's and the app's tests,
+passed (the app's 877, 0 failed); `tools/gate/volumes.sh`, 39 bodies, all as recorded;
+demos v0.20, v0.21 and v0.34 passed.

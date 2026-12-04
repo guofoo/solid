@@ -710,3 +710,38 @@ fn the_volume_the_window_writes_is_true_to_its_last_digit() {
         assert!(shown_step(error) <= (100. * shown_step(off)).max(1e-3), "{what}: writes to {} where it is off by {off:.1e}", shown_step(error));
     }
 }
+
+/// The cases of the engine's table of bodies built from triangles (review L; `crates/engine/
+/// tests/common/facet_cases.rs`), shared so that the window's numeral is held to the same list.
+#[cfg(test)]
+#[path = "../../crates/engine/tests/common/facet_cases.rs"]
+mod facet_cases;
+
+/// Review L, digits4: the numeral the window writes for a body built from triangles, against
+/// its closed form, for every body of the engine's tables (solid and hollow) at a tenth, one and
+/// ten times its size.
+/// Every digit written is true to the step it is written to, the line says "about", and none is
+/// written more than two places coarser than the body bears (its value's miss, or its
+/// triangles' alone where that is less), but for the cells the tables name as known to be
+/// coarser (`KNOWN_COARSE`).
+#[cfg(test)]
+#[test]
+fn the_volume_the_window_writes_for_a_body_of_triangles_is_true_to_its_last_digit() {
+    use solid_engine::{shown_step, Engine, MeshEngine};
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    for (what, solid, truth) in facet_cases::every().into_iter().chain(facet_cases::hollow()) {
+        let Ok(mesh) = MeshEngine::mesh_only().build(&solid) else { failed.push(format!("{what}: not built")); continue };
+        cells += 1;
+        assert!(!mesh.exact, "{what}");
+        let line = BodyMeasures::from_mesh(&mesh, 0.).size_and_volume();
+        let written: f64 = line.split("about ").nth(2).unwrap().trim_end_matches(" mm3").parse().unwrap();
+        let volume = mesh.shown_volume(0.);
+        let step = shown_step(volume.error);
+        let bears = (volume.value - truth).abs().min((mesh.volume - truth).abs()).max(1e-9);
+        eprintln!("{what}: writes {written} for {truth:.4} ({line})");
+        if !((written - truth).abs() <= step) { failed.push(format!("{what}: writes {written} for {truth}")); }
+        if step > 100. * shown_step(bears) && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: writes to {step} where it bears {bears:.1e}")); }
+    }
+    assert!(cells > 150 && failed.is_empty(), "{cells} cells:\n{}", failed.join("\n"));
+}
