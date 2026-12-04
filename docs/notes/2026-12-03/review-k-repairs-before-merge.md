@@ -245,3 +245,33 @@ The table has Open, Open Anyway and New as exits. Recent, recovery and Import we
 Not run: a second window (the app has none).
 
 Ended (date): Thu Dec  3 22:33:37 PST 2026.
+
+## sketch8a (c2931500): the tolerance retry, the Undo/Redo notices, the sheave, "Radius"
+
+Started 22:34:24 PST. Worktree reviewB detached at c2931500; `git diff main...HEAD` is one commit, 12 files. Probes: probes-k/zzk_diff.rs (the differential with each pose's residual), zzk_scan_resid.rs (the wide scan with residuals), zzk_s8a.rs (sheave and labels), zzk_s8a_part.rs (a sketch on the part whose projection and a drawn centreline move in one step); the channel scan and the must-move probe from probes2 as they were.
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| N1, channel sketch 3, 4 dims x 12 values | Repaired: 48 accepted, 0 refused (v0.34 refused 3). |
+| N3, axis-drift D30→33 / 31.234567 / 30.000002 / 30.0000005 | Repaired: the edit says "Line 1, a centreline, moved 1.5 mm to make room for Diameter 1"; Undo says "moved back 1.5 mm when Diameter 1 was restored" (and the bore note "moved back, previous bore size restored"); Redo says the forward move again; an unrelated edit says nothing. The two sub-micron edits are silent at every step. |
+| Designer's sheave, Ø80→100 then Sketch 2's dims on the part | Repaired: 48 edits (rim 80/90/100 x 8 dims x ±5, ±10 %): 0 notices, none names Line 4, 0 refused, residual ≤1e-6 everywhere. The branch's own test does the same for sheave-built and sheave-rc2. |
+| Wide scan, 63 set-ups, 31,138 edits | held 31,136, said 2, moved and silent 0, refused 0, wrong words 0. Max residual over every accepted pose 7.7e-9 mm (axis-drift Ø32.5); none over 1e-6. |
+| Accepted into a pose that misses its dimension? | None found. Differential (2,732 edits, every file in the list at x0.9/x1.1): max residual 9.3e-7 (the same poses as v0.34, ≤1e-9 apart); the scan above 7.7e-9. |
+| Refused here, accepted on main? | None. Against the v0.34 baseline (whose refusals match main's fixture, 264): FULL same 2,120, UNDER same 259, both refused 351, refused→accepted 2, accepted→refused 0, moved 0. |
+| CPU | 55.7 s against v0.34's 52.3 s on the same 2,732 edits (+6.6 %), measured while the model suite ran beside it, so an upper bound; the retry runs only after a tolerance refusal. |
+| fully-fixed-edits.tsv | Two rows changed, both channel sketch 3 dim 12 (Point 6 to Vertical axis) at x1.1 and x0.9: from "exceeds the absolute tolerance" to a pose. Better, not merely different: the poses meet 13.2 and 10.8 to 2.7e-8 mm (residual 2.7e-8); the refusal count goes 264→262. The new rows are written at 9 decimals where their neighbours use the shortest form, which is only the writer's format. |
+| Solver share while the part moves | Sheave Sketch 2 with a drawn vertical centreline (Line 6) 5 mm from point 1, rim 80→100 so the projection Line 4 grows ±40→±50 in the same step, then the 5 mm typed as 6: the notice says "Line 6, a centreline, moved 1 mm", and the centreline moved 1.000000000 from the supplied pose. Line 4 is never named. Typed 5.0000004 (a 0.4 µm move): silent. Undo/Redo/Undo each give one notice for that step, back/forward/back. |
+| Labels | Radius to a centreline: "Radius Point 1 to Line 5 = 10 mm" (list and panel share `sketch_constraint_name`; the panel adds "Measure as Radius"). Diameter to a centreline: "Diameter 1 = Ø40 mm". To the same line left drawn: "Distance …". To a rectangle side: "Distance …". Point to point: "Distance 1". A projected offset on the sheave stays "Distance". |
+
+### Findings
+
+- S1 (minor, not a regression): a radius to the sketch's own Vertical axis reads "Distance Point 1 to Vertical axis = 10 mm" while the panel offers "Measure as: Radius" for it (`sketch_axis_measure` is Some(false)). The guide is excluded on purpose in the label (`!self.guides.contains(&c)`), so the list and the panel disagree on what it is. Main read "Distance" for all of them.
+- Nothing else. No loss of work, no wrong part or number confirmed.
+
+### Model tests with SOLID_SKETCH_COMPARE=1
+
+Every product test file in `solid-model`: 700 passed, 0 failed, no comparison mismatch printed (a mismatch panics); sketch_anchors took 359 s under the comparison. The run was stopped at 23:04 while it was running my own probes after the product's files. A first run beside the scan probes failed two exact_profiles tests with "the exact build timed out" (pillow block, busy machine); the second run passed all 9 there.
+
+Verdict: Clean. Finished 23:05 PST; the worktree is clean.
