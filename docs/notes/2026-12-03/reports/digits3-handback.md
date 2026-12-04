@@ -165,7 +165,7 @@ every kind of solid by the three base planes against closed forms and through ST
 nothing moved (built vertices against `main`, and a v0.34 file the same bytes); and a
 part on the Right plane in the table of volumes, which has had no witness for this.
 
-## `digits4`, second and third hand-backs, and the split (2026-12-04, 01:22 to 01:55)
+## `digits4`, second and third hand-backs, and the split (2026-12-04, 01:22 to 01:53)
 
 **Second hand-back (01:22, `8ce7ca33`): the one place.** `placed()` in `recipe.rs` turns
 any scale of plus or minus 1 with two axes negated into the equivalent half turn; a
@@ -192,7 +192,7 @@ asserts each cell's box: a wrong turn fails 8 of the 12 Right cells, and the 4 t
 (two drafted Extrudes, two Revolves) never go through the plane's frame. Not done: 42 of
 the 64 saved files with a Right-plane feature; the words if `placed()` refuses.
 
-**The architect's split (01:55).** The Right-plane repair is clean by its review and its
+**The architect's split (01:53).** The Right-plane repair is clean by its review and its
 product code has not changed since (`recipe.rs` is the same at `8ce7ca33` and at
 `a7cdff5b`). It is on a branch of its own, `digits4a` (`18b5da9a`, in
 `.worktrees/reviewA`): `recipe.rs`, the plane table with its boxes asserted, the turned
