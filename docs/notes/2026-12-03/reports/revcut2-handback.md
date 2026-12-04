@@ -85,3 +85,14 @@ the `revolve_cut` model tests were rerun (8 passed).
 **Shared file I touched:** `references.rs`.
 
 Held for the same reviewer again (review K).
+
+**Reviewed again before its merge** (review K, 23:06 to 23:41): clean, every volume the
+hand figure, every refusal's words true; the probes not run the first time were run. It
+named the one conflict the merge would have (with the sketch's repairs, in
+`build_snapshot`) and which side to keep. Left as known: a cut reaches only the one
+part; an ordinary drawn line is taken as the axis without a question when it is the only
+one; one refusal's words (the profile on the far side of the axis).
+
+**Merged by the architect on 2026-12-04 at 00:04** (`2a73c79c`), the conflict resolved as
+the reviewer said: the two allocator lines and `adopt_staged`/`adopt_allocators` kept, the
+removed field and its function dropped.

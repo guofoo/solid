@@ -52,3 +52,29 @@ as a message; the rulings in short.
 
 Running at 19:30, five in all: `revcut2`, `delete3`, `digits3`, `fixh3` (Claude),
 `sketch8` (Codex). Load 18 at 19:27.
+
+## Added on 2026-12-04 at 00:30: the Hole's pattern copy, the ruling on a row whose copies all miss
+
+`hole3` (a new Claude engineer, `.worktrees/v017`; brief `hole3-brief.md`) handed back
+"No" after building the rule for a copy with nothing to cut, because two earlier demos
+(v0.11, v0.16) and one model test expect a copy off the part to fail the whole row, and
+it asked before changing them. What it found on the designer's case: the copy at 90
+degrees lands in Hole 2; its drill found its start where the axis first meets material,
+the far wall of the bore, went through the hub there, found no void, and the whole
+pattern was refused. Beyond the case: a Blind copy over an existing hole used to be
+drilled into the far wall, a wrong part with nothing said.
+
+The ruling sent back: **a repeater builds what cuts, says what it left out, and fails
+only when it made nothing.** A row that repeats a cut builds every copy that has
+something to remove and leaves out one that has not (in a void, off the part, no gap for
+Up to Next), saying how many of how many cut and which did not and why. If none of the
+row's own copies cuts (the seed not counted), the row has made nothing: it is failed with
+the true reason and passes its body on, as before; so a Mirror whose one copy lands off
+the part still fails. An earlier demo's or test's expectation is changed only where this
+rule changes the outcome, and each change is listed with its old and new words.
+
+Also started at 00:06: `draft2` (a new Claude engineer, `.worktrees/v015`; brief
+`draft2-brief.md`: a typed value is dropped when another control changes what its field
+means; the reviewer's N4, End going back to Blind) and `digits4` (the digits' engineer,
+`.worktrees/v019`: which of the bracket's three volumes is right; whether a mirrored body
+is measured wrong; the approximate Mirror's digits).

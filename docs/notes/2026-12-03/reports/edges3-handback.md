@@ -115,3 +115,8 @@ target built. App and engine tests: 1,289 passed, 0 failed. `demos/v0.34.sh` pas
 - **A part that did not build:** one test; Edges says so and no click changes the set.
 
 **Left:** a part that is approximate to the end; this is in the known problems.
+
+**`edges4` reviewed twice before its merge** (review L: `../review-l-edges4-before-merge.md`,
+clean on every fault put back, one regression; `../review-l-edges4-second-round.md`,
+clean). **Merged by the architect on 2026-12-04 at 00:04** (`b966b69e`; one conflict, the
+changelog's known problems).
