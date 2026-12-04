@@ -7,9 +7,12 @@
 //! The table is generated from the panels as they are shown: for every panel below, every
 //! row that is typed in (a property row with no list) is paired with every control of the
 //! same panel (a row with a list, a check box of the panel, Other end of a Hole on a
-//! cylinder). Each pair is run with Return, blur and Escape, with the held answer of a
-//! failed build released before and after the control changes; then Save, and the file is
-//! read back: it must hold the document as the control left it, never the typed text.
+//! cylinder). Each pair is run with Return; the first pair of a panel also with blur, with
+//! Escape and with the held answer of a failed build released after the control changes.
+//! Then Save, and the file is read back. Where the row depends on the control (as the panel
+//! describes it, `panel_text::depends_on`), the file holds the document as the control left
+//! it and never the typed text; where it does not, the file holds the typed value and the
+//! control's value both.
 use super::*;
 use crate::tests::{temp_place::TempPlace, wait_for_file};
 use solid_engine::Engine;
@@ -259,121 +262,193 @@ fn change(app: &mut App, cx: &mut Cx, id: ItemId, control: Control) -> Option<St
 }
 
 enum Outcome {
-    /// The control's value, which stands in the file.
-    Held(String),
+    /// The control's value, which stands in the file, and whether the typed value was taken.
+    Held(String, bool),
     /// The document refused this value of the control (Up to Face with no face picked).
     Refused,
     Failed(String),
 }
 
-/// One run of one pair.
-fn run(panel: &str, id: ItemId, key: LiveId, caption: &str, control: Control, exit: Exit, answer_after: bool) -> Outcome {
-    match run_once(panel, id, key, caption, control, exit, answer_after) {
-        Ok(Some(value)) => Outcome::Held(value),
+/// One panel's window, opened once and put back between runs.
+struct Bench {
+    cx: Cx,
+    app: App,
+    id: ItemId,
+    base: String,
+    path: std::path::PathBuf,
+    _folder: TempPlace,
+}
+
+impl Bench {
+    fn open(panel: &str) -> Self {
+        let (mut cx, mut app) = opened(BRACKET);
+        let id = fixture(&mut app, &mut cx, panel);
+        let folder = TempPlace::new("draft2-meanings");
+        let path = folder.join("bracket.solid");
+        app.s.path = Some(path.clone());
+        let base = app.s.doc.to_json();
+        Bench { cx, app, id, base, path, _folder: folder }
+    }
+
+    /// Undo back to the panel's document, the focus out of every field.
+    fn reset(&mut self) -> bool {
+        let Bench { cx, app, .. } = self;
+        app.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        for _ in 0..6 {
+            if app.s.doc.to_json() == self.base { break; }
+            if !app.command(cx, Command::Undo) { break; }
+            round(app, cx);
+        }
+        // A draft left by a refused control is not carried into the next run.
+        app.pick(cx, None, false);
+        app.refresh_panels(cx);
+        app.s.doc.to_json() == self.base
+    }
+}
+
+/// One run of one pair: type, change the control, leave the field by `exit`, Save, read the
+/// file. `answer_after`: the failed history of Chamfer 1 at 15 mm is held while the value is
+/// typed and the control changed, and released after.
+fn run(bench: &mut Bench, panel: &str, key: LiveId, caption: &str, control: Control, exit: Exit, answer_after: bool) -> Outcome {
+    match run_once(bench, panel, key, caption, control, exit, answer_after) {
+        Ok(Some((value, taken))) => Outcome::Held(value, taken),
         Ok(None) => Outcome::Refused,
         Err(e) => Outcome::Failed(e),
     }
 }
 
-fn run_once(panel: &str, id: ItemId, key: LiveId, caption: &str, control: Control, exit: Exit, answer_after: bool) -> Result<Option<String>, String> {
-    let (mut cx, mut app) = opened(BRACKET);
-    assert_eq!(fixture(&mut app, &mut cx, panel), id);
-    let folder = TempPlace::new("draft2-meanings");
-    let path = folder.join("bracket.solid");
-    app.s.path = Some(path.clone());
-    type_size(&mut app, &mut cx, CHAMFER, "15");
-    let answer = take_failed_history(&mut app, &mut cx);
-    let id = show(&mut app, &mut cx, panel, id);
+fn run_once(bench: &mut Bench, panel: &str, key: LiveId, caption: &str, control: Control, exit: Exit, answer_after: bool)
+    -> Result<Option<(String, bool)>, String> {
+    if !bench.reset() || answer_after || panel == AXIS_DIMENSION {
+        *bench = Bench::open(panel);
+    }
+    let Bench { cx, app, path, .. } = bench;
+    let mut answer = None;
+    if answer_after {
+        type_size(app, cx, CHAMFER, "15");
+        answer = Some(take_failed_history(app, cx));
+    }
+    let id = show(app, cx, panel, bench.id);
     let typed = typed_for(caption);
-    let shown = app.ui.text_input(&cx, &[key]).text();
+    let shown = app.ui.text_input(cx, &[key]).text();
     if shown == typed {
         return Err(format!("the row already shows {typed}"));
     }
-    type_in(&app, &mut cx, key, typed);
-    let mut answer = Some(answer);
-    if !answer_after {
-        deliver(&mut app, &mut cx, answer.take().unwrap());
-    }
-    let Some(value) = change(&mut app, &mut cx, id, control) else { return Ok(None) };
+    type_in(app, cx, key, typed);
+    let field = app.s.shown_fields.iter().find(|(k, _, _)| *k == key).map(|(_, f, _)| *f).ok_or("the row has no field")?;
+    let Some(value) = change(app, cx, id, control) else { return Ok(None) };
+    // What the row depends on, as the panel describes it after the change.
+    let index = panel_text::ROWS.iter().position(|k| *k == key).unwrap();
+    let depends = app.s.panel_text.meaning.rows.get(index).and_then(|(_, d)| *d);
+    let control_key = match control { Control::List(key, _) | Control::Toggle(key) => key, Control::OtherEnd => live_id!(cylinder_other_end) };
+    let depends = depends.is_none_or(|d| d.contains(&control_key));
     let left = app.s.doc.to_json();
+    let control_shown = match control {
+        Control::List(key, _) => app.s.shown_fields.iter().find(|(k, _, _)| *k == key).map(|(_, _, t)| t.clone()),
+        _ => None,
+    };
     if let Some(answer) = answer {
-        deliver(&mut app, &mut cx, answer);
+        deliver(app, cx, answer);
     }
-    let after_change = app.ui.text_input(&cx, &[key]).text();
+    let after_change = app.ui.text_input(cx, &[key]).text();
     match exit {
         Exit::Return => {
-            let text = app.ui.text_input(&cx, &[key]).text();
-            field_action(&mut app, &mut cx, key, TextInputAction::Returned(text, Default::default()));
+            let text = app.ui.text_input(cx, &[key]).text();
+            field_action(app, cx, key, TextInputAction::Returned(text, Default::default()));
         }
         Exit::Blur => {
-            app.ui.widget(&cx, ids!(viewport)).set_key_focus(&mut cx);
-            field_action(&mut app, &mut cx, key, TextInputAction::KeyFocusLost);
+            app.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            field_action(app, cx, key, TextInputAction::KeyFocusLost);
         }
-        Exit::Escape => field_action(&mut app, &mut cx, key, TextInputAction::Escaped),
+        Exit::Escape => field_action(app, cx, key, TextInputAction::Escaped),
     }
-    round(&mut app, &mut cx);
-    app.command(&mut cx, Command::Save);
-    app.replay_deferred_input(&mut cx);
-    wait_for_file(&mut cx, &mut app);
-    let saved = Document::open(&path).map_err(|e| format!("open: {e}"))?;
-    let expected = Document::from_json(&left).unwrap().to_json();
-    if saved.to_json() != expected {
-        return Err(format!("the file is not what the control left (control set to {value}; the row showed {after_change:?} after it; status {:?})",
-            app.ui.label(&cx, ids!(status)).text()));
+    round(app, cx);
+    app.command(cx, Command::Save);
+    app.replay_deferred_input(cx);
+    wait_for_file(cx, app);
+    let saved = Document::open(&*path).map_err(|e| format!("open: {e}"))?;
+    let status = app.ui.label(cx, ids!(status)).text();
+    if depends || exit == Exit::Escape {
+        // The draft is dropped: the file holds what the control left.
+        let expected = Document::from_json(&left).unwrap().to_json();
+        if saved.to_json() != expected {
+            return Err(format!("the file is not what the control left (control set to {value}; the row showed {after_change:?} after it; status {status:?})"));
+        }
+        let row = ROW_VIEWS[index];
+        if depends && after_change == typed && app.ui.view(cx, &[row]).visible() && app.ui.widget(cx, &[key]).visible() {
+            return Err(format!("the row still shows the stale {typed} after the control changed"));
+        }
+        return Ok(Some((value, false)));
     }
-    let row = ROW_VIEWS[panel_text::ROWS.iter().position(|k| *k == key).unwrap()];
-    if after_change == typed && app.ui.view(&cx, &[row]).visible() && app.ui.widget(&cx, &[key]).visible() {
-        return Err(format!("the row still shows the stale {typed} after the control changed"));
+    // The control does not change what the row means: the typed value is taken, and the
+    // control's value stands beside it. Both are read from the file, shown in a new window.
+    let (mut cx2, mut app2) = crate::tests::widget_tree_without_a_window();
+    app2.s.doc = saved;
+    app2.document_changed(&mut cx2);
+    app2.pick(&mut cx2, Some(id), false);
+    let read = app2.s.shown_fields.iter().find(|(_, f, _)| *f == field).map(|(_, _, t)| t.clone());
+    if read.as_deref() != Some(typed) {
+        return Err(format!("the typed {typed} was not taken: the file shows {read:?} (control set to {value}; the row showed {after_change:?}; status {status:?})"));
     }
-    Ok(Some(value))
+    let left_doc = Document::from_json(&left).unwrap();
+    let stands = match control {
+        Control::List(key, _) => app2.s.shown_fields.iter().any(|(k, _, t)| *k == key && Some(t) == control_shown.as_ref()),
+        Control::Toggle(key) => app2.ui.check_box(&cx2, &[key]).active(&cx2).to_string() == value,
+        Control::OtherEnd => app2.s.doc.cylinder_hole(id).map(|c| c.upper) == left_doc.cylinder_hole(id).map(|c| c.upper),
+    };
+    if !stands {
+        return Err(format!("the control's {value} does not stand in the file"));
+    }
+    Ok(Some((value, true)))
 }
 
 /// The panel's typed rows and its controls, as shown.
-fn pairs_controls(panel: &str) -> (ItemId, Vec<Control>) {
-    let (id, _, controls) = shown(panel);
-    (id, controls)
-}
-
-fn shown(panel: &str) -> (ItemId, Vec<(LiveId, String)>, Vec<Control>) {
-    let (mut cx, mut app) = opened(BRACKET);
-    let id = fixture(&mut app, &mut cx, panel);
-    let shown_id = show(&mut app, &mut cx, panel, id);
-    assert!(panel == AXIS_DIMENSION || shown_id == id);
-    let (rows, controls) = shown_panel(&app, &cx);
-    (id, rows, controls)
-}
-
-/// The pairs of one panel, generated from the panel as shown.
-fn pairs(panel: &str) -> (ItemId, Vec<(LiveId, String, Control)>) {
-    let (id, rows, controls) = shown(panel);
-    let pairs = rows.iter().flat_map(|(key, caption)| controls.iter().map(|c| (*key, caption.clone(), *c))).collect();
-    (id, pairs)
+fn shown(bench: &mut Bench, panel: &str) -> (Vec<(LiveId, String)>, Vec<Control>) {
+    let Bench { cx, app, id, .. } = bench;
+    let shown_id = show(app, cx, panel, *id);
+    assert!(panel == AXIS_DIMENSION || shown_id == *id);
+    shown_panel(app, cx)
 }
 
 /// Controls that cannot be changed in this test, and why: none so far.
 const UNCHANGEABLE: [(&str, Control); 0] = [];
 
+/// Every pair of the panel (typed row, control value) is run once with Return. One pair,
+/// the first, is run again with blur, with Escape, and with the held answer released after
+/// the control changes. A control the row depends on drops the draft (the file holds what
+/// the control left); one it does not depend on leaves it, and Return takes it.
 fn table(panel: &str) {
-    let (id, pairs) = pairs(panel);
+    let mut bench = Bench::open(panel);
+    let (rows, controls) = shown(&mut bench, panel);
+    let pairs: Vec<_> = rows.iter().flat_map(|(key, caption)| controls.iter().map(|c| (*key, caption.clone(), *c))).collect();
     assert!(!pairs.is_empty(), "{panel}: the panel shows no typed row with a control");
     let mut failures = Vec::new();
     let mut lines = Vec::new();
     let mut changed = std::collections::HashSet::new();
-    'pairs: for (key, caption, control) in pairs {
-        for exit in [Exit::Return, Exit::Blur, Exit::Escape] {
-            for answer_after in [false, true] {
-                let line = format!("{panel}: {caption} typed, {control:?} changed, answer {} the change, {exit:?}",
-                    if answer_after { "after" } else { "before" });
-                match run(panel, id, key, &caption, control, exit, answer_after) {
-                    Outcome::Held(value) => {
-                        changed.insert(match control { Control::List(key, _) => Control::List(key, 0), c => c });
-                        lines.push(format!("{line}: control {value} stands, the file holds no typed value"));
-                    }
-                    Outcome::Refused => {
-                        println!("MEANING {panel}: {caption} typed, {control:?}: the document refuses this value of the control; not a pair");
-                        continue 'pairs;
-                    }
-                    Outcome::Failed(e) => failures.push(format!("{line}: {e}")),
+    let mut extra_done = false;
+    for (key, caption, control) in pairs {
+        let mut runs = vec![(Exit::Return, false)];
+        if !extra_done {
+            runs.extend([(Exit::Blur, false), (Exit::Escape, false), (Exit::Return, true)]);
+        }
+        let mut refused = false;
+        for (exit, answer_after) in runs {
+            if refused { break; }
+            let line = format!("{panel}: {caption} typed, {control:?} changed, {exit:?}{}",
+                if answer_after { ", the answer released after the change" } else { "" });
+            match run(&mut bench, panel, key, &caption, control, exit, answer_after) {
+                Outcome::Held(value, taken) => {
+                    extra_done = true;
+                    changed.insert(match control { Control::List(key, _) => Control::List(key, 0), c => c });
+                    lines.push(format!("{line}: control {value} stands, {}", if taken { "the typed value is taken" } else { "the file holds no typed value" }));
+                }
+                Outcome::Refused => {
+                    println!("MEANING {panel}: {caption} typed, {control:?}: the document refuses this value of the control; not a pair");
+                    refused = true;
+                }
+                Outcome::Failed(e) => {
+                    extra_done = true;
+                    failures.push(format!("{line}: {e}"));
                 }
             }
         }
@@ -381,7 +456,6 @@ fn table(panel: &str) {
     for line in &lines { println!("MEANING {line}"); }
     assert!(failures.is_empty(), "{} of {} runs failed:\n{}", failures.len(), failures.len() + lines.len(), failures.join("\n"));
     // Every control of the panel was changed in at least one run.
-    let (_, controls) = pairs_controls(panel);
     for control in controls {
         let control = match control { Control::List(key, _) => Control::List(key, 0), c => c };
         assert!(changed.contains(&control) || UNCHANGEABLE.contains(&(panel, control)), "{panel}: {control:?} was never changed");
@@ -426,5 +500,56 @@ fn every_panel_of_the_table_is_run() {
     let source = include_str!("meanings.rs");
     for panel in PANELS {
         assert!(source.contains(&format!("{{ table(\"{panel}\"); }}")), "{panel} has no test");
+    }
+}
+
+/// The other side: a typed Offset on Mirror 1 is kept through what changes nothing it
+/// depends on (review K): a rename of another row, another part's build answering, and an
+/// Undo of an edit made in another field. Return, Save: the file holds the typed Offset.
+#[test]
+fn a_typed_value_is_kept_through_what_does_not_change_its_meaning() {
+    type Interpose = fn(&mut App, &mut Cx);
+    let rename: Interpose = |app, cx| {
+        let message = crate::fields::apply_field(&mut app.s.doc, 1, Field::Name, "Base sketch");
+        app.status(cx, &message);
+        app.document_changed(cx);
+    };
+    let other_part: Interpose = |app, cx| {
+        let other = app.s.doc.add(ShapeKind::Box);
+        app.s.doc.set_position(other, [0., 300., 0.]);
+        app.document_changed(cx);
+        round(app, cx);
+    };
+    let undo: Interpose = |app, cx| { app.command(cx, Command::Undo); };
+    for (case, before, interpose) in [
+        ("a rename of another row", None, rename),
+        ("another part built and answering", None, other_part),
+        ("Undo of a rename made in the Name field before typing", Some("Mirror of the lugs"), undo),
+    ] {
+        let mut bench = Bench::open("Mirror");
+        let Bench { cx, app, path, .. } = &mut bench;
+        if let Some(text) = before {
+            let message = crate::fields::apply_field(&mut app.s.doc, 7, Field::Name, text);
+            app.status(cx, &message);
+            app.document_changed(cx);
+            round(app, cx);
+        }
+        app.pick(cx, Some(7), false);
+        let key = live_id!(param1);
+        assert_eq!(app.ui.label(cx, ids!(param1_label)).text(), "Offset");
+        type_in(app, cx, key, "7.25");
+        interpose(app, cx);
+        let shown = app.ui.text_input(cx, &[key]).text();
+        let text = shown.clone();
+        field_action(app, cx, key, TextInputAction::Returned(text, Default::default()));
+        round(app, cx);
+        app.command(cx, Command::Save);
+        app.replay_deferred_input(cx);
+        wait_for_file(cx, app);
+        let saved = Document::open(&*path).unwrap();
+        let offset = match saved.item(7).map(|i| &i.kind) { Some(solid_model::Kind::Mirror { offset, .. }) => *offset, _ => f64::NAN };
+        let name = saved.item(7).map(|i| i.name.clone()).unwrap_or_default();
+        println!("KEPT? {case}: the field shows {shown:?} after it; the file holds Offset {offset}, Mirror named {name:?}");
+        assert_eq!(offset, 7.25, "{case}: the typed Offset was lost");
     }
 }

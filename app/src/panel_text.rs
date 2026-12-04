@@ -11,18 +11,58 @@ pub(crate) enum Binding {
 }
 
 /// A typed value belongs to the field as it was when typed (draft2). What a property row
-/// means is set by the panel's own description of itself: the caption of every row (which
-/// rows there are, and what each is called), the value of every row chosen from a list
-/// (`field_choices`: End, a Hole's Kind, Size and depth rule, an Axis, a Plane, Measure as)
-/// and of every check box the panel shows, and the end a cylinder's Hole is measured from.
-/// When any of these other than the row's own value changes, the row's binding changes, so
-/// `publish_panel_text` drops the draft and shows what is now true; a later Return, blur or
-/// Escape then commits nothing stale. This is the one place a draft is dropped for that.
+/// means is set by the controls of its panel that it depends on (`depends_on`): a row chosen
+/// from a list (End, a Hole's Kind and screw Size, an Axis, a Plane, Measure as), a check box,
+/// or the end a cylinder's Hole is measured from. When one of those changes, the row's
+/// binding changes, so `publish_panel_text` drops the draft and shows what is now true; a
+/// later Return, blur or Escape then commits nothing stale. A control the row does not depend
+/// on leaves the draft alone, and Return commits it. A row that names no dependency falls back
+/// to the whole panel: every caption and every control but itself. This is the one place a
+/// draft is dropped for that.
 #[derive(Default, Clone, PartialEq, Debug)]
 pub(crate) struct Meaning {
-    pub(crate) captions: Vec<String>,
+    /// Each row's caption and what it depends on (None: the whole panel), in row order.
+    pub(crate) rows: Vec<(String, Option<&'static [LiveId]>)>,
     /// Each control by its widget's key, and its value as shown.
     pub(crate) controls: Vec<(LiveId, String)>,
+}
+
+const ROW_0: LiveId = live_id!(param0);
+const BOTH: LiveId = live_id!(both_sides);
+const REVERSE: LiveId = live_id!(reverse_direction);
+const OTHER_END: LiveId = live_id!(cylinder_other_end);
+
+/// The controls of its panel that a row depends on: those that change what the row means or
+/// whether it applies. `None` is a row whose dependencies are not written down here; it is
+/// taken to depend on the whole panel. `extrusion` is a Cut or a boss on a part (End in the
+/// first row), `radial` a Hole on a cylinder.
+pub(crate) fn depends_on(kind: &solid_model::Kind, field: Field, extrusion: bool, radial: bool) -> Option<&'static [LiveId]> {
+    use solid_model::{Kind, PatternKind};
+    const END_2: LiveId = live_id!(param2);
+    const KIND: LiveId = live_id!(param4);
+    const SIZE: LiveId = live_id!(param5);
+    if extrusion {
+        return match field {
+            Field::ExtrusionEnd => Some(&[BOTH]),
+            Field::Size(1) => Some(&[ROW_0, BOTH, REVERSE]),
+            _ => None,
+        };
+    }
+    match (kind, field) {
+        (Kind::Extrude { .. }, Field::ExtrusionEnd) => Some(&[BOTH]),
+        (Kind::Extrude { .. }, Field::Size(0)) => Some(&[END_2, BOTH, REVERSE]),
+        (Kind::Extrude { .. }, Field::Size(1)) => Some(&[END_2, BOTH]),
+        // A Hole's sizes are preset by its kind and screw size.
+        (Kind::Hole { .. }, Field::Size(0 | 6 | 7)) => Some(&[KIND, SIZE]),
+        (Kind::Hole { .. }, Field::Size(2 | 3)) if radial => Some(&[OTHER_END]),
+        (Kind::Pattern { pattern: PatternKind::Linear { .. } | PatternKind::LinearGrid { .. }, .. }, Field::Size(1 | 2)) => Some(&[]),
+        (Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. }, Field::Size(4 | 5)) => Some(&[live_id!(pattern_second)]),
+        (Kind::Revolve { .. }, Field::Size(0)) => Some(&[live_id!(param1)]),
+        (Kind::Mirror { .. }, Field::Size(1)) => Some(&[ROW_0]),
+        (Kind::Fillet { .. } | Kind::Chamfer { .. }, Field::Size(0)) => Some(&[]),
+        (Kind::Sketch(_), Field::Dimension(_)) => Some(&[live_id!(param1)]),
+        _ => None,
+    }
 }
 
 /// The check boxes of the properties panel, each a control of the rows beside it.
@@ -50,18 +90,33 @@ pub(crate) const ROWS: [LiveId; 8] = [
 ];
 
 impl Meaning {
-    /// What the row `key` means: every caption and every control but the row itself. A field
-    /// outside the rows (a name, a placement, a density) has no control and means itself.
+    /// What the row `key` means: its caption and the controls it depends on, or, for a row
+    /// that names none, every caption and every control but the row itself. A field outside
+    /// the rows (a name, a placement, a density) has no control and means itself.
     pub(crate) fn of(&self, key: LiveId) -> u64 {
         use std::hash::{Hash, Hasher};
-        if !ROWS.contains(&key) {
+        let Some(index) = ROWS.iter().position(|row| *row == key) else {
             return 0;
-        }
+        };
         let mut hasher = std::hash::DefaultHasher::new();
-        self.captions.hash(&mut hasher);
-        for (control, value) in self.controls.iter().filter(|(control, _)| *control != key) {
-            control.0.hash(&mut hasher);
-            value.hash(&mut hasher);
+        let depends = self.rows.get(index).and_then(|(_, depends)| *depends);
+        match depends {
+            Some(depends) => {
+                self.rows[index].0.hash(&mut hasher);
+                for (control, value) in self.controls.iter().filter(|(control, _)| depends.contains(control)) {
+                    control.0.hash(&mut hasher);
+                    value.hash(&mut hasher);
+                }
+            }
+            None => {
+                for (caption, _) in &self.rows {
+                    caption.hash(&mut hasher);
+                }
+                for (control, value) in self.controls.iter().filter(|(control, _)| *control != key) {
+                    control.0.hash(&mut hasher);
+                    value.hash(&mut hasher);
+                }
+            }
         }
         hasher.finish()
     }

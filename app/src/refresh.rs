@@ -489,7 +489,9 @@ impl App {
             // What the panel says each row means, before any row is shown (draft2).
             let kind = field_choices::field_kind(&self.s.doc, item.id).unwrap_or(&item.kind);
             let meaning = panel_text::Meaning {
-                captions: params.iter().map(|(caption, _)| caption.to_string()).collect(),
+                rows: params.iter().zip(&targets).map(|((caption, _), (target, _))| {
+                    (caption.to_string(), panel_text::depends_on(kind, *target, extrusion.is_some(), radial.is_some()))
+                }).collect(),
                 controls: targets.iter().zip(panel_text::ROWS)
                     .filter(|((target, _), _)| field_choices::Choices::for_field(kind, *target).is_some())
                     .map(|((_, value), key)| (key, value.clone()))
