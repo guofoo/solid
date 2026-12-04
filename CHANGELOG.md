@@ -34,6 +34,37 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+**Delete: a part keeps its body, and Delete says what it removed**
+
+- After any Delete a part has the body its remaining rows make. **Delete Union 1 only** on
+  the eighth by-hand session's plate now leaves the plate, its slot and its fillets built
+  (35,280 mm³); the Hole whose points stood on the bosses fails with its sketch and says where
+  to press ("Select Sketch 4, press Edit Sketch, click the lost curve and press Release
+  Reference ..."), and the Chamfer on the bosses fails with Use Pick. Before, every later
+  feature read "(waiting for Sketch 4)" for good and the part had no body.
+- **The repair works.** Edit Sketch on a sketch whose part edge is gone says, as it opens,
+  to click the lost curve and press Release Reference, or Shift-click a new edge and press
+  Replace Reference. Released, the holes are drilled again and nothing is failed but what
+  stood on the bosses alone.
+- **The view no longer draws what the part no longer has.** A part whose Hole lost its
+  points, or whose Rib failed, kept drawing its last body; it now draws what was built.
+- **A sketch on a failed finish's face does not wait.** A failed finish passes its body on
+  (N-050), and a sketch or a plane on it stands on that body, as when the finish is deleted:
+  after **Delete 6** the slot's sketch no longer reads "(waiting for Rib 1)".
+- **Delete ... only** is offered only where what is left behind can be repaired: a sketch or
+  a plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole (Use
+  Pick). A "(fixed)" sketch whose body went stays fixed where it is, on no part.
+- The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
+  is, whenever its feature is taken out of a part that stays (with the question or without);
+  it goes with the part when the whole part goes, and when it is itself built on what goes.
+- **What Delete says it removed is what it removed.** A Loft, a Sweep, an Extrude or a
+  Revolve deleted without a question takes its own sketches, and the receipt names them:
+  "Deleted Loft 1 with Sketch 1 and Sketch 2".
+- A Hole on a round face is named when a Cut on a tool's own branch may make the end it is
+  measured from (it moved 4 mm in silence before).
+- An edge projected from the inner body of an Intersect stays on that body when the
+  Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -46,6 +77,8 @@ check and one more hour of the reviewer.
   independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
+- The bar does not say beforehand that a later feature with no reference to the deleted row
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
@@ -146,8 +179,7 @@ check and one more hour of the reviewer.
 - Delete does not say beforehand which later features may fail: a feature that picked its
   edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
-  is deleted on its own (as before); it goes with the feature when the feature goes as
-  something built on another row.
+  is taken out of a part that stays (rule since v0.34.1, with the question or without).
 - A Hole on a round face is named whenever a feature between the face's maker and the Hole
   goes, also when that feature makes neither end (which end it makes is known only after a
   build), and **Delete ... only** is then not offered: the Hole would be measured from

@@ -54,6 +54,13 @@ impl Document {
         while let Some(id) = supports.pop() {
             if !seen.insert(id) { continue; }
             if let Some(row) = result.rows.get(&id).filter(|row| row.mesh.is_none() && row.failure.is_some()) {
+                // A failed finish passes its body on (N-050): what stands on it stands on that
+                // body, as when the finish is deleted (v0.34.1, decision N-097).
+                if let Some(stock) = self.item(id).and_then(|i| i.stock_input())
+                    .filter(|_| result.omitted.contains(&id)) {
+                    supports.push(stock);
+                    continue;
+                }
                 return Some(row.waiting_for.unwrap_or(id));
             }
             if let Some(support) = self.item(id).filter(|i| i.reference_plane().is_some()) {
@@ -146,6 +153,12 @@ impl Document {
                     .is_none()
                     .then_some(row.waiting_for.unwrap_or(i.id))
             });
+            // A Hole's or a Rib's sketch that failed: the feature fails with it and passes its
+            // body on, so the part keeps the body its other rows make (v0.34.1, N-097).
+            let failed_sketch = matches!(item.kind, Kind::Rib { .. } | Kind::Hole { sketch: Some(_), .. })
+                .then(|| inputs.iter().skip(1).find(|i| result.rows.get(&i.id).is_some_and(|r| r.mesh.is_none())))
+                .flatten()
+                .filter(|_| stock.is_some_and(|s| result.rows.get(&s.id).is_some_and(|r| r.mesh.is_some())));
             let cut_or_union = matches!(
                 item.kind,
                 Kind::Combine {
@@ -184,6 +197,11 @@ impl Document {
                 } else {
                     Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
                 }
+            } else if let Some(sketch) = failed_sketch {
+                Err(BuildError::about_feature(&item.name, format_args!(
+                    "its sketch {} failed. Select {}, press Edit Sketch, click the lost curve and press Release Reference (or Shift-click a new edge and press Replace Reference)",
+                    sketch.name, sketch.name
+                )))
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
                 Err(self.waiting_reason(item, id, &result))
