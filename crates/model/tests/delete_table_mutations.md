@@ -4,7 +4,7 @@ Each line is a known fault restored by a small change. The table must fail on th
 run with `DELETE_TABLE_CELLS='<cells>' cargo test --release --offline -p solid-model --test delete_table`.
 `file :: old => new` is the change (the first match). Revert after each.
 
-| Id | The fault (where it was found) | Change | Cells that must fail | Result (2026-12-04, 01:20, branch `delete4` after `delete5`) |
+| Id | The fault (where it was found) | Change | Cells that must fail | Result (2026-12-04, run twice, the second at 02:00 on the table as committed) |
 |---|---|---|---|---|
 | T2 | A tool's subtree not taken with its Cut: a filleted cutter's box stays or goes unnamed (review I, second pass, 2) | `crates/model/src/document/delete_plan.rs :: tree.extend(self.inputs_of(row).into_iter().map(\|i\| i.id));\n                    } => }` (only the first match: the tool's own subtree) | `by FilletedCutter, StoodOn` | caught, 4 cells (Seed, Attachment, PlaneSupport, CylinderEnd by FilletedCutter, StoodOn, All) |
 | T9 | What stays does not keep its place: an Intersect's operand moves (second pass, 9) | `delete_plan.rs :: (item.position, item.rotation) = pose; => let _ = pose;` | `by IntersectTop, First` | caught, 1 cell (Stock by IntersectTop, First, All) |
