@@ -98,6 +98,10 @@ def selected(w, name, field=None):
 # Since v0.33.14 a part drilled across a cylinder is written to two decimals, one with four
 # holes (the kernel's fitted edges where the cylinders cross): within half that step of the
 # hand figure.
+# Since v0.34.1 the hub, whose chamfered rim the keyway cuts (a fitted edge the bound counts),
+# is written to one decimal: within half that step of the hand figure.
+HUB = .06
+
 def exact_volume(w, expected, tolerance=.006):
     def settled(tree):
         value = re.search(r'\bvolume ([0-9.]+) mm3', tree)
@@ -142,7 +146,7 @@ keyway = 6*12.8-3*math.sqrt(bore**2-3**2)-bore**2*math.asin(3/bore)
 raised = stock + 10*(math.pi*(R**2-bore**2)-keyway)
 with opened(hub, 'hub') as w:
     selected(w, 'Chamfer 1')
-    exact_volume(w, stock)
+    exact_volume(w, stock, HUB)
     w.press('Front')
     w.press('Fit')
     front(w, 6, 25, (90,40,90), 20)
@@ -159,7 +163,7 @@ with opened(hub, 'hub') as w:
     w.enter(4, '90')
     w.field(3, '15')
     w.field(4, '90')
-    exact_volume(w, stock-to_bore)
+    exact_volume(w, stock-to_bore, HUB)
     w.press('Iso')
     w.frame('hole-into-bore')
     print(f'ok  2 drilled into the bore, removed {to_bore:.6f} mm³', flush=True)
@@ -172,12 +176,12 @@ with opened(hub, 'hub') as w:
     w.press('Finish Sketch')
     selected(w, 'Hole 2 (M5 tapped)', 'Hole 2')
     w.field(3, '15')
-    exact_volume(w, raised-to_bore)
+    exact_volume(w, raised-to_bore, HUB)
     print(f'ok  3 hub taller by 10 mm, same From end and drill volume', flush=True)
 
     w.enter(4, '0')
     w.field(4, '0')
-    exact_volume(w, raised-to_slot)
+    exact_volume(w, raised-to_slot, HUB)
     w.press('Section')
     w.expect('Section on')
     w.enter(0, 'Top')
@@ -195,7 +199,7 @@ with opened(hub, 'hub') as w:
     w.press('Circular Pattern')
     selected(w, 'Circular Pattern 1')
     w.field(3, '4')
-    exact_volume(w, raised-to_slot-3*to_bore, .06)
+    exact_volume(w, raised-to_slot-3*to_bore, HUB)
     w.press('Section')
     w.expect('Section on')
     w.field(0, 'Top')
@@ -205,7 +209,7 @@ with opened(hub, 'hub') as w:
     w.press('Section')
     w.press('Undo')
     selected(w, 'Hole 2 (M5 tapped)', 'Hole 2')
-    exact_volume(w, raised-to_slot)
+    exact_volume(w, raised-to_slot, HUB)
     print('ok  four copies use the hub axis and each enters its own wall', flush=True)
 saved = json.loads(hub.read_text())
 assert saved['version'] == 38, saved['version']
@@ -213,7 +217,7 @@ last = next(i['hole'] for i in saved['items'] if i['id'] == 10)
 assert last['cylinder'] == {'from_end':15, 'angle':0, 'upper':False}, last
 with opened(hub, 'hub-reopened') as w:
     selected(w, 'Hole 2 (M5 tapped)', 'Hole 2')
-    exact_volume(w, raised-to_slot)
+    exact_volume(w, raised-to_slot, HUB)
 
 cylinder = out/'cylinder.solid'
 cylinder.write_text(json.dumps(dict(format='solid-document', version=1, units='mm', next_id=2,

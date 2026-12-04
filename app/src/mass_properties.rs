@@ -668,3 +668,43 @@ fn a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done
     let made = s.combine_selected(CombineMode::Union);
     assert!(made.starts_with("Union 2 of 2 bodies. Union 2 takes Box 3's density"), "{made}");
 }
+
+/// Review I, third pass, the fifth test to keep (N-088): the numeral the window writes for a
+/// body's volume, against its closed form, for bores crossing square at three scales, thin flat
+/// stock, and the by-hand session's plain bore. Every digit written is true to the step it is
+/// written to, and none is written more than two places coarser than the body's error.
+#[cfg(test)]
+#[test]
+fn the_volume_the_window_writes_is_true_to_its_last_digit() {
+    use solid_engine::{shown_step, BoolMode, Engine, MeshEngine, Outline, Plane, Profile, Solid};
+    use std::f64::consts::PI;
+    let crossing = |lx: f64, ly: f64, lz: f64, r: f64| {
+        let along = |rotation, length: f64| Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r, top_radius: r, height: 2. * length }), position: [0.; 3], rotation };
+        (Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Box { size: [lx, ly, lz] }), tools: vec![along([0., 0., 90.], lx), along([0.; 3], ly)] },
+            lx * ly * lz - PI * r * r * (lx + ly) + 16. * r.powi(3) / 3.)
+    };
+    let bore = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Box { size: [50., 36., 30.] }), tools: vec![Solid::Placed {
+        solid: Box::new(Solid::Extrude { profile: Profile { outlines: vec![Outline::Circle { center: [0., -4.], radius: 10. }] }, plane: Plane::Xy, height: -40., both: false }),
+        position: [0., 0., 20.], rotation: [0.; 3] }] };
+    let mut cases = vec![
+        ("the reviewer's block with bores of 32 (it wrote 1364825.883)", crossing(160., 80., 120., 16.)),
+        ("40 x 20 x 30 with bores of 18 (it wrote 12619.859)", crossing(40., 20., 30., 9.)),
+        ("the same a quarter the size", crossing(10., 5., 7.5, 2.25)),
+        ("four times the size", crossing(640., 320., 480., 64.)),
+        ("the by-hand clamp's plain bore (it wrote 44575.223)", (bore, 54000. - 3000. * PI)),
+    ];
+    for size in [[34567.8987, 0.3211, 30432.1689], [8765.4321, 0.3211, 7532.1854], [39.1234, 12.0023, 2.4321]] {
+        cases.push(("a plate (34567.8987 by 30432.1689 by 0.3211 wrote 337789540)", (Solid::Box { size }, size[0] * size[1] * size[2])));
+    }
+    for (what, (solid, truth)) in cases {
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(mesh.exact, "{what}");
+        let line = BodyMeasures::from_mesh(&mesh, 0.).size_and_volume();
+        let written: f64 = line.split("volume ").nth(1).unwrap().trim_end_matches(" mm3").parse().unwrap();
+        let error = mesh.volume_error().unwrap();
+        let off = (mesh.volume - truth).abs();
+        eprintln!("{what}: writes {written} for {truth:.6} ({line})");
+        assert!((written - truth).abs() <= shown_step(error), "{what}: writes {written} for {truth}");
+        assert!(shown_step(error) <= (100. * shown_step(off)).max(1e-3), "{what}: writes to {} where it is off by {off:.1e}", shown_step(error));
+    }
+}
