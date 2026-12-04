@@ -1,0 +1,107 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.53s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 4 tests
+test sketch_tools::on_curve::tests::review::r_alt ... RULE alt on a part corner: said="Line: click the corners. Return closes the outline" saved=None constraints=0
+ok
+test sketch_tools::on_curve::tests::review::r_chain_corners ... CHAIN edge0 [20.0, -15.0] [-20.0, -15.0]
+CHAIN named Some(([3.4000000000000004, 2.3], [Curve(1), Curve(2)]))
+CHAIN named Some(([0.0, -15.0], [Axis(VerticalAxis), Edge(0, Curve)]))
+CHAIN named Some(([20.0, -15.0], [Edge(0, First)]))
+CHAIN l1=1 l2=2 sp=5; points=[(1, [-10.0, 2.3], false), (2, [10.0, 2.3], false), (3, [3.4, -10.0], false), (4, [3.4, 10.0], false), (5, [19.5, -14.6], false), (6, [20.0, -15.0], true), (7, [-20.0, -15.0], true), (8, [20.0, -15.0], true), (9, [-20.0, -15.0], true), (10, [3.4000000000000004, 2.3], false), (11, [0.0, -15.0], false), (12, [20.0, -15.0], false), (13, [0.0, -1.0], false), (14, [0.0, 1.0], false)]
+CHAIN constraints=["PointOn(10, 1)", "PointOn(10, 2)", "PointOn(11, 3)", "Coincident(12, 8)", "Fix(13)", "Fix(14)", "PointOn(11, 7)"]
+ok
+test sketch_tools::on_curve::tests::review::r_finding3_and_the_rule ... RULE end-vs-curve reach=2 pointer=[12.3, 20.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (12, 20); hold Alt to place it free"
+   saved new=[(5, [12.0, 20.0], false)] cons=["PointOn(5, 1)"]
+RULE end-vs-curve reach=1 pointer=[12.3, 20.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (12, 20); hold Alt to place it free"
+   saved new=[(5, [12.0, 20.0], false)] cons=["PointOn(5, 1)"]
+RULE end-vs-curve reach=0.2 pointer=[12.3, 20.3]: AGREE; said="Point: click to place a point. Each point is a hole position"
+   saved new=[(5, [12.0, 20.0], false)] cons=[]
+RULE crossing-vs-curve reach=2 pointer=[12.3, 20.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the centreline Line 2 where they cross, at (13.2, 20); hold Alt to place it free"
+   saved new=[(5, [13.200000000000001, 20.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE crossing-vs-curve reach=1 pointer=[12.3, 20.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the centreline Line 2 where they cross, at (13.2, 20); hold Alt to place it free"
+   saved new=[(5, [13.200000000000001, 20.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE crossing-vs-curve reach=0.2 pointer=[12.3, 20.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (12.3, 20); hold Alt to place it free"
+   saved new=[(5, [12.3, 20.0], false)] cons=["PointOn(5, 1)"]
+RULE origin-vs-curve reach=2 pointer=[0.3, 0.7]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (0, 0.7); hold Alt to place it free"
+   saved new=[(3, [0.0, 0.7], false)] cons=["PointOn(3, 1)"]
+RULE origin-vs-curve reach=1 pointer=[0.3, 0.7]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (0, 0.7); hold Alt to place it free"
+   saved new=[(3, [0.0, 0.7], false)] cons=["PointOn(3, 1)"]
+RULE origin-vs-curve reach=0.2 pointer=[0.3, 0.7]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (0.3, 0.7); hold Alt to place it free"
+   saved new=[(3, [0.3000000000000007, 0.7], false)] cons=["PointOn(3, 1)"]
+RULE crossing-off-trimmed reach=2 pointer=[20.1, 20.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 2, at (20, 20); hold Alt to place it free"
+   saved new=[(5, [20.0, 20.0], false)] cons=["PointOn(5, 2)"]
+RULE crossing-off-trimmed reach=1 pointer=[20.1, 20.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 2, at (20, 20); hold Alt to place it free"
+   saved new=[(5, [20.0, 20.0], false)] cons=["PointOn(5, 2)"]
+RULE crossing-off-trimmed reach=0.2 pointer=[20.1, 20.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 2, at (20, 20.2); hold Alt to place it free"
+   saved new=[(5, [20.0, 20.2], false)] cons=["PointOn(5, 2)"]
+RULE own-end-0.7-along reach=2 pointer=[9.3, 5.05]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 2, at (10, 5); hold Alt to place it free"
+   saved new=[(3, [10.0, 5.0], false)] cons=["Coincident(3, 2)"]
+RULE own-end-0.7-along reach=1 pointer=[9.3, 5.05]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 2, at (10, 5); hold Alt to place it free"
+   saved new=[(3, [10.0, 5.0], false)] cons=["Coincident(3, 2)"]
+RULE own-end-0.7-along reach=0.2 pointer=[9.3, 5.05]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (9.3, 5); hold Alt to place it free"
+   saved new=[(3, [9.3, 5.0], false)] cons=["PointOn(3, 1)"]
+RULE own-end-0.95-along reach=2 pointer=[9.05, 5.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 2, at (10, 5); hold Alt to place it free"
+   saved new=[(3, [10.0, 5.0], false)] cons=["Coincident(3, 2)"]
+RULE own-end-0.95-along reach=1 pointer=[9.05, 5.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 2, at (10, 5); hold Alt to place it free"
+   saved new=[(3, [10.0, 5.0], false)] cons=["Coincident(3, 2)"]
+RULE own-end-0.95-along reach=0.2 pointer=[9.05, 5.0]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (9, 5); hold Alt to place it free"
+   saved new=[(3, [9.0, 5.0], false)] cons=["PointOn(3, 1)"]
+RULE point-on-farther reach=2 pointer=[5.3, 5.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (5, 5); hold Alt to place it free"
+   saved new=[(5, [5.0, 5.0], false)] cons=["PointOn(5, 1)"]
+RULE point-on-farther reach=1 pointer=[5.3, 5.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (5, 5); hold Alt to place it free"
+   saved new=[(5, [5.0, 5.0], false)] cons=["PointOn(5, 1)"]
+RULE point-on-farther reach=0.2 pointer=[5.3, 5.3]: AGREE; said="Point: click to place a point. Each point is a hole position"
+   saved new=[(5, [5.0, 5.0], false)] cons=[]
+ok
+test sketch_tools::on_curve::tests::review::r_part_cases ... RULE corner-with-line-through reach=2 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the end of the part's Box 1 edge (front / top), at (20, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [20.0, -15.0], false)] cons=["Coincident(5, 3)"]
+RULE corner-with-line-through reach=1 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the end of the part's Box 1 edge (front / top), at (20, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [20.0, -15.0], false)] cons=["Coincident(5, 3)"]
+RULE corner-with-line-through reach=0.2 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1, at (19.7, -15.3); hold Alt to place it free"
+   saved new=[(3, [19.7, -15.3], false)] cons=["PointOn(3, 1)"]
+RULE collinear-longer reach=2 pointer=[-0.370000000000001, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (0, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [0.0, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE collinear-longer reach=1 pointer=[-0.370000000000001, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (0, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [0.0, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE collinear-longer reach=0.2 pointer=[-0.370000000000001, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (-0.37, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [-0.36999999999999744, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE collinear-shorter reach=2 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (14, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [14.0, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE collinear-shorter reach=1 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (14, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [14.0, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE collinear-shorter reach=0.2 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top), at (13.63, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [13.629999999999999, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE crossing-edge-line reach=2 pointer=[13.9, -15.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top) where they cross, at (13.6, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [13.6, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE crossing-edge-line reach=1 pointer=[13.9, -15.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the centreline Line 1 and the part's Box 1 edge (front / top) where they cross, at (13.6, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [13.6, -15.0], false)] cons=["PointOn(5, 1)", "PointOn(5, 2)"]
+RULE crossing-edge-line reach=0.2 pointer=[13.9, -15.2]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the part's Box 1 edge (front / top), at (13.9, -15); hold Alt to place it free"
+   saved new=[(3, [20.0, -15.0], true), (4, [-20.0, -15.0], true), (5, [13.9, -15.0], false)] cons=["PointOn(5, 2)"]
+RULE edge-alone reach=2 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the part's Box 1 edge (front / top), at (14, -15); hold Alt to place it free"
+   saved new=[(1, [20.0, -15.0], true), (2, [-20.0, -15.0], true), (3, [14.0, -15.0], false)] cons=["PointOn(3, 1)"]
+RULE edge-alone reach=1 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the part's Box 1 edge (front / top), at (14, -15); hold Alt to place it free"
+   saved new=[(1, [20.0, -15.0], true), (2, [-20.0, -15.0], true), (3, [14.0, -15.0], false)] cons=["PointOn(3, 1)"]
+RULE edge-alone reach=0.2 pointer=[13.629999999999999, -15.1]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on the part's Box 1 edge (front / top), at (13.63, -15); hold Alt to place it free"
+   saved new=[(1, [20.0, -15.0], true), (2, [-20.0, -15.0], true), (3, [13.629999999999999, -15.0], false)] cons=["PointOn(3, 1)"]
+RULE corner-next-to-sketch-point reach=2 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 1, at (19.5, -15.5); hold Alt to place it free"
+   saved new=[(2, [19.5, -15.5], false)] cons=["Coincident(2, 1)"]
+RULE corner-next-to-sketch-point reach=1 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position. The point goes on Point 1, at (19.5, -15.5); hold Alt to place it free"
+   saved new=[(2, [19.5, -15.5], false)] cons=["Coincident(2, 1)"]
+RULE corner-next-to-sketch-point reach=0.2 pointer=[19.7, -15.3]: AGREE; said="Point: click to place a point. Each point is a hole position"
+   saved new=[(2, [20.0, -15.0], false)] cons=[]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 847 filtered out; finished in 1.87s
+
