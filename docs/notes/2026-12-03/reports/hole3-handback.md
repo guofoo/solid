@@ -122,7 +122,7 @@ fails with "Hole copy 3 does not land on the part", untrue, and copy 2 is not bu
 table had no case of an ordinary Hole on a flat face. By decision N-103 the branch went
 to a fresh engineer (`rulings/hole4-brief.md`).
 
-**Hand-back (`789c9149`, about 04:05):**
+**Hand-back (`789c9149`, about 04:00):**
 
 **Can this be merged: Yes.** The reviewer's case is repaired at the one place that decides
 it, the new table passes, every fault I put back fails it, and the gates are clean. Branch
