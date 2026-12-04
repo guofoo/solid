@@ -1,83 +1,100 @@
-   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
-   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
-   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
-warning: function `loose_curves` is never used
-  --> app/src/features.rs:78:8
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/h3-src/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_side.rs:14:38
    |
-78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
-   |        ^^^^^^^^^^^^
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `R` is never used
+  --> crates/model/tests/l_side.rs:19:7
+   |
+19 | const R: f64 = 22.5;
+   |       ^
    |
    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
 
-warning: `solid` (bin "solid" test) generated 1 warning
-    Finished `release` profile [optimized + debuginfo] target(s) in 8.64s
-     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+warning: constant `BORE` is never used
+  --> crates/model/tests/l_side.rs:20:7
+   |
+20 | const BORE: f64 = 10.;
+   |       ^^^^
 
-running 5 tests
-test edge_edit::tests::l1_add_during_checking_the_edge_the_set_already_holds ... L1 window before v=35982.83185310405 hand=35982.831853071795
-L1 window enter: Fillet 1: 2 edges. Checking its edges on the exact body; click when the part is drawn exactly | 2 edges | lit=0
-L1 window click real FR on preview: Fillet 1 changes its edges on the exact body, which is still being built: click again when it is drawn | 2 edges
-L1 window exact arrives: Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges | lit=2
-L1 window finish: Fillet 1 keeps its 2 edges: nothing changed | saved points=[[20.0, 0.0, 15.0], [0.0, -10.0, -15.0]] names=[Some("Box 1 edge (front / right)"), Some("Box 1 edge (back / bottom)")]
-L1 window build after: Ok(35982.83185310405) hand=35982.831853071795
-L1 window reopened build: Ok(35982.83185310405)
-L1 meshonly before v=35982.83185310405 hand=35982.831853071795
-L1 meshonly enter: Fillet 1: 2 edges. Checking its edges on the exact body; click when the part is drawn exactly | 2 edges | lit=0
-L1 meshonly click real FR on preview: Fillet 1 changes its edges on the exact body, which is still being built: click again when it is drawn | 2 edges
-L1 meshonly exact arrives: Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges | lit=2
-L1 meshonly finish: Fillet 1 keeps its 2 edges: nothing changed | saved points=[[20.0, 0.0, 15.0], [0.0, -10.0, -15.0]] names=[Some("Box 1 edge (front / right)"), Some("Box 1 edge (back / bottom)")]
-L1 meshonly build after: Ok(35982.83185310405) hand=35982.831853071795
-L1 meshonly reopened build: Ok(35982.83185310405)
-ok
-test edge_edit::tests::l2_a_click_during_checking_on_the_edge_lit_at_a_stale_point ... L2 names [Some("Box 2 edge (top / left)"), Some("Box 1 edge (back / bottom)")]
-L2 click-lit v before move=17920.875 after move build=Ok(17920.875)
-L2 preview stored_edges=[Unchecked, Unchecked]
-L2 exact stored_edges=[Found(20, [-12.0, 2.0, 13.5]), Found(7, [0.0, -5.0, -15.0])]
-L2 edge at stale point on exact: Some(22) name Some("Box 2 edge (top / right)")
-L2 click-lit enter: Chamfer 1: 2 edges. Checking its edges on the exact body; click when the part is drawn exactly | 2 edges | lit=0
-L2 click-lit click edge lit at stale point: Chamfer 1 changes its edges on the exact body, which is still being built: click again when it is drawn
-L2 click-lit exact: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges | lit=2
-L2 click-lit finish: Chamfer 1 keeps its 2 edges: nothing changed | saved points=[[-4.0, 2.0, 13.5], [0.0, -5.0, -15.0]] names=[Some("Box 2 edge (bottom / left)"), Some("Box 1 edge (back / bottom)")]
-L2 click-lit build after: Ok(17920.875)
-L2 names [Some("Box 2 edge (top / left)"), Some("Box 1 edge (back / bottom)")]
-L2 none v before move=17920.875 after move build=Ok(17920.875)
-L2 preview stored_edges=[Unchecked, Unchecked]
-L2 exact stored_edges=[Found(20, [-12.0, 2.0, 13.5]), Found(7, [0.0, -5.0, -15.0])]
-L2 edge at stale point on exact: Some(22) name Some("Box 2 edge (top / right)")
-L2 none enter: Chamfer 1: 2 edges. Checking its edges on the exact body; click when the part is drawn exactly | 2 edges | lit=0
-L2 none exact: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges | lit=2
-L2 none finish: Chamfer 1 keeps its 2 edges: nothing changed | saved points=[[-4.0, 2.0, 13.5], [0.0, -5.0, -15.0]] names=[Some("Box 2 edge (bottom / left)"), Some("Box 1 edge (back / bottom)")]
-L2 none build after: Ok(17920.875)
-ok
-test edge_edit::tests::l4_clamp_two_finishes ... L4 r=10 input=42412.524030 chamfer=42349.601075 removed=62.922955 hand two rims=62.923108
-L4 r=10 enter: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges
-L4 r=10 out: Took away edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-L4 r=10 after 1st finish: Chamfer 1 now has 1 edge | v=42381.062552 removed=31.461478 hand one rim=31.461554
-L4 r=10 re-enter: Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 1 edge
-L4 r=10 back: Added edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-L4 r=10 after 2nd finish: Chamfer 1 now has 2 edges | v=42349.601075 same as before=true bytes same=false | points=[[7.416210387924776, 20.708189094244144, -15.0], [-6.65290397924032, 6.534152938535414, 15.0]] names=[Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1")]
-L4 r=10 orig points=[[-6.6529038595789824, 6.534153079844254, 15.0], [7.416210387924776, 20.708189094244144, -15.0]] names=[Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1")]
-L4 r=12 input=38385.789029 chamfer=38310.303662 removed=75.485367 hand two rims=75.490419
-L4 r=12 enter: Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 2 edges
-L4 r=12 out: Took away edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-L4 r=12 after 1st finish: Chamfer 1 now has 1 edge | v=38348.046346 removed=37.742683 hand one rim=37.745209
-L4 r=12 re-enter: Chamfer 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was | 1 edge
-L4 r=12 back: Added edge at Extrude 1 Line 1 / Extrude 2 Circle 1. Chamfer 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-L4 r=12 after 2nd finish: Chamfer 1 now has 2 edges | v=38310.303662 same as before=true bytes same=false | points=[[7.416210387924776, 20.708189094244144, -15.0], [-8.067835832027043, 5.116868519093313, 15.0]] names=[Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1")]
-L4 r=12 orig points=[[-6.6529038595789824, 6.534153079844254, 15.0], [7.416210387924776, 20.708189094244144, -15.0]] names=[Some("edge at Extrude 1 Line 1 / Extrude 2 Circle 1"), Some("edge at Extrude 1 Line 3 / Extrude 2 Circle 1")]
-ok
-test edge_edit::tests::r5_what_makes_the_input_not_current ... R5 other-part:  jobs None then Some([1, 2, 3]); input current=Some(true); in edges=true lit=1; click outside: Added Box 1 edge (back / top). Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-R5 after-the-fillet: chamfer=Some(4) jobs None then Some([1, 2, 4]); input current=Some(true); in edges=true lit=1; click outside: Added Box 1 edge (back / top). Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was
-R5 roll-back: Rolled back to before Fillet 1. Roll Forward shows the whole part jobs None then None; input current=None; in edges=false lit=0; click outside: not in Edges
-R5 upstream:  jobs None then Some([1, 2, 3]); input current=None; in edges=true lit=0; click outside: Fillet 1 changes its edges on the exact body, which is still being built: click again when it is drawn
-ok
-test edge_edit::tests::r6_failed_input_words_and_exits ... R6 finish: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="Fillet 1 keeps its 1 edge: nothing changed" in edges=false same bytes=true
-R6 cancel: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="Fillet 1 kept its edges" in edges=false same bytes=true
-R6 escape: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="Fillet 1 kept its edges" in edges=false same bytes=true
-R6 undo: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="Undo creation of Fillet 1" in edges=false same bytes=false
-R6 plane: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels." in edges=false same bytes=true
-R6 take-away-lost: entered="Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was" after="No edge of Fillet 1 is lost" in edges=true same bytes=true
-ok
+warning: constant `D` is never used
+  --> crates/model/tests/l_side.rs:21:7
+   |
+21 | const D: f64 = 4.2;
+   |       ^
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 849 filtered out; finished in 12.73s
+warning: constant `BLIND` is never used
+  --> crates/model/tests/l_side.rs:22:7
+   |
+22 | const BLIND: f64 = 8.;
+   |       ^^^^^
+
+warning: function `cylinder` is never used
+  --> crates/model/tests/l_side.rs:30:4
+   |
+30 | fn cylinder(doc: &mut Document, radius: f64, height: f64) -> ItemId {
+   |    ^^^^^^^^
+
+warning: function `pick` is never used
+  --> crates/model/tests/l_side.rs:38:4
+   |
+38 | fn pick(mesh: &Mesh, point: P3, outward: P3) -> CylinderHolePick {
+   |    ^^^^
+
+warning: function `elliptic` is never used
+  --> crates/model/tests/l_side.rs:43:4
+   |
+43 | fn elliptic(k: f64) -> (f64, f64) {
+   |    ^^^^^^^^
+
+warning: function `s` is never used
+  --> crates/model/tests/l_side.rs:59:4
+   |
+59 | fn s(big: f64, r: f64) -> f64 {
+   |    ^
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_side.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+
+warning: function `blind` is never used
+  --> crates/model/tests/l_side.rs:65:4
+   |
+65 | fn blind(r: f64) -> f64 { s(R, r) - (R - BLIND) * PI * r * r }
+   |    ^^^^^
+
+warning: function `hub` is never used
+  --> crates/model/tests/l_side.rs:68:4
+   |
+68 | fn hub(doc: &mut Document) -> ItemId {
+   |    ^^^
+
+warning: `solid-model` (test "l_side") generated 12 warnings (run `cargo fix --test "l_side" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.07s
+     Running tests/l_side.rs (target/release/build/solid-model/485fb0ba13b35bb8/out/l_side-485fb0ba13b35bb8)
+
+running 1 test
+S chamfer face at [-20.0, 3.0, 13.0]: Some(6)
+P slanted seed, pattern along the edge (X): built 17491.725666 exact=true left out []
+P slanted seed, pattern across (Z): FAILS makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(17510.575222038395)
+P slanted seed, Mirror across YZ: built 17501.150444 exact=true left out []
+P slanted seed, Circular 2 about Y (the copy on the back face, which has no chamfer): FAILS makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out | row reason Some("makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out") | body passed on by the row Some(17510.575222038395)
+S hand: one drill Ø2 Blind 3 = 9.424778; plate 18000 less the chamfer 4x4/2x60 = 17520.000000
+P Circular about X, 2 (copy on the bottom, facing down): built 17924.601776 exact=true left out []
+P Circular about X, 4 (copies on the side faces, 90 deg): built 17924.601776 exact=true left out [(3, 1, 4, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 3, 4, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out")]
+P Circular about X, 8 (copies at 45 deg, axes tilted onto edges): built 17924.601776 exact=true left out [(3, 1, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 2, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 3, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 5, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 6, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out"), (3, 7, 8, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out")]
+S hand: one drill Ø4 Blind 3 = 37.699112; plate 18000
+P round boss: copy over the boss's top (x=20): built 19677.610477 exact=true left out [(5, 2, 3, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out")]
+P round boss: copy over the boss's round side (x=16): built 19677.610477 exact=true left out [(5, 2, 3, InMaterial, "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out")]
+P counterbore, copy 3 at x=28: seat Ø8 half off the end at 30, drill Ø4.5 on the plate: built 17303.949705 exact=true left out []
+S counterbore hand: 18000 - 2 x 246.615023 - 203.376410 = 17303.393543
+test s_side ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
 

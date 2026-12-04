@@ -112,3 +112,49 @@ rather than built: an Up to Next copy over a smaller hole; a copy of a Hole on a
 whose face is not under it. Not in the table: a copy partly over a hole, on a thin wall,
 or with only its rim in material. A Hole that leaves the part in pieces still says
 nothing. Item 4 not started.
+
+## The second review, and the branch finished by a fresh engineer (2026-12-04)
+
+**Review L, 02:44 to 02:55** (`../review-l-hole3-second-round.md`): both of its findings
+repaired, the four faults put back all caught; not clean. An ordinary Hole on a plate's
+top face under a Linear Pattern of 3, the third copy over a lower step: the whole row
+fails with "Hole copy 3 does not land on the part", untrue, and copy 2 is not built. The
+table had no case of an ordinary Hole on a flat face. By decision N-103 the branch went
+to a fresh engineer (`rulings/hole4-brief.md`).
+
+**Hand-back (`789c9149`, about 04:00):**
+
+**Can this be merged: Yes.** The reviewer's case is repaired at the one place that decides
+it, the new table passes, every fault I put back fails it, and the gates are clean. Branch
+`hole3`, commits e7cf8805 and merge 789c9149, worktree `.worktrees/v017`.
+
+**What really happened.** I reproduced it before changing anything: Blind 6 and Through
+All both failed with "Hole copy 3 does not land on the part". The probe's step is 2 mm
+lower (and 0.5 mm), not 1 or 4. `land` accepted the step as "on its face" because it uses
+the legacy 2 mm tolerance. `cutters_at` then asked for an exact face and failed the whole
+row. A step more than 2 mm lower was left out "only in part" instead.
+
+**The fix.** `hole_copies::begins` now says, for every flat-face entry, whether it begins
+on a face, in the air or inside material. `land` and both backends all ask it; the old
+copy check is gone from that path. Points of a sketch off a face still use the earlier
+along-the-axis path.
+
+**New cells: 324** (3 hole kinds x 9 places x 4 repeaters x 3 depth rules), plus the
+Revolve Cut and Extrude Cut counts and a hairline-narrower hole. Simple dia 4, Linear 3,
+Blind 6: over a step 1 mm lower (5 deep) built 23186.3717, hand 23186.3717; over a step
+4 mm lower (2 deep) 21424.0708 and 21424.0708; over a pocket 23598.9381 and 23598.9381;
+over a higher step, left out, "begins inside the part", 25049.2036 and 25049.2036.
+
+**Faults put back:** a copy over a step fails the whole row: 90 cells and the sliver
+test; a copy drilled from the step: 12; inside counted as air: 27; the no-seat check off:
+63; a sketch point off the part fails the Hole: 36; a narrower measuring drill: the
+sliver test.
+
+**Measuring drill:** the one that cuts; under 0.0005 mm3 counts as nothing, and the words
+say so.
+
+**Gates:** volumes "39 compared, all as recorded", 240.7 s CPU against main's 235.3 s. One
+line changed: the cover fixture still fails, with new words. All six demos pass.
+
+**Left:** sketch points start on the face their axis meets (N-083), copies at the seed's
+level. Some Up to Next cases are left out with true words.

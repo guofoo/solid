@@ -1,0 +1,459 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.81s
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 5 tests
+Extrude Cut 25 x 4: (17100.0, Some((3, 4))) (hand 17100, (3, 4))
+Extrude Cut 50 x 3: (17460.0, Some((2, 3))) (hand 17460, (2, 3))
+Extrude Cut 10 x 3: (16920.0, Some((3, 3))) (hand 16920, (3, 3))
+Simple Face Linear3 Blind: Built(23773.80532894217, []) of [] (hand Built(23773.805328941533, []) of 3): 
+existing radius 1.99995: 23698.410875120193 (hand 23698.41087511944, the sliver 0.0037698640604220046); []
+Simple Face Linear3 ThroughAll: Built(23547.61065787964, []) of [] (hand Built(23547.61065788307, []) of 3): 
+Revolve Cut 40 x 3: (32807.6520815837, Some((2, 3))) (hand 32807.65208143821, (2, 3))
+Simple Face Linear3 Next: Built(23698.407105252118, []) of [] (hand Built(23698.40710525538, []) of 3): 
+existing radius 2: 23698.407105253762 (hand 23698.407105255377, the sliver 0); [LeftOutCopy { owner: 7, slot: 2, of: 3, hole: 6, reason: "lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)", kind: InVoid }]
+test a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver ... ok
+Revolve Cut 60 x 2: (32897.18747227519, Some((1, 2))) (hand 32897.18747206552, (1, 2))
+Simple Face Circular2 Blind: Built(23849.203552627485, []) of [] (hand Built(23849.20355262769, []) of 2): 
+Solid Circular4 Blind: Built(50608.89886695574, []) (hand Built(50608.89828153351, [])): 
+Simple Face Circular2 ThroughAll: Built(23698.40710525067, []) of [] (hand Built(23698.407105255377, []) of 2): 
+[brep] the faces' names: tessellating face 0: 2 of 2 boundary edges did not survive triangulation; the entities are listed without them
+Simple Face Circular2 Next: Built(23798.93807016613, []) of [] (hand Built(23798.938070170254, []) of 2): 
+Simple Face Mirror Blind: Built(23849.203552627485, []) of [] (hand Built(23849.20355262769, []) of 2): 
+Revolve Cut 30 x 4: (32807.65208154888, Some((2, 4))) (hand 32807.65208143821, (2, 4))
+Simple Face Mirror ThroughAll: Built(23698.40710525067, []) of [] (hand Built(23698.407105255377, []) of 2): 
+Simple Face Mirror Next: Built(23798.93807016613, []) of [] (hand Built(23798.938070170254, []) of 2): 
+Simple Face SketchPoints Blind: Built(23773.80532894217, []) of [] (hand Built(23773.805328941533, []) of 3): 
+Revolve Cut 20 x 3: (32718.11669091089, Some((3, 3))) (hand 32718.1166908109, (3, 3))
+test a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut ... ok
+Simple Face SketchPoints ThroughAll: Built(23547.61065787964, []) of [] (hand Built(23547.61065788307, []) of 3): 
+Simple Face SketchPoints Next: Built(23698.407105252118, []) of [] (hand Built(23698.40710525538, []) of 3): 
+Simple Lower1 Linear3 Blind: Built(23173.80532894217, []) of [] (hand Built(23186.371699555893, []) of 3): 
+Solid Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+Simple Lower1 Linear3 ThroughAll: Built(22960.17702849395, []) of [] (hand Built(22960.17702849743, []) of 3): 
+[brep] the faces' names: tessellating face 2: 2 of 68 boundary edges did not survive triangulation; the entities are listed without them
+Simple Lower1 Linear3 Next: Built(23110.973475866427, []) of [] (hand Built(23110.97347586974, []) of 3): 
+Simple Lower1 Circular2 Blind: Built(23249.203552627485, []) of [] (hand Built(23261.76992324205, []) of 2): 
+Simple Lower1 Circular2 ThroughAll: Built(23110.97347586498, []) of [] (hand Built(23110.973475869738, []) of 2): 
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+Simple Lower1 Circular2 Next: Built(23211.504440780438, []) of [] (hand Built(23211.504440784614, []) of 2): 
+Simple Lower1 Mirror Blind: Built(23249.203552627485, []) of [] (hand Built(23261.76992324205, []) of 2): 
+Simple Lower1 Mirror ThroughAll: Built(23110.97347586498, []) of [] (hand Built(23110.973475869738, []) of 2): 
+Solid Circular4 Next: Built(50356.44700588517, []) (hand Built(50356.4466794865, [])): 
+Simple Lower1 Mirror Next: Built(23211.504440780438, []) of [] (hand Built(23211.504440784614, []) of 2): 
+Simple Lower1 SketchPoints Blind: Built(23173.80532894217, []) of [] (hand Built(23173.805328941533, []) of 3): 
+Solid Mirror Blind: Built(50829.88945119493, []) (hand Built(50829.88945118382, [])): 
+Simple Lower1 SketchPoints ThroughAll: Built(22960.17702849395, []) of [] (hand Built(22960.17702849743, []) of 3): 
+Simple Lower1 SketchPoints Next: Built(23110.973475866427, []) of [] (hand Built(23110.97347586974, []) of 3): 
+Simple Lower4 Linear3 Blind: Built(21424.070811400128, []) of [] (hand Built(21424.07081139897, []) of 3): 
+Solid Mirror ThroughAll: Built(50703.66365019739, []) (hand Built(50703.66365016032, [])): 
+Simple Lower4 Linear3 ThroughAll: Built(21197.876140338853, []) of [] (hand Built(21197.876140340508, []) of 3): 
+Simple Lower4 Linear3 Next: Built(21348.672587711328, []) of [] (hand Built(21348.672587712816, []) of 3): 
+Simple Lower4 Circular2 Blind: Built(21499.469035085443, []) of [] (hand Built(21499.469035085127, []) of 2): 
+Solid Mirror Next: Built(50703.66365015595, []) (hand Built(50703.66365016032, [])): 
+Simple Lower4 Circular2 ThroughAll: Built(21348.67258770988, []) of [] (hand Built(21348.672587712816, []) of 2): 
+Simple Lower4 Circular2 Next: Built(21449.20355262534, []) of [] (hand Built(21449.20355262769, []) of 2): 
+Simple Lower4 Mirror Blind: Built(21499.469035085443, []) of [] (hand Built(21499.469035085127, []) of 2): 
+Solid AlongAxis(10.0, 2) Blind: Built(50829.889451194904, []) (hand Built(50829.88945118382, [])): 
+Simple Lower4 Mirror ThroughAll: Built(21348.67258770988, []) of [] (hand Built(21348.672587712816, []) of 2): 
+Simple Lower4 Mirror Next: Built(21449.20355262534, []) of [] (hand Built(21449.20355262769, []) of 2): 
+Simple Lower4 SketchPoints Blind: Built(21398.9380701707, []) of [] (hand Built(21398.93807017025, []) of 3): 
+Simple Lower4 SketchPoints ThroughAll: Built(21197.876140338853, []) of [] (hand Built(21197.876140340508, []) of 3): 
+Simple Lower4 SketchPoints Next: Built(21348.672587711328, []) of [] (hand Built(21348.672587712816, []) of 3): 
+Simple Higher Linear3 Blind: Built(24973.80532894217, []) of [] (hand Built(25049.20355262769, [InMaterial]) of 3): 
+Solid AlongAxis(10.0, 2) ThroughAll: Built(50356.44667952851, []) (hand Built(50356.4466794865, [])): 
+Simple Higher Linear3 ThroughAll: Built(24722.477916654643, []) of [] (hand Built(24898.40710525538, [InMaterial]) of 3): 
+Simple Higher Linear3 Next: Built(24873.274364027122, []) of [] (hand Built(24998.938070170254, [InMaterial]) of 3): 
+Simple Higher Circular2 Blind: Built(25049.203552627485, []) of [] (hand Fails("begins inside the part", 25124.601776313844) of 2): 
+Simple Higher Circular2 ThroughAll: Built(24873.274364025674, []) of [] (hand Fails("begins inside the part", 25049.20355262769) of 2): 
+Solid AlongAxis(10.0, 2) Next: Built(50703.663650240196, []) (hand Built(50703.66365016032, [])): 
+Simple Higher Circular2 Next: Built(24973.805328941133, []) of [] (hand Fails("begins inside the part", 25099.469035085127) of 2): 
+Simple Higher Mirror Blind: Built(25049.203552627485, []) of [] (hand Fails("begins inside the part", 25124.601776313844) of 2): 
+Simple Higher Mirror ThroughAll: Built(24873.274364025674, []) of [] (hand Fails("begins inside the part", 25049.20355262769) of 2): 
+Simple Higher Mirror Next: Built(24973.805328941133, []) of [] (hand Fails("begins inside the part", 25099.469035085127) of 2): 
+Simple Higher SketchPoints Blind: Built(24973.80532894217, []) of [] (hand Built(24973.805328941533, []) of 3): 
+Simple Higher SketchPoints ThroughAll: Built(24722.477916654643, []) of [] (hand Built(24722.477916654352, []) of 3): 
+Simple Higher SketchPoints Next: Built(24873.274364027122, []) of [] (hand Built(24873.274364026664, []) of 3): 
+Simple Pocket Linear3 Blind: Built(23573.80532894217, []) of [] (hand Built(23598.93807017025, []) of 3): 
+LargerHole Circular4 Blind: Built(50364.16445878421, [InVoid]) (hand Built(50364.16387338992, [InVoid])): lands in the wall of Hole 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple Pocket Linear3 ThroughAll: Built(23372.743399110317, []) of [] (hand Built(23372.74339911179, []) of 3): 
+Simple Pocket Linear3 Next: Built(23523.539846482796, []) of [] (hand Built(23523.5398464841, []) of 3): 
+Simple Pocket Circular2 Blind: Built(23649.203552627485, []) of [] (hand Built(23674.336293856406, []) of 2): 
+Simple Pocket Circular2 ThroughAll: Built(23523.539846481348, []) of [] (hand Built(23523.5398464841, []) of 2): 
+Simple Pocket Circular2 Next: Built(23624.070811396807, []) of [] (hand Built(23624.07081139897, []) of 2): 
+Simple Pocket Mirror Blind: Built(23649.203552627485, []) of [] (hand Built(23674.336293856406, []) of 2): 
+Simple Pocket Mirror ThroughAll: Built(23523.539846481348, []) of [] (hand Built(23523.5398464841, []) of 2): 
+Simple Pocket Mirror Next: Built(23624.070811396807, []) of [] (hand Built(23624.07081139897, []) of 2): 
+Simple Pocket SketchPoints Blind: Built(23573.80532894217, []) of [] (hand Built(23573.805328941533, []) of 3): 
+Simple Pocket SketchPoints ThroughAll: Built(23372.743399110317, []) of [] (hand Built(23372.74339911179, []) of 3): 
+Simple Pocket SketchPoints Next: Built(23523.539846482796, []) of [] (hand Built(23523.5398464841, []) of 3): 
+LargerHole Circular4 ThroughAll: Built(50174.82549941173, []) (hand Built(50174.82517185467, [])): 
+Simple LargerHole Linear3 Blind: Built(23509.91154603945, [InVoid]) of [3] (hand Built(23509.91154603999, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Linear3 ThroughAll: Built(23359.115098665327, [InVoid]) of [3] (hand Built(23359.115098667684, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Linear3 Next: Built(23459.646063580076, [InVoid]) of [3] (hand Built(23459.646063582557, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Circular2 Blind: Fails("", 23585.309769724765) of [] (hand Fails("lands in", 23585.309769726147) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Circular2 ThroughAll: Fails("", 23509.911546036357) of [] (hand Fails("lands in", 23509.91154603999) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+LargerHole Circular4 Next: Built(50174.825498841725, [InVoid]) (hand Built(50174.82517185467, [InVoid])): lands in the wall of Hole 1, and from there Up to Next finds no void to stop in: it removes nothing
+Simple LargerHole Circular2 Next: Fails("", 23560.177028494087) of [] (hand Fails("lands in", 23560.17702849743) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Mirror Blind: Fails("", 23585.309769724765) of [] (hand Fails("lands in", 23585.309769726147) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Mirror ThroughAll: Fails("", 23509.911546036357) of [] (hand Fails("lands in", 23509.91154603999) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+LargerHole Mirror Blind: Fails("", 50585.155043023464) (hand Fails("lands in the wall of Hole 1", 50585.15504304024)): makes nothing: its copy, Hole copy 2, lands in the wall of Hole 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole Mirror Next: Fails("", 23560.177028494087) of [] (hand Fails("lands in", 23560.17702849743) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole SketchPoints Blind: Built(23509.91154603945, [InVoid]) of [3] (hand Built(23509.91154603999, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole SketchPoints ThroughAll: Built(23359.115098665327, [InVoid]) of [3] (hand Built(23359.115098667684, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Simple LargerHole SketchPoints Next: Built(23459.646063580076, [InVoid]) of [3] (hand Built(23459.646063582557, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+LargerHole Mirror ThroughAll: Built(50522.04214255136, []) (hand Built(50522.04214252849, [])): 
+Simple SmallerHole Linear3 Blind: Built(23754.95577302105, []) of [] (hand Built(23754.955773019996, []) of 3): 
+Simple SmallerHole Linear3 ThroughAll: Built(23547.61065787964, []) of [] (hand Built(23547.61065788307, []) of 3): 
+LargerHole Mirror Next: Fails("", 50522.04214254609) (hand Fails("lands in the wall of Hole 1", 50522.04214252849)): makes nothing: its copy, Hole copy 2, lands in the wall of Hole 1, and from there Up to Next finds no void to stop in: it removes nothing
+Simple SmallerHole Linear3 Next: Built(23685.840734637874, []) of [] (hand Built(23685.84073464102, []) of 3): 
+Simple SmallerHole Circular2 Blind: Built(23830.353996706366, []) of [] (hand Built(23830.35399670615, []) of 2): 
+Simple SmallerHole Circular2 ThroughAll: Built(23698.40710525067, []) of [] (hand Built(23698.407105255377, []) of 2): 
+Simple SmallerHole Circular2 Next: Built(23786.371699551884, []) of [] (hand Built(23786.371699555893, []) of 2): 
+Pocket Circular4 Blind: Built(50581.13611836787, []) (hand Built(50581.13553285715, [])): 
+Simple SmallerHole Mirror Blind: Built(23830.353996706366, []) of [] (hand Built(23830.35399670615, []) of 2): 
+Simple SmallerHole Mirror ThroughAll: Built(23698.40710525067, []) of [] (hand Built(23698.407105255377, []) of 2): 
+Simple SmallerHole Mirror Next: Built(23786.371699551884, []) of [] (hand Built(23786.371699555893, []) of 2): 
+Simple SmallerHole SketchPoints Blind: Built(23754.95577302105, []) of [] (hand Built(23754.955773019996, []) of 3): 
+Simple SmallerHole SketchPoints ThroughAll: Built(23547.61065787964, []) of [] (hand Built(23547.61065788307, []) of 3): 
+Simple SmallerHole SketchPoints Next: Built(23761.23895832608, [PartlyInVoid]) of [3] (hand Built(23761.238958327176, [PartlyInVoid]) of 3): would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All
+Pocket Circular4 ThroughAll: Built(50328.68425843367, []) (hand Built(50328.68393081014, [])): 
+Simple HalfOverEdge Linear3 Blind: Built(19434.463116243754, []) of [] (hand Built(19434.463116244384, []) of 3): 
+Simple HalfOverEdge Linear3 ThroughAll: Built(19268.92623248701, []) of [] (hand Built(19268.92623248877, []) of 3): 
+Simple HalfOverEdge Linear3 Next: Built(19379.28415499203, []) of [] (hand Built(19379.284154992514, []) of 3): 
+Simple HalfOverEdge Circular2 Blind: Built(19509.861339929455, []) of [] (hand Built(19509.86133993054, []) of 2): 
+Simple HalfOverEdge Circular2 ThroughAll: Built(19419.722679859588, []) of [] (hand Built(19419.72267986108, []) of 2): 
+Simple HalfOverEdge Circular2 Next: Built(19479.81511990722, []) of [] (hand Built(19479.815119907387, []) of 2): 
+Simple HalfOverEdge Mirror Blind: Built(19509.861339929455, []) of [] (hand Built(19509.86133993054, []) of 2): 
+Simple HalfOverEdge Mirror ThroughAll: Built(19419.722679859588, []) of [] (hand Built(19419.72267986108, []) of 2): 
+Simple HalfOverEdge Mirror Next: Built(19479.81511990722, []) of [] (hand Built(19479.815119907387, []) of 2): 
+Pocket Circular4 Next: Built(50328.684257298104, []) (hand Built(50328.68393081014, [])): 
+Simple HalfOverEdge SketchPoints Blind: Built(19434.463116243754, []) of [] (hand Built(19434.463116244384, []) of 3): 
+Simple HalfOverEdge SketchPoints ThroughAll: Built(19268.92623248701, []) of [] (hand Built(19268.92623248877, []) of 3): 
+Simple HalfOverEdge SketchPoints Next: Built(19398.93807017006, [PartlyInVoid]) of [3] (hand Built(19398.938070170254, [PartlyInVoid]) of 3): would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All
+Simple OffPart Linear3 Blind: Built(15849.2035526283, [OffPart]) of [3] (hand Built(15849.20355262769, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Pocket Mirror Blind: Built(50802.12670260712, []) (hand Built(50802.12670250747, [])): 
+Simple OffPart Linear3 ThroughAll: Built(15698.407105256258, [OffPart]) of [3] (hand Built(15698.407105255379, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Linear3 Next: Built(15798.938070171334, [OffPart]) of [3] (hand Built(15798.938070170254, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Circular2 Blind: Fails("", 15924.601776314154) of [] (hand Fails("lands off the part", 15924.601776313844) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Circular2 ThroughAll: Fails("", 15849.203552628132) of [] (hand Fails("lands off the part", 15849.20355262769) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Circular2 Next: Fails("", 15899.46903508567) of [] (hand Fails("lands off the part", 15899.469035085127) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Mirror Blind: Fails("", 15924.601776314154) of [] (hand Fails("lands off the part", 15924.601776313844) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Mirror ThroughAll: Fails("", 15849.203552628132) of [] (hand Fails("lands off the part", 15849.20355262769) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart Mirror Next: Fails("", 15899.46903508567) of [] (hand Fails("lands off the part", 15899.469035085127) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart SketchPoints Blind: Built(15849.2035526283, [OffPart]) of [3] (hand Built(15849.20355262769, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Simple OffPart SketchPoints ThroughAll: Built(15698.407105256258, [OffPart]) of [3] (hand Built(15698.407105255379, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Pocket Mirror ThroughAll: Built(50675.9009015733, []) (hand Built(50675.90090148396, [])): 
+Simple OffPart SketchPoints Next: Built(15798.938070171334, [OffPart]) of [3] (hand Built(15798.938070170254, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Face Linear3 Blind: Built(23260.154930081942, []) of [] (hand Built(23260.154930079603, []) of 3): 
+Counterbore Face Linear3 ThroughAll: Built(22973.8772995206, []) of [] (hand Built(22973.877299521235, []) of 3): 
+Pocket Mirror Next: Built(50675.90090156899, []) (hand Built(50675.90090148396, [])): 
+Counterbore Face Linear3 Next: Built(23164.729053228093, []) of [] (hand Built(23164.729053226813, []) of 3): 
+Counterbore Face Circular2 Blind: Built(23506.769953387055, []) of [] (hand Built(23506.7699533864, []) of 2): 
+Counterbore Face Circular2 ThroughAll: Built(23315.91819967958, []) of [] (hand Built(23315.918199680826, []) of 2): 
+Counterbore Face Circular2 Next: Built(23443.1527021507, []) of [] (hand Built(23443.15270215121, []) of 2): 
+Counterbore Face Mirror Blind: Built(23506.769953387055, []) of [] (hand Built(23506.7699533864, []) of 2): 
+SmallerHole Circular4 Blind: Built(50594.72238083382, []) (hand Built(50594.721795442725, [])): 
+Counterbore Face Mirror ThroughAll: Built(23315.91819967958, []) of [] (hand Built(23315.918199680826, []) of 2): 
+Counterbore Face Mirror Next: Built(23443.1527021507, []) of [] (hand Built(23443.15270215121, []) of 2): 
+Counterbore Face SketchPoints Blind: Built(23260.154930081942, []) of [] (hand Built(23260.154930079603, []) of 3): 
+Counterbore Face SketchPoints ThroughAll: Built(22973.8772995206, []) of [] (hand Built(22973.877299521235, []) of 3): 
+Counterbore Face SketchPoints Next: Built(23164.729053228093, []) of [] (hand Built(23164.729053226813, []) of 3): 
+SmallerHole Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+Counterbore Lower1 Linear3 Blind: Built(22660.154930081942, []) of [] (hand Built(22906.769953386403, [NoSeat]) of 3): 
+Counterbore Lower1 Linear3 ThroughAll: Built(22389.781612329818, []) of [] (hand Built(22715.918199680822, [NoSeat]) of 3): 
+Counterbore Lower1 Linear3 Next: Built(22580.63336603731, []) of [] (hand Built(22843.15270215121, [NoSeat]) of 3): 
+SmallerHole Circular4 Next: Built(50490.763721544965, [PartlyInVoid]) (hand Built(50490.763395108545, [PartlyInVoid])): would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face
+Counterbore Lower1 Circular2 Blind: Built(22906.769953387055, []) of [] (hand Fails("no face at the seed's level", 23153.3849766932) of 2): 
+Counterbore Lower1 Circular2 ThroughAll: Built(22731.822512488798, []) of [] (hand Fails("no face at the seed's level", 23057.959099840413) of 2): 
+Counterbore Lower1 Circular2 Next: Built(22859.057014959915, []) of [] (hand Fails("no face at the seed's level", 23121.576351075604) of 2): 
+Counterbore Lower1 Mirror Blind: Built(22906.769953387055, []) of [] (hand Fails("no face at the seed's level", 23153.3849766932) of 2): 
+SmallerHole Mirror Blind: Built(50815.71296507306, []) (hand Built(50815.712965093044, [])): 
+Counterbore Lower1 Mirror ThroughAll: Built(22731.822512488798, []) of [] (hand Fails("no face at the seed's level", 23057.959099840413) of 2): 
+Counterbore Lower1 Mirror Next: Built(22859.057014959915, []) of [] (hand Fails("no face at the seed's level", 23121.576351075604) of 2): 
+Counterbore Lower1 SketchPoints Blind: Built(22660.154930081942, []) of [] (hand Built(22660.154930079603, []) of 3): 
+SmallerHole Mirror ThroughAll: Built(50703.66365019739, []) (hand Built(50703.66365016032, [])): 
+Counterbore Lower1 SketchPoints ThroughAll: Built(22389.781612329818, []) of [] (hand Built(22389.781612330033, []) of 3): 
+Counterbore Lower1 SketchPoints Next: Built(22580.63336603731, []) of [] (hand Built(22580.63336603561, []) of 3): 
+SmallerHole Mirror Next: Fails("", 50837.9803658158) (hand Fails("would cut, but is left out", 50837.980365782365)): makes nothing: its copy, Hole copy 2, would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face
+Counterbore Lower4 Linear3 Blind: Built(21106.76995338842, [NoSeat]) of [3] (hand Built(21106.769953386403, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+OffPart AlongAxis(30.0, 2) Blind: Fails("", 50940.38503602554) (hand Fails("lands off the part", 50940.385036008985)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Lower4 Linear3 ThroughAll: Built(20915.918199680815, [NoSeat]) of [3] (hand Built(20915.918199680822, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore Lower4 Linear3 Next: Built(21043.152702152747, [NoSeat]) of [3] (hand Built(21043.15270215121, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+OffPart AlongAxis(30.0, 2) ThroughAll: Fails("", 50703.66365019227) (hand Fails("lands off the part", 50703.66365016032)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Lower4 Circular2 Blind: Fails("", 21353.38497669353) of [] (hand Fails("no face at the seed's level", 21353.3849766932) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore Lower4 Circular2 ThroughAll: Fails("", 21257.959099839794) of [] (hand Fails("no face at the seed's level", 21257.959099840413) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore Lower4 Circular2 Next: Fails("", 21321.576351075353) of [] (hand Fails("no face at the seed's level", 21321.576351075604) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+OffPart AlongAxis(30.0, 2) Next: Fails("", 50877.27213554816) (hand Fails("lands off the part", 50877.27213549723)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Lower4 Mirror Blind: Fails("", 21353.38497669353) of [] (hand Fails("no face at the seed's level", 21353.3849766932) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore Lower4 Mirror ThroughAll: Fails("", 21257.959099839794) of [] (hand Fails("no face at the seed's level", 21257.959099840413) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore Lower4 Mirror Next: Fails("", 21321.576351075353) of [] (hand Fails("no face at the seed's level", 21321.576351075604) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+OffPart AlongAxis(15.0, 3) Blind: Built(50829.88945119473, [OffPart]) (hand Built(50829.88945118382, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Lower4 SketchPoints Blind: Built(20905.70802355884, []) of [] (hand Built(20905.708023556657, []) of 3): 
+Counterbore Lower4 SketchPoints ThroughAll: Built(20651.239018615677, []) of [] (hand Built(20651.23901861588, []) of 3): 
+OffPart AlongAxis(15.0, 3) ThroughAll: Built(50356.44667952849, [OffPart]) (hand Built(50356.4466794865, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Lower4 SketchPoints Next: Built(20842.09077232317, []) of [] (hand Built(20842.090772321462, []) of 3): 
+Counterbore Higher Linear3 Blind: Built(24460.154930081942, []) of [] (hand Built(24706.769953386403, [InMaterial]) of 3): 
+OffPart AlongAxis(15.0, 3) Next: Built(50703.66365024011, [OffPart]) (hand Built(50703.66365016032, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore Higher Linear3 ThroughAll: Built(24142.068673901173, []) of [] (hand Built(24515.918199680822, [InMaterial]) of 3): 
+NoGap AlongAxis(20.0, 2) Blind: Built(57113.074758383744, []) (hand Built(57113.074758363415, [])): 
+Counterbore Higher Linear3 Next: Built(24332.920427608664, []) of [] (hand Built(24643.15270215121, [InMaterial]) of 3): 
+Counterbore Higher Circular2 Blind: Built(24706.769953387055, []) of [] (hand Fails("begins inside the part", 24953.3849766932) of 2): 
+Counterbore Higher Circular2 ThroughAll: Built(24484.109574060152, []) of [] (hand Fails("begins inside the part", 24857.959099840413) of 2): 
+NoGap AlongAxis(20.0, 2) ThroughAll: Built(56364.07950328869, []) (hand Built(56364.079503222, [])): 
+Counterbore Higher Circular2 Next: Built(24611.34407653127, []) of [] (hand Fails("begins inside the part", 24921.576351075604) of 2): 
+Counterbore Higher Mirror Blind: Built(24706.769953387055, []) of [] (hand Fails("begins inside the part", 24953.3849766932) of 2): 
+NoGap AlongAxis(20.0, 2) Next: Fails("", 57160.45744273717) (hand Fails("finds no void to stop in", 57160.45744267682)): makes nothing: its copy, Hole copy 2, finds no void to stop in: Up to Next would go through the part
+Counterbore Higher Mirror ThroughAll: Built(24484.109574060152, []) of [] (hand Fails("begins inside the part", 24857.959099840413) of 2): 
+OnSeed MirrorOnSeed Blind: Built(50940.38503602554, []) (hand Built(50940.385036008985, [])): 
+Counterbore Higher Mirror Next: Built(24611.34407653127, []) of [] (hand Fails("begins inside the part", 24921.576351075604) of 2): 
+OnSeed MirrorOnSeed ThroughAll: Built(50703.66365019227, []) (hand Built(50703.66365016032, [])): 
+Counterbore Higher SketchPoints Blind: Built(24460.154930081942, []) of [] (hand Built(24460.154930079603, []) of 3): 
+Counterbore Higher SketchPoints ThroughAll: Built(24142.068673901173, []) of [] (hand Built(24142.068673903635, []) of 3): 
+OnSeed MirrorOnSeed Next: Built(50877.27213554816, []) (hand Built(50877.27213549723, [])): 
+test every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule ... ok
+Counterbore Higher SketchPoints Next: Built(24332.920427608664, []) of [] (hand Built(24332.920427609217, []) of 3): 
+Counterbore Pocket Linear3 Blind: Built(23060.154930081942, []) of [] (hand Built(23306.769953386403, [NoSeat]) of 3): 
+Counterbore Pocket Linear3 ThroughAll: Built(22805.68592513878, []) of [] (hand Built(23115.918199680822, [NoSeat]) of 3): 
+Counterbore Pocket Linear3 Next: Built(22996.53767884627, []) of [] (hand Built(23243.15270215121, [NoSeat]) of 3): 
+Counterbore Pocket Circular2 Blind: Built(23306.76995338705, []) of [] (hand Fails("no face at the seed's level", 23553.3849766932) of 2): 
+Counterbore Pocket Circular2 ThroughAll: Built(23147.726825297756, []) of [] (hand Fails("no face at the seed's level", 23457.959099840413) of 2): 
+Counterbore Pocket Circular2 Next: Built(23274.961327768873, []) of [] (hand Fails("no face at the seed's level", 23521.576351075604) of 2): 
+Counterbore Pocket Mirror Blind: Built(23306.769953387055, []) of [] (hand Fails("no face at the seed's level", 23553.3849766932) of 2): 
+Counterbore Pocket Mirror ThroughAll: Built(23147.72682529776, []) of [] (hand Fails("no face at the seed's level", 23457.959099840413) of 2): 
+Counterbore Pocket Mirror Next: Built(23274.961327768877, []) of [] (hand Fails("no face at the seed's level", 23521.576351075604) of 2): 
+Counterbore Pocket SketchPoints Blind: Built(23060.154930081942, []) of [] (hand Built(23060.154930079603, []) of 3): 
+Counterbore Pocket SketchPoints ThroughAll: Built(22805.68592513878, []) of [] (hand Built(22805.68592513883, []) of 3): 
+Counterbore Pocket SketchPoints Next: Built(22996.53767884627, []) of [] (hand Built(22996.53767884441, []) of 3): 
+Counterbore LargerHole Linear3 Blind: Built(23167.477946799438, [NoSeat]) of [3] (hand Built(23167.477946798706, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Linear3 ThroughAll: Built(22976.626193091834, [NoSeat]) of [3] (hand Built(22976.626193093125, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Linear3 Next: Built(23103.860695563766, [NoSeat]) of [3] (hand Built(23103.86069556351, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Circular2 Blind: Fails("", 23414.09297010455) of [] (hand Fails("no face at the seed's level", 23414.092970105503) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+test every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule has been running for over 60 seconds
+Counterbore LargerHole Circular2 ThroughAll: Fails("", 23318.667093250813) of [] (hand Fails("no face at the seed's level", 23318.667093252716) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Circular2 Next: Fails("", 23382.284344486372) of [] (hand Fails("no face at the seed's level", 23382.284344487907) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Mirror Blind: Fails("", 23414.09297010455) of [] (hand Fails("no face at the seed's level", 23414.092970105503) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Mirror ThroughAll: Fails("", 23318.667093250813) of [] (hand Fails("no face at the seed's level", 23318.667093252716) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole Mirror Next: Fails("", 23382.284344486372) of [] (hand Fails("no face at the seed's level", 23382.284344487907) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole SketchPoints Blind: Built(23167.477946799438, [NoSeat]) of [3] (hand Built(23167.477946798706, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole SketchPoints ThroughAll: Built(22976.626193091834, [NoSeat]) of [3] (hand Built(22976.626193093125, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore LargerHole SketchPoints Next: Built(23103.860695563766, [NoSeat]) of [3] (hand Built(23103.86069556351, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Linear3 Blind: Built(23469.070841545443, [NoSeat]) of [3] (hand Built(23469.070841543326, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Linear3 ThroughAll: Built(23278.21908783784, [NoSeat]) of [3] (hand Built(23278.219087837744, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Linear3 Next: Built(23405.45359030977, [NoSeat]) of [3] (hand Built(23405.45359030813, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Circular2 Blind: Fails("", 23715.685864850555) of [] (hand Fails("no face at the seed's level", 23715.685864850122) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Circular2 ThroughAll: Fails("", 23620.25998799682) of [] (hand Fails("no face at the seed's level", 23620.259987997335) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Circular2 Next: Fails("", 23683.877239232377) of [] (hand Fails("no face at the seed's level", 23683.877239232526) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Mirror Blind: Fails("", 23715.685864850555) of [] (hand Fails("no face at the seed's level", 23715.685864850122) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Mirror ThroughAll: Fails("", 23620.25998799682) of [] (hand Fails("no face at the seed's level", 23620.259987997335) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole Mirror Next: Fails("", 23683.877239232377) of [] (hand Fails("no face at the seed's level", 23683.877239232526) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole SketchPoints Blind: Built(23469.070841545443, [NoSeat]) of [3] (hand Built(23469.070841543326, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole SketchPoints ThroughAll: Built(23278.21908783784, [NoSeat]) of [3] (hand Built(23278.219087837744, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore SmallerHole SketchPoints Next: Built(23405.45359030977, [NoSeat]) of [3] (hand Built(23405.45359030813, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Linear3 Blind: Built(19106.76995338935, [NoSeat]) of [3] (hand Built(19106.769953386403, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Linear3 ThroughAll: Built(18915.91819968166, [NoSeat]) of [3] (hand Built(18915.918199680822, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Linear3 Next: Built(19043.152702153755, [NoSeat]) of [3] (hand Built(19043.15270215121, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Circular2 Blind: Fails("", 19353.384976694717) of [] (hand Fails("no face at the seed's level", 19353.3849766932) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Circular2 ThroughAll: Fails("", 19257.959099839816) of [] (hand Fails("no face at the seed's level", 19257.959099840413) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Circular2 Next: Fails("", 19321.57635107643) of [] (hand Fails("no face at the seed's level", 19321.576351075604) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Mirror Blind: Fails("", 19353.384976694717) of [] (hand Fails("no face at the seed's level", 19353.3849766932) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Mirror ThroughAll: Fails("", 19257.959099839816) of [] (hand Fails("no face at the seed's level", 19257.959099840413) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge Mirror Next: Fails("", 19321.57635107643) of [] (hand Fails("no face at the seed's level", 19321.576351075604) of 2): makes nothing: its copy, Hole copy 2, is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge SketchPoints Blind: Built(19106.76995338935, [NoSeat]) of [3] (hand Built(19106.769953386403, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge SketchPoints ThroughAll: Built(18915.91819968166, [NoSeat]) of [3] (hand Built(18915.918199680822, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore HalfOverEdge SketchPoints Next: Built(19043.152702153755, [NoSeat]) of [3] (hand Built(19043.15270215121, [NoSeat]) of 3): is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out
+Counterbore OffPart Linear3 Blind: Built(15506.769953387335, [OffPart]) of [3] (hand Built(15506.769953386403, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Linear3 ThroughAll: Built(15315.91819968127, [OffPart]) of [3] (hand Built(15315.918199680822, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Linear3 Next: Built(15443.15270215178, [OffPart]) of [3] (hand Built(15443.152702151208, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Circular2 Blind: Fails("", 15753.384976693671) of [] (hand Fails("lands off the part", 15753.384976693202) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Circular2 ThroughAll: Fails("", 15657.959099840638) of [] (hand Fails("lands off the part", 15657.959099840411) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Circular2 Next: Fails("", 15721.576351075893) of [] (hand Fails("lands off the part", 15721.576351075604) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Mirror Blind: Fails("", 15753.384976693671) of [] (hand Fails("lands off the part", 15753.384976693202) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Mirror ThroughAll: Fails("", 15657.959099840638) of [] (hand Fails("lands off the part", 15657.959099840411) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart Mirror Next: Fails("", 15721.576351075893) of [] (hand Fails("lands off the part", 15721.576351075604) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart SketchPoints Blind: Built(15506.769953387335, [OffPart]) of [3] (hand Built(15506.769953386403, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart SketchPoints ThroughAll: Built(15315.91819968127, [OffPart]) of [3] (hand Built(15315.918199680822, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Counterbore OffPart SketchPoints Next: Built(15443.15270215178, [OffPart]) of [3] (hand Built(15443.152702151208, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped Face Linear3 Blind: Built(23750.620375157334, []) of [] (hand Built(23750.62037515804, []) of 3): 
+Tapped Face Linear3 ThroughAll: Built(23501.2407503119, []) of [] (hand Built(23501.240750316083, []) of 3): 
+Tapped Face Linear3 Next: Built(23667.49383353996, []) of [] (hand Built(23667.493833544057, []) of 3): 
+Tapped Face Circular2 Blind: Built(23833.7469167705, []) of [] (hand Built(23833.746916772026, []) of 2): 
+Tapped Face Circular2 ThroughAll: Built(23667.493833538516, []) of [] (hand Built(23667.493833544053, []) of 2): 
+Tapped Face Circular2 Next: Built(23778.3292223577, []) of [] (hand Built(23778.329222362707, []) of 2): 
+Tapped Face Mirror Blind: Built(23833.7469167705, []) of [] (hand Built(23833.746916772026, []) of 2): 
+Tapped Face Mirror ThroughAll: Built(23667.493833538516, []) of [] (hand Built(23667.493833544053, []) of 2): 
+Tapped Face Mirror Next: Built(23778.3292223577, []) of [] (hand Built(23778.329222362707, []) of 2): 
+Tapped Face SketchPoints Blind: Built(23750.620375157334, []) of [] (hand Built(23750.62037515804, []) of 3): 
+Tapped Face SketchPoints ThroughAll: Built(23501.2407503119, []) of [] (hand Built(23501.240750316083, []) of 3): 
+Tapped Face SketchPoints Next: Built(23667.49383353996, []) of [] (hand Built(23667.493833544057, []) of 3): 
+Tapped Lower1 Linear3 Blind: Built(23150.620375157334, []) of [] (hand Built(23164.474798760373, []) of 3): 
+Tapped Lower1 Linear3 ThroughAll: Built(22915.09517391457, []) of [] (hand Built(22915.095173918417, []) of 3): 
+Tapped Lower1 Linear3 Next: Built(23081.348257142632, []) of [] (hand Built(23081.348257146386, []) of 3): 
+Tapped Lower1 Circular2 Blind: Built(23233.7469167705, []) of [] (hand Built(23247.60134037436, []) of 2): 
+Tapped Lower1 Circular2 ThroughAll: Built(23081.348257141188, []) of [] (hand Built(23081.348257146386, []) of 2): 
+Tapped Lower1 Circular2 Next: Built(23192.183645960373, []) of [] (hand Built(23192.183645965037, []) of 2): 
+Tapped Lower1 Mirror Blind: Built(23233.7469167705, []) of [] (hand Built(23247.60134037436, []) of 2): 
+Tapped Lower1 Mirror ThroughAll: Built(23081.348257141188, []) of [] (hand Built(23081.348257146386, []) of 2): 
+Tapped Lower1 Mirror Next: Built(23192.183645960373, []) of [] (hand Built(23192.183645965037, []) of 2): 
+Tapped Lower1 SketchPoints Blind: Built(23150.620375157334, []) of [] (hand Built(23150.62037515804, []) of 3): 
+Tapped Lower1 SketchPoints ThroughAll: Built(22915.09517391457, []) of [] (hand Built(22915.095173918417, []) of 3): 
+Tapped Lower1 SketchPoints Next: Built(23081.348257142632, []) of [] (hand Built(23081.348257146386, []) of 3): 
+Tapped Lower4 Linear3 Blind: Built(21406.038069567836, []) of [] (hand Built(21406.038069567363, []) of 3): 
+Tapped Lower4 Linear3 ThroughAll: Built(21156.65844472346, []) of [] (hand Built(21156.65844472541, []) of 3): 
+Tapped Lower4 Linear3 Next: Built(21322.91152795152, []) of [] (hand Built(21322.91152795338, []) of 3): 
+Tapped Lower4 Circular2 Blind: Built(21489.164611181, []) of [] (hand Built(21489.16461118135, []) of 2): 
+Tapped Lower4 Circular2 ThroughAll: Built(21322.911527950077, []) of [] (hand Built(21322.91152795338, []) of 2): 
+Tapped Lower4 Circular2 Next: Built(21433.74691676926, []) of [] (hand Built(21433.74691677203, []) of 2): 
+Tapped Lower4 Mirror Blind: Built(21489.164611181, []) of [] (hand Built(21489.16461118135, []) of 2): 
+Tapped Lower4 Mirror ThroughAll: Built(21322.911527950077, []) of [] (hand Built(21322.91152795338, []) of 2): 
+Tapped Lower4 Mirror Next: Built(21433.74691676926, []) of [] (hand Built(21433.74691677203, []) of 2): 
+Tapped Lower4 SketchPoints Blind: Built(21378.329222362496, []) of [] (hand Built(21378.329222362703, []) of 3): 
+Tapped Lower4 SketchPoints ThroughAll: Built(21156.65844472346, []) of [] (hand Built(21156.65844472541, []) of 3): 
+Tapped Lower4 SketchPoints Next: Built(21322.91152795152, []) of [] (hand Built(21322.91152795338, []) of 3): 
+Tapped Higher Linear3 Blind: Built(24950.620375157334, []) of [] (hand Built(25033.746916772026, [InMaterial]) of 3): 
+Tapped Higher Linear3 ThroughAll: Built(24673.531903109673, []) of [] (hand Built(24867.493833544057, [InMaterial]) of 3): 
+Tapped Higher Linear3 Next: Built(24839.784986337738, []) of [] (hand Built(24978.329222362703, [InMaterial]) of 3): 
+Tapped Higher Circular2 Blind: Built(25033.7469167705, []) of [] (hand Fails("begins inside the part", 25116.873458386013) of 2): 
+Tapped Higher Circular2 ThroughAll: Built(24839.78498633629, []) of [] (hand Fails("begins inside the part", 25033.746916772026) of 2): 
+Tapped Higher Circular2 Next: Built(24950.62037515548, []) of [] (hand Fails("begins inside the part", 25089.164611181353) of 2): 
+Tapped Higher Mirror Blind: Built(25033.7469167705, []) of [] (hand Fails("begins inside the part", 25116.873458386013) of 2): 
+Tapped Higher Mirror ThroughAll: Built(24839.78498633629, []) of [] (hand Fails("begins inside the part", 25033.746916772026) of 2): 
+Tapped Higher Mirror Next: Built(24950.62037515548, []) of [] (hand Fails("begins inside the part", 25089.164611181353) of 2): 
+Tapped Higher SketchPoints Blind: Built(24950.620375157334, []) of [] (hand Built(24950.62037515804, []) of 3): 
+Tapped Higher SketchPoints ThroughAll: Built(24673.531903109673, []) of [] (hand Built(24673.531903111423, []) of 3): 
+Tapped Higher SketchPoints Next: Built(24839.784986337738, []) of [] (hand Built(24839.784986339393, []) of 3): 
+Tapped Pocket Linear3 Blind: Built(23550.620375157334, []) of [] (hand Built(23578.329222362703, []) of 3): 
+Tapped Pocket Linear3 ThroughAll: Built(23328.949597518298, []) of [] (hand Built(23328.949597520746, []) of 3): 
+Tapped Pocket Linear3 Next: Built(23495.20268074636, []) of [] (hand Built(23495.202680748716, []) of 3): 
+Tapped Pocket Circular2 Blind: Built(23633.7469167705, []) of [] (hand Built(23661.45576397669, []) of 2): 
+Tapped Pocket Circular2 ThroughAll: Built(23495.202680744915, []) of [] (hand Built(23495.202680748716, []) of 2): 
+Tapped Pocket Circular2 Next: Built(23606.0380695641, []) of [] (hand Built(23606.038069567367, []) of 2): 
+Tapped Pocket Mirror Blind: Built(23633.7469167705, []) of [] (hand Built(23661.45576397669, []) of 2): 
+Tapped Pocket Mirror ThroughAll: Built(23495.202680744915, []) of [] (hand Built(23495.202680748716, []) of 2): 
+Tapped Pocket Mirror Next: Built(23606.0380695641, []) of [] (hand Built(23606.038069567367, []) of 2): 
+Tapped Pocket SketchPoints Blind: Built(23550.620375157334, []) of [] (hand Built(23550.62037515804, []) of 3): 
+Tapped Pocket SketchPoints ThroughAll: Built(23328.949597518298, []) of [] (hand Built(23328.949597520746, []) of 3): 
+Tapped Pocket SketchPoints Next: Built(23495.20268074636, []) of [] (hand Built(23495.202680748716, []) of 3): 
+Tapped LargerHole Linear3 Blind: Built(23494.454910183107, [InVoid]) of [3] (hand Built(23494.45491018433, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Linear3 ThroughAll: Built(23328.201826953664, [InVoid]) of [3] (hand Built(23328.20182695636, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Linear3 Next: Built(23439.037215772132, [InVoid]) of [3] (hand Built(23439.037215775006, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Circular2 Blind: Fails("", 23577.58145179627) of [] (hand Fails("lands in", 23577.581451798316) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Circular2 ThroughAll: Fails("", 23494.45491018028) of [] (hand Fails("lands in", 23494.45491018433) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Circular2 Next: Fails("", 23549.872604589873) of [] (hand Fails("lands in", 23549.872604593656) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Mirror Blind: Fails("", 23577.58145179627) of [] (hand Fails("lands in", 23577.581451798316) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Mirror ThroughAll: Fails("", 23494.45491018028) of [] (hand Fails("lands in", 23494.45491018433) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole Mirror Next: Fails("", 23549.872604589873) of [] (hand Fails("lands in", 23549.872604593656) of 2): makes nothing: its copy, Hole copy 2, lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole SketchPoints Blind: Built(23494.454910183107, [InVoid]) of [3] (hand Built(23494.45491018433, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole SketchPoints ThroughAll: Built(23328.201826953664, [InVoid]) of [3] (hand Built(23328.20182695636, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped LargerHole SketchPoints Next: Built(23439.037215772132, [InVoid]) of [3] (hand Built(23439.037215775006, [InVoid]) of 3): lands in the wall of Cylinder 1, the piece beside the top of Box 1 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+Tapped SmallerHole Linear3 Blind: Built(23731.770819236215, []) of [] (hand Built(23731.770819236503, []) of 3): 
+Tapped SmallerHole Linear3 ThroughAll: Built(23501.2407503119, []) of [] (hand Built(23501.240750316083, []) of 3): 
+Tapped SmallerHole Linear3 Next: Built(23654.927462925716, []) of [] (hand Built(23654.927462929696, []) of 3): 
+Tapped SmallerHole Circular2 Blind: Built(23814.89736084938, []) of [] (hand Built(23814.89736085049, []) of 2): 
+Tapped SmallerHole Circular2 ThroughAll: Built(23667.493833538516, []) of [] (hand Built(23667.493833544053, []) of 2): 
+Tapped SmallerHole Circular2 Next: Built(23765.762851743457, []) of [] (hand Built(23765.762851748346, []) of 2): 
+Tapped SmallerHole Mirror Blind: Built(23814.89736084938, []) of [] (hand Built(23814.89736085049, []) of 2): 
+Tapped SmallerHole Mirror ThroughAll: Built(23667.493833538516, []) of [] (hand Built(23667.493833544053, []) of 2): 
+Tapped SmallerHole Mirror Next: Built(23765.762851743457, []) of [] (hand Built(23765.762851748346, []) of 2): 
+Tapped SmallerHole SketchPoints Blind: Built(23731.770819236215, []) of [] (hand Built(23731.770819236503, []) of 3): 
+Tapped SmallerHole SketchPoints ThroughAll: Built(23501.2407503119, []) of [] (hand Built(23501.240750316083, []) of 3): 
+Tapped SmallerHole SketchPoints Next: Built(23740.630110518137, [PartlyInVoid]) of [3] (hand Built(23740.630110519625, [PartlyInVoid]) of 3): would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All
+Tapped HalfOverEdge Linear3 Blind: Built(19416.395914554076, []) of [] (hand Built(19416.395914554443, []) of 3): 
+Tapped HalfOverEdge Linear3 ThroughAll: Built(19232.791829108464, []) of [] (hand Built(19232.791829108894, []) of 3): 
+Tapped HalfOverEdge Linear3 Next: Built(19355.194552739667, []) of [] (hand Built(19355.19455273926, []) of 3): 
+Tapped HalfOverEdge Circular2 Blind: Built(19499.52245616794, []) of [] (hand Built(19499.52245616843, []) of 2): 
+Tapped HalfOverEdge Circular2 ThroughAll: Built(19399.044912336103, []) of [] (hand Built(19399.044912336863, []) of 2): 
+Tapped HalfOverEdge Circular2 Next: Built(19466.029941558263, []) of [] (hand Built(19466.02994155791, []) of 2): 
+Tapped HalfOverEdge Mirror Blind: Built(19499.52245616794, []) of [] (hand Built(19499.52245616843, []) of 2): 
+Tapped HalfOverEdge Mirror ThroughAll: Built(19399.044912336103, []) of [] (hand Built(19399.044912336863, []) of 2): 
+Tapped HalfOverEdge Mirror Next: Built(19466.029941558263, []) of [] (hand Built(19466.02994155791, []) of 2): 
+Tapped HalfOverEdge SketchPoints Blind: Built(19416.395914554076, []) of [] (hand Built(19416.395914554443, []) of 3): 
+Tapped HalfOverEdge SketchPoints ThroughAll: Built(19232.791829108464, []) of [] (hand Built(19232.791829108894, []) of 3): 
+Tapped HalfOverEdge SketchPoints Next: Built(19378.32922236325, [PartlyInVoid]) of [3] (hand Built(19378.329222362703, [PartlyInVoid]) of 3): would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All
+Tapped OffPart Linear3 Blind: Built(15833.746916773602, [OffPart]) of [3] (hand Built(15833.746916772028, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Linear3 ThroughAll: Built(15667.493833545286, [OffPart]) of [3] (hand Built(15667.493833544057, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Linear3 Next: Built(15778.329222364173, [OffPart]) of [3] (hand Built(15778.329222362705, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Circular2 Blind: Fails("", 15916.873458386804) of [] (hand Fails("lands off the part", 15916.873458386013) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Circular2 ThroughAll: Fails("", 15833.746916772647) of [] (hand Fails("lands off the part", 15833.746916772028) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Circular2 Next: Fails("", 15889.16461118209) of [] (hand Fails("lands off the part", 15889.164611181352) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Mirror Blind: Fails("", 15916.873458386804) of [] (hand Fails("lands off the part", 15916.873458386013) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Mirror ThroughAll: Fails("", 15833.746916772647) of [] (hand Fails("lands off the part", 15833.746916772028) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart Mirror Next: Fails("", 15889.16461118209) of [] (hand Fails("lands off the part", 15889.164611181352) of 2): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart SketchPoints Blind: Built(15833.746916773602, [OffPart]) of [3] (hand Built(15833.746916772028, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart SketchPoints ThroughAll: Built(15667.493833545286, [OffPart]) of [3] (hand Built(15667.493833544057, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+Tapped OffPart SketchPoints Next: Built(15778.329222364173, [OffPart]) of [3] (hand Built(15778.329222362705, [OffPart]) of 3): lands off the part and removes nothing: check the pattern's spacing, count or plane
+
+thread 'every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule' (236454767) panicked at crates/model/tests/hole_copies.rs:496:5:
+57 of 324 cells:
+Simple Lower1 Linear3 Blind: Built(23173.80532894217, []) of [] (hand Built(23186.371699555893, []) of 3): 
+Simple Lower1 Circular2 Blind: Built(23249.203552627485, []) of [] (hand Built(23261.76992324205, []) of 2): 
+Simple Lower1 Mirror Blind: Built(23249.203552627485, []) of [] (hand Built(23261.76992324205, []) of 2): 
+Simple Higher Linear3 Blind: Built(24973.80532894217, []) of [] (hand Built(25049.20355262769, [InMaterial]) of 3): 
+Simple Higher Linear3 ThroughAll: Built(24722.477916654643, []) of [] (hand Built(24898.40710525538, [InMaterial]) of 3): 
+Simple Higher Linear3 Next: Built(24873.274364027122, []) of [] (hand Built(24998.938070170254, [InMaterial]) of 3): 
+Simple Higher Circular2 Blind: Built(25049.203552627485, []) of [] (hand Fails("begins inside the part", 25124.601776313844) of 2): 
+Simple Higher Circular2 ThroughAll: Built(24873.274364025674, []) of [] (hand Fails("begins inside the part", 25049.20355262769) of 2): 
+Simple Higher Circular2 Next: Built(24973.805328941133, []) of [] (hand Fails("begins inside the part", 25099.469035085127) of 2): 
+Simple Higher Mirror Blind: Built(25049.203552627485, []) of [] (hand Fails("begins inside the part", 25124.601776313844) of 2): 
+Simple Higher Mirror ThroughAll: Built(24873.274364025674, []) of [] (hand Fails("begins inside the part", 25049.20355262769) of 2): 
+Simple Higher Mirror Next: Built(24973.805328941133, []) of [] (hand Fails("begins inside the part", 25099.469035085127) of 2): 
+Simple Pocket Linear3 Blind: Built(23573.80532894217, []) of [] (hand Built(23598.93807017025, []) of 3): 
+Simple Pocket Circular2 Blind: Built(23649.203552627485, []) of [] (hand Built(23674.336293856406, []) of 2): 
+Simple Pocket Mirror Blind: Built(23649.203552627485, []) of [] (hand Built(23674.336293856406, []) of 2): 
+Counterbore Lower1 Linear3 Blind: Built(22660.154930081942, []) of [] (hand Built(22906.769953386403, [NoSeat]) of 3): 
+Counterbore Lower1 Linear3 ThroughAll: Built(22389.781612329818, []) of [] (hand Built(22715.918199680822, [NoSeat]) of 3): 
+Counterbore Lower1 Linear3 Next: Built(22580.63336603731, []) of [] (hand Built(22843.15270215121, [NoSeat]) of 3): 
+Counterbore Lower1 Circular2 Blind: Built(22906.769953387055, []) of [] (hand Fails("no face at the seed's level", 23153.3849766932) of 2): 
+Counterbore Lower1 Circular2 ThroughAll: Built(22731.822512488798, []) of [] (hand Fails("no face at the seed's level", 23057.959099840413) of 2): 
+Counterbore Lower1 Circular2 Next: Built(22859.057014959915, []) of [] (hand Fails("no face at the seed's level", 23121.576351075604) of 2): 
+Counterbore Lower1 Mirror Blind: Built(22906.769953387055, []) of [] (hand Fails("no face at the seed's level", 23153.3849766932) of 2): 
+Counterbore Lower1 Mirror ThroughAll: Built(22731.822512488798, []) of [] (hand Fails("no face at the seed's level", 23057.959099840413) of 2): 
+Counterbore Lower1 Mirror Next: Built(22859.057014959915, []) of [] (hand Fails("no face at the seed's level", 23121.576351075604) of 2): 
+Counterbore Higher Linear3 Blind: Built(24460.154930081942, []) of [] (hand Built(24706.769953386403, [InMaterial]) of 3): 
+Counterbore Higher Linear3 ThroughAll: Built(24142.068673901173, []) of [] (hand Built(24515.918199680822, [InMaterial]) of 3): 
+Counterbore Higher Linear3 Next: Built(24332.920427608664, []) of [] (hand Built(24643.15270215121, [InMaterial]) of 3): 
+Counterbore Higher Circular2 Blind: Built(24706.769953387055, []) of [] (hand Fails("begins inside the part", 24953.3849766932) of 2): 
+Counterbore Higher Circular2 ThroughAll: Built(24484.109574060152, []) of [] (hand Fails("begins inside the part", 24857.959099840413) of 2): 
+Counterbore Higher Circular2 Next: Built(24611.34407653127, []) of [] (hand Fails("begins inside the part", 24921.576351075604) of 2): 
+Counterbore Higher Mirror Blind: Built(24706.769953387055, []) of [] (hand Fails("begins inside the part", 24953.3849766932) of 2): 
+Counterbore Higher Mirror ThroughAll: Built(24484.109574060152, []) of [] (hand Fails("begins inside the part", 24857.959099840413) of 2): 
+Counterbore Higher Mirror Next: Built(24611.34407653127, []) of [] (hand Fails("begins inside the part", 24921.576351075604) of 2): 
+Counterbore Pocket Linear3 Blind: Built(23060.154930081942, []) of [] (hand Built(23306.769953386403, [NoSeat]) of 3): 
+Counterbore Pocket Linear3 ThroughAll: Built(22805.68592513878, []) of [] (hand Built(23115.918199680822, [NoSeat]) of 3): 
+Counterbore Pocket Linear3 Next: Built(22996.53767884627, []) of [] (hand Built(23243.15270215121, [NoSeat]) of 3): 
+Counterbore Pocket Circular2 Blind: Built(23306.76995338705, []) of [] (hand Fails("no face at the seed's level", 23553.3849766932) of 2): 
+Counterbore Pocket Circular2 ThroughAll: Built(23147.726825297756, []) of [] (hand Fails("no face at the seed's level", 23457.959099840413) of 2): 
+Counterbore Pocket Circular2 Next: Built(23274.961327768873, []) of [] (hand Fails("no face at the seed's level", 23521.576351075604) of 2): 
+Counterbore Pocket Mirror Blind: Built(23306.769953387055, []) of [] (hand Fails("no face at the seed's level", 23553.3849766932) of 2): 
+Counterbore Pocket Mirror ThroughAll: Built(23147.72682529776, []) of [] (hand Fails("no face at the seed's level", 23457.959099840413) of 2): 
+Counterbore Pocket Mirror Next: Built(23274.961327768877, []) of [] (hand Fails("no face at the seed's level", 23521.576351075604) of 2): 
+Tapped Lower1 Linear3 Blind: Built(23150.620375157334, []) of [] (hand Built(23164.474798760373, []) of 3): 
+Tapped Lower1 Circular2 Blind: Built(23233.7469167705, []) of [] (hand Built(23247.60134037436, []) of 2): 
+Tapped Lower1 Mirror Blind: Built(23233.7469167705, []) of [] (hand Built(23247.60134037436, []) of 2): 
+Tapped Higher Linear3 Blind: Built(24950.620375157334, []) of [] (hand Built(25033.746916772026, [InMaterial]) of 3): 
+Tapped Higher Linear3 ThroughAll: Built(24673.531903109673, []) of [] (hand Built(24867.493833544057, [InMaterial]) of 3): 
+Tapped Higher Linear3 Next: Built(24839.784986337738, []) of [] (hand Built(24978.329222362703, [InMaterial]) of 3): 
+Tapped Higher Circular2 Blind: Built(25033.7469167705, []) of [] (hand Fails("begins inside the part", 25116.873458386013) of 2): 
+Tapped Higher Circular2 ThroughAll: Built(24839.78498633629, []) of [] (hand Fails("begins inside the part", 25033.746916772026) of 2): 
+Tapped Higher Circular2 Next: Built(24950.62037515548, []) of [] (hand Fails("begins inside the part", 25089.164611181353) of 2): 
+Tapped Higher Mirror Blind: Built(25033.7469167705, []) of [] (hand Fails("begins inside the part", 25116.873458386013) of 2): 
+Tapped Higher Mirror ThroughAll: Built(24839.78498633629, []) of [] (hand Fails("begins inside the part", 25033.746916772026) of 2): 
+Tapped Higher Mirror Next: Built(24950.62037515548, []) of [] (hand Fails("begins inside the part", 25089.164611181353) of 2): 
+Tapped Pocket Linear3 Blind: Built(23550.620375157334, []) of [] (hand Built(23578.329222362703, []) of 3): 
+Tapped Pocket Circular2 Blind: Built(23633.7469167705, []) of [] (hand Built(23661.45576397669, []) of 2): 
+Tapped Pocket Mirror Blind: Built(23633.7469167705, []) of [] (hand Built(23661.45576397669, []) of 2): 
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule ... FAILED
+
+failures:
+
+failures:
+    every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 105.55s
+
+error: test failed, to rerun pass `-p solid-model --test hole_copies`
+real 109.06
+user 168.90
+sys 3.38
