@@ -51,7 +51,7 @@ cheapest honest cut), and the other side of this repair, where it can do harm: a
 dropped because "the meaning" was computed as changed when the person changed nothing
 (a late answer changing a caption or re-making a list).
 
-## Second round, after review K (handed back at `38b00844`, 2026-12-04, about 02:20)
+## Second round, after review K (handed back at `38b00844`, head `eb007ad2`, 2026-12-04, about 02:06)
 
 The review (01:22 to 01:48, `../review-k-repairs-before-merge.md`): clean; the table
 passes but took 1,429 s of wall time; a typed value is also dropped by a control that
