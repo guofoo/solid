@@ -107,6 +107,17 @@ check and one more hour of the reviewer.
 - A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
   where the preview did not light it).
 
+**The sketch: the notice tells the truth, and a feasible size is accepted**
+
+- When a dimension makes a reference move, the sketch names the geometry the solver
+  moved, by what it is. A projection of the part follows its part and is never said to
+  have moved to make room, nor called a centreline. After Undo the words say how far the
+  reference moved back, and after Redo how far it moved again.
+- A typed size that can be met is met: the tighter solve that a value typed back already
+  got is given to every typed value (a channel sketch refused 3 of 48 such edits).
+- A radius measured to a drawn centreline reads Radius in the list of dimensions, not
+  Distance.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -121,6 +132,8 @@ check and one more hour of the reviewer.
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
   will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+- A radius to the sketch's own Vertical axis reads "Distance" in the list of dimensions
+  while its panel shows "Measure as: Radius".
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),

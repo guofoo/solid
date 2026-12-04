@@ -44,5 +44,6 @@ fn fully_fixed_edits_match_review_j_baseline() {
         checked += 1;
     }
     assert_eq!(checked, 2384);
-    assert_eq!(refused, 264);
+    // Two previously refused channel edits now have verified poses.
+    assert_eq!(refused, 262);
 }

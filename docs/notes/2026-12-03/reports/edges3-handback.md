@@ -95,3 +95,23 @@ problems.
 **Merged by the architect at 22:57** (one conflict, the changelog's known problems). On
 the merged tree: every target compiled; the engine's and the app's tests: 1,284 passed, 0
 failed; `tools/gate/demos.sh demos/v0.34.sh demos/v0.20.sh`: both passed.
+
+## Follow-up branch `edges4` (handed back at `1eafd5f5`, 23:20; in review L before it merges)
+
+Can this be merged: Yes. `edges4` at `1eafd5f5`, up to date with `main` (`0f1e370a`), every
+target built. App and engine tests: 1,289 passed, 0 failed. `demos/v0.34.sh` passes.
+
+**Rows added, and what fails with each repair removed:**
+- **Kept names:** three rows, one per place (a new Fillet, a repair by Use Pick, Edges'
+  Finish). Each commits an answer with no names, then reads the file back, resizes the box
+  and checks the built volume against the hand figure. With `kept_names` removed, all three
+  failed. Your table missed it because the mesh-only worker's answer for Edges still
+  carries names; the new row clears them.
+- **A body no longer current:** the drawing table now has this kind, so 5 kinds x 4 clicks,
+  plus the commit table. With the current check removed, its rows failed; one click was
+  then caught only by `same_edge_name`.
+- **`same_edge_name`:** reached by a test of the function in the engine. With it removed,
+  that test failed.
+- **A part that did not build:** one test; Edges says so and no click changes the set.
+
+**Left:** a part that is approximate to the end; this is in the known problems.

@@ -121,14 +121,10 @@ impl App {
             return false;
         }
         debug_assert!(self.dimension_edit.is_none());
-        let dimension_values = match field {
-            Field::Dimension(key) => Some((key, self.s.doc.previous_dimension_values(id, key))),
-            _ => None,
-        };
         let submitted = (owner, visible_field, text.clone());
         let text = text.clone();
         let pose = use_pose.then(|| self.s.display_pose(id)).flatten();
-        self.spawn_sketch_edit(cx, id, Some(submitted), dimension_values, move |doc| {
+        self.spawn_sketch_edit(cx, id, Some(submitted), move |doc| {
             let message = if let Some(pose) = pose {
                 doc.edit_on_part(id, Some(&pose), |doc| Ok(apply_field(doc, id, field, &text)))
                     .unwrap_or_else(|error| error)
@@ -148,7 +144,6 @@ impl App {
         cx: &mut Cx,
         id: ItemId,
         submitted: Option<(ItemId, Field, String)>,
-        dimension_values: Option<(solid_engine::ConstraintId, Vec<f64>)>,
         edit: impl FnOnce(&mut Document) -> (String, Option<Box<Drawing>>) + Send + 'static,
     ) {
         let doc = self.s.doc.file_snapshot();
@@ -176,7 +171,7 @@ impl App {
                     gate.recv_timeout(worker_failures::GATE_WAIT)
                         .expect("waiting for the dimension test gate");
                 }
-                let ((message, drawing, prepared), result) = doc.edit_sketch_with_values(id, dimension_values, |doc| {
+                let ((message, drawing, prepared), result) = doc.edit_sketch(id, |doc| {
                     let revision = doc.revision();
                     let (message, drawing) = edit(doc);
                     let prepared = display
