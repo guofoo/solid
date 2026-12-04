@@ -110,3 +110,76 @@ The only other difference is `max z −0.0` for `0.0`, a signed zero.
 8. The STEP read-back: a mixed document exported from the command line, re-imported, with the volumes equal.
 
 Ended (date): Thu Dec  3 22:03:18 PST 2026.
+
+---
+
+# Review K, part 2: revcut2 at ead93e2c (started Thu Dec 3 22:15:49 PST 2026)
+
+**Can revcut2 merge: Clean** (no loss of work, no wrong part or number confirmed). One regression of behaviour should be repaired with it (R1): a cut placed by a dimension to one part's edge, over another part, is now refused where `main` cut the part it lies over.
+
+How it was run:
+- A throw-away `crates/model/tests/zzk_revcut2.rs` (in `probes-k/`, removed; the worktree is clean).
+- `tools/gate/demos.sh demos/v0.34.sh` on hidden windows, which carries the branch's new sheave steps: "PASS v0.34".
+
+## Replayed
+- **The designer's finding 1: repaired, by the demo on the window.**
+  - The sheave's groove sketch, which refers to the rim by projection only: Revolve Cut in the open sketch takes the sheave.
+  - It asks for the axis, listing Vertical and Horizontal only; the projection is not offered.
+  - It removes 2 pi (115/3) 20, and the part reads 57,009.435.
+- **`sheave-rc2.solid` by the model:**
+  - Sketch 5's centrelines are [1], the line the designer drew; the projections, curves 3 and 4, are no longer counted.
+  - With curve 1 removed the list is empty, so the question is asked.
+  - Its cut's exact build did not finish inside the model's default engine budget on this busy machine ("Exact geometry timed out"); not counted.
+- **The third pass's finding 8: repaired.** A Revolve Cut about the sketch's own Horizontal axis removes 804.247719 = pi (100 - 36) 4, the hand figure. Then, at once:
+  - a point, a line, a circle and a length dimension can all be added;
+  - Delete and Undo give the same bytes, with next_ids [7, 6, 7] before and after;
+  - reopening gives the same bytes.
+  - The same holds with one drawn centreline and with two.
+
+## New findings
+### R1. A cut over part B, placed by a dimension to part A's edge, is refused: "The cut removes no material. Move the sketch onto the body." Wrong behaviour (a regression from main). CONFIRMED by test.
+
+`crates/model/src/document/extrusions.rs` (`draft_cut`, `(None, &[part]) => self.draft_extrusion(CombineMode::Cut, part, sketch)`).
+
+The case: two boxes, A at x = 0 and B at x = 100. A sketch on Front holds a 4 × 4 rectangle over B, dimensioned 88 mm from A's projected edge.
+- Extrude Cut and Revolve Cut both choose A, the only part the projections name, and refuse.
+- Without the dimension, the same sketch cuts B (1,920.000 and 1,839.933).
+- On `main`, Extrude Cut took this sketch to `draft_automatic_cut` (it had projected references), which cuts the part it meets: B.
+
+Dimensioning a feature from a neighbouring part is ordinary; the refusal's words are false (the sketch is on a body). One repair would be: when the referenced part removes nothing, fall back to the part the profile meets, or choose among referenced and met parts.
+
+### R2. Cosmetic: a second staged commit stands beside `adopt_staged`.
+
+`crates/model/src/document/sketch/references.rs:578-623` (`edit_on_part`) prepares on a `build_snapshot` and commits the sketch item with `change`, then copies `sketch_ids` and `next_outline_id` by hand. It does not copy `next_id` or `part_numbers`. No harm found: its edits allocate no rows. It is not the "one function" the ruling asks for.
+
+## Probes
+- **Table of parts, one step to the side.**
+  - Profile over B with a projection of A: R1.
+  - Projections to both parts, profile over both: refused "The cut meets Part 1, Part 2. Shift-select the part to cut", as before.
+  - A projection's part deleted: refused, naming the lost edge and the repair.
+  - The part duplicated: the cut goes into the referenced Box 1 and not its copy, 1,920.000, the same removal as the control.
+  - Not run: a reference plane at an offset or midway, a face of a pattern's or a Mirror's copy, a part rolled back.
+- **Axis.**
+  - Projections are left out of `revolve_centrelines`. One drawn line is taken; two are listed; none asks.
+  - The demo's menu lists exactly Vertical and Horizontal when there is no centreline, with the words "has no centreline".
+  - Revolve shares the function. Not run: a construction line that is not a centreline, and a line drawn collinear with a projection; both are drawn lines, so they count by the code.
+- **Pieces.**
+  - A slot 18 of 20 high: none. The tool made through by an edit: 2, with the volume 21,600 = 24,000 - 4·20·30. After Undo: none.
+  - The stock thinned under the tool (the designer's rim, the other way): 2.
+  - Two slots in one cut: 3.
+  - A later cut that removes a loose piece whole: none, since it adds no piece.
+  - A cavity: none.
+  - After save and reopen: still 2.
+  - The window shows it on Cut 1 after the rim 80 to 100 (demo).
+  - A Hole of 22 through a bar 20 wide leaves two pieces and shows nothing, as the author says.
+  - A feature Mirror of a severing cut: its own report counts 3, but the panel shows the notice only on Cut rows.
+  - Not run: rolled back.
+- **adopt_staged.** Revolve Cut, Delete and wrap_body commit through it (above).
+  - Extrude Cut uses the same `commit_extrusion`; not run separately.
+  - Rib, Sweep, Loft, Revolve, Hole at points and Sketch Mirror do not stage on a snapshot (`build_snapshot` has no caller there). Only `edit_on_part` does (R2). Not run edit by edit.
+- **Shared files.**
+  - `delete_plan.rs` and `deletion.rs` now commit through `adopt_staged`. That adds copying the work copy's `next_id`, `part_numbers`, outline ids and sketch ids, which Delete does not allocate. Delete/Undo gave the same bytes; what Delete names is unchanged.
+  - `history.rs` only moves two copies into `build_snapshot`.
+  - `combine.rs` adds the notice. Nothing that waits is changed.
+
+Ended (date): Thu Dec  3 22:21:44 PST 2026.
