@@ -68,6 +68,21 @@ check and one more hour of the reviewer.
   of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
   Before, the outer Cut and everything that stood on it were deleted with it.
 
+**A tool's picks: leaving a tool leaves what you had selected**
+
+- **Whatever way you leave a tool, what you had selected before it is selected again, and
+  nothing the tool picked stays behind.** Press Plane, Shift-click a face, then Escape or
+  Cancel Plane, and Delete: nothing is deleted (before, the box was). Press Revolve or
+  Revolve Cut, click a sketch, then leave the list of axes by Escape, another command, Undo
+  or Delete, or let the cut be refused ("The cut removes no material"): the sketch is not
+  deleted. Press Use Pick on a sketch, click a face, then press Plane: Plane asks for its
+  own face instead of making a plane on the repair's.
+- What a tool made (a Hole the Hole tool drilled, the feature a Return built) is what stays
+  selected when it ends.
+- Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
+- A feature still being built when you press another command is still made, and selected
+  when it comes.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -83,6 +98,10 @@ check and one more hour of the reviewer.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
   will fail (the plate's Rib, which had nothing to reach once the bosses were gone): that is
   known only by building the part without the row, which the bar does not do.
+- A tool's picks are still kept in the selection while the tool is open (so that they are
+  lit and the build reads them); the selection from before is put back when the tool ends.
+  The class is held by a table of every tool, stage and exit (407 cells, by saved bytes); a
+  document replaced while a tool is open (New, a file opened, recovery) is not in it.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
@@ -223,12 +242,9 @@ tree that passed its release check and history is not rewritten; but this is wha
 does, and v0.34.1 is its repair. Every fault the earlier passes found replays as
 repaired.
 
-- **Three ways to lose work, each by leaving a command and pressing Delete.** Press
-  Plane, Shift-click the first of two faces, press Escape or Cancel Plane, press Delete:
-  the box goes. Press Revolve or Revolve Cut, click the sketch, leave the axis question
-  by Escape or by another command, press Delete: the sketch goes. Delete a Loft or a
-  Sweep: its sketches go with it and the status names only the feature. One Undo brings
-  each back.
+- **A way to lose work.** Delete a Loft or a Sweep: its sketches go with it and the status
+  names only the feature. One Undo brings them back. (The two ways by leaving Plane or
+  Revolve's axis question and pressing Delete are repaired in v0.34.1.)
 - **A wrong part with nothing said.** Revolve Cut on a sketch drawn on a base plane over
   the part is refused until the part is Shift-selected, and then turns the profile about
   a projection of the part's edge without asking for the axis. Deleting a cutter that is
