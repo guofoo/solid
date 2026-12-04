@@ -251,7 +251,8 @@ check and one more hour of the reviewer.
 
 - Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
   before it clears the first (over a smaller hole, its words quote why), and a copy of a Hole
-  on a flat face that does not begin on its face. A Mirror with only such a copy says it
+  on a flat face that does not begin on its face (a grid's row of Through All copies above a
+  plate). A Mirror with only such a copy says it
   "makes nothing", which is not the whole truth.
 - Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
   rim in material; a Revolve Cut under a repeater (it is counted by the same function as an

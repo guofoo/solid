@@ -83,7 +83,14 @@ fn review_h_edge_grids() {
             ("Z opposite", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 4.5 * BORE)).abs() < 1e-3, "{}", m.volume),
             ("Z", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 6. * BORE)).abs() < 1e-3, "{}", m.volume),
             ("X parallel", Err(e)) => assert_eq!(e, "Choose an Axis 2 that is not parallel to the picked edge."),
-            ("Y", Err(e)) => assert!(e.starts_with("Hole copy 4 does not land on the part."), "{e}"),
+            // Since v0.34.1 (by-hand 8, finding 6): the row above the plate does not fail the
+            // three on it. Those copies would cut (Through All, from above), but a Hole put on a
+            // flat face is drilled from that face, which is not under them: left out and said
+            // (a known limit in the changelog).
+            ("Y", Ok(m)) => {
+                assert!(m.exact && (m.volume - (60000. - 3. * BORE)).abs() < 1e-3, "{}", m.volume);
+                assert_eq!(m.left_out.iter().filter(|c| c.owner == row && c.kind == solid_engine::LeftOutKind::PartlyInVoid).count(), 3, "{:?}", m.left_out);
+            }
             (label, other) => panic!("{label}: {:?}", other.map(|m| m.volume)),
         }
         assert!(doc.undo());
