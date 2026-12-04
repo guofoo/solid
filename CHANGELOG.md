@@ -2,6 +2,26 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.1 (a tool's picks): leaving a tool leaves what you had selected (2026-12-03)
+
+- **Whatever way you leave a tool, what you had selected before it is selected again, and
+  nothing the tool picked stays behind.** Press Plane, Shift-click a face, then Escape or
+  Cancel Plane, and Delete: nothing is deleted (before, the box was). Press Revolve or
+  Revolve Cut, click a sketch, then leave the list of axes by Escape, another command, Undo
+  or Delete, or let the cut be refused ("The cut removes no material"): the sketch is not
+  deleted. Press Use Pick on a sketch, click a face, then press Plane: Plane asks for its
+  own face instead of making a plane on the repair's.
+- What a tool made (a Hole the Hole tool drilled, the feature a Return built) is what stays
+  selected when it ends.
+- Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
+
+**Known problems**
+
+- A tool's picks are still kept in the selection while the tool is open (so that they are
+  lit and the build reads them); the selection from before is put back when the tool ends.
+- Another command pressed while a tool's feature is still being built drops that build,
+  as a new pick did before.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
