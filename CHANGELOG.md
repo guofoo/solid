@@ -209,6 +209,23 @@ check and one more hour of the reviewer.
 - **Plane says why it refuses a round face**, and what to do: a flat face, two parallel flat
   faces or a base plane; a plane through a round face's axis is not made yet.
 
+**A body built from triangles: the volume's bound holds the truth**
+
+- **"About" is never a figure its bound does not hold.** A box 40 x 20 x 30 with every edge
+  filleted 2, built from triangles, read "about 25000" for 23,701.69 (on `main`), and a box
+  with one edge filleted 5 was held to 23,784.86 +/- 0.43 for 23,785.40. Each side of a
+  body's round faces now falls short by between nothing and the most its facets can stand
+  off, worked out from the facets round each corner (whose leaning bounds the surface's
+  tangent there), not from the corner normals the mesh carries; the window writes the middle
+  of that, held to half of it. Only facets cut evenly (their corner normals' estimate is
+  0.62 to 0.71 of the most those normals show, and no more than the facets beside them
+  show) keep their estimate, held to 6 % of it: balls, cylinders, tori and cones still read
+  "about 4190", "about 6283", "about 9870". Held by a table of 32 bodies at a tenth, one and
+  ten times their size (96 cells, `crates/engine/tests/facet_table.rs`), each against its
+  closed form, and by the window's own numeral for the same cells.
+- The filleted boxes now read "about 24000" (every edge 2), "about 22000" (every edge 5) and
+  "about 23790" (one edge 5): true to the last digit written.
+
 **Known problems**
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
@@ -252,6 +269,13 @@ check and one more hour of the reviewer.
   feature's own row says whether it failed.
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
+- A body built from triangles with every edge filleted is written coarsely: the facets'
+  rows lean along the long edges where three fillets meet, and what they alone can stand off
+  there is a hundred to three hundred times what they do ("about 24000" for 23,701.69). A box
+  with every edge filleted 5 and shelled 2, at ten times its size, is written three places
+  coarser than its triangles' own miss (8,000,000 for 7,826,430): true, but coarser than
+  the rule's two places. The rule holds for a surface curved one way; a saddle (a torus's
+  inner side) is not proved, only measured (the tori in the table).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

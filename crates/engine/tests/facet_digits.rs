@@ -107,8 +107,10 @@ fn every_round_face_built_from_triangles_is_held_to_its_closed_form() {
         );
         assert!((volume.value - truth).abs() <= volume.error, "{what}: {volume:?} vs {truth}");
         // The bound is what the facets bear out, not a guess: about their own shortfall at most
-        // (half of it where the estimate agrees with how far they can stand off the surface).
-        assert!(volume.error <= 1.2 * (mesh.volume - truth).abs(), "{what}: {volume:?}");
+        // (a tenth of it where the estimate agrees with how far they can stand off the surface;
+        // elsewhere half the most they can stand off, which on a cone's point or a quarter turn's
+        // ends is 1.29 times what they do).
+        assert!(volume.error <= 1.5 * (mesh.volume - truth).abs(), "{what}: {volume:?}");
         if let Some(a) = area {
             assert!((shown_area.value - a).abs() <= shown_area.error, "{what}: area {shown_area:?} vs {a}");
         }

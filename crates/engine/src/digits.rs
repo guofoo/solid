@@ -37,47 +37,53 @@ pub const ASSUMED_FIT: f64 = 2e-4;
 pub const FITTED_ON_A_CYLINDER: f64 = 3e-6;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
-/// A body built from triangles: its facets' shortfall from its round faces is worked out from
-/// the mesh ([`Facets`]) and added back when it agrees with how far the facets can stand off
-/// the surface (a facet cut evenly from a surface falls short by two thirds of that), and what
-/// is left is held to this share of it. Measured on primitives, revolves, cones with a point
-/// and bodies cut by round tools against their closed forms (`tests/facet_digits.rs`).
-pub const FACET_SPREAD: f64 = 0.4;
-/// The same where the facets' shortfall is within 0.62 to 0.71 of the most they can stand off
-/// (cut evenly; two thirds exactly for a cylinder): measured, the estimate there is within
-/// 2.7 % of the truth (a frustum; a cylinder 0.06 %, a ball 0.2 %, a torus 0.2 %), and this is
-/// four times that. Review K2: two balls built from triangles read "about 8400" where the
-/// estimate, 8,377.53, is within 0.05 of 8,377.58.
+/// A body built from triangles whose facets are cut evenly from their surface: each side of its
+/// round faces falls short by 0.62 to 0.71 of the most its facets can stand off by their corner
+/// normals (two thirds exactly for a cylinder), and the estimate is held to this share of
+/// itself. In the table of `tests/facet_table.rs` (32 bodies at three sizes) the estimate
+/// where it is used is at most 2.7 % from the truth (a frustum; a ball 0.2 %), and this is a
+/// little over twice that. Review K2: two balls built from triangles read "about 8400" where
+/// the estimate, 8,377.53, is within 0.05 of 8,377.58.
 pub const FACET_SPREAD_EVEN: f64 = 0.06;
+/// Where the area a flat face beside a round one adds is worked out from the chords it ends on,
+/// what is left is held to this share of it.
+pub const FACET_SPREAD: f64 = 0.4;
 /// A body built from triangles: what is left besides its round faces, as a share of its area
 /// times its size (welds and the sums' own rounding).
 pub const FACET_ROUNDING: f64 = 1e-12;
 
 /// One side of a body's round faces built from triangles: where they bulge out of the body, or
-/// into it (a bore). The volume (mm3) and first moment (mm4) its facets fall short by, and the
-/// most they can (`standoff`, mm3, without its sign).
+/// into it (a bore). Of the facets whose corner normals are trusted, the volume (mm3) and first
+/// moment (mm4) they fall short by as those normals estimate it and the most they can by the
+/// same normals (`standoff`, mm3, without its sign) and by the facets round them (`held`); and
+/// the most the facets whose normals are not trusted can fall short by (`doubt`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct FacetSide {
     pub(crate) volume: f64,
     pub(crate) moment: P3,
     pub(crate) standoff: f64,
-    /// What facets whose corner normals claimed more than their neighbours show could be off.
+    pub(crate) held: f64,
+    /// Facets whose corner normals claim more than the facets beside them show.
     pub(crate) doubt: f64,
 }
 
 impl FacetSide {
-    /// What to add to the facets' volume and moment, and how far that can be off. The estimate
-    /// when it is about two thirds of the most; else half the most, held to half the most.
-    fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
-        let share = if self.standoff > 0. { self.volume.abs() / self.standoff } else { 0. };
-        if self.standoff == 0. || (0.55..=0.8).contains(&share) {
-            // Facets cut evenly from a surface fall short by two thirds of their standoff;
-            // where they all do, the estimate is held to a tenth of itself.
-            let spread = if (0.62..=0.71).contains(&share) && self.doubt == 0. { FACET_SPREAD_EVEN } else { FACET_SPREAD };
-            return (self.volume, self.moment, spread * self.volume.abs() + self.doubt);
-        }
-        let half = self.standoff / 2. * self.volume.signum();
-        (half, centre.map(|c| c * half), self.standoff / 2. + self.doubt)
+    /// What to add to the facets' volume and moment, and how far that can be off, for a side
+    /// whose facets bulge out (`sign` 1) or into the body (-1). Facets fall short by between
+    /// nothing and the most they can stand off: the middle of that is added, held to half of it.
+    /// Only where the trusted facets are cut evenly (their estimate is 0.62 to 0.71 of the most
+    /// their normals show) is their estimate added instead, held to [`FACET_SPREAD_EVEN`] of
+    /// itself.
+    fn shortfall(&self, centre: P3, sign: f64) -> (f64, P3, f64) {
+        let estimate = self.volume.abs();
+        let (volume, moment, error) = if self.standoff > 0. && (0.62..=0.71).contains(&(estimate / self.standoff)) {
+            (self.volume, self.moment, FACET_SPREAD_EVEN * estimate)
+        } else {
+            let half = self.standoff.max(self.held).max(estimate) / 2.;
+            (sign * half, centre.map(|c| c * sign * half), half)
+        };
+        let doubt = self.doubt / 2.;
+        (volume + sign * doubt, std::array::from_fn(|k| moment[k] + centre[k] * sign * doubt), error + doubt)
     }
 }
 
@@ -94,7 +100,7 @@ pub(crate) struct Facets {
 impl Facets {
     /// The volume and moment to add to the facets', and how far the result can be off.
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
-        let [a, b] = self.sides.map(|s| s.shortfall(centre));
+        let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
         (a.0 + b.0, std::array::from_fn(|k| a.1[k] + b.1[k]), a.2 + b.2)
     }
 }
@@ -246,7 +252,7 @@ impl Mesh {
     /// from sketches that miss their own dimensions and relations by up to `sketch_miss` mm
     /// (`Document::sketch_miss`): for an exact body the kernel's integral and
     /// [`Mesh::volume_error`]; for one built from triangles the facets' volume with their
-    /// shortfall added back ([`FACET_SPREAD`]). Either way plus what the sketches' miss can move
+    /// shortfall added back ([`FacetSide::shortfall`]). Either way plus what the sketches' miss can move
     /// ([`Mesh::sketch_spread`]).
     pub fn shown_volume(&self, sketch_miss: f64) -> Bounded {
         let (from_sketch, _) = self.sketch_spread(sketch_miss);
