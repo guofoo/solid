@@ -227,6 +227,15 @@ pub(super) struct Pending {
     selected: Vec<ItemId>,
 }
 
+impl State {
+    /// A visit ended while its pattern was on the worker: the pattern goes on, for the
+    /// selection the visit put back (`visit.rs`).
+    pub(crate) fn rebase_pending_pattern(&mut self) {
+        let selection = self.selection.clone();
+        if let Some(pending) = &mut self.pending_pattern { pending.selected = selection; }
+    }
+}
+
 impl Pending {
     pub(super) fn tool(&self) -> PatternTool {
         match self.stage {

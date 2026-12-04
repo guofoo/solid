@@ -103,7 +103,16 @@ impl App {
             self.s.part_owners.clear();
             self.s.headings.clear();
         }
-        self.s.pick_intent += 1;
+        if self.s.pending_feature_name().is_some() {
+            // The feature the visit asked for is on the worker: it is still made, and selected
+            // when it comes, as a finished command's result is.
+            self.s.rebase_pending_pattern();
+            self.s.rebase_pending_sections();
+            let selection = self.s.selection.clone();
+            if let Some(pending) = &mut self.s.pending_extrusion { pending.selection = selection; }
+        } else {
+            self.s.pick_intent += 1;
+        }
         self.refresh_scene_selection(cx);
         self.document_changed(cx);
         true

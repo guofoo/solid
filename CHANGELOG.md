@@ -14,13 +14,13 @@ One entry per version: what a user can now do, and what is known not to work yet
 - What a tool made (a Hole the Hole tool drilled, the feature a Return built) is what stays
   selected when it ends.
 - Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
+- A feature still being built when you press another command is still made, and selected
+  when it comes.
 
 **Known problems**
 
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
-- Another command pressed while a tool's feature is still being built drops that build,
-  as a new pick did before.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

@@ -319,3 +319,22 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
     eprintln!("visit table: {} tools, {cells} cells", TOOLS.len());
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
+/// A command pressed while the feature a visit asked for is on the worker ends the visit but
+/// not the build: the Fillet is still made, and Delete pressed meanwhile removed nothing.
+#[test]
+fn a_build_on_the_worker_outlives_the_visit_that_asked_for_it() {
+    for exit in [Command::Tool(crate::measurement::Tool::Select), Command::Delete] {
+        let (mut cx, mut app, f) = fixture();
+        let before = app.s.doc.items().len();
+        open(&mut cx, &mut app, Tool::Fillet);
+        app.command(&mut cx, Command::Part(Some(edge(&f)), false));
+        assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+        app.command(&mut cx, exit);
+        assert_eq!(app.s.doc.items().len(), before, "{exit:?} removed something");
+        drain(&mut cx, &mut app);
+        let made = app.s.doc.items().last().unwrap();
+        assert!(matches!(made.kind, solid_model::Kind::Fillet { .. }), "{exit:?}: {}", app.ui.label(&cx, ids!(status)).text());
+        assert_eq!(app.s.selection, [made.id]);
+        assert!(app.s.visit.is_none());
+    }
+}
