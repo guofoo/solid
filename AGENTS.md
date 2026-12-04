@@ -38,7 +38,14 @@ Set by the owner on 2026-11-30.
   is not delegated.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
-  one side of it, with a description of the other side. When several branches are ready at once,
+  one side of it, with a description of the other side.
+- **A repair is reviewed before it merges, and no new feature starts until a review comes
+  back clean** (owner, 2026-12-03, decision N-101). A branch that repairs a reviewer's or a
+  tester's finding is read and run, on the branch, by an engineer who did not write it
+  (of the other kind where a place allows), before the architect merges it. What that
+  reviewer finds goes back to the same engineer on the same branch. A review is clean
+  when it confirms no loss of work and no wrong part or number. Until one is, the batch
+  is repairs only. When several branches are ready at once,
   one engineer integrates them on one branch and no side's test is dropped (decision N-069).
 
 ## How we work
