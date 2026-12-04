@@ -63,9 +63,11 @@ fn a_draft_edit_uses_degrees_preserves_height_and_both_sides_and_undo_restores_t
     let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(id).unwrap()).unwrap();
     s.accept_body(id, Ok(mesh));
     // A frustum of 20 pi / 3 (100 + 82.502 + 68.066) = 5247.895; its facets alone hold 5240.312
-    // (N-088: written to the digits the facets bear out).
+    // (N-088: written to the digits the facets bear out). Since v0.34.1 a body whose facets are
+    // cut evenly keeps its estimate to the unit: "about 5247", within one step of 5247.895 (it
+    // read "about 5250" under the wider bound).
     let measure = s.measure(s.doc.item(id).unwrap());
-    assert!(measure.contains("about 5250 mm3"), "{measure}");
+    assert!(measure.contains("about 5247 mm3"), "{measure}");
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
     assert_eq!(s.doc.volume_of(id), exact);

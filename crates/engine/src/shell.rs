@@ -252,7 +252,10 @@ pub(super) fn exact_shell(
             return Ok(None);
         }
     };
-    let inner = if planar { push(graph, Op::Tag { source: inner, tag: crate::topology::PLANAR })? } else { inner };
+    // A curved body's cavity is the prism of its facets moved in by the wall: tagged with the
+    // wall, so that the volume measures it against them (`display::cavity_walls`).
+    let tag = if planar { crate::topology::PLANAR } else { crate::topology::offset_wall_tag(t) };
+    let inner = push(graph, Op::Tag { source: inner, tag })?;
     push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
 }
 

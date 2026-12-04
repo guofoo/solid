@@ -278,3 +278,23 @@ v0.20 and v0.34 pass.
 **Left:** coarse: rounded box shelled 1 and 2 at x10 (named in the tests). Shells are
 written to the ten or the hundred. Open cone and open rounded box are not in the table.
 One facet density only.
+
+**The facets' estimate reviewed again before its merge** (review K, 03:08 to 03:16):
+clean for everything the branch changes. Its three hollow bodies inside their bounds and
+within a step; "about 360" for 365.79 judged not misleading (the tens are forced by the
+bound; both tables use the same rule, within one step); eleven bodies one step to the
+side inside their bounds; with the faults put back, 22 and 27 failures. Found on the
+window and also on `main`: a Shell of an already shelled body is drawn from triangles as
+another body until the exact one arrives ("about 0 mm3", at the origin); listed in the
+changelog's known problems.
+
+**Merged by the architect on 2026-12-04 at 03:32.** The suite on the merged tree found
+what neither the engineer nor the reviewer had run: one test of the app,
+`sections::draft_tests::a_draft_edit_uses_degrees...`, expected an approximate frustum to
+read "about 5250 mm3"; under the new rule it reads "about 5247" (truth 5,247.895, within
+one step). The expectation was changed in the merge, with its reason in the test. The
+brief had told the engineer to run the engine's tests and the app's `mass_properties`
+tests: an engineer who changes what the window writes runs the app's whole test crate.
+On the merged tree after that: every target compiled; the engine's and the app's tests,
+passed (the app's 877, 0 failed); `tools/gate/volumes.sh`, 39 bodies, all as recorded;
+demos v0.20, v0.21 and v0.34 passed.
