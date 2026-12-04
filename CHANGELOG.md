@@ -2,6 +2,34 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.1 (digits): a bore cut from a face, a chamfer cut by a slit, and a STEP file read back (2026-12-03)
+
+- A hole or pocket cut from a face (a Cut or an Extrude going into the part) now reads its true
+  volume. It was built upside down by mirroring, which the geometry kernel measures slightly
+  wrong on a round face: the split clamp's plain bore read 44575.223 mm3 for
+  44,575.22204 (54,000 less 3,000 pi). It now reads 44575.222; its slit 43854.221, its cross
+  hole 42412.524, as worked by hand.
+- A chamfer on a bore's rim that a slit cuts through is now written to the digits the kernel
+  can vouch for. The kernel measures a chamfer cut by a slit up to 0.005 mm3 wrong (the part
+  itself is right: an independent reader of its STEP file finds the closed form). The clamp
+  reads 42349.6 mm3 (42,349.601 by hand), and after the bore went to 24, 51127.8
+  (51,127.749): one decimal, where it wrote three and the third was wrong.
+- A STEP file Solid exports is one Solid can import. The clamp's chamfer had been built where
+  it met the bore 0.000013 mm off its surface, past the file's own 0.00001, and its STEP file
+  would not import; it now does, and reads back the clamp's true volume. Each solid an export
+  writes is first read back as an import would read it; one that would be refused is left out
+  of the file, with the importer's words and the face numbered as in the file.
+
+Known problems:
+
+- The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
+  its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
+  file is measured exactly on import; the part, by the kernel, is not.
+- The bracket of this morning reads 96115.921 both ways, and by hand 96,115.9203; an
+  independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
+- A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
+  not import: export it again.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
