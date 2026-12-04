@@ -117,17 +117,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   Delete of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
-**Not tagged yet, by decision N-097.** A review of this version's Delete and Edges (the
-second pass of review I, 2026-12-03) found faults that must be repaired first. The ones
-listed here are repaired on this build (v0.33.18, v0.33.19 and the merges of Delete and Edges).
+**Held back twice before its tag** (decisions N-095 and N-097). Two passes of a review by
+an engineer who wrote none of it found sixteen and then twenty-two faults in this
+version and in the repairs before it; five of the second pass's were loss of work, in
+Delete, in Edges and in a tool's picks. Each went back to the engineer who wrote the
+code. They are repaired in this build (v0.33.12 to v0.33.19 below, and the second rounds
+of Delete and Edges described above), except what is listed as known here and under
+those entries. The release check on the tagged tree: 34 demo scripts, each judged by
+its exit status and its last line; 2,097 tests passed and none failed (8 ignored); this
+version's demo four more times; the solver comparison (690 passed); the table of
+volumes (38 bodies as recorded). A third pass of that review, a second pass of the
+other review and the eighth by-hand session run on this tag (decision N-098); the grade
+is added here when they are in.
 
-**From the first pass of that review**, the faults that held the tag under decision N-095
-are repaired (v0.33.12 to v0.33.17 below). Still in repair:
-
-- At the start of a round some rows inside a part have no "(checking)" yet. Tried and
-  undone (v0.33.18): "(checking)" in the row's name keeps a script's press from finding the
-  row while it builds (`demos/v0.11.sh`), and a note under every such row pushes the last
-  rows out of the tree's view (`demos/v0.6.sh`, `v0.27.sh`).
+- Known, from the first pass: at the start of a round some rows inside a part have no
+  "(checking)" yet. Tried and undone (v0.33.18): "(checking)" in the row's name keeps a
+  script's press from finding the row while it builds (`demos/v0.11.sh`), and a note
+  under every such row pushes the last rows out of the tree's view (`demos/v0.6.sh`,
+  `v0.27.sh`).
 
 ## v0.33.19: a refused pick selects nothing (2026-12-03)
 
