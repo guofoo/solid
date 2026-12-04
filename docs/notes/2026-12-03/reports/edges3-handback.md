@@ -82,3 +82,16 @@ against hand figures. Your `l1` and `l2` probes are rows (b) and (c).
 set; this is in the known problems.
 
 Held for the same reviewer again (review L, after `delete4`).
+
+**Reviewed again before its merge** (review L, 22:39 to 22:47,
+`../review-l-edges3-second-round.md`): clean. Both of the review's faults repaired; the
+table is real (bodies built by the engine, stored names and built volumes checked) and
+catches three of four faults put back. It does not hold the kept names (the third
+pass's finding 14: with that repair removed all 20 Edges tests pass), and a click on a
+body that is exact but no longer current still adds an edge (what is saved is right).
+Both go to the engineer as a follow-up branch; the second is in the changelog's known
+problems.
+
+**Merged by the architect at 22:57** (one conflict, the changelog's known problems). On
+the merged tree: every target compiled; the engine's and the app's tests: 1,284 passed, 0
+failed; `tools/gate/demos.sh demos/v0.34.sh demos/v0.20.sh`: both passed.
