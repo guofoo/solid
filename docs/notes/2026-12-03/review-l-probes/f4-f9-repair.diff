@@ -1,0 +1,61 @@
+commit 637996aca829f1748825bc750f48392f10bfbcf6
+Author: guofoo <guofoo@gmail.com>
+Date:   Thu Dec 3 19:33:17 2026 -0800
+
+    v0.34.1 (Delete), the third pass of review I: a row's own sketches are named in the receipt; a radial Hole's end is looked for on every branch under it; one choice of survivor for every reference re-pointed when a Boolean or a finish is taken out
+
+diff --git a/crates/model/src/document/delete_plan.rs b/crates/model/src/document/delete_plan.rs
+index 97b38fd5..31ca3c89 100644
+--- a/crates/model/src/document/delete_plan.rs
++++ b/crates/model/src/document/delete_plan.rs
+@@ -20,7 +20,7 @@
+ //! | "(fixed)" sketch's stock (40) | the body is gone (re-pointed likewise); it then goes too | yes |
+ //! | Projection of a part's edge into a sketch on a plane (41) | the body is gone (re-pointed likewise); the edge's name is a lasting name as above | yes |
+ //! | Dimension to a round edge (39) | through the converted edge's lasting name, as above | yes |
+-//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or any feature between the face's maker and the Hole goes, since that may make the end it is measured from | yes, with a sentence that it is measured from an end |
++//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or any row under the Hole but the maker goes (its stock chain and every Boolean's tool branch), since that may make the end it is measured from | yes, with a sentence that it is measured from an end |
+ //! | Point tied to a curve | never between rows: inside one sketch | not a reference between rows |
+ //! | A point picked without a lasting name | cannot be told; the row stays and a rebuild says if it fails | no: cannot be known |
+ //!
+@@ -178,10 +178,14 @@ impl Document {
+         // face's maker and the Hole may make that end.
+         if let Kind::Hole { radial: Some(_), source, .. } = item.kind {
+             let maker = item.pick_names.first().and_then(Option::as_ref).and_then(|n| n.faces.first()).map(|f| f.item);
+-            let mut below = Some(source);
+-            while let Some(row) = below.filter(|&r| Some(r) != maker) {
++            // Every row under the Hole but the face's maker and what it is made from: the stock
++            // chain, and a Boolean's tool branch too, where a nested Cut can make the end
++            // (v0.34.1, review I third pass, finding 4).
++            let mut below = vec![source];
++            while let Some(row) = below.pop() {
++                if Some(row) == maker { continue; }
+                 out.push((Reference::CylinderEnd, row));
+-                below = self.item(row).and_then(|i| i.stock_input());
++                below.extend(self.inputs_of(row).into_iter().map(|i| i.id));
+             }
+         }
+         out
+@@ -616,4 +620,23 @@ mod tests {
+         }
+         assert!(pairs >= 3, "{pairs}");
+     }
++
++    #[test]
++    fn an_inner_operands_projected_edge_follows_it_when_the_intersect_goes() {
++        // Review I, third pass, finding 9: one function chooses the survivor, for attachments
++        // and projections alike.
++        let mut d = Document::new();
++        let cube = d.add(ShapeKind::Box);
++        let inner = d.add(ShapeKind::Box);
++        let both = d.combine(CombineMode::Intersect, &[cube, inner]).unwrap();
++        let sketch = sketch_with(&mut d, |sk| { sk.projected_sources.insert(7, Some(both)); });
++        d.change(sketch, |i| {
++            if let Kind::Sketch(sk) = &mut i.kind { sk.part_curves.push((7, None)); }
++            i.pick_names = vec![None, Some(PickName::new(vec![face(inner), face(inner)], "an edge of Box 2".into()))];
++        });
++        let asked = plan(&d, &[both]);
++        assert!(!asked.rows.contains(&sketch), "{}", asked.question());
++        d.delete_unasked(&[both], &HashSet::new()).unwrap();
++        assert_eq!(d.item(sketch).unwrap().sketch().unwrap().projected_sources[&7], Some(inner));
++    }
+ }

@@ -82,6 +82,33 @@ check and one more hour of the reviewer.
 - Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
 - A feature still being built when you press another command is still made, and selected
   when it comes.
+- **Opening another document while a tool is open no longer carries anything across.** With
+  a box selected and Fillet or Plane open, Open Anyway on a file open in another copy, then
+  Delete, removed a row of the new file with the same number ("Deleted Sphere 1"). Now New,
+  Open, Open Anyway, a recent file, recovery and Import as a new document all close the
+  tool and select nothing, and a selection remembered in one document is never put back in
+  another.
+
+**Edges says "lost" only on the exact body, and a commit keeps the names it was not told about**
+
+- Whether a Fillet's or a Chamfer's named edge is on its part has one answer, the one its
+  build uses on the exact body, and Edges shows that answer. While the view shows a preview
+  or an approximate body, Edges says it is checking those edges on the exact body: it calls
+  none lost and offers no Take Away Lost. On v0.34 a preview called a good edge lost (after
+  a box was widened from 40 to 60, and on the split clamp's two chamfered rims after the
+  bore went from 20 to 24), and Take Away Lost then removed it from the feature.
+- When the exact body replaces the preview, the status says what it now finds; it used to
+  keep the preview's "lost".
+- Finish changes only what was changed: an answer that carries no names (an approximate
+  body, the mesh-only engine) keeps every name the feature held. On v0.34 such an answer
+  erased the name of an edge nobody touched, and the Fillet failed after the next resize.
+- Edges names the edge under the pointer before the click, as v0.34 said it did.
+- What Edges lights is what a click acts on, and it is the build's answer. While the part is
+  still drawn from its preview, no edge is lit as one of the feature's (v0.34 lit the edge
+  that lay at a stored point, which after a notch moved was another edge, and a click on it
+  took the real one out), and a click says to click again when the part is drawn exactly.
+- A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
+  where the preview did not light it).
 
 **Known problems**
 
@@ -100,8 +127,15 @@ check and one more hour of the reviewer.
   known only by building the part without the row, which the bar does not do.
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
-  The class is held by a table of every tool, stage and exit (407 cells, by saved bytes); a
-  document replaced while a tool is open (New, a file opened, recovery) is not in it.
+  The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
+  a document replaced while a tool is open among the exits.
+- On a part whose exact body is never made (approximate to the end, or the mesh-only
+  engine), Edges keeps saying it is checking the edges and no click changes them; the
+  feature's own row says whether it failed.
+- In Edges, in the moment after an edit upstream and before its preview is drawn, the
+  body still shown is the old exact one and a click on it still adds an edge (what is
+  saved is right). When the part's build fails, Edges still says "Click an edge to add
+  it".
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

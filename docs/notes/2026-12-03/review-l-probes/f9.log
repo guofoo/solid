@@ -1,0 +1,21 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.38s
+     Running unittests src/lib.rs (target/release/build/solid-model/8a83828170d226bf/out/solid_model-8a83828170d226bf)
+
+running 1 test
+18 entries x 6 routes = 108 cells; 10 cannot be built:
+  Plain(Seed) by ToolBranch: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by ToolBranchTwoDeep: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by PatternCopy: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by MirrorCopy: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by FinishBetween: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(PlaneLink) by ToolBranch: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by ToolBranchTwoDeep: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by PatternCopy: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by MirrorCopy: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by FinishBetween: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+38 cells also taken with Delete ... only
+test document::delete_table::the_table_by_every_route ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 105 filtered out; finished in 11.61s
+

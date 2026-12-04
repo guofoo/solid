@@ -94,3 +94,13 @@ question (not run).
 The reviewer's two probes are cells (Fillet/Plane/Edges x Open, Open Anyway); they pass.
 
 **Not done:** Recent, recovery and Import are not table exits of their own.
+
+**Reviewed before its merge** (review K, 22:22 to 22:33, in
+`../review-k-repairs-before-merge.md`): clean. Both K1 probes pass; every way of
+replacing the document with a tool open, then Delete, Undo, Escape, a click and Return,
+left the new file untouched (Open and Open Anyway in the dispatcher; Recent, recovery
+after `crash` and Import on the hidden window); late answers for the old document land
+nowhere; nothing else was found that names a row by id alone.
+
+**Merged by the architect at 22:39** (no conflict). On the merged tree: every target
+compiled; the app's tests: 844 passed, 0 failed.
