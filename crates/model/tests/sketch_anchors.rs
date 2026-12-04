@@ -120,11 +120,11 @@ fn an_unavoidable_axis_move_names_the_centreline_and_the_bores_change() {
     assert_eq!(doc.revolve_notices(), [(2, "The centreline moved. This revolve's bore changed size")]);
     assert!(doc.undo());
     near(point(&doc, 1, 1)[1], -5.);
-    assert_eq!(doc.sketch_motion_notices().len(), 1);
+    assert_eq!(doc.sketch_motion_notices(), ["Line 1, a centreline, moved back 0.75 mm when Diameter 1 was restored."]);
     assert_eq!(doc.revolve_notices().len(), 1);
     assert!(doc.redo());
     near(point(&doc, 1, 1)[1], -5.75);
-    assert_eq!(doc.sketch_motion_notices().len(), 1);
+    assert_eq!(doc.sketch_motion_notices(), ["Line 1, a centreline, moved 0.75 mm to make room for Diameter 1. Fix it to hold it."]);
     assert_eq!(doc.revolve_notices().len(), 1);
     doc.rename(2, "Turned shaft");
     assert!(doc.sketch_motion_notices().is_empty());
@@ -242,13 +242,33 @@ fn review_j_channel_return_also_works_with_the_other_dimensions_changed() {
     // The probe also attempted dimension 8, which was refused before changing the sketch.
     for factor in [1.05, 1.] {
         for (driver, value) in [(9, 6.), (12, 12.), (15, 116.95)] {
-            let history = Some((driver, doc.previous_dimension_values(sketch, driver)));
             let (answer, edit) = doc.file_snapshot()
-                .edit_sketch_with_values(sketch, history, |doc| doc.sketch_set_dimension(sketch, driver, value * factor));
+                .edit_sketch(sketch, |doc| doc.sketch_set_dimension(sketch, driver, value * factor));
             answer.unwrap();
             assert!(doc.commit_sketch_edit(edit.unwrap()));
         }
     }
     assert!((point(&doc, sketch, 6)[0].abs() - 12.).abs() <= solid_engine::SMALLEST_LENGTH);
     assert!((point(&doc, sketch, 6)[1].abs() - 116.95).abs() <= solid_engine::SMALLEST_LENGTH);
+}
+
+#[test]
+fn every_channel_dimension_accepts_the_reviewers_twelve_values() {
+    let initial = Document::from_json(CHANNEL).unwrap();
+    let geometry = initial.sketch_geometry(3).unwrap();
+    let mut edits = 0;
+    let mut refused = Vec::new();
+    for (id, constraint) in geometry.constraints {
+        let Some(value) = constraint.dimension_value() else { continue };
+        for percent in [-10, -7, -5, -3, -2, -1, 1, 2, 3, 5, 7, 10] {
+            let mut doc = initial.file_snapshot().into_document();
+            let target = value * (1. + f64::from(percent) / 100.);
+            if let Err(reason) = doc.sketch_set_dimension(3, id, target) {
+                refused.push((id, target, reason));
+            }
+            edits += 1;
+        }
+    }
+    assert_eq!(edits, 48);
+    assert!(refused.is_empty(), "{refused:?}");
 }

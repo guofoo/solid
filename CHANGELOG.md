@@ -80,6 +80,17 @@ check and one more hour of the reviewer.
 - A feature still being built when you press another command is still made, and selected
   when it comes.
 
+**The sketch: the notice tells the truth, and a feasible size is accepted**
+
+- When a dimension makes a reference move, the sketch names the geometry the solver
+  moved, by what it is. A projection of the part follows its part and is never said to
+  have moved to make room, nor called a centreline. After Undo the words say how far the
+  reference moved back, and after Redo how far it moved again.
+- A typed size that can be met is met: the tighter solve that a value typed back already
+  got is given to every typed value (a channel sketch refused 3 of 48 such edits).
+- A radius measured to a drawn centreline reads Radius in the list of dimensions, not
+  Distance.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut

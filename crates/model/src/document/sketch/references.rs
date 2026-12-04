@@ -614,8 +614,9 @@ impl Document {
         if candidate.revision() != before {
             let result = candidate.item(id).unwrap().clone();
             if self.change(id, |item| *item = result) {
-                if let Some(name) = candidate.undo.back().and_then(|step| step.name.as_deref()) {
-                    self.name_last_edit(name);
+                if let Some(step) = candidate.undo.pop_back() {
+                    if let Some(name) = step.name { self.name_last_edit(&name); }
+                    for motion in step.motions { self.record_sketch_motion(motion); }
                 }
             }
             self.sketch_ids = candidate.sketch_ids;
