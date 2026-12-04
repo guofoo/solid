@@ -298,6 +298,7 @@ impl Document {
                 }
             }
         }
+        let shown = self.shown_names();
         self.record();
         self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
@@ -344,6 +345,7 @@ impl Document {
         }
         *self.items.iter_mut().find(|i| i.id == id).expect("the modifier remains in its original slot") = child;
         self.structure_changed();
+        self.rename_returned_rows(&shown);
         true
     }
 }

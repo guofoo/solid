@@ -76,6 +76,15 @@ impl App {
         if self.s.confirm_discard == Some(Discard::Reload) && edited {
             self.s.confirm_discard = None;
         }
+        if edited { self.s.wait_summary = None; }
+        // A row that came back into view beside a row of its name was given a number: say so
+        // once, after what the edit itself said (review I3, finding 12).
+        let notes = self.s.doc.take_name_notes();
+        if !notes.is_empty() {
+            let said = self.ui.label(cx, ids!(status)).text();
+            let text = if said.is_empty() { notes.join(". ") } else { format!("{}. {}", said.trim_end_matches('.'), notes.join(". ")) };
+            self.show_status(cx, &text);
+        }
         self.displayed_revision = self.s.doc.revision();
         let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;

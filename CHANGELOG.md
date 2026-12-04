@@ -178,6 +178,25 @@ check and one more hour of the reviewer.
   is now committed with all of its ids, and the ids a file saves stay the same through
   Delete and Undo.
 
+**One count of waiting rows, and every name kept apart**
+
+- **The status counts the rows the tree shows waiting.** A part whose first solid failed,
+  with a separate boss standing on its face (directly, or through a plane on it): the tree
+  showed twelve rows "(waiting for Extrude 1)" and the status said ten, because the status
+  counted the failed part's own history and the tree every part. Both now ask one function
+  (`State::waits_for`, counted by `State::waiting_count`), and when an answer from another
+  part changes the count, the status says the new number; a row that waits for a failure the
+  status has counted no longer replaces it with its own line.
+- **Every heading and name that is made goes through the one check.** A part's default
+  heading skips a number a person gave as a heading ("Part 2" renamed, a cylinder made: it is
+  Part 3, not a second Part 2), a new row's number skips a heading of that name, and a part
+  or a row that comes back into view beside a row of its name (an Intersect removed, a
+  finish taken off) is given a number ("Peg 2"), and the status says so once. Undo, Redo
+  and reopen keep the names apart; an older file, an import or a recovered document with two
+  rows of one name opens and says so, as before.
+- **Plane says why it refuses a round face**, and what to do: a flat face, two parallel flat
+  faces or a base plane; a plane through a round face's axis is not made yet.
+
 **A typed value belongs to the field as it was when typed**
 
 - When another control of the panel changes what a field means, or whether it is there, a
@@ -195,6 +214,12 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
+- Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
+  the window measured the nearest distance between the rim and the end, "about 5.35" for a
+  rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
+  reproduced: the designer's part (`sheave-built.solid`) is not among the session's parts.
+  Nothing in Measure was changed.
+- The question on closing with unsaved changes does not name the document yet.
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
   interrupts, is written to one decimal (two before): the kernel's own measure of such a
   body is off in the third. Plain bores, turned parts and plates keep three.

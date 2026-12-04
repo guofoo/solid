@@ -55,3 +55,15 @@ seam is two picks (M1); Plane says "this face is round" also when the body has n
 (P1); in the middle of a round after Roll Back a row can read "(failed)" for a frame
 (believed older than this branch). Not run by the reviewer: Measure clicks on the window,
 two independent failures, a pattern's copy made its own part, recovery, Delete then Undo.
+
+## The merges of 2026-12-04, 00:04 to 00:39 (architect)
+
+`revcut2`, `edges4` and `words6` were merged one after the other, each reviewed clean on
+its branch. `words6` met `revcut2` in three places: the document's constructor (the name
+notes kept, a field the sketch's repairs had removed dropped) and the two Delete paths
+that commit a staged copy, where one side commits through `adopt_staged` and the other
+appends the notes about names: both kept (the notes are taken from the staged copy, the
+copy is adopted whole, the notes are appended). One check on the tree with all of them
+and `ties3`: every target compiled; the whole suite, 2,140 passed, 0 failed, 8 ignored;
+`tools/gate/demos.sh` on v0.34, v0.20, v0.14, v0.15, v0.16, v0.22, v0.27 and v0.11: all
+eight passed.

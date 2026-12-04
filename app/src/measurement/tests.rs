@@ -748,3 +748,4 @@ fn a_mirrored_hole_is_named_as_the_mirrors_copy() {
     let hit = Hit { body: mirror, part: Some(Part::Face(wall(10.) as u32)), point: [11.5, 5., 0.] };
     assert!(Measurement::default().pick(s.measurement_point(hit).unwrap()).starts_with("Axis of Hole 1, copy 2 of Mirror 1:"));
 }
+

@@ -119,3 +119,46 @@ fn an_older_file_whose_heading_and_feature_read_the_same_opens_and_names_them() 
     assert_eq!(opened.repeated_names(), ["Bracket"]);
     assert!(!opened.is_modified());
 }
+
+/// Every place a row's name or a part's heading comes into being or back into view, from the
+/// list in review I3's finding 12: each goes through `name_in_use`.
+#[test]
+fn every_place_a_name_is_made_or_comes_back_keeps_names_apart() {
+    use solid_model::CombineMode;
+    let unique = |doc: &Document, place: &str| assert!(doc.repeated_names().is_empty(), "{place}: {:?}", doc.repeated_names());
+    // A part's default heading, after the first part's heading was named "Part 2"; and
+    // after Undo, Redo and reopen.
+    let mut doc = Document::new();
+    let first = doc.add(ShapeKind::Box);
+    doc.rename_part_row(first, "Part 2").unwrap();
+    let second = doc.add(ShapeKind::Cylinder);
+    assert_eq!(doc.part_name(second).as_deref(), Some("Part 3"));
+    unique(&doc, "a default heading");
+    assert!(doc.undo() && doc.redo());
+    unique(&doc, "Undo and Redo of a new part");
+    unique(&Document::from_json(&doc.to_json()).unwrap(), "reopened");
+    // A row made by a command, beside a heading named as that row would be.
+    doc.rename_part_row(second, "Box 2").unwrap();
+    let third = doc.add(ShapeKind::Box);
+    assert_eq!(doc.item(third).unwrap().name, "Box 3");
+    unique(&doc, "a new row's name");
+    // An operand shown again when its Boolean is removed: the one that comes back is numbered.
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Cylinder);
+    doc.rename_part_row(b, "Peg").unwrap();
+    let both = doc.combine(CombineMode::Intersect, &[a, b]).unwrap();
+    doc.rename_part_row(both, "Peg").unwrap_or_else(|e| panic!("{e}"));
+    unique(&doc, "the Boolean");
+    doc.delete_features(&[both]).unwrap();
+    unique(&doc, "the Boolean removed");
+    let notes = doc.take_name_notes();
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert!(notes[0].starts_with("Peg came back beside another Peg, so it is Peg 2 now"), "{notes:?}");
+    assert!(doc.take_name_notes().is_empty(), "said once");
+    assert!(doc.undo());
+    unique(&doc, "Undo of the removal");
+    assert!(doc.redo());
+    unique(&doc, "Redo of the removal");
+    unique(&Document::from_json(&doc.to_json()).unwrap(), "reopened after the removal");
+}
