@@ -405,8 +405,8 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   (00:04), `words6` (00:39), `draft2` (02:27), `digits4a` (02:38: the Right plane's frame
   as a half turn), `delete4` (02:50: the table that holds Delete's class). The whole suite
   on the tree with the first eleven: 2,140 passed, 0 failed (00:39).
-- **Reviews so far under N-101**: twenty-three, by two Claude reviewers who wrote none of
-  the code (`review-k-repairs-before-merge.md`; `review-l-*.md`); twelve sent the work
+- **Reviews so far under N-101**: nineteen, by two Claude reviewers who wrote none of
+  the code (`review-k-repairs-before-merge.md`; `review-l-*.md`); ten sent the work
   back. What they stopped: a loss of work in Edges; a regression in Revolve Cut that came
   from the architect's ruling; a wrong part in the ties; a hollow table for Delete; a
   regression in Edges' follow-up; a table of 24 minutes and a draft dropped by an
