@@ -192,9 +192,23 @@ check and one more hour of the reviewer.
   off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
   copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
   When the part changes so that the copy has something to cut, it cuts.
+- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
+  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
+  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
+  five with one off the plate builds four and says so, where it failed whole.
 - A Blind copy on a round face whose drill no longer starts on the face (an existing hole or
   a lower step under it) is drilled from where its seed would be, to its depth; before, it was
   drilled from the far wall it met, the wrong place, with nothing said.
+
+**What you type is answered, and Hole pressed first works rolled back**
+
+- Letters typed into a field while the part is still building ("abc" in a Hole's Diameter just
+  after its From end was changed) are answered in words about what was typed: "\"abc\" is
+  not a number", followed by what the build then reports. The answer was replaced by the
+  Hole's failure when the build of the earlier change reported.
+- Hole pressed first with a part's row selected, or while rolled back, asks for the face
+  ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
+  with "Hole needs a selected flat or cylindrical face".
 
 **Known problems**
 
@@ -203,9 +217,9 @@ check and one more hour of the reviewer.
   Hole on a flat face, or a Blind copy whose axis meets no material within its depth.
 - A Hole of one entry that lands in an existing hole keeps its old words ("the drill centre
   misses its cylindrical face", "Up to Next finds no void").
-- "abc" typed into a Hole's field still answers with the Hole's previous error; Hole pressed
-  first while the part is rolled back is still refused; a 0.5 mm Hole through a cylinder of
-  radius 1000 still builds approximate where the same Cut is exact (review J2, N2).
+- A 0.5 mm Hole through a cylinder of radius 1000 still builds approximate where the same Cut
+  is exact (review J2, N2): not looked into.
+- A Hole that leaves the part in two pieces says nothing; a cut does.
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
   interrupts, is written to one decimal (two before): the kernel's own measure of such a
   body is off in the third. Plain bores, turned parts and plates keep three.
