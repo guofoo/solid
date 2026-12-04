@@ -212,3 +212,36 @@ model's library tests, 107 passed; `demos/v0.34.sh` passed. The blind spot, the 
 on the unasked path, a hand figure where the oracle and Delete share
 `compose_placements`, and the cells most wanted went to the same fresh engineer as a
 follow-up branch, `delete6`.
+
+## Follow-up branch `delete6`: the blind spot closed, and two faults the table found in Delete (hand-back at `db9cfb1b`, 2026-12-04, about 03:45)
+
+**Can this be merged: Yes**, after its review. Branch `delete6` (in `.worktrees/v016`,
+commit db9cfb1b) is cut from delete4's head and has `main` merged in. All targets build,
+and these pass: the model's library tests (107), `delete_only_states` (3),
+`delete_references` (10) and the table. Two faults the table found in Delete are not
+repaired; their 5 cells are listed as failing.
+
+- **Smallest move seen:** each part's centre of mass, held to 1e-7 mm; passing cells
+  differ by at most 1.6e-12 mm. A feature of volume v in a part of volume V is caught
+  moved by 1e-7 V/v; the new Hole (226 mm3 in 17,865 mm3) by 8e-6 mm. Second moments are
+  held to 1e-7 of the largest; passing cells differ by at most 2.7e-8.
+- **Faults put back:** a Hole moved 0.05 mm on delete fails 11 cells, and moved 4 mm fails
+  the same 11. The receipt one row short on the no-question path fails a new cell (two
+  sketches deleted together). `compose_placements` with its two placements swapped fails
+  Stock by IntersectTop, First, against the operand's place worked out by hand. The
+  earlier 11 are still caught.
+- **Cells:** 185 real (was 177), 134 not buildable. First is now taken for CylinderEnd,
+  Attachment and Projection, by route in turn to save time. The table takes 446 s.
+- **Found in Delete:** deleting a Fillet on a cylinder's end rim leaves a Hole on that end
+  face failing ("the piece ... is gone"), with no question asked. Deleting the first
+  feature of a part made by an Intersect deletes a sketch on the operand's face, which
+  the question names; deleting the Intersect itself keeps that sketch.
+- **Not built:** Seed by ToolBranch, EdgeEnd on StockChain and ToolBranch, and
+  FilletedCutter Face.
+
+The architect's rulings, sent back on the same branch before its review: a Hole (and
+whatever else names a face a finish shaped) is re-pointed to that face on the body the
+finish passes on when the finish is deleted, or the bar names it and asks, never left
+failing with nothing said; and a row goes only when what it stands on goes, so a sketch
+on the operand that stays stays, by the same answer whether the first feature of the
+other operand or the Intersect itself is deleted.
