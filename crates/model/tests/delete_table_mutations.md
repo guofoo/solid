@@ -20,3 +20,5 @@ run with `DELETE_TABLE_CELLS='<cells>' cargo test --release --offline -p solid-m
 | T12 | A "(fixed)" sketch keeps a deleted body as its owner (second pass, 12) | not in this table: a "(fixed)" sketch needs a face that cannot be named, which a document built from named primitives does not have; `delete_plan.rs`'s unit test `a_fixed_sketch_on_a_body_that_goes_...` holds it | — | — |
 
 Run with the nine cells listed as failing in `FAILING` set aside (`DELETE_TABLE_SKIP`). 9 of the 11 are caught.
+
+Ten cells are listed as failing in `FAILING` (nine Stock cells: the part and its oracle agree in volume and differ by a move of about 0.078 mm, cause not found; one Tool cell: a Cut whose tool failed is skipped whole by history's rule, which the oracle does not model).

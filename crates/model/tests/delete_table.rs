@@ -567,7 +567,10 @@ fn owners() -> Vec<Result<(), String>> {
 /// to pass. The part after the delete and its oracle agree in volume to 1e-11 and both round the
 /// same rim; their bounds in the world differ by a move of about 0.078 mm. Whether the oracle or
 /// Delete is wrong is not yet found.
-const FAILING: [&str; 9] = [
+const FAILING: [&str; 10] = [
+    // A Cut whose tool failed is skipped whole (history's rule, `a_failed_tool_skips_its_whole_cut...`);
+    // the oracle builds the Cut with the body the failed finish passes on.
+    "Tool by FinishBetween, StoodOn, Only",
     "Stock by StockChain, StoodOn, All", "Stock by StockChain, Maker, All", "Stock by ToolBranch, Between, All",
     "Stock by PatternCopy, StoodOn, All", "Stock by PatternCopy, Maker, All", "Stock by IntersectTop, StoodOn, All",
     "Stock by IntersectTop, Maker, All", "Stock by FilletedCutter, StoodOn, All", "Stock by FilletedCutter, Maker, All",
