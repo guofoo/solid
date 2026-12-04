@@ -1,0 +1,607 @@
+//! What the window shows: the status line, the scene, the tree, the panels and the title.
+
+use super::*;
+
+/// The name a document shows in the title bar.
+pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
+    let name = path
+        .as_ref()
+        .and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "Untitled".into());
+    format!("{name}{} - Solid", if modified { " *" } else { "" })
+}
+
+impl App {
+    pub(crate) fn status(&mut self, cx: &mut Cx, text: &str) {
+        let revision = self.s.doc.revision();
+        self.hole_creation_notice = None;
+        self.edit_status = (revision != self.displayed_revision && (self.s.doc.can_undo() || self.s.doc.can_redo()))
+            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
+        self.show_status(cx, text);
+    }
+
+    pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
+        self.hole_creation_notice = None;
+        let text = if self.s.hole_picking() { self.s.feature_pick_message(text) } else { text };
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.answer = text;
+                edit.message()
+            }
+            None => text,
+        };
+        self.show_status(cx, &message);
+    }
+
+    pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.consequence = Some(detail);
+                edit.message()
+            }
+            None => detail,
+        };
+        self.show_status(cx, &message);
+    }
+
+    pub(crate) fn show_status(&mut self, cx: &mut Cx, text: &str) {
+        self.pending_sketch_hint = None;
+        let closing;
+        let text = match (&self.s.file, self.closing) {
+            (Some(_), Closing::AfterSave(kind) | Closing::AfterCopy(kind)) => {
+                closing = self.held_close_notice(kind);
+                &closing
+            }
+            (Some(file), _) => file.operation.message(),
+            (None, _) => text,
+        };
+        self.ui.label(cx, ids!(status)).set_text(cx, text);
+        self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
+        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+    }
+
+    /// Refresh after an edit, a selection change or a change of tool.
+    pub(crate) fn document_changed(&mut self, cx: &mut Cx) {
+        self.refresh_document(cx, false);
+    }
+
+    pub(crate) fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
+        if let Some(previous) = self.s.take_stale_measurement() {
+            if self.ui.label(cx, ids!(status)).text() == previous.status() {
+                self.status(cx, &self.s.measurement.status());
+            }
+        }
+        let edited = self.displayed_revision != self.s.doc.revision();
+        if self.s.confirm_discard == Some(Discard::Reload) && edited {
+            self.s.confirm_discard = None;
+        }
+        self.displayed_revision = self.s.doc.revision();
+        let previous_root_revision = self.s.root_builds.revision;
+        let s = &mut self.s;
+        s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
+        s.retain_visible_selection();
+        let build_view = (s.rollback, s.repair_inputs());
+        let view_changed = self.build_view != build_view;
+        self.build_view = build_view;
+        let plan = edited || view_changed || recovered_inputs;
+        let mut display_failure = None;
+        let notice = s.rollback_notice();
+        let banner = self.ui.label(cx, ids!(rollback_status));
+        if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
+            banner.set_text(cx, &format!("Rolled back to before {}. {}", anchor.name, export::ROLL_FORWARD));
+        }
+        banner.set_visible(cx, notice.is_some());
+        self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
+        s.doc.remember_rows(&s.selection, &s.headings);
+        if let Some(e) = &mut s.editor {
+            if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
+                e.picked.retain(|pick| pick.exists(sk));
+                e.remember_fillet_value(sk);
+            } else {
+                s.editor = None;
+            }
+        }
+        s.sync_build_drag();
+        if let Some(mut job) = plan.then(|| s.next_job()).flatten() {
+            // Successful modifier validation already supplied the new root's mesh.
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
+                && (s.root_builds.finalized.contains(id)
+                    || b.mesh.has_topology_for(*id) && !s.root_builds.pending.contains(id))));
+            if let Some(worker) = &mut s.worker {
+                if worker.stopped() {
+                    display_failure = worker.take_failure();
+                    *worker = display_worker();
+                }
+                s.root_builds.mark_pending(&job, worker.refines());
+                worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
+            }
+        }
+        let projecting = s.editor.as_ref().is_some_and(|e| !s.plane_projection_requested(e.id)
+            && !s.doc.projection_bodies(e.id, &s.rolled_rows()).is_empty());
+        let nested = if plan || projecting { s.nested_job() } else { s.selected_nested_job() };
+        if let Some(mut job) = nested {
+            job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
+            if !job.bodies.is_empty() || s.nested_worker.is_some() {
+                let dragging = !s.accepts_commands();
+                let worker = s.nested_worker.get_or_insert_with(display_worker);
+                if worker.stopped() {
+                    display_failure = worker.take_failure().or(display_failure);
+                    *worker = display_worker();
+                }
+                worker.set_dragging(dragging);
+                s.nested_builds.mark_pending(&job, worker.refines());
+                worker.submit(job);
+            }
+        }
+        let repair_error = if plan { s.request_failed_previews().err() } else { None };
+        let modifier_pending = s.pending_modifier.is_some() || s.pending_pattern.is_some();
+        if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_modifier = None;
+        }
+        if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_pattern = None;
+        }
+        if modifier_pending && s.pending_modifier.is_none() && s.pending_pattern.is_none() {
+            if let Some(worker) = &s.modifier_worker { worker.cancel(); }
+        }
+        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_sections = None;
+            if let Some(worker) = &s.section_worker { worker.cancel(); }
+        }
+        if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
+            s.pending_revolve = None;
+            if let Some(worker) = &s.revolve_worker { worker.cancel(); }
+        }
+        if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_extrusion = None;
+            if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
+        }
+        let sketch_selection: Vec<_> = s.selection.iter().copied()
+            .filter(|&id| features::sketch(&s.doc, id).is_some()).collect();
+        let sketch_changed = self.sketch_selection != sketch_selection;
+        self.sketch_selection = sketch_selection;
+        if self.s.root_builds.revision != previous_root_revision { self.cancel_replacements(cx); }
+        self.refresh_driving_dimensions();
+        if plan { self.show_scene(cx); } else { self.refresh_scene_selection(cx); }
+        let editor_changed = self.s.editor.is_some() || self.sketch_frame.is_some();
+        if plan || sketch_changed || editor_changed { self.refresh_sketches(cx); }
+        if plan {
+            self.refresh_panels(cx);
+        } else {
+            self.refresh_selection_panels(cx);
+            if editor_changed { self.refresh_title(cx); }
+        }
+        self.show_revolve_question(cx);
+        if edited {
+            let mut notices = self.s.doc.sketch_motion_notices().to_vec();
+            notices.extend(self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
+                Some(format!("{}: {words}.", self.s.doc.item(id)?.name))
+            }));
+            if !notices.is_empty() { self.build_status(cx, notices.join(" ")); }
+        }
+        if let Some(error) = repair_error { self.show_status(cx, &error); }
+        if let Some(error) = display_failure { self.build_status(cx, error); }
+        self.cancel_stale_hole_points(cx);
+    }
+
+    /// Only visible roots with a preview can be drawn or picked.
+    pub(crate) fn show_scene(&mut self, cx: &mut Cx) {
+        if let Some(scene) = self.s.scene_to_publish() {
+            self.ui.solid_viewport(cx, ids!(viewport)).set_scene(cx, scene);
+            // A Fit asked for before the part was shown is done when it is (N-088).
+            if self.s.fit_when_shown && !self.s.first_body_pending() {
+                self.s.fit_when_shown = false;
+                self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
+            }
+        }
+        self.refresh_scene_selection(cx);
+    }
+
+    pub(crate) fn refresh_scene_selection(&mut self, cx: &mut Cx) {
+        // The body before a Fillet arrived: light its edges, and count them in the panel.
+        if self.s.seed_edge_edit() {
+            self.refresh_selection_panels(cx);
+            if let Some(news) = self.s.edge_edit_news() { self.status(cx, &news); }
+        }
+        if self.s.editor.is_some() {
+            self.s.section.picking_face = false;
+        }
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        self.sync_view_settings(cx);
+        self.sync_mirror_pick(cx);
+        self.sync_plane_pick(cx);
+        let s = &self.s;
+        let (selected, marked) = s.view_selection();
+        viewport.set_selection(cx, &selected);
+        viewport.set_marked(cx, &marked);
+        viewport.set_tool(cx, match s.tool {
+            Tool::Select | Tool::Measure => solid_viewport::Tool::Select,
+            Tool::Move => solid_viewport::Tool::Move,
+            Tool::Rotate => solid_viewport::Tool::Rotate,
+        });
+        viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
+        viewport.set_surface_picking(cx, s.measuring());
+        viewport.set_sketch_point_picking(s.hole_picking());
+        viewport.set_picked_parts(cx, s.highlighted_parts());
+        let radial = s.selection.iter().chain(s.props_item.iter())
+            .any(|&id| s.doc.cylinder_hole(id).is_some());
+        if s.editor.is_none() && (s.doc.has_planes() || radial) {
+            self.refresh_measure_overlay(cx);
+        }
+    }
+
+    pub(crate) fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
+        let binding = self.s.props_item.map(|id| panel_text::Binding::Property(id, field));
+        self.publish_panel_text(cx, path, binding, &text);
+        // Hole coordinates can arrive after their empty fields were shown.
+        // Blur and command replies must compare against the latest published value.
+        self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
+        self.s.shown_fields.push((path[0], field, text));
+    }
+
+    pub(crate) fn refresh_pick_labels(&self, cx: &mut Cx) {
+        let s = &self.s;
+        let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.selection.len() {
+            0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
+            1 => String::new(),
+            n => format!("{n} objects selected"),
+        });
+        self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
+        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.part_owners.is_empty());
+        let hint = s.picked_hint().filter(|_| s.part_picking());
+        self.ui.label(cx, ids!(hint)).set_text(
+            cx,
+            hint.as_deref().unwrap_or("Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm"),
+        );
+    }
+
+    pub(crate) fn refresh_part_ready(&self, cx: &mut Cx) {
+        let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some()
+            || self.s.plane_projection_requested(e.id));
+        self.ui.widget(cx, ids!(part_ready)).set_visible(cx, attached.is_some());
+        if let Some(editor) = attached {
+            let help = if self.s.doc.item(editor.id).is_some_and(|item| item.is_fixed_face_sketch()) {
+                "Fixed sketch: no snaps or dimensions to the part"
+            } else if self.s.part_sketches.get(&editor.id).is_some_and(|p| !p.edges.is_empty()) {
+                "Pick a support edge or face"
+            } else if self.s.nested_builds.pending.contains(&editor.id) {
+                "Checking support edges"
+            } else {
+                "Part references need an exact support body"
+            };
+            self.ui.label(cx, ids!(part_ready)).set_text(cx, help);
+        }
+    }
+
+    pub(crate) fn refresh_panels(&mut self, cx: &mut Cx) {
+        let _timer = solid_engine::sketch_trace::span("panel");
+        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+        self.refresh_selection_panels(cx);
+        self.refresh_title(cx);
+    }
+
+    pub(crate) fn refresh_selection_panels(&mut self, cx: &mut Cx) {
+        self.s.seed_edge_edit();
+        self.sync_feature_pick(cx);
+        let s = &self.s;
+        self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.tree_selection());
+        let sketching = s.editor.is_some();
+        self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
+        self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
+        self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
+        self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
+        self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
+        self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e| e.on_picked_face
+            || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
+        self.refresh_part_ready(cx);
+        // The properties of a single selected item.
+        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {
+            s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
+        } else {
+            None
+        };
+        let panel = single.as_ref().map(|item| {
+            let large_idle = !sketching && features::sketch(&s.doc, item.id).is_some_and(sketch_presentation::large);
+            if large_idle && s.doc.cached_sketch_state(item.id).is_none() {
+                let state = if self.sketch_presentation.inspect(&s.doc, item.id) {
+                    "Inspecting sketch constraints"
+                } else {
+                    "Sketch constraints could not be inspected"
+                };
+                dimensions::Panel { state: state.into(), ..Default::default() }
+            } else {
+                s.sketch_panel(item.id)
+            }
+        }).unwrap_or_default();
+        for (path, text) in [(ids!(sketch_state), &panel.state), (ids!(sketch_picks), &panel.picked)] {
+            self.ui.widget(cx, path).set_visible(cx, !text.is_empty());
+            self.ui.label(cx, path).set_text(cx, text);
+        }
+        self.refresh_constraint_rows(cx, &panel.rows);
+        self.refresh_pick_labels(cx);
+        self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
+        self.ui.view(cx, ids!(placement_fields)).set_visible(cx, !sketching);
+        let previous_fields = std::mem::take(&mut self.s.shown_fields);
+        let item_id = single.as_ref().map(|item| item.id);
+        self.s.hole_draft = self.s.hole_draft.filter(|(id,rev,_)| Some(*id) == item_id && *rev == self.s.doc.revision());
+        self.s.props_item = item_id;
+        self.queue_missing_hole_fields(cx);
+        if let Some(item) = &single {
+            let heading = self.s.headings.contains(&item.id);
+            if heading {
+                self.show_field(cx, ids!(name), Field::PartName, self.s.doc.part_name(item.id).unwrap_or_default());
+            } else {
+                self.show_field(cx, ids!(name), Field::Name, item.name.clone());
+            }
+            self.ui
+                .label(cx, ids!(size_heading))
+                .set_text(cx, &self.s.size_heading(item));
+            self.ui
+                .label(cx, ids!(position_heading))
+                .set_text(cx, &self.s.position_heading(item.id));
+            let extrusion = self.s.doc.extrusion_settings(item.id);
+            let standalone_end = extrusion_ends::standalone_end(&self.s.doc, item.id);
+            let shown = !heading && (!sketching || matches!(item.kind, solid_model::Kind::Sketch(_)));
+            self.ui.widget(cx, ids!(size_heading)).set_visible(cx, shown);
+            let radial = self.s.doc.cylinder_hole(item.id);
+            let params = if heading { Vec::new() } else if sketching {
+                panel.fields
+            } else if let Some(settings) = extrusion {
+                extrusion_ends::fields(settings)
+            } else if let Some(tool) = self.s.doc.revolve_feature_inputs(item.id).and_then(|(_, tool)| self.s.doc.item(tool)) {
+                // A Revolve Cut's row shows its Revolve's Angle and Axis (decision N-093).
+                let mut params = sketch_ui::body_params(&self.s.doc, tool);
+                params.extend(features::axis_field(&self.s.doc, &tool.kind).map(|axis| ("Axis", axis)));
+                params
+            } else {
+                let mut params = sketch_ui::body_params(&self.s.doc,item);
+                if let solid_model::Kind::Hole { spec, diameter, sketch: Some(sketch), .. } = item.kind {
+                    // Two rows keep the size fields in their places; the points are in the sketch.
+                    let points = self.s.doc.sketch_hole_points(sketch).len();
+                    params.push(("Points", points.to_string()));
+                    params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
+                    params.extend(finish::hole_spec::fields(spec, diameter));
+                } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
+                    let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
+                    params.push(("From end", finish::cylinder_coordinate(from_end)));
+                    params.push(("Angle", finish::cylinder_coordinate(place.angle)));
+                    params.extend(finish::hole_spec::fields(*spec, *diameter));
+                } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
+                    let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
+                    let edges=self.s.doc.hole_edge_distances(item.id);
+                    let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
+                    for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
+                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
+                    }
+                    params.extend(finish::hole_spec::fields(spec, diameter));
+                }
+                if let Some(end) = standalone_end { params.push(("End", end.into())); }
+                if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
+                params
+            };
+            for path in [ids!(colour_heading), ids!(colour_row)] {
+                self.ui.widget(cx, path).set_visible(cx, item.is_body());
+            }
+            let modifier = !heading && item.kind.is_modifier();
+            let repeated = !heading && item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
+            // A Fillet's or a Chamfer's edges: how many, and Edges to change them (N-091).
+            let edges = (!heading && !sketching).then(|| self.s.doc.finish_edges(item.id)).flatten();
+            let editing = self.s.edge_edit.as_ref().is_some_and(|e| e.id == item.id);
+            self.ui.widget(cx, ids!(edges_row)).set_visible(cx, edges.is_some());
+            if let Some(edges) = &edges {
+                let count = self.s.edges_count_words().filter(|_| editing).unwrap_or_else(|| edges.stored_count());
+                self.ui.label(cx, ids!(edges_count)).set_text(cx, &count);
+                self.ui.widget(cx, ids!(take_away_lost)).set_visible(cx, editing && self.s.edges_lost());
+                self.ui.widget(cx, ids!(edit_edges)).set_visible(cx, !editing);
+                self.ui.widget(cx, ids!(finish_edges)).set_visible(cx, editing);
+                self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
+            }
+            self.ui.button(cx, ids!(use_pick)).set_text(cx,
+                if radial.is_some() || item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
+            self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
+            self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
+            if modifier || repeated || item.suppressed {
+                self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
+            }
+            let attachment=self.s.doc.sketch_stock(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
+            self.ui.widget(cx,ids!(separate_body)).set_visible(cx,attachment.is_some() && !sketching);
+            if let Some((_, separate))=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,separate,Animate::No); }
+            let both = self.ui.check_box(cx, ids!(both_sides));
+            self.ui
+                .widget(cx, ids!(both_sides))
+                .set_visible(cx, !heading && (extrusion.is_some() || matches!(item.kind, solid_model::Kind::Extrude { .. })));
+            if let Some(settings) = extrusion {
+                both.set_active(cx, settings.both, Animate::No);
+            } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
+                both.set_active(cx, value, Animate::No);
+            }
+            let reversed = self.s.doc.extrusion_reversed(item.id).or_else(|| self.s.doc.hole_reversed(item.id));
+            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, !heading && reversed.is_some());
+            if let Some(reversed) = reversed {
+                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, reversed, Animate::No);
+            }
+            let edge_values=self.s.doc.hole_edge_distances(item.id);
+            self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
+            self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, !heading && matches!(item.kind, solid_model::Kind::Hole { .. }) && radial.is_none());
+            let sketch_hole = self.s.doc.hole_sketch(item.id).is_some();
+            self.ui.widget(cx, ids!(from_edges)).set_visible(cx, !sketch_hole);
+            self.ui.button(cx, ids!(hole_points)).set_text(cx, if sketch_hole { "Edit points" } else { "Sketch points" });
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, !sketch_hole && (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
+            self.ui.widget(cx,ids!(rib_flip)).set_visible(cx,!heading && matches!(item.kind,solid_model::Kind::Rib {..}));
+            if let solid_model::Kind::Rib {flipped,..} = item.kind { self.ui.check_box(cx,ids!(rib_flip)).set_active(cx,flipped,Animate::No); }
+            let grid = matches!(item.kind, solid_model::Kind::Pattern { pattern: solid_model::PatternKind::LinearGrid { .. }, .. });
+            let linear = grid || matches!(item.kind, solid_model::Kind::Pattern {
+                pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, ..
+            });
+            let second = self.ui.check_box(cx, ids!(pattern_second));
+            self.ui.widget(cx, ids!(pattern_second)).set_visible(cx, !heading && linear);
+            second.set_active(cx, grid, Animate::No);
+            let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
+            self.ui.widget(cx, ids!(whole_body)).set_visible(cx, !heading && whole.is_some());
+            if let Some(value) = whole {
+                self.ui.check_box(cx, ids!(whole_body)).set_active(cx, value, Animate::No);
+            }
+            self.ui.widget(cx, ids!(keep_original))
+                .set_visible(cx, !heading && matches!(item.kind, solid_model::Kind::Mirror { .. }));
+            if let solid_model::Kind::Mirror { keep, .. } = item.kind {
+                self.ui.check_box(cx, ids!(keep_original)).set_active(cx, keep, Animate::No);
+            }
+            let rows = [
+                (ids!(param0_row), ids!(param0_label), ids!(param0)),
+                (ids!(param1_row), ids!(param1_label), ids!(param1)),
+                (ids!(param2_row), ids!(param2_label), ids!(param2)),
+                (ids!(param3_row), ids!(param3_label), ids!(param3)),
+                (ids!(param4_row), ids!(param4_label), ids!(param4)),
+                (ids!(param5_row), ids!(param5_label), ids!(param5)),
+                (ids!(param6_row), ids!(param6_label), ids!(param6)),
+                (ids!(param7_row), ids!(param7_label), ids!(param7)),
+            ];
+            for (i, (row, label, field)) in rows.into_iter().enumerate() {
+                self.ui.view(cx, row).set_visible(cx, i < params.len());
+                if let Some((caption, value)) = params.get(i) {
+                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)
+                        || self.s.doc.hole_sketch(item.id).is_some() || radial.is_some();
+                    // A planar Hole's coordinates can be temporarily unavailable
+                    // between two meshes. Keep its active edit bound during that gap.
+                    let binding = panel_text::Binding::Property(item.id, Field::Size(i));
+                    let held = if !ready && self.s.panel_text.is_draft(cx, field[0], binding, &self.ui.text_input(cx, field)) {
+                        previous_fields.iter().find(|(key, f, _)| *key == field[0] && *f == Field::Size(i))
+                    } else { None };
+                    self.ui.widget(cx, field).set_visible(cx, ready || held.is_some());
+                    self.ui.label(cx, label).set_text(cx, caption);
+                    if !ready {
+                        if let Some((_, target, committed)) = held { self.show_field(cx, field, *target, committed.clone()); }
+                        continue;
+                    }
+                    let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
+                    let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
+                        [dimensions::Pick::Point(p)] => Field::Point(*p, i),
+                        [dimensions::Pick::Label(k)] if *caption == "Measure to" => Field::RoundMeasure(*k),
+                        [dimensions::Pick::Label(k)] if i == 1 && self.s.doc.sketch_axis_measure(item.id, *k).is_some() => Field::AxisMeasure(*k),
+                        [dimensions::Pick::Label(k)] => Field::Dimension(*k),
+                        _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
+                    });
+                    let (target, value) = if let Field::Outline(outline, index @ (2 | 3)) = target {
+                        features::sketch(&self.s.doc, item.id)
+                            .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
+                            .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                    } else {
+                        (target, value.clone())
+                    };
+                    if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
+                        let kind = field_choices::field_kind(&self.s.doc, item.id).unwrap_or(&item.kind);
+                        let choices = field_choices::Choices::for_field(kind,target);
+                        self.ui.widget(cx,&[button]).set_visible(cx,choices.is_some());
+                        if let Some(name) = choices.map(|c| c.button_name(kind, target)) {
+                            let mut button = self.ui.button(cx,&[button]);
+                            script_apply_eval!(cx, button, { a11y_name: #(name) });
+                        }
+                    }
+                    self.show_field(cx, field, target, value);
+                }
+            }
+            let attached = self.s.doc.sketch_has_support(item.id) || item.reference_plane().is_some();
+            for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
+                self.ui.widget(cx,field).set_disabled(cx,attached);
+            }
+            self.ui.widget(cx, ids!(density_row)).set_visible(cx, item.is_body());
+            let source = match &item.kind {
+                solid_model::Kind::Combine { inputs, .. } => inputs.first().and_then(|&id| self.s.doc.item(id)),
+                _ => None,
+            };
+            let density_source = self.ui.label(cx, ids!(density_source));
+            density_source.set_visible(cx, source.is_some());
+            if let Some(base) = source {
+                density_source.set_text(cx, &format!("{}'s density. First body: {}", item.name, base.name));
+            }
+            if item.is_body() {
+                self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
+            }
+            if !sketching && attached {
+                self.refresh_face_placement(cx,item.id);
+            } else if !sketching {
+                for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                }
+                for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                }
+            }
+        }
+        self.show_driving_field(cx);
+        self.forget_hidden_properties();
+        self.finish_hole_notice(cx);
+        self.refresh_measure(cx);
+        self.ui.redraw(cx);
+    }
+
+    pub(crate) fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
+        if self.s.editor.is_some() || self.s.props_item != Some(id) { return; }
+        let Some(item) = self.s.doc.item(id) else { return };
+        if !self.s.doc.sketch_has_support(id) && item.reference_plane().is_none() { return; }
+        let frame = self.s.plane_frame(id).or_else(|| self.s.doc.base_plane_sketch_frame(id))
+            .or_else(|| self.s.sketch_frames.get(&id).copied());
+        let (p,r) = frame.map_or((item.position,item.rotation), |f| (f.position,f.rotation));
+        for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+            .into_iter().zip(p.into_iter().chain(r)) {
+            // Attached placement fields are read-only.
+            self.publish_panel_text(cx, field, None, &show_number(value));
+        }
+    }
+
+    pub(crate) fn refresh_title(&self, cx: &mut Cx) {
+        let title = title_of(&self.s.path, self.s.is_modified());
+        self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
+    }
+
+    /// Refresh both read-only measurements from the current selection and build.
+    pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
+        let guide = self.s.props_item.filter(|id| !self.s.headings.contains(id) && self.s.editor.is_none())
+            .and_then(|id| self.s.cylinder_hole_guide(id));
+        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
+            self.ui.widget(cx, path).set_visible(cx, guide.is_some());
+        }
+        let radial = self.s.props_item.is_some_and(|id| !self.s.headings.contains(&id)
+            && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
+        self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
+        if let Some(guide) = guide {
+            // A version-38 distance is displayed in the exact datum once the input
+            // arrives. Preserve any text the person has started typing meanwhile.
+            let value = finish::cylinder_coordinate(guide.measured.from_end);
+            if self.s.shown_fields.iter().any(|(key, _, shown)| *key == live_id!(param2) && *shown != value) {
+                self.show_field(cx, ids!(param2), Field::Size(2), value);
+            }
+            self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
+            self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
+        }
+        let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
+            .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
+            .unwrap_or_default();
+        let recovered = self.s.props_item.and_then(|id| self.s.history.row(id))
+            .is_some_and(|row| row.mesh.is_some());
+        let failed = !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
+            self.ui.widget(cx,slot).set_visible(cx,!failed);
+        }
+        let sizes = self.ui.widget(cx, ids!(measure));
+        let state = readout.state_text();
+        sizes.set_text(cx, readout.numbers.as_deref().unwrap_or(&state));
+        sizes.set_visible(cx, readout.numbers.is_some() || matches!(readout.state, combine::MeasureState::Ready));
+        self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
+            .and_then(solid_model::HistoryRow::reason).unwrap_or(&state));
+        let rebuild = self.ui.widget(cx, ids!(rebuild));
+        let target = self.s.panel_rebuild_target();
+        rebuild.set_action_data(target);
+        rebuild.set_visible(cx, target.is_some());
+        self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
+        let note = self.ui.widget(cx, ids!(mass_note));
+        note.set_text(cx, mass.as_deref().unwrap_or_default());
+        note.set_visible(cx, mass.is_some());
+    }
+}
+
+#[cfg(test)]
+mod tests;

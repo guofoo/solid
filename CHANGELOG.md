@@ -155,14 +155,75 @@ those entries. The release check on the tagged tree: 34 demo scripts, each judge
 its exit status and its last line; 2,097 tests passed and none failed (8 ignored); this
 version's demo four more times; the solver comparison (690 passed); the table of
 volumes (38 bodies as recorded). A third pass of that review, a second pass of the
-other review and the eighth by-hand session run on this tag (decision N-098); the grade
-is added here when they are in.
+other review and the eighth by-hand session then ran on this tag (decision N-098). What
+they found is below, under "Found after the tag".
 
 - Known, from the first pass: at the start of a round some rows inside a part have no
   "(checking)" yet. Tried and undone (v0.33.18): "(checking)" in the row's name keeps a
   script's press from finding the row while it builds (`demos/v0.11.sh`), and a note
   under every such row pushes the last rows out of the tree's view (`demos/v0.6.sh`,
   `v0.27.sh`).
+
+**Found after the tag** (2026-12-03, in the two hours after it; decisions N-099, N-100).
+The reviewer's verdict was "withdraw v0.34". The tag stays, because a tag here marks a
+tree that passed its release check and history is not rewritten; but this is what v0.34
+does, and v0.34.1 is its repair. Every fault the earlier passes found replays as
+repaired.
+
+- **Three ways to lose work, each by leaving a command and pressing Delete.** Press
+  Plane, Shift-click the first of two faces, press Escape or Cancel Plane, press Delete:
+  the box goes. Press Revolve or Revolve Cut, click the sketch, leave the axis question
+  by Escape or by another command, press Delete: the sketch goes. Delete a Loft or a
+  Sweep: its sketches go with it and the status names only the feature. One Undo brings
+  each back.
+- **A wrong part with nothing said.** Revolve Cut on a sketch drawn on a base plane over
+  the part is refused until the part is Shift-selected, and then turns the profile about
+  a projection of the part's edge without asking for the axis. Deleting a cutter that is
+  nested in another cutter's branch moves a Hole on a round face (4 mm in the reviewer's
+  case) without naming it. "Delete ... only" on a boss's Union leaves the part with no
+  body, the bosses still drawn, and no repair that works but Undo. In Edges, on a part
+  just resized, an edge can be called lost while only the preview is drawn, and Take Away
+  Lost then removes a good edge; a Finish while the body is approximate can drop the
+  lasting name of an edge that was not touched.
+- **Numbers written to a digit that is not true.** Two crossed 32 mm drills in a 160 x 80
+  x 120 block read 1,364,825.883 where 1,364,825.881 is right; a plain 20 mm bore reads
+  44,575.223 for 44,575.222; a 1 mm chamfer on a bore's rim that a slit interrupts is
+  0.013 from the hand figure, and the STEP file exported from that part is refused on
+  import ("a boundary edge lies off its surface"). The other way round, a large thin
+  plate is written to the nearest 10 mm3 where it is known to 0.001.
+- After a Revolve Cut about the sketch's own Horizontal axis, the sketch cannot be
+  edited ("Duplicate point 5") until the file is opened again.
+- A cylinder's outline seen from the side cannot be picked in a sketch, so a groove
+  cannot be tied to a rim; a cut that leaves the part in two pieces says nothing (as
+  listed above). There is no Collinear. Plane takes a second face only with Shift.
+- A Circular Pattern of an Up to Next Hole fails when a copy lands on a hole that is
+  already there, and gives a reason that is not true. Edges says "2 edges, 2 lost" on a
+  Chamfer that is built, after its bore was resized. A point clicked on a crossing next
+  to a grid point can be put on the grid point and tied to other lines. The status can
+  count fewer waiting features than the tree shows when the wait crosses parts; two parts
+  can end with the same heading. A typed depth with End then changed puts End back to
+  Blind on Return. A feasible typed dimension is sometimes refused as conflicting.
+- The guards on the code (`tests::clocks`, `tests::seam`, `tests::temp_places`) still
+  pass spellings a reviewer wrote to get past them (an import under another name, a raw
+  identifier, an escape with an underscore), and a demo's helper that reports success
+  early ends the demo as passed. These are not repaired further: see
+  `docs/ARCHITECTURE.md` for what the guards hold.
+
+**Architect's grade, given on 2026-12-03 at 19:30 on this release: 76 of 100** (90
+passes; decision N-046). The grades before it: 83 on v0.33.5, 85 on v0.33.1, 78 on v0.32,
+72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 21 of 25 (the tester's mark) | Three new parts were finished and changed hard, and every item of the seventh session is repaired; but Revolve Cut, "Delete ... only", a Circular Pattern of an Up to Next Hole and one STEP round trip failed |
+| It tells the truth | 18 of 25 (the tester's mark) | About 25 of 30 volumes were right to every digit; a groove cut about the wrong axis, deleted bosses still drawn, a chamfer 0.013 off, a bore's last digit, edges called lost that are built |
+| A SolidWorks user needs no guide | 15 of 20 (the tester's mark) | Stopped by Revolve Cut, by a cylinder's outline that cannot be picked, by Plane's second face, by a sketch whose reference is gone and cannot be repaired |
+| The code can be kept | 16 of 20 | No kernel type crossed the seam and the Codex-written repairs stand as classes; but a tool's picks, Delete's dependencies and Edges' names were each repaired by the case for the third time, and two questions have two answers in the code (which part a cut cuts; whether an edge is found) |
+| The record is honest | 6 of 10 | Five claims of this entry did not hold by hand; the architecture's paragraph on the guards claimed more than they check; and the tag was given ninety minutes before a review found three ways to lose work |
+
+The grade fell for the second batch running. Each of v0.34's four new commands was
+built in one night beside the others and brought faults of its own at about the rate the
+older ones were repaired. The next batch is repairs only (decision N-099).
 
 ## v0.33.19: a refused pick selects nothing (2026-12-03)
 

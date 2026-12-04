@@ -1,0 +1,307 @@
+use super::*;
+
+#[test]
+fn numbers_show_without_trailing_zeros() {
+    assert_eq!(show_number(40.0), "40");
+    assert_eq!(show_number(12.5), "12.5");
+    assert_eq!(show_number(0.125), "0.125");
+    assert_eq!(show_number(-0.0001), "0");
+    assert_eq!(show_number(1.0004), "1");
+    assert_eq!(show_number(-3.25), "-3.25");
+}
+
+#[test]
+fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
+    let mut doc = Document::new();
+    let id = doc.add(ShapeKind::Cylinder);
+    commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
+    let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
+    let revision = doc.revision();
+    assert_eq!(stored, 12.34567);
+    let shown = show_number(stored);
+    assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
+    assert!(!reopened.is_modified());
+    assert!(!reopened.can_undo());
+    assert_eq!(doc.revision(), revision);
+    assert!(doc.undo());
+    assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
+}
+
+#[test]
+fn property_edits_report_the_name_or_value_and_its_units() {
+    let mut doc = Document::new();
+    let id = doc.add(ShapeKind::Cylinder);
+    for (field, text, message) in [
+        (Field::Name, "Pin", "Renamed to Pin"),
+        (Field::Size(0), "22,5", "Radius 22.5 mm"),
+        (Field::Position(1), "-3", "Position Y -3 mm"),
+        (Field::Rotation(2), "90", "Rotation Z 90 degrees"),
+    ] {
+        assert_eq!(apply_field(&mut doc, id, field, text), message);
+    }
+}
+
+#[test]
+fn return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view() {
+    let mut doc = Document::new();
+    let id = doc.add(ShapeKind::Cylinder);
+    let submit = FieldExit::Return("22.54321".into());
+    assert!(submit.focuses_view());
+    submit.finish(&mut doc, id, Field::Size(0), "15");
+    assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 22.54321);
+    let revision = doc.revision();
+    let shown = show_number(22.54321);
+    assert!(FieldExit::Escape.focuses_view());
+    assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0), &shown).as_deref(), Some("Edit cancelled"));
+    let blur = FieldExit::Blur(shown.clone());
+    assert!(!blur.focuses_view());
+    assert!(blur.finish(&mut doc, id, Field::Size(0), &shown).is_none());
+    assert_eq!(doc.revision(), revision);
+}
+
+mod dimensions_from_geometry {
+    use super::*;
+    use crate::dimensions::{self, Command, Pick};
+    use crate::State;
+    use solid_engine::{Constraint, Outline, Plane};
+
+    /// A rectangle whose bottom side the solver has left a hair short of 20, as the knob's was.
+    fn short_rectangle() -> (State, ItemId) {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        s.doc.sketch_add(id, Outline::Rect { center: [9.999999999, 5.], size: [19.999999998, 10.] }).unwrap();
+        (s, id)
+    }
+    fn constraint(s: &State, id: ItemId, k: u32) -> Constraint {
+        dimensions::lookup(&s.doc.sketch_geometry(id).unwrap().constraints, k).unwrap()
+    }
+    fn press(s: &mut State, picks: &[Pick]) -> u32 {
+        s.editor.as_mut().unwrap().picked = picks.to_vec();
+        let message = s.constrain_picked(Command::Dimension);
+        assert!(message.starts_with("Dimension added"), "{message}");
+        let [Pick::Label(k)] = s.editor.as_ref().unwrap().picked[..] else { panic!("no label picked") };
+        k
+    }
+    fn length_of(s: &State, id: ItemId, curve: u32) -> f64 {
+        let g = s.doc.sketch_geometry(id).unwrap();
+        let Some(solid_engine::Curve::Line { a, b }) = dimensions::lookup(&g.curves, curve) else { panic!() };
+        let [p, q] = [a, b].map(|p| dimensions::lookup(&g.points, p).unwrap());
+        (q[0] - p[0]).hypot(q[1] - p[1])
+    }
+
+    #[test]
+    fn a_measure_loses_only_the_solvers_noise_and_the_edit_field_shows_every_stored_digit() {
+        assert_eq!(without_noise(19.999999998), 20.);
+        assert_eq!(without_noise(12.345678912), 12.345679);
+        assert_eq!(without_noise(-3.2500004), -3.25);
+        assert_eq!(without_noise(0.0000004), 0.0000004, "a size that would round to 0 keeps its own value");
+        assert_eq!(full_number(19.98765432109), "19.98765432109");
+        assert_eq!(full_number(20.), "20");
+        assert_eq!(full_number(0.0000004), "0.0000004");
+        assert_eq!(full_number(-0.), "0");
+    }
+
+    #[test]
+    fn a_clicked_length_stores_what_it_shows_and_the_sketch_is_solved_to_it() {
+        let (mut s, id) = short_rectangle();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 20.));
+        assert!((length_of(&s, id, 1) - 20.).abs() < 1e-9, "{}", length_of(&s, id, 1));
+        // Saved and opened, it is still 20, and opening changes nothing.
+        let json = s.doc.to_json();
+        assert!(json.contains("\"value\": 20.0"), "{json}");
+        let reopened = Document::from_json(&json).unwrap();
+        assert_eq!(reopened.to_json(), json);
+    }
+
+    #[test]
+    fn every_kind_of_clicked_dimension_takes_the_value_as_written() {
+        let (mut s, id) = short_rectangle();
+        // Two points (the bottom corners), a point to a line, two lines at an angle.
+        let k = press(&mut s, &[Pick::Point(1), Pick::Point(3)]);
+        let Constraint::Distance(_, _, v) = constraint(&s, id, k) else { panic!() };
+        assert_eq!(v, without_noise(v));
+        let k = press(&mut s, &[Pick::Point(1), Pick::Curve(2)]);
+        assert_eq!(constraint(&s, id, k), Constraint::DistanceToLine(1, 2, 20.));
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        s.doc.sketch_add(id, Outline::Circle { center: [0., 0.], radius: 4.0000000013 }).unwrap();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        assert_eq!(constraint(&s, id, k), Constraint::Diameter(1, 8.));
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        let path = Outline::Path { start: [0., 0.], segments: [[10., 0.], [10. * 0.5f64.sqrt() * 1.0000000001, 7.0710678]]
+            .map(|to| solid_engine::Segment::Line { to }).to_vec() };
+        s.doc.sketch_add(id, path).unwrap();
+        let k = press(&mut s, &[Pick::Curve(1), Pick::Curve(3)]);
+        let Constraint::Angle(_, _, degrees) = constraint(&s, id, k) else { panic!() };
+        assert_eq!(degrees, without_noise(degrees));
+        assert_eq!(degrees.fract(), 0., "{degrees}");
+    }
+
+    #[test]
+    fn a_typed_value_keeps_every_digit_and_a_size_already_fixed_is_refused_as_before() {
+        let (mut s, id) = short_rectangle();
+        let k = press(&mut s, &[Pick::Curve(1)]);
+        commit_field(&mut s.doc, id, Field::Dimension(k), "20", "19.98765432109").unwrap();
+        assert_eq!(constraint(&s, id, k), Constraint::Length(1, 19.98765432109));
+        assert!(s.doc.to_json().contains("19.98765432109"));
+        // Its edit field shows every digit stored; its label three decimals.
+        s.editor.as_mut().unwrap().picked = vec![Pick::Label(k)];
+        assert_eq!(s.sketch_panel(id).fields, vec![("Value", "19.98765432109".to_string())]);
+        // The top side is fixed by the bottom: neither 19.988 nor the measure can drive it.
+        let revision = s.doc.revision();
+        s.editor.as_mut().unwrap().picked = vec![Pick::Curve(3)];
+        let message = s.constrain_picked(Command::Dimension);
+        assert!(message.starts_with("The driving dimension is redundant"), "{message}");
+        assert_eq!(s.doc.revision(), revision);
+    }
+
+    // The coordinator's four cases: a dimension clicked on what the sketch already fixes.
+    fn points(s: &State, id: ItemId) -> Vec<(u32, [f64; 2])> {
+        s.doc.sketch_geometry(id).unwrap().points.clone()
+    }
+    fn moved(before: &[(u32, [f64; 2])], s: &State, id: ItemId) -> f64 {
+        let after = points(s, id);
+        before.iter().filter_map(|(k, p)| dimensions::lookup(&after, *k).map(|q| (q[0] - p[0]).hypot(q[1] - p[1]))).fold(0., f64::max)
+    }
+    fn click(s: &mut State, id: ItemId, picks: &[Pick], sources: Vec<solid_engine::ProjectedEdge>) -> (String, f64, usize) {
+        let before = points(s, id);
+        let count = s.doc.sketch_geometry(id).unwrap().constraints.len();
+        let e = s.editor.as_mut().unwrap();
+        e.picked = picks.to_vec();
+        e.source_picks = sources;
+        let message = s.constrain_picked(Command::Dimension);
+        let g = s.doc.sketch_geometry(id).unwrap();
+        (message, moved(&before, s, id), g.constraints.len() - count)
+    }
+    fn sketch() -> (State, ItemId) {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        (s, id)
+    }
+
+    fn hypotenuse() -> (String, f64, usize) {
+        let (mut s, id) = sketch();
+        let path = Outline::Path { start: [0., 0.], segments: [[3., 0.], [0., 4.1]].map(|to| solid_engine::Segment::Line { to }).to_vec() };
+        s.doc.sketch_add(id, path).unwrap();
+        s.doc.sketch_constrain_many(id, &[Constraint::Fix(1), Constraint::Horizontal(1), Constraint::Vertical(3),
+            Constraint::Length(1, 3.), Constraint::Length(3, 4.1)]).unwrap();
+        click(&mut s, id, &[Pick::Curve(2)], vec![])
+    }
+    fn opposite_sides() -> (String, f64, usize) {
+        let (mut s, id) = sketch();
+        s.doc.sketch_add(id, Outline::Rect { center: [10.061728, 5.], size: [20.12345678, 10.] }).unwrap();
+        s.doc.sketch_constrain_many(id, &[Constraint::Fix(1), Constraint::Length(1, 20.12345678), Constraint::Length(2, 10.)]).unwrap();
+        s.editor.as_mut().unwrap().drawing.choose(crate::SketchTool::Dimension);
+        click(&mut s, id, &[Pick::Curve(2), Pick::Curve(4)], vec![])
+    }
+    fn point_on_a_part_edge() -> (String, f64, usize) {
+        use solid_engine::{Engine, MeshEngine, ProjectedCurve};
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 60.0000001234 });
+        let input = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+        let (name, grid, plane) = input.sketch_support(face).unwrap();
+        let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let support = crate::part_sketch::Support::on_face(&input, &name, frame).unwrap();
+        let side = |sign: f64| support.edges.iter().find(|e| e.boundary && matches!(e.curve,
+            Some(ProjectedCurve::Line { a, b }) if a[1] * sign > 29. && b[1] * sign > 29.)).unwrap().clone();
+        let (near, far) = (side(1.), side(-1.));
+        let id = s.doc.add_sketch(plane);
+        s.doc.attach_sketch(id, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        let line = s.doc.convert_edges(id, std::slice::from_ref(&near), true).unwrap()[0];
+        let Some(ProjectedCurve::Line { a, .. }) = near.curve else { panic!() };
+        let p = s.doc.sketch_add_point(id, [7.25, a[1]], &[]).unwrap();
+        s.doc.sketch_constrain(id, Constraint::PointOn(p, line)).unwrap();
+        s.part_sketches.insert(id, support);
+        s.enter_editor(id, crate::SketchTool::Pick, Vec::new());
+        click(&mut s, id, &[Pick::Point(p)], vec![far])
+    }
+    fn circle_through_three_points() -> (String, f64, usize) {
+        let (mut s, id) = sketch();
+        s.doc.sketch_add(id, Outline::Circle { center: [2.5, 3.5], radius: 74f64.sqrt() / 2. }).unwrap();
+        let circle = s.doc.sketch_geometry(id).unwrap().curves[0].0;
+        for at in [[0., 0.], [5., 0.], [0., 7.]] {
+            let p = s.doc.sketch_add_point(id, at, &[]).unwrap();
+            s.doc.sketch_constrain_many(id, &[Constraint::Fix(p), Constraint::PointOn(p, circle)]).unwrap();
+        }
+        click(&mut s, id, &[Pick::Curve(circle)], vec![])
+    }
+
+    /// As before the dimension took its measure without noise: what the other relations fix
+    /// is refused as redundant, and nothing moves.
+    #[test]
+    fn a_dimension_on_what_the_sketch_already_fixes_is_refused_as_before_and_nothing_moves() {
+        for (name, (message, moved, added)) in [("hypotenuse", hypotenuse()), ("opposite sides", opposite_sides()),
+            ("circle through three fixed points", circle_through_three_points())] {
+            assert!(message.starts_with("The driving dimension is redundant"), "{name}: {message}");
+            assert_eq!((moved, added), (0., 0), "{name}");
+        }
+    }
+
+    /// A point on a part edge already follows a parallel edge offset by 60.0000001234 mm.
+    /// Refuse the new driver even if the solver attributes the redundancy to a support hold.
+    #[test]
+    fn a_distance_the_part_already_fixes_is_refused_without_moving_the_point() {
+        let (message, moved, added) = point_on_a_part_edge();
+        assert!(message.starts_with("The driving dimension is redundant"), "{message}");
+        assert_eq!((moved, added), (0., 0));
+    }
+}
+
+#[test]
+fn a_depth_typed_for_a_cut_names_the_end_that_is_set() {
+    use solid_model::{CombineMode, ExtrusionEnd};
+    let cut = |end: ExtrusionEnd, both: bool| {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let sketch = doc.add_sketch_placed(solid_engine::Plane::Xy, [0., 0., 0.], [0.; 3]).unwrap();
+        doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
+        let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, -5.).unwrap();
+        doc.set_extrusion_end_and_sides(cut, end, both, None).unwrap();
+        (doc, cut)
+    };
+    // Mid Plane stays Mid Plane, and the words say so.
+    let (mut doc, id) = cut(ExtrusionEnd::Blind, true);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Mid Plane depth 4 mm");
+    let settings = doc.extrusion_settings(id).unwrap();
+    assert!(settings.both && settings.end == ExtrusionEnd::Blind && settings.height.abs() == 4.);
+    // One side: Blind.
+    let (mut doc, id) = cut(ExtrusionEnd::Blind, false);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Blind depth 4 mm");
+    // A depth typed for Through All makes it Blind, as the words say.
+    let (mut doc, id) = cut(ExtrusionEnd::ThroughAll, false);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Blind depth 4 mm");
+    assert_eq!(doc.extrusion_settings(id).unwrap().end, ExtrusionEnd::Blind);
+}
+
+#[test]
+fn a_rename_to_another_rows_name_is_refused_and_an_older_file_says_so_on_open() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    assert_eq!(apply_field(&mut doc, b, Field::Name, "Box 1"), "Another row is named Box 1. Each row needs a name of its own. Kept Box 2");
+    assert_eq!(doc.item(b).unwrap().name, "Box 2");
+    assert_eq!(apply_field(&mut doc, b, Field::Name, "Lid"), "Renamed to Lid");
+    assert_eq!(crate::file_commands::repeated_names_note(&doc), None);
+    doc.rename(b, "Box 1");
+    let c = doc.add(ShapeKind::Cylinder);
+    assert_eq!(crate::file_commands::repeated_names_note(&doc).unwrap(),
+        "More than one row is named Box 1: rename one so each name says which row it is");
+    doc.rename(c, "Box 1");
+    let d = doc.add(ShapeKind::Cylinder);
+    doc.rename(d, "Cylinder 1");
+    let e = doc.add(ShapeKind::Sphere);
+    doc.rename(e, "Cylinder 1");
+    assert_eq!(crate::file_commands::repeated_names_note(&doc).unwrap(),
+        "More than one row is named Box 1 or Cylinder 1: rename them so each name says which row it is");
+    let _ = a;
+}
