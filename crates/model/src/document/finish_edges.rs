@@ -15,8 +15,9 @@ pub struct FinishEdges {
     pub points: Vec<P3>,
     /// Each edge's lasting name, where it has one.
     pub names: Vec<Option<PickName>>,
-    /// The body the feature rounds, as the feature's first pick saw it.
+    /// The body the feature rounds, as the feature's first pick saw it, and its name.
     pub input: ItemId,
+    pub input_name: String,
     /// Where that body sits in the feature's frame.
     pub input_pose: (P3, P3),
     /// The feature lists no edge, which the builder reads as every edge of the body.
@@ -81,6 +82,11 @@ impl FinishEdges {
     /// body answers which edges are in it.
     pub fn checking_click(&self) -> String {
         format!("{} changes its edges on the exact body, which is still being built: click again when it is drawn", self.name)
+    }
+
+    /// Edges while the body before the feature did not build: nothing can be clicked on it.
+    pub fn input_failed(&self) -> String {
+        format!("{} did not build, so the edges of {} cannot be changed until it does. Escape keeps {} as it was", self.input_name, self.name, self.name)
     }
 
     /// A click on an edge the set holds already, by its name.
@@ -153,7 +159,7 @@ impl Document {
         names.resize(points.len(), None);
         for name in names.iter_mut().flatten() { self.describe_pick(name); }
         Some(FinishEdges {
-            name: item.name.clone(), kind, every: points.is_empty(), points, names,
+            name: item.name.clone(), kind, every: points.is_empty(), points, names, input_name: input.name.clone(),
             input: input.id, input_pose: (input.position, input.rotation),
         })
     }

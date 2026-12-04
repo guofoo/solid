@@ -555,8 +555,8 @@ fn the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives() {
 /// The kinds of drawing Edges can be shown on. A new kind is a new row of the table below:
 /// `drawn` and `says_lost` match on every kind.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Drawn { PreviewUnnamed, PreviewStaleNames, Exact, Approximate }
-const DRAWN: [Drawn; 4] = [Drawn::PreviewUnnamed, Drawn::PreviewStaleNames, Drawn::Exact, Drawn::Approximate];
+enum Drawn { PreviewUnnamed, PreviewStaleNames, Exact, Approximate, StaleExact }
+const DRAWN: [Drawn; 5] = [Drawn::PreviewUnnamed, Drawn::PreviewStaleNames, Drawn::Exact, Drawn::Approximate, Drawn::StaleExact];
 
 impl Drawn {
     fn of(self, doc: &solid_model::Document, id: ItemId) -> Arc<Mesh> {
@@ -569,7 +569,7 @@ impl Drawn {
             // A part on a sketched face has its preview from the command's engine.
             Drawn::PreviewStaleNames => MeshEngine::mesh_only().build(&doc.tagged_solid_of(id).unwrap())
                 .or_else(|_| MeshEngine::for_command().build(&doc.tagged_solid_of(id).unwrap())).unwrap(),
-            Drawn::Exact => MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).unwrap(),
+            Drawn::Exact | Drawn::StaleExact => MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).unwrap(),
             Drawn::Approximate => {
                 let mut mesh = (*MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).unwrap()).clone();
                 mesh.exact = false;
@@ -578,9 +578,17 @@ impl Drawn {
         }
     }
 
-    /// Only the exact body answers whether a named edge is lost (review I3, the ruling).
+    /// Only the exact body of the present revision answers whether a named edge is lost
+    /// (review I3, the ruling; review L, the second round).
     fn answers(self) -> bool {
-        match self { Drawn::Exact => true, Drawn::PreviewUnnamed | Drawn::PreviewStaleNames | Drawn::Approximate => false }
+        match self { Drawn::Exact => true, Drawn::PreviewUnnamed | Drawn::PreviewStaleNames | Drawn::Approximate | Drawn::StaleExact => false }
+    }
+
+    /// Draw it for row `id`: an exact body left from before an edit upstream is not current.
+    fn show(self, app: &mut App, id: ItemId) {
+        let mesh = self.of(&app.s.doc, id);
+        app.s.accept_body(id, Ok(mesh));
+        if self == Drawn::StaleExact { app.s.bodies.get_mut(&id).unwrap().current = false; }
     }
 }
 
@@ -617,7 +625,7 @@ fn lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name(
             assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).is_ok(), "{row}: the Fillet builds");
             assert!(exact.stored_edges(&[FRONT_RIGHT, BACK_BOTTOM], &names, ([0.; 3], [0.; 3])).iter().all(|e| matches!(e, StoredEdge::Found(..))), "{row}");
             // Entering, on this kind of drawing.
-            app.s.accept_body(b, Ok(drawn.of(&app.s.doc, b)));
+            drawn.show(&mut app, b);
             app.s.selection = vec![f];
             app.command(&mut cx, Command::EditEdges);
             let entered = status(&app, &cx);
@@ -680,7 +688,7 @@ fn a_genuine_loss_is_said_only_where_the_build_fails_for_it() {
         assert!(d.release(h));
         let build = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());
         assert!(build.is_err(), "{drawn:?}: the build fails for the rim");
-        app.s.accept_body(b, Ok(drawn.of(&app.s.doc, b)));
+        drawn.show(&mut app, b);
         app.s.selection = vec![f];
         app.command(&mut cx, Command::EditEdges);
         let said = count(&app, &cx);
@@ -707,7 +715,7 @@ fn the_clamps_chamfer_on_two_interrupted_rims_shows_two_edges_none_lost() {
     assert!(built < before, "the Chamfer is built and removes {}", before - built);
     let json = app.s.doc.to_json();
     for drawn in DRAWN {
-        app.s.accept_body(input, Ok(drawn.of(&app.s.doc, input)));
+        drawn.show(&mut app, input);
         app.s.selection = vec![chamfer];
         app.command(&mut cx, Command::EditEdges);
         assert_eq!(count(&app, &cx), "2 edges", "{drawn:?}: {}", status(&app, &cx));
@@ -792,7 +800,7 @@ fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
                     exact.edge_name(exact.edge_at([0., 5., -15.]).unwrap() as usize)], notched - 15. + 0.375)),
             };
             // Entering on this drawing: a click acts only where the build answers.
-            app.s.accept_body(cut, Ok(drawn.of(&app.s.doc, cut)));
+            drawn.show(&mut app, cut);
             app.s.selection = vec![f];
             app.command(&mut cx, Command::EditEdges);
             if !drawn.answers() {
@@ -817,4 +825,62 @@ fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
         }
     }
     assert_eq!(rows, DRAWN.len() * CLICKS.len());
+}
+
+/// The body before the feature did not build (an error, not an approximate body): Edges says
+/// so, no click changes the set, and Escape leaves as before (review L, the second round).
+#[test]
+fn edges_on_a_part_that_did_not_build_says_so_and_changes_nothing() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (b, f) = filleted(&mut app);
+    let json = app.s.doc.to_json();
+    app.s.failures.insert(b, solid_engine::BuildError::new("Box 1 could not be built."));
+    app.command(&mut cx, Command::EditEdges);
+    let said = "Box 1 did not build, so the edges of Fillet 1 cannot be changed until it does. Escape keeps Fillet 1 as it was";
+    assert_eq!(status(&app, &cx), said);
+    assert!(app.s.picks.is_empty(), "nothing lit");
+    let hit = PickedPart { body: b, part: Part::Edge(0), point: TOP_RIGHT, normal: [0., 1., 0.] };
+    app.command(&mut cx, Command::Part(Some(hit), false));
+    assert_eq!(status(&app, &cx), said);
+    app.command(&mut cx, Command::FinishEdges);
+    assert_eq!(app.s.doc.to_json(), json);
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0. }));
+    assert!(app.s.edge_edit.is_none());
+    assert_eq!(app.s.doc.to_json(), json);
+    let _ = f;
+}
+
+/// Review L, second round, the third place an answer's names replace a feature's: Edges'
+/// Finish answered without names (the answer's names cleared, as an approximate body's or the
+/// mesh-only engine's are) keeps the untouched edge's name as stored, and the Fillet, read back
+/// from its file and resized, builds. Without `kept_names` this row fails.
+#[test]
+fn edges_finish_answered_without_names_keeps_the_untouched_name() {
+    use solid_model::Shape;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+    let names: Vec<_> = [TOP_FRONT, TOP_BACK].iter().map(|&p| named.edge_name(named.edge_at(p).unwrap() as usize)).collect();
+    let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT, TOP_BACK]).unwrap();
+    app.s.doc.set_pick_names(f, names.clone());
+    exact_input(&mut app, b);
+    app.s.selection = vec![f];
+    app.command(&mut cx, Command::EditEdges);
+    assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Took away "));
+    let edit = app.s.edge_edit.as_mut().unwrap();
+    let (points, sent): (Vec<_>, Vec<_>) = edit.set().into_iter().map(|s| (s.point, s.name.clone())).unzip();
+    edit.submitted = true;
+    let job = app.s.edge_set_job(f, points, sent).unwrap();
+    let (id, recipe) = job.bodies.into_iter().next().unwrap();
+    let mut mesh = (*MeshEngine::new().build(&recipe).unwrap()).clone();
+    mesh.captured = vec![None; mesh.captured.len().max(1)];
+    let answer = solid_engine::Built { revision: job.revision, bodies: vec![(id, Ok(Arc::new(mesh)))] };
+    assert_eq!(app.s.finish_modifier(answer.into()).as_deref(), Some("Fillet 1 now has 1 edge"));
+    let stored = app.s.doc.finish_edges(f).unwrap();
+    assert_eq!(stored.names, [names[0].clone()], "the untouched edge keeps its name");
+    let mut doc = solid_model::Document::from_json(&app.s.doc.to_json()).unwrap();
+    doc.set_shape(b, Shape::Box { width: 40., height: 28., depth: 38. });
+    let built = MeshEngine::new().build(&doc.tagged_solid_of(f).unwrap()).unwrap_or_else(|e| panic!("{}", e.message));
+    let hand = 40. * 28. * 38. - 40. * (1. - PI / 4.);
+    assert!(built.exact && close(built.volume, hand), "{} against {hand}", built.volume);
 }

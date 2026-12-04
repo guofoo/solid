@@ -73,7 +73,7 @@ impl EdgeEdit {
 
     /// How many edges of the set are not checked yet: the drawing shown is not exact.
     fn unchecked(&self) -> usize {
-        if self.lit_on.is_none() { return 0; }
+        if self.lit_on.is_none() { return self.set().len(); }
         self.found.iter().filter(|f| **f == StoredEdge::Unchecked).count()
     }
 
@@ -115,7 +115,15 @@ impl State {
     pub(crate) fn seed_edge_edit(&mut self) -> bool {
         let Some(edges) = self.edited_edges() else { return false };
         let Some(edit) = self.edge_edit.as_ref().filter(|e| !e.submitted) else { return false };
-        let Some(body) = self.bodies.get(&edges.input).filter(|b| b.current) else { return false };
+        // A body that is not the document's present one (an edit upstream is being built) is
+        // no answer: nothing of it is lit as a member, and no click acts on it (review L2).
+        let Some(body) = self.bodies.get(&edges.input).filter(|b| b.current && self.failure_text(edges.input).is_none()) else {
+            let edit = self.edge_edit.as_mut().unwrap();
+            if edit.lit_on.take().is_none() { return false; }
+            edit.found.clear();
+            self.picks.clear();
+            return true;
+        };
         if edit.lit_on.as_ref().is_some_and(|m| Arc::ptr_eq(m, &body.mesh)) { return false; }
         let mesh = body.mesh.clone();
         let (found, lit): (Vec<StoredEdge>, Vec<(u32, P3)>) = if edit.every() {
@@ -158,6 +166,7 @@ impl State {
     /// The status line while the edges are being changed.
     fn edges_line(&self) -> String {
         let (Some(edges), Some(edit)) = (self.edited_edges(), self.edge_edit.as_ref()) else { return String::new() };
+        if self.failure_text(edges.input).is_some() { return edges.input_failed(); }
         if edit.every() { return edges.status_every(self.edge_counts().map(|(n, _)| n)); }
         let count = edit.set().len();
         let lost = edit.lost();
@@ -196,9 +205,11 @@ impl State {
         let Some(hit) = hit else { return self.edges_line() };
         if hit.body != edges.input { return edges.other_part(); }
         let Part::Edge(edge) = hit.part else { return edges.not_an_edge() };
-        let Some(mesh) = self.bodies.get(&hit.body).map(|b| b.mesh.clone()) else { return self.edges_line() };
-        // What is lit is what a click acts on, and it is the build's answer: a drawing that is
-        // not exact has none, so no click changes the set on it (review L).
+        if self.failure_text(edges.input).is_some() { return edges.input_failed(); }
+        // What is lit is what a click acts on, and it is the build's answer: only the exact
+        // body of the document's present revision has one, so no click changes the set on any
+        // other drawing (review L).
+        let Some(mesh) = self.bodies.get(&hit.body).filter(|b| b.current).map(|b| b.mesh.clone()) else { return edges.checking_click() };
         if !mesh.exact { return edges.checking_click(); }
         let what = self.part_words(&hit).unwrap_or_else(|_| "the edge".into());
         let count = self.edge_counts().map_or(0, |(n, _)| n);
