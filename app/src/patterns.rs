@@ -601,6 +601,16 @@ impl State {
             None => &self.nested_measures.get(&id)?.left_out,
         };
         let left: Vec<_> = all.iter().filter(|c| c.owner == id).collect();
+        if left.is_empty() {
+            // A repeated Extrude Cut, Revolve Cut or Rib: its tools, counted by the build.
+            let report = match self.bodies.get(&id) {
+                Some(body) => body.mesh.combination,
+                None => self.nested_measures.get(&id)?.combination,
+            };
+            let (cut, of) = report?.copies_cut.filter(|(cut, of)| cut < of)?;
+            let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
+            return Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} change the part")));
+        }
         let of = left.first()?.of;
         let cut = of.saturating_sub(left.len() as u32);
         let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };

@@ -13,6 +13,10 @@ pub struct CombinationReport {
     /// A cut that leaves its stock in more pieces than it had: how many there are now
     /// (decision N-093). Counted on the result's outward shells, so a cavity is no piece.
     pub split_pieces: Option<usize>,
+    /// A repeated cut or boss built as copies of its tool (an Extrude Cut, a Revolve Cut, a
+    /// Rib under a pattern or mirror): how many of its tools change material, of how many,
+    /// each counted where the tools before it have already acted (`copy_effects`).
+    pub copies_cut: Option<(u32, u32)>,
 }
 
 impl Solid {
@@ -43,6 +47,7 @@ impl CombinationReport {
             separate_pieces: false,
             ineffective_copy: false,
             split_pieces: None,
+            copies_cut: None,
         }
     }
 }
@@ -83,6 +88,19 @@ pub(crate) fn ineffective_by_effects(
         volume = next;
     }
     false
+}
+
+/// How many of a repeat's tools change material, of how many, from each tool's own effect
+/// in tool order (the same test as [`ineffective_by_effects`]).
+pub(crate) fn copies_cut(solid: &Solid, mode: BoolMode, mut volume: f64, effects: &[f64]) -> (u32, u32) {
+    let (mut cut, mut of) = (0, 0);
+    for (_, effect) in solid.feature_copy_tools().zip(effects) {
+        let next = if mode == BoolMode::Union { volume + effect } else { volume - effect };
+        of += 1;
+        if !same_volume(volume, next, true) { cut += 1; }
+        volume = next;
+    }
+    (cut, of)
 }
 
 /// Two boxes that may share a point, with `margin` to spare (mm).

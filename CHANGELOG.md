@@ -224,9 +224,18 @@ check and one more hour of the reviewer.
   ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
   failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
   five with one off the plate builds four and says so, where it failed whole.
-- A Blind copy on a round face whose drill no longer starts on the face (an existing hole or
-  a lower step under it) is drilled from where its seed would be, to its depth; before, it was
-  drilled from the far wall it met, the wrong place, with nothing said.
+- A copy is its seed's drill moved: it begins where the seed's begins, moved with the
+  pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
+  Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
+  floor to the bore; over a smaller hole a copy enlarges it. Before, such a Blind copy was
+  drilled from the far wall it met, the wrong place, with nothing said; after review L an Up
+  to Next copy over a pocket was left out though it had something to remove.
+- Whether a copy has something to remove is measured, not guessed: one that begins on a face
+  cuts; one that does not is cut from the part on the exact body and its volume compared. Its
+  words say which of three it is: in an opening (the wall named), off the part, or no void to
+  stop in.
+- A repeated Extrude Cut or Revolve Cut says how many of its copies change the part on its
+  row and panel ("2 of 3 cut"), counted by the build on the exact body.
 
 **What you type is answered, and Hole pressed first works rolled back**
 
@@ -240,9 +249,14 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
-- A copy partly over an existing hole, where its axis is over the hole, is left out (and the
-  row says so) rather than built for the part it would cut: an Up to Next copy, a copy of a
-  Hole on a flat face, or a Blind copy whose axis meets no material within its depth.
+- Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
+  before it clears the first (over a smaller hole, its words quote why), and a copy of a Hole
+  on a flat face that does not begin on its face. A Mirror with only such a copy says it
+  "makes nothing", which is not the whole truth.
+- Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
+  rim in material; a Revolve Cut under a repeater (it is counted by the same function as an
+  Extrude Cut, untested). A repeated Hole counts a copy on its seed as cutting (judged on the
+  part before the row); a repeated cut counts it as not (judged after the copies before it).
 - A Hole of one entry that lands in an existing hole keeps its old words ("the drill centre
   misses its cylindrical face", "Up to Next finds no void").
 - A 0.5 mm Hole through a cylinder of radius 1000 still builds approximate where the same Cut

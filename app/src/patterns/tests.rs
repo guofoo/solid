@@ -1378,12 +1378,22 @@ fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
     let (seed, _) = s.doc.extrude_on_body(CombineMode::Cut, stock, sketch, -5.).unwrap();
     let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 15., count: 3 }).unwrap();
     let recipe = s.doc.tagged_solid_of(row).unwrap();
+    let mut counted = false;
     for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
         let built = engine.build(&recipe).unwrap();
         assert!((built.volume - 23840.).abs() < 1e-5, "original and one copy remove material");
+        let exact = built.exact;
         s.accept_body(row, Ok(built));
         assert!(s.combination_notice(row).is_some_and(|s| s.contains("A copy removes no additional material")));
+        // On the exact body the row says how many of its cuts change the part (review L,
+        // finding 4): the seed and one copy of three.
+        if exact {
+            assert!(s.combination_notice(row).is_some_and(|s| s.contains("2 of 3 copies change the part")), "{:?}", s.combination_notice(row));
+            assert!(s.tree_rows().iter().any(|r| r.id == row && r.name.ends_with("(2 of 3 cut)")));
+            counted = true;
+        }
     }
+    assert!(counted, "the exact body was counted");
 }
 
 // The third by-hand session: a rib mirrored across Right by default became a loose
