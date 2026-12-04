@@ -29,7 +29,7 @@ fn curves(ties: &[SketchTie]) -> Vec<u32> {
 
 /// A Point placed with these ties, as the window's Point tool commits it.
 fn point_with(d: &mut Document, s: ItemId, on: &PlacedOn) -> u32 {
-    let relations: Vec<_> = on.ties.iter().map(|t| t.relation(0)).collect();
+    let relations: Vec<_> = on.ties.iter().filter_map(|t| t.relation(0)).collect();
     d.sketch_add_point(s, on.at, &relations).unwrap()
 }
 
@@ -198,4 +198,40 @@ fn a_tie_that_adds_nothing_is_left_out_and_one_that_cannot_be_made_is_refused() 
     assert!(!g.constraints.iter().any(|(_, c)| *c == Constraint::PointOn(p, l)), "{:?}", g.constraints);
     // A tie to a curve that is not there is refused in words.
     assert!(d.sketch_add_point(s, [3., 0.], &[DrawRelation::PointOn(0, 999)]).is_err());
+}
+
+/// Review L, point 3 and the ruling that completes N-095: more specific on the same thing wins,
+/// otherwise the nearer. An end or a crossing ON the curve under the pointer wins over it; a
+/// point, an end of another curve or the origin, off that curve and farther, loses to it.
+#[test]
+fn more_specific_on_the_same_curve_wins_otherwise_the_nearer() {
+    // The end of another line 0.92 away, a line 0.3 under the pointer: the line.
+    let (mut d, s) = sketch();
+    let under = line(&mut d, s, [0., 20.3], [30., 20.3]);
+    line(&mut d, s, [12.9, 21.], [12.9, 40.]);
+    let on = place(&d, s, [12.6, 20.1], [13., 20.], 1.).unwrap();
+    assert_eq!((on.kind, on.ties.clone()), (solid_model::TargetKind::Curve, vec![SketchTie::Curve(under)]), "{on:?}");
+    // The end of the line under the pointer, 0.9 along it: the end (an outline stays closable).
+    let (mut d, s) = sketch();
+    line(&mut d, s, [0., 20.], [12.9, 20.]);
+    let end = d.sketch_geometry(s).unwrap().points.iter().find(|(_, p)| *p == [12.9, 20.]).unwrap().0;
+    let on = place(&d, s, [12., 20.], [12., 20.], 1.).unwrap();
+    assert_eq!((on.at, on.ties), ([12.9, 20.], vec![SketchTie::Point(end)]));
+    // A crossing on the line dead under the pointer, 0.9 along it: the crossing.
+    let (mut d, s) = sketch();
+    let h = line(&mut d, s, [0., 20.], [30., 20.]);
+    let v = line(&mut d, s, [12.9, 10.], [12.9, 30.]);
+    let on = place(&d, s, [12., 20.], [12., 20.], 1.).unwrap();
+    assert_eq!((on.at, curves(&on.ties)), ([12.9, 20.], vec![h, v]));
+    // The origin 0.76 away, off a line dead under the pointer: the line.
+    let (mut d, s) = sketch();
+    let l = line(&mut d, s, [-10., 0.7], [10., 0.7]);
+    let on = place(&d, s, [0.2, 0.7], [0., 1.], 1.).unwrap();
+    assert_eq!(on.ties, [SketchTie::Curve(l)], "{on:?}");
+    // A point nearer the pointer than the curve is: the point.
+    let (mut d, s) = sketch();
+    line(&mut d, s, [0., 5.], [30., 5.]);
+    let p = d.sketch_add_point(s, [10., 5.6], &[]).unwrap();
+    let on = place(&d, s, [10., 5.5], [10., 6.], 1.).unwrap();
+    assert_eq!(on.ties, [SketchTie::Point(p)]);
 }

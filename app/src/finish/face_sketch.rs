@@ -526,7 +526,8 @@ mod tests {
         let _job=s.nested_job();
         let support=s.part_sketches.get(&sketch).expect("The face command already has its accepted exact body");
         let corner=support.edges.iter().find(|e|e.boundary).unwrap().curve.unwrap().ends().unwrap()[0];
-        assert!(support.snap(corner,0.01).is_some());
+        // The corner is a candidate of the one ranking (N-101).
+        assert!(support.part_edges().1.iter().any(|e| e.ends[0] && e.curve.ends().is_some_and(|[a, _]| a == corner)));
         assert!(!support.fill.is_empty());
     }
 

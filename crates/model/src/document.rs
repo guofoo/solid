@@ -27,7 +27,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{Dropped, PlacedOn, SketchTie, TargetKind, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub use sketch::{Dropped, EdgeAnchor, PartEdge, PlacedOn, SketchTie, TargetKind, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 

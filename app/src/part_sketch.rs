@@ -445,56 +445,48 @@ pub(crate) struct Snap {
     anchor: Anchor,
 }
 impl Support {
+    /// The part's edges as the document ranks them with the sketch's own curves (N-101), and
+    /// the index in `edges` of each.
+    /// Where two projections coincide, the one first in this order is the one a point is tied to:
+    /// the sketch's own boundary, then the edge not seen edge on, then the visible one.
+    pub fn part_edges(&self) -> (Vec<usize>, Vec<solid_model::PartEdge>) {
+        let mut order: Vec<usize> = (0..self.edges.len()).filter(|&i| self.edges[i].unique && self.edges[i].curve.is_some()).collect();
+        let middle = |e: &ProjectedEdge| e.curve.map_or([0.; 2], |c| c.nearest(c.ends().map_or_else(|| c.center().unwrap_or([0.; 2]), |[a, b]| [(a[0] + b[0]) / 2., (a[1] + b[1]) / 2.])));
+        order.sort_by(|&i, &j| {
+            let (a, b) = (&self.edges[i], &self.edges[j]);
+            b.boundary.cmp(&a.boundary).then_with(|| a.seen_edge_on.cmp(&b.seen_edge_on))
+                .then_with(|| b.depth_at(middle(b)).total_cmp(&a.depth_at(middle(a)))).then(i.cmp(&j))
+        });
+        order.into_iter().filter_map(|i| {
+            let e = &self.edges[i];
+            Some((i, solid_model::PartEdge { curve: e.curve?, ends: [e.has_corner(true), e.has_corner(false)], name: Some(e.name.clone()) }))
+        }).unzip()
+    }
+
+    /// The part's snap at `p`, as the document ranks the part's edges alone (tests of the
+    /// part's snaps; the window asks `State::on_curve_at`, with the sketch's curves too).
+    #[cfg(test)]
     pub fn snap(&self, p: P2, reach: f64) -> Option<Snap> {
-        let mut best: Option<(u8, f64, &ProjectedEdge, Anchor, P2)> = None;
-        for e in self.edges.iter().filter(|e| e.unique) {
-            let Some(c) = e.curve else { continue };
-            let mut offer = |at, anchor, rank: u8| {
-                let d = distance(p, at);
-                if d <= reach
-                    && best.as_ref().is_none_or(|&(r, old, other, _, _)| {
-                        rank.cmp(&r)
-                            .then_with(|| compare_hits(p, (e, d), (other, old)))
-                            .is_lt()
-                    })
-                {
-                    best = Some((rank, d, e, anchor, at));
-                }
-            };
-            if let Some([a, b]) = c.ends() {
-                if e.has_corner(true) {
-                    offer(a, Anchor::First, 0);
-                }
-                if e.has_corner(false) {
-                    offer(b, Anchor::Last, 0);
-                }
-            }
-            if let Some(center) = c.center() {
-                offer(center, Anchor::Center, 0);
-            }
-            offer(c.nearest(p), Anchor::Curve, 1);
-        }
-        best.map(|(_, _, edge, anchor, at)| Snap {
-            at,
-            edge: edge.clone(),
-            anchor,
+        let (index, edges) = self.part_edges();
+        let on = Document::place_on_edges(&edges, p, p, reach)?;
+        on.ties.iter().find_map(|t| match *t {
+            solid_model::SketchTie::Edge(i, anchor) => self.snap_at(*index.get(i)?, anchor, on.at),
+            _ => None,
         })
+    }
+
+    /// The snap the document chose on edge `index` (of `edges`), at `at`.
+    pub fn snap_at(&self, index: usize, anchor: solid_model::EdgeAnchor, at: P2) -> Option<Snap> {
+        let anchor = match anchor {
+            solid_model::EdgeAnchor::First => Anchor::First,
+            solid_model::EdgeAnchor::Last => Anchor::Last,
+            solid_model::EdgeAnchor::Center => Anchor::Center,
+            solid_model::EdgeAnchor::Curve => Anchor::Curve,
+        };
+        Some(Snap { at, edge: self.edges.get(index)?.clone(), anchor })
     }
 }
 impl Snap {
-    pub fn keep_grid(mut self, grid: Option<P2>) -> Self {
-        // A projected edge adds a relation. When the grid already puts the point
-        // on that edge, keep the grid's coordinate along it.
-        if let (Some(grid), Some(_), Anchor::Curve, Some(curve)) =
-            (grid, self.edge.source, self.anchor, self.edge.curve)
-        {
-            if distance(curve.nearest(grid), grid) <= solid_engine::SMALLEST_LENGTH {
-                self.at = grid;
-            }
-        }
-        self
-    }
-
     pub fn draw_relation(
         &self,
         doc: &mut Document,

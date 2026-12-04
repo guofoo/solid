@@ -1,8 +1,11 @@
 //! Which curves a point placed at a place is tied to (N-093, N-095). The document decides it;
-//! the window asks for the hover and for the click, and shows what it was told.
+//! the window asks for the hover and for the click, with the same question, and shows what it
+//! was told.
 use super::*;
+use solid_engine::ProjectedCurve;
 
-/// A curve a placed point is tied to: a curve of the sketch, or one of its own axes.
+/// What a placed point is tied to: a curve of the sketch, one of its own axes, a point of it,
+/// its origin, or an edge of the part projected into a sketch on a face.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SketchTie {
     Curve(CurveId),
@@ -12,40 +15,75 @@ pub enum SketchTie {
     Point(PointId),
     /// On the sketch's origin.
     Origin,
+    /// On edge `index` of the part's edges the window passed in (`PartEdge`): its first or last
+    /// end, its centre, or anywhere along it.
+    Edge(usize, EdgeAnchor),
+}
+
+/// Where on a projected edge of the part a point is tied.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EdgeAnchor {
+    First,
+    Last,
+    Center,
+    Curve,
+}
+
+/// An edge of the part as the sketch sees it, a candidate like the sketch's own curves.
+#[derive(Clone, Debug)]
+pub struct PartEdge {
+    pub curve: ProjectedCurve,
+    /// Whether its first and its last end are corners a point can land on.
+    pub ends: [bool; 2],
+    pub name: Option<solid_engine::PickName>,
 }
 
 impl SketchTie {
-    /// The drawing relation that ties new corner `corner` to this curve.
-    pub fn relation(self, corner: usize) -> DrawRelation {
-        match self {
+    /// The drawing relation that ties new corner `corner` to this curve. An edge of the part is
+    /// converted into the sketch first, by the window's part snap, and has none here.
+    pub fn relation(self, corner: usize) -> Option<DrawRelation> {
+        Some(match self {
             Self::Curve(curve) => DrawRelation::PointOn(corner, curve),
             Self::Axis(axis) => DrawRelation::OnAxis(corner, axis),
             Self::Point(point) => DrawRelation::Coincident(corner, point),
             Self::Origin => DrawRelation::Origin(corner),
-        }
+            Self::Edge(..) => return None,
+        })
     }
 }
 
-/// The kinds of thing a click can land on, in the order they win within reach.
-/// A new kind (a projected outline, say) is a new variant here and a new row of the table of
-/// pairs in `crates/model/tests/ties.rs`; `Sketch::place_on` ranks every kind the same way.
+/// The kinds of thing a click can land on. A new kind (a projected outline, say) is a new
+/// variant here, its candidates in `Sketch::place_on`, and a row of the table of pairs in
+/// `app/src/sketch_tools/on_curve/tests/review.rs`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum TargetKind {
     Point,
     Origin,
+    EdgeEnd,
     Crossing,
     Curve,
+    Edge,
     Axis,
 }
 
-/// Where a point placed near curves goes, and every curve it is tied to there, nearest first.
+impl TargetKind {
+    /// A point-like target: one place, not a curve through the pointer.
+    fn pointlike(self) -> bool {
+        matches!(self, Self::Point | Self::Origin | Self::EdgeEnd | Self::Crossing)
+    }
+}
+
+/// Where a point placed near curves goes, and everything it is tied to there.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlacedOn {
     pub at: P2,
     pub ties: Vec<SketchTie>,
-    /// What was chosen, and how many other candidates were exactly as near (said in the status).
+    /// What was chosen, and how many other candidates of its kind were exactly as near (said
+    /// in the status).
     pub kind: TargetKind,
     pub alike: usize,
+    /// The words for the part's edges among the ties, by index.
+    pub edge_names: Vec<(usize, String)>,
 }
 
 impl PlacedOn {
@@ -82,6 +120,15 @@ enum Locus {
 }
 
 impl Locus {
+    fn projected(curve: ProjectedCurve) -> Self {
+        match curve {
+            ProjectedCurve::Line { a, b } => Self::Line { a, b, whole: false },
+            ProjectedCurve::Circle { center, radius } => Self::Round { center, radius, sweep: None },
+            ProjectedCurve::Arc { center, start, end, clockwise } =>
+                Self::Round { center, radius: length(sub(start, center)), sweep: Some((start, end, clockwise)) },
+        }
+    }
+
     fn of(curve: Curve, g: &SketchGeometry) -> Option<Self> {
         let at = |id| g.points.iter().find(|(k, _)| *k == id).map(|(_, p)| *p);
         Some(match curve {
@@ -191,20 +238,25 @@ impl Locus {
 }
 
 impl Sketch {
-    /// What a click lands on (N-093, N-095): the one place that decides it, for the hover and
-    /// for the click. Every kind of target is a candidate: a point of the sketch, the origin, a
-    /// crossing of two curves, a curve, a sketch axis. Within `reach` (the snap's radius on the
-    /// screen, in sketch millimetres at the pointer) the kinds win in that order, and within a
-    /// kind the nearest to the pointer, then the lowest id: the same every time. Something drawn
-    /// always wins over the grid. The answer is the
-    /// place and every curve through it, and nothing after this moves the point or works the
-    /// ties out again; `None` means the grid's own place, untied.
-    pub fn place_on(&self, g: &SketchGeometry, pointer: P2, grid: P2, reach: f64, moving: Option<PointId>) -> Option<PlacedOn> {
+    /// What a click lands on (N-093, N-095): the one place that decides it, asked with the same
+    /// question for the hover and for the click. Every kind of target is a candidate: a point of
+    /// the sketch, the origin, an end or a centre of a part's edge, a crossing of two curves, a
+    /// curve of the sketch, an edge of the part, a sketch axis; the grid comes last. Within
+    /// `reach` (the snap's radius on the screen, in sketch millimetres at the pointer) the
+    /// nearest curve under the pointer wins, unless a point-like target lies ON that curve (the
+    /// same place on what was clicked, said more exactly: an end, a crossing) or is itself
+    /// nearer to the pointer than the curve is. Two equally near are ranked by kind, then by id:
+    /// the same every time. The answer is the place and everything through it, and nothing
+    /// after this moves the point or works the ties out again; `None` means the grid's own
+    /// place, untied.
+    pub fn place_on(&self, g: &SketchGeometry, edges: &[PartEdge], pointer: P2, grid: P2, reach: f64,
+        moving: Option<PointId>) -> Option<PlacedOn> {
         // "The same place" is a fraction of the reach, a length on the screen: the same at the
         // origin and a million millimetres from it.
         let tolerance = reach * 1e-6;
         let uses = |c: &Curve| moving.is_some_and(|p| super::loops::curve_points(*c).any(|q| q == p));
-        let near: Vec<(SketchTie, Locus, f64)> = g.curves.iter()
+        // Every curve under the pointer: the sketch's own, then the part's edges.
+        let mut near: Vec<(SketchTie, Locus, f64)> = g.curves.iter()
             .filter(|(id, c)| self.datum_axis(*id).is_none() && !uses(c))
             .filter_map(|&(id, c)| {
                 let locus = Locus::of(c, g)?;
@@ -212,30 +264,71 @@ impl Sketch {
                 (d <= reach).then_some((SketchTie::Curve(id), locus, d))
             })
             .collect();
+        // Where two of the part's edges project onto the same curve, the first is the one (the
+        // window orders them: the sketch's own boundary, then the visible one).
+        let same = |a: ProjectedCurve, b: ProjectedCurve| {
+            let at = |p: P2, q: P2| length(sub(p, q)) <= tolerance;
+            match (a, b) {
+                (ProjectedCurve::Line { a, b }, ProjectedCurve::Line { a: c, b: d }) => (at(a, c) && at(b, d)) || (at(a, d) && at(b, c)),
+                (ProjectedCurve::Circle { center, radius }, ProjectedCurve::Circle { center: c, radius: r }) => at(center, c) && (radius - r).abs() <= tolerance,
+                (ProjectedCurve::Arc { center, start, end, .. }, ProjectedCurve::Arc { center: c, start: s, end: e, .. }) =>
+                    at(center, c) && ((at(start, s) && at(end, e)) || (at(start, e) && at(end, s))),
+                _ => false,
+            }
+        };
+        let edges: Vec<(usize, &PartEdge)> = edges.iter().enumerate()
+            .filter(|(i, e)| !edges[..*i].iter().any(|f| same(f.curve, e.curve))).collect();
+        near.extend(edges.iter().filter_map(|&(i, e)| {
+            let locus = Locus::projected(e.curve);
+            let d = locus.distance(pointer);
+            (d <= reach).then_some((SketchTie::Edge(i, EdgeAnchor::Curve), locus, d))
+        }));
         let through = |at: P2| near.iter().filter(|(_, l, _)| l.holds(at, tolerance)).map(|(t, ..)| *t).collect::<Vec<_>>();
-        // Every candidate: (distance from the pointer, kind, a tie-breaking id, place, ties).
-        let mut candidates: Vec<(f64, TargetKind, u64, P2, Vec<SketchTie>)> = Vec::new();
+        let key = |t: &SketchTie| match t {
+            SketchTie::Curve(c) => u64::from(*c),
+            SketchTie::Edge(i, _) => (1 << 32) + *i as u64,
+            _ => 0,
+        };
+        // Every candidate: (distance from the pointer, kind, a tie-breaking id, place, ties,
+        // the curve it is, for a curve-like target).
+        let mut candidates: Vec<(f64, TargetKind, u64, P2, Vec<SketchTie>, Option<Locus>)> = Vec::new();
         for &(id, at) in &g.points {
             if Some(id) == moving || matches!(self.point_datum(id), Some(SketchDatum::HorizontalAxis | SketchDatum::VerticalAxis)) { continue; }
             let d = length(sub(at, pointer));
             if d > reach { continue; }
             if self.point_datum(id) == Some(SketchDatum::Origin) {
-                candidates.push((d, TargetKind::Origin, 0, at, vec![SketchTie::Origin]));
+                candidates.push((d, TargetKind::Origin, 0, at, vec![SketchTie::Origin], None));
             } else {
-                candidates.push((d, TargetKind::Point, u64::from(id), at, vec![SketchTie::Point(id)]));
+                candidates.push((d, TargetKind::Point, u64::from(id), at, vec![SketchTie::Point(id)], None));
             }
         }
         if !g.points.iter().any(|&(id, _)| self.point_datum(id) == Some(SketchDatum::Origin)) {
             let d = length(pointer);
-            if d <= reach { candidates.push((d, TargetKind::Origin, 0, [0.; 2], vec![SketchTie::Origin])); }
+            if d <= reach { candidates.push((d, TargetKind::Origin, 0, [0.; 2], vec![SketchTie::Origin], None)); }
+        }
+        for &(i, e) in &edges {
+            let ends = match e.curve {
+                ProjectedCurve::Line { a, b } => vec![(a, EdgeAnchor::First, e.ends[0]), (b, EdgeAnchor::Last, e.ends[1])],
+                ProjectedCurve::Arc { center, start, end, .. } => vec![(start, EdgeAnchor::First, e.ends[0]),
+                    (end, EdgeAnchor::Last, e.ends[1]), (center, EdgeAnchor::Center, true)],
+                ProjectedCurve::Circle { center, .. } => vec![(center, EdgeAnchor::Center, true)],
+            };
+            for (at, anchor, corner) in ends {
+                let d = length(sub(at, pointer));
+                if corner && d <= reach {
+                    candidates.push((d, TargetKind::EdgeEnd, (1 << 32) + i as u64, at, vec![SketchTie::Edge(i, anchor)], None));
+                }
+            }
         }
         for (i, (ta, a, _)) in near.iter().enumerate() {
             for (tb, b, _) in &near[i + 1..] {
+                // A crossing has a curve of the sketch in it; two edges of the part meet at
+                // their ends, which are candidates of their own.
+                if matches!((ta, tb), (SketchTie::Edge(..), SketchTie::Edge(..))) { continue; }
                 for at in a.meet(*b) {
                     let d = length(sub(at, pointer));
                     if a.holds(at, tolerance) && b.holds(at, tolerance) && d <= reach {
-                        let key = |t: &SketchTie| match t { SketchTie::Curve(c) => u64::from(*c), _ => 0 };
-                        candidates.push((d, TargetKind::Crossing, key(ta) << 32 | key(tb), at, through(at)));
+                        candidates.push((d, TargetKind::Crossing, key(ta) << 33 | key(tb), at, through(at), None));
                     }
                 }
             }
@@ -247,41 +340,53 @@ impl Sketch {
             let Some(at) = on(grid).filter(|q| length(sub(*q, pointer)) <= reach).or_else(|| on(pointer)) else { continue };
             let mut ties = vec![tie];
             ties.extend(through(at).into_iter().filter(|t| *t != tie));
-            let id = match tie { SketchTie::Curve(c) => u64::from(c), _ => 0 };
-            candidates.push((d, TargetKind::Curve, id, at, ties));
+            let kind = if matches!(tie, SketchTie::Edge(..)) { TargetKind::Edge } else { TargetKind::Curve };
+            candidates.push((d, kind, key(&tie), at, ties, Some(locus)));
         }
         // A sketch axis is drawn only as the grid's own line: a point goes on it where the grid
         // puts it there, never pulled onto it from a grid place beside it.
-        for (axis, along, off, at) in [(SketchDatum::HorizontalAxis, grid[1], pointer[1], [grid[0], 0.]),
-            (SketchDatum::VerticalAxis, grid[0], pointer[0], [0., grid[1]])] {
+        for (axis, along, off, at, line) in [
+            (SketchDatum::HorizontalAxis, grid[1], pointer[1], [grid[0], 0.], ([-1., 0.], [1., 0.])),
+            (SketchDatum::VerticalAxis, grid[0], pointer[0], [0., grid[1]], ([0., -1.], [0., 1.]))] {
             if along == 0. && off.abs() <= reach {
                 let mut ties = vec![SketchTie::Axis(axis)];
                 ties.extend(through(at));
-                candidates.push((off.abs(), TargetKind::Axis, axis as u64, at, ties));
+                candidates.push((off.abs(), TargetKind::Axis, axis as u64, at, ties, Some(Locus::Line { a: line.0, b: line.1, whole: true })));
             }
         }
-        // The grid's own place is the origin there: a point saved at (0, 0) is on the origin, so
-        // the status names it.
-        if grid == [0.; 2] && length(pointer) > reach {
-            candidates.push((f64::MAX, TargetKind::Origin, 0, grid, vec![SketchTie::Origin]));
-        }
         // Distances that differ by less than "the same place" are equal: a crossing computed a
-        // hair off the pointer is as near as the curve under it, and wins by its kind.
-        let step = |d: f64| if d == f64::MAX { u64::MAX } else { (d / tolerance).round() as u64 };
-        // A kind before a farther kind: a point of a curve, or a crossing on it, is never nearer
-        // the pointer than the curve itself, so by distance alone a click could not land on an
-        // end or a crossing; within reach a point wins, then a crossing, a curve, an axis. Then
-        // the nearer, then the lower id.
-        candidates.sort_by(|a, b| a.1.cmp(&b.1).then(step(a.0).cmp(&step(b.0))).then(a.2.cmp(&b.2)));
-        let mut chosen = candidates.into_iter();
-        let (d, kind, _, at, mut ties) = chosen.next()?;
+        // hair off the pointer is as near as the curve under it.
+        let step = |d: f64| (d / tolerance).round() as u64;
+        let order = |a: &(f64, TargetKind, u64, P2, Vec<SketchTie>, Option<Locus>), b: &(f64, TargetKind, u64, P2, Vec<SketchTie>, Option<Locus>)|
+            step(a.0).cmp(&step(b.0)).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2));
+        // The curve under the pointer: the nearest curve-like target.
+        let curve = candidates.iter().filter(|c| !c.1.pointlike()).min_by(|a, b| order(a, b)).cloned();
+        // A point-like target wins over it only when it lies on that curve (an end of it, a
+        // crossing on it: the same place, said more exactly) or is itself nearer the pointer.
+        let point = candidates.iter().filter(|c| c.1.pointlike()).filter(|c| match &curve {
+            None => true,
+            Some(curve) => curve.5.is_some_and(|l| l.holds(c.3, tolerance)) || step(c.0) < step(curve.0),
+        }).min_by(|a, b| order(a, b)).cloned();
+        let chosen = point.or(curve).or_else(|| {
+            // The grid's own place is the origin there: a point saved at (0, 0) is on the origin,
+            // so the status names it.
+            (grid == [0.; 2]).then(|| (f64::MAX, TargetKind::Origin, 0, grid, vec![SketchTie::Origin], None))
+        })?;
+        let (d, kind, _, at, mut ties, _) = chosen;
+        // Point-like targets at the same place are one place: a rim's centre at the origin is
+        // tied to both.
+        if kind.pointlike() {
+            for c in candidates.iter().filter(|c| c.1.pointlike() && c.1 != TargetKind::Crossing && length(sub(c.3, at)) <= tolerance) {
+                ties.extend(c.4.iter().copied());
+            }
+        }
+        let alike = candidates.iter().filter(|c| step(c.0) == step(d) && c.1 == kind && length(sub(c.3, at)) > tolerance).count();
         // Any place at (0, 0) is on the origin too, whatever else it is on.
         if at == [0.; 2] && !ties.contains(&SketchTie::Origin) { ties.push(SketchTie::Origin); }
-        let alike = chosen.filter(|c| step(c.0) == step(d) && c.1 == kind && length(sub(c.3, at)) > tolerance).count();
         // Each tie once, the chosen target's own first.
         let mut seen = Vec::new();
         ties.retain(|t| if seen.contains(t) { false } else { seen.push(*t); true });
-        Some(PlacedOn { at, ties, kind, alike })
+        Some(PlacedOn { at, ties, kind, alike, edge_names: Vec::new() })
     }
 
     /// "on Line 3", "on the centreline Line 1 and Arc 2", "on the Horizontal axis".
@@ -290,6 +395,14 @@ impl Sketch {
             SketchTie::Axis(axis) => format!("the {}", axis.name()),
             SketchTie::Origin => "the Origin".into(),
             SketchTie::Point(p) => self.point_name(p),
+            SketchTie::Edge(i, anchor) => {
+                let name = placed.edge_names.iter().find(|(k, _)| *k == i).map_or("an edge of the part", |(_, n)| n.as_str());
+                match anchor {
+                    EdgeAnchor::First | EdgeAnchor::Last => format!("the end of {name}"),
+                    EdgeAnchor::Center => format!("the centre of {name}"),
+                    EdgeAnchor::Curve => name.to_owned(),
+                }
+            }
             SketchTie::Curve(curve) => {
                 let name = self.curve_name(curve).unwrap_or_else(|| "a curve".into());
                 match self.curve(curve) {
@@ -331,10 +444,30 @@ impl Document {
     /// solved against it); `moving` is a point being dragged, whose own curves are not offered.
     pub fn sketch_place_on(&self, sketch: ItemId, pose: Option<&SketchGeometry>, pointer: P2, grid: P2, reach: f64,
         moving: Option<PointId>) -> Option<PlacedOn> {
+        self.sketch_place_on_part(sketch, pose, &[], pointer, grid, reach, moving)
+    }
+
+    /// As [`Document::sketch_place_on`], with the part's edges projected into a sketch on a face
+    /// as candidates like the sketch's own curves (N-101: one ranking, not a path beside it).
+    #[allow(clippy::too_many_arguments)]
+    pub fn sketch_place_on_part(&self, sketch: ItemId, pose: Option<&SketchGeometry>, edges: &[PartEdge], pointer: P2,
+        grid: P2, reach: f64, moving: Option<PointId>) -> Option<PlacedOn> {
         let s = self.sketch(sketch)?;
         let stored;
         let g = match pose { Some(g) => g, None => { stored = s.geometry(); &stored } };
-        s.place_on(g, pointer, grid, reach, moving)
+        let mut placed = s.place_on(g, edges, pointer, grid, reach, moving)?;
+        placed.edge_names = placed.ties.iter().filter_map(|t| match t {
+            SketchTie::Edge(i, _) => Some((*i, edges.get(*i)?.name.as_ref()
+                .map_or_else(|| "an edge of the part".to_owned(), |n| format!("the part's {}", self.pick_words(n, None))))),
+            _ => None,
+        }).collect();
+        Some(placed)
+    }
+
+    /// The same ranking over the part's edges alone (an empty sketch on them).
+    pub fn place_on_edges(edges: &[PartEdge], pointer: P2, grid: P2, reach: f64) -> Option<PlacedOn> {
+        let s = Sketch::new(Plane::Xy);
+        s.place_on(&s.geometry(), edges, pointer, grid, reach, None)
     }
 
     pub fn sketch_tie_words(&self, sketch: ItemId, placed: &PlacedOn) -> Option<String> {
@@ -360,6 +493,8 @@ impl Document {
                         SketchTie::Axis(axis) => self.sketch_datum(sketch, axis).map(|c| Constraint::PointOn(p, c)),
                         SketchTie::Point(q) => Ok(Constraint::Coincident(p, q)),
                         SketchTie::Origin => self.sketch_datum(sketch, SketchDatum::Origin).map(|o| Constraint::Coincident(p, o)),
+                        // A drag is not offered the part's edges (the window asks without them).
+                        SketchTie::Edge(..) => continue,
                     };
                     match relation.and_then(|c| self.sketch_constrain(sketch, c)) {
                         Ok(_) => tied += 1,

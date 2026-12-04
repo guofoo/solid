@@ -402,17 +402,16 @@ impl App {
                             self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
                             continue;
                         }
-                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || on.is_some() || existing.is_some() {None} else {
-                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(raw,reach))
-                                .map(|source| source.keep_grid((snap == solid_viewport::Snap::Grid).then_some(point)))
-                        };
+                        // The part's edges are candidates of the same answer (N-101): a tie to
+                        // one is a snap to the part, converted into the sketch with the drawing.
+                        let part = on.as_ref().map_or_else(Vec::new, |on| self.s.part_snaps(on));
                         let e = self.s.editor.as_mut().unwrap();
                         let placement=sketch_tools::Placement {point:existing,free};
                         // A point on a sketch point is that point (Placement::point) and on the
                         // origin is at the origin; every curve it lands on is a tie (N-093).
                         let ties = on.map_or_else(Vec::new, |on| on.ties.into_iter()
                             .filter(|t| matches!(t, sketch_tools::on_curve::Tie::Curve(_) | sketch_tools::on_curve::Tie::Axis(_))).collect());
-                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place_tied(point,reach,placement,ties)};
+                        let effect=e.drawing.place_landed(point,reach,placement,ties,part);
                         self.drawing_effect(cx, effect);
                     } else if self.replaying_input() {
                         self.status(cx, "The sketch has been closed. Edit it to use the sketch click");
@@ -457,18 +456,17 @@ impl App {
     }
 
     pub(super) fn sketch_hover_action(&mut self, cx: &mut Cx, point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
-        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        let target = self.s.editor.as_ref().and_then(|e| self.s.part_sketches.get(&e.id))
-            .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
-            .and_then(|s| s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point), reach))
-            .map(|source| source.keep_grid((snap == solid_viewport::Snap::Grid).then_some(point)));
-        // A curve under the pointer is lit and named before the click that ties to it (N-093).
-        let on = if target.is_some() { None } else {
-            self.s.on_curve_at(viewport.unsnapped_sketch_pointer().unwrap_or(point), point, reach, snap)
-        };
+        let raw = self.ui.solid_viewport(cx, ids!(viewport)).unsnapped_sketch_pointer().unwrap_or(point);
+        self.sketch_hover_at(cx, raw, point, snap, reach);
+    }
+
+    /// The hover with the pointer `raw` as the view reports it: what a click there would land
+    /// on, asked with the click's own question (`on_curve_at`, N-101), lit and named.
+    pub(super) fn sketch_hover_at(&mut self, cx: &mut Cx, raw: [f64; 2], point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
+        let on = self.s.on_curve_at(raw, point, reach, snap);
         let point = on.as_ref().map_or(point, |on| on.at);
         let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on.clone()));
-        self.hover_sketch(cx, target.as_ref().map_or(point, |s| s.at));
+        self.hover_sketch(cx, point);
         if let Some(shown) = shown.filter(|shown| *shown != on) {
             self.show_on_curve(cx, shown.is_some());
         }

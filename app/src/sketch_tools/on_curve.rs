@@ -77,7 +77,18 @@ impl crate::State {
         if !e.drawing.next_click_places_point() || !self.document_decides(e.id, snap, grid) { return None; }
         let pose = self.display_pose(e.id);
         let grid = if snap == solid_viewport::Snap::Grid { grid } else { raw.map(f64::round) };
-        self.doc.sketch_place_on(e.id, pose.as_deref(), raw, grid, reach, None)
+        let (_, edges) = self.part_sketches.get(&e.id).map(|s| s.part_edges()).unwrap_or_default();
+        self.doc.sketch_place_on_part(e.id, pose.as_deref(), &edges, raw, grid, reach, None)
+    }
+
+    /// The part's snaps for the edges among the ties of `on` (as `on_curve_at` numbered them).
+    pub(crate) fn part_snaps(&self, on: &OnCurve) -> Vec<crate::part_sketch::Snap> {
+        let Some(support) = self.editor.as_ref().and_then(|e| self.part_sketches.get(&e.id)) else { return Vec::new() };
+        let (index, _) = support.part_edges();
+        on.ties.iter().filter_map(|t| match *t {
+            Tie::Edge(i, anchor) => support.snap_at(*index.get(i)?, anchor, on.at),
+            _ => None,
+        }).collect()
     }
 
     /// Whether a click with this snap is the document's to decide: on the grid, or on a point
@@ -86,8 +97,12 @@ impl crate::State {
         match snap {
             solid_viewport::Snap::Grid => true,
             solid_viewport::Snap::Free => false,
-            solid_viewport::Snap::Point(i) => at == [0.; 2] || crate::features::sketch(&self.doc, id)
-                .is_some_and(|sk| sk.points.iter().filter(|(p, _)| !sk.is_datum_point(*p)).nth(i).is_some()),
+            // Every point the view snaps to but a corner of the chain being drawn, which is not
+            // in the document yet: the sketch's points, the origin, the part's corners.
+            solid_viewport::Snap::Point(_) => {
+                let _ = id;
+                !self.editor.as_ref().is_some_and(|e| e.drawing.is_corner(at))
+            }
         }
     }
 }

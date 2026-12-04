@@ -350,8 +350,17 @@ impl App {
             match tie {
                 Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
                 Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
-                // A point or the origin: the place itself is lit below.
-                Tie::Point(_) | Tie::Origin => {}
+                // An edge of the part: its projected line, as the part snap draws it.
+                Tie::Edge(i, solid_model::EdgeAnchor::Curve) => {
+                    if let Some(support) = self.s.part_sketches.get(&id) {
+                        let (index, _) = support.part_edges();
+                        if let Some(edge) = index.get(i).and_then(|&k| support.edges.get(k)) {
+                            lines.extend(edge.trace.windows(2).map(|w| [vertex(w[0]), vertex(w[1])]));
+                        }
+                    }
+                }
+                // A point, the origin, an end of an edge: the place itself is lit below.
+                Tie::Point(_) | Tie::Origin | Tie::Edge(..) => {}
             }
         }
         // The place the point will be saved at, lit as the status names it.
