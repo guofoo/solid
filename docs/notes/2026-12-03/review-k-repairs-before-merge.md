@@ -484,3 +484,68 @@ I found no route where an answer changes the meaning.
 **Not run:** rows a control adds, Sketch Row fields and section fields.
 
 Ended (date): Fri Dec 4 01:49 PST 2026.
+
+---
+
+# Review K, part 2: draft2 round two, at eb007ad2 (38b00844 plus a merge of main) (started Fri Dec 4 02:07:51 PST 2026)
+
+**Can draft2 merge: Clean.** No loss of work and no wrong part or number confirmed. No dependency the brief names is missing from `depends_on`.
+
+Probe: `probes-k/d3_pairs_window.py` (hidden window, copies of by-hand-7 `bracket.solid`). The worktree ends clean.
+
+## The table on this commit
+| Run | Result | Runs | Wall | CPU (user + sys) |
+| --- | --- | --- | --- | --- |
+| 1 | 14 passed | 131 | 168.7 s | 756 s |
+| 2 | 14 passed | 131 | 182.2 s | 858 s |
+| The cylinder-Hole panel alone | 1 passed | 27 | 51.5 s | 65 s |
+
+- The MEANING lines of runs 1 and 2 are identical when sorted. The cylinder panel run alone gives the same 27 lines as inside the whole table.
+- The Undo reset shares no state that changes an outcome.
+- The window probes ran beside run 1, so its wall time is high.
+
+## The repair out (`Meaning::of` returns 0)
+- Failures per panel, exactly as the author says: Extrude 8/9, axis dimension 4/4, Extrude Cut 8/8, Mirror 5/8, Revolve 3/4, cylinder Hole 6/27, sketch Hole 26/33. 7 tests fail; Fillet, Chamfer and both Patterns pass.
+- The 21 cylinder-Hole and 7 sketch-Hole runs that still pass are all a control the field does not name, where the typed value is meant to be taken:
+  - Diameter with the depth rule (Blind, Up to Next), Suppressed, Reverse and Other end.
+  - From end and Angle with the depth rule, Kind, screw Size and Suppressed.
+  - Escape runs, which hold no typed value.
+- None of them is a hole in the table.
+- The other passing runs: Mirror Offset with Whole body, Keep Original or Suppressed; Extrude Draft with Reverse; and the two-direction pattern's rows with the axes, the second-direction toggle (which hides Second Spacing and Second Count) and Suppressed. These also follow the list.
+
+## `depends_on`, both ways, on the hidden window
+Each pair: type without Return, change the control by the accessibility press, then the Return key, then Save.
+
+**Named control changed: the draft is dropped and the control stands.**
+- Extrude 1 Depth 7 with Both sides: Blind 100.
+- Cut 1 Depth 7 with Reverse: through_all, reversed.
+- Hole 1 Diameter 9 with Kind Counterbore: 6.6, Counterbore M6.
+- Mirror Offset 5 with the plane list: the list press commits the draft first (as the End list does), so the file holds Front with offset 5. That is the field as typed, not a stale value.
+
+**A control the field does not name: Return commits the typed value.**
+- **D1:** Mirror Offset 5 with Keep Original gives offset 5 and keep false. Repaired.
+- Mirror Offset 5 with Whole body: offset 5, whole body.
+- Hole Diameter 9 with Suppressed: 9, suppressed.
+- Hole Diameter 9 with Reverse: 9, reversed.
+- Extrude Draft 1 with Reverse: draft 1, reversed.
+
+**Fallback, as known:** Hole 1 Depth (the depth row is a fallback field) with 5 typed, then Suppressed: the field returns to Through All, and the file holds Through All and suppressed. The typed 5 is dropped, visibly.
+
+**A dependency the list misses?** From the code, against the brief's list:
+- Extrusion End and Depth with Both, Reverse and End.
+- Hole sizes with Kind and Size; the depth row is a fallback, so it depends on everything.
+- From end and Angle with Other end.
+- Second Spacing and Second Count with the second-direction toggle.
+- Dimension Value with Measure as (param1).
+- Revolve Angle with its axis.
+
+Every pair the brief names is covered. One case is outside the brief: Linear Spacing does not depend on the first Axis. The repaired table takes the typed spacing when the axis changes. A spacing is a distance whichever axis it runs along, so I count that as right.
+
+## Not run
+- Planar Hole X/Y on the window: the bracket's holes are at sketch points. I ran the Hole depth fallback in its place.
+- The opposite fault (drop on every refresh) and `draft1`'s tests with it.
+- A rename of another row, another part answering, and the Undo command with a typed value.
+- Rows a control adds, Sketch Row fields and section fields.
+- Five fields that name their controls, run in the harness: four are covered on the window above, and the table covers the rest.
+
+Ended (date): Fri Dec 4 02:19 PST 2026.
