@@ -14,6 +14,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   itself is right: an independent reader of its STEP file finds the closed form). The clamp
   reads 42349.6 mm3 (42,349.601 by hand), and after the bore went to 24, 51127.8
   (51,127.749): one decimal, where it wrote three and the third was wrong.
+- Two bores crossing square are written to the digits the kernel can vouch for: a block
+  160 x 80 x 120 with bores of 32 along two of its sides wrote 1364825.883 for
+  1,364,825.8807, and now writes 1364825.9; a 40 x 20 x 30 block with bores of 18, 12619.9
+  (12,619.8597), where it wrote 12619.859. Where two round faces meet, the kernel trims each
+  by a curve it fitted, and the window now allows for it on every such edge.
+- A large flat plate keeps its three decimals: 34,567.8987 x 30,432.1689 x 0.3211 wrote
+  337789540 and now writes 337789535.907, its true volume.
 - A STEP file Solid exports is one Solid can import. The clamp's chamfer had been built where
   it met the bore 0.000013 mm off its surface, past the file's own 0.00001, and its STEP file
   would not import; it now does, and reads back the clamp's true volume. Each solid an export
