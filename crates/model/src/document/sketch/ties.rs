@@ -276,8 +276,17 @@ impl Sketch {
                 _ => false,
             }
         };
+        // An edge already converted into the sketch is that sketch curve: the sketch's own
+        // curve and its ends are the candidates, not the edge a second time.
+        let at = |id| g.points.iter().find(|(k, _)| *k == id).map(|(_, p)| *p);
+        let drawn: Vec<ProjectedCurve> = g.curves.iter().filter_map(|&(_, c)| Some(match c {
+            Curve::Line { a, b } => ProjectedCurve::Line { a: at(a)?, b: at(b)? },
+            Curve::Circle { center, radius } => ProjectedCurve::Circle { center: at(center)?, radius },
+            Curve::Arc { center, start, end, clockwise } => ProjectedCurve::Arc { center: at(center)?, start: at(start)?, end: at(end)?, clockwise },
+        })).collect();
         let edges: Vec<(usize, &PartEdge)> = edges.iter().enumerate()
-            .filter(|(i, e)| !edges[..*i].iter().any(|f| same(f.curve, e.curve))).collect();
+            .filter(|(i, e)| !edges[..*i].iter().any(|f| same(f.curve, e.curve)) && !drawn.iter().any(|d| same(*d, e.curve)))
+            .collect();
         near.extend(edges.iter().filter_map(|&(i, e)| {
             let locus = Locus::projected(e.curve);
             let d = locus.distance(pointer);
@@ -376,9 +385,16 @@ impl Sketch {
         // Point-like targets at the same place are one place: a rim's centre at the origin is
         // tied to both.
         if kind.pointlike() {
-            for c in candidates.iter().filter(|c| c.1.pointlike() && c.1 != TargetKind::Crossing && length(sub(c.3, at)) <= tolerance) {
+            let here: Vec<_> = candidates.iter().filter(|c| c.1.pointlike() && c.1 != TargetKind::Crossing && length(sub(c.3, at)) <= tolerance).collect();
+            // A point of the sketch there already stands for the part's corner it was made from.
+            let drawn_point = here.iter().any(|c| c.1 == TargetKind::Point);
+            for c in here {
+                if drawn_point && c.1 == TargetKind::EdgeEnd { continue; }
+                // A corner where two of the part's edges meet is one corner: the first edge's.
+                if c.1 == TargetKind::EdgeEnd && ties.iter().any(|t| matches!(t, SketchTie::Edge(..))) { continue; }
                 ties.extend(c.4.iter().copied());
             }
+            if drawn_point { ties.retain(|t| !matches!(t, SketchTie::Edge(..))); }
         }
         let alike = candidates.iter().filter(|c| step(c.0) == step(d) && c.1 == kind && length(sub(c.3, at)) > tolerance).count();
         // Any place at (0, 0) is on the origin too, whatever else it is on.
