@@ -232,7 +232,7 @@ impl App {
     }
 
     pub(crate) fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
-        let binding = self.s.props_item.map(|id| panel_text::Binding::Property(id, field));
+        let binding = self.s.props_item.map(|id| self.s.panel_text.property(id, path[0], field));
         self.publish_panel_text(cx, path, binding, &text);
         // Hole coordinates can arrive after their empty fields were shown.
         // Blur and command replies must compare against the latest published value.
@@ -459,14 +459,44 @@ impl App {
                 (ids!(param6_row), ids!(param6_label), ids!(param6)),
                 (ids!(param7_row), ids!(param7_label), ids!(param7)),
             ];
+            // Each row's field: what a Return in it would edit.
+            let targets: Vec<(Field, String)> = params.iter().enumerate().map(|(i, (caption, value))| {
+                let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
+                let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
+                    [dimensions::Pick::Point(p)] => Field::Point(*p, i),
+                    [dimensions::Pick::Label(k)] if *caption == "Measure to" => Field::RoundMeasure(*k),
+                    [dimensions::Pick::Label(k)] if i == 1 && self.s.doc.sketch_axis_measure(item.id, *k).is_some() => Field::AxisMeasure(*k),
+                    [dimensions::Pick::Label(k)] => Field::Dimension(*k),
+                    _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
+                });
+                if let Field::Outline(outline, index @ (2 | 3)) = target {
+                    features::sketch(&self.s.doc, item.id)
+                        .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
+                        .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
+                } else {
+                    (target, value.clone())
+                }
+            }).collect();
+            // What the panel says each row means, before any row is shown (draft2).
+            let kind = field_choices::field_kind(&self.s.doc, item.id).unwrap_or(&item.kind);
+            let meaning = panel_text::Meaning {
+                captions: params.iter().map(|(caption, _)| caption.to_string()).collect(),
+                controls: targets.iter().zip(panel_text::ROWS)
+                    .filter(|((target, _), _)| field_choices::Choices::for_field(kind, *target).is_some())
+                    .map(|((_, value), key)| (key, value.clone()))
+                    .chain(panel_text::TOGGLES.into_iter().map(|key| (key, self.ui.check_box(cx, &[key]).active(cx).to_string())))
+                    .chain(radial.map(|place| (live_id!(cylinder_other_end), place.upper.to_string())))
+                    .collect(),
+            };
+            self.s.panel_text.meaning = meaning;
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
-                if let Some((caption, value)) = params.get(i) {
+                if let Some((caption, _)) = params.get(i) {
                     let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)
                         || self.s.doc.hole_sketch(item.id).is_some() || radial.is_some();
                     // A planar Hole's coordinates can be temporarily unavailable
                     // between two meshes. Keep its active edit bound during that gap.
-                    let binding = panel_text::Binding::Property(item.id, Field::Size(i));
+                    let binding = self.s.panel_text.property(item.id, field[0], Field::Size(i));
                     let held = if !ready && self.s.panel_text.is_draft(cx, field[0], binding, &self.ui.text_input(cx, field)) {
                         previous_fields.iter().find(|(key, f, _)| *key == field[0] && *f == Field::Size(i))
                     } else { None };
@@ -476,21 +506,7 @@ impl App {
                         if let Some((_, target, committed)) = held { self.show_field(cx, field, *target, committed.clone()); }
                         continue;
                     }
-                    let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
-                    let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
-                        [dimensions::Pick::Point(p)] => Field::Point(*p, i),
-                        [dimensions::Pick::Label(k)] if *caption == "Measure to" => Field::RoundMeasure(*k),
-                        [dimensions::Pick::Label(k)] if i == 1 && self.s.doc.sketch_axis_measure(item.id, *k).is_some() => Field::AxisMeasure(*k),
-                        [dimensions::Pick::Label(k)] => Field::Dimension(*k),
-                        _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
-                    });
-                    let (target, value) = if let Field::Outline(outline, index @ (2 | 3)) = target {
-                        features::sketch(&self.s.doc, item.id)
-                            .and_then(|sketch| sketch.outline_size_dimension(outline, index - 2))
-                            .map_or_else(|| (target, value.clone()), |(id, value)| (Field::Dimension(id), fields::full_number(value)))
-                    } else {
-                        (target, value.clone())
-                    };
+                    let (target, value) = targets[i].clone();
                     if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
                         let kind = field_choices::field_kind(&self.s.doc, item.id).unwrap_or(&item.kind);
                         let choices = field_choices::Choices::for_field(kind,target);

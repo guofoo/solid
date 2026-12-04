@@ -178,6 +178,21 @@ check and one more hour of the reviewer.
   is now committed with all of its ids, and the ids a file saves stay the same through
   Delete and Undo.
 
+**A typed value belongs to the field as it was when typed**
+
+- When another control of the panel changes what a field means, or whether it is there, a
+  value half-typed in the field is dropped and the field shows what is now true. A depth of
+  7 typed on a Blind Cut and not entered, End then set to Through All: the field reads
+  "Automatic", and Return, a click elsewhere or Escape keeps Through All (Return used to put
+  Blind back, with depth 7). The same for every row of a panel against every list (End, a
+  Hole's Kind, screw Size and depth, an Axis, a Plane, Measure as) and every check box of
+  it (Both sides, Reverse Direction, Second direction, Suppressed, ...), and for From end
+  against Other end on a Hole in a cylinder.
+- With the mouse, opening a list or clicking a box already enters what was typed first, as
+  before; what changes is a control changed while the field keeps the keyboard (a screen
+  reader's toggle, a list entry chosen with the field still focused). A value typed while a
+  build answers is still what is saved when nothing changed its field's meaning.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -217,6 +232,9 @@ check and one more hour of the reviewer.
   feature's own row says whether it failed.
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
+- A value typed in the Sketch Row's fields (Count, Spacing, Direction) or in the section
+  view's offset is not yet dropped when the panel's other control changes; they are applied
+  together by Apply Row, and the section by its own Return.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
