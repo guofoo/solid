@@ -2,7 +2,7 @@
 
 Engineer: Claude (Opus, high effort), the one who wrote the ties (`snaprel`, `snaprel2`).
 Worktree `.worktrees/v015`, branch `ties3`, handed back at `86d90fab` on 2026-12-03 at
-about 22:25. **Not merged: under decision N-101 it is reviewed on its branch first**
+about 22:17. **Not merged: under decision N-101 it is reviewed on its branch first**
 (review L, second branch, in `.worktrees/v018`).
 
 ## The hand-back, as given
