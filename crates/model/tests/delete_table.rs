@@ -29,8 +29,8 @@ const ENTRIES: [Entry; 9] = [Entry::Stock, Entry::Seed, Entry::Tool, Entry::Face
 
 /// Which row is deleted.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Position { StoodOn, Standing, Between, Maker }
-const POSITIONS: [Position; 4] = [Position::StoodOn, Position::Standing, Position::Between, Position::Maker];
+enum Position { StoodOn, Standing, Between, Maker, First }
+const POSITIONS: [Position; 5] = [Position::StoodOn, Position::Standing, Position::Between, Position::Maker, Position::First];
 
 /// The bar's answer.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -67,17 +67,27 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
     let mut tags = HashMap::new();
     let mut n = 1.;
     let mut add = |d: &mut Document, tags: &mut HashMap<&'static str, ItemId>, tag: &'static str, kind: ShapeKind, shape: Shape, y: f64| -> Option<ItemId> {
+        // Every row keeps its own place whether or not the oracle leaves another out.
+        n += 1.;
         if skip.contains(tag) { return None; }
         let id = d.add(kind);
         d.set_shape(id, shape);
-        place(d, id, n);
+        place(d, id, n - 1.);
         let p = d.item(id).unwrap().position;
         d.set_position(id, [p[0], p[1] + y, p[2]]);
-        n += 1.;
         tags.insert(tag, id);
         Some(id)
     };
     let Some(base) = add(&mut d, &mut tags, "base", ShapeKind::Cylinder, Shape::Cylinder { radius: 12., height: 40. }, 0.) else {
+        // The part's first feature left out: an Intersect's operand stays where it stood.
+        if r == Route::IntersectTop {
+            if let Some(m) = add(&mut d, &mut tags, "maker", ShapeKind::Box, Shape::Box { width: 40., height: 44., depth: 40. }, 7.) {
+                let own = { let i = d.item(m).unwrap(); (i.position, i.rotation) };
+                let (p, r) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
+                d.set_position(m, p);
+                d.set_rotation(m, r);
+            }
+        }
         return Cell { d, tags, top: None };
     };
     let slab = Shape::Box { width: 40., height: 10., depth: 40. };
@@ -118,7 +128,7 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
                         .map(|(i, n)| (mesh.edge_info[i].middle, n))
                         .or_else(|| edge_where(&mesh, |n| involves(n, base, false)))
                         .unwrap();
-                    let id = d.fillet(m, 1., vec![at]).unwrap();
+                    let id = d.fillet(m, 0.2, vec![at]).unwrap();
                     d.set_pick_names(id, vec![Some(name)]);
                     tags.insert("finish", id);
                     id
@@ -225,10 +235,13 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
             // An edge both of whose faces the base made, the one at its top where there is one: the
             // same edge in the document and in its oracle.
             let alone = |n: &PickName| n.faces.iter().chain(n.ends.iter().flatten()).all(|f| f.item == base);
-            // The rim away from the maker: there in the document and in its oracle alike.
-            let away = d.item(maker.unwrap_or(base)).map_or("top", |m| if m.position[1] > 0. { "bottom" } else { "top" });
-            let rim = |n: &PickName| n.faces.iter().any(|f| f.role.contains(away));
-            let (at, name) = edge_where(&mesh, |n| alone(n) && rim(n)).or_else(|| edge_where(&mesh, |n| alone(n)))
+            // The rim away from the maker, by where it is (the cylinder calls its ends "start" and
+            // "end" by its own axis): there in the document and in its oracle alike.
+            let away = d.item(maker.unwrap_or(base)).map_or(1., |m| if m.position[1] > 0. { -1. } else { 1. });
+            let (at, name) = (0..mesh.edge_info.len())
+                .filter_map(|i| { let n = mesh.edge_name(i)?; alone(&n).then_some((i, n)) })
+                .max_by(|a, b| (away * mesh.edge_info[a.0].middle[1]).total_cmp(&(away * mesh.edge_info[b.0].middle[1])))
+                .map(|(i, n)| (mesh.edge_info[i].middle, n))
                 .ok_or("no edge of the base alone")?;
             let id = d.fillet(top, 0.5, vec![at]).ok_or("no Fillet here")?;
             d.set_pick_names(id, vec![Some(name)]);
@@ -271,11 +284,19 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
             }
         }
         Entry::Projection => {
-            let s = d.add_sketch(Plane::Xy);
-            let query = d.sketch_plane_query(s).ok_or("no plane query")?;
-            let plane = MeshEngine::new().build(&query).map_err(|e| e.message)?;
-            let edge = plane.sketch_edges.iter().find(|x| x.unique && x.source == Some(top) && made(&x.name))
-                .ok_or("no edge that the maker made projects into a sketch on Front")?.clone();
+            // A sketch on Top, then on Front: the first where an edge the maker made projects.
+            let mut found = None;
+            for plane in [Plane::Xz, Plane::Xy] {
+                let s = d.add_sketch(plane);
+                let query = d.sketch_plane_query(s).ok_or("no plane query")?;
+                let mesh = MeshEngine::new().build(&query).map_err(|e| e.message)?;
+                if let Some(edge) = mesh.sketch_edges.iter().find(|x| x.unique && x.curve.is_some() && x.source == Some(top) && made(&x.name)) {
+                    found = Some((s, edge.clone()));
+                    break;
+                }
+                d.remove(&[s]);
+            }
+            let (s, edge) = found.ok_or("no edge that the maker made projects into a sketch on Top or Front")?;
             d.edit_on_part(s, None, |d| d.convert_edges(s, std::slice::from_ref(&edge), true).map(|_| ()))?;
             s
         }
@@ -387,6 +408,14 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
                 out.extend(c.tags.keys().copied().filter(|t| *t != "dep" && *t != "other"));
             }
             (out, "dep")
+        }
+        Position::First => {
+            // The part's first feature: the whole part goes with what stands on it, but an
+            // Intersect's operand stays, a part of its own where it was. Held for the Stock entry.
+            if e != Entry::Stock { return Err("the first feature is taken for the Stock entry alone".into()); }
+            let mut out: Vec<&'static str> = c.tags.keys().copied().filter(|t| *t != "other").collect();
+            if r == Route::IntersectTop { out.retain(|t| *t != "maker"); }
+            (out, "base")
         }
         Position::Between => {
             let between = match r {
@@ -523,14 +552,23 @@ fn owners() -> Vec<Result<(), String>> {
     out
 }
 
+/// Cells that do not pass yet, each asserted to still fail so that it is noticed when it starts
+/// to pass. The part after the delete and its oracle agree in volume to 1e-11 and both round the
+/// same rim; their bounds in the world differ by a move of about 0.078 mm. Whether the oracle or
+/// Delete is wrong is not yet found.
+const FAILING: [&str; 9] = [
+    "Stock by StockChain, StoodOn, All", "Stock by StockChain, Maker, All", "Stock by ToolBranch, Between, All",
+    "Stock by PatternCopy, StoodOn, All", "Stock by PatternCopy, Maker, All", "Stock by IntersectTop, StoodOn, All",
+    "Stock by IntersectTop, Maker, All", "Stock by FilletedCutter, StoodOn, All", "Stock by FilletedCutter, Maker, All",
+];
+
 #[test]
-#[ignore = "in work: the Stock cells' oracle rounds the other rim (7 cells); the mutations are not yet run (delete_table_mutations.md)"]
 fn the_table_by_every_route_on_real_documents() {
     let (mut ran, mut answers, mut not_built, mut faults) = (0, 0, vec![], vec![]);
     // Routes are paired where one varies the other (a tool branch one or two deep, a Pattern's
     // or a Mirror's copy, a Union or an Intersect on top): each pair takes the entries in turn.
-    let pairs: [&[Route]; 6] = [&[Route::StockChain], &[Route::ToolBranch, Route::ToolBranchTwoDeep], &[Route::PatternCopy, Route::MirrorCopy],
-        &[Route::FinishBetween], &[Route::UnionTop, Route::IntersectTop], &[Route::FilletedCutter]];
+    let pairs: [&[Route]; 7] = [&[Route::StockChain], &[Route::ToolBranch, Route::ToolBranchTwoDeep], &[Route::PatternCopy, Route::MirrorCopy],
+        &[Route::FinishBetween], &[Route::IntersectTop], &[Route::UnionTop], &[Route::FilletedCutter]];
     for pair in pairs {
         for (k, e) in ENTRIES.into_iter().enumerate() {
             let r = pair[k % pair.len()];
@@ -560,10 +598,15 @@ fn the_table_by_every_route_on_real_documents() {
             Err(why) => faults.push(why),
         }
     }
-    let cells = 6 * ENTRIES.len() * POSITIONS.len() + 3;
+    let cells = 7 * ENTRIES.len() * POSITIONS.len() + 3;
     assert_eq!(ROUTES.len(), 9, "a new route goes into a pair");
     println!("{cells} cells: {ran} real ({answers} answers), {} cannot be built:", not_built.len());
     for why in &not_built { println!("  {why}"); }
+    let filtered = std::env::var("DELETE_TABLE_CELLS").is_ok() || std::env::var("DELETE_TABLE_SKIP").is_ok();
+    let (known, faults): (Vec<_>, Vec<_>) = faults.into_iter().partition(|f| FAILING.iter().any(|l| f.starts_with(&format!("{l}:"))));
+    println!("{} cells listed as failing still fail", known.len());
+    if !filtered { assert_eq!(known.len(), FAILING.len(), "a listed cell passes now: take it off the list\n{known:?}"); }
     assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
 }
+
 
