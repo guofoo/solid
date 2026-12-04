@@ -65,3 +65,32 @@ kept by hand, which the table of 15 tools holds. On the merged tree: every targe
 compiled; the app's tests: 843 passed, 0 failed; `tools/gate/demos.sh` on `v0.34`,
 `v0.33`, `v0.20` and `v0.11`: all four passed. The changelog's piece was put under the
 one v0.34.1 entry with one list of known problems.
+
+## Second branch, `fixh4`: a document replaced while a tool is open (review K, finding K1)
+
+Handed back at `032b7bef` at about 22:20, in `.worktrees/v017`. **Not merged: it is
+reviewed on its branch first** (review K, part 2, in `.worktrees/reviewB`, sent at 22:23).
+
+Can this be merged: Yes. `fixh4` at 032b7bef, main merged in (no changes). Every target
+builds; app tests 844 passed; model library passed; demos v0.1.1-checks, v0.2, v0.19,
+v0.29, v0.33, v0.34 passed.
+
+**One function:** `App::replace_document` (`app/src/visit.rs`). New, Open, Open Anyway
+(`answer_open_elsewhere`), a recent file, `open_from`, recovery and Import as a new
+document all reach it. It ends the visit without restoring, and clears tool states,
+waits, the Delete question, worker builds, picks and selection.
+- `Document::identity()` (model crate) is set when a document is made or read, and kept
+  through edits and Undo.
+- The selection record carries it, so a record from another document restores nothing.
+- Tests swapping `s.doc` directly bypass the function; the identity still holds there
+  (tested).
+
+**Also held ids across Open Anyway:** a probe on the old path showed the Fillet tool
+stayed open into the new file. Plane's and Mirror's waits kept old row ids
+(revision-guarded, still stale). By reading: Revolve's records, pending builds, Delete's
+question (not run).
+
+**Table:** Open, Open Anyway and New added as exits: 584 cells. On the old code 142 fail.
+The reviewer's two probes are cells (Fillet/Plane/Edges x Open, Open Anyway); they pass.
+
+**Not done:** Recent, recovery and Import are not table exits of their own.
