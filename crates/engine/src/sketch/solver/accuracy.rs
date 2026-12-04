@@ -126,7 +126,7 @@ pub(super) fn verify(
     } else {
         Err(SolveError {
             collapsed_curve: None,
-            message: "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees.".into(),
+            message: EXCEEDS_TOLERANCE.into(),
             failing,
         })
     }
@@ -207,3 +207,5 @@ pub(super) fn miss(system: &cad::System) -> f64 {
     }
     worst
 }
+
+pub(super) const EXCEEDS_TOLERANCE: &str = "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees.";
