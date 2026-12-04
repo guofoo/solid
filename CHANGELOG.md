@@ -2,6 +2,31 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.1 (Revolve Cut): the part and the axis it takes, and a cut that parts the part (2026-12-03)
+
+- **Revolve Cut and Extrude Cut choose their part by one rule**: a part Shift-selected with
+  the sketch; else the part the sketch belongs to (a face, a plane made from the part, a
+  "(fixed)" sketch's part); else the part whose edges the sketch refers to; else the one
+  part the cut meets. A groove sketched on Front over a sheave, with a line taken from the
+  sheave's rim, is now cut by Revolve Cut pressed in the open sketch or with the sketch
+  selected; until now it was refused unless the part was Shift-selected too. Where it
+  meets two parts, both commands say so and ask for the part in the same words.
+- **A line projected from the part is not a centreline.** Revolve and Revolve Cut no longer
+  count it ("3 centrelines" for one drawn) and never take it as the axis without asking:
+  with no centreline drawn they ask, and the list holds the drawn centrelines and the
+  sketch's two axes. With exactly one centreline drawn, it is the axis, as before. The
+  sheave's groove was cut about the projected rim line without a word (61,410.1 mm³); it
+  now asks, and about the Horizontal axis removes 2π·(115/3)·20 mm³: 57,009.435 mm³.
+- **A cut that leaves its part in more pieces than it had says so**: once in the status
+  when it is made, and on its row's panel (select the Cut) for as long as it is true, also
+  when a later edit makes it so. The sheave's rim made 100 across left the groove cutting
+  the rim off the web: Cut 1 now reads "The cut leaves the part in 2 pieces that do not
+  touch". Extrude Cut and Revolve Cut alike.
+- Left out: the same notice for a **Hole** that parts its part; Reverse for a Revolve Cut;
+  a projected line offered in the axis list under its own words. A circle turned about a
+  line is built from triangles, so a Revolve Cut of a circle over two parts cannot tell
+  which it meets: it says so and asks for the part to be Shift-selected.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
@@ -37,8 +62,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
   file version holds.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
-  turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
-  the part in two pieces (it is made and nothing is said, as before).
+  turns one way from the sketch).
 
 - **Delete with what is built on it.** Select a feature that others are built on and press
   Delete: a bar names everything that will go, in the tree's order, and asks, as in
