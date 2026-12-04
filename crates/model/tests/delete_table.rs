@@ -541,6 +541,7 @@ fn the_table_by_every_route_on_real_documents() {
                     // mutations' runs); the table's acceptance runs all.
                     let label = format!("{e:?} by {r:?}, {p:?}, {a:?}");
                     if std::env::var("DELETE_TABLE_CELLS").is_ok_and(|w| !w.split('|').any(|w| label.contains(w))) { continue; }
+                    if std::env::var("DELETE_TABLE_SKIP").is_ok_and(|w| w.split('|').any(|w| label.contains(w))) { continue; }
                     match run(r, e, p, a) {
                         Ok(true) => { answers += 1; real = true; }
                         Ok(false) => {}
