@@ -21,6 +21,10 @@ Set by the owner on 2026-11-30.
   reviewers and by-hand testers together, with a release check counting as one. Seven to
   nine at once on this machine's 18 cores made every job two to three times slower. What
   is waiting waits for a place; nothing running is stopped to make one.
+- **No Codex sessions until the owner says otherwise; Opus 5.5 does all delegated work**
+  (owner, 2026-12-03, decision N-102). No Codex session is started or resumed. What the
+  next lines say about Codex is how it was run until then, and how it will be run again
+  when the owner lifts this.
 - **Two Codex agents at a time, and Claude subagents for the rest** (owner, 2026-12-02,
   decision N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
@@ -28,7 +32,8 @@ Set by the owner on 2026-11-30.
   runs the demo scripts and commits on its own branch.
 - **Claude subagents** run Opus 5.5 at high effort or above, and do the same work in the
   same way. A review is given to an agent of the other kind than the one that wrote the code
-  where that is possible.
+  where that is possible; while Codex is not used, to a Claude engineer who wrote none of
+  it and starts without its author's context.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
   above for hard work (tricky geometry, debugging, reviews).
 - **The kernel is reviewed by the architect.** A change under `vendor/csg_brep` or
