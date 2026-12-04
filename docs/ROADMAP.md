@@ -655,6 +655,28 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | v0.33.10: a dimension edit leaves the centreline where it is; a sketch on a plane refers to the part's edges; a round edge seen edge on; a diameter to the sketch's own axis (file version 41; `sketch6`, Codex) | In `v0.34` |
 | Revolve Cut (N-093, into v0.34; `revcut`, Claude) | In `v0.34` |
 
+### After the first clean review (decision N-103)
+
+Before any new command, three updates to the architecture, in this order. Each is the
+structural repair of a class of fault that was repaired case by case on 2026-12-03.
+
+1. **A tool owns its picks.** The selection is only what the person selected; what a tool
+   has picked lives with the tool and ends with it. (Today the two share one set, read by
+   42 files of the window, and a table of 584 cells guards the exits.)
+2. **A body says what it is.** The engine hands the window a body with its kind (preview,
+   exact, final but approximate, failed) and the revision of the document it answers; a
+   question that needs the exact current body takes a type that cannot be made from
+   anything else. (Today each reader checks a flag: a late answer over a typed size, an
+   edge called lost on a preview, a click on a body no longer current.)
+3. **Native bodies are measured by the engine's own exact integral**, the one the STEP
+   importer uses, so that three decimals are true on every exact body without leaning on
+   the kernel's measure and without changing the kernel.
+
+Then new commands again, one at a time: brief, build, review before the merge, a by-hand
+session on it, then the next. Held and ready: a round face's outline as a reference in a
+sketch and Collinear (`sketch8`). Asked for by the eighth by-hand session: a Plane that
+takes a second reference after a plain click, a drill point and thread depth on a Hole.
+
 ## Later (pulled in by demand, order not fixed)
 
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,

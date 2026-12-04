@@ -27,7 +27,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{Dropped, PlacedOn, SketchTie, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub use sketch::{Dropped, EdgeAnchor, PartEdge, PlacedOn, SketchTie, TargetKind, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
@@ -591,11 +591,38 @@ impl Document {
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
+    /// A copy to prepare an edit aside, with the rows and every allocator that hands out
+    /// their ids, so that what it prepares can be committed whole by [`Document::adopt_staged`].
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
         doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
+        doc.next_outline_id = self.next_outline_id;
+        doc.sketch_ids.clone_from(&self.sketch_ids);
         doc
+    }
+
+    /// Commit what a copy from [`Document::build_snapshot`] prepared, as one undo step: the
+    /// rows together with every allocator that handed out their ids (item ids, part numbers,
+    /// outline ids, and each sketch's point, curve and constraint ids). The one way a
+    /// transaction prepared aside is committed, so that no allocator is left behind (review I3,
+    /// finding 8: a Revolve Cut's new Horizontal guide left the sketch's ids behind).
+    pub(crate) fn adopt_staged(&mut self, mut staged: Document) {
+        self.record();
+        self.items = std::mem::take(&mut staged.items);
+        self.adopt_allocators(staged);
+        self.structure_changed();
+    }
+
+    /// Every allocator of a staged copy: what [`Document::adopt_staged`] takes with the rows,
+    /// and what an edit that commits its one changed row by itself takes after it
+    /// (`edit_on_part`, whose row goes through `change` for a sketch's motion and a Revolve's
+    /// touching check, which a whole-row commit would skip).
+    pub(crate) fn adopt_allocators(&mut self, staged: Document) {
+        self.part_numbers = staged.part_numbers;
+        self.next_id = self.next_id.max(staged.next_id);
+        self.next_outline_id = staged.next_outline_id;
+        self.sketch_ids = staged.sketch_ids;
     }
 
     /// Native file inputs for a background writer. Excludes undo history and build state.

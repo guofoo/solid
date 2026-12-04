@@ -162,7 +162,7 @@ fn the_designers_shaft_stays_solid_when_its_diameter_grows() {
     // The by-hand session's sketch: 12,566.371 at 20, and 28,274.334 at 30 (not 25,132.741).
     let (app, id, f, words) = shaft(Some([[-40., 0.], [40., 0.]]), false,
         [[-20., 0.], [-20., 10.], [20., 10.], [20., 0.]], 20., 30.);
-    assert!(words.starts_with("Line: click the corners. Return closes the outline. The point goes on the centreline Line 1; \
+    assert!(words.starts_with("Line: click the corners. Return closes the outline. The point goes on the centreline Line 1, at (-20, 0); \
         hold Alt to place it free | Outline added: 1 horizontal, 2 vertical, 2 coincident"), "{words}");
     assert_solid(&app, f, 30., 40., &words);
     // The two corners are tied to the centreline by a relation each, and nothing redundant.
@@ -190,7 +190,7 @@ fn the_shaft_stays_solid_off_the_origin_at_a_slant_drawn_first_and_on_the_sketch
     // No centreline: the sketch's own Horizontal axis is the Revolve's axis.
     let (app, _, f, words) = shaft(None, false,
         [[-20., 0.], [-20., 10.], [20., 10.], [20., 0.]], 20., 30.);
-    assert!(words.contains("The point goes on the Horizontal axis; hold Alt"), "{words}");
+    assert!(words.contains("The point goes on the Horizontal axis, at (-20, 0); hold Alt"), "{words}");
     assert_solid(&app, f, 30., 40., &words);
 }
 

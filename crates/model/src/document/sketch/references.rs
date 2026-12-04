@@ -582,8 +582,6 @@ impl Document {
         edit: impl FnOnce(&mut Document) -> Result<T, String>,
     ) -> Result<T, String> {
         let mut candidate = self.build_snapshot();
-        candidate.sketch_ids = self.sketch_ids.clone();
-        candidate.next_outline_id = self.next_outline_id;
         let i = candidate
             .items
             .iter_mut()
@@ -619,8 +617,7 @@ impl Document {
                     for motion in step.motions { self.record_sketch_motion(motion); }
                 }
             }
-            self.sketch_ids = candidate.sketch_ids;
-            self.next_outline_id = candidate.next_outline_id;
+            self.adopt_allocators(candidate);
         }
         Ok(value)
     }

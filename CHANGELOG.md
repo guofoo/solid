@@ -106,6 +106,13 @@ check and one more hour of the reviewer.
   took the real one out), and a click says to click again when the part is drawn exactly.
 - A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
   where the preview did not light it).
+- The body that answers is the exact body of the part as it now is: in the moment after an
+  edit upstream, while the old exact body is still drawn, nothing is lit as one of the
+  feature's and a click is refused in the same words as on a preview.
+- When what the feature stands on did not build and leaves no body, Edges says so
+  ("Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be
+  changed until it does") and no click changes the set; Escape leaves as before. A Fillet
+  that failed passes its body on, so Edges on a Chamfer built on it works as on any other.
 
 **The sketch: the notice tells the truth, and a feasible size is accepted**
 
@@ -117,6 +124,59 @@ check and one more hour of the reviewer.
   got is given to every typed value (a channel sketch refused 3 of 48 such edits).
 - A radius measured to a drawn centreline reads Radius in the list of dimensions, not
   Distance.
+
+**A point clicked on a crossing is saved there, tied to what the status named**
+
+- Click a point exactly where two lines cross, beside a grid line or on two lines that
+  overlap: it is saved where they cross and tied to every line through that place. Before,
+  a crossing at X 10.4 beside a line at the grid's X 10 was saved at (10, 20) and tied to
+  the line at X 10, and the line under the pointer was left free.
+- What the status names before the click is what is saved: the place, now written in the
+  status ("The point goes on Line 3 and Line 1, at (10.4, 20)"), and everything the point is
+  tied to. The hover and the click ask one question of the document, with every kind of
+  target in it: a point of the sketch, the origin, a crossing, a curve, a sketch axis, and in
+  a sketch on a face the part's edges, their ends and centres.
+- The curve under the pointer wins, unless something more exact on that same curve is within
+  the snap's reach (its end, a crossing on it), which wins so that an outline still closes
+  on its first corner; a point that is not on that curve wins only when it is nearer the
+  pointer than the curve. The grid comes last, and nothing after the answer moves the point.
+  Where two of a kind are exactly as near, the same one wins every time and the status says
+  "the nearest of 2 alike".
+- In a sketch on a face, a click beside the part's edge and a sketch line saves what the
+  hover named; before, the hover showed the part's edge and the click saved on the sketch
+  line.
+- A point that lands at the origin by way of an axis or the grid is said to be on the origin,
+  as it is saved; a rim's centre at the origin is tied to both.
+
+**Revolve Cut: the part and the axis it takes, and a cut that parts the part**
+
+- **Revolve Cut and Extrude Cut choose their part by one rule**: a part Shift-selected with
+  the sketch; else the part the sketch belongs to (a face, a plane made from the part, a
+  "(fixed)" sketch's part); else the part the profile meets. Where it meets several, the one
+  of them whose edges the sketch refers to, if only one is; otherwise both commands ask for
+  the part to be Shift-selected. A rectangle over one box dimensioned from a neighbouring
+  box's edge cuts the box it is over. A groove sketched on Front over a sheave, with a line taken from the
+  sheave's rim, is now cut by Revolve Cut pressed in the open sketch or with the sketch
+  selected; until now it was refused unless the part was Shift-selected too. Where it
+  meets two parts, both commands say so and ask for the part in the same words.
+- **A line projected from the part is not a centreline.** Revolve and Revolve Cut no longer
+  count it ("3 centrelines" for one drawn) and never take it as the axis without asking:
+  with no centreline drawn they ask, and the list holds the drawn centrelines and the
+  sketch's two axes. With exactly one centreline drawn, it is the axis, as before. The
+  sheave's groove was cut about the projected rim line without a word (61,410.1 mm³); it
+  now asks, and about the Horizontal axis removes 2π·(115/3)·20 mm³: 57,009.435 mm³.
+- **A cut that leaves its part in more pieces than it had says so**: once in the status
+  when it is made, and on its row's panel (select the Cut) for as long as it is true, also
+  when a later edit makes it so. The sheave's rim made 100 across left the groove cutting
+  the rim off the web: Cut 1 now reads "The cut leaves the part in 2 pieces that do not
+  touch". Extrude Cut and Revolve Cut alike.
+- **A sketch turned about its own Horizontal axis can be edited at once.** After a Revolve
+  Cut about the sketch's Horizontal axis, adding a point, a line, a circle or a dimension
+  to that sketch was refused ("Duplicate point 5.") until the file was reopened: the cut
+  was prepared aside and committed without the sketch's ids. Every edit prepared aside
+  (Extrude Cut, Revolve Cut, a boss that joins its part, a feature inserted on Roll Back)
+  is now committed with all of its ids, and the ids a file saves stay the same through
+  Delete and Undo.
 
 **A repeated Hole whose copy has nothing to cut: the others are built, and the row says which**
 
@@ -160,6 +220,20 @@ check and one more hour of the reviewer.
   will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
 - A radius to the sketch's own Vertical axis reads "Distance" in the list of dimensions
   while its panel shows "Measure as: Radius".
+- In one Line chain, two corners placed on the same edge of the part (one on the edge,
+  one on its end) convert that edge into the sketch twice; the sketch solves as before.
+- Within the snap's reach of a line's end a point goes to the end, as the status says: to
+  tie a point to the line that close to its end, zoom in.
+- Left out of Revolve Cut's piece: the same notice for a **Hole** that parts its part; Reverse for a Revolve Cut;
+  a projected line offered in the axis list under its own words. A circle turned about a
+  line is built from triangles, so a Revolve Cut of a circle over two parts cannot tell
+  which it meets: it says so and asks for the part to be Shift-selected.
+- A cut whose profile is over one part but whose depth passes through another behind it,
+  or a sketch on one part's face that reaches over another, cuts the one part only.
+- An ordinary line drawn in the sketch, also one drawn along a projected edge, is taken as
+  the axis without a question when it is the only one. When a Revolve Cut's profile is on
+  the far side of its axis the refusal says "Move the sketch onto the body" though it is
+  on it.
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
@@ -167,10 +241,8 @@ check and one more hour of the reviewer.
 - On a part whose exact body is never made (approximate to the end, or the mesh-only
   engine), Edges keeps saying it is checking the edges and no click changes them; the
   feature's own row says whether it failed.
-- In Edges, in the moment after an edit upstream and before its preview is drawn, the
-  body still shown is the old exact one and a click on it still adds an edge (what is
-  saved is right). When the part's build fails, Edges still says "Click an edge to add
-  it".
+- Where nothing is within the snap's reach, the grid can put a point on a place where three
+  lines pass, untied, and the status names nothing (older than v0.34.1).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
@@ -207,8 +279,7 @@ check and one more hour of the reviewer.
 - Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
   file version holds.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
-  turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
-  the part in two pieces (it is made and nothing is said, as before).
+  turns one way from the sketch).
 
 - **Delete with what is built on it.** Select a feature that others are built on and press
   Delete: a bar names everything that will go, in the tree's order, and asks, as in
@@ -336,8 +407,7 @@ repaired.
   listed above). There is no Collinear. Plane takes a second face only with Shift.
 - A Circular Pattern of an Up to Next Hole fails when a copy lands on a hole that is
   already there, and gives a reason that is not true. Edges says "2 edges, 2 lost" on a
-  Chamfer that is built, after its bore was resized. A point clicked on a crossing next
-  to a grid point can be put on the grid point and tied to other lines. The status can
+  Chamfer that is built, after its bore was resized. The status can
   count fewer waiting features than the tree shows when the wait crosses parts; two parts
   can end with the same heading. A typed depth with End then changed puts End back to
   Blind on Return. A feasible typed dimension is sometimes refused as conflicting.

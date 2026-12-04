@@ -464,9 +464,7 @@ impl Document {
             let item = self.item(id)?;
             Some(if plan.headings.contains(&id) { self.part_name(id).unwrap_or_else(|| item.name.clone()) } else { item.name.clone() })
         }).collect();
-        self.record();
-        self.items = work.items;
-        self.structure_changed();
+        self.adopt_staged(work);
         let count = names.len();
         self.name_last_edit(&format!("deletion of {} and what is built on it ({count} rows)", list(&asked)));
         survivors.retain(|&id| self.item(id).is_some());

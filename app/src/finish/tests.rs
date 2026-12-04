@@ -1380,7 +1380,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
 }
 
 #[test]
-fn a_mirror_whose_image_is_off_the_part_builds_the_seed_and_says_so_and_what_follows_builds() {
+fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repaired() {
     let (mut s,b,mesh)=box_scene();
     pick_face(&mut s,b,top(&mesh),[5.,10.,0.]);
     let h=create(&mut s,Finish::Hole);
@@ -1392,18 +1392,16 @@ fn a_mirror_whose_image_is_off_the_part_builds_the_seed_and_says_so_and_what_fol
     s.doc.set_pick_names(fillet,vec![intact.edge_name(corner)]);
     let shell=s.doc.shell(fillet,1.,None).unwrap();
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,100.,true);
-    // By-hand 8, finding 6: an image off the part is left out and said; it fails nothing.
     for id in [shell,fillet,mirror] {
-        let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
-        s.accept_measure(id,Ok(mesh));
+        let error=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap_err();
+        s.accept_measure(id,Err(error));
     }
     for id in [shell,fillet] {
         let item=s.doc.item(id).unwrap();
-        assert!(!s.measure(item).contains("waits"),"{}",s.measure(item));
+        assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
+        assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==id).unwrap().name.contains("waiting"));
     }
-    let note=s.combination_notice(mirror).unwrap_or_default();
-    assert!(note.contains("1 of 2 copies cut. The mirrored copy lands off the part"),"{note}");
-    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(1 of 2 cut)"));
+    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(failed)"));
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
     for id in [mirror,fillet] {
         let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
@@ -2230,4 +2228,74 @@ fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
         let solid_model::Kind::Hole { at, .. } = disk.item(hole).unwrap().kind else { panic!() };
         assert_eq!(at.point[0], 7.25);
     }
+}
+
+/// What a worker answers when its engine carries no names: the mesh-only engine.
+fn evaluate_without_names(job: Job) -> Built {
+    let mut engine = MeshEngine::mesh_only();
+    Built {
+        revision: job.revision,
+        bodies: job.bodies.into_iter().map(|(id, solid)| (id, engine.build(&solid))).collect(),
+    }
+}
+
+/// A 40 x 28 x 38 box less a straight round of radius 1 along an edge 40 long, for row `f`
+/// read back from its file with its box resized.
+fn resized_volume_is_the_hand_figure(doc: &Document, body: ItemId, f: ItemId, row: &str) {
+    let mut doc = Document::from_json(&doc.to_json()).unwrap();
+    doc.set_shape(body, solid_model::Shape::Box { width: 40., height: 28., depth: 38. });
+    let mesh = MeshEngine::new().build(&doc.tagged_solid_of(f).unwrap()).unwrap_or_else(|e| panic!("{row}: {}", e.message));
+    let hand = 40. * 28. * 38. - 40. * (1. - std::f64::consts::PI / 4.);
+    assert!(mesh.exact && (mesh.volume - hand).abs() < 1e-3, "{row}: {} against {hand}", mesh.volume);
+}
+
+/// An edge of `body` picked at `at`, and the lasting name the exact drawing gives it.
+fn pick_named_edge(s: &mut State, body: ItemId, at: P3) -> Option<solid_engine::PickName> {
+    let mesh = s.bodies[&body].mesh.clone();
+    let i = mesh.edge_at(at).unwrap();
+    s.pick_part(Some(PickedPart { body, part: Part::Edge(i), point: at, normal: [0.; 3] }), false);
+    mesh.edge_name_at(i as usize, at)
+}
+
+/// Review L, second round: a place a worker's answer replaces a feature's names keeps the
+/// names it sent where the answer carries none (here, a new Fillet; `edge_edit`'s tests hold
+/// Edges' Finish), and the feature, read back and resized, builds. Without `kept_names` it fails.
+#[test]
+fn a_new_fillet_answered_without_names_keeps_the_picked_name() {
+    let (mut s, body, _) = box_scene();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    s.accept_body(body, Ok(mesh));
+    let sent = pick_named_edge(&mut s, body, [0., 10., 15.]);
+    assert!(sent.is_some());
+    let reply = evaluate_without_names(s.modifier_job_sized(Finish::Fillet, 1.).unwrap());
+    assert!(reply.bodies[0].1.as_ref().unwrap().captured_picks().iter().all(Option::is_none), "the answer carries no names");
+    assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
+    let f = s.selection[0];
+    assert_eq!(s.doc.item(f).unwrap().pick_names, [sent], "a new Fillet");
+    resized_volume_is_the_hand_figure(&s.doc, body, f, "a new Fillet");
+}
+
+/// The same for a repair by Use Pick: the Fillet suppressed, its edge picked again on its input.
+#[test]
+fn a_repair_answered_without_names_keeps_the_picked_name() {
+    let (mut s, body, _) = box_scene();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    s.accept_body(body, Ok(mesh));
+    pick_named_edge(&mut s, body, [0., 10., 15.]);
+    let reply = evaluate(s.modifier_job_sized(Finish::Fillet, 1.).unwrap());
+    assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
+    let f = s.selection[0];
+    s.doc.set_suppressed(f, true);
+    s.selection = vec![f];
+    s.picks.clear();
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(f).unwrap()).unwrap();
+    s.accept_body(f, Ok(input));
+    s.retain_visible_selection();
+    let sent = pick_named_edge(&mut s, f, [0., 10., -15.]);
+    assert!(sent.is_some());
+    let reply = evaluate_without_names(s.repick_job().unwrap());
+    assert!(reply.bodies[0].1.as_ref().unwrap().captured_picks().iter().all(Option::is_none), "the answer carries no names");
+    assert!(s.finish_modifier(reply.into()).is_some());
+    assert_eq!(s.doc.item(f).unwrap().pick_names, [sent], "a repair by Use Pick");
+    resized_volume_is_the_hand_figure(&s.doc, body, f, "a repair by Use Pick");
 }

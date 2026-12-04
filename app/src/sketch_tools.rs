@@ -194,6 +194,10 @@ impl Drawing {
         Some((*self.corners.first()?, &self.segments))
     }
 
+    /// A corner of the gesture being drawn, not yet in the document.
+    pub fn is_corner(&self, p: P2) -> bool {
+        self.corners.contains(&p)
+    }
     pub fn in_progress(&self) -> bool {
         !self.corners.is_empty()
     }

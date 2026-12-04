@@ -217,6 +217,11 @@ impl State {
             else { notes.push(format!("{} adds no material", self.doc.item(*inputs.get(index+1)?)?.name)); }
         }
         if report.separate_pieces { notes.push("The bodies do not touch".into()); }
+        // A cut that leaves its part in more pieces than it had says so, on its row's panel
+        // for as long as it is true (N-093).
+        if let Some(pieces) = report.split_pieces.filter(|_| *mode == CombineMode::Cut) {
+            notes.push(format!("The cut leaves the part in {pieces} pieces that do not touch"));
+        }
         (!notes.is_empty()).then(|| notes.join(". "))
     }
 

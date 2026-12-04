@@ -232,6 +232,8 @@ impl MeshEngine {
                         let id = lower(&mut graph, tool, self, stop, &mut BuildPicks::default())?;
                         self.evaluator.mesh(&graph, id, Some(stop)).map_err(|e| build_error(&graph, e))
                     })?;
+                } else {
+                    report.split_pieces = crate::combination::split_pieces(&triangles, || Ok(stock))?;
                 }
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
