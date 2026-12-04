@@ -28,6 +28,15 @@ check and one more hour of the reviewer.
   by a curve it fitted, and the window now allows for it on every such edge.
 - A large flat plate keeps its three decimals: 34,567.8987 x 30,432.1689 x 0.3211 wrote
   337789540 and now writes 337789535.907, its true volume.
+- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
+  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
+  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
+  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
+  It is now built by a half turn: the window, the part opened from its STEP file and the
+  independent reader all give 96,115.920554, and the window writes 96115.921.
+- A ball or a round part built from triangles is written to the ten mm3 where its facets bear
+  that out, not the hundred: two balls of radius 10 read "about 8400" for 8,377.58, and now
+  "about 8380".
 - A STEP file Solid exports is one Solid can import. The clamp's chamfer had been built where
   it met the bore 0.000013 mm off its surface, past the file's own 0.00001, and its STEP file
   would not import; it now does, and reads back the clamp's true volume. Each solid an export
@@ -186,8 +195,6 @@ check and one more hour of the reviewer.
 - The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
   its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
   file is measured exactly on import; the part, by the kernel, is not.
-- The bracket of this morning reads 96115.921 both ways, and by hand 96,115.9203; an
-  independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row

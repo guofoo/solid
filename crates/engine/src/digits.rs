@@ -43,6 +43,12 @@ pub const EXACT_AREA_ERROR: f64 = 1e-9;
 /// is left is held to this share of it. Measured on primitives, revolves, cones with a point
 /// and bodies cut by round tools against their closed forms (`tests/facet_digits.rs`).
 pub const FACET_SPREAD: f64 = 0.4;
+/// The same where the facets' shortfall is within 0.62 to 0.71 of the most they can stand off
+/// (cut evenly; two thirds exactly for a cylinder): measured, the estimate there is within
+/// 2.7 % of the truth (a frustum; a cylinder 0.06 %, a ball 0.2 %, a torus 0.2 %), and this is
+/// four times that. Review K2: two balls built from triangles read "about 8400" where the
+/// estimate, 8,377.53, is within 0.05 of 8,377.58.
+pub const FACET_SPREAD_EVEN: f64 = 0.1;
 /// A body built from triangles: what is left besides its round faces, as a share of its area
 /// times its size (welds and the sums' own rounding).
 pub const FACET_ROUNDING: f64 = 1e-12;
@@ -63,7 +69,10 @@ impl FacetSide {
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let share = if self.standoff > 0. { self.volume.abs() / self.standoff } else { 0. };
         if self.standoff == 0. || (0.55..=0.8).contains(&share) {
-            return (self.volume, self.moment, FACET_SPREAD * self.volume.abs());
+            // Facets cut evenly from a surface fall short by two thirds of their standoff;
+            // where they all do, the estimate is held to a tenth of itself.
+            let spread = if (0.62..=0.71).contains(&share) { FACET_SPREAD_EVEN } else { FACET_SPREAD };
+            return (self.volume, self.moment, spread * self.volume.abs());
         }
         let half = self.standoff / 2. * self.volume.signum();
         (half, centre.map(|c| c * half), self.standoff / 2.)

@@ -316,10 +316,18 @@ pub(super) fn lower(
                     }
                 }
             };
-            // A half turn about u, as a turn: the kernel takes a scale of -1 as a mirror.
+            // A half turn about u, as a turn: the kernel takes a scale of -1 as a mirror. The
+            // plane's own frame too: the Right plane's scale of (-1, 1, -1) is a half turn about
+            // y, and as a scale the kernel measured the faces it made wrong (by-hand session 8's
+            // bracket: an L on Right less a slot read 3.7e-4 mm3 off; `tests/turned_extrusions.rs`).
             let (u, _, _) = crate::plane_axes(plane);
             let turn = if turned { u.map(|c| if c != 0. { 180. } else { 0. }) } else { [0.; 3] };
-            placed(graph, source, [0.; 3], turn, plane.kernel_frame_scale())
+            let source = match plane.kernel_frame_scale() {
+                [1., 1., 1.] => source,
+                [-1., 1., -1.] => placed(graph, source, [0.; 3], [0., 180., 0.], [1.; 3])?,
+                scale => placed(graph, source, [0.; 3], [0.; 3], scale)?,
+            };
+            placed(graph, source, [0.; 3], turn, [1.; 3])
         }
         Solid::DraftedExtrude {
             ref profile,

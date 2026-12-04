@@ -116,3 +116,18 @@ fn every_round_face_built_from_triangles_is_held_to_its_closed_form() {
     }
     eprintln!("the worst error as a share of its bound: {worst:.2}");
 }
+
+#[test]
+fn two_balls_built_from_triangles_are_written_to_the_ten_not_the_hundred() {
+    // Review K2: a ball mirrored and kept, built from triangles, read "about 8400" where the
+    // facets with their shortfall added back hold 8,377.53 for 8 pi 1000 / 3 = 8,377.58.
+    let ball = Solid::Placed { solid: Box::new(Solid::Sphere { radius: 10. }), position: [15., 0., 0.], rotation: [0.; 3] };
+    let two = Solid::Mirror { solid: Box::new(ball), plane: Plane3::Yz, offset: 0., keep: true };
+    let truth = 8. / 3. * PI * 1000.;
+    let mesh = MeshEngine::mesh_only().build(&two).unwrap();
+    let volume = mesh.shown_volume(0.);
+    eprintln!("two balls: {:.3} +- {:.3}, written {}", volume.value, volume.error, volume.shown());
+    assert!((volume.value - truth).abs() <= volume.error, "{volume:?} for {truth}");
+    assert!(shown_step(volume.error) <= 10., "{volume:?}: written to {}", shown_step(volume.error));
+    assert!((volume.shown() - truth).abs() <= 10., "{}", volume.shown());
+}
