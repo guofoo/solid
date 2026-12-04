@@ -589,6 +589,45 @@ impl State {
         Some(seed.id)
     }
 
+    /// The entries this row made that its last build left out because they have nothing to
+    /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
+    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
+    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
+        let item = self.doc.item(id)?;
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let all = match self.bodies.get(&id) {
+            Some(body) if body.current => &body.mesh.left_out,
+            Some(_) => return None,
+            None => &self.nested_measures.get(&id)?.left_out,
+        };
+        let left: Vec<_> = all.iter().filter(|c| c.owner == id).collect();
+        let of = left.first()?.of;
+        let cut = of.saturating_sub(left.len() as u32);
+        let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
+        let words: Vec<_> = left.iter().map(|c| format!("{} {}", self.copy_words(item, c.slot), c.reason)).collect();
+        Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} cut. {}", words.join(". "))))
+    }
+
+    fn copy_words(&self, item: &Item, slot: u32) -> String {
+        match item.kind {
+            Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
+                let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
+                format!("The copy turned {}°", show_number(step * f64::from(slot)))
+            }
+            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
+            Kind::Pattern { .. } => format!("Copy {}", slot + 1),
+            Kind::Mirror { .. } => "The mirrored copy".into(),
+            Kind::Hole { sketch: Some(sketch), .. } => {
+                let point = match self.doc.item(sketch).map(|i| &i.kind) {
+                    Some(Kind::Sketch(s)) => s.point_name(slot),
+                    _ => format!("Point {slot}"),
+                };
+                format!("The hole at {point}")
+            }
+            _ => "An entry".into(),
+        }
+    }
+
     pub(super) fn repeat_notice(&self, id: ItemId) -> Option<&'static str> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }

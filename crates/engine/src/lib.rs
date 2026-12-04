@@ -34,6 +34,8 @@ mod repeat;
 pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind, StraightEdge};
 mod hole_placement;
 mod sketch_holes;
+mod hole_copies;
+pub use hole_copies::{LeftOutCopy, LeftOutKind};
 mod radial_hole;
 pub use radial_hole::{CylinderHoleGuide, CylinderHolePick, CylinderLocation, RadialHole, ROUND_HOLE_HELP};
 pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};
@@ -356,6 +358,9 @@ pub struct Mesh {
     pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::NextSurface>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub combination: Option<CombinationReport>,
+    /// The entries of Hole rows in this body's history that were left out because they have
+    /// nothing to cut (`hole_copies`), with their words.
+    pub left_out: Vec<LeftOutCopy>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.

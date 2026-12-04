@@ -200,6 +200,9 @@ fn layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode, stop: &dyn Fn() -> bool
     first_wall::depth_and_faces(sweep, mesh, mode, project, tolerance, stop, first)
 }
 
+/// The words for a drill that leaves the part without meeting a void.
+pub(crate) const NO_VOID: &str = "Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth.";
+
 /// Up to Next for a round drill (N-082, N-083): the depth, from `start` along `drill`, at
 /// which a drill of `radius` has left the first wall it enters. The question is the one a
 /// cut's Up to Next answers, for a circle swept from outside the part along the drill's axis.
@@ -228,7 +231,7 @@ pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, s
         || crate::sketch_holes::first_entry(mesh, start, drill.map(|x| -x)).is_some_and(|exit|
             depth >= dot(sub(exit.point, start), drill) - 1e-6 && !opens_into_bore(mesh, exit, drill)));
     if leaves {
-        return Err(BuildError::new("Up to Next finds no void: the drill would go through the part. Choose Through All, or Blind with a depth."));
+        return Err(BuildError::new(NO_VOID));
     }
     // The cut's own checks after the exact drill (N-082): no floor left inside material,
     // and every face of the stock outside the first wall unchanged.

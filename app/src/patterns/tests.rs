@@ -681,7 +681,7 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
 }
 
 #[test]
-fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
+fn a_first_row_whose_copy_is_off_the_part_keeps_the_seed_and_says_how_to_move_it() {
     let mut s = State::default();
     let plate = s.doc.add(ShapeKind::Box);
     let hole = s.doc.hole(plate, 3., None, solid_engine::FacePick {
@@ -695,10 +695,13 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let Some(Progress::Build(job)) = s.advance_pattern(seed.into()) else { panic!() };
     let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
     let id = s.selection[0];
-    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body"), "{message}");
+    // By-hand 8, finding 6: the copy off the plate is left out and said; the row is built
+    // from its seed, and the words tell how to move the copies.
+    assert!(message.contains("remove no additional material") && message.contains("Change the axis or spacing"), "{message}");
     assert_eq!(s.doc.parent_of(hole), Some(id));
-    assert!(!s.bodies[&id].current);
-    assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
+    assert!(s.bodies[&id].current);
+    assert!((s.bodies[&id].mesh.volume - mesh.volume).abs() < 1e-6);
+    assert!(s.bodies[&id].mesh.left_out.iter().any(|c| c.owner == id && c.kind == solid_engine::LeftOutKind::OffPart));
 }
 
 #[test]
@@ -764,7 +767,7 @@ fn repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_patter
 }
 
 #[test]
-fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
+fn a_row_whose_copies_are_off_the_part_keeps_its_placed_seed_on_redo_and_reopen() {
     let mut s = State::default();
     let plate = s.doc.add(ShapeKind::Box);
     let seed = s.doc.hole(plate, 3., Some(2.), solid_engine::FacePick {
@@ -795,20 +798,21 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
             s.doc = Document::from_json(&json).unwrap();
         }
         rebuild(&mut s, &mut engine);
-        assert!(s.failures[&row].message.contains("Hole copy 2"));
-        let preview = s.bodies.get(&row).expect("failed root needs its seed preview");
-        assert!(!preview.current);
-        assert_eq!(preview.mesh.min, expected.min);
-        assert_eq!(preview.mesh.max, expected.max);
-        assert_eq!(preview.mesh.volume, expected.volume);
+        // By-hand 8, finding 6: copies off the plate are left out and said; the row builds the
+        // seed, which is all that cuts, through undo, redo and reopening.
+        assert!(!s.failures.contains_key(&row), "{transition}: {:?}", s.failures.get(&row));
+        let body = &s.bodies[&row];
+        assert!(body.current);
+        assert!(!body.mesh.left_out.is_empty() && body.mesh.left_out.iter().all(|c| c.owner == row && c.kind == solid_engine::LeftOutKind::OffPart), "{:?}", body.mesh.left_out);
+        assert!((body.mesh.volume - expected.volume).abs() < 1e-6, "{} {}", body.mesh.volume, expected.volume);
     }
-    // Undoing a later repair restores the original failed state, whose last good body was its seed.
+    // Undoing a later change restores the row whose copies are off the part: its seed alone.
     assert!(s.doc.set_pattern(row, PatternKind::Linear { axis: Axis::X, count: 2, spacing: -5. }));
     rebuild(&mut s, &mut engine);
     assert!(s.bodies[&row].current);
     assert!(s.doc.undo());
     rebuild(&mut s, &mut engine);
-    assert_eq!(s.bodies[&row].mesh.volume, expected.volume);
+    assert!((s.bodies[&row].mesh.volume - expected.volume).abs() < 1e-6);
 }
 
 #[test]

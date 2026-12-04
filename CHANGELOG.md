@@ -107,8 +107,34 @@ check and one more hour of the reviewer.
 - A set never holds the same edge twice (v0.34 could store an edge again when it was clicked
   where the preview did not light it).
 
+**A repeated Hole whose copy has nothing to cut: the others are built, and the row says which**
+
+- A Circular Pattern of 4 of a Hole Up to Next on a hub, with one copy landing on a set screw
+  that is already there, is now built. The designer's sheave reads "Circular Pattern 1 (3 of 4
+  cut)" in the list, and the panel and the status say "3 of 4 copies cut. The copy turned 270°
+  lands in the wall of Hole 2 and removes nothing". It failed whole, with "Up to Next finds no
+  void", because the copy's drill went on through the existing hole and the bore and met the
+  hub's far wall, which it then went through.
+- This holds for every Hole (simple or tapped; Blind, Through All, Up to Next; on a flat
+  face, on a round face or at sketch points) repeated by a Linear or Circular Pattern or a
+  Mirror, and for a Hole at the points of a sketch: a copy wholly in a hole that is there, or
+  off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
+  copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
+  When the part changes so that the copy has something to cut, it cuts.
+- A Blind copy on a round face whose drill no longer starts on the face (an existing hole or
+  a lower step under it) is drilled from where its seed would be, to its depth; before, it was
+  drilled from the far wall it met, the wrong place, with nothing said.
+
 **Known problems**
 
+- A copy partly over an existing hole, where its axis is over the hole, is left out (and the
+  row says so) rather than built for the part it would cut: an Up to Next copy, a copy of a
+  Hole on a flat face, or a Blind copy whose axis meets no material within its depth.
+- A Hole of one entry that lands in an existing hole keeps its old words ("the drill centre
+  misses its cylindrical face", "Up to Next finds no void").
+- "abc" typed into a Hole's field still answers with the Hole's previous error; Hole pressed
+  first while the part is rolled back is still refused; a 0.5 mm Hole through a cylinder of
+  radius 1000 still builds approximate where the same Cut is exact (review J2, N2).
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
   interrupts, is written to one decimal (two before): the kernel's own measure of such a
   body is off in the third. Plain bores, turned parts and plates keep three.
