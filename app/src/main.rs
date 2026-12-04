@@ -269,7 +269,8 @@ impl App {
             if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
                 return;
             }
-            if self.s.edge_edit.is_some() && !cx.key_focus_takes_text() {
+            // After Finish the edit is over: a key before its answer is an ordinary key (N-097).
+            if self.s.edge_edit.as_ref().is_some_and(|e| !e.submitted) && !cx.key_focus_takes_text() {
                 match key.key_code {
                     KeyCode::Escape => { self.command(cx, Command::CancelEdges); return; }
                     KeyCode::ReturnKey | KeyCode::NumpadEnter => { self.command(cx, Command::FinishEdges); return; }

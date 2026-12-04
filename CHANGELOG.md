@@ -78,6 +78,22 @@ One entry per version: what a user can now do, and what is known not to work yet
   edges keep lasting names as the first ones do. A set that cannot be built is applied and
   shows the Fillet as failed with its reason, and Undo takes it back. Two Fillets can now be
   made one: add the second one's edge to the first, then delete the second.
+- Edges keeps the set by the lasting names the feature stores, from the first click to
+  Finish, not by the numbers of the edges on screen: when the exact body replaces the
+  preview while you choose, Finish applies what you chose, and Finish with nothing changed
+  makes no edit and no Undo step.
+- A Fillet or a Chamfer on every edge (made with nothing picked) shows "every edge" in the
+  panel; Edges lights every edge it rounds and counts them. Taking one away makes it a list
+  of the others, by name, and the status says so once: an edge the part gains later is then
+  not rounded. Putting that edge back before Finish leaves it on every edge.
+- An edge whose name is gone (its maker was deleted or moved away) is shown as lost: the
+  count says "2 edges, 1 lost" and the status names it. It stays in the set exactly as it
+  was saved, failing the feature, until **Take Away Lost** takes it out; it is never bound to
+  another edge that lies where it was.
+- After Finish the edit is over: a click or a key before the answer waits and is then an
+  ordinary click or key, and another command always leaves Edges. Edges on a suppressed
+  Fillet says "Unsuppress it, then press Edges"; while the part is rolled back it says
+  "Roll Forward to the end of the part, then press Edges".
 - A lit edge in an inside corner now shows (it was drawn under the faces that meet there).
 
 **Known problems**
@@ -91,11 +107,14 @@ One entry per version: what a user can now do, and what is known not to work yet
   goes, also when that feature makes neither end (which end it makes is known only after a
   build), and **Delete ... only** is then not offered: the Hole would be measured from
   another end and move.
-- Edges is refused while a part is rolled back ("Roll Forward ..."). A Shell's faces cannot
-  be changed this way yet, and a feature cannot be dragged in the tree.
-- Not yet tried by a test: Edges on a Fillet along a Hole's rim, on a Fillet that a Mirror
-  or a Pattern repeats, Delete of a sketch that a Hole drills at the points of, and Delete
-  of a row whose edge a sketch in another part converted.
+- Edges is refused while a part is rolled back or the feature is suppressed. A Shell's
+  faces cannot be changed this way yet, and a feature cannot be dragged in the tree.
+- Which edges "every edge" lights is the sharp edges of the body as drawn; the kernel rounds
+  its own list of every edge. The two agree on a block (a test holds it, Fillet and
+  Chamfer); other parts are not yet tried.
+- Not yet tried by a test: Edges on a Fillet along a Hole's rim and on a Fillet that a
+  Mirror or a Pattern repeats; Delete of a sketch that a Hole drills at the points of, and
+  Delete of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
 **Not tagged yet, by decision N-097.** A review of this version's Delete and Edges (the
@@ -104,10 +123,6 @@ are, on this build:
 
 - **Delete can remove a Hole you did not mean.** Press Hole, click inside an existing bore
   (refused, rightly), then press Delete: the existing Hole goes.
-- **Finish in Edges can discard what you changed.** If the exact body arrives while the
-  edges are being chosen, Finish says "nothing changed" and keeps the old set. On a
-  Fillet of all edges, adding one edge makes it a Fillet of that one edge. A Fillet whose
-  edge is lost can have it bound to another body's edge when a different edge is added.
 - A pattern of a Hole at two points says "repeated 3 times" for one added copy.
 
 **From the first pass of that review**, the faults that held the tag under decision N-095
