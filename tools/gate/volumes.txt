@@ -23,6 +23,7 @@ samples/handle-and-funnel.solid | Extrude 1 #8 | exact | 5247.894568 mm3 | 1679.
 samples/handle-and-funnel.solid | Loft 1 #6 | approximate (a loft between a round and a straight-sided section uses triangles) | about 9718.568201 mm3 | 2854.2262 mm2
 samples/handle-and-funnel.solid | Sweep 1 #3 | approximate (this sweep needs a straight path for an exact build) | about 2867.609669 mm3 | 1970.0380 mm2
 samples/plate.solid | Union 1 #5 | exact | 39001.150324 mm3 | 13698.7609 mm2 | 18 faces | 29 edges
+tools/gate/parts/bracket-session8.solid | Fillet 1 #13 | exact | 96115.920555 mm3 | 26732.8218 mm2 | 24 faces | 56 edges
 tools/gate/parts/bracket.solid | Mirror 1 #7 | exact | 99074.203824 mm3 | 36509.3956 mm2 | 27 faces | 59 edges
 tools/gate/parts/cover-6x4.solid | Mirror 2 #14 | exact | 90936.681206 mm3 | 38887.5379 mm2 | 59 faces | 108 edges
 tools/gate/parts/cover-v1.solid | Mirror 2 #14 | exact | 50774.977578 mm3 | 30627.9805 mm2 | 55 faces | 100 edges
