@@ -164,3 +164,39 @@ every kind of solid, so that no scale that is a rotation reaches the kernel; a t
 every kind of solid by the three base planes against closed forms and through STEP;
 nothing moved (built vertices against `main`, and a v0.34 file the same bytes); and a
 part on the Right plane in the table of volumes, which has had no witness for this.
+
+## `digits4`, second and third hand-backs, and the split (2026-12-04, 01:22 to 01:53)
+
+**Second hand-back (01:22, `8ce7ca33`): the one place.** `placed()` in `recipe.rs` turns
+any scale of plus or minus 1 with two axes negated into the equivalent half turn; a
+mirror reaches the kernel only through the Mirror feature; any other scale is refused
+(none is made today). Only Extrude and the Loft passed a scale. A table,
+`plane_frames.rs`: 12 kinds of solid by Front, Top and Right, 36 cells, each against its
+closed form and its STEP read-back; with the turn out, 7 Right cells fail. Nothing moved.
+A witness in the table of volumes: `tools/gate/parts/bracket-session8.solid`,
+96115.920555 (39 bodies).
+
+**The review** (review L, 01:23 to 01:44, `../review-l-digits4-before-merge.md`): the
+Right-plane change moved nothing (14 Right-plane solids built on `main` and on the branch:
+the same bounds and edges; 22 saved parts: the same bytes, names and history). Not clean
+for another reason: a box with every edge filleted, built from triangles, is written
+"about 25000" for a true 23,701.69, on `main` too, and the branch's narrower bound for
+evenly cut facets vouched for more digits of it. And the plane table printed its boxes
+without asserting them (a wrong turn failed 2 of 12 Right cells).
+
+**Third hand-back (01:50, `a7cdff5b`): "No".** The cause of the +855 found (triangles of
+flat faces counted as round through averaged corner normals) and partly repaired; a
+table of fourteen triangle-built bodies with one cell still outside its bound (a box
+with one edge filleted at 5: 23784.864 +/- 0.431 for 23,785.40). The plane table now
+asserts each cell's box: a wrong turn fails 8 of the 12 Right cells, and the 4 that pass
+(two drafted Extrudes, two Revolves) never go through the plane's frame. Not done: 42 of
+the 64 saved files with a Right-plane feature; the words if `placed()` refuses.
+
+**The architect's split (01:53).** The Right-plane repair is clean by its review and its
+product code has not changed since (`recipe.rs` is the same at `8ce7ca33` and at
+`a7cdff5b`). It is on a branch of its own, `digits4a` (`18b5da9a`, in
+`.worktrees/reviewA`): `recipe.rs`, the plane table with its boxes asserted, the turned
+extrusions, the mirrored parts, the bracket's test, the witness in the table of volumes
+and the changelog's bullet; every target compiles; its tests are running. The facets'
+estimate stays on `digits4` and goes to a fresh engineer (decision N-103: four rounds
+on the digits by one engineer today), from `rulings/facets-brief.md`.

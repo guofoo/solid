@@ -1,0 +1,45 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe") generated 2 warnings (run `cargo fix --test "l_hole_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.88s
+     Running tests/l_hole_probe.rs (target/release/build/solid-model/c3445a6000675a01/out/l_hole_probe-c3445a6000675a01)
+
+running 1 test
+P over a pocket 6 wide 2 deep blind: pattern of 4: built 50581.136118 exact=true left out []
+P over a pocket 6 wide 2 deep blind: one copy removes 110.495585; built row Some(50581.13611836787); four copies would be 50553.766490, three 50664.262075; the Hole placed by itself at 180 gives None (removes None)
+P over a pocket 6 wide 2 deep through: pattern of 4: built 50328.684258 exact=true left out []
+P over a pocket 6 wide 2 deep through: one copy removes 319.847927; built row Some(50328.68425843367); four copies would be 49716.357119, three 50036.205047; the Hole placed by itself at 180 gives None (removes None)
+P over a pocket 6 wide 2 deep next: pattern of 4: built 50474.923699 exact=true left out [(6, 2, 4, InVoid, "lands in an opening of the part and removes nothing")]
+P over a pocket 6 wide 2 deep next: one copy removes 173.608485; built row Some(50474.92369947284); four copies would be 50301.314888, three 50474.923373; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore blind: pattern of 4: built 50680.102682 exact=true left out [(6, 2, 4, PartlyInVoid, "lands in the wall of Hole 1 only in part, so it is left out: its depth is measured from where its axis meets the part, and its axis meets none within that depth")]
+P over a hole 2 wide into the bore blind: one copy removes 110.495585; built row Some(50680.10268205398); four copies would be 50569.606512, three 50680.102097; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore through: pattern of 4: built 50356.447007 exact=true left out []
+P over a hole 2 wide into the bore through: one copy removes 307.925201; built row Some(50356.4470070578); four copies would be 49779.888047, three 50087.813248; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore next: pattern of 4: built 50490.763722 exact=true left out [(6, 2, 4, PartlyInVoid, "lands in the wall of Hole 1 only in part, so it is left out: Up to Next is measured from a face at its point, and there is none")]
+P over a hole 2 wide into the bore next: one copy removes 173.608485; built row Some(50490.763721544965); four copies would be 50317.154910, three 50490.763395; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 3.6 wide into the bore blind: pattern of 4: built 50591.929387 exact=true left out [(6, 2, 4, PartlyInVoid, "lands in the wall of Hole 1 only in part, so it is left out: its depth is measured from where its axis meets the part, and its axis meets none within that depth")]
+P over a hole 3.6 wide into the bore blind: one copy removes 110.495585; built row Some(50591.92938731485); four copies would be 50481.433217, three 50591.928802; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 3.6 wide into the bore through: pattern of 4: built 50356.447007 exact=true left out []
+P over a hole 3.6 wide into the bore through: one copy removes 219.751906; built row Some(50356.4470070578); four copies would be 50044.407932, three 50264.159838; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 3.6 wide into the bore next: pattern of 4: built 50402.590427 exact=true left out [(6, 2, 4, PartlyInVoid, "lands in the wall of Hole 1 only in part, so it is left out: Up to Next is measured from a face at its point, and there is none")]
+P over a hole 3.6 wide into the bore next: one copy removes 173.608485; built row Some(50402.59042680581); four copies would be 50228.981615, three 50402.590100; the Hole placed by itself at 180 gives None (removes None)
+test p_partly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 17.73s
+
