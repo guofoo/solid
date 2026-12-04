@@ -398,6 +398,8 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
             let mut out = vec!["M"];
             cutter(&mut out);
             if copies { out.push("copy"); }
+            // The finish between rounds an edge the maker made: it stands on the maker too.
+            if r == Route::FinishBetween { out.push("finish"); }
             if breaks { out.push("dep"); }
             (out, "M")
         }
@@ -462,6 +464,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
             if plan.alone_label().is_none() { return Ok(false); }
             // What stood on the row stays, to fail and be repaired.
             gone.remove("dep");
+            gone.remove("finish");
             c.d.delete_rows(&[delete], &HashSet::new()).map(|r| r.1)?
         }
         Answer::All if plan.asks() => c.d.delete_planned(&plan).map(|r| r.1)?,
@@ -483,7 +486,13 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // What was built: each part's volume and place in the world against the oracle, the same
     // document built without what went (and without what stood on it, for "only").
     let mut skip = gone.clone();
-    if a == Answer::Only { skip.insert("dep"); }
+    // With "only", what stood on the row stays and fails, passing its body on: the oracle leaves
+    // it out, and keeps what does not stand on the row (a Tool's Cut, a Stock's finish).
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    if a == Answer::Only {
+        if breaks { skip.insert("dep"); }
+        if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) { skip.insert("finish"); }
+    }
     let mut oracle = route(r, &skip);
     if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     else if e == Entry::Tool { other_box(&mut oracle.d); }
@@ -497,7 +506,9 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // A Chamfer on an edge where the Intersect met its operand has no edge left: it fails, as
     // what merely comes later does (N-050).
     let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd);
-    let allowed: Vec<_> = if a == Answer::Only || lost_edge { c.id("dep").map(|id| names[&id].clone()).into_iter().collect() } else { vec![] };
+    let allowed: Vec<_> = if a == Answer::Only || lost_edge {
+        ["dep", "finish"].iter().filter_map(|t| c.id(t)).map(|id| names[&id].clone()).collect()
+    } else { vec![] };
     if now_failed.iter().any(|n| !allowed.iter().any(|a| n.starts_with(&format!("{a}:")))) { faults.push(format!("after the delete {now_failed:?} fail")); }
     // The same bytes after one Undo.
     if !c.d.undo() || c.d.to_json() != bytes { faults.push("Undo does not give the same bytes".into()); }

@@ -172,7 +172,9 @@ impl Document {
                         result
                             .rows
                             .get(&i.id)
-                            .is_some_and(|row| row.failure.is_some())
+                            // A tool that failed but passed its body on (N-050) still cuts with it:
+                            // found by Delete's table (a Cut whose tool is a failed finish).
+                            .is_some_and(|row| row.failure.is_some() && row.mesh.is_none())
                     })
                 })
                 .flatten();
