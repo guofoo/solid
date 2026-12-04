@@ -98,7 +98,7 @@ check and one more hour of the reviewer.
   own comparison rounding the other end of a cylinder.
 - The table also measures each part's centre of mass and second moments, so a feature that
   stays and moves inside its part is seen: a Hole of 6 mm moved by 0.05 mm, or by 4 mm, when
-  Delete takes a row under it fails 11 cells. Two rows deleted together without a question,
+  Delete takes a row under it fails 15 cells. Two rows deleted together without a question,
   and the place of an Intersect's operand worked out by hand, are in it too.
 - **A Hole on a filleted face stays where it was when the Fillet is deleted.** Deleting a
   Fillet on the rim of a cylinder's end left a Hole (or a Plane) on that end face failing ("the
