@@ -245,3 +245,33 @@ finish passes on when the finish is deleted, or the bar names it and asks, never
 failing with nothing said; and a row goes only when what it stands on goes, so a sketch
 on the operand that stays stays, by the same answer whether the first feature of the
 other operand or the Intersect itself is deleted.
+
+## `delete6`, second hand-back: the two faults repaired (`9517a32d`, 2026-12-04, about 04:30; in review K before it merges)
+
+**Can this be merged: Yes**, after its review. Branch `delete6`, commit 9517a32d, has
+`main` merged in (it brought only notes). `FAILING` is empty.
+
+- **Fault 1:** a Fillet's round face takes the name of the face it rounds, so the flat end
+  was named as a piece of itself and "was gone" once the Fillet went. Repaired where names
+  are read (`crates/engine/src/bindings.rs`, `index`): a piece told only by a border of its
+  own name is the whole face again. This is engine code, not under `vendor/`, so worth a
+  second look.
+- **What else was repaired beside the Hole:** every row found by name now finds the whole
+  face (sketches, planes, finishes, projections). A Plane on that end face is in the
+  table, and the Hole's place and volume are checked against a hand figure.
+- **Fault 2:** the sketch is on the operand that stays. Its body went, so it went, with no
+  choice of survivor. Now `surviving_operand` decides for the plan, the delete and
+  `splice_source`, so both routes agree.
+- **The table's failure check changed:** sketches and planes are now built the way the
+  window builds them (`nested_recipe`).
+- **Put back:** fault 1 fails 4 cells (Stock, Standing, on four routes). Fault 2 fails 2
+  (Attachment and Projection by IntersectTop, First). All 17 faults are caught.
+- **Counts:** 186 real cells, 0 failing, 133 not built. 464 s.
+- **Tests:** model: library 107, Delete tests 23, name tests 175. App tests: 877. All pass,
+  and `demos.sh demos/v0.34.sh` passes.
+
+The architect's reading: the ten lines in `bindings.rs` are a fallback that answers only
+when a name found no face, the piece it names is told from the rest of its face only by
+borders of the face's own name, and exactly one whole face of that name exists. Narrow;
+but it changes how a lasting name is read, so the review was given to the reviewer who
+read the names this morning, with every saved part to be compared against `main`.

@@ -701,3 +701,86 @@ All three are inside their bounds now, and every numeral is within one step.
 - An open cone and an open rounded box (also not in the author's table).
 
 Ended (date): Fri Dec 4 03:16 PST 2026.
+
+---
+
+# Review K, part 2: delete6 at 9517a32d (started Fri Dec 4 04:33:15 PST 2026)
+
+**Can delete6 merge: Clean.** No loss of work and no wrong part or number confirmed. I found no case where the new reading of a name finds a face the designer did not mean.
+
+Probes:
+- `probes-k/zzk_d6_rows.rs`: every saved row, built exact on main (a scratch copy with its own target) and on the branch.
+- `zzk_d6_hand.rs`: the two faults by hand, and names beside blends.
+- `zzk_d6_blend.rs`: a reference to the blend itself, run on both.
+- `d6_window.py`: the hidden window.
+- The worktree ends clean.
+
+## The fallback in `bindings.rs::index`
+**When it can answer.**
+- No literal hit, and every border of the stored piece is a face of the piece's own name.
+- There is exactly one face of that name now, and it is not in pieces.
+- That happens only when the borders that divided the face were blends carrying its name, and the face has become whole and alone.
+- A face divided by a slot or a groove has borders of other names, so the fallback never answers it. Those keep the existing rules: the support-boundary match, "has split" and "is gone".
+
+**Probes:**
+- **A reference to the blend itself** (a radial Hole on the round face of a box-edge Fillet r6, named "the blend of Fillet 1"), with the Fillet deleted:
+  - Delete asks "Delete Fillet 1 and what is built on it: Hole 1?".
+  - "Only" leaves the Hole failing: "the blend of Fillet 1 (removed) is gone".
+  - It does not land on the flat top. The same happens on main.
+- **Two fillets on one face, a Hole on that face, either fillet deleted:** the part equals one built without that fillet, in volume and centre to 1e-3, both ways (23,804.934).
+- **A plain Hole on the top beside a fillet, the fillet deleted:** 23,937.168 = 24,000 − π·4·5. Both main and the branch give the same.
+- **A second fillet on the first fillet's lower edge:** stored by point, so it fails "no longer at the stored point" before any delete. Names are not involved.
+
+**Every saved part:** 78 files under `docs/notes/2026-12-03/by-hand-*/`, `crates/model/tests/fixtures/` and `tools/gate/parts/`, giving 588 rows, each built exact on its own history recipe.
+- All 588 have the same state and volume on main and on the branch.
+- The 13 rows that fail, fail the same way on both: a lost projection edge (10), an open Rib (2), a lost fillet edge (1).
+- No row went from failing to building. The fallback changes nothing in any saved part.
+
+**Name tests:**
+- Model: `names` 10, `island_names` 5, `part_references` 35, `picked_repeats` 10, `reference_planes` 29, `replace_reference_parts` 9, `command_picks` 6, `delete_references` 10.
+- Engine: `names` 22, `copy_names` 4, `loft_names` 4.
+- All pass.
+
+**Volume gate:** `tools/gate/volumes.sh`: 39 bodies compared, all as recorded (254 s of CPU).
+
+## The two faults by hand
+**Fault 1:** a cylinder r10 h20 with its top rim filleted r2, and a Hole Ø4 × 5 on the top at x = 3.
+- Before: 6,168.828.
+- Delete Fillet: no question, "Removed Fillet 1. Cylinder 1 stays in the part".
+- The part is then 6,220.3535 with its centre at (−0.030, −0.076, 0). By hand: π·100·20 − π·4·5 = 6,220.3535, centre x = −20π·3/6220.35 = −0.0303, y = −20π·7.5/6220.35 = −0.0758.
+- That equals the same part built without the Fillet. Undo gives the same bytes.
+
+**On the hidden window:**
+- Fillet 1 selected, then Delete: no bar. The status reads "Removed Fillet 1. Cylinder 1 stays in the part. Shift+Delete removes the whole part".
+- Rows: Cylinder 1, Hole 1. Hole 1's part reads volume 6220.353.
+- Undo gives back 6168.828 with Fillet 1.
+
+**Fault 2:** I ran the table's two cells.
+- With the fault put back, both fail: "Sketch 1 (dep) went, but stays by the table" (Attachment and Projection by IntersectTop, First).
+- Repaired, they pass.
+- My own probe of the Intersect had no sketch on the staying operand, so it shows only the receipts ("Removed Fillet 1…", "Removed Intersect 1. Its inputs stay"). **Not counted.**
+
+## Faults put back by my own hand (the table's cells named)
+- **The `index` fallback removed:** 4 cells fail, the Stock cells by StockChain, ToolBranch, FinishBetween and IntersectTop (Standing, All), as the author says.
+- **The Hole moved 0.001 mm on Delete:** 15 cells fail, the same 15 as at 0.05 mm. The table's note puts the limit at 8e-6 mm for that Hole (centre held to 1e-7, in a part of 17,865 mm3). I did not try lower.
+- **Fault 2:** 2 cells, above.
+
+## "The table's failure check changed" (`nested_recipe`)
+- **Before:** every sketch and plane was built by its own query against the whole current part.
+- **Now:**
+  - A sketch or plane in a part's history takes its state from that history's row, which is what the window shows.
+  - One on no history is built with `drawing_plane_in_history`, without the rows the histories left out (a failed finish passes its body on: the rule `delete3` settled).
+- This is the check the window makes, not a looser one. A sketch whose face only a failed finish made is now judged on the body the finish passed on, as the window judges it.
+- The part comparison was tightened: centre of mass to 1e-7 mm, second moments to 1e-7 of the largest. Volume (1e-6) and bounds (1e-3) are as before.
+
+## Not run
+- A face divided by a groove then rounded on one piece.
+- The v0.33.8 slot narrowed, widened, deleted with a sketch on one piece. The fallback cannot answer a piece bordered by a slot's faces, and the name tests and all 588 saved rows are unchanged; I did not build these cases myself.
+- A Mirror's or a pattern's copy of a blended face.
+- A face of the same name in another part. Candidates are read per part mesh.
+- Plane, Fillet-edge and projection references to a reunited piece. Only Hole references were built.
+- The moved Hole below 0.001 mm.
+- The O3 receipt and `compose_placements` faults (the author's; not re-run).
+- The whole table, and the app's other Delete tests.
+
+Ended (date): Fri Dec 4 04:49 PST 2026.
