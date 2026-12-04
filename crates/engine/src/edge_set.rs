@@ -27,47 +27,60 @@ pub enum StoredEdge {
     Found(u32, P3),
     /// Not on this exact body: the build fails for it.
     Lost,
-    /// Not checked on this drawing, which is not exact; the edge drawn at its stored point,
-    /// if any, is shown for it and nothing more is concluded.
-    Unchecked(Option<(u32, P3)>),
+    /// Not checked on this drawing, which is not exact: no edge of it is taken for this one,
+    /// not even the edge that lies at its stored point (review L, finding 1).
+    Unchecked,
 }
 
 impl StoredEdge {
-    /// The display edge lit for it, found or only drawn at its point.
+    /// The display edge lit for it: only an edge found as the build finds it.
     pub fn lit(self) -> Option<(u32, P3)> {
-        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked(at) => at, Self::Lost => None }
+        match self { Self::Found(e, p) => Some((e, p)), Self::Unchecked | Self::Lost => None }
     }
 }
 
 impl Mesh {
     /// The one answer to "is this named edge found on this body" (see [`NamedEdge`]).
     pub fn named_edge(&self, name: &PickName, label: &str) -> NamedEdge {
+        self.named_edge_with(name, label, "Pick the piece you want on the input, then press Use Pick.")
+    }
+
+    /// [`Mesh::named_edge`], with the help a refusal gives for this use.
+    pub(crate) fn named_edge_with(&self, name: &PickName, label: &str, help: &str) -> NamedEdge {
         if !self.exact { return NamedEdge::Unchecked; }
-        match self.pick_index(name, true, label) {
+        match crate::bindings::index_of_edge(self, name, label, help) {
             Ok(i) => NamedEdge::Found(i),
             Err(e) => NamedEdge::Lost(e),
         }
     }
 
+    /// The edge a build binds a stored name to, or why it cannot: every build that resolves
+    /// an edge's name (a Fillet's or a Chamfer's edges, a pattern's direction or axis) asks
+    /// here, and a body that is not exact cannot answer.
+    pub(crate) fn build_edge_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+        match self.named_edge_with(name, label, help) {
+            NamedEdge::Found(i) => Ok(i),
+            NamedEdge::Lost(err) => Err(err),
+            NamedEdge::Unchecked => Err(BuildError::about_feature(label, format_args!("could not verify {} on its exact input.", name.description))),
+        }
+    }
+
     /// For each stored edge of a finishing feature, where it is on this drawing. `points` are
-    /// in the feature's frame, and `input` is where this mesh's body sits in that frame. An
-    /// edge with a lasting name is found by [`Mesh::named_edge`] only: it is never matched by
-    /// place to an edge that lies there now (N-097). An edge without a name is found at its
-    /// stored point, as the build finds it, and is lost only on an exact body.
+    /// in the feature's frame, and `input` is where this mesh's body sits in that frame. Only
+    /// an exact body answers, as the build's does. An edge with a lasting name is found by
+    /// [`Mesh::named_edge`] only: it is never matched by place to an edge that lies there now
+    /// (N-097). An edge without a name is found at its stored point, as the build finds it.
     pub fn stored_edges(&self, points: &[P3], names: &[Option<PickName>], input: (P3, P3)) -> Vec<StoredEdge> {
         let to_mesh = inverse_placement_matrix(placement_matrix(input.0, input.1));
         let at_point = |p: P3| self.edge_at(p).and_then(|e| Some((e, self.edge_pick_point(e as usize, p)?)));
         points.iter().enumerate().map(|(slot, &stored)| {
             let p = apply(to_mesh, stored);
+            if !self.exact { return StoredEdge::Unchecked; }
             match names.get(slot).and_then(Option::as_ref).map(|name| self.named_edge(name, "Edge")) {
                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost, |at| StoredEdge::Found(e as u32, at)),
                 Some(NamedEdge::Lost(_)) => StoredEdge::Lost,
-                Some(NamedEdge::Unchecked) => StoredEdge::Unchecked(at_point(p)),
-                None => match at_point(p) {
-                    Some((e, at)) => StoredEdge::Found(e, at),
-                    None if self.exact => StoredEdge::Lost,
-                    None => StoredEdge::Unchecked(None),
-                },
+                Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,
+                None => at_point(p).map_or(StoredEdge::Lost, |(e, at)| StoredEdge::Found(e, at)),
             }
         }).collect()
     }
@@ -84,5 +97,25 @@ impl Mesh {
     pub fn finish_edge(&self, edge: u32, near: P3, input: (P3, P3)) -> Option<(P3, Option<PickName>)> {
         let on = self.edge_pick_point(edge as usize, near)?;
         Some((apply(placement_matrix(input.0, input.1), on), self.edge_name_at(edge as usize, on)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Engine, MeshEngine, NamedEdge, PickName, Solid, StoredEdge};
+
+    /// A body that is not exact answers no named edge, for Edges and for every build that
+    /// resolves one: the build's refusal is reached here (review L, observation 3).
+    #[test]
+    fn a_body_that_is_not_exact_answers_no_named_edge() {
+        let mesh = MeshEngine::mesh_only().build(&Solid::Box { size: [40., 20., 30.] }).unwrap();
+        assert!(!mesh.exact);
+        let name = PickName::new(Vec::new(), "Box 1 edge (front / right)".into());
+        assert_eq!(mesh.named_edge(&name, "Fillet 1"), NamedEdge::Unchecked);
+        let refused = mesh.build_edge_index(&name, "Fillet 1", "help").unwrap_err();
+        assert!(refused.message.contains("could not verify Box 1 edge (front / right) on its exact input"), "{}", refused.message);
+        // Nothing of a drawing that is not exact is taken for a stored edge, named or not.
+        let at = mesh.edge_info[0].middle;
+        assert_eq!(mesh.stored_edges(&[at, at], &[Some(name), None], ([0.; 3], [0.; 3])), [StoredEdge::Unchecked; 2]);
     }
 }

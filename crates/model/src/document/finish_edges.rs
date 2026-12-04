@@ -74,8 +74,17 @@ impl FinishEdges {
     /// a preview or an approximate body, and only the exact body says whether an edge is lost.
     pub fn status_checking(&self, count: usize, unchecked: usize) -> String {
         let which = if unchecked == count { "its edges".to_string() } else { format!("{unchecked} of its edges") };
-        format!("{}: {}. Checking {which} on the exact body. {}", self.name, edges(count), Self::HOW)
+        format!("{}: {}. Checking {which} on the exact body; click when the part is drawn exactly", self.name, edges(count))
     }
+
+    /// A click while the edges are being checked: no click changes the set until the exact
+    /// body answers which edges are in it.
+    pub fn checking_click(&self) -> String {
+        format!("{} changes its edges on the exact body, which is still being built: click again when it is drawn", self.name)
+    }
+
+    /// A click on an edge the set holds already, by its name.
+    pub fn already_in(&self, what: &str, line: &str) -> String { format!("{what} is already one of the edges of {}. {line}", self.name) }
 
     /// The first edge taken away from a feature on every edge: said once, with what the set becomes.
     pub fn listed_from_every(&self, what: &str, others: usize) -> String {

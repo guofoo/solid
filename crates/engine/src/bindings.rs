@@ -67,6 +67,11 @@ fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
     ends
 }
 
+/// An edge of `mesh` by its stored name: the lookup behind [`Mesh::named_edge`] alone.
+pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+    index(mesh.edge_candidates(), name, label, help)
+}
+
 fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str) -> Result<usize, BuildError> {
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
@@ -695,7 +700,7 @@ impl Bindings {
                 let axis_help = "Choose X, Y or Z in Axis, or recreate the pattern with another pick.";
                 let mut edge_direction = |name: &PickName| {
                     let mesh = lookup(name, "pattern")?;
-                    let i = index(mesh.edge_candidates(), name, "Pattern",
+                    let i = mesh.build_edge_index(name, "Pattern",
                         "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
                     mesh.straight_edges.get(i).copied().flatten().map(turn)
                         .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))
@@ -742,7 +747,7 @@ impl Bindings {
                             let round = mesh.round_face(i).ok_or_else(|| BuildError::new(format!("{} has no cylindrical axis.", name.description)))?;
                             (round.center, round.axis)
                         } else {
-                            let i = index(mesh.edge_candidates(), name, "Pattern", axis_help)?;
+                            let i = mesh.build_edge_index(name, "Pattern", axis_help)?;
                             let direction = mesh.straight_edges.get(i).copied().flatten()
                                 .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
                             (mesh.edge_info[i].middle, direction)
@@ -866,14 +871,8 @@ impl Bindings {
                 }
                 if let Some(n) = &mut name {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
-                    let id = if edge {
-                        match mesh.named_edge(n, &tag.label) {
-                            crate::NamedEdge::Found(id) => id,
-                            crate::NamedEdge::Lost(err) => return Err(err),
-                            crate::NamedEdge::Unchecked => return Err(BuildError::about_feature(&tag.label,
-                                format_args!("could not verify {} on its exact input.", n.description))),
-                        }
-                    } else { mesh.pick_index(n,edge,&tag.label)? };
+                    let id = if edge { mesh.build_edge_index(n, &tag.label, "Pick the piece you want on the input, then press Use Pick.")? }
+                        else { mesh.pick_index(n,edge,&tag.label)? };
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {
                             *n = edge_name;

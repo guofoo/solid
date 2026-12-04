@@ -74,10 +74,15 @@ impl EdgeEdit {
     /// How many edges of the set are not checked yet: the drawing shown is not exact.
     fn unchecked(&self) -> usize {
         if self.lit_on.is_none() { return 0; }
-        self.found.iter().filter(|f| matches!(f, StoredEdge::Unchecked(_))).count()
+        self.found.iter().filter(|f| **f == StoredEdge::Unchecked).count()
     }
 
     fn summary(&self) -> (usize, usize, bool) { (self.lost().len(), self.unchecked(), self.lit_on.is_some()) }
+}
+
+/// Two lasting names of one edge: the faces it lies between and the faces at its ends.
+fn same_edge(a: Option<&PickName>, b: Option<&PickName>) -> bool {
+    matches!((a, b), (Some(a), Some(b)) if a.faces == b.faces && a.ends == b.ends)
 }
 
 impl State {
@@ -197,6 +202,9 @@ impl State {
         if hit.body != edges.input { return edges.other_part(); }
         let Part::Edge(edge) = hit.part else { return edges.not_an_edge() };
         let Some(mesh) = self.bodies.get(&hit.body).map(|b| b.mesh.clone()) else { return self.edges_line() };
+        // What is lit is what a click acts on, and it is the build's answer: a drawing that is
+        // not exact has none, so no click changes the set on it (review L).
+        if !mesh.exact { return edges.checking_click(); }
         let what = self.part_words(&hit).unwrap_or_else(|_| "the edge".into());
         let count = self.edge_counts().map_or(0, |(n, _)| n);
         self.pick_intent += 1;
@@ -238,6 +246,10 @@ impl State {
             .filter(|(f, _)| f.lit().is_some_and(|(e, _)| e == edge)).map(|(_, &i)| i).collect();
         if put_back.is_empty() {
             let Some(slot) = slot_of(edge, hit.point) else { return edges.not_an_edge() };
+            // A set never holds the same edge twice: a name it holds already is not added.
+            if edit.set().iter().any(|held| same_edge(held.name.as_ref(), slot.name.as_ref())) {
+                return edges.already_in(&what, &self.edges_line());
+            }
             edit.added.push(EdgeSlot { words: what.clone(), ..slot });
         }
         for i in put_back { edit.out[i] = false; }

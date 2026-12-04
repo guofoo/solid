@@ -625,14 +625,24 @@ fn lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name(
             assert!(!app.ui.widget(&cx, ids!(take_away_lost)).visible(), "{row}");
             assert_eq!(entered.contains("Checking"), !drawn.answers(), "{row}: {entered}");
             assert_eq!(app.s.take_away_lost_edge(), "No edge of Fillet 1 is lost", "{row}");
-            // A click: the back bottom edge, lit on every kind, is taken away.
+            // A click: on a drawing that is not exact nothing is lit as a member and the click
+            // is refused; on the exact body the back bottom edge, lit, is taken away.
+            if !drawn.answers() {
+                assert!(app.s.picks.is_empty(), "{row}: nothing lit as a member while checking");
+                let refused = click(&mut app, &mut cx, b, BACK_BOTTOM);
+                assert_eq!(refused, "Fillet 1 changes its edges on the exact body, which is still being built: click again when it is drawn", "{row}");
+                assert_eq!(count(&app, &cx), "2 edges", "{row}");
+                app.s.accept_body(b, Ok(Drawn::Exact.of(&app.s.doc, b)));
+                app.refresh_scene_selection(&mut cx);
+            }
             let clicked = click(&mut app, &mut cx, b, BACK_BOTTOM);
             assert!(clicked.starts_with("Took away ") && !clicked.contains("lost"), "{row}: {clicked}");
-            // The body replaced: the exact body after a drawing that is not, a preview after it.
-            let next = if drawn.answers() { Drawn::PreviewStaleNames } else { Drawn::Exact };
-            app.s.accept_body(b, Ok(next.of(&app.s.doc, b)));
+            // The body replaced by a preview: still one edge, none lost, no click acts.
+            app.s.accept_body(b, Ok(Drawn::PreviewStaleNames.of(&app.s.doc, b)));
             app.refresh_scene_selection(&mut cx);
             assert!(!status(&app, &cx).contains("lost") && !count(&app, &cx).contains("lost"), "{row}: replaced, {}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "1 edge", "{row}");
+            assert!(click(&mut app, &mut cx, b, [0., 10., -15.]).starts_with("Fillet 1 changes its edges on the exact body"), "{row}");
             assert_eq!(count(&app, &cx), "1 edge", "{row}");
             // Finish, and the answer from this commit engine.
             if matches!(commit, Commit::MeshOnly) {
@@ -732,4 +742,79 @@ fn edges_names_the_edge_under_the_pointer() {
     app.part_hover(&mut cx, Some(solid_viewport::view::PartHit { body: b, part: at.part, point: at.point, normal: at.normal }));
     let words = app.s.part_words(&at).unwrap();
     assert!(status(&app, &cx).starts_with(&format!("Under the pointer: {words}. Fillet 1: 1 edge")), "{}", status(&app, &cx));
+}
+
+/// What a click does, for every kind of drawing, every moment and every kind of click (review
+/// L): (a) an edge lit as a member, (b) a member at its real place, which the stored point no
+/// longer marks, (c) the edge lying where a member's stored point is, (d) an edge not in the
+/// set. The part: a plate 60 x 10 x 30 notched by a box 8 x 6 x 6, a Chamfer of 0.5 on the
+/// notch's left bottom edge (a concave edge 3 long: it adds 0.125 per mm) and on the plate's
+/// far bottom edge (convex, 60 long: it removes 7.5); then the notch moves 8 to the left, so
+/// that the left bottom edge's stored point lies on the notch's right bottom edge. Review L's
+/// probes `l1` and `l2` are rows (b) and (c) on the previews.
+#[test]
+fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
+    use solid_model::{CombineMode, Shape};
+    #[derive(Clone, Copy, Debug)]
+    enum Clicked { LitMember, RealMember, AtStalePoint, Outside }
+    const CLICKS: [Clicked; 4] = [Clicked::LitMember, Clicked::RealMember, Clicked::AtStalePoint, Clicked::Outside];
+    const LEFT_BOTTOM: [f64; 3] = [-4., 2., 13.5];
+    const FAR: [f64; 3] = [0., -5., -15.];
+    // The plate less the notch (8 x 3 x 3 inside the plate): 18,000 - 72.
+    let notched = 18000. - 72.;
+    let mut rows = 0;
+    for drawn in DRAWN {
+        for clicked in CLICKS {
+            rows += 1;
+            let row = format!("{drawn:?} / {clicked:?}");
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let d = &mut app.s.doc;
+            let plate = d.add(ShapeKind::Box);
+            d.set_shape(plate, Shape::Box { width: 60., height: 10., depth: 30. });
+            d.set_position(plate, [0.; 3]);
+            let cutter = d.add(ShapeKind::Box);
+            d.set_shape(cutter, Shape::Box { width: 8., height: 6., depth: 6. });
+            d.set_position(cutter, [0., 5., 15.]);
+            let cut = d.combine(CombineMode::Cut, &[plate, cutter]).unwrap();
+            let before = MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+            let names: Vec<_> = [LEFT_BOTTOM, FAR].iter().map(|&p| before.edge_name(before.edge_at(p).unwrap() as usize)).collect();
+            let f = d.chamfer(cut, 0.5, vec![LEFT_BOTTOM, FAR]).unwrap();
+            d.set_pick_names(f, names.clone());
+            d.set_position(cutter, [-8., 5., 15.]);
+            assert!(close(volume(&app.s.doc, f), notched - 7.5 + 0.375), "{row}: both edges after the move");
+            let exact = Drawn::Exact.of(&app.s.doc, cut);
+            let (at, expected) = match clicked {
+                Clicked::LitMember => (FAR, (vec![names[0].clone()], notched + 0.375)),
+                Clicked::RealMember => ([-12., 2., 13.5], (vec![names[1].clone()], notched - 7.5)),
+                Clicked::AtStalePoint => (LEFT_BOTTOM, (vec![names[0].clone(), names[1].clone(),
+                    exact.edge_name(exact.edge_at(LEFT_BOTTOM).unwrap() as usize)], notched - 7.5 + 0.75)),
+                Clicked::Outside => ([0., 5., -15.], (vec![names[0].clone(), names[1].clone(),
+                    exact.edge_name(exact.edge_at([0., 5., -15.]).unwrap() as usize)], notched - 15. + 0.375)),
+            };
+            // Entering on this drawing: a click acts only where the build answers.
+            app.s.accept_body(cut, Ok(drawn.of(&app.s.doc, cut)));
+            app.s.selection = vec![f];
+            app.command(&mut cx, Command::EditEdges);
+            if !drawn.answers() {
+                assert!(app.s.picks.is_empty(), "{row}: nothing lit as a member while checking");
+                assert!(click(&mut app, &mut cx, cut, at).starts_with("Chamfer 1 changes its edges on the exact body"), "{row}");
+                assert_eq!(count(&app, &cx), "2 edges", "{row}: the set is unchanged");
+                // The exact body arrives, and the same click acts on its answer.
+                app.s.accept_body(cut, Ok(exact.clone()));
+                app.refresh_scene_selection(&mut cx);
+            }
+            assert_eq!(app.s.picks.len(), 2, "{row}: both members lit where the build finds them");
+            let said = click(&mut app, &mut cx, cut, at);
+            let changed = if matches!(clicked, Clicked::LitMember | Clicked::RealMember) { "Took away " } else { "Added " };
+            assert!(said.starts_with(changed), "{row}: {said}");
+            app.command(&mut cx, Command::FinishEdges);
+            answered(&mut app, &mut cx);
+            let stored = app.s.doc.finish_edges(f).unwrap();
+            let faces = |n: &[Option<solid_engine::PickName>]| n.iter().map(|n| n.as_ref().map(|n| (n.faces.clone(), n.ends.clone()))).collect::<Vec<_>>();
+            assert_eq!(faces(&stored.names), faces(&expected.0), "{row}: the saved names");
+            let v = volume(&app.s.doc, f);
+            assert!(close(v, expected.1), "{row}: {v} against {}", expected.1);
+        }
+    }
+    assert_eq!(rows, DRAWN.len() * CLICKS.len());
 }
