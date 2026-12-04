@@ -158,3 +158,47 @@ line changed: the cover fixture still fails, with new words. All six demos pass.
 
 **Left:** sketch points start on the face their axis meets (N-083), copies at the seed's
 level. Some Up to Next cases are left out with true words.
+
+## The third review, and the fresh engineer's second round (2026-12-04)
+
+**Review L, 04:03 to 04:22** (`../review-l-hole3-third-round.md`): its own step cases
+build 3 of 3 to its hand figures; the 324 expected volumes are closed forms (two worked
+by the reviewer); 7 of 8 faults caught by its own hand. Not clean: a plate turned by a
+hair (1e-5 to 0.01 degrees) with a Hole on its top face and a Linear Pattern of 3 fails
+the whole row as "begins inside the part" (`ON_FACE = 1e-6` mm); the cover fixture's
+reason is untrue. The ruling sent back: a copy that lies under or over the seed's own
+face, by its name, is on that face and drills from it; only a different face is a step.
+And for the record: a Hole at the points of a sketch and a repeater's copy stay two
+rules (N-083).
+
+**Hand-back (`128c7107`, about 05:18):**
+
+**Can this be merged: Yes.** The turned plate now builds, the cover's words are true, and
+the gates pass. Branch `hole3`, merge commit 128c7107.
+
+**The seed's own face.** It is decided by what the face is (`hole_copies::on_seed_face`):
+a face with the seed face's outward normal, lying in its plane, which includes pieces a
+slot cuts off. How far the copy is from it does not count. If that face is anywhere on a
+copy's axis, the copy begins where its axis meets it, at the nearest piece. Otherwise the
+earlier rules apply. Leaning copies reach 0.001 mm further back, because at 0.001 degrees
+the exact kernel failed 7 cells.
+
+**Turned-plate cells:** 288, in their own test (3 hole kinds x X/Y/Z x 1e-5/1e-3/0.01/1
+degree x 4 repeaters x Blind/Through All). All pass. Example: Linear 3 turned 1 degree
+about Z, Through All, built 17622.951455 against 18000 - 3 pi 4 x 10 / cos 1 = 17622.95146.
+
+**Faults put back:** distance only, `ON_FACE` 1e-6: 78 turned cells fail. Distance only,
+`ON_FACE` 0.01: 18 cells fail, the 1 degree turns.
+
+**Cover:** Mirror 3 mirrors across the plate's top face, not about YZ as the review read
+it, so its copies face up. New line: "makes nothing: ... Hole copy 5, lands in the side of
+Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, ...)". Removal is now
+measured first, and a Through All measure goes forward only.
+
+**Changelog:** "a Hole at the points of a sketch drills each hole from the surface its
+point is over (N-083), while a pattern's or mirror's copy is the seed's hole moved, its
+depth measured from the seed's level".
+
+**Gates:** engine, model and app tests pass, 872 in the app. Two tests now build a copy
+under or over its seed's face, by the ruling. Volumes: all 39 as recorded, 254.1 s of CPU.
+All six demos pass.

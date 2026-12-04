@@ -42,6 +42,34 @@ const ANSWERS: [Answer; 3] = [Answer::All, Answer::Only, Answer::Cancel];
 const INTERSECT_MAKER: Shape = Shape::Box { width: 80., height: 80., depth: 40. };
 const INTERSECT_Y: f64 = 47.;
 
+/// The bounds in the world of the IntersectTop route's maker, a box centred on its own origin,
+/// placed by its own placement (the second row made: `place` with n = 2, raised by `INTERSECT_Y`,
+/// turned 45 degrees more on Z) inside the part's ([30, 5, -8], [10, 30, 5]). A rotation is
+/// degrees about X, then Y, then Z: R = Rz Ry Rx, and a point goes to R p + t.
+fn intersect_operand_by_hand() -> [P3; 2] {
+    fn turn(r: P3) -> [[f64; 3]; 3] {
+        let [(sx, cx), (sy, cy), (sz, cz)] = r.map(|a| a.to_radians().sin_cos());
+        let rx = [[1., 0., 0.], [0., cx, -sx], [0., sx, cx]];
+        let ry = [[cy, 0., sy], [0., 1., 0.], [-sy, 0., cy]];
+        let rz = [[cz, -sz, 0.], [sz, cz, 0.], [0., 0., 1.]];
+        let mul = |a: [[f64; 3]; 3], b: [[f64; 3]; 3]| -> [[f64; 3]; 3] { std::array::from_fn(|i| std::array::from_fn(|j| (0..3).map(|k| a[i][k] * b[k][j]).sum())) };
+        mul(rz, mul(ry, rx))
+    }
+    let go = |r: [[f64; 3]; 3], t: P3, p: P3| -> P3 { std::array::from_fn(|i| (0..3).map(|k| r[i][k] * p[k]).sum::<f64>() + t[i]) };
+    let own = ([0.4 * 2., -0.3 * 2. + INTERSECT_Y, 0.2 * 2.], [0.7 * 2., 1.1 * 2., -0.5 * 2. + 45.]);
+    let part = ([30., 5., -8.], [10., 30., 5.]);
+    let Shape::Box { width, height, depth } = INTERSECT_MAKER else { unreachable!() };
+    let mut lo = [f64::MAX; 3];
+    let mut hi = [f64::MIN; 3];
+    for k in 0..8 {
+        let corner = [width, height, depth].map(|x| x / 2.);
+        let corner: P3 = std::array::from_fn(|i| if k >> i & 1 == 1 { corner[i] } else { -corner[i] });
+        let w = go(turn(part.1), part.0, go(turn(own.1), own.0, corner));
+        for i in 0..3 { lo[i] = lo[i].min(w[i]); hi[i] = hi[i].max(w[i]); }
+    }
+    [lo, hi]
+}
+
 /// A move and a turn of its own for the n-th row made.
 fn place(d: &mut Document, id: ItemId, n: f64) {
     d.set_position(id, [0.4 * n, -0.3 * n, 0.2 * n]);
@@ -94,9 +122,10 @@ fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
         if r == Route::IntersectTop {
             if let Some(m) = add(&mut d, &mut tags, "maker", ShapeKind::Box, INTERSECT_MAKER, INTERSECT_Y) {
                 let own = { let i = d.item(m).unwrap(); (i.position, i.rotation) };
-                let (p, r) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
+                let (p, turn) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
                 d.set_position(m, p);
-                d.set_rotation(m, r);
+                d.set_rotation(m, turn);
+                return Cell { d, tags, top: Some(m), r };
             }
         }
         return Cell { d, tags, top: None, r };
@@ -259,7 +288,9 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
                 .ok_or("no edge of the base alone")?;
             let id = d.fillet(top, 0.5, vec![at]).ok_or("no Fillet here")?;
             d.set_pick_names(id, vec![Some(name)]);
-            id
+            c.tags.insert("dep", id);
+            stock_hole(c)?;
+            return Ok(());
         }
         Entry::Seed => {
             let m = c.tags.get("M").copied().ok_or("no feature to repeat")?;
@@ -364,8 +395,50 @@ fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
     Ok(())
 }
 
-/// What a person sees of every part: its volume and its bounds in the world, from its built body.
-fn parts(d: &Document) -> Result<Vec<(f64, [P3; 2])>, String> {
+/// A Hole after the Stock entry's finish, on the base's end away from the maker, 5 mm off its
+/// axis: a feature that stays when the rows under it go, so that one moved inside its part is
+/// seen (by the part's centre of mass, which its volume and bounds do not show). Placed by the
+/// base's place in the world, the same in a document and in its oracle without the finish. Taken
+/// on four routes, as the routes are paired, to keep the table's time (a Hole makes a cell about
+/// 2.6 times as long): a Cut on the stock chain, an outer Cut and its tool branch, a finish
+/// between, an Intersect.
+fn stock_hole(c: &mut Cell) -> Result<(), String> {
+    if !matches!(c.r, Route::StockChain | Route::ToolBranch | Route::FinishBetween | Route::IntersectTop) { return Ok(()); }
+    let mut top = c.top.ok_or("no part")?;
+    while let Some(up) = c.d.parent_of(top) { top = up; }
+    let base = c.tags["base"];
+    let d = &mut c.d;
+    let end = if c.r == Route::UnionTop { -1. } else { 1. };
+    let (b, t) = (d.world_matrix(base), d.world_matrix(top));
+    let world = |m: &[[f64; 4]; 3], p: P3, w: f64| -> P3 { std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum::<f64>() + w * m[i][3]) };
+    // Into the top's own frame: the rigid inverse.
+    let local = |q: P3, w: f64| -> P3 { std::array::from_fn(|i| (0..3).map(|k| t[k][i] * (q[k] - w * t[k][3])).sum::<f64>()) };
+    let point = local(world(&b, [5., 20. * end, 0.], 1.), 1.);
+    let normal = local(world(&b, [0., end, 0.], 0.), 0.);
+    let mesh = build(d, top)?;
+    let face = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal.is_some()
+        && mesh.face_name(i).is_some_and(|n| n.faces.iter().all(|f| f.item == base) && n.faces.iter().any(|f| f.role == if end > 0. { "top" } else { "bottom" })))
+        .ok_or("no end face of the base")?;
+    let name = mesh.face_name(face).unwrap().clone();
+    // A Plane on the same end face, 1 mm off: a second kind of row that names the face (its
+    // support), held by the same cells (it must build after every delete that keeps it).
+    // It stands on the body under the Hole (the finish, where there is one).
+    let (support, grid, plane) = mesh.sketch_support(face).ok_or("the end face gives no support")?;
+    let on = d.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(PlaneFace { target: top, grid, plane }), offset: 1. }, vec![support])?;
+    c.tags.insert("plane", on);
+    let id = d.hole(top, 6., Some(8.), solid_engine::FacePick { point, normal }).ok_or("no Hole here")?;
+    d.set_pick_names(id, vec![Some(name)]);
+    c.tags.insert("hole", id);
+    Ok(())
+}
+
+/// What a person sees of every part, from its built body: its volume, its bounds in the world,
+/// its centre of mass in the world, and its second moments about that centre (a feature that
+/// moves inside its part moves the centre; two that move opposite ways change the moments).
+#[derive(Debug, Clone, PartialEq)]
+struct Part { volume: f64, bounds: [P3; 2], centre: P3, moments: [f64; 6] }
+
+fn parts(d: &Document) -> Result<Vec<Part>, String> {
     let mut out = vec![];
     for root in d.roots().into_iter().filter(|r| r.is_body()) {
         let history = d.build_history(root.id, &mut MeshEngine::new(), &|| false).ok_or("no history")?;
@@ -375,30 +448,50 @@ fn parts(d: &Document) -> Result<Vec<(f64, [P3; 2])>, String> {
         };
         // The body's vertices in the world: a bound that does not depend on the body's own frame.
         let m = d.world_matrix(root.id);
+        let world = |p: P3| -> P3 { std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum::<f64>() + m[i][3]) };
         let mut lo = [f64::MAX; 3];
         let mut hi = [f64::MIN; 3];
-        for v in mesh.positions.iter() {
-            let p: P3 = std::array::from_fn(|i| f64::from(v[i]));
-            let w: P3 = std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum::<f64>() + m[i][3]);
+        let points: Vec<P3> = mesh.positions.iter().map(|v| world(std::array::from_fn(|i| f64::from(v[i])))).collect();
+        for w in &points {
             for i in 0..3 { lo[i] = lo[i].min(w[i]); hi[i] = hi[i].max(w[i]); }
         }
-        out.push((mesh.volume, [lo, hi]));
+        // The centre of mass the kernel measured, in the world; the second moments about it from
+        // the triangles (each with the centre as a tetrahedron: V/20 (sum p p^T + s s^T)).
+        let centre = world(mesh.centre);
+        let mut moments = [0.; 6];
+        for t in mesh.indices.chunks_exact(3) {
+            let [a, b, c] = [0, 1, 2].map(|k| { let p = points[t[k] as usize]; [p[0] - centre[0], p[1] - centre[1], p[2] - centre[2]] });
+            let v = (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6.;
+            let sum: P3 = std::array::from_fn(|i| a[i] + b[i] + c[i]);
+            for (k, (i, j)) in [(0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2)].into_iter().enumerate() {
+                moments[k] += v / 20. * (a[i] * a[j] + b[i] * b[j] + c[i] * c[j] + sum[i] * sum[j]);
+            }
+        }
+        out.push(Part { volume: mesh.volume, bounds: [lo, hi], centre, moments });
     }
-    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out.sort_by(|a, b| a.volume.total_cmp(&b.volume));
     Ok(out)
 }
 
 /// Every row's state: what failed or waits, by name.
 fn failed(d: &Document) -> Vec<String> {
     let mut out = vec![];
+    let mut seen = HashSet::new();
+    let mut omitted = HashSet::new();
     for root in d.roots().into_iter().filter(|r| r.is_body()) {
         let history = d.build_history(root.id, &mut MeshEngine::new(), &|| false).unwrap();
+        omitted.extend(history.omitted.iter().copied());
         for (id, row) in &history.rows {
+            seen.insert(*id);
             if row.failure.is_some() { out.push(format!("{}: {}", d.item(*id).unwrap().name, row.reason().unwrap_or(""))); }
         }
     }
-    for item in d.items().iter().filter(|i| !i.is_body()) {
-        let query = if item.reference_plane().is_some() { d.reference_plane_query(item.id) } else { d.sketch_plane_query(item.id) };
+    // A sketch or a plane in a part's history has its state there. One on no part's history is
+    // built as the window builds it (`nested_recipe`): on a face, without the rows the histories
+    // left out (a failed finish passes its body on); else by its own query.
+    for item in d.items().iter().filter(|i| !i.is_body() && !seen.contains(&i.id)) {
+        let query = if item.reference_plane().is_some() || d.sketch_has_support(item.id) { d.drawing_plane_in_history(item.id, &omitted) }
+            else { d.sketch_plane_query(item.id) };
         if let Some(q) = query {
             match MeshEngine::new().build(&q) {
                 Ok(m) if m.sketch_error.is_none() => {}
@@ -411,9 +504,29 @@ fn failed(d: &Document) -> Vec<String> {
     out
 }
 
-fn close(a: &[(f64, [P3; 2])], b: &[(f64, [P3; 2])]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x.0 - y.0).abs() <= 1e-6 * x.0.abs().max(1.)
-        && x.1.iter().flatten().zip(y.1.iter().flatten()).all(|(p, q)| (p - q).abs() < 1e-3))
+/// How far a part may be from its oracle: the volume to 1e-6 of itself; the bounds to 1e-3 mm
+/// (a vertex's place, in f32); the centre of mass to `CENTRE` mm; each second moment to
+/// `MOMENTS` of the largest. The largest differences that cells which pass have shown are
+/// printed by `DELETE_TABLE_MEASURE=1`: 1.6e-12 mm for the centre (the kernel's own measure),
+/// 2.7e-8 for the moments (from the f32 triangles). A feature of volume v in a part of volume V
+/// is seen moved by 1e-7 V / v: the Stock entry's Hole (226.2 mm3 in 17,865 mm3) by 8e-6 mm.
+const CENTRE: f64 = 1e-7;
+const MOMENTS: f64 = 1e-7;
+
+fn differences(a: &Part, b: &Part) -> (f64, f64, f64, f64) {
+    let volume = (a.volume - b.volume).abs() / a.volume.abs().max(1.);
+    let bounds = a.bounds.iter().flatten().zip(b.bounds.iter().flatten()).map(|(p, q)| (p - q).abs()).fold(0., f64::max);
+    let centre = (0..3).map(|i| (a.centre[i] - b.centre[i]).abs()).fold(0., f64::max);
+    let scale = a.moments.iter().map(|m| m.abs()).fold(1., f64::max);
+    let moments = a.moments.iter().zip(&b.moments).map(|(p, q)| (p - q).abs() / scale).fold(0., f64::max);
+    (volume, bounds, centre, moments)
+}
+
+fn close(a: &[Part], b: &[Part]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| {
+        let (volume, bounds, centre, moments) = differences(x, y);
+        volume <= 1e-6 && bounds < 1e-3 && centre < CENTRE && moments < MOMENTS
+    })
 }
 
 /// The tags that go, by hand, for each position: never read from the planner.
@@ -451,10 +564,22 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
         }
         Position::First => {
             // The part's first feature: the whole part goes with what stands on it, but an
-            // Intersect's operand stays, a part of its own where it was. Held for the Stock entry.
-            if e != Entry::Stock { return Err("the first feature is taken for the Stock entry alone".into()); }
+            // Intersect's operand stays, a part of its own where it was, and a sketch on its face
+            // or projecting its own edge stays with it. Held for the Stock entry on every route,
+            // and for CylinderEnd, Attachment and Projection taken in turn by the routes (as the
+            // routes are paired, to keep the table's time): IntersectTop takes Attachment.
+            const TURN: [Entry; 3] = [Entry::CylinderEnd, Entry::Attachment, Entry::Projection];
+            let index = ROUTES.iter().position(|x| *x == r).unwrap();
+            // IntersectTop takes Projection too: the two routes to its operand's faces (the first
+            // feature deleted, the Intersect deleted) give one answer (delete6).
+            if e != Entry::Stock && TURN[index % 3] != e && !(r == Route::IntersectTop && e == Entry::Projection) {
+                return Err("the first feature is taken for the Stock entry, and for one of CylinderEnd, Attachment and Projection by route in turn".into());
+            }
             let mut out: Vec<&'static str> = c.tags.keys().copied().filter(|t| *t != "other").collect();
-            if r == Route::IntersectTop { out.retain(|t| *t != "maker"); }
+            if r == Route::IntersectTop {
+                out.retain(|t| *t != "maker");
+                if matches!(e, Entry::Attachment | Entry::Projection) { out.retain(|t| *t != "dep"); }
+            }
             (out, "base")
         }
         Position::Between => {
@@ -544,6 +669,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut oracle = route(r, &skip);
     if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     else if e == Entry::Tool { other_box(&mut oracle.d); }
+    else if e == Entry::Stock && !skip.contains("hole") { stock_hole(&mut oracle).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     // The oracle finishes the same edge as the document, by its lasting name: a finish on another
     // edge of the same part can have the same volume and a different place (the nine Stock cells
     // whose oracle rounded the other rim of the cylinder).
@@ -555,8 +681,46 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
         }
     }
     match (parts(&c.d), parts(&oracle.d)) {
-        (Ok(now), Ok(expected)) => if !close(&now, &expected) { faults.push(format!("parts {now:?}, by the oracle {expected:?}")); },
+        (Ok(now), Ok(expected)) => {
+            if std::env::var("DELETE_TABLE_MEASURE").is_ok() && now.len() == expected.len() {
+                for (x, y) in now.iter().zip(&expected) { println!("MEASURE {label}: {:?}", differences(x, y)); }
+            }
+            if !close(&now, &expected) { faults.push(format!("parts {now:?}, by the oracle {expected:?}")); }
+        }
         (now, expected) => faults.push(format!("parts {now:?} / oracle {expected:?}")),
+    }
+    // The Fillet under the Stock entry's Hole deleted: the Hole stays on the end face, whole again,
+    // and is where it was. By hand: the part without the Hole (built so), less a cylinder of 6 by
+    // 8 whose centre is 4 mm under the end face, 5 mm off the base's axis, in the base's frame.
+    if e == Entry::Stock && p == Position::Standing && a == Answer::All && c.id("hole").is_some() {
+        let bare = route(r, &["dep", "hole", "plane"].into_iter().collect());
+        match (parts(&c.d), parts(&bare.d)) {
+            (Ok(now), Ok(without)) if now.len() == 1 && without.len() == 1 => {
+                let (v0, c0) = (without[0].volume, without[0].centre);
+                let v = std::f64::consts::PI * 9. * 8.;
+                let end = if r == Route::UnionTop { -1. } else { 1. };
+                let m = c.d.world_matrix(c.tags["base"]);
+                let local = [5., 16. * end, 0.];
+                let ch: P3 = std::array::from_fn(|i| (0..3).map(|k| m[i][k] * local[k]).sum::<f64>() + m[i][3]);
+                let volume = v0 - v;
+                let centre: P3 = std::array::from_fn(|i| (v0 * c0[i] - v * ch[i]) / volume);
+                let off = (0..3).map(|i| (now[0].centre[i] - centre[i]).abs()).fold(0., f64::max);
+                if (now[0].volume - volume).abs() > 1e-6 * volume || off > 1e-6 {
+                    faults.push(format!("the Hole is not where it was: {} mm3 at {:?}, by hand {volume} at {centre:?}", now[0].volume, now[0].centre));
+                }
+            }
+            (now, without) => faults.push(format!("the Hole's hand figure: parts {now:?}, without the Hole {without:?}")),
+        }
+    }
+    // The Intersect's operand left on its own when the part's first feature goes: its place in
+    // the world by hand, from its own placement and the part's, multiplied as matrices here and
+    // not through `compose_placements` (which Delete and the oracle both use).
+    if r == Route::IntersectTop && p == Position::First && a == Answer::All {
+        let hand = intersect_operand_by_hand();
+        match parts(&c.d) {
+            Ok(now) if now.iter().any(|x| x.bounds.iter().flatten().zip(hand.iter().flatten()).all(|(p, q)| (p - q).abs() < 1e-3)) => {}
+            now => faults.push(format!("the Intersect's operand is not where it was: by hand {hand:?}, parts {now:?}")),
+        }
     }
     // Each row's state: after "all" nothing fails; after "only" the row that stood on what went
     // fails, and nothing else.
@@ -576,7 +740,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
 /// An owner of sketches deleted, and a row deleted with its own sketch, beside a route's part.
 fn owners() -> Vec<Result<(), String>> {
     let mut out = vec![];
-    for owner in ["Loft", "Sweep", "Extrude with its own sketch selected"] {
+    for owner in ["Loft", "Sweep", "Extrude with its own sketch selected", "Two sketches selected together"] {
         let mut c = route(Route::StockChain, &HashSet::new());
         let before = parts(&c.d);
         let d = &mut c.d;
@@ -597,16 +761,23 @@ fn owners() -> Vec<Result<(), String>> {
                     Err(why) => { out.push(Err(format!("cannot be built: Sweep: {why}"))); continue; }
                 }
             }
+            "Two sketches selected together" => {
+                // Two rows that go without a question: the receipt names both ("Deleted A, B").
+                let other = d.add_sketch_placed(Plane::Xz, [90., 0., 0.], [0.; 3]).unwrap();
+                d.sketch_add(other, Outline::Rect { center: [0.; 2], size: [4.; 2] }).unwrap();
+                (low, vec![low, other])
+            }
             _ => {
                 let id = d.extrude(low, 4.).unwrap();
                 (id, vec![low, id])
             }
         };
-        let names: Vec<_> = d.items().iter().filter(|i| d.parent_of(i.id) == Some(row) || i.id == row).map(|i| i.name.clone()).collect();
+        let names: Vec<_> = d.items().iter().filter(|i| d.parent_of(i.id) == Some(row) || select.contains(&i.id)).map(|i| i.name.clone()).collect();
         let bytes = d.to_json();
         let plan = d.delete_plan(&select, &Default::default()).unwrap();
         let receipt = if plan.asks() { d.delete_planned(&plan).map(|r| r.1) } else { d.delete_unasked(&select, &Default::default()).map(|r| r.1) };
         let mut faults = vec![];
+        if owner.starts_with("Two") && plan.asks() { faults.push("asks, where two loose sketches go without a question".into()); }
         match receipt {
             Err(why) => faults.push(format!("refused: {why}")),
             Ok(receipt) => {
@@ -622,9 +793,9 @@ fn owners() -> Vec<Result<(), String>> {
 }
 
 /// Cells that do not pass yet, each asserted to still fail so that it is noticed when it starts
-/// to pass. None, since the Stock entry's rim is chosen by the route: its oracle had read the
-/// rim's side from where a row stood, and without the maker it rounded the other rim of the
-/// same cylinder (equal volume, bounds 0.078 mm apart); with the same rim they agree to 4e-7 mm.
+/// to pass. None: the two faults the table found in delete6 are repaired (a Hole on a filleted
+/// end left failing when the Fillet went, in the engine's reading of a piece's name; a sketch
+/// on an Intersect's operand deleted with the part's first feature, by `surviving_operand`).
 const FAILING: [&str; 0] = [];
 
 #[test]

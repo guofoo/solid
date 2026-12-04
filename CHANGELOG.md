@@ -91,11 +91,23 @@ check and one more hour of the reviewer.
   of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
   Before, the outer Cut and everything that stood on it were deleted with it.
 - What Delete does is held by a table of real documents, every way one row stands on another
-  by every route to it (318 cells, 177 of them built, none failing): after each delete the part
+  by every route to it (318 cells, 186 of them built, none failing): after each delete the part
   is measured against the same part built without what went, to its volume and its place in
   the world, and every fault found in Delete this week fails it when put back. A body that
   stays after Delete is where it was: the table had read a move of 0.078 mm, which was its
   own comparison rounding the other end of a cylinder.
+- The table also measures each part's centre of mass and second moments, so a feature that
+  stays and moves inside its part is seen: a Hole of 6 mm moved by 0.05 mm, or by 4 mm, when
+  Delete takes a row under it fails 15 cells. Two rows deleted together without a question,
+  and the place of an Intersect's operand worked out by hand, are in it too.
+- **A Hole on a filleted face stays where it was when the Fillet is deleted.** Deleting a
+  Fillet on the rim of a cylinder's end left a Hole (or a Plane) on that end face failing ("the
+  piece beside the end of Cylinder 1 is gone"), with nothing asked: the Fillet's round face
+  takes the name of the face it rounds, so the flat face was told as a piece of itself. With
+  the Fillet gone the face is whole again and every row that names it finds it.
+- **A sketch on an Intersect's other body stays when the part's first feature is deleted**, as
+  it does when the Intersect itself is deleted: that body stays where it was, and what stood on
+  its faces stands on it. Before, the sketch was deleted with the part.
 
 **A tool's picks: leaving a tool leaves what you had selected**
 

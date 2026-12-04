@@ -193,6 +193,32 @@ impl Document {
         out
     }
 
+    /// The one choice of survivor for what stood on a face of a body that goes (v0.34.1, N-097;
+    /// delete6): where the rows that go under `target` include an Intersect whose other operand
+    /// stays and makes the face the name names first, that operand. Deleting the Intersect and
+    /// deleting the part's first feature are two routes to it, and give the same answer.
+    pub(super) fn surviving_operand(&self, target: ItemId, name: Option<&solid_engine::PickName>, gone: &dyn Fn(ItemId) -> bool) -> Option<ItemId> {
+        let face = name?.faces.first()?.item;
+        let mut pending = vec![target];
+        let mut seen = HashSet::new();
+        while let Some(row) = pending.pop() {
+            if !gone(row) || !seen.insert(row) { continue; }
+            let Some(item) = self.item(row) else { continue };
+            if let Kind::Combine { mode: CombineMode::Intersect, inputs, .. } = &item.kind {
+                for &tool in &inputs[1..] {
+                    if gone(tool) { continue; }
+                    let mut under = vec![tool];
+                    while let Some(r) = under.pop() {
+                        if r == face { return Some(tool); }
+                        under.extend(self.inputs_of(r).into_iter().map(|i| i.id));
+                    }
+                }
+            }
+            pending.extend(self.inputs_of(row).into_iter().map(|i| i.id));
+        }
+        None
+    }
+
     fn is_stock_feature(&self, id: ItemId) -> bool {
         self.item(id).is_some_and(|i| i.stock_input().is_some())
     }
@@ -268,7 +294,18 @@ impl Document {
             let mut more = Vec::new();
             for item in &self.items {
                 if gone.contains(&item.id) { continue; }
+                // A support whose body goes but whose face an Intersect's operand that stays
+                // makes is re-pointed to that operand, not broken (`surviving_operand`).
+                let (mut kept, mut lost) = (HashSet::new(), HashSet::new());
+                item.clone().repoint_supports(|kind, target, name| {
+                    if kind.needs_body() && whole(&gone, target) {
+                        if self.surviving_operand(target, name, &|r| gone.contains(&r)).is_some() { kept.insert((kind, target)); }
+                        else { lost.insert((kind, target)); }
+                    }
+                    None
+                });
                 let built_on = self.references_of(item.id).into_iter().any(|(kind, other)| {
+                    if kept.contains(&(kind, other)) && !lost.contains(&(kind, other)) { return false; }
                     if kind == Reference::CylinderEnd && gone.contains(&other) { measured.insert(item.id); }
                     if kind.needs_body() { whole(&gone, other) } else { gone.contains(&other) }
                 });
@@ -437,6 +474,22 @@ impl Document {
             let stock = item.stock_input().unwrap();
             if !work.splice_source(id) { return Err(format!("{} could not be removed", item.name)); }
             if plan.selected.contains(&id) { survivors.push(stock); }
+        }
+        // What stood on a face of an Intersect's operand that stays now stands on that operand,
+        // as when the Intersect alone is deleted (`surviving_operand`).
+        let repointed: Vec<super::Item> = work.items.iter().filter(|i| !gone.contains(&i.id)).filter_map(|item| {
+            let mut item = item.clone();
+            let mut changed = false;
+            item.repoint_supports(|_, target, name| {
+                let to = gone.contains(&target).then(|| work.surviving_operand(target, name, &|r| gone.contains(&r))).flatten();
+                changed |= to.is_some();
+                to
+            });
+            changed.then_some(item)
+        }).collect();
+        for item in repointed {
+            let slot = work.items.iter_mut().find(|i| i.id == item.id).unwrap();
+            slot.kind = item.kind;
         }
         work.remember_removed_names(&gone);
         work.items.retain_mut(|item| {

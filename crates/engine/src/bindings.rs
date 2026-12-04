@@ -76,6 +76,16 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
     let hits = (literal.next(),literal.next());
+    // A piece told from the rest of its face only by a border of the face's own name (the blend
+    // of a finish, which takes the name of the face it rounds) is the whole face once that
+    // blend is gone: the face reunites, as Delete's table holds (a face's piece borders do not
+    // count). Only a face that is whole again, the one face of that name, answers (delete6).
+    if hits.0.is_none() && !name.ends.is_empty() && name.ends.iter().flatten().all(|f| name.faces.contains(f)) {
+        let mut whole = candidates();
+        if let (Some((i, p)), None) = (whole.next(), whole.next()) {
+            if p.ends.is_empty() { return Ok(i); }
+        }
+    }
     match hits {
         (Some((i,_)),None) => return Ok(i),
         (None,_) if !name.ends.is_empty() => {
