@@ -1,0 +1,79 @@
+//! A point placed on a curve is tied to it (N-093). The document decides where the point goes
+//! and which curves it is tied to (`Document::sketch_place_on`, N-095); the window asks for the
+//! hover and the click, lights what it was told and names it.
+use solid_engine::P2;
+pub use solid_model::{PlacedOn as OnCurve, SketchTie as Tie};
+
+/// The words for the status: "on Line 3", "on the centreline Line 1", "on the Horizontal axis".
+fn words_of(doc: &solid_model::Document, id: solid_model::ItemId, on: &OnCurve) -> String {
+    words(doc, id, on)
+}
+
+pub fn words(doc: &solid_model::Document, id: solid_model::ItemId, on: &OnCurve) -> String {
+    doc.sketch_tie_words(id, on).unwrap_or_default()
+}
+
+impl crate::State {
+    /// Let go a dragged point over curves (N-093): the document moves it and ties it there
+    /// only if it moved and reached the place (N-095). The words are written once the sketch is
+    /// as it will be saved, so the count of freedom is the count after the tie.
+    pub(crate) fn drop_point_on(&mut self, on: OnCurve) -> Option<String> {
+        use solid_model::Dropped;
+        let e = self.editor.as_mut()?;
+        let Some(crate::dimensions::Drag::Point(d)) = e.drag.take() else { return None };
+        let id = e.id;
+        let name = crate::features::sketch(&self.doc, id)?.point_name(d.point);
+        let free = self.doc.sketch_state(id).is_some_and(|s| s.free_points.contains(&d.point));
+        let ties = on.ties.clone();
+        let drop = |doc: &mut solid_model::Document| if free {
+            doc.sketch_drop_point(id, d.point, d.target, &ties)
+        } else {
+            Ok(Dropped::Unmoved)
+        };
+        let result = match self.display_pose(id) {
+            Some(pose) => self.doc.edit_on_part(id, Some(&pose), drop),
+            None => drop(&mut self.doc),
+        };
+        let message = match result {
+            Err(reason) => reason,
+            Ok(Dropped::Unmoved) if !free => format!("{name} is fully constrained"),
+            Ok(Dropped::Unmoved) => "Point unchanged".into(),
+            Ok(Dropped::Moved { reached, tied, refused }) => {
+                let at = crate::features::sketch(&self.doc, id).and_then(|s| crate::dimensions::lookup(&s.points, d.point)).unwrap_or(d.target);
+                let n = crate::show_number;
+                let mut words = format!("{name} at ({}, {})", n(at[0]), n(at[1]));
+                if !reached { words.push_str(", as far as the constraints allow"); }
+                if tied > 0 { words.push_str(&format!(", {}", words_of(&self.doc, id, &on))); }
+                if let Some(reason) = refused {
+                    words.push_str(&format!(". The point is not tied to the curve it was dropped on: {}", reason.trim_end_matches('.')));
+                }
+                words
+            }
+        };
+        Some(crate::dimensions::with_state(&self.doc, id, message))
+    }
+
+    /// The tie a dragged point would get where it is let go (N-093), with `raw` the pointer
+    /// and `grid` the place the grid snap gives it.
+    pub(crate) fn on_curve_for_drag(&self, raw: P2, grid: P2, reach: f64, snap: solid_viewport::Snap) -> Option<OnCurve> {
+        if snap != solid_viewport::Snap::Grid { return None; }
+        let e = self.editor.as_ref()?;
+        let Some(crate::dimensions::Drag::Point(d)) = &e.drag else { return None };
+        let pose = self.display_pose(e.id);
+        self.doc.sketch_place_on(e.id, pose.as_deref(), raw, grid, reach, Some(d.point))
+    }
+
+    /// The tie the active tool's next click would make at `raw` (the pointer on the plane),
+    /// `grid` (where the grid snap puts it) within `reach`; none when the click does not place
+    /// a point, lands on a point, or is placed free.
+    pub(crate) fn on_curve_at(&self, raw: P2, grid: P2, reach: f64, snap: solid_viewport::Snap) -> Option<OnCurve> {
+        if snap != solid_viewport::Snap::Grid { return None; }
+        let e = self.editor.as_ref()?;
+        if !e.drawing.next_click_places_point() { return None; }
+        let pose = self.display_pose(e.id);
+        self.doc.sketch_place_on(e.id, pose.as_deref(), raw, grid, reach, None)
+    }
+}
+
+#[cfg(test)]
+mod tests;

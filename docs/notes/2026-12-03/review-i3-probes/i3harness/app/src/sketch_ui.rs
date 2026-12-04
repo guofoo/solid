@@ -1,0 +1,637 @@
+//! The window adapter for the sketch tools. A pointer move remeshes only the rubber band.
+use super::*;
+pub(crate) mod picking;
+use features::{sketch, sketch_plane};
+use solid_engine::{Outline, Profile};
+use solid_viewport::{math::M34, SceneSketch, SketchLook};
+
+/// How a person keeps a point placed on a curve free of it (N-093).
+const ON_CURVE_KEY: &str = "; hold Alt to place it free";
+
+pub(super) fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: SketchLook) -> Option<SceneSketch> {
+    #[cfg(test)]
+    sketch_presentation::DRAW_OUTLINES.set(sketch_presentation::DRAW_OUTLINES.get() + profile.outlines.len());
+    let mesh = solid_engine::sketch_mesh(profile, plane).ok()?;
+    Some(SceneSketch {
+        id,
+        matrix,
+        look,
+        points: Arc::default(),
+        lines: Arc::new(mesh.lines),
+        fill_positions: Arc::new(mesh.fill_positions),
+        fill_indices: Arc::new(mesh.fill_indices),
+    })
+}
+
+pub(super) fn loose_geometry(id: ItemId, sk: &solid_model::Sketch, matrix: M34, geometry: impl FnOnce() -> solid_engine::SketchGeometry) -> Vec<SceneSketch> {
+    let outlined: std::collections::HashSet<_> = sk.outlines.iter().flat_map(|(_, ring)| ring).copied().collect();
+    let mut loose = sk.curves.iter().filter(|(id, _)| !outlined.contains(id)).peekable();
+    let (ends, branches) = sk.outline_marks();
+    let free = sk.free_points();
+    if loose.peek().is_none() && branches.is_empty() && free.is_empty() { return Vec::new(); }
+    let g = geometry();
+    let (u, v, _) = solid_engine::plane_axes(sk.plane);
+    let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
+    let mut lines = [Vec::new(), Vec::new()];
+    for &(curve, _) in loose {
+        if sk.datum_axis(curve).is_some() { continue; }
+        if let Ok(edges) = g.curve_segments(curve) {
+            lines[usize::from(sk.is_construction(curve))].extend(edges.into_iter().map(|edge| edge.map(vertex)));
+        }
+    }
+    let mut pieces = Vec::new();
+    for (edges, look) in lines.into_iter().zip([SketchLook::Idle, SketchLook::Construction]) {
+        if !edges.is_empty() {
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::new(edges), points: Arc::default(),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    // Free-standing points are hole positions: shown as dots where the sketch is shown.
+    let free: Vec<_> = free.iter().map(|(id, _)| *id).collect();
+    for (ids, look) in [(ends, SketchLook::OpenEnd), (branches, SketchLook::Junction), (free, SketchLook::Idle)] {
+        if !ids.is_empty() {
+            let points = ids.iter().filter_map(|&p| dimensions::lookup(&g.points, p).map(vertex)).collect();
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::default(), points: Arc::new(points),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    pieces
+}
+
+impl App {
+    pub(super) fn sync_sketch_tools(&mut self, cx: &mut Cx) {
+        self.sync_pattern_fields(cx);
+        let Some(e) = &self.s.editor else { self.sync_pick_command(cx); return; };
+        let arc = e.drawing.arc_armed();
+        let sizing_line = e.drawing.takes_line_size();
+        let caption = if sizing_line { "Length / angle" } else if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        let hint = if sizing_line { "20 or 20 45deg" } else { "40 20 or 12.5" };
+        if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
+        self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
+        for (path, tool) in [
+            (ids!(sketch_trim), SketchTool::Trim),
+            (ids!(sketch_point), SketchTool::Point),
+            (ids!(sketch_dimension), SketchTool::Dimension),
+            (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
+            (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
+            (ids!(sketch_circle), SketchTool::Circle), (ids!(sketch_centreline), SketchTool::Centreline),
+            (ids!(sketch_slot), SketchTool::Slot), (ids!(sketch_path), SketchTool::Path), (ids!(sketch_pick), SketchTool::Pick),
+        ] {
+            self.ui.button(cx, path).set_open_with(cx, !arc && e.drawing.tool == tool, Animate::No);
+        }
+        self.ui.button(cx, ids!(sketch_arc)).set_open_with(cx, arc, Animate::No);
+        self.sync_pick_command(cx);
+    }
+
+    pub(super) fn refresh_constraint_rows(&self, cx: &mut Cx, rows: &[(u32, String)]) {
+        let container = self.ui.view(cx, ids!(constraint_rows));
+        container.set_visible(cx, !rows.is_empty());
+        let Some(mut view) = container.borrow_mut() else { return };
+        let mut old: std::collections::HashMap<_, _> = view.children.drain(..).collect();
+        for (k, text) in rows {
+            let id = LiveId(u64::from(*k));
+            let row = old.remove(&id).unwrap_or_else(|| {
+                cx.with_vm(|vm| WidgetRef::script_from_value(vm, self.constraint_row.as_object().into()))
+            });
+            row.set_text(cx, text);
+            view.children.push((id, row));
+        }
+        cx.widget_tree_mark_dirty(view.widget_uid());
+    }
+    pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)>) {
+        if self.hold_input(deferred_input::After::Label(id, additive, plane_hit)) { return; }
+        if self.pick_driving_dimension(cx, id) { return; }
+        let Ok(k) = u32::try_from(id) else { return };
+        let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
+            Ok(message) => message,
+            Err(reason) => { self.status(cx, reason); return; }
+        };
+        let e = self.s.editor.as_mut().unwrap();
+        if e.drawing.tool != SketchTool::Pick {
+            self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+            e.drawing.choose(SketchTool::Pick);
+        }
+        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        self.status(cx, &message);
+        self.document_changed(cx);
+    }
+    pub(super) fn queue_sketch_hint(&mut self, cx: &Cx, summary: &str, suffix: &str) {
+        let Some(query) = self.s.sketch_face_query.take() else { return };
+        let Some(prefix) = summary.strip_suffix(features::BODY_HINT) else { return };
+        let message = format!("{prefix}{}{suffix}", features::FACE_HINT);
+        let (send, ready) = std::sync::mpsc::channel();
+        self.pending_sketch_hint = Some((self.s.doc.revision(), ready));
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(query.on_face().then_some(message)).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
+    pub(super) fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
+        self.status(cx, message);
+        if let Some(id) = finished {
+            self.queue_sketch_hint(cx, message, "");
+            if let Some(s) = self.s.doc.sketch_state(id) {
+                let state = dimensions::state_note(&self.s.doc, id);
+                let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());
+                let note = if s.freedom > 0 && can_extrude {
+                    format!("An under-constrained sketch can still be extruded. {state}")
+                } else {
+                    state
+                };
+                self.ui.label(cx, ids!(sketch_status)).set_text(cx, &note);
+                self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, true);
+                self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
+            }
+        }
+    }
+    pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
+        if self.begin_sketch_picks(cx, command) { return; }
+        let finishing = self
+            .s
+            .editor
+            .as_ref()
+            .filter(|_| matches!(command, SketchCommand::Finish))
+            .map(|e| e.id);
+        let revision = self.s.doc.revision();
+        let was_editing = self.s.editor.is_some();
+        if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
+            if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
+        }
+        let pending_copy = self.s.editor.as_mut().and_then(|e| e.pending_copy.take());
+        if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension))
+            && self.s.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.is_empty()) {
+            return self.sketch_command(cx, SketchCommand::Tool(SketchTool::Dimension));
+        }
+        let message = match command {
+            SketchCommand::New(plane) => self.s.new_sketch(plane),
+            SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
+            SketchCommand::Part(action) => self.s.part_command(action),
+            SketchCommand::Edit => self.s.edit_sketch(),
+            SketchCommand::Finish => self.s.finish_sketch(),
+            SketchCommand::Copy(tool) => self.open_sketch_copy(cx, tool, pending_copy),
+            SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool, pending_copy == Some(tool)),
+            SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
+            SketchCommand::Arc => {
+                let Some(e) = &mut self.s.editor else { return };
+                if !e.drawing.arc_armed() {
+                    self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                }
+                e.picked.clear();
+                e.drawing.arc();
+                e.drawing.status()
+            }
+            SketchCommand::Tool(tool) => {
+                let Some(e) = &mut self.s.editor else { return };
+                let tool = if tool == SketchTool::Trim && e.drawing.tool == tool { SketchTool::Pick } else { tool };
+                if e.drawing.tool != tool || e.drawing.arc_armed() {
+                    self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                }
+                e.source_picks.clear();
+                e.choosing_reference = false;
+                e.drawing.choose(tool);
+                e.picked.clear();
+                e.drawing.status()
+            }
+            SketchCommand::Sections(command) => self.s.start_sections(command),
+            SketchCommand::Feature(feature) => self.s.make_feature(feature),
+        };
+        if was_editing && self.s.editor.is_none() && self.s.selection.len() == 1 {
+            if let SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft)) = command {
+                self.begin_feature_pick(cx, crate::commands::picking::FeaturePicker::Sections(tool));
+                return;
+            }
+        }
+        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
+            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {
+                self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                self.refresh_sketches(cx);
+                self.sync_sketch_tools(cx);
+            }
+            self.status(cx, &message);
+            return;
+        }
+        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        self.sketch_status(cx, &message, finishing);
+        self.document_changed(cx);
+    }
+
+    pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
+            let world=self.s.sketch_matrix(id);
+            let prepared = self.prepared_dimension_display.take().filter(|d| d.id == id);
+            let inputs = prepared.is_none().then(|| {
+                let geometry = self.s.display_geometry(id).unwrap();
+                let share_fill = self.s.editor.as_ref().unwrap().drag.is_none() && !solid_engine::sketch_trace::reference();
+                let committed = share_fill.then(|| self.s.display_profile(id)).flatten();
+                (geometry, committed)
+            });
+            let e=self.s.editor.as_mut().unwrap();
+            let revision = self.s.doc.revision();
+            let sk = sketch(&self.s.doc, e.id).unwrap();
+            let (display, readout) = if let Some(prepared) = prepared {
+                e.angle_corners = Some((revision, prepared.corners));
+                self.sketch_fill = prepared.fill;
+                (prepared.display, prepared.readout)
+            } else {
+                let (geometry, committed) = inputs.unwrap();
+                if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
+                    e.angle_corners = Some((revision, geometry.angle_guide_reversals()));
+                }
+                let corners = &e.angle_corners.as_ref().unwrap().1;
+                let fill = (!solid_engine::sketch_trace::reference()).then_some(&mut self.sketch_fill);
+                let draw = |g, solved, profile| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners, profile, fill);
+                let display = match &e.drag {
+                    Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved, None),
+                    _ => draw(&geometry, self.s.doc.sketch_state(e.id).unwrap(), committed.as_ref()),
+                };
+                let readout = committed.map(|profile| combine::sketch_area_note(&profile, display.area));
+                (display, readout)
+            };
+            if let Some(text) = readout {
+                self.s.sketch_readout.replace(Some((revision, e.id, text)));
+            }
+            self.committed_sketches.retain(|piece| piece.id != e.id);
+            self.committed_sketches.extend(display.pieces);
+            if !e.source_picks.is_empty(){
+                let (u,v,_)=solid_engine::plane_axes(sk.plane);
+                let vertex=|p:solid_engine::P2| std::array::from_fn(|i|(p[0]*u[i]+p[1]*v[i]) as f32);
+                let lines=e.source_picks.iter().flat_map(|e|e.trace.windows(2).map(|w|[vertex(w[0]),vertex(w[1])])).collect();
+                self.committed_sketches.push(SceneSketch{id:e.id,matrix:world,look:SketchLook::Preview,lines:Arc::new(lines),
+                    points:Default::default(),fill_indices:Default::default(),fill_positions:Default::default()});
+            }
+            viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
+        } else {
+            self.sketch_fill = Default::default();
+            self.refresh_measure_overlay(cx);
+            return;
+        }
+        self.show_preview(cx);
+    }
+    pub(super) fn refresh_sketches(&mut self, cx: &mut Cx) {
+        let s = &self.s;
+        let presentation = &mut self.sketch_presentation;
+        presentation.retain(&s.doc);
+        let mut pieces = Vec::new();
+        for item in s
+            .doc
+            .sketches()
+            .filter(|item| !s.editor.as_ref().is_some_and(|e| e.id == item.id))
+        {
+            let Some(look) = s.sketch_look(item.id) else { continue };
+            let sketch = sketch(&s.doc, item.id).unwrap();
+            let matrix = s.sketch_matrix(item.id);
+            if sketch_presentation::large(sketch) {
+                pieces.extend(presentation.idle(s, item.id, sketch, matrix));
+            } else if let Some(profile) = s.display_profile(item.id) {
+                pieces.extend(scene_sketch(item.id, sketch.plane, matrix, &profile, look));
+                pieces.extend(loose_geometry(item.id, sketch, matrix, || s.display_geometry(item.id).unwrap()));
+            }
+        }
+        self.committed_sketches = pieces;
+        self.refresh_edited_sketch(cx);
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let frame = self.s.editor.as_ref().and_then(|e| {
+            Some((e.id, sketch_plane(
+                self.s.sketch_matrix(e.id),
+                sketch(&self.s.doc, e.id)?.plane,
+            )))
+        });
+        if frame != self.sketch_frame {
+            if let Some((id, plane)) = frame {
+                if self.sketch_frame.is_some_and(|(old, _)| old == id) {
+                    viewport.update_sketch_plane(cx, plane);
+                } else {
+                    viewport.enter_sketch(cx, plane);
+                }
+            } else {
+                viewport.leave_sketch(cx)
+            }
+            self.sketch_frame = frame;
+        }
+        let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
+        let dimension = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension);
+        let gathering = self.s.editor.as_ref().is_some_and(|e| e.gathering_picks());
+        viewport.set_free_placement(cx, self.s.editor.is_some());
+        viewport.set_label_picking((picking || dimension) && !gathering || self.inspector.is_some());
+        viewport.set_projected_sketch_picking(dimension || gathering && picking);
+        viewport.set_point_dragging(cx, picking && !gathering);
+        self.update_snap_points(cx);
+    }
+    fn show_preview(&self, cx: &mut Cx) {
+        let mut sketches = self.committed_sketches.clone();
+        if let Some(e) = &self.s.editor {
+            if let Some(sk) = sketch(&self.s.doc, e.id).filter(|_| e.drawing.in_progress()) {
+                sketches.extend(scene_sketch(
+                    e.id,
+                    sk.plane,
+                    self.s.sketch_matrix(e.id),
+                    &e.drawing.preview(),
+                    SketchLook::Preview,
+                ));
+            }
+            if let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) {
+                sketches.extend(self.lit_curves(e.id, sk, on));
+            }
+        }
+        self.ui.solid_viewport(cx, ids!(viewport)).set_sketches(cx, sketches);
+    }
+    /// The curves a point would be tied to, drawn as picked: a sketch axis across the sketch.
+    fn lit_curves(&self, id: ItemId, sk: &solid_model::Sketch, on: &sketch_tools::on_curve::OnCurve) -> Option<SceneSketch> {
+        use sketch_tools::on_curve::Tie;
+        let g = self.s.display_geometry(id)?;
+        let (u, v, _) = solid_engine::plane_axes(sk.plane);
+        let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
+        let span = g.points.iter().flat_map(|(_, p)| p.map(f64::abs)).fold(on.at[0].abs().max(on.at[1].abs()) + 10., f64::max) * 1.1;
+        let mut lines = Vec::new();
+        for &tie in &on.ties {
+            match tie {
+                Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
+                Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
+            }
+        }
+        Some(SceneSketch { id, matrix: self.s.sketch_matrix(id), look: SketchLook::Preview, lines: Arc::new(lines),
+            points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+    }
+    pub(super) fn update_snap_points(&self, cx: &mut Cx) {
+        if let Some(e) = &self.s.editor {
+            let mut points=e.snap_points(&self.s.doc);
+            if e.drag.is_none() {
+                if let Some(pose)=self.s.display_pose(e.id) {
+                    let sk = sketch(&self.s.doc, e.id).unwrap();
+                    for (v, (_, p)) in points.iter_mut().zip(pose.points.iter().filter(|(id, _)| !sk.is_datum_point(*id))) {
+                        *v = *p;
+                    }
+                }
+            }
+            if let Some(s)=self.s.part_sketches.get(&e.id) {
+                for p in s.edges.iter().filter_map(|e|e.curve).flat_map(|c|c.ends().into_iter().flatten().chain(c.center())) {
+                    if !points.contains(&p) {points.push(p);}
+                }
+            }
+            self.ui
+                .solid_viewport(cx, ids!(viewport))
+                .set_snap_points(cx, points);
+        }
+    }
+    pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
+        let held = self.input_is_held();
+        let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
+            return;
+        };
+        e.drawing.hover(point);
+        let status = e.drawing.status();
+        let status = self.on_curve_status(status);
+        if !held { self.status(cx, &status); }
+        self.show_preview(cx);
+    }
+    /// The tool's words, with the curve the next point will be tied to and the key that
+    /// places it free (N-093).
+    pub(super) fn on_curve_status(&self, status: String) -> String {
+        let Some(e) = &self.s.editor else { return status };
+        let Some(on) = e.on_curve.as_ref() else { return status };
+        let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+        format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
+    }
+    /// The curve under the pointer has changed: light it, and name it before the first click
+    /// of a tool too. `was` says a curve was named before, so the tool's words come back.
+    pub(super) fn show_on_curve(&mut self, cx: &mut Cx, was: bool) {
+        let Some(e) = &self.s.editor else { return };
+        // Off the curve, the tool's words come back only in place of the words said for it.
+        let ours = was && self.ui.label(cx, ids!(status)).text().ends_with(ON_CURVE_KEY);
+        if !e.drawing.in_progress() && !self.input_is_held() && (e.on_curve.is_some() || ours) {
+            let status = self.on_curve_status(e.drawing.status());
+            self.status(cx, &status);
+        }
+        self.show_preview(cx);
+    }
+    pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
+        self.s.begin_interaction(Interaction::Canvas);
+        let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
+        let Some(e) = &mut self.s.editor else { return };
+        let message = match effect {
+            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
+                // In a large sketch the drawing and its ties are solved on the sketch worker,
+                // as a dimension edit is (N-095); input is held until the answer.
+                if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
+                    let id = e.id;
+                    let mut drawing = Box::new(e.drawing.clone());
+                    self.spawn_sketch_edit(cx, id, None, None, move |doc| {
+                        let message = match pose {
+                            Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
+                            None => drawing.commit(doc, id, effect),
+                        };
+                        (message, Some(drawing))
+                    });
+                    return;
+                }
+                if let Some(pose)=pose {
+                    self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
+                } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
+            }
+            Effect::Trim(at, reach) => {
+                let answer = self.s.trim_at(at, reach);
+                format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+            }
+            Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
+            Effect::Delete => self.s.delete_sketch_picks(),
+            Effect::Preview => {
+                let status = e.drawing.status();
+                self.status(cx, &status);
+                self.refresh_title(cx);
+                self.show_preview(cx);
+                self.sync_sketch_tools(cx);
+                self.update_snap_points(cx);
+                return;
+            }
+            Effect::Say(message) => {
+                self.status(cx, &message);
+                self.refresh_title(cx);
+                self.show_preview(cx);
+                self.sync_sketch_tools(cx);
+                self.update_snap_points(cx);
+                return;
+            }
+        };
+        self.sketch_status(cx, &message, None);
+        self.document_changed(cx);
+    }
+    pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
+        if self.hold_input(deferred_input::After::SketchKey(key, alt)) { return true; }
+        if self.s.editor.is_none() && self.feature_pick_key(cx, key) { return true; }
+        if key == KeyCode::Escape && (self.cancel_sketch_picks(cx) || self.cancel_sketch_pattern(cx)) { return true; }
+        if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) {
+            if self.apply_sketch_picks(cx) { return true; }
+            if let Some(tool @ (sketch_copies::CopyTool::Row | sketch_copies::CopyTool::Ring)) =
+                self.s.editor.as_ref().and_then(|e| e.pending_copy)
+            {
+                self.sketch_command(cx, SketchCommand::ApplyPattern(tool));
+                return true;
+            }
+        }
+        if key == KeyCode::Escape && self.cancel_dimension_tool(cx) { return true; }
+        let Some(e) = &mut self.s.editor else { return false };
+        if key == KeyCode::KeyA {
+            return self.command(cx, Command::Sketch(SketchCommand::Arc));
+        }
+        if e.drag.is_some() || e.drawing.tool == SketchTool::Dimension {
+            return false;
+        }
+        let effect = match key {
+            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {
+                e.choosing_reference = false;
+                e.source_picks.clear();
+                e.picked.clear();
+                self.refresh_panels(cx);
+                self.refresh_edited_sketch(cx);
+                Effect::Say("Picks cleared".into())
+            }
+            KeyCode::Escape => {
+                let effect = e.drawing.escape();
+                self.refresh_sketches(cx);
+                effect
+            },
+            KeyCode::Backspace => e.drawing.backspace(),
+            KeyCode::Delete => Effect::Delete,
+            KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.close_with(alt),
+            _ => return false,
+        };
+        self.drawing_effect(cx, effect);
+        true
+    }
+
+    /// Start numeric entry without taking the pointer off the intended heading.
+    pub(super) fn start_line_entry(&self, cx: &mut Cx, text: &str) -> bool {
+        if !text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '('))
+            || !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())
+            || !self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size())
+            || self.s.file.is_some() || self.s.confirm_discard.is_some() || self.s.open_elsewhere.is_some() {
+            return false;
+        }
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        input.set_text(cx, text);
+        input.set_key_focus(cx);
+        if let Some(mut field) = input.borrow_mut() { field.move_cursor_text_end(cx, false); }
+        true
+    }
+
+    pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.feature_pick_actions(cx, actions) { return; }
+        if self.ui.button(cx, ids!(sketch_pick_apply)).clicked(actions) && self.apply_sketch_picks(cx) { return; }
+        if self.ui.button(cx, ids!(sketch_pick_cancel)).clicked(actions) && self.cancel_sketch_picks(cx) { return; }
+        if self.sketch_pattern_actions(cx, actions) { return; }
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        if input.escaped(actions) && self.cancel_sketch_picks(cx) { return; }
+        if input.returned(actions).is_some() && self.apply_sketch_picks(cx) { return; }
+        let Some(e) = &mut self.s.editor else { return; };
+        if let Some((text, modifiers)) = input.returned(actions) {
+            if let Some(tool) = e.pending_copy {
+                self.sketch_command(cx, SketchCommand::Copy(tool));
+                return;
+            }
+            let effect = e.drawing.typed(&text);
+            e.drawing.record_return(modifiers.alt);
+            if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview) {
+                input.set_text(cx, "");
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            }
+            self.drawing_effect(cx, effect);
+        } else if input.escaped(actions) {
+            e.pending_copy = None;
+            input.set_text(cx, "");
+            self.sync_pattern_fields(cx);
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        }
+    }
+}
+
+pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+    let mut fields = params(item,None);
+    if matches!(item.kind,solid_model::Kind::Mirror {..}) {
+        if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
+    }
+    fields
+}
+
+pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<(&'static str, String)> {
+    use solid_model::Kind;
+    if let Some(o) = picked {
+        return match o {
+            Outline::Rect { center, size } => vec![
+                ("Centre u", show_number(center[0])),
+                ("Centre v", show_number(center[1])),
+                ("Width", show_number(size[0])),
+                ("Height", show_number(size[1])),
+            ],
+            Outline::Circle { center, radius } => vec![
+                ("Centre u", show_number(center[0])),
+                ("Centre v", show_number(center[1])),
+                ("Diameter", show_number(*radius * 2.)),
+            ],
+            Outline::Path { .. } => vec![("Corners", sketch_tools::path_text(o))],
+        };
+    }
+    match &item.kind {
+        Kind::Shape(shape) => shape
+            .params()
+            .into_iter()
+            .map(|(caption, v)| (caption, show_number(v)))
+            .collect(),
+        Kind::Fillet { radius, .. } => vec![("Radius", show_number(*radius))],
+        Kind::Chamfer { size, .. } => vec![("Size", show_number(*size))],
+        Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
+        Kind::Hole { diameter, depth, to_next, .. } => vec![
+            ("Diameter", show_number(*diameter)),
+            ("Depth", if *to_next { super::finish::UP_TO_NEXT.into() } else { depth.map(show_number).unwrap_or_else(|| super::finish::THROUGH_ALL.into()) }),
+        ],
+        Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(item),
+        Kind::Plane(plane) => super::planes::params(plane),
+        Kind::Extrude { height, draft, .. } => vec![("Depth", show_number(height.abs())), ("Draft", show_number(*draft))],
+        Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
+        _ => Vec::new(),
+    }
+}
+
+fn typed_outlines(doc: &Document, id: ItemId, sk: &solid_model::Sketch) -> Vec<(solid_model::OutlineId, Outline)> {
+    sk.outlines
+        .iter()
+        .filter_map(|(key, _)| Some((*key, doc.sketch_outline(id, *key)?)))
+        .collect()
+}
+
+impl Editor {
+    pub fn snap_points(&self, doc: &Document) -> Vec<solid_engine::P2> {
+        let sk = sketch(doc, self.id).unwrap();
+        // Keep the point IDs in the document's order, including the moving point.
+        // The viewport excludes that one index while snapping a drag.
+        let (positions, outlines) = match &self.drag {
+            Some(dimensions::Drag::Point(d)) => {
+                let outlines = sk
+                    .outlines
+                    .iter()
+                    .filter_map(|(key, curves)| {
+                        let pose = d.preview.outline(curves).ok()?;
+                        Some((*key, pose))
+                    })
+                    .collect();
+                (&d.preview.points, outlines)
+            }
+            _ => (&sk.points, typed_outlines(doc, self.id, sk)),
+        };
+        let mut points: Vec<_> = positions.iter().filter(|(id, _)| !sk.is_datum_point(*id)).map(|(_, p)| *p).collect();
+        if !points.contains(&[0.; 2]) { points.push([0.; 2]); }
+        for p in self
+            .drawing
+            .snaps(&outlines)
+            .into_iter()
+            .chain(self.face_snaps.iter().copied())
+        {
+            if !points.contains(&p) {
+                points.push(p);
+            }
+        }
+        points
+    }
+}
