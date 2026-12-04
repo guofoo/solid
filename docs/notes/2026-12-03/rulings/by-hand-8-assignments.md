@@ -28,3 +28,27 @@ Running at 18:50, five in all: the third pass of review I (Codex, since 17:55),
 The architect checked one thing before ruling: the clamp's saved bore circle is exactly
 radius 10 at (0, 14) (`by-hand-8/parts/clamp-built.solid`), so the bore's 0.001 is not the
 sketch solver's tolerance; it is in the body's measure.
+
+## Added at 19:30: the third pass of review I
+
+The review is `../review-i3-second-repairs-and-revolve-cut.md` (Codex, 17:54 to 19:24;
+verdict "withdraw v0.34"; all 22 of the second pass replay as repaired; 18 new confirmed
+findings: three of loss of work, four of wrong geometry or numbers, eleven of wrong
+behaviour). Decision N-100: the tag stays, the record says what v0.34 does, the grade is
+76, and v0.34.1 waits for the repairs, a release check and one hour of the reviewer on
+the acceptance tables. Each finding went to the engineer already at work on that code,
+as a message; the rulings in short.
+
+| Findings | Engineer | Branch, worktree | Ruling |
+| --- | --- | --- | --- |
+| 1, 2, 10 (a cancelled Plane, a Revolve's axis question left, a worker's refusal, or Use Pick switched to Plane: the pick stays selected and Delete removes it) | Claude, who wrote the picks' mechanism | `fixh3`, `.worktrees/v017` (started 19:28) | What the person selected and what a tool has picked are two things; a visit runs from the press to its end by any exit and its questions are part of it; one function ends a visit; the test is a table generated from the lists of tools, stages and exits, by saved bytes |
+| 3, 4, 9 (a Loft's sketches deleted unnamed; a nested cutter's delete moves a Hole 4 mm; a projection re-pointed to the wrong survivor) | Claude, `delete3` (running) | `.worktrees/v016` | One plan prints every receipt; each entry of the table is tested by every route to it and on what is observed to go, stay and move; one function chooses the survivor |
+| 8 (after a Revolve Cut about the sketch's own axis the sketch cannot be edited: the allocator is not committed) | Claude, `revcut2` (running) | `.worktrees/v019` | A transactional commit copies the whole of what it prepared, by one function |
+| 5, 13 (the bound too small on crossed drills, far too large on flat stock), and a test with a fixed 120 seconds | Claude, `digits3` (running) | `.worktrees/fixhist` | The bound is measured per kind of inexactness; the test compares the rendered numeral with closed forms |
+| 6, 14 (Take Away Lost removes a good edge while only a preview is drawn; a Finish on an approximate body drops an untouched edge's name), with the by-hand session's "2 edges, 2 lost" | Claude, who wrote `edges2` | `edges3`, waits for a place | "Lost" is decided only on the exact body, by the resolution the build uses; while only a preview is drawn Edges says it is checking; a commit never erases a name it was not told to remove |
+| 7 (a point clicked on a crossing is put on a grid point beside it and tied to other lines) | Claude, who wrote the ties | waits for a place | What the status names before the click is what is saved: the grid never overrules a tie the status has named |
+| 11, 12 (the status counts ten waiting where the tree shows twelve; two parts with one heading) | Claude, who wrote the status and the names | waits for a place | One count, from the rows; every heading that is made goes through the one check |
+| 15, 16, 17, 18 (a demo's helper that ends it early; spellings that pass the three guards) | nobody | | Not taken further (N-100); `docs/ARCHITECTURE.md` now says what the guards hold |
+
+Running at 19:30, five in all: `revcut2`, `delete3`, `digits3`, `fixh3` (Claude),
+`sketch8` (Codex). Load 18 at 19:27.

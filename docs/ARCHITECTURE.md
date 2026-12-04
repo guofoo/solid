@@ -97,9 +97,16 @@ found, by kind, is in `docs/notes/2026-12-03/reports/seam-list.md`; what is left
 pattern defaults and field bounds, Delete over a whole selection, and the tolerances for a
 repair's face.
 
-What the source guards hold, and what they do not (as of v0.33.19, after two reviews
+What the source guards hold, and what they do not (as of v0.34, after three reviews
 injected violations: the first found each guard catching one form in seven, the second
-found two of them reading only some files and stopping at a comment or a line break).
+found two of them reading only some files and stopping at a comment or a line break, the
+third found spellings that still pass). **They are nets against what a colleague writes
+by accident, not against someone writing to get past them, and they are not taken
+further (decision N-100).** Known to pass all three: a name imported under another name
+(`Duration as D`, `sleep as pause`), a raw identifier (`m.r#face_names`), a comparison
+in parentheses, a string escape written with an underscore (`\u{2_f}`), and a workspace
+whose `members` are not on one line; and a second use of an allowed literal in a file
+that is on a guard's list of allowed places.
 All three source guards read through one walk, `tests::sources`: every Rust file of the
 repository but those under `vendor/`, `docs/`, `target/` and hidden folders, with
 comments taken out and a statement's lines joined, so a new crate is read without being
@@ -128,7 +135,9 @@ listed, and every workspace member must be among what was read.
 - `tests::demo_lines`: every demo script and every helper under `demos/lib/` prints the
   agreed last line only through `demo_passed`, and every demo ends with it;
   `demos/manual`, which is run by hand and raises real file panels, is the one exception
-  it names.
+  it names. It reads the source: it does not prove that the last line of the source ran.
+  A helper that calls `demo_passed` before the caller's last check, or a child in the
+  background that prints the line, ends the demo as passed.
 
 Each guard has a self-test that gives it the forbidden forms as text. A guard is a net
 with holes of a known shape, not a proof: a review still reads for what it cannot hold.
