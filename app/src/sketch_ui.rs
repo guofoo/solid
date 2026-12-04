@@ -350,10 +350,22 @@ impl App {
             match tie {
                 Tie::Curve(curve) => lines.extend(g.curve_segments(curve).ok()?.into_iter().map(|edge| edge.map(vertex))),
                 Tie::Axis(axis) => lines.extend(axis.line().map(|line| line.map(|p| vertex(p.map(|x| x * span))))),
+                // An edge of the part: its projected line, as the part snap draws it.
+                Tie::Edge(i, solid_model::EdgeAnchor::Curve) => {
+                    if let Some(support) = self.s.part_sketches.get(&id) {
+                        let (index, _) = support.part_edges();
+                        if let Some(edge) = index.get(i).and_then(|&k| support.edges.get(k)) {
+                            lines.extend(edge.trace.windows(2).map(|w| [vertex(w[0]), vertex(w[1])]));
+                        }
+                    }
+                }
+                // A point, the origin, an end of an edge: the place itself is lit below.
+                Tie::Point(_) | Tie::Origin | Tie::Edge(..) => {}
             }
         }
+        // The place the point will be saved at, lit as the status names it.
         Some(SceneSketch { id, matrix: self.s.sketch_matrix(id), look: SketchLook::Preview, lines: Arc::new(lines),
-            points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+            points: Arc::new(vec![vertex(on.at)]), fill_positions: Arc::default(), fill_indices: Arc::default() })
     }
     pub(super) fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {
@@ -418,7 +430,7 @@ impl App {
                 if sketch(&self.s.doc, e.id).is_some_and(crate::dimension_edit::large) && !crate::dimension_edit::drawn_here() {
                     let id = e.id;
                     let mut drawing = Box::new(e.drawing.clone());
-                    self.spawn_sketch_edit(cx, id, None, None, move |doc| {
+                    self.spawn_sketch_edit(cx, id, None, move |doc| {
                         let message = match pose {
                             Some(pose) => doc.edit_on_part(id, Some(&pose), |doc| Ok(drawing.commit(doc, id, effect))).unwrap_or_else(|e| e),
                             None => drawing.commit(doc, id, effect),

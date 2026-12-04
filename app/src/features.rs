@@ -528,15 +528,9 @@ impl State {
         }
         let mode = if feature == Feature::Cut { CombineMode::Cut } else { CombineMode::Union };
         if mode == CombineMode::Cut {
-            if let [profile] = self.selection[..] {
-                if self.root_sketch(profile).is_some() && self.doc.sketch_stock(profile).is_none()
-                    && (self.doc.base_plane_sketch_frame(profile).is_some() || self.doc.has_projected_part_references(profile)
-                        || !self.doc.sketch_has_support(profile))
-                {
-                    let draft = self.doc.draft_automatic_cut(profile, self.rollback_body()).and_then(|draft| draft.with_depth(depth));
-                    return self.start_extrusion(mode, draft);
-                }
-            }
+            // The part is chosen by the one rule Revolve Cut uses too (N-093).
+            let draft = self.doc.draft_cut("Extrude Cut", &self.selection, self.rollback_body()).and_then(|draft| draft.with_depth(depth));
+            return self.start_extrusion(mode, draft);
         }
         match self.doc.extrusion_inputs(mode, &self.selection, self.rollback_body()) {
             Err(reason) => return reason,
@@ -557,7 +551,6 @@ impl State {
     /// Revolve Cut: the part Extrude Cut would cut for the same selection, the turn about the
     /// axis Revolve would take, the same checks on the worker (decision N-093).
     fn revolve_cut(&mut self) -> String {
-        let named = |reason: String| reason.replace("an Extrude Cut", "a Revolve Cut").replace("Extrude Cut", "Revolve Cut");
         let Some(profile) = self.selection.iter().copied().find(|&id| self.root_sketch(id).is_some()) else {
             return "For Revolve Cut, select an unused sketch with a closed outline".into();
         };
@@ -565,18 +558,8 @@ impl State {
             return "Revolve Cut needs an axis. Press Revolve Cut to choose one".into();
         };
         self.revolve_chosen = None;
-        let draft = if self.selection.len() == 1 && self.doc.sketch_stock(profile).is_none()
-            && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
-        {
-            self.doc.draft_automatic_cut(profile, self.rollback_body())
-        } else {
-            match self.doc.extrusion_inputs(CombineMode::Cut, &self.selection, self.rollback_body()) {
-                Ok(Some((profile, stock))) => self.doc.draft_extrusion(CombineMode::Cut, stock, profile),
-                Ok(None) => Err("For Extrude Cut, select an unused sketch with a closed outline and a part of its own".into()),
-                Err(reason) => Err(reason),
-            }
-        };
-        let draft = draft.and_then(|draft| draft.with_turn(axis, 360.)).map_err(|reason| outline_error(named(reason)));
+        let draft = self.doc.draft_cut("Revolve Cut", &self.selection, self.rollback_body());
+        let draft = draft.and_then(|draft| draft.with_turn(axis, 360.)).map_err(outline_error);
         self.start_feature_build(Feature::RevolveCut, draft)
     }
 
@@ -1290,3 +1273,7 @@ fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction() 
 #[cfg(test)]
 #[path = "features/revolve_cut_tests.rs"]
 mod revolve_cut_tests;
+
+#[cfg(test)]
+#[path = "features/cut_part_tests.rs"]
+mod cut_part_tests;

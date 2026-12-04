@@ -1,0 +1,32 @@
+from window_common import *
+import shutil
+o2=Path(os.environ['W'])
+src=o2/'face-line.solid';path=o2/'face-line-r2.solid';shutil.copy2(src,path)
+def sk(w):return json.loads(w.save())['items'][0]['sketch']
+def stat(u):return [l.strip()[:260] for l in u.splitlines() if '11,969' in l]
+with opened(path,'face-line-r2') as w:
+    w.press('Sketch 1');w.press('Edit Sketch');w.press('Point')
+    c=w.xy(0,0);cal=[]
+    for dx,dy in [(-120,-80),(120,80),(120,-80)]:
+        x,y=c[0]+dx,c[1]+dy;w.rc('mouse','k=click',f'x={x}',f'y={y}','alt=1','wait=1')
+        p=sk(w)['points'][-1]['at'];cal.append((x,y,p[0],p[1]));w.press('Undo');w.press('Point')
+    (x0,y0,u0,v0),(x1,y1,u1,v1),(x2,y2,u2,v2)=cal
+    det=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0)
+    a=((u1-u0)*(y2-y0)-(u2-u0)*(y1-y0))/det;b=((u2-u0)*(x1-x0)-(u1-u0)*(x2-x0))/det
+    cc=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/det;d=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/det
+    def screen(U,V):
+        D=a*d-b*cc;du,dv=U-u0,V-v0
+        return [round(x0+(d*du-b*dv)/D),round(y0+(-cc*du+a*dv)/D)]
+    print('CAL',cal,'mm/px',(a*a+cc*cc)**.5,flush=True)
+    for target in [(15.0,-15.02),(3.3,-14.6),(-4.13,-14.55),(-2.0,-15.0),(19.9,-14.9)]:
+        xx,yy=screen(*target)
+        def named():
+            w.rc('mouse','k=move',f'x={xx+1}',f'y={yy}','wait=1');w.rc('mouse','k=move',f'x={xx}',f'y={yy}','wait=1');u=w.rc('ui');s=''.join(stat(u))
+            return u if 'goes on' in s else None
+        u=w.until('the hover names a place at %s'%(target,),named);h=stat(u)
+        before=len(sk(w)['points'])
+        w.rc('mouse','k=click',f'x={xx}',f'y={yy}','wait=1');u=w.rc('ui');s=sk(w)
+        new=[p for p in s['points'] if p['id'] not in [q['id'] for q in s['points'][:before]]]
+        pid=s['points'][-1]['id']
+        print('TARGET',target,[xx,yy],'\n  HOVER',h,'\n  CLICK',stat(u),'\n  SAVED last',s['points'][-1],'ties',[c for c in s.get('constraints',[]) if c.get('point')==pid or pid in [c.get('a'),c.get('b')]],'part_curves',s.get('part_curves'),flush=True)
+        w.press('Undo');w.press('Point')

@@ -25,11 +25,14 @@ fn a_projected_edge_snap_keeps_grid_positions_already_on_that_edge() {
         edges: Arc::new(mesh.project_part_edges(stock, frame).unwrap()),
         ..Default::default()
     };
-    let snap = support.snap([3.11, 5.04], 0.2).unwrap();
-    assert_eq!(snap.clone().keep_grid(Some([3., 5.])).at, [3., 5.]);
-    assert_eq!(snap.clone().keep_grid(Some([3., 4.])).at, snap.at);
+    // The part's edges are ranked by the document with the sketch's curves (N-101): on an edge
+    // a point goes where the grid puts it across the edge, and a corner on it wins.
+    let (_, edges) = support.part_edges();
+    let at = |pointer, grid| Document::place_on_edges(&edges, pointer, grid, 0.2).unwrap().at;
+    assert_eq!(at([3.11, 5.04], [3., 5.]), [3., 5.]);
+    assert_eq!(at([3.11, 5.04], [3., 4.]), [3., 5.]);
     let corner = support.snap([9.96, 5.04], 0.2).unwrap();
-    assert_eq!(corner.clone().keep_grid(Some([9., 5.])).at, corner.at);
+    assert_eq!(at([9.96, 5.04], [9., 5.]), corner.at);
 }
 
 #[test]

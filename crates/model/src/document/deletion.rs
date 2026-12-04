@@ -218,9 +218,11 @@ impl Document {
             }
         }
         if self.items != work.items {
-            self.record();
-            self.items = work.items;
-            self.structure_changed();
+            // The rows and every allocator together (adopt_staged), then the notes about names that
+            // came back into view, which the staged copy collected.
+            let mut notes = std::mem::take(&mut work.name_notes);
+            self.adopt_staged(work);
+            self.name_notes.append(&mut notes);
         }
         survivors.retain(|&id| self.item(id).is_some());
         survivors.dedup();

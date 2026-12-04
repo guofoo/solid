@@ -188,3 +188,38 @@ with opened(first, 'command-first-groove') as w:
     w.expect('Cut 1 cuts 360 degrees about Horizontal axis')
     exact_volume(w, before-groove(10, 9, 1.5))
     print('ok  8 Revolve Cut pressed first, then the sketch picked', flush=True)
+
+# v0.34.1, the eighth by-hand session's sheave (demos/fixtures/v034-sheave.solid): the V
+# groove's section on Front refers to the rim's face (Line 4, a projection) and has no
+# centreline. Revolve Cut pressed in the open sketch takes the sheave as Extrude Cut would,
+# asks for the axis and does not offer Line 4 as a centreline. By Pappus the V (8 wide, 5
+# deep, its centroid at radius 115/3) removes 2 pi (115/3) 20 mm3.
+sheave = out/'sheave.solid'
+sheave.write_text((root/'demos/fixtures/v034-sheave.solid').read_text())
+v_groove = 2*math.pi*(115/3)*20
+with opened(sheave, 'sheave') as w:
+    selected(w, 'Revolve 1')
+    exact_volume(w, 61826.543)
+    selected(w, 'Sketch 2')
+    w.press('Edit Sketch')
+    w.expect('Finish Sketch')
+    w.press('Revolve Cut')
+    w.expect('Revolve Cut needs an axis: Sketch 2 has no centreline')
+    w.expect('menu_item "Horizontal axis"')
+    assert re.findall(r'menu_item "([^"]*)"', w.ui()) == ['Vertical axis', 'Horizontal axis']
+    assert 'handled:' in w.rc('ui', 'act', 'q=role=menu_item name="Horizontal axis"', 'press', 'wait=1')
+    w.expect('Cut 1 cuts 360 degrees about Horizontal axis')
+    exact_volume(w, 61826.543-v_groove)
+    assert '57009.435' in w.ui()
+    print(f'ok  8 the sheave groove in the open sketch: asked for its axis, removed {v_groove:.6f} mm³', flush=True)
+
+    # The rim made 100 across: the groove, not tied to the rim, cuts the rim off the web.
+    selected(w, 'Sketch 1')
+    w.press('Edit Sketch')
+    w.press('Diameter 4 = Ø80 mm')
+    w.enter(2, '100')
+    w.expect('Diameter 4 = Ø100 mm')
+    w.press('Finish Sketch')
+    selected(w, 'Cut 1')
+    w.expect('The cut leaves the part in 2 pieces that do not touch')
+    print('ok  8 rim 100 across: Cut 1 says the part is in 2 pieces', flush=True)

@@ -21,10 +21,13 @@ impl RevolveAxis {
 }
 
 impl Sketch {
-    /// The loose straight lines a person drew, without the sketch's own two axes.
+    /// The loose straight lines a person drew, without the sketch's own two axes and without
+    /// a projection of the part's edges or faces: a reference to the part is not a centreline,
+    /// is not counted as one and is never taken as an axis without the question (N-093).
     fn centrelines(&self) -> Vec<CurveId> {
         self.curves.iter().filter(|(id, curve)| {
             matches!(curve, Curve::Line { .. }) && self.datum_axis(*id).is_none()
+                && !self.is_part_curve(*id)
                 && !self.outlines.iter().any(|(_, edges)| edges.contains(id))
         }).map(|(id, _)| *id).collect()
     }

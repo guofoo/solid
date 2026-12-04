@@ -29,7 +29,7 @@ fn curves(ties: &[SketchTie]) -> Vec<u32> {
 
 /// A Point placed with these ties, as the window's Point tool commits it.
 fn point_with(d: &mut Document, s: ItemId, on: &PlacedOn) -> u32 {
-    let relations: Vec<_> = on.ties.iter().map(|t| t.relation(0)).collect();
+    let relations: Vec<_> = on.ties.iter().filter_map(|t| t.relation(0)).collect();
     d.sketch_add_point(s, on.at, &relations).unwrap()
 }
 
@@ -101,10 +101,12 @@ fn three_lines_through_a_point_a_line_across_an_arc_and_an_arc_ending_on_a_line(
     assert!(near(on.at, [8., 6.], 1e-9), "{:?}", on.at);
     assert_eq!(curves(&on.ties), [arc, l]);
 
-    // The arc's end (10, 0) lies on a line through it: a click there is on both.
-    let l2 = line(&mut d, s, [10., -5.], [10., 5.]);
+    // The arc's end (10, 0) on a line through it: a click there is on the end, a point of the
+    // sketch, which wins over the curves through it (N-095: the status names the point).
+    line(&mut d, s, [10., -5.], [10., 5.]);
+    let end = d.sketch_geometry(s).unwrap().points.iter().find(|(_, p)| *p == [10., 0.]).unwrap().0;
     let on = place(&d, s, [10.3, 0.2], [10., 0.], 1.).unwrap();
-    assert_eq!((on.at, curves(&on.ties)), ([10., 0.], vec![arc, l2]));
+    assert_eq!((on.at, on.ties), ([10., 0.], vec![SketchTie::Point(end)]));
 }
 
 /// Finding 5: two parallel lines 0.0008 mm apart are not a crossing, near the origin or a
@@ -128,7 +130,8 @@ fn parallel_lines_are_not_a_crossing_at_any_distance_from_the_origin() {
 fn a_tie_far_from_the_origin_and_very_near_it() {
     for (x, reach) in [(1_000_000., 1.), (0.001, 0.0001)] {
         let (mut d, s) = sketch();
-        let l = line(&mut d, s, [x - 0.01, x], [x + 0.01, x]);
+        // Long enough that its ends are out of reach: the click is on the line itself.
+        let l = line(&mut d, s, [x - 100. * reach, x], [x + 100. * reach, x]);
         let pointer = [x + 0.002, x + reach / 4.];
         let on = place(&d, s, pointer, pointer, reach).unwrap();
         assert_eq!(on.ties, [SketchTie::Curve(l)], "at {x}");
@@ -195,4 +198,40 @@ fn a_tie_that_adds_nothing_is_left_out_and_one_that_cannot_be_made_is_refused() 
     assert!(!g.constraints.iter().any(|(_, c)| *c == Constraint::PointOn(p, l)), "{:?}", g.constraints);
     // A tie to a curve that is not there is refused in words.
     assert!(d.sketch_add_point(s, [3., 0.], &[DrawRelation::PointOn(0, 999)]).is_err());
+}
+
+/// Review L, point 3 and the ruling that completes N-095: more specific on the same thing wins,
+/// otherwise the nearer. An end or a crossing ON the curve under the pointer wins over it; a
+/// point, an end of another curve or the origin, off that curve and farther, loses to it.
+#[test]
+fn more_specific_on_the_same_curve_wins_otherwise_the_nearer() {
+    // The end of another line 0.92 away, a line 0.3 under the pointer: the line.
+    let (mut d, s) = sketch();
+    let under = line(&mut d, s, [0., 20.3], [30., 20.3]);
+    line(&mut d, s, [12.9, 21.], [12.9, 40.]);
+    let on = place(&d, s, [12.6, 20.1], [13., 20.], 1.).unwrap();
+    assert_eq!((on.kind, on.ties.clone()), (solid_model::TargetKind::Curve, vec![SketchTie::Curve(under)]), "{on:?}");
+    // The end of the line under the pointer, 0.9 along it: the end (an outline stays closable).
+    let (mut d, s) = sketch();
+    line(&mut d, s, [0., 20.], [12.9, 20.]);
+    let end = d.sketch_geometry(s).unwrap().points.iter().find(|(_, p)| *p == [12.9, 20.]).unwrap().0;
+    let on = place(&d, s, [12., 20.], [12., 20.], 1.).unwrap();
+    assert_eq!((on.at, on.ties), ([12.9, 20.], vec![SketchTie::Point(end)]));
+    // A crossing on the line dead under the pointer, 0.9 along it: the crossing.
+    let (mut d, s) = sketch();
+    let h = line(&mut d, s, [0., 20.], [30., 20.]);
+    let v = line(&mut d, s, [12.9, 10.], [12.9, 30.]);
+    let on = place(&d, s, [12., 20.], [12., 20.], 1.).unwrap();
+    assert_eq!((on.at, curves(&on.ties)), ([12.9, 20.], vec![h, v]));
+    // The origin 0.76 away, off a line dead under the pointer: the line.
+    let (mut d, s) = sketch();
+    let l = line(&mut d, s, [-10., 0.7], [10., 0.7]);
+    let on = place(&d, s, [0.2, 0.7], [0., 1.], 1.).unwrap();
+    assert_eq!(on.ties, [SketchTie::Curve(l)], "{on:?}");
+    // A point nearer the pointer than the curve is: the point.
+    let (mut d, s) = sketch();
+    line(&mut d, s, [0., 5.], [30., 5.]);
+    let p = d.sketch_add_point(s, [10., 5.6], &[]).unwrap();
+    let on = place(&d, s, [10., 5.5], [10., 6.], 1.).unwrap();
+    assert_eq!(on.ties, [SketchTie::Point(p)]);
 }

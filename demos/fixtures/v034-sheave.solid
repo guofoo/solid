@@ -1,0 +1,719 @@
+{
+  "format": "solid-document",
+  "version": 41,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {
+        "plane": "xy",
+        "datums": [
+          null,
+          2,
+          15
+        ],
+        "next_ids": [
+          19,
+          16,
+          31
+        ],
+        "points": [
+          {
+            "id": 1,
+            "at": [
+              -20.0,
+              0.0
+            ]
+          },
+          {
+            "id": 2,
+            "at": [
+              50.0,
+              0.0
+            ]
+          },
+          {
+            "id": 3,
+            "at": [
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "id": 4,
+            "at": [
+              1.0,
+              0.0
+            ]
+          },
+          {
+            "id": 5,
+            "at": [
+              0.0,
+              6.0
+            ]
+          },
+          {
+            "id": 6,
+            "at": [
+              0.0,
+              15.0
+            ]
+          },
+          {
+            "id": 7,
+            "at": [
+              5.0,
+              15.0
+            ]
+          },
+          {
+            "id": 8,
+            "at": [
+              5.0,
+              32.0
+            ]
+          },
+          {
+            "id": 9,
+            "at": [
+              0.0,
+              32.0
+            ]
+          },
+          {
+            "id": 10,
+            "at": [
+              0.0,
+              40.0
+            ]
+          },
+          {
+            "id": 11,
+            "at": [
+              16.0,
+              40.0
+            ]
+          },
+          {
+            "id": 12,
+            "at": [
+              16.0,
+              32.0
+            ]
+          },
+          {
+            "id": 13,
+            "at": [
+              11.0,
+              32.0
+            ]
+          },
+          {
+            "id": 14,
+            "at": [
+              11.0,
+              15.0
+            ]
+          },
+          {
+            "id": 15,
+            "at": [
+              30.0,
+              15.0
+            ]
+          },
+          {
+            "id": 16,
+            "at": [
+              30.0,
+              6.0
+            ]
+          },
+          {
+            "id": 17,
+            "at": [
+              0.0,
+              -1.0
+            ]
+          },
+          {
+            "id": 18,
+            "at": [
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "curves": [
+          {
+            "id": 1,
+            "number": 1,
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": true
+          },
+          {
+            "id": 2,
+            "number": 2,
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": true,
+            "guide": true
+          },
+          {
+            "id": 3,
+            "number": 3,
+            "type": "line",
+            "a": 5,
+            "b": 6
+          },
+          {
+            "id": 4,
+            "number": 4,
+            "type": "line",
+            "a": 6,
+            "b": 7
+          },
+          {
+            "id": 5,
+            "number": 5,
+            "type": "line",
+            "a": 7,
+            "b": 8
+          },
+          {
+            "id": 6,
+            "number": 6,
+            "type": "line",
+            "a": 8,
+            "b": 9
+          },
+          {
+            "id": 7,
+            "number": 7,
+            "type": "line",
+            "a": 9,
+            "b": 10
+          },
+          {
+            "id": 8,
+            "number": 8,
+            "type": "line",
+            "a": 10,
+            "b": 11
+          },
+          {
+            "id": 9,
+            "number": 9,
+            "type": "line",
+            "a": 11,
+            "b": 12
+          },
+          {
+            "id": 10,
+            "number": 10,
+            "type": "line",
+            "a": 12,
+            "b": 13
+          },
+          {
+            "id": 11,
+            "number": 11,
+            "type": "line",
+            "a": 13,
+            "b": 14
+          },
+          {
+            "id": 12,
+            "number": 12,
+            "type": "line",
+            "a": 14,
+            "b": 15
+          },
+          {
+            "id": 13,
+            "number": 13,
+            "type": "line",
+            "a": 15,
+            "b": 16
+          },
+          {
+            "id": 14,
+            "number": 14,
+            "type": "line",
+            "a": 16,
+            "b": 5
+          },
+          {
+            "id": 15,
+            "number": 15,
+            "type": "line",
+            "a": 17,
+            "b": 18,
+            "construction": true,
+            "guide": true
+          }
+        ],
+        "constraints": [
+          {
+            "id": 1,
+            "type": "horizontal",
+            "curve": 1
+          },
+          {
+            "id": 2,
+            "type": "fix",
+            "point": 3
+          },
+          {
+            "id": 3,
+            "type": "fix",
+            "point": 4
+          },
+          {
+            "id": 4,
+            "type": "point_on",
+            "point": 1,
+            "curve": 2
+          },
+          {
+            "id": 5,
+            "type": "vertical",
+            "curve": 3
+          },
+          {
+            "id": 6,
+            "type": "horizontal",
+            "curve": 4
+          },
+          {
+            "id": 7,
+            "type": "vertical",
+            "curve": 5
+          },
+          {
+            "id": 8,
+            "type": "horizontal",
+            "curve": 6
+          },
+          {
+            "id": 9,
+            "type": "vertical",
+            "curve": 7
+          },
+          {
+            "id": 10,
+            "type": "horizontal",
+            "curve": 8
+          },
+          {
+            "id": 11,
+            "type": "vertical",
+            "curve": 9
+          },
+          {
+            "id": 12,
+            "type": "horizontal",
+            "curve": 10
+          },
+          {
+            "id": 13,
+            "type": "vertical",
+            "curve": 11
+          },
+          {
+            "id": 14,
+            "type": "horizontal",
+            "curve": 12
+          },
+          {
+            "id": 15,
+            "type": "vertical",
+            "curve": 13
+          },
+          {
+            "id": 16,
+            "type": "horizontal",
+            "curve": 14
+          },
+          {
+            "id": 17,
+            "type": "fix",
+            "point": 17
+          },
+          {
+            "id": 18,
+            "type": "fix",
+            "point": 18
+          },
+          {
+            "id": 19,
+            "type": "point_on",
+            "point": 5,
+            "curve": 15
+          },
+          {
+            "id": 20,
+            "type": "point_on",
+            "point": 9,
+            "curve": 15
+          },
+          {
+            "id": 21,
+            "number": 1,
+            "type": "diameter_to_line",
+            "point": 16,
+            "curve": 1,
+            "value": 12.0
+          },
+          {
+            "id": 22,
+            "number": 2,
+            "type": "diameter_to_line",
+            "point": 14,
+            "curve": 1,
+            "value": 30.0
+          },
+          {
+            "id": 23,
+            "number": 3,
+            "type": "diameter_to_line",
+            "point": 6,
+            "curve": 1,
+            "value": 30.0
+          },
+          {
+            "id": 24,
+            "number": 4,
+            "type": "diameter_to_line",
+            "point": 10,
+            "curve": 1,
+            "value": 80.0
+          },
+          {
+            "id": 25,
+            "number": 1,
+            "type": "distance_to_line",
+            "point": 12,
+            "curve": 8,
+            "value": 8.0
+          },
+          {
+            "id": 26,
+            "number": 2,
+            "type": "distance_to_line",
+            "point": 8,
+            "curve": 8,
+            "value": 8.0
+          },
+          {
+            "id": 27,
+            "number": 1,
+            "type": "length",
+            "curve": 8,
+            "value": 16.0
+          },
+          {
+            "id": 28,
+            "number": 3,
+            "type": "distance_to_line",
+            "point": 7,
+            "curve": 11,
+            "value": 6.0
+          },
+          {
+            "id": 29,
+            "number": 4,
+            "type": "distance_to_line",
+            "point": 9,
+            "curve": 5,
+            "value": 5.0
+          },
+          {
+            "id": 30,
+            "number": 2,
+            "type": "length",
+            "curve": 14,
+            "value": 30.0
+          }
+        ],
+        "outlines": [
+          {
+            "id": 1,
+            "curves": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ]
+          }
+        ]
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Revolve 1",
+      "revolve": {
+        "sketch": 1,
+        "angle": 360.0,
+        "axis": 1
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "pick_names": [
+        null,
+        {
+          "faces": [
+            {
+              "item": 2,
+              "role": "side",
+              "curve": 7
+            }
+          ],
+          "description": "the side of Revolve 1 along Line 7",
+          "curve_labels": [
+            "Line 7"
+          ]
+        }
+      ],
+      "sketch": {
+        "plane": "xy",
+        "datums": [
+          null,
+          5,
+          null
+        ],
+        "part_curves": [
+          [
+            4,
+            4,
+            2
+          ]
+        ],
+        "next_ids": [
+          8,
+          6,
+          9
+        ],
+        "points": [
+          {
+            "id": 1,
+            "at": [
+              4.0,
+              40.0
+            ]
+          },
+          {
+            "id": 2,
+            "at": [
+              12.0,
+              40.0
+            ]
+          },
+          {
+            "id": 3,
+            "at": [
+              8.0,
+              35.0
+            ]
+          },
+          {
+            "id": 4,
+            "at": [
+              6.459395485183349e-27,
+              40.0
+            ]
+          },
+          {
+            "id": 5,
+            "at": [
+              6.459395485183349e-27,
+              -40.000000000000014
+            ]
+          },
+          {
+            "id": 6,
+            "at": [
+              -1.0,
+              0.0
+            ]
+          },
+          {
+            "id": 7,
+            "at": [
+              1.0,
+              0.0
+            ]
+          }
+        ],
+        "curves": [
+          {
+            "id": 1,
+            "number": 1,
+            "type": "line",
+            "a": 1,
+            "b": 2
+          },
+          {
+            "id": 2,
+            "number": 2,
+            "type": "line",
+            "a": 2,
+            "b": 3
+          },
+          {
+            "id": 3,
+            "number": 3,
+            "type": "line",
+            "a": 3,
+            "b": 1
+          },
+          {
+            "id": 4,
+            "number": 4,
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": true
+          },
+          {
+            "id": 5,
+            "number": 5,
+            "type": "line",
+            "a": 6,
+            "b": 7,
+            "construction": true,
+            "guide": true
+          }
+        ],
+        "constraints": [
+          {
+            "id": 1,
+            "type": "horizontal",
+            "curve": 1
+          },
+          {
+            "id": 2,
+            "number": 1,
+            "type": "distance_to_line",
+            "point": 3,
+            "curve": 4,
+            "value": 8.0
+          },
+          {
+            "id": 3,
+            "type": "fix",
+            "point": 6
+          },
+          {
+            "id": 4,
+            "type": "fix",
+            "point": 7
+          },
+          {
+            "id": 5,
+            "number": 2,
+            "type": "distance_to_line",
+            "point": 1,
+            "curve": 5,
+            "value": 40.0
+          },
+          {
+            "id": 6,
+            "number": 3,
+            "type": "distance_to_line",
+            "point": 3,
+            "curve": 5,
+            "value": 35.0
+          },
+          {
+            "id": 7,
+            "number": 1,
+            "type": "length",
+            "curve": 1,
+            "value": 8.0
+          },
+          {
+            "id": 8,
+            "type": "equal",
+            "a": 3,
+            "b": 2
+          }
+        ],
+        "outlines": [
+          {
+            "id": 2,
+            "curves": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        150,
+        178,
+        146
+      ],
+      "visible": true
+    }
+  ]
+}

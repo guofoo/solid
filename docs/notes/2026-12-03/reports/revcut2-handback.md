@@ -58,3 +58,41 @@ Cut 1 already made that groove.
 
 No change under `vendor/`. The whole suite and every demo were last run one merge
 earlier; they are run again on the merged tree at the merge.
+
+## Second round, after review K (handed back at `df34329f`, about 23:06)
+
+Can this be merged: Yes. Branch `revcut2` at df34329f, with `main` merged up to 0f1e370a.
+Every target builds (`--no-run`).
+
+**R1:** `draft_cut` now always cuts the part the profile meets. What the sketch refers to
+only breaks a tie between parts the profile meets. A Shift-selected part, or the part the
+sketch lies on, still comes first.
+- The new test `crates/model/src/revolve_cut_tests.rs`
+  `references::the_part_the_profile_meets_is_cut_and_a_reference_only_breaks_a_tie` covers
+  your six cases, for Extrude Cut and Revolve Cut. Each expected result is written from
+  your corrected rule.
+- The case from R1 (profile over B, dimension to A) now cuts B.
+
+**R2:** `edit_on_part` stays apart for its one row. That row goes through `change()`, which
+a whole-row commit would skip: it carries the sketch's motion and Revolve's check of what
+touches its axis. Its ids now go through `adopt_allocators`, the half of `adopt_staged`
+that both share.
+
+**Checks, run before the last two merges of `main`:** model tests and the app's `features`
+tests (37) pass. v0.34 and the nine Extrude Cut demos (10) pass. After the final merge only
+the `revolve_cut` model tests were rerun (8 passed).
+
+**Shared file I touched:** `references.rs`.
+
+Held for the same reviewer again (review K).
+
+**Reviewed again before its merge** (review K, 23:06 to 23:41): clean, every volume the
+hand figure, every refusal's words true; the probes not run the first time were run. It
+named the one conflict the merge would have (with the sketch's repairs, in
+`build_snapshot`) and which side to keep. Left as known: a cut reaches only the one
+part; an ordinary drawn line is taken as the axis without a question when it is the only
+one; one refusal's words (the profile on the far side of the axis).
+
+**Merged by the architect on 2026-12-04 at 00:04** (`2a73c79c`), the conflict resolved as
+the reviewer said: the two allocator lines and `adopt_staged`/`adopt_allocators` kept, the
+removed field and its function dropped.

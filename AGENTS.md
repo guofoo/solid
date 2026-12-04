@@ -41,6 +41,12 @@ Set by the owner on 2026-11-30.
   kernel's tests run and compares the table of volumes (`tools/gate/volumes.txt`) on `main`
   and on the branch before it is merged (owner, 2026-12-02, decision N-085). This one review
   is not delegated.
+- **An engineer runs the tests and the demo scripts of what it touched; the architect runs
+  the whole suite and every demo once on the merged tree; a release check runs alone**
+  (decision N-103). After a third round on one class of fault the work goes to a fresh
+  engineer, briefed from the reviewer's report. A reviewer replays the known faults,
+  puts each back to see the tests fail, goes one step to the side, and lists every probe
+  it did not run.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
   one side of it, with a description of the other side.
@@ -59,6 +65,8 @@ Set by the owner on 2026-11-30.
 2. The architect splits it into at most four work packages along crate lines and writes each
    crate's interface first, so packages can run in parallel.
 3. Build the slice. Keep the app starting and the earlier demo scripts working the whole time.
+   One new command is in work at a time: it is built, reviewed before its merge and used
+   by hand before the next is started (decision N-103).
 4. Run the demo script on a release build. Fix what breaks on that path.
 5. Tag the version, add a changelog entry, update the status line in the README, show it.
 6. Take the next version. Reorder the roadmap first if the demo feedback says so.
@@ -69,6 +77,11 @@ Set by the owner on 2026-11-30.
 
 ## Done means
 
+- **A repair is done when its test fails with the repair taken out** (decision N-103). The
+  engineer shows that in the hand-back, and the reviewer does it again. A fault that
+  belongs to a class is held by a table generated from the lists that define the class
+  (tools by exits, dependencies by routes), built of real documents, asserting on what
+  was built: a saved file, a built volume against a hand figure.
 - The demo script of this version works on a release build, start to finish.
 - The demo scripts of earlier versions still work. They are the regression net: the architect
   runs all of them on `main` before every tag, and a merge that fails one comes off `main`.

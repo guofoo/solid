@@ -56,9 +56,13 @@ impl Document {
                     .filter(|n| used.insert(*n))
                     .unwrap_or_else(|| {
                         let mut n = index as u64 + 1;
-                        // A default heading never takes a name a row already has.
-                        while reserved.contains(&n) || self.items.iter().any(|i| i.name.trim() == format!("Part {n}"))
-                            || !used.insert(n) {
+                        // A default heading never takes a name a row already has: a feature's,
+                        // or a heading a person gave (review I3, finding 12).
+                        let taken = |n: u64| {
+                            let name = format!("Part {n}");
+                            self.items.iter().any(|i| i.name.trim() == name || i.part_name.as_deref().map(str::trim) == Some(name.as_str()))
+                        };
+                        while reserved.contains(&n) || taken(n) || !used.insert(n) {
                             n += 1;
                         }
                         n
@@ -135,7 +139,7 @@ impl Document {
         let stock = self.part_stock_ids().into_iter().find(|(r, _)| *r == root).map(|(_, s)| s);
         let imported = stock.and_then(|s| self.item(s)).is_some_and(|i| matches!(i.kind, Kind::Imported(_)));
         let taken = self.row_names().into_iter().any(|(row, other)| other.trim() == text
-            && row != RowName::Heading(root) && !(imported && Some(row) == stock.map(RowName::Item)));
+            && Some(row) != stock.map(RowName::Heading) && !(imported && Some(row) == stock.map(RowName::Item)));
         if taken {
             return Err(format!("Another row is named {text}. Each row needs a name of its own. Kept {kept}"));
         }

@@ -1,0 +1,41 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused variable: `c`
+   --> crates/model/src/document/sketch/ties.rs:375:75
+    |
+375 |         let point = candidates.iter().filter(|c| c.1.pointlike()).filter(|c| match &curve {
+    |                                                                           ^ help: if this is intentional, prefix it with an underscore: `_c`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.22s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 14 tests
+test sketch_tools::on_curve::tests::an_older_sketch_opens_as_it_was_and_a_coincident_per_corner_ties_it_afterwards ... ok
+test sketch_tools::on_curve::tests::review::a_chain_corner_at_an_off_grid_crossing_is_tied_to_both_lines ... ok
+test sketch_tools::on_curve::tests::review::a_drag_that_cannot_reach_the_curve_is_not_tied_to_it ... ok
+test sketch_tools::on_curve::tests::review::a_crossing_beside_a_grid_line_or_on_overlapping_lines_is_saved_where_the_status_named ... ok
+test sketch_tools::on_curve::tests::review::a_point_promised_on_an_arc_is_tied_to_it_and_stays_on_it ... ok
+test sketch_tools::on_curve::tests::review::a_refused_drag_changes_nothing_and_an_accepted_one_says_the_count_after_its_tie ... ok
+test sketch_tools::on_curve::tests::review::beside_the_part_edge_the_click_saves_what_the_hover_named ... ok
+test sketch_tools::on_curve::tests::review::a_point_placed_in_a_large_sketch_is_solved_on_the_sketch_worker ... ok
+test sketch_tools::on_curve::tests::review::undo_at_the_history_limit_says_so ... ok
+test sketch_tools::on_curve::tests::review::parallel_supports_far_from_the_origin_are_not_pulled_together ... ok
+test sketch_tools::on_curve::tests::the_neighbours_of_a_point_placed_on_a_curve ... ok
+test sketch_tools::on_curve::tests::the_designers_shaft_stays_solid_when_its_diameter_grows ... ok
+test sketch_tools::on_curve::tests::the_shaft_stays_solid_off_the_origin_at_a_slant_drawn_first_and_on_the_sketchs_axis ... ok
+test sketch_tools::on_curve::tests::review::every_pair_of_targets_saves_what_the_status_named_at_three_zooms ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 833 filtered out; finished in 16.97s
+

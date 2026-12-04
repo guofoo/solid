@@ -582,8 +582,6 @@ impl Document {
         edit: impl FnOnce(&mut Document) -> Result<T, String>,
     ) -> Result<T, String> {
         let mut candidate = self.build_snapshot();
-        candidate.sketch_ids = self.sketch_ids.clone();
-        candidate.next_outline_id = self.next_outline_id;
         let i = candidate
             .items
             .iter_mut()
@@ -614,12 +612,12 @@ impl Document {
         if candidate.revision() != before {
             let result = candidate.item(id).unwrap().clone();
             if self.change(id, |item| *item = result) {
-                if let Some(name) = candidate.undo.back().and_then(|step| step.name.as_deref()) {
-                    self.name_last_edit(name);
+                if let Some(step) = candidate.undo.pop_back() {
+                    if let Some(name) = step.name { self.name_last_edit(&name); }
+                    for motion in step.motions { self.record_sketch_motion(motion); }
                 }
             }
-            self.sketch_ids = candidate.sketch_ids;
-            self.next_outline_id = candidate.next_outline_id;
+            self.adopt_allocators(candidate);
         }
         Ok(value)
     }

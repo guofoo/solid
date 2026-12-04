@@ -125,3 +125,26 @@ mod tests {
         assert_eq!(mesh.stored_edges(&[at, at], &[Some(name), None], ([0.; 3], [0.; 3])), [StoredEdge::Unchecked; 2]);
     }
 }
+
+#[cfg(test)]
+mod same_edge {
+    use crate::{same_edge_name, PickName, SurfaceName};
+
+    fn face(item: u64, role: &str) -> SurfaceName { SurfaceName { item, role: role.into(), curve: None, parents: vec![] } }
+
+    /// One edge's names are one name: the faces it lies between and those at its ends, never
+    /// its words (review L, the second round reaches the guard here).
+    #[test]
+    fn two_names_are_one_edge_by_their_faces_and_ends() {
+        let mut a = PickName::new(vec![face(1, "front"), face(1, "right")], "Box 1 edge (front / right)".into());
+        let mut b = PickName::new(vec![face(1, "front"), face(1, "right")], "other words".into());
+        assert!(same_edge_name(Some(&a), Some(&b)));
+        b.ends = vec![vec![], vec![face(2, "side")]];
+        assert!(!same_edge_name(Some(&a), Some(&b)), "a piece is another edge");
+        a.ends = b.ends.clone();
+        assert!(same_edge_name(Some(&a), Some(&b)));
+        let c = PickName::new(vec![face(1, "back"), face(1, "right")], "Box 1 edge (back / right)".into());
+        assert!(!same_edge_name(Some(&a), Some(&c)));
+        assert!(!same_edge_name(Some(&a), None) && !same_edge_name(None, None), "an edge without a name is never folded");
+    }
+}

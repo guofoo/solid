@@ -27,7 +27,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternDirection, PatternKind};
-pub use sketch::{Dropped, PlacedOn, SketchTie, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
+pub use sketch::{Dropped, EdgeAnchor, PartEdge, PlacedOn, SketchTie, TargetKind, DrawRelation, FixedFace, LooseCurve, OutlineId, RevolveAxis, Sketch, SketchDatum, SketchPattern, SketchPatternLayout, SketchPatternMember, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::PatternEntities;
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
@@ -248,7 +248,14 @@ struct RowSelection {
     headings: HashSet<ItemId>,
 }
 
+struct SketchMotion {
+    anchors: Vec<(String, String)>,
+    dimension: String,
+    bore: Option<ItemId>,
+}
+
 struct HistoryStep {
+    motions: Vec<SketchMotion>,
     legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     /// Which step this is, counted from the document's start; kept through Undo and Redo.
     serial: u64,
@@ -348,23 +355,15 @@ impl FileSnapshot {
     /// Run an edit that changes one sketch on a worker. Its result can be
     /// committed against the original revision as one ordinary undo step.
     pub fn edit_sketch<T>(self, id: ItemId, edit: impl FnOnce(&mut Document) -> T) -> (T, Option<SketchEditResult>) {
-        self.edit_sketch_with_values(id, None, edit)
-    }
-
-    /// Also make the selected dimension's earlier values available to the worker.
-    pub fn edit_sketch_with_values<T>(
-        self, id: ItemId, dimension_values: Option<(solid_engine::ConstraintId, Vec<f64>)>,
-        edit: impl FnOnce(&mut Document) -> T,
-    ) -> (T, Option<SketchEditResult>) {
         let revision = self.revision;
         let mut candidate = self.into_document();
-        candidate.sketch_edit_values = dimension_values.map(|(dimension, values)| (id, dimension, values));
         let before = candidate.revision();
         let answer = edit(&mut candidate);
         let solved = (before != candidate.revision()).then(|| {
             let item = candidate.items.swap_remove(candidate.index.locations[&id]);
+            let (name, motions) = candidate.undo.pop_back().map(|s| (s.name, s.motions)).unwrap_or_default();
             SketchEditResult {
-                revision, item, name: candidate.undo.pop_back().and_then(|step| step.name),
+                revision, item, name, motions,
                 ids: candidate.sketch_ids.remove(&id), next_outline: candidate.next_outline_id,
             }
         });
@@ -374,6 +373,7 @@ impl FileSnapshot {
 
 /// A worker's proposed edit, tied to the document it read.
 pub struct SketchEditResult {
+    motions: Vec<SketchMotion>,
     revision: u64,
     item: Item,
     name: Option<String>,
@@ -430,8 +430,6 @@ pub struct Document {
     local_edits: Option<(ItemId, u64)>,
     revolve_notices: Vec<(ItemId, &'static str)>,
     sketch_motion_notices: Vec<String>,
-    // A sketch worker receives the earlier values of the one dimension it edits.
-    sketch_edit_values: Option<(ItemId, solid_engine::ConstraintId, Vec<f64>)>,
     referenced_revolves: HashMap<ItemId, bool>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
@@ -440,6 +438,8 @@ pub struct Document {
     pub(crate) original_file: Option<crate::file::OriginalFile>,
     recovered: bool,
     pub(crate) open_notes: Vec<String>,
+    /// Rows renamed because they came back into view beside a row of their name (review I3, 12).
+    pub(crate) name_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
@@ -482,7 +482,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
+            open_notes: Vec::new(), name_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
         }
     }
 
@@ -593,30 +593,38 @@ impl Document {
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
+    /// A copy to prepare an edit aside, with the rows and every allocator that hands out
+    /// their ids, so that what it prepares can be committed whole by [`Document::adopt_staged`].
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
         doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
-        doc.sketch_edit_values.clone_from(&self.sketch_edit_values);
+        doc.next_outline_id = self.next_outline_id;
+        doc.sketch_ids.clone_from(&self.sketch_ids);
         doc
     }
 
-    /// Read previously committed values for the same driving dimension.
-    pub fn previous_dimension_values(&self, sketch: ItemId, id: solid_engine::ConstraintId) -> Vec<f64> {
-        if let Some((item, driver, values)) = &self.sketch_edit_values {
-            if *item == sketch && *driver == id { return values.clone(); }
-        }
-        if self.group_start.is_none() && self.undo.is_empty() { return Vec::new(); }
-        let Some((_, current)) = self.item(sketch).and_then(Item::sketch).and_then(|s|
-            s.constraints.iter().find(|&&(k, _)| k == id)) else { return Vec::new() };
-        let kind = std::mem::discriminant(current);
-        let operands = current.operands();
-        self.group_start.iter().chain(self.undo.iter().rev()).filter_map(|step| {
-            let previous = step.items.iter().find(|i| i.id == sketch)?.sketch()?;
-            let &(_, constraint) = previous.constraints.iter().find(|&&(k, _)| k == id)?;
-            (std::mem::discriminant(&constraint) == kind && constraint.operands() == operands)
-                .then(|| constraint.dimension_value()).flatten()
-        }).collect()
+    /// Commit what a copy from [`Document::build_snapshot`] prepared, as one undo step: the
+    /// rows together with every allocator that handed out their ids (item ids, part numbers,
+    /// outline ids, and each sketch's point, curve and constraint ids). The one way a
+    /// transaction prepared aside is committed, so that no allocator is left behind (review I3,
+    /// finding 8: a Revolve Cut's new Horizontal guide left the sketch's ids behind).
+    pub(crate) fn adopt_staged(&mut self, mut staged: Document) {
+        self.record();
+        self.items = std::mem::take(&mut staged.items);
+        self.adopt_allocators(staged);
+        self.structure_changed();
+    }
+
+    /// Every allocator of a staged copy: what [`Document::adopt_staged`] takes with the rows,
+    /// and what an edit that commits its one changed row by itself takes after it
+    /// (`edit_on_part`, whose row goes through `change` for a sketch's motion and a Revolve's
+    /// touching check, which a whole-row commit would skip).
+    pub(crate) fn adopt_allocators(&mut self, staged: Document) {
+        self.part_numbers = staged.part_numbers;
+        self.next_id = self.next_id.max(staged.next_id);
+        self.next_outline_id = staged.next_outline_id;
+        self.sketch_ids = staged.sketch_ids;
     }
 
     /// Native file inputs for a background writer. Excludes undo history and build state.
@@ -640,6 +648,7 @@ impl Document {
         if self.revision != edit.revision { return false; }
         let id = edit.item.id;
         if !self.change(id, |item| *item = edit.item) { return false; }
+        for motion in edit.motions { self.record_sketch_motion(motion); }
         if let Some(name) = edit.name { self.name_last_edit(&name); }
         if let Some(ids) = edit.ids { self.sketch_ids.insert(id, ids); }
         self.next_outline_id = edit.next_outline;
@@ -1299,7 +1308,8 @@ impl Document {
     pub(crate) fn row_names(&self) -> Vec<(RowName, &str)> {
         let imported: HashSet<ItemId> = self.part_stock_ids().into_iter().map(|(_, stock)| stock)
             .filter(|id| self.item(*id).is_some_and(|i| matches!(i.kind, Kind::Imported(_)))).collect();
-        let headings = self.part_headings().iter().map(|(root, name)| (RowName::Heading(*root), name.as_str()));
+        let stocks: HashMap<ItemId, ItemId> = self.part_stock_ids().into_iter().collect();
+        let headings = self.part_headings().iter().map(|(root, name)| (RowName::Heading(stocks.get(root).copied().unwrap_or(*root)), name.as_str()));
         let items = self.items.iter().filter(|i| !imported.contains(&i.id)).map(|i| (RowName::Item(i.id), i.name.as_str()));
         headings.chain(items).collect()
     }
@@ -1313,6 +1323,41 @@ impl Document {
     pub fn name_in_use(&self, name: &str, own: Option<RowName>) -> bool {
         let name = name.trim();
         self.row_names().into_iter().any(|(row, other)| Some(row) != own && other.trim() == name)
+    }
+
+    /// The rows the tree shows now and their names.
+    pub(crate) fn shown_names(&self) -> HashMap<RowName, String> {
+        self.row_names().into_iter().map(|(row, name)| (row, name.trim().to_owned())).collect()
+    }
+
+    /// After an edit that brings rows back into view (a Boolean removed, a finish taken off):
+    /// a row that comes back with a name a row already shown has is given a number, and a
+    /// note says so once (review I3, finding 12). The rows that stayed keep their names.
+    pub(crate) fn rename_returned_rows(&mut self, before: &HashMap<RowName, String>) {
+        let now = self.shown_names();
+        let mut returned: Vec<_> = now.iter()
+            .filter(|(row, name)| before.get(row) != Some(*name)
+                && now.iter().any(|(other, n)| other != *row && n == *name && before.get(other) == Some(n)))
+            .map(|(row, name)| (*row, name.clone())).collect();
+        returned.sort_by_key(|(row, _)| match row { RowName::Heading(id) | RowName::Item(id) => *id });
+        for (row, name) in returned {
+            let new = self.free_name(&name, &[]);
+            match row {
+                RowName::Heading(stock) => if let Some(item) = self.items.iter_mut().find(|i| i.id == stock) {
+                    item.part_name = Some(new.clone());
+                },
+                RowName::Item(id) => if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
+                    item.name = new.clone();
+                },
+            }
+            self.part_labels.take();
+            self.name_notes.push(format!("{name} came back beside another {name}, so it is {new} now"));
+        }
+    }
+
+    /// What `rename_returned_rows` said, once.
+    pub fn take_name_notes(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.name_notes)
     }
 
     /// `wanted`, or the first of "<wanted> 2", "<wanted> 3" and on that no row reads and none
@@ -1495,6 +1540,7 @@ impl Document {
         self.awaiting_selection = false;
         self.structure_changed();
         self.legacy_picks = observed;
+        for m in step.motions.iter().rev() { self.note_sketch_motion(m, true); }
         self.note_revolved_history(&step.items);
         self.redo.push(step);
         true
@@ -1510,6 +1556,7 @@ impl Document {
         self.awaiting_selection = false;
         self.structure_changed();
         self.legacy_picks = observed;
+        for m in &step.motions { self.note_sketch_motion(m, false); }
         self.note_revolved_history(&step.items);
         self.undo.push_back(step);
         true
@@ -1558,11 +1605,9 @@ impl Document {
         &self.sketch_motion_notices
     }
 
-    fn sketch_motion(&self, previous: &Item, current: &Item) -> Option<(String, Option<ItemId>)> {
-        let old = previous.sketch()?;
-        let new = current.sketch()?;
-        let words = new.dimension_movement(old)?;
-        let resized_bore = self.parent_of(current.id).and_then(|id| {
+    fn sketch_motion(&self, id: ItemId, old: &Sketch, new: &Sketch) -> Option<SketchMotion> {
+        let (dimension, anchors) = new.dimension_movement(old)?;
+        let resized_bore = self.parent_of(id).and_then(|id| {
             let Kind::Revolve { axis, .. } = self.item(id).filter(|item| !item.suppressed)?.kind else { return None };
             let before = old.axis_line(old.named_axis(axis)).ok()?;
             let after = new.axis_line(new.named_axis(axis)).ok()?;
@@ -1573,13 +1618,28 @@ impl Document {
             let tolerance = solid_engine::SMALLEST_LENGTH;
             (a > tolerance && b > tolerance && (a - b).abs() > tolerance).then_some(id)
         });
-        Some((words, resized_bore))
+        Some(SketchMotion { dimension, anchors, bore: resized_bore })
     }
 
-    fn note_sketch_motion(&mut self, (words, bore): (String, Option<ItemId>)) {
-        self.sketch_motion_notices.push(words);
-        if let Some(id) = bore {
-            self.revolve_notices.push((id, "The centreline moved. This revolve's bore changed size"));
+    fn record_sketch_motion(&mut self, motion: SketchMotion) {
+        self.note_sketch_motion(&motion, false);
+        if let Some(step) = self.group_start.as_mut().or_else(|| self.undo.back_mut()) {
+            step.motions.push(motion);
+        }
+    }
+
+    fn note_sketch_motion(&mut self, motion: &SketchMotion, undo: bool) {
+        let dimension = &motion.dimension;
+        for (name, distance) in &motion.anchors {
+            self.sketch_motion_notices.push(if undo {
+                format!("{name} moved back {distance} mm when {dimension} was restored.")
+            } else {
+                format!("{name} moved {distance} mm to make room for {dimension}. Fix it to hold it.")
+            });
+        }
+        if let Some(id) = motion.bore {
+            self.revolve_notices.push((id, if undo { "The centreline moved back. The previous bore size was restored" }
+                else { "The centreline moved. This revolve's bore changed size" }));
         }
     }
 
@@ -1610,8 +1670,6 @@ impl Document {
 
     fn note_revolved_history(&mut self, previous: &[Item]) {
         let prior: HashMap<_, _> = previous.iter().map(|i| (i.id, i)).collect();
-        let motions: Vec<_> = self.items.iter().filter_map(|item| self.sketch_motion(prior.get(&item.id)?, item)).collect();
-        for motion in motions { self.note_sketch_motion(motion); }
         let changed: Vec<_> = self.items.iter().filter_map(|feature| {
             let Kind::Revolve { sketch, axis, .. } = feature.kind else { return None };
             let before = prior.get(&feature.id).filter(|item| !item.suppressed)?;
@@ -1648,7 +1706,6 @@ impl Document {
         if item != self.items[index] {
             self.record();
             let old = &self.items[index];
-            let motion = self.sketch_motion(old, &item);
             let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
                 || !old.input_ids().eq(item.input_ids());
             let revolve = match (&old.kind, &item.kind) {
@@ -1666,7 +1723,6 @@ impl Document {
                 if !self.changed() { self.local_edits = Some((id, since)); }
             }
             if let Some((feature, before)) = touching { self.note_revolve(feature, before); }
-            if let Some(motion) = motion { self.note_sketch_motion(motion); }
             return true;
         }
         false
@@ -1676,7 +1732,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { serial: 0, legacy_picks: self.legacy_picks.clone(), name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { motions: Vec::new(), serial: 0, legacy_picks: self.legacy_picks.clone(), name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1740,8 +1796,10 @@ impl Document {
     }
 
     fn free_number<'a>(kind_name: &str, items: impl Iterator<Item = &'a Item>) -> u64 {
-        let number = |item: &Item| item.name.strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
-        let used: HashSet<_> = items.filter_map(number).collect();
+        // A heading a person gave counts too: a new row's name never equals it (review I3, 12).
+        let number = |name: &str| name.trim().strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
+        let used: HashSet<_> = items.flat_map(|item| [Some(item.name.as_str()), item.part_name.as_deref()])
+            .flatten().filter_map(number).collect();
         used.iter()
             .max()
             .copied()
@@ -1834,7 +1892,9 @@ fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3
 
 /// A row of the tree, for the one check of its name: a part's heading (by the part's root)
 /// or an item's row.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A heading is known by its part's stock, which keeps its identity when a Boolean over the
+/// part is made or removed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RowName {
     Heading(ItemId),
     Item(ItemId),
