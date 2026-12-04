@@ -18,7 +18,11 @@ fn hang() -> Duration {
 
 #[test]
 fn the_brackets_volume_is_its_closed_form_by_the_kernel_and_by_its_step_file() {
-    let doc = Document::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/notes/2026-12-03/by-hand-8/parts/bracket.solid")).unwrap();
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/notes/2026-12-03/by-hand-8/parts/bracket.solid");
+    let doc = Document::open(&file).unwrap();
+    // Saved by v0.34 with its L on the Right plane: it opens unchanged and saves the same bytes.
+    assert!(!doc.is_modified());
+    assert_eq!(doc.to_json(), std::fs::read_to_string(&file).unwrap());
     // An L of 50 x 10 and 8 x 55, 100 long: 94,000. Two gussets, a right triangle of legs 30
     // less the 2 x (30 + 28) / 2 of it inside the foot, 6 thick: 2 x 392 x 6. A chamfer of 1
     // along the foot's outer edge: 50. Four holes of 6.6 through the foot's 10. A slot 11 long

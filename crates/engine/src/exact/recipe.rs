@@ -20,6 +20,23 @@ pub(super) fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeI
     )
 }
 
+/// A scale of +-1 on each axis that is a half turn (two axes negated) as that turn, about the
+/// axis it keeps: the kernel measures and writes to STEP the faces it builds through any scale
+/// wrong, even one that is a turn (by-hand session 8's bracket on the Right plane; review K).
+/// None for the identity, a mirror or any other scale.
+fn scale_as_turn(scale: P3) -> Option<P3> {
+    match scale {
+        [1., -1., -1.] => Some([180., 0., 0.]),
+        [-1., 1., -1.] => Some([0., 180., 0.]),
+        [-1., -1., 1.] => Some([0., 0., 180.]),
+        _ => None,
+    }
+}
+
+/// The one place a body is placed for the kernel: moved by `at`, turned by `rotate` (degrees
+/// about x, y, z) and scaled first by `scale`. A scale that is a half turn is given to the
+/// kernel as that turn, so that no caller can pass one; a mirror reaches it only through the
+/// Mirror feature's own operation. Any other scale is refused: none is made today.
 pub(super) fn placed(
     graph: &mut Graph,
     source: NodeId,
@@ -27,7 +44,14 @@ pub(super) fn placed(
     rotate: P3,
     scale: P3,
 ) -> Result<NodeId, BuildError> {
-    if at == [0.; 3] && rotate == [0.; 3] && scale == [1.; 3] {
+    if scale != [1.; 3] {
+        let Some(turn) = scale_as_turn(scale) else {
+            return Err(explain(format!("a placement scaled by {scale:?}, which the exact kernel does not measure true")));
+        };
+        let turned = placed(graph, source, [0.; 3], turn, [1.; 3])?;
+        return placed(graph, turned, at, rotate, [1.; 3]);
+    }
+    if at == [0.; 3] && rotate == [0.; 3] {
         return Ok(source);
     }
     node(
@@ -317,17 +341,10 @@ pub(super) fn lower(
                 }
             };
             // A half turn about u, as a turn: the kernel takes a scale of -1 as a mirror. The
-            // plane's own frame too: the Right plane's scale of (-1, 1, -1) is a half turn about
-            // y, and as a scale the kernel measured the faces it made wrong (by-hand session 8's
-            // bracket: an L on Right less a slot read 3.7e-4 mm3 off; `tests/turned_extrusions.rs`).
+            // plane's own frame (the Right plane's is a half turn about y) is turned by `placed`.
             let (u, _, _) = crate::plane_axes(plane);
             let turn = if turned { u.map(|c| if c != 0. { 180. } else { 0. }) } else { [0.; 3] };
-            let source = match plane.kernel_frame_scale() {
-                [1., 1., 1.] => source,
-                [-1., 1., -1.] => placed(graph, source, [0.; 3], [0., 180., 0.], [1.; 3])?,
-                scale => placed(graph, source, [0.; 3], [0.; 3], scale)?,
-            };
-            placed(graph, source, [0.; 3], turn, [1.; 3])
+            placed(graph, source, [0.; 3], turn, plane.kernel_frame_scale())
         }
         Solid::DraftedExtrude {
             ref profile,
