@@ -1,0 +1,49 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+warning: variable does not need to be mutable
+    --> crates/engine/src/bindings.rs:1004:9
+     |
+1004 |     let mut lengths: Vec<Option<f64>> = vec![None; count];
+     |         ----^^^^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: `solid-engine` (lib) generated 1 warning (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe") generated 2 warnings (run `cargo fix --test "l_hole_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.93s
+     Running tests/l_hole_probe.rs (target/release/build/solid-model/c3445a6000675a01/out/l_hole_probe-c3445a6000675a01)
+
+running 1 test
+P over a pocket 6 wide 2 deep blind: pattern of 4: built 50553.427271 exact=true left out []
+
+thread 'p_partly' (235405801) panicked at crates/model/tests/l_hole_probe.rs:25:61:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test p_partly ... FAILED
+
+failures:
+
+failures:
+    p_partly
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.38s
+
+error: test failed, to rerun pass `-p solid-model --test l_hole_probe`
