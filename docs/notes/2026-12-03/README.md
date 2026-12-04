@@ -280,6 +280,34 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 - For the owner, unchanged: the kernel's fitted edge where two cylinders cross
   (`reports/digits2-handback.md`).
 
+## State at 18:50: the eighth by-hand session is in, and the next batch is repairs only
+
+- **The eighth by-hand session** (17:54 to 18:39; `by-hand-8-on-v0.34.md`, files in
+  `by-hand-8/`): "No, a SolidWorks user still needs a guide"; 21 of 25, 18 of 25, 15 of
+  20, where the seventh gave 22, 19 and 16. Every item of the seventh session is repaired
+  and the sheave and the plate were right to every digit, through hard changes and STEP.
+  What it lost: Revolve Cut refusing its part and then cutting round a projected line
+  without asking (a wrong part); "Delete ... only" leaving a part with no body, the
+  bosses still drawn and no repair; a chamfer on a rim cut by a slit 0.013 off, and our
+  STEP of it unreadable; a plain bore's third decimal; Edges calling "lost" what is
+  built; a cylinder's outline that cannot be picked in a sketch.
+- **The second pass of review J** (17:54 to 18:27, two rounds;
+  `review-j2-codex-written-repairs.md`, probes in `review-j2-probes/`): the three
+  Codex-written repairs stand as classes (the centreline: 31,138 typed edits, never
+  moved unsaid; the typed size: every reachable case kept what was typed; Other end 10
+  of 10). Four small findings, none losing work.
+- **Decision N-099**: v0.34.1 is repairs only, no new command until the grade passes 90.
+  Who has what: `rulings/by-hand-8-assignments.md`.
+- **Running, five in all (the cap)**: the third pass of review I (Codex, since 17:55,
+  `.worktrees/reviewB`); `revcut2` (Claude, `.worktrees/v019`); `delete3` (Claude,
+  `.worktrees/v016`); `digits3` (Claude, `.worktrees/fixhist`); `sketch8` (Codex
+  `gpt-6.2-astra`, session `01a238e5-b4cb-7bf2-b95e-802cf4cdbfbc`, `.worktrees/audit`;
+  `rulings/sketchhabits-followup-sketch8.md`). Waiting for a place: Edges' false "lost"
+  (the `edges2` engineer), the Hole's pattern copy on an existing hole (Codex), Plane's
+  second reference and the smaller words (the status engineer), End going back to Blind
+  (Codex, the input queue's engineer).
+- The seventh grade waits for the third pass of review I (the mark for the code).
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.
