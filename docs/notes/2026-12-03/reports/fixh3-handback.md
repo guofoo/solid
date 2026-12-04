@@ -55,3 +55,13 @@ The changelog piece sits under main's v0.34.1 entry.
   table is what now holds the class, and a new tool has to be added to it.
 - Not covered and said so: a document replaced while a tool is open (New, a file opened,
   recovery).
+
+## The merge (architect, 21:18)
+
+`git merge --no-ff fixh3` with no conflict (it meets `delete3` on `main`). `app/src/visit.rs`
+read: `end_visit` is the one end; `settle_visit` runs after every event and command and
+ends a visit none of whose state is left; `visit_live` is a list of the tools' states
+kept by hand, which the table of 15 tools holds. On the merged tree: every target
+compiled; the app's tests: 843 passed, 0 failed; `tools/gate/demos.sh` on `v0.34`,
+`v0.33`, `v0.20` and `v0.11`: all four passed. The changelog's piece was put under the
+one v0.34.1 entry with one list of known problems.

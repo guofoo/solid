@@ -271,7 +271,7 @@ impl State {
 impl App {
     pub(super) fn edge_edit_command(&mut self, cx: &mut Cx, command: Command) {
         let message = match command {
-            Command::EditEdges => self.s.start_edge_edit(),
+            Command::EditEdges => { self.begin_visit(false); self.s.start_edge_edit() }
             Command::CancelEdges => self.s.end_edge_edit().unwrap_or_else(|| "Nothing is being changed".into()),
             Command::FinishEdges => self.finish_edges(),
             Command::TakeAwayLostEdge => self.s.take_away_lost_edge(),

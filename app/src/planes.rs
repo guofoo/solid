@@ -19,7 +19,7 @@ pub(super) struct PendingPlane {
     replace: Option<ItemId>,
     ready: std::sync::mpsc::Receiver<Result<Vec<Captured>, String>>,
     /// What was selected before Plane's click: put back if the faces are refused.
-    before: Option<crate::commands::picking::PickState>,
+    before: Option<crate::visit::PickState>,
 }
 
 fn plane_name(plane: Plane) -> &'static str {
@@ -202,7 +202,7 @@ impl App {
     }
 
     /// A face Plane refused selects nothing: the selection is put back and Plane waits again.
-    fn refuse_plane_pick(&mut self, cx: &mut Cx, before: crate::commands::picking::PickState, waiting: Option<u64>) {
+    fn refuse_plane_pick(&mut self, cx: &mut Cx, before: crate::visit::PickState, waiting: Option<u64>) {
         self.s.restore_pick_state(before);
         if waiting.is_some() {
             self.s.plane_pick = Some(self.s.doc.revision());
@@ -232,7 +232,7 @@ impl App {
             }
         }
         if self.ui.button(cx, ids!(cancel_plane)).clicked(actions) {
-            self.cancel_plane_pick(cx);
+            if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
             self.status(cx, "Plane cancelled");
             return true;
         }
@@ -243,8 +243,9 @@ impl App {
     pub(super) fn plane_pick_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
         if !self.s.plane_waiting() { return false; }
         if key == KeyCode::Escape {
-            self.cancel_plane_pick(cx);
-            self.s.picks.clear();
+            // The visit ends: what Plane picked goes, and the selection is as it was before
+            // (review I3, finding 1).
+            if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
             self.status(cx, "Plane cancelled");
             self.document_changed(cx);
         } else if self.s.picks.is_empty() {
@@ -287,6 +288,7 @@ impl App {
     pub(super) fn start_plane(&mut self, cx: &mut Cx, replace: Option<ItemId>) {
         if self.s.picks.is_empty() {
             if let Some(id) = replace {
+                self.begin_visit(true);
                 self.s.sketch_pick_target = Some(id);
                 if !self.s.nested_plane_supports(id).is_empty() {
                     self.s.repair_view = Some(id);
@@ -300,7 +302,9 @@ impl App {
                 // The command pressed again leaves it.
                 self.status(cx, "Plane cancelled");
             } else {
-                // With nothing picked, Plane asks for its reference and waits (N-087, N-090).
+                // With nothing picked, Plane asks for its reference and waits (N-087, N-090):
+                // a visit, whose picks are not the next command's.
+                self.begin_visit(false);
                 self.s.plane_pick = Some(self.s.doc.revision());
                 self.status(cx, CHOOSE_PLANE);
                 self.sync_plane_pick(cx);
