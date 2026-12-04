@@ -28,3 +28,11 @@ Not merged, as the engineer says and as N-101 rules. The branch holds two things
 - **New capability**, five commits (`efe47961`, `b27df043`, `794400d4`, `41d9f511`, `d4cf8bb7`): either straight outline of a round face as a reference in a sketch (cones through their axis), Collinear, file version 43. Held on `sketch8` until a review comes back clean (N-101). The designer's test passes on it: the groove tied to the rim, rim 80 to 100, 57,009.435 and 77,743.946 mm3 against the closed form.
 
 Shared with `revcut2`, by the engineer's account: `app/src/features.rs`, `crates/engine/src/exact.rs`, `crates/model/src/document.rs` (`Exact::build_once`, `Document::build_snapshot`); both use `Sketch::is_part_curve` to tell a projection from a drawn curve.
+
+## The repairs on a branch of their own (architect, 22:18)
+
+`sketch8a` in `.worktrees/audit`: `main` with the one commit `088055c7` picked onto it
+(as `c2931500`; one conflict, the changelog, where its text became a piece of the one
+v0.34.1 entry). Alone on `main` it compiles for every target; the model's tests with
+`SOLID_SKETCH_COMPARE=1` and the engine's: 1,134 passed, 0 failed; the app's: 843 passed,
+0 failed. It waits for a reviewer before it merges (N-101).
