@@ -4,7 +4,7 @@ Each line is a known fault restored by a small change. The table must fail on th
 run with `DELETE_TABLE_CELLS='<cells>' cargo test --release --offline -p solid-model --test delete_table`.
 `file :: old => new` is the change (the first match). Revert after each.
 
-| Id | The fault (where it was found) | Change | Cells that must fail | Result (2026-12-04, run twice, the second at 02:00 on the table as committed) |
+| Id | The fault (where it was found) | Change | Cells that must fail | Result (2026-12-04, 03:41, every fault on the table as committed in delete6) |
 |---|---|---|---|---|
 | T2 | A tool's subtree not taken with its Cut: a filleted cutter's box stays or goes unnamed (review I, second pass, 2) | `crates/model/src/document/delete_plan.rs :: tree.extend(self.inputs_of(row).into_iter().map(\|i\| i.id));\n                    } => }` (only the first match: the tool's own subtree) | `by FilletedCutter, StoodOn` | caught, 4 cells (Seed, Attachment, PlaneSupport, CylinderEnd by FilletedCutter, StoodOn, All) |
 | T9 | What stays does not keep its place: an Intersect's operand moves (second pass, 9) | `delete_plan.rs :: (item.position, item.rotation) = pose; => let _ = pose;` | `by IntersectTop, First` | caught, 1 cell (Stock by IntersectTop, First, All) |
@@ -17,12 +17,23 @@ run with `DELETE_TABLE_CELLS='<cells>' cargo test --release --offline -p solid-m
 | U9 | A projection re-pointed to the stock, not the operand that makes the edge (third pass, 9) | `finish.rs :: if *target == Some(id) { *target = Some(survivor(slot)); } => if *target == Some(id) { *target = Some(source); }` | `Projection by IntersectTop, StoodOn` | caught, 1 cell (Projection by IntersectTop, StoodOn, All) |
 | L4 | A moved part jumps when its top Cut goes (review L) | `finish.rs :: let (p, r) = compose_placements((m.position, m.rotation), (child.position, child.rotation)); => let (p, r) = (child.position, child.rotation);` | `by StockChain, StoodOn` | caught, 4 cells (Tool, All; Attachment, PlaneSupport, Projection, Only; by StockChain, StoodOn) |
 | D4 | A Cut's tool read as gone when a feature inside it is taken out (found by the table in delete4) | `delete_plan.rs :: Self::Stock \| Self::Tool \| => Self::Stock \|` | `by ToolBranch, StoodOn` | caught, 4 cells (Stock, Tool, PlaneSupport, CylinderEnd by ToolBranch, StoodOn, All) |
+| H1 | A Hole that stays moves 0.05 mm inside its part on Delete (review L, second round: the blind spot) | `finish.rs :: (in splice_source's loop) _ => (), => Kind::Hole { at, .. } => at.point[0] += 0.05, _ => (),` | `Stock by` | caught, 11 cells (every Stock cell whose Hole stays, on the four routes that have it, by its part's centre of mass; volume and bounds equal) |
+| H2 | The same Hole moved 4 mm | as H1, with `at.point[0] -= 4.` | `Stock by` | caught, 11 cells |
+| O3 | A receipt one row short on the path with no question (review L, second round, O3) | `deletion.rs :: messages.push(format!("Deleted {}", objects.join(", "))); =>` the list without its last name | `Two sketches selected together` | caught, 1 cell ("Sketch 2 went unnamed") |
+| CP | `compose_placements`, which Delete and the oracle share, composes in the wrong order (review L, second round) | `crates/engine/src/placement.rs :: placement_matrix(outer.0, outer.1), placement_matrix(inner.0, inner.1), =>` the two swapped | `by IntersectTop, First` | caught, 1 cell (Stock by IntersectTop, First: the operand against its place worked out by hand) |
 | T12 | A "(fixed)" sketch keeps a deleted body as its owner (second pass, 12) | not in this table: a "(fixed)" sketch needs a face that cannot be named, which a document built from named primitives does not have; `delete_plan.rs`'s unit test `a_fixed_sketch_on_a_body_that_goes_...` holds it | — | — |
 
-Each was run with only its cells (`DELETE_TABLE_CELLS`), on the finished table, nothing set aside:
-all ten that the table can reach are caught; T12 is held by the unit test in `delete_plan.rs`.
-No cell is listed as failing (`FAILING` is empty), and the table passes whole with every fault
-taken out again.
+Each was run with only its cells (`DELETE_TABLE_CELLS`), on the finished table: all fourteen
+that the table can reach are caught; T12 is held by the unit test in `delete_plan.rs`. The five
+cells listed in `FAILING` (two findings: a Hole on a filleted end fails when the Fillet is
+deleted; a sketch on an Intersect's operand goes when the part's first feature is deleted)
+still fail under every fault and are not counted above; with every fault taken out again the
+table passes with them still failing as listed.
+
+The smallest move the comparison sees: a part's centre of mass is held to 1e-7 mm (the largest
+difference shown by a cell that passes is 1.6e-12 mm), so a feature of volume v in a part of
+volume V is seen moved by 1e-7 V / v: the Stock Hole (226.2 mm3 in a part of 17,865 mm3) by
+8e-6 mm. The second moments are held to 1e-7 of the largest (largest shown, 2.7e-8).
 
 T13 and U9 are reached since the FinishBetween route's finish rounds the edge between two of
 the maker's own faces (built exactly, so the part's edges project) and the IntersectTop route's

@@ -68,11 +68,16 @@ check and one more hour of the reviewer.
   of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
   Before, the outer Cut and everything that stood on it were deleted with it.
 - What Delete does is held by a table of real documents, every way one row stands on another
-  by every route to it (318 cells, 177 of them built, none failing): after each delete the part
-  is measured against the same part built without what went, to its volume and its place in
-  the world, and every fault found in Delete this week fails it when put back. A body that
+  by every route to it (318 cells, 185 of them built; five fail, the two problems found
+  below): after each delete the part is measured against the same part built without what
+  went, to its volume and its place in the world, and every fault found in Delete this week
+  fails it when put back. A body that
   stays after Delete is where it was: the table had read a move of 0.078 mm, which was its
   own comparison rounding the other end of a cylinder.
+- The table also measures each part's centre of mass and second moments, so a feature that
+  stays and moves inside its part is seen: a Hole of 6 mm moved by 0.05 mm, or by 4 mm, when
+  Delete takes a row under it fails 11 cells. Two rows deleted together without a question,
+  and the place of an Intersect's operand worked out by hand, are in it too.
 
 **A tool's picks: leaving a tool leaves what you had selected**
 
@@ -252,6 +257,14 @@ check and one more hour of the reviewer.
   feature's own row says whether it failed.
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
+- Deleting a Fillet on the rim of a cylinder's end, without a question, leaves a Hole placed on
+  that end face failing: "the end of Cylinder 1, the piece beside the end of Cylinder 1 is
+  gone. Pick the piece you want on the input, then press Use Pick", though the face is still
+  there. Found by Delete's table (four cells listed as failing).
+- Deleting the first feature of a part made by an Intersect keeps the other operand, a part
+  of its own where it was, but deletes a sketch on that operand's own face, or projecting its
+  own edge, with the part (the question names it); deleting the Intersect itself keeps such a
+  sketch on the operand. Found by Delete's table (one cell listed as failing).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
