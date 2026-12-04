@@ -122,29 +122,18 @@ impl App {
             return true;
         }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
-            if matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..)) {
-                self.cancel_mirror_pick(cx);
-            } else {
-                self.leave_mirror_pick(cx);
-            }
+            // A command that is not the open tool's own ends its visit before it runs: the
+            // selection is what it was before the tool opened, plus what the tool made
+            // (`visit.rs`). Delete, Undo, Redo and every other command start from that.
+            if !self.belongs_to_visit(command) { self.end_visit(cx); }
+            // Outside a visit (select first), a command or a pick ends Mirror's wait for its
+            // plane; what was selected is the person's and stays.
+            self.cancel_mirror_pick(cx);
             // Another command while Delete asks is a no (N-091); a way of looking is not.
             if !matches!(command, Command::AnswerDelete(_)) { self.cancel_delete_question(cx); }
-            // A click in the view adds or takes away an edge; another command leaves Edges as it
-            // leaves any tool, and the feature stays as it was (N-087, N-097).
-            if self.s.edge_edit.is_some() && !matches!(command, Command::Part(..) | Command::EditEdges
-                | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge) {
-                self.leave_feature_pick(cx);
-            }
         }
-        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane)
-            && self.cancel_plane_pick(cx)
-            && !matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..))
-            && !self.s.picks.is_empty()
-        {
-            // Plane waits with nothing picked, so its picks were made for it: another command
-            // leaves the wait without them (N-087).
-            self.s.picks.clear();
-            self.pick_item(cx, None, false, false);
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane) {
+            self.cancel_plane_pick(cx);
         }
         // A command may race the signal from a worker that just died.
         let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
@@ -165,6 +154,7 @@ impl App {
         if !failures.is_empty() {
             self.build_status(cx, failures.join(" "));
         }
+        self.settle_visit(cx);
         handled
     }
 
@@ -385,6 +375,9 @@ impl App {
                     if features::sketch(&self.s.doc,id).is_some() {
                         self.s.sketch_pick_target=Some(id);
                         if self.s.picks.is_empty() {
+                            // The wait for the repair's face is a visit: its pick is not the
+                            // next command's (review I3, finding 10).
+                            self.begin_visit(true);
                             self.s.choose_tool(Tool::Select);
                             if self.s.repairs_on_stock(id) {
                                 self.s.repair_view = Some(id);

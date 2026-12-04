@@ -34,6 +34,52 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+**Delete: a part keeps its body, and Delete says what it removed**
+
+- After any Delete a part has the body its remaining rows make. **Delete Union 1 only** on
+  the eighth by-hand session's plate now leaves the plate, its slot and its fillets built
+  (35,280 mm³); the Hole whose points stood on the bosses fails with its sketch and says where
+  to press ("Select Sketch 4, press Edit Sketch, click the lost curve and press Release
+  Reference ..."), and the Chamfer on the bosses fails with Use Pick. Before, every later
+  feature read "(waiting for Sketch 4)" for good and the part had no body.
+- **The repair works.** Edit Sketch on a sketch whose part edge is gone says, as it opens,
+  to click the lost curve and press Release Reference, or Shift-click a new edge and press
+  Replace Reference. Released, the holes are drilled again and nothing is failed but what
+  stood on the bosses alone.
+- **The view no longer draws what the part no longer has.** A part whose Hole lost its
+  points, or whose Rib failed, kept drawing its last body; it now draws what was built.
+- **A sketch on a failed finish's face does not wait.** A failed finish passes its body on
+  (N-050), and a sketch or a plane on it stands on that body, as when the finish is deleted:
+  after **Delete 6** the slot's sketch no longer reads "(waiting for Rib 1)".
+- **Delete ... only** is offered only where what is left behind can be repaired: a sketch or
+  a plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole (Use
+  Pick). A "(fixed)" sketch whose body went stays fixed where it is, on no part.
+- The sketch of a Rib or of a Hole at the points of a sketch stays, a loose sketch where it
+  is, whenever its feature is taken out of a part that stays (with the question or without);
+  it goes with the part when the whole part goes, and when it is itself built on what goes.
+- **What Delete says it removed is what it removed.** A Loft, a Sweep, an Extrude or a
+  Revolve deleted without a question takes its own sketches, and the receipt names them:
+  "Deleted Loft 1 with Sketch 1 and Sketch 2".
+- A Hole on a round face is named when a Cut on a tool's own branch may make the end it is
+  measured from (it moved 4 mm in silence before).
+- An edge projected from the inner body of an Intersect stays on that body when the
+  Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
+
+**A tool's picks: leaving a tool leaves what you had selected**
+
+- **Whatever way you leave a tool, what you had selected before it is selected again, and
+  nothing the tool picked stays behind.** Press Plane, Shift-click a face, then Escape or
+  Cancel Plane, and Delete: nothing is deleted (before, the box was). Press Revolve or
+  Revolve Cut, click a sketch, then leave the list of axes by Escape, another command, Undo
+  or Delete, or let the cut be refused ("The cut removes no material"): the sketch is not
+  deleted. Press Use Pick on a sketch, click a face, then press Plane: Plane asks for its
+  own face instead of making a plane on the repair's.
+- What a tool made (a Hole the Hole tool drilled, the feature a Return built) is what stays
+  selected when it ends.
+- Escape on Revolve's list of axes, or while Use Pick waits for a face, ends that command.
+- A feature still being built when you press another command is still made, and selected
+  when it comes.
+
 **Edges says "lost" only on the exact body, and a commit keeps the names it was not told about**
 
 - Whether a Fillet's or a Chamfer's named edge is on its part has one answer, the one its
@@ -61,6 +107,12 @@ check and one more hour of the reviewer.
   independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
+- The bar does not say beforehand that a later feature with no reference to the deleted row
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+- A tool's picks are still kept in the selection while the tool is open (so that they are
+  lit and the build reads them); the selection from before is put back when the tool ends.
+  The class is held by a table of every tool, stage and exit (407 cells, by saved bytes); a
+  document replaced while a tool is open (New, a file opened, recovery) is not in it.
 - On a part whose exact body is never made (approximate to the end), Edges keeps saying it is
   checking the named edges and never calls one lost; the feature's own row says whether it
   failed.
@@ -164,8 +216,7 @@ check and one more hour of the reviewer.
 - Delete does not say beforehand which later features may fail: a feature that picked its
   edge or face as a point, without a lasting name, cannot be told apart until it is rebuilt.
 - The sketch of a Hole at sketch points or of a Rib stays as a loose sketch when its feature
-  is deleted on its own (as before); it goes with the feature when the feature goes as
-  something built on another row.
+  is taken out of a part that stays (rule since v0.34.1, with the question or without).
 - A Hole on a round face is named whenever a feature between the face's maker and the Hole
   goes, also when that feature makes neither end (which end it makes is known only after a
   build), and **Delete ... only** is then not offered: the Hole would be measured from
@@ -205,12 +256,9 @@ tree that passed its release check and history is not rewritten; but this is wha
 does, and v0.34.1 is its repair. Every fault the earlier passes found replays as
 repaired.
 
-- **Three ways to lose work, each by leaving a command and pressing Delete.** Press
-  Plane, Shift-click the first of two faces, press Escape or Cancel Plane, press Delete:
-  the box goes. Press Revolve or Revolve Cut, click the sketch, leave the axis question
-  by Escape or by another command, press Delete: the sketch goes. Delete a Loft or a
-  Sweep: its sketches go with it and the status names only the feature. One Undo brings
-  each back.
+- **A way to lose work.** Delete a Loft or a Sweep: its sketches go with it and the status
+  names only the feature. One Undo brings them back. (The two ways by leaving Plane or
+  Revolve's axis question and pressing Delete are repaired in v0.34.1.)
 - **A wrong part with nothing said.** Revolve Cut on a sketch drawn on a base plane over
   the part is refused until the part is Shift-selected, and then turns the profile about
   a projection of the part's edge without asking for the axis. Deleting a cutter that is

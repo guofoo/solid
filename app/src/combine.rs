@@ -35,7 +35,10 @@ fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool)
     while let Some((input, rail)) = pending.pop() {
         if matches(input, rail) { return true; }
         for child in doc.inputs_of(input.id) {
-            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id);
+            // A sweep's rail, a Rib's line and a Hole's points are not profiles (v0.34.1: a part
+            // whose Hole lost its points no longer keeps drawing its last body).
+            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id)
+                || matches!(input.kind, Kind::Rib { sketch, .. } | Kind::Hole { sketch: Some(sketch), .. } if sketch == child.id);
             pending.push((child, rail));
         }
     }
