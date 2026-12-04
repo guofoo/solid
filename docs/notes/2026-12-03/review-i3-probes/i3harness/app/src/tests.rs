@@ -1,0 +1,98 @@
+//! The window's test helpers, and the tests that cross several of its areas (in `tests/`).
+
+use super::*;
+
+pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.file.is_some() {
+        assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
+        app.finish_file(cx);
+        std::thread::yield_now();
+    }
+}
+
+/// Runs the test `name` of this test binary in a child process set up by `command` (its
+/// program, environment and any extra arguments), and fails unless the child ran exactly that
+/// one test and it passed. A test that was moved or renamed would otherwise run nothing in the
+/// child, which ends with success.
+pub(crate) fn run_test_in_child(name: &str, command: &mut std::process::Command) -> std::process::Output {
+    let output = command.arg("--exact").arg(name).output().unwrap();
+    let out = String::from_utf8_lossy(&output.stdout);
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success() && out.contains("running 1 test") && out.contains("test result: ok. 1 passed"),
+        "the child process did not run {name} alone and pass ({}):\n{out}\n{err}",
+        output.status,
+    );
+    output
+}
+
+#[path = "../../crates/model/tests/support/temp_place.rs"]
+pub(crate) mod temp_place;
+
+pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let app = cx.with_vm(|vm| {
+        let value = App::script_mod(vm);
+        App::script_from_value(vm, value)
+    });
+    (cx, app)
+}
+
+#[test]
+fn deep_history_opens_through_the_window_controller_and_worker() {
+    const CHILD: &str = "SOLID_DEEP_WINDOW_CONTROLLER_TEST";
+    let Ok(chain) = std::env::var(CHILD) else {
+        for chain in ["shell", "mixed"] {
+            run_test_in_child("tests::deep_history_opens_through_the_window_controller_and_worker",
+                std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD, chain));
+        }
+        return;
+    };
+    let mut doc = Document::new();
+    doc.add(ShapeKind::Box);
+    let mut json = doc.to_json();
+    let end = json.rfind(']').unwrap();
+    json.truncate(end);
+    for id in 2..=2001 {
+        use std::fmt::Write;
+        let (tag, fields) = match (chain.as_str(), id % 4) {
+            ("mixed", 0) => ("pattern", r#""type":"linear","axis":"x","count":2,"spacing":4"#),
+            ("mixed", 1) => ("pattern", r#""type":"circular","axis":"z","count":3,"angle":360,"center":[0,0,0]"#),
+            ("mixed", 2) => ("mirror", r#""plane":"yz","offset":4,"keep":true"#),
+            _ => ("shell", r#""thickness":1,"open":null"#),
+        };
+        write!(json, r#",{{"id":{id},"name":"{tag} {id}","{tag}":{{"source":{},{fields}}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
+    }
+    json.push_str("]}");
+    let place = crate::tests::temp_place::TempPlace::new("deep-controller"); let path = place.join("deep-controller.solid");
+    std::fs::write(&path, json).unwrap();
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(app.s.tree_rows().len(), 2002);
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while !app.s.bodies.contains_key(&2001) {
+        assert!(std::time::Instant::now() < limit, "worker did not return the root");
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    let mesh = &app.s.bodies[&2001].mesh;
+    let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
+    assert!((center_x - 1.999).abs() < 0.001, "placed source center is {center_x}");
+    app.save_to(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    std::fs::remove_file(path).unwrap();
+}
+
+mod window;
+
+mod new_features;
+
+mod clocks;
+mod seam;
+mod sources;
+mod temp_places;
+mod demo_lines;

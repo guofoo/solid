@@ -1,0 +1,840 @@
+use super::*;
+use solid_model::{Document, DrawRelation, ItemId, LooseCurve, SketchPoint};
+
+#[derive(Default, Clone, Copy)]
+pub struct Placement {
+    pub point: Option<u32>,
+    pub free: bool,
+}
+
+/// The curves a click landed on (N-093), tied to the new point in the same step.
+pub type Ties = Vec<super::on_curve::Tie>;
+
+fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
+    let angle = (b[1] - a[1]).abs().atan2((b[0] - a[0]).abs()).to_degrees();
+    if a == b {
+        None
+    } else if angle <= 2. {
+        Some(DrawRelation::Horizontal(i))
+    } else if angle >= 88. {
+        Some(DrawRelation::Vertical(i))
+    } else {
+        None
+    }
+}
+
+fn rectangle_corners(outline: &Outline) -> [P2; 4] {
+    let [[l, b], [r, t]] = outline.bounds();
+    [[l, b], [r, b], [r, t], [l, t]]
+}
+
+fn rectangle_path(outline: &Outline) -> Outline {
+    let [start, b, c, d] = rectangle_corners(outline);
+    Outline::Path { start, segments: [b, c, d].map(|to| Segment::Line { to }).to_vec() }
+}
+
+struct SegmentDirections {
+    start: P2,
+    end: P2,
+    curved: bool,
+    free: bool,
+}
+
+impl SegmentDirections {
+    fn tangent_to(&self, next: &Self) -> bool {
+        if self.free || next.free || self.curved == next.curved {
+            return false;
+        }
+        let (u, v) = (self.end, next.start);
+        let turn = (u[0] * v[1] - u[1] * v[0]).atan2(u[0] * v[0] + u[1] * v[1]);
+        turn.abs().to_degrees() <= 5.
+    }
+}
+
+#[derive(Default)]
+struct Relations {
+    inferred: Vec<DrawRelation>,
+    corners: Vec<(P2, usize)>,
+    rectangle: bool,
+    slot: bool,
+}
+
+impl Relations {
+    fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>, on: Ties) {
+        let Some(&(p, placement)) = click else { return };
+        self.corners.push((p,i));
+        if p == [0., 0.] && !placement.free && !self.inferred.contains(&DrawRelation::Origin(i)) {
+            self.inferred.push(DrawRelation::Origin(i));
+        }
+        if let Some(id) = placement.point.filter(|_| !placement.free) {
+            let relation = DrawRelation::Coincident(i, id);
+            if !self.inferred.contains(&relation) {
+                self.inferred.push(relation);
+            }
+        }
+        if placement.point.is_none() && !placement.free {
+            for tie in on {
+                let relation = tie.relation(i);
+                if !self.inferred.contains(&relation) {
+                    self.inferred.push(relation);
+                }
+            }
+        }
+    }
+
+    fn summary(&self) -> String {
+        Self::words(self.counts())
+    }
+
+    /// The summary of what the sketch was given: a direction or a tangency that the sketch
+    /// already held is left out by the document (N-093), and is not said either.
+    fn summary_of_made(&self, before: &[(u32, solid_engine::Constraint)], after: &[(u32, solid_engine::Constraint)]) -> String {
+        use solid_engine::Constraint as C;
+        let mut counts = self.counts();
+        let new = after.iter().filter(|(id, _)| !before.iter().any(|(old, _)| old == id));
+        let mut made = [0; 9];
+        for (_, c) in new {
+            match c {
+                C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1,
+                C::PointOn(..) => made[2] += 1, _ => {}
+            }
+        }
+        for k in [0, 1, 3] { counts[k] = counts[k].min(made[k]); }
+        let ties = self.inferred.iter().filter(|r| r.is_on_curve()).count();
+        counts[2] -= ties.saturating_sub(made[2]).min(counts[2]);
+        Self::words(counts)
+    }
+
+    fn counts(&self) -> [usize; 9] {
+        let mut counts = [0; 9];
+        if self.rectangle {
+            counts[0] = 2;
+            counts[1] = 2;
+        }
+        if self.slot {
+            counts[3] = 4;
+            counts[4] = 1;
+        }
+        for r in &self.inferred {
+            counts[match r {
+                DrawRelation::Horizontal(_) => 0,
+                DrawRelation::Vertical(_) => 1,
+                DrawRelation::Coincident(..) | DrawRelation::Shared(..) | DrawRelation::PointOn(..) | DrawRelation::OnAxis(..) => 2,
+                DrawRelation::Tangent(..) => 3,
+                DrawRelation::Fix(_) => 5,
+                DrawRelation::Length(..) if self.rectangle => continue,
+                DrawRelation::Length(..) => 6,
+                DrawRelation::Heading(..) | DrawRelation::CornerAngle(..) => 7,
+                DrawRelation::Origin(_) => 8,
+                DrawRelation::Diameter(..) => continue,
+            }] += 1;
+        }
+        counts
+    }
+
+    fn words(counts: [usize; 9]) -> String {
+        counts
+            .into_iter()
+            .zip(["horizontal", "vertical", "coincident", "tangent", "parallel", "fixed", "length dimension", "angle dimension", "coincident with the origin"])
+            .filter(|(n, _)| *n > 0)
+            .map(|(n, name)| format!("{n} {name}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
+impl Drawing {
+    pub fn place(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
+        self.place_tied(p, reach, at, Vec::new())
+    }
+
+    /// Place a point that lands on the curves `on`; the point is tied to them when the
+    /// drawing is added (N-093).
+    pub fn place_tied(&mut self, p: P2, reach: f64, at: Placement, on: Ties) -> Effect {
+        let i = self.placements.len();
+        self.ties.retain(|(k, _)| *k < i);
+        if !on.is_empty() { self.ties.push((i, on)); }
+        self.place_untied(p, reach, at)
+    }
+
+    fn tie(&self, click: usize) -> Ties {
+        self.ties.iter().find(|(k, _)| *k == click).map_or_else(Vec::new, |(_, on)| on.clone())
+    }
+
+    fn place_untied(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
+        self.completed = None;
+        self.placements.push((p, at));
+        let arc_end = matches!(self.arc_stage, ArcStage::Through(_))
+            .then(|| self.placements.iter().rev().nth(1).copied()).flatten();
+        let mut effect = self.click_at(p, reach);
+        let end = arc_end.map_or(at, |(_, at)| at);
+        if self.tool == SketchTool::Line && end.point.is_some() && !end.free
+            && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
+            effect = self.finish_path(None);
+        }
+        if matches!(effect, Effect::Say(_) | Effect::Pick(..) | Effect::Trim(..)) {
+            self.placements.pop();
+        }
+        self.completed_by_click = self.completed.is_some();
+        effect
+    }
+
+    fn relations(&self, effect: &Effect) -> Relations {
+        let mut plan = Relations::default();
+        let mark = |i: usize| self.placements.get(i).map(|&(_, placement)| placement)
+            .unwrap_or(Placement { point: None, free: self.free_return });
+        match effect {
+            Effect::Centreline(a, b) | Effect::Slot(a, b, _) => {
+                plan.snap(0, self.placements.first(), self.tie(0));
+                plan.snap(1, self.placements.get(1), self.tie(1));
+                let slot = matches!(effect, Effect::Slot(..));
+                plan.slot = slot;
+                if !mark(1).free {
+                    plan.inferred.extend(direction(0, *a, *b));
+                    if slot {
+                        plan.inferred.extend(direction(2, *b, *a));
+                    }
+                }
+            }
+            Effect::Add(Outline::Circle { radius, .. }) => {
+                plan.snap(0, self.placements.first(), self.tie(0));
+                if self.typed_size { plan.inferred.push(DrawRelation::Diameter(0, crate::fields::without_noise(2. * radius))); }
+            }
+            Effect::Point(_) => plan.snap(0, self.placements.first(), self.tie(0)),
+            Effect::Add(o @ Outline::Rect { .. }) => {
+                plan.rectangle = !mark(1).free;
+                let corners = rectangle_corners(o);
+                for (index, click @ &(p, _)) in self.placements.iter().enumerate() {
+                    if self.tool == SketchTool::CentreRectangle && index == 0 {
+                        plan.snap(4, Some(click), self.tie(index));
+                        continue;
+                    }
+                    // Computing the rectangle centre and bounds can round the clicked coordinate.
+                    let i =
+                        (0..4).min_by(|&i, &j| distance(p, corners[i]).total_cmp(&distance(p, corners[j]))).unwrap();
+                    plan.snap(i, Some(click), self.tie(index));
+                }
+            }
+            Effect::Add(Outline::Path { start, segments }) | Effect::Path { start, segments } => {
+                // Each completed segment owns its end click. An arc also owns a through click.
+                let mut edges = segments.clone();
+                let end = |seg: &Segment| match *seg {
+                    Segment::Line { to } | Segment::Arc { to, .. } => to,
+                };
+                let outline = matches!(effect, Effect::Add(_));
+                if outline && edges.last().is_some_and(|s| end(s) != *start) {
+                    edges.push(Segment::Line { to: *start });
+                }
+                let closed = edges.last().is_some_and(|s| end(s) == *start);
+                let mut click = 1;
+                let mut from = *start;
+                let mut tangents = Vec::new();
+                plan.snap(0, self.placements.first(), self.tie(0));
+                for (i, edge) in edges.iter().enumerate() {
+                    let to = end(edge);
+                    let mut at = mark(click);
+                    if let Some(&(_, length, angle)) = self.line_sizes.iter().find(|(index, _, _)| *index == i) {
+                        // The typed direction wins over a nearby automatic snap.
+                        at.free = true;
+                        let closing = closed && i + 1 == edges.len();
+                        if !closing {
+                            plan.inferred.push(DrawRelation::Length(i, crate::fields::without_noise(length)));
+                        }
+                        match angle {
+                            Some(0. | 180.) => plan.inferred.push(DrawRelation::Horizontal(i)),
+                            Some(90. | 270.) => plan.inferred.push(DrawRelation::Vertical(i)),
+                            Some(_) if closing => {}
+                            Some(_) if i > 0 => {
+                                plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
+                            }
+                            Some(a) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
+                            None => {}
+                        }
+                    }
+                    plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click), self.tie(click));
+                    click += 1;
+                    let data = match *edge {
+                        Segment::Line { .. } => {
+                            if !at.free {
+                                plan.inferred.extend(direction(i, from, to));
+                            }
+                            let v = [to[0] - from[0], to[1] - from[1]];
+                            SegmentDirections { start: v, end: v, curved: false, free: at.free }
+                        }
+                        Segment::Arc { through, .. } => {
+                            let free = at.free || mark(click).free;
+                            click += 1;
+                            let (c, cw) = solid_engine::arc_center(from, through, to).expect("validated arc");
+                            let sign = if cw { -1. } else { 1. };
+                            let tangent = |p: P2| [sign * (c[1] - p[1]), sign * (p[0] - c[0])];
+                            SegmentDirections { start: tangent(from), end: tangent(to), curved: true, free }
+                        }
+                    };
+                    tangents.push(data);
+                    from = to;
+                }
+                if !outline {
+                    for relation in &mut plan.inferred {
+                        if let DrawRelation::Coincident(i, id) = *relation {
+                            *relation = DrawRelation::Shared(i, id);
+                        }
+                    }
+                }
+                for (i, current) in tangents.iter().enumerate() {
+                    let next = (i + 1) % tangents.len();
+                    if (next != 0 || closed) && current.tangent_to(&tangents[next]) {
+                        plan.inferred.push(DrawRelation::Tangent(i, next));
+                    }
+                }
+            }
+            _ => unreachable!(),
+        }
+        if let Effect::Slot(_, _, width) = effect {
+            if self.typed_size { plan.inferred.push(DrawRelation::Diameter(1, crate::fields::without_noise(*width))); }
+        }
+        plan.inferred.sort_by_key(|r| matches!(r, DrawRelation::Origin(_)));
+        plan
+    }
+
+    fn rectangle_sizes(&self, size: P2, relations: &mut Vec<DrawRelation>) {
+        if self.typed_size {
+            relations.extend(size.into_iter().enumerate().map(|(i, n)| DrawRelation::Length(i, crate::fields::without_noise(n))));
+        }
+    }
+
+    fn restore_draft(&mut self, draft: Drawing) {
+        let by_click = self.completed_by_click;
+        *self = draft;
+        self.free_return = false;
+        self.typed_size = false;
+        self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
+        if by_click {
+            self.placements.pop();
+        }
+    }
+
+    pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+        let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
+            return self.commit_outline(doc, id, effect, &[]);
+        };
+        let corners = draft.relations(&effect).corners;
+        let clicks: Vec<_> = draft.part_snaps.iter().filter_map(|(i,snap)| {
+            let (p, at) = draft.placements.get(*i)?;
+            if at.free || *p != snap.at { return None; }
+            // Record the tool's new corner index before auto-horizontal, tangent or a
+            // dimension moves it. Radius and three-point arc guides create no point.
+            let &(_, corner) = corners.iter().find(|(at,_)| at == p)?;
+            Some((corner,snap.clone()))
+        }).collect();
+        doc.edit_on_part(id, None, |candidate| {
+            let mut links = Vec::new();
+            for (corner,snap) in clicks {
+                let link = snap.draw_relation(candidate,id,corner)?;
+                if !links.contains(&link) { links.push(link); }
+            }
+            let before = candidate.revision();
+            let msg = self.commit_outline(candidate, id, effect, &links);
+            if candidate.revision() == before { return Err(msg); }
+            Ok(if links.is_empty() { msg } else { format!("{msg}. Snapped to the part") })
+        }).unwrap_or_else(|e|e)
+    }
+
+    pub(crate) fn place_on_part(&mut self,snap:crate::part_sketch::Snap,reach:f64,placement:Placement)->Effect {
+        let i=self.placements.len();
+        self.part_snaps.retain(|(k,_)|*k<i);
+        let at=snap.at;
+        self.part_snaps.push((i,snap));
+        self.place(at,reach,placement)
+    }
+
+    fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
+        let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
+        let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
+        let message = self.commit_completed(doc,id,effect,links);
+        if retained && !self.in_progress() {
+            let sk = crate::features::sketch(doc, id).unwrap();
+            let kept = if sk.outlines.len() > before {
+                "Closed outline".to_owned()
+            } else if !sk.outline_marks().1.is_empty() {
+                sk.outline_warning().unwrap()
+            } else {
+                "Kept as an open path. An outline must be closed to extrude".to_owned()
+            };
+            if message.contains("without automatic") || message.contains("were dropped") {
+                return format!("{kept}. {message}");
+            }
+            return kept;
+        }
+        message
+    }
+
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
+        let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
+        if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
+            self.restore_draft(*draft);
+            return "No outline ids left.".into();
+        }
+        if draft.tool == SketchTool::CentreRectangle {
+            if let Effect::Add(Outline::Rect { center, size }) = effect {
+                let placement = draft.placements.first().map(|(_, p)| *p).unwrap_or_default();
+                let mut corner = links.to_vec();
+                draft.rectangle_sizes(size, &mut corner);
+                if placement.point.is_none() && !placement.free {
+                    corner.extend(draft.tie(0).into_iter().map(|tie| tie.relation(4)));
+                }
+                if let Some(&(at, Placement { point, free: false })) = draft.placements.get(1) {
+                    let corners = rectangle_corners(&Outline::Rect { center, size });
+                    let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();
+                    if let Some(p) = point { corner.push(DrawRelation::Shared(i,p)); }
+                    if at == [0.; 2] { corner.push(DrawRelation::Origin(i)); }
+                    if point.is_none() { corner.extend(draft.tie(1).into_iter().map(|tie| tie.relation(i))); }
+                }
+                return match doc.sketch_centre_rectangle(id, center, size, placement.point.filter(|_| !placement.free), !placement.free, &corner) {
+                    Ok(_) => "Added Centre Rectangle".into(),
+                    Err(e) => { self.restore_draft(*draft); e }
+                };
+            }
+        }
+        let mut plan = draft.relations(&effect);
+        if let Effect::Add(Outline::Rect { size, .. }) = effect {
+            draft.rectangle_sizes(size, &mut plan.inferred);
+        }
+        if let Some(sk) = crate::features::sketch(doc, id) {
+            if matches!(effect, Effect::Add(Outline::Path { .. } | Outline::Rect { .. })) {
+                for relation in &mut plan.inferred {
+                    if let DrawRelation::Coincident(i, point) = *relation {
+                        if sk.curves.iter().any(|(id, c)| !sk.is_construction(*id) &&
+                            c.ends().is_some_and(|(a,b)| a == point || b == point)) {
+                            *relation = DrawRelation::Shared(i, point);
+                        }
+                    }
+                }
+            }
+            let fixed_joints: Vec<_> = plan.inferred.iter().filter_map(|r| match *r {
+                DrawRelation::Shared(i, point) if sk.constraints.iter().any(|(_, c)| *c == solid_engine::Constraint::Fix(point)) => Some(i),
+                _ => None,
+            }).collect();
+            plan.inferred.retain(|r| !matches!(r, DrawRelation::Origin(i) if fixed_joints.contains(i)));
+        }
+        plan.inferred.extend_from_slice(links);
+        let name = match &effect {
+            Effect::Path { .. } => "Path",
+            Effect::Slot(..) => "Slot",
+            Effect::Centreline(..) => "Centreline",
+            Effect::Point(_) => "Point",
+            _ => "Outline",
+        };
+        let insert = |doc: &mut Document, plan: &Relations| match &effect {
+            Effect::Path { start, segments } => doc.sketch_add_path(id, *start, segments, &plan.inferred).map(|_| ()),
+            Effect::Add(o) => {
+                let outline =
+                    if matches!(o, Outline::Rect { .. }) && !plan.rectangle { rectangle_path(o) } else { o.clone() };
+                doc.sketch_add_with(id, outline, &plan.inferred).map(|_| ())
+            }
+            Effect::Centreline(a, b) => doc
+                .sketch_add_curve_with(
+                    id,
+                    LooseCurve::Line { a: SketchPoint::At(*a), b: SketchPoint::At(*b) },
+                    &plan.inferred,
+                )
+                .map(|_| ()),
+            Effect::Slot(a, b, width) => {
+                doc.sketch_slot_with(id, *a, *b, *width, plan.slot, &plan.inferred).map(|_| ())
+            }
+            Effect::Point(p) => doc.sketch_add_point(id, *p, &plan.inferred).map(|_| ()),
+            _ => unreachable!(),
+        };
+        let summary = plan.summary();
+        let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
+        let result = insert(doc, &plan);
+        let summary = match crate::features::sketch(doc, id) {
+            Some(sk) if result.is_ok() && !summary.is_empty() => plan.summary_of_made(&before, &sk.constraints),
+            _ => summary,
+        };
+        match result {
+            Ok(()) if !summary.is_empty() => format!("{name} added: {summary}"),
+            Ok(()) if name == "Outline" => "Added closed outline".into(),
+            Ok(()) => format!("{name} added"),
+            Err(reason) => {
+                // Sketch-local allocation fails before the solver runs. Refuse the whole edit.
+                let reason = if summary.is_empty() || reason == "No sketch ids left." {
+                    reason
+                } else {
+                    // A shared path endpoint is geometry. Keep the joint when a suggested
+                    // direction or tangency conflicts with a fixed point.
+                    // A point tied to the curve it was placed on (N-093) is kept while it can be;
+                    // if the tie itself clashes, it is left out and the status says so once.
+                    let ties = plan.inferred.iter().any(|r| r.is_on_curve() && !links.contains(r));
+                    let mut last = reason.clone();
+                    for keep_ties in [true, false].into_iter().filter(|keep| !keep || ties) {
+                        let mut fallback = Relations { slot: plan.slot, ..Relations::default() };
+                        fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || r.is_dimension()
+                            || matches!(r, DrawRelation::Shared(..) | DrawRelation::Origin(_)) || (keep_ties && r.is_on_curve())));
+                        let untied = if ties && !keep_ties { ". The point is not tied to the curve it was placed on" } else { "" };
+                        match insert(doc, &fallback) {
+                            Ok(()) if fallback.inferred.iter().any(|r| matches!(r, DrawRelation::Origin(_))) => {
+                                return format!("{name} added: {}. Other automatic relations were dropped: {reason}{untied}", fallback.summary());
+                            }
+                            Ok(()) if !fallback.inferred.is_empty() => {
+                                return format!("{name} added with snapped joints, without automatic directions or tangencies: {reason}{untied}");
+                            }
+                            Ok(()) => return format!("{name} added without automatic relations: {reason}{untied}"),
+                            Err(geometry_error) => last = geometry_error,
+                        }
+                    }
+                    last
+                };
+                self.restore_draft(*draft);
+                crate::features::outline_error(reason)
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::{Constraint, Plane};
+    fn setup() -> (Document, ItemId, Drawing) {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        (doc, id, Drawing::default())
+    }
+    fn place(d: &mut Drawing, p: P2, snap: Option<u32>, free: bool) -> Effect {
+        d.place(p, 0.1, Placement { point: snap, free })
+    }
+    #[test]
+    fn only_lines_within_two_degrees_and_non_free_clicks_get_direction_relations() {
+        for (angle, vertical, free, expected) in [
+            (1.9_f64, false, false, "1 horizontal"),
+            (2.1, false, false, ""),
+            (88.1, true, false, "1 vertical"),
+            (87.9, true, false, ""),
+            (0., false, true, ""),
+        ] {
+            let (mut doc, id, mut d) = setup();
+            d.choose(SketchTool::Centreline);
+            place(&mut d, [0., 0.], None, false);
+            let r = angle.to_radians();
+            let e = place(&mut d, [10. * r.cos(), 10. * r.sin()], None, free);
+            let message = d.commit(&mut doc, id, e);
+            let g = doc.sketch_geometry(id).unwrap();
+            if expected.is_empty() {
+                assert_eq!(message, "Centreline added: 1 coincident with the origin");
+                assert_eq!(g.constraints.len(), 2);
+                assert_eq!(g.constraints[1].1, Constraint::Coincident(1, 3));
+            } else {
+                assert_eq!(message, format!("Centreline added: {expected}, 1 coincident with the origin"));
+                assert_eq!(
+                    g.constraints[0].1,
+                    if vertical { Constraint::Vertical(1) } else { Constraint::Horizontal(1) }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_snapped_outline_corner_and_a_forward_tangent_arc_make_removable_relations_in_one_step() {
+        for (angle, tangent) in [(0_f64, true), (4.9, true), (5.1, false), (180., false)] {
+            let (mut doc, id, mut d) = setup();
+            doc.sketch_add(id, Outline::Circle { center: [-10., 0.], radius: 1. }).unwrap();
+            let before = doc.sketch_geometry(id);
+            place(&mut d, [-10., 0.], Some(1), false);
+            place(&mut d, [0., 0.], None, false);
+            d.arc();
+            let r = angle.to_radians();
+            let rot = |x: f64, y: f64| [r.cos() * x - r.sin() * y, r.sin() * x + r.cos() * y];
+            place(&mut d, rot(0., 10.), None, false);
+            place(&mut d, rot(5., 5.), None, false);
+            if angle == 180. {
+                place(&mut d, [-12., -14.], None, false);
+            }
+            let e = d.close();
+            assert!(matches!(e, Effect::Add(_)), "{angle}: {e:?}");
+            let msg = d.commit(&mut doc, id, e);
+            assert!(msg.contains("1 coincident"), "{msg}");
+            assert_eq!(msg.contains("1 tangent"), tangent, "{msg}");
+            let g = doc.sketch_geometry(id).unwrap();
+            let k = g.constraints.iter().find(|(_, c)| matches!(c, Constraint::Coincident(_, 1))).unwrap().0;
+            assert!(doc.sketch_unconstrain(id, k));
+            assert!(doc.undo());
+            assert!(doc.undo());
+            assert_eq!(doc.sketch_geometry(id), before);
+        }
+    }
+
+    #[test]
+    fn exhausting_constraint_ids_refuses_the_drawing_and_keeps_the_draft() {
+        for tool in [SketchTool::Rectangle, SketchTool::Centreline, SketchTool::Slot] {
+            let (doc, id, mut d) = setup();
+            let json = doc.to_json().replace(r#""next_ids": [1, 1, 1]"#, r#""next_ids": [1, 1, 4294967296]"#);
+            let mut doc = Document::from_json(&json).unwrap();
+            let revision = doc.revision();
+            d.choose(tool);
+            d.click([0., 0.], 1.);
+            let second = if tool == SketchTool::Rectangle { [10., 5.] } else { [10., 0.] };
+            let mut effect = d.click(second, 1.);
+            if tool == SketchTool::Slot { effect = d.typed("4"); }
+            assert_eq!(d.commit(&mut doc, id, effect), "No sketch ids left.", "{tool:?}");
+            assert!(d.in_progress());
+            assert_eq!(doc.revision(), revision);
+            assert_eq!(doc.to_json(), json);
+            assert!(!doc.can_undo());
+        }
+    }
+
+    #[test]
+    fn outline_id_exhaustion_refuses_an_arc_and_a_slot_but_allows_a_centreline() {
+        let (doc, id, mut d) = setup();
+        let json = doc.to_json().replace(r#""items": ["#, r#""next_outline_id": 9223372036854775806, "items": ["#);
+        let mut doc = Document::from_json(&json).unwrap();
+        let saved = doc.to_json();
+        for tool in [SketchTool::Line, SketchTool::Slot] {
+            d.choose(tool);
+            if tool == SketchTool::Line { d.arc(); }
+            d.click([0., 0.], 1.);
+            d.click([10., 0.], 1.);
+            let effect = if tool == SketchTool::Slot { d.typed("4") } else {
+                d.click([5., 5.], 1.);
+                d.close()
+            };
+            assert_eq!(d.commit(&mut doc, id, effect), "No outline ids left.");
+            assert!(d.in_progress());
+            assert_eq!(doc.to_json(), saved);
+            assert!(!doc.can_undo());
+        }
+        d.choose(SketchTool::Centreline);
+        d.click([0., 0.], 1.);
+        let effect = d.click([10., 0.], 1.);
+        assert_eq!(d.commit(&mut doc, id, effect), "Centreline added: 1 horizontal, 1 coincident with the origin");
+    }
+
+    #[test]
+    fn conflicting_inferences_fall_back_to_geometry_and_undo_takes_only_one_step() {
+        let (mut doc, id, mut d) = setup();
+        for (i, center) in [[0., 0.], [10., 0.2]].into_iter().enumerate() {
+            doc.sketch_add(id, Outline::Circle { center, radius: 1. }).unwrap();
+            doc.sketch_constrain(id, Constraint::Fix(i as u32 + 1)).unwrap();
+        }
+        let before = doc.sketch_geometry(id);
+        d.choose(SketchTool::Centreline);
+        place(&mut d, [0., 0.], Some(1), false);
+        let e = place(&mut d, [10., 0.2], Some(2), false);
+        let msg = d.commit(&mut doc, id, e);
+        assert!(msg.starts_with("Centreline added: 1 coincident with the origin. Other automatic relations were dropped"), "{msg}");
+        let g = doc.sketch_geometry(id).unwrap();
+        assert_eq!(g.curves.len(), 3);
+        assert_eq!(g.constraints.len(), 4);
+        assert_eq!(g.constraints[3].1, Constraint::Coincident(3, 5));
+        assert!(doc.undo());
+        assert_eq!(doc.sketch_geometry(id), before);
+    }
+}
+
+#[cfg(test)]
+mod placement_tests {
+    use super::*;
+    use solid_engine::{Constraint, Plane};
+
+    #[test]
+    fn slot_alt_releases_external_snaps_and_keeps_tangent_parallel_and_equal_radii() {
+        for (free_first, free_second, free_width) in [
+            (false, false, false), (true, false, false), (false, false, true), (true, true, true),
+        ] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            for p in [[2., 3.], [12., 3.]] {
+                doc.sketch_add_curve(id, LooseCurve::Circle { center: SketchPoint::At(p), radius: 1. }).unwrap();
+            }
+            let before = doc.sketch_geometry(id).unwrap();
+            let mut d = Drawing::default();
+            d.choose(SketchTool::Slot);
+            d.place([2., 3.], 0.1, Placement { point: Some(1), free: free_first });
+            d.place([12., 3.], 0.1, Placement { point: Some(2), free: free_second });
+            let e = d.place([19., 6.], 0.1, Placement { point: None, free: free_width });
+            let msg = d.commit(&mut doc, id, e);
+            assert!(!msg.contains("without"), "{msg}");
+            let g = doc.sketch_geometry(id).unwrap();
+            let centers = [g.curves[5].1.center().unwrap(), g.curves[3].1.center().unwrap()];
+            for (i, center) in centers.into_iter().enumerate() {
+                let has = g.constraints.iter().any(|(_, c)| *c == Constraint::Coincident(center, i as u32 + 1));
+                assert_eq!(has, if i == 0 { !free_first } else { !free_second });
+            }
+            assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Tangent(..))).count(), 4);
+            assert!(g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Parallel(..))));
+            assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Horizontal(..))).count(),
+                if free_second { 0 } else { 2 });
+            assert!(doc.undo());
+            assert_eq!(doc.sketch_geometry(id).unwrap(), before);
+            assert!(doc.redo());
+            let cap = g.curves[3].0;
+            let dimension = doc.sketch_constrain(id, Constraint::Radius(cap, 3.)).unwrap();
+            doc.sketch_set_dimension(id, dimension, 4.).unwrap();
+            let edited = doc.sketch_geometry(id).unwrap();
+            for &(_, shape) in &edited.curves[2..] {
+                if let solid_engine::Curve::Arc { center, start, .. } = shape {
+                    let point = |id| crate::dimensions::lookup(&edited.points, id).unwrap();
+                    assert!((distance(point(center), point(start)) - 4.).abs() < 1e-6);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_circle_and_a_rectangle_drawn_backwards_use_only_the_points_reported_by_the_view() {
+        for tool in [SketchTool::Rectangle, SketchTool::Circle] {
+            for free in [false, true] {
+                let mut doc = Document::new();
+                let id = doc.add_sketch(Plane::Xy);
+                doc.sketch_add_curve(id, LooseCurve::Circle { center: SketchPoint::At([6., 4.]), radius: 1. }).unwrap();
+                let mut d = Drawing::default();
+                d.choose(tool);
+                d.place([6., 4.], 0.1, Placement { point: Some(1), free });
+                let e = d.place([0., 0.], 0.1, Placement { point: None, free });
+                let msg = d.commit(&mut doc, id, e);
+                assert!(!msg.contains("without"), "{msg}");
+                let g = doc.sketch_geometry(id).unwrap();
+                let k = g.points.iter().find(|&&(k, p)| k != 1 && p == [6., 4.]).unwrap().0;
+                assert_eq!(g.constraints.iter().any(|(_, c)| *c == Constraint::Coincident(k, 1)), !free);
+                if free {
+                    assert!(g.constraints.is_empty());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn return_can_start_a_closing_arc_and_backspace_can_retake_its_end_or_the_first_arc_start() {
+        let mut d = Drawing::default();
+        d.arc();
+        d.click([2., 0.], 1.);
+        d.backspace();
+        assert_eq!(d.status(), "Arc: click the start");
+        assert!(matches!(d.escape(), Effect::Say(_)));
+        d.click([0., 0.], 1.);
+        d.click([10., 0.], 1.);
+        d.arc();
+        assert_eq!(d.close(), Effect::Preview);
+        d.backspace();
+        assert_eq!(d.status(), "Arc: click the end");
+        assert_eq!(d.close(), Effect::Preview);
+        let e = d.click([5., 5.], 1.);
+        assert!(matches!(e, Effect::Add(Outline::Path { ref segments, .. }) if segments.len() == 2));
+    }
+
+    #[test]
+    fn a_document_refusal_keeps_the_arc_draft_and_its_clicks_for_a_retry() {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        doc.sketch_add(id, Outline::Circle { center: [12., 15.], radius: 2. }).unwrap();
+        doc.revolve(id, 360.).unwrap();
+        let rev = doc.revision();
+        let mut d = Drawing::default();
+        d.click([2., 0.], 1.);
+        d.click([2., 10.], 1.);
+        d.arc();
+        d.click([2., 0.], 1.);
+        let e = d.click([-3., 5.], 1.);
+        let reason = d.commit(&mut doc, id, e);
+        assert!(reason.contains("one side"), "{reason}");
+        assert_eq!(doc.revision(), rev);
+        assert!(d.in_progress());
+        let e = d.click([7., 5.], 1.);
+        assert_eq!(d.commit(&mut doc, id, e), "Outline added: 1 vertical");
+        assert!(!d.in_progress());
+    }
+
+    #[test]
+    fn an_outline_infers_the_closing_edge_and_skips_a_free_segment_or_arc_through_click() {
+        for (angle, inferred) in [(1.9_f64, true), (2.1, false)] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            let mut d = Drawing::default();
+            d.click([0., 0.], 1.);
+            let y = angle.to_radians().tan() * 10.;
+            d.click([10., y], 1.);
+            d.place([10., 10.], 1., Placement { point: None, free: true });
+            d.click([0., 10.], 1.);
+            let e = d.close();
+            let msg = d.commit(&mut doc, id, e);
+            let g = doc.sketch_geometry(id).unwrap();
+            assert_eq!(g.constraints.iter().any(|(_, c)| *c == Constraint::Horizontal(1)), inferred, "{msg}");
+            assert!(!g.constraints.iter().any(|(_, c)| *c == Constraint::Vertical(2)));
+            assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Vertical(4)));
+        }
+
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        let mut d = Drawing::default();
+        d.click([-10., 0.], 1.);
+        d.click([0., 0.], 1.);
+        d.arc();
+        d.click([0., 10.], 1.);
+        d.place([5., 5.], 1., Placement { point: None, free: true });
+        let e = d.close();
+        assert_eq!(d.commit(&mut doc, id, e), "Outline added: 1 horizontal, 1 coincident with the origin");
+    }
+}
+
+#[test]
+fn dropping_a_path_end_on_the_origin_adds_a_removable_relation_unless_alt_is_held() {
+    for free in [false, true] {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(solid_engine::Plane::Xy);
+        let mut d = Drawing::default();
+        d.choose(SketchTool::Path);
+        d.place([0., 0.], 0.1, Placement { point: None, free });
+        d.click([10., 0.], 0.1);
+        let effect = d.close();
+        let message = d.commit(&mut doc, id, effect);
+        assert_eq!(message.contains("1 coincident with the origin"), !free, "{message}");
+        let g = doc.sketch_geometry(id).unwrap();
+        let sk = crate::features::sketch(&doc, id).unwrap();
+        let origin = g.points.iter().find(|(p, _)| sk.is_datum_point(*p)).map(|(p, _)| *p);
+        let relation = origin.and_then(|origin| g.constraints.iter().find(|(_, c)| *c == solid_engine::Constraint::Coincident(1, origin)));
+        assert_eq!(relation.is_some(), !free);
+        if let Some((k, _)) = relation { assert!(doc.sketch_unconstrain(id, *k)); }
+    }
+}
+
+#[test]
+fn rectangle_circle_and_slot_centres_stay_on_the_origin_until_the_relation_is_removed() {
+    use solid_engine::{Constraint, Plane};
+    use solid_model::Document;
+    for (tool, size, second_cap) in [
+        (SketchTool::CentreRectangle, "60 40", false), (SketchTool::Circle, "14", false),
+        (SketchTool::Slot, "6", false), (SketchTool::Slot, "6", true),
+    ] {
+        for free in [false, true] {
+            let mut doc = Document::new();
+            let id = doc.add_sketch(Plane::Xy);
+            let mut drawing = Drawing::default();
+            drawing.choose(tool);
+            if second_cap { drawing.click([12., 6.], 0.1); }
+            drawing.place([0., 0.], 0.1, Placement { point: None, free });
+            if tool == SketchTool::Slot && !second_cap { drawing.click([12., 6.], 0.1); }
+            let effect = drawing.typed(size);
+            let status = drawing.commit(&mut doc, id, effect);
+            assert_eq!(doc.profile_of(id).unwrap().outlines.len(), 1, "{status}");
+            let center = |doc: &Document| {
+                let sketch = crate::features::sketch(doc, id).unwrap();
+                sketch.points.iter().find(|(p, at)| !sketch.is_datum_point(*p) && *at == [0.; 2]).unwrap().0
+            };
+            let p = center(&doc);
+            let relation = doc.sketch_geometry(id).unwrap().constraints.into_iter().find(|(_, c)| {
+                matches!(c, Constraint::Coincident(point, datum) if *point == p
+                    && crate::features::sketch(&doc, id).unwrap().is_datum_point(*datum))
+            });
+            assert_eq!(relation.is_some(), !free, "{tool:?}: {status}");
+            if let Some((key, _)) = relation {
+                assert!(doc.sketch_constraint_name(id, key).unwrap().contains("Origin"));
+                let _ = doc.sketch_move_point(id, p, [4., 3.]);
+                assert_eq!(center(&doc), p);
+                assert!(doc.sketch_unconstrain(id, key));
+            }
+            doc.sketch_move_point(id, p, [4., 3.]).unwrap();
+            let after = doc.sketch_geometry(id).unwrap();
+            assert!(distance(crate::dimensions::lookup(&after.points, p).unwrap(), [0., 0.]) > 1.);
+        }
+    }
+}
