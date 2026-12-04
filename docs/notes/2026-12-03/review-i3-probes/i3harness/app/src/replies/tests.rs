@@ -1,0 +1,82 @@
+use super::*;
+use crate::tests;
+use crate::tests::widget_tree_without_a_window;
+
+#[test]
+fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
+    use solid_engine::Outline;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let sketch = app.s.doc.add_sketch(Plane::Yz);
+    app.s.doc.sketch_add(sketch, Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+    // One centreline, on the sketch's vertical axis: Revolve takes it without asking (N-088).
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let centreline = app.s.doc.sketch_add_curve(sketch, LooseCurve::Line { a: At([0., 0.]), b: At([0., 1.]) }).unwrap();
+    app.pick(&mut cx, Some(sketch), false);
+    let job = app.s.revolve_job().unwrap();
+    let reply = job.build(&mut MeshEngine::new(), &|| false);
+    app.s.doc.rename(sketch, "Ring profile");
+    assert!(app
+        .s
+        .finish_revolve(reply)
+        .is_none());
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.selection == [sketch] {
+        assert!(std::time::Instant::now() < deadline, "the Revolve was not built");
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    let feature = app.s.selection[0];
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Angle");
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "360");
+    let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
+    assert!(bad.contains("360"));
+    apply_field(&mut app.s.doc, feature, Field::Size(0), "90");
+    assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90., axis: Some(centreline) });
+}
+
+#[cfg(test)]
+#[test]
+fn mirror_reply_preserves_the_source_name_being_typed() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    let name = app.ui.text_input(&mut cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Base plate");
+    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
+    assert!(app.s.props_item.is_none());
+    name.set_text(&mut cx, "Typed after Mirror");
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < deadline, "the Mirror was not built");
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(app.s.doc.item(id).unwrap().name, "Base plate");
+    assert_eq!(app.s.doc.parent_of(id), Some(app.s.selection[0]), "Mirror must still complete");
+}
+
+#[test]
+fn a_feature_reply_waits_for_the_focused_property_to_be_committed() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.pick(&mut cx, Some(body), false);
+    let name = app.ui.text_input(&cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Base");
+    let revision = app.s.doc.revision();
+    let command = Command::Pattern(patterns::PatternTool::Mirror);
+    assert!(!app.ready_for_reply(&mut cx, command));
+    assert_eq!(app.s.doc.revision(), revision);
+    assert_eq!(app.s.doc.item(body).unwrap().name, "Box 1");
+    assert_eq!(name.text(), "Base");
+    let actions = cx.capture_actions(|cx| cx.widget_action(name.widget_uid(),
+        TextInputAction::Returned(name.text(), Default::default())));
+    app.handle_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.item(body).unwrap().name, "Base");
+    assert!(app.waiting_for_field.is_none());
+    assert!(app.s.mirror_waiting());
+}

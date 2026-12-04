@@ -1,0 +1,693 @@
+//! Preserve document-dependent input while an asynchronous dimension edit owns the revision.
+use super::*;
+use std::collections::VecDeque;
+
+pub(super) enum After {
+    Command(Command),
+    Execute(Command),
+    Close(Discard),
+    RemoteQuit,
+    Save(PathBuf, WriteMode, SaveRequest),
+    FileDialog(FileDialogAction),
+    Event(Event),
+    TextAction(LiveId, a11y_tree::ActionRequest),
+    Focus(DeferredFocus),
+    Actions(DeferredActions),
+    Field(ItemId, LiveId, Field, FieldExit),
+    SketchKey(KeyCode, bool),
+    Label(u64, bool, Option<([f64; 2], f64)>),
+    DismissInspector,
+    DismissMenu,
+    Interaction(Interaction),
+    FieldChoice(LiveId),
+    SectionPlanes,
+    CopyDirections,
+    HolePoints,
+    Replies,
+}
+
+#[cfg(test)]
+#[test]
+fn obsolete_row_focus_leaves_the_replayed_clicks_status_intact() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.status(&mut cx, "Diameter 1 = 2.5 mm");
+    app.deferred_input
+        .queue
+        .push_back(After::Actions(DeferredActions {
+            actions: Vec::new(),
+            tree: vec![actions::TreeInput::Pick(id, false, false, false)],
+            meshes: Vec::new(),
+        }));
+    app.deferred_input
+        .queue
+        .push_back(After::Focus(DeferredFocus::Area(Area::Empty)));
+    assert_eq!(app.replay_deferred_input(&mut cx), 2);
+    assert_eq!(app.s.selection, [id]);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
+    app.deferred_input
+        .queue
+        .push_back(After::Focus(DeferredFocus::Field(live_id!(param0))));
+    app.replay_deferred_input(&mut cx);
+    assert_eq!(
+        app.ui.label(&cx, ids!(status)).text(),
+        "The focused control changed while solving the sketch"
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let failed = app.s.doc.fillet(stock, 1., vec![]).unwrap();
+    let other = app.s.doc.add(ShapeKind::Box);
+    app.s
+        .failures
+        .insert(failed, solid_engine::BuildError::out_of_time());
+    app.s.selection = vec![failed];
+    app.document_changed(&mut cx);
+    let build = app.s.root_builds.revision;
+    app.deferred_input
+        .queue
+        .push_back(After::Command(Command::Pick(Some(other), false)));
+    let rebuild = app.ui.widget(&cx, ids!(rebuild));
+    assert!(rebuild.visible());
+    let mut target = makepad_widgets::widget::WidgetActionData::default();
+    target.set(Some(failed));
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action_with_data(
+            &target,
+            rebuild.widget_uid(),
+            ButtonAction::Clicked(Default::default()),
+        )
+    });
+    app.apply_actions(&mut cx, &actions);
+    assert_eq!(app.s.root_builds.revision, build);
+    assert_eq!(app.replay_deferred_input(&mut cx), 2);
+    assert_eq!(app.s.selection, [other]);
+    assert!(app.s.root_builds.revision > build);
+    assert!(app
+        .ui
+        .label(&cx, ids!(status))
+        .text()
+        .starts_with("Rebuilding Part"));
+}
+
+pub(super) enum DeferredFocus {
+    Field(LiveId),
+    Viewport,
+    Area(Area),
+}
+
+pub(super) struct DeferredActions {
+    actions: ActionsBuf,
+    tree: Vec<actions::TreeInput>,
+    meshes: Vec<(ItemId, Arc<MeshData>)>,
+}
+
+#[derive(Default)]
+pub(super) struct DeferredInput {
+    queue: VecDeque<After>,
+    replaying: bool,
+    before_backlog: usize,
+    settling_focus: bool,
+    waiting_for_edit: bool,
+}
+
+#[cfg(test)]
+impl DeferredInput {
+    pub(super) fn with_item(item: After) -> Self {
+        Self { queue: VecDeque::from([item]), ..Default::default() }
+    }
+}
+
+#[derive(Debug)]
+struct ResumeInput;
+
+impl App {
+    pub(super) fn replaying_input(&self) -> bool {
+        self.deferred_input.replaying
+    }
+
+    pub(super) fn input_is_held(&self) -> bool {
+        self.dimension_edit.is_some() || self.deferred_input.waiting_for_edit
+            || (!self.deferred_input.replaying
+                && (self.pending_other_end.is_some() || !self.deferred_input.queue.is_empty()))
+    }
+
+    pub(super) fn hold_input(&mut self, after: After) -> bool {
+        if !self.input_is_held() {
+            return false;
+        }
+        if self.deferred_input.replaying {
+            self.deferred_input
+                .queue
+                .insert(self.deferred_input.before_backlog, after);
+            self.deferred_input.before_backlog += 1;
+        } else {
+            self.deferred_input.queue.push_back(after);
+        }
+        true
+    }
+
+    pub(super) fn actions_or_resume_input(&mut self, cx: &mut Cx, actions: &Actions) {
+        let Some(index) = actions.iter().position(|a| a.is::<ResumeInput>()) else {
+            self.apply_actions(cx, actions);
+            return;
+        };
+        self.deferred_input.settling_focus = false;
+        // Makepad delivers the focus change after our handler returns. Its blur
+        // actions belong to the preceding input and must precede the backlog.
+        self.deferred_input.replaying = true;
+        self.deferred_input.before_backlog = 0;
+        if index > 0 {
+            self.apply_actions(cx, &actions[..index]);
+        }
+        if index + 1 < actions.len() {
+            self.apply_actions(cx, &actions[index + 1..]);
+        }
+        self.deferred_input.replaying = false;
+        self.replay_deferred_input(cx);
+    }
+
+    pub(super) fn replay_deferred_input(&mut self, cx: &mut Cx) -> usize {
+        if self.deferred_input.settling_focus || self.deferred_input.waiting_for_edit {
+            return 0;
+        }
+        let mut applied = 0;
+        while self.dimension_edit.is_none() && self.pending_other_end.is_none()
+            && !self.deferred_input_waits_for_file()
+            && !self.dimension_value_focus
+            && !self.deferred_input.queue.is_empty()
+        {
+            if cx.key_focus() != cx.next_key_focus() {
+                self.deferred_input.settling_focus = true;
+                cx.action(ResumeInput);
+                break;
+            }
+            let next = self.deferred_input.queue.pop_front().unwrap();
+            self.apply_deferred_input(cx, next);
+            applied += 1;
+            if !self.deferred_input.queue.is_empty() && self.command_edit_pending() {
+                self.deferred_input.waiting_for_edit = true;
+                break;
+            }
+        }
+        applied
+    }
+
+    // Planar and radial Hole coordinates can be typed while their input is
+    // rebuilding. Commit them in order on the current coordinate frame.
+    pub(super) fn defer_hole_coordinate(&mut self, owner: ItemId, key: LiveId, field: Field,
+        shown: &str, exit: &FieldExit) -> bool
+    {
+        let (FieldExit::Return(text) | FieldExit::Blur(text)) = exit else { return false };
+        if text == shown || !self.hole_coordinate_pending(owner, field) { return false; }
+        self.deferred_input.waiting_for_edit = true;
+        self.hold_input(After::Field(owner, key, field, exit.clone()));
+        SignalToUI::set_ui_signal();
+        true
+    }
+
+    /// Finish in Edges ends the edit when it is pressed (N-097): input until its answer waits
+    /// in the queue and is then acted on as ordinary input.
+    pub(super) fn hold_input_until_edit_answers(&mut self) {
+        self.deferred_input.waiting_for_edit = true;
+    }
+
+    fn command_edit_pending(&self) -> bool {
+        let s = &self.s;
+        let feature = self.waiting_for_field.is_none()
+            && (s.pending_modifier.as_ref().is_some_and(|p| p.current(s))
+                || s.pending_pattern.as_ref().is_some_and(|p| p.current(s))
+                || s.pending_sections.as_ref().is_some_and(|p| p.current(s))
+                || s.pending_extrusion.as_ref().is_some_and(|p| p.current(s))
+                || s.pending_revolve.is_some_and(|(revision, id)| {
+                    revision == s.doc.revision() && s.editor.is_none() && s.selection == [id]
+                }));
+        feature
+            || matches!(self.deferred_input.queue.front(), Some(After::Field(id, _, field, _))
+                if self.hole_coordinate_pending(*id, *field))
+            || self.pending_plane.is_some()
+            || self.pending_face_sketch.is_some()
+            || self.pending_hole_points.is_some()
+            || self.pending_other_end.is_some()
+    }
+
+    pub(super) fn service_waited_edit(&mut self, cx: &mut Cx) -> bool {
+        if (!self.deferred_input.waiting_for_edit && self.pending_other_end.is_none()) || self.dimension_edit.is_some() {
+            return false;
+        }
+        // This answer belongs to an input already applied by the drain. Let
+        // it finish ahead of the unplayed input, like a Save confirmation.
+        self.deferred_input.replaying = true;
+        self.deferred_input.before_backlog = 0;
+        self.deferred_input.waiting_for_edit = false;
+        self.service_model_replies(cx);
+        self.deferred_input.replaying = false;
+        self.deferred_input.waiting_for_edit |= self.command_edit_pending();
+        true
+    }
+
+    fn apply_deferred_input(&mut self, cx: &mut Cx, next: After) {
+        self.deferred_input.replaying = true;
+        self.deferred_input.before_backlog = 0;
+        match next {
+            After::Command(command) => {
+                self.command(cx, command);
+            }
+            After::Execute(command) => {
+                self.execute_command(cx, command);
+            }
+            After::Save(path, mode, request) => self.write_document(cx, path, mode, request),
+            After::FileDialog(answer) => self.file_dialog_actions(cx, &[Box::new(answer)]),
+            After::Close(kind) => {
+                let close = if kind == Discard::Close {
+                    self.request_window_close(cx)
+                } else {
+                    self.allow_close(cx, kind)
+                };
+                if close {
+                    cx.quit();
+                }
+            }
+            After::RemoteQuit => {
+                if self
+                    .s
+                    .file
+                    .as_ref()
+                    .is_some_and(|file| file.operation == FileOperation::Save)
+                {
+                    if self.allow_close(cx, Discard::Quit) {
+                        cx.quit();
+                    }
+                } else {
+                    self.clean_close = true;
+                    cx.quit();
+                }
+            }
+            After::Event(event) => {
+                if let Event::A11yAction(action) = &event {
+                    let area = cx
+                        .a11y
+                        .node_window(action.node)
+                        .and_then(|window| cx.a11y.node_area(window, action.node));
+                    if area.is_none_or(|(_, _, states)| {
+                        states.intersects(a11y_tree::States::DISABLED | a11y_tree::States::HIDDEN)
+                    }) {
+                        self.status(
+                            cx,
+                            "The control changed while solving the sketch. Try the action again",
+                        );
+                        self.deferred_input.replaying = false;
+                        return;
+                    }
+                }
+                let actions = cx.capture_actions(|cx| self.dispatch_window_event(cx, &event));
+                if !actions.is_empty() {
+                    self.apply_actions(cx, &actions);
+                } else if matches!(&event, Event::A11yAction(action) if matches!(action.action,
+                    a11y_tree::Actions::PRESS | a11y_tree::Actions::TOGGLE | a11y_tree::Actions::SELECT))
+                {
+                    self.status(cx, "The control could not be used after solving the sketch. Try the action again");
+                }
+            }
+            After::TextAction(key, request) => {
+                let input = self.ui.text_input(cx, &[key]);
+                let result = self
+                    .s
+                    .shown_fields
+                    .iter()
+                    .any(|(visible, _, _)| *visible == key)
+                    && input.borrow_mut().is_some_and(|mut field| {
+                        field.handle_action(cx, &request, &mut Scope::empty())
+                            == a11y_tree::ActionResult::Handled
+                    });
+                if !result {
+                    self.status(
+                        cx,
+                        "The edited field changed while solving the sketch. Enter the value again",
+                    );
+                } else if matches!(
+                    request.action,
+                    a11y_tree::Actions::SET_VALUE | a11y_tree::Actions::REPLACE_TEXT
+                ) {
+                    // A queued pick can move focus to the canvas. Typing into this
+                    // field after that pick gives it the following Return or Escape.
+                    input.set_key_focus(cx);
+                }
+            }
+            After::Focus(target) => {
+                let text_field = matches!(target, DeferredFocus::Field(_));
+                let area = match target {
+                    DeferredFocus::Viewport => self.ui.widget(cx, ids!(viewport)).area(),
+                    DeferredFocus::Field(key)
+                        if self
+                            .s
+                            .shown_fields
+                            .iter()
+                            .any(|(visible, _, _)| *visible == key) =>
+                    {
+                        self.ui.widget(cx, &[key]).area()
+                    }
+                    DeferredFocus::Field(_) => Area::Empty,
+                    DeferredFocus::Area(area) => area,
+                };
+                if area.is_valid(cx) {
+                    cx.set_key_focus(area);
+                } else if text_field {
+                    self.status(cx, "The focused control changed while solving the sketch");
+                }
+            }
+            After::Actions(mut batch) => {
+                let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+                if batch.meshes.iter().any(|(id, original)| {
+                    viewport
+                        .drawn_mesh(*id)
+                        .is_none_or(|current| !Arc::ptr_eq(original, &current))
+                }) {
+                    batch.actions.retain(|a| {
+                        a.downcast_ref::<WidgetAction>()
+                            .is_none_or(|widget| widget.widget_uid != viewport.widget_uid())
+                    });
+                    self.status(
+                        cx,
+                        "The displayed part changed while solving the sketch. Pick it again",
+                    );
+                }
+                self.apply_action_batch(cx, &batch.actions, true, Some(batch.tree));
+            }
+            After::Field(owner, key, field, exit) => {
+                self.apply_deferred_field(cx, owner, key, field, exit)
+            }
+            After::SketchKey(key, alt) => {
+                if !self.sketch_key(cx, key, alt) {
+                    self.status(cx, "The sketch key no longer applies");
+                }
+            }
+            After::Label(id, additive, hit) => self.pick_label(cx, id, additive, hit),
+            After::DismissInspector => self.dismiss_dimension_inspector(cx),
+            After::DismissMenu => self.close_tree_menu(cx),
+            After::Interaction(input) => {
+                if self.s.begin_interaction(input) {
+                    self.sync_section(cx);
+                }
+            }
+            After::FieldChoice(key) => self.open_field_choice(cx, key),
+            After::SectionPlanes => self.open_section_planes(cx),
+            After::CopyDirections => self.open_copy_directions(cx),
+            After::HolePoints => self.start_hole_points(cx),
+            After::Replies => self.service_model_replies(cx),
+        }
+        self.deferred_input.replaying = false;
+    }
+
+    fn deferred_input_waits_for_file(&self) -> bool {
+        self.s.file.is_some()
+            && !matches!(
+                self.deferred_input.queue.front(),
+                Some(After::Close(_) | After::RemoteQuit | After::Replies)
+            )
+    }
+
+    pub(super) fn hold_window_event(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if !self.input_is_held() {
+            return false;
+        }
+        let input = match event {
+            Event::KeyDown(key) => After::Event(Event::KeyDown(key.clone())),
+            Event::KeyUp(key) => After::Event(Event::KeyUp(key.clone())),
+            Event::TextInput(text) => After::Event(Event::TextInput(text.clone())),
+            Event::TextRangeReplace(text) => After::Event(Event::TextRangeReplace(text.clone())),
+            Event::A11yAction(action)
+                if matches!(
+                    action.action,
+                    a11y_tree::Actions::SCROLL | a11y_tree::Actions::SCROLL_INTO_VIEW
+                ) =>
+            {
+                return false
+            }
+            Event::A11yAction(action) => {
+                cx.a11y
+                    .record_action(action.req, a11y_tree::ActionResult::Handled);
+                if action.action == a11y_tree::Actions::FOCUS {
+                    if let Some((area, _, _)) = cx
+                        .a11y
+                        .node_window(action.node)
+                        .and_then(|window| cx.a11y.node_area(window, action.node))
+                    {
+                        self.hold_input(After::Focus(self.deferred_focus(cx, area)));
+                    }
+                    return true;
+                }
+                let mut action = action.clone();
+                action.req = 0;
+                let field = self.s.shown_fields.iter().find_map(|(key, _, _)| {
+                    let input = self.ui.text_input(cx, &[*key]);
+                    (input.widget_uid().0 == cx.a11y.action_owner(action.node).uid())
+                        .then_some((*key, input))
+                });
+                if let Some((key, input)) = field.filter(|_| {
+                    matches!(
+                        action.action,
+                        a11y_tree::Actions::SET_VALUE
+                            | a11y_tree::Actions::REPLACE_TEXT
+                            | a11y_tree::Actions::SET_TEXT_SELECTION
+                    )
+                }) {
+                    // A full-field replacement is also valid after the solver or an earlier
+                    // queued selection changes the number of digits in this control.
+                    if let a11y_tree::ActionArg::Replace(0, end, text) = &action.arg {
+                        if *end as usize == input.text().len() {
+                            action.action = a11y_tree::Actions::SET_VALUE;
+                            action.arg = a11y_tree::ActionArg::Text(text.clone());
+                        }
+                    }
+                    After::TextAction(key, action)
+                } else {
+                    After::Event(Event::A11yAction(action))
+                }
+            }
+            Event::KeyFocus(focus) if cx.has_key_focus_from_user(focus.focus) => {
+                // The platform applied the focus move already. Reapply it at this
+                // position in the input sequence after earlier picks and Returns.
+                self.hold_input(After::Focus(self.deferred_focus(cx, focus.focus)));
+                return false;
+            }
+            Event::QuitRequested(request) => {
+                request.handle();
+                cx.cancel_quit();
+                if request.reason == QuitReason::App && cx.injected_by().is_some() {
+                    After::RemoteQuit
+                } else {
+                    After::Close(Discard::Quit)
+                }
+            }
+            Event::WindowCloseRequested(request)
+                if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id) =>
+            {
+                request.accept_close.set(false);
+                After::Close(Discard::Close)
+            }
+            Event::MacosMenuCommand(id) if *id == live_id!(quit) => After::Close(Discard::Quit),
+            Event::MacosMenuCommand(id) => After::Event(Event::MacosMenuCommand(*id)),
+            Event::TextCut(_)
+            | Event::TextCopy(_)
+            | Event::Clipboard(_)
+            | Event::ImeAction(_)
+            | Event::SelectionHandleDrag(_)
+            | Event::Drop(_) => {
+                let reason = "The sketch is still being solved. Retry the clipboard, composition or drop action when it finishes";
+                self.show_status(cx, reason);
+                cx.refuse_injected_input(reason);
+                return true;
+            }
+            _ => return false,
+        };
+        self.hold_input(input)
+    }
+
+    fn deferred_focus(&self, cx: &Cx, area: Area) -> DeferredFocus {
+        if self.ui.widget(cx, ids!(viewport)).area() == area {
+            return DeferredFocus::Viewport;
+        }
+        self.s
+            .shown_fields
+            .iter()
+            .find(|(key, _, _)| self.ui.widget(cx, &[*key]).area() == area)
+            .map_or(DeferredFocus::Area(area), |(key, _, _)| {
+                DeferredFocus::Field(*key)
+            })
+    }
+
+    pub(super) fn service_model_replies(&mut self, cx: &mut Cx) {
+        self.finish_file(cx);
+        self.take_sketch_presentation(cx);
+        if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
+            self.take_built(cx);
+            self.show_export_dialog_when_ready(cx);
+        }
+        self.file_notifications(cx);
+    }
+
+    pub(super) fn hold_reply_signal(&mut self, cx: &mut Cx) {
+        if self.dimension_edit.is_none() {
+            // A write already issued by the queue must confirm before its next
+            // edit. Close and Quit can still ask to wait for that write.
+            self.finish_file(cx);
+        }
+        self.file_notifications(cx);
+        if self.s.editor.is_none() {
+            // Idle drawings and inspection text do not rewrite an editable field.
+            self.take_sketch_presentation(cx);
+        }
+        self.take_independent_display(cx);
+        if !matches!(self.deferred_input.queue.back(), Some(After::Replies)) {
+            self.hold_input(After::Replies);
+        }
+    }
+
+    pub(super) fn held_part_picks(&self) -> bool {
+        self.deferred_input.queue.iter().any(|item| {
+            matches!(item,
+            After::Actions(batch) if !batch.meshes.is_empty())
+        })
+    }
+
+    pub(super) fn hold_field_exits(&mut self, cx: &Cx, actions: Option<&Actions>) -> bool {
+        let Some(owner) = self.s.props_item else {
+            return false;
+        };
+        let mut held = false;
+        for (key, field, shown) in self.s.shown_fields.clone() {
+            let input = self.ui.text_input(cx, &[key]);
+            let exit = if let Some(actions) = actions {
+                if input.escaped(actions) {
+                    FieldExit::Escape
+                } else if let Some((text, _)) = input.returned(actions) {
+                    FieldExit::Return(text)
+                } else if input.key_focus_lost(actions) {
+                    FieldExit::Blur(input.text())
+                } else {
+                    continue;
+                }
+            } else {
+                FieldExit::Blur(input.text())
+            };
+            if matches!(&exit, FieldExit::Blur(text) if *text == shown ||
+                self.dimension_edit.as_ref().and_then(|p| p.submitted.as_ref()).is_some_and(|p| p.0 == owner &&
+                    p.1 == field && p.2 == *text))
+            {
+                continue;
+            }
+            // Once captured, the queue owns this value. An earlier queued Save
+            // must see its own revision, even if this widget still shows a later Return.
+            self.end_panel_input(cx, key, &exit);
+            held |= self.hold_input(After::Field(owner, key, field, exit));
+        }
+        held
+    }
+
+    fn apply_deferred_field(
+        &mut self,
+        cx: &mut Cx,
+        owner: ItemId,
+        key: LiveId,
+        field: Field,
+        exit: FieldExit,
+    ) {
+        let shown = self
+            .s
+            .shown_fields
+            .iter()
+            .find(|(k, current, _)| *k == key && *current == field)
+            .filter(|_| self.s.props_item == Some(owner))
+            .map(|(_, _, shown)| shown.clone());
+        let Some(shown) = shown else {
+            self.status(
+                cx,
+                "The edited field is no longer displayed. Select it and enter the value again",
+            );
+            return;
+        };
+        let cancel_dimension = matches!((&exit, field), (FieldExit::Escape, Field::Dimension(_)));
+        if exit.focuses_view() {
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        }
+        if self.start_field_edit(cx, key, owner, field, &shown, &exit) {
+            return;
+        }
+        if let Some(message) = exit.finish_displayed(&mut self.s, owner, field, &shown) {
+            self.status(cx, &message);
+            self.document_changed(cx);
+        }
+        if cancel_dimension {
+            self.cancel_dimension_tool(cx);
+        }
+    }
+
+    pub(super) fn hold_action_batch(
+        &mut self,
+        cx: &mut Cx,
+        actions: &Actions,
+        fields_done: bool,
+    ) -> bool {
+        if !self.input_is_held() {
+            return false;
+        }
+        self.defer_action_batch(cx, actions, fields_done, None);
+        true
+    }
+
+    pub(super) fn defer_action_batch(
+        &mut self,
+        cx: &mut Cx,
+        actions: &Actions,
+        fields_done: bool,
+        tree: Option<Vec<actions::TreeInput>>,
+    ) {
+        let mut owned = Vec::new();
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let mut meshes = Vec::new();
+        for action in actions {
+            if let Some(widget) = action.downcast_ref::<WidgetAction>() {
+                if let Some(action) = widget.action.downcast_ref::<ViewportAction>() {
+                    match action {
+                        // What the pointer rests on is said again at its next move.
+                        ViewportAction::Navigated(_) | ViewportAction::PartHover(_) => continue,
+                        ViewportAction::SketchHover { point, snap, reach } => {
+                            self.sketch_hover_action(cx, *point, *snap, *reach);
+                            continue;
+                        }
+                        _ => {}
+                    }
+                    if let Some(id) = actions::part_pick_body(action) {
+                        if let Some(mesh) = viewport.drawn_mesh(id) {
+                            meshes.push((id, mesh));
+                        }
+                    }
+                }
+                owned.push(Box::new(widget.clone()) as Action);
+            } else if let Some(dialog) = action.downcast_ref::<FileDialogAction>() {
+                owned.push(Box::new(dialog.clone()) as Action);
+            } else {
+                let reason = "The sketch is still being solved. Retry the action when it finishes";
+                self.show_status(cx, reason);
+                cx.refuse_injected_input(reason);
+            }
+        }
+        // Focus-loss actions carry no text. Save the text while its widget still has it.
+        if !fields_done {
+            self.hold_field_exits(cx, Some(actions));
+        }
+        let tree = tree.unwrap_or_else(|| self.read_tree_actions(cx, actions));
+        if !owned.is_empty() || !tree.is_empty() {
+            self.hold_input(After::Actions(DeferredActions {
+                actions: owned,
+                tree,
+                meshes,
+            }));
+        }
+    }
+}

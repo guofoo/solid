@@ -1,0 +1,421 @@
+//! The properties panel's fields: what each one edits, and how leaving one commits or restores it.
+
+use super::*;
+
+/// A number as the panels show it: up to three decimals, no trailing zeros.
+pub(crate) fn show_number(v: f64) -> String {
+    let mut text = format!("{v:.3}");
+    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
+        text.pop();
+    }
+    if text == "-0" {
+        text = "0".into();
+    }
+    text
+}
+
+/// A measure of an exact body that can be off by `error` (mm, mm2, mm3, g): written only to the
+/// digits that are true (N-088), at most three decimals. `None`: as [`show_number`].
+pub(crate) fn show_within(v: f64, error: Option<f64>) -> String {
+    show_number(error.map_or(v, |e| solid_engine::rounded_within(v, e)))
+}
+
+/// A stored number in full, as a person edits it: every digit the file holds, where the
+/// labels show three decimals ([`show_number`]).
+pub(crate) fn full_number(v: f64) -> String {
+    if v == 0. { "0".into() } else { format!("{v}") }
+}
+
+/// A measure of the geometry without the solver's noise: rounded to the model's smallest
+/// length, 0.000001 mm (and an angle to 0.000001 degree, the same number of decimals), so a
+/// side the solver left at 19.999999998 is 20. A measure that would round to 0 keeps its value.
+pub(crate) fn without_noise(v: f64) -> f64 {
+    debug_assert_eq!(solid_engine::SMALLEST_LENGTH, solid_engine::SMALLEST_ANGLE);
+    match format!("{v:.6}").parse::<f64>() {
+        Ok(rounded) if rounded != 0. || v == 0. => if rounded == 0. { 0. } else { rounded },
+        _ => v,
+    }
+}
+
+/// A dimension made from the geometry (a click with Dimension, a distance to a part's edge),
+/// holding its measure [`without_noise`]. Relations and other constraints pass unchanged.
+pub(crate) fn dimension_from_geometry(c: solid_engine::Constraint) -> solid_engine::Constraint {
+    use solid_engine::Constraint::*;
+    match c {
+        Length(a, v) => Length(a, without_noise(v)),
+        Distance(a, b, v) => Distance(a, b, without_noise(v)),
+        DistanceToLine(a, b, v) => DistanceToLine(a, b, without_noise(v)),
+        DistanceToRound(spec, v) => DistanceToRound(spec, without_noise(v)),
+        DiameterToLine(a, b, v) => DiameterToLine(a, b, without_noise(v)),
+        Diameter(a, v) => Diameter(a, without_noise(v)),
+        Radius(a, v) => Radius(a, without_noise(v)),
+        Angle(a, b, v) => Angle(a, b, without_noise(v)),
+        other => other,
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Field {
+    Name,
+    PartName,
+    Driving(ItemId, feature_dimensions::Driver),
+    Size(usize),
+    Position(usize),
+    Rotation(usize),
+    Outline(solid_model::OutlineId, usize),
+    Point(u32, usize),
+    Dimension(u32),
+    AxisMeasure(u32),
+    RoundMeasure(u32),
+    Density,
+    ExtrusionEnd,
+}
+
+fn fixed_extrusion_status(doc: &Document, id: ItemId, depth: String) -> String {
+    let settings = doc.extrusion_settings(id).or_else(|| {
+        doc.extrusion_settings(doc.parent_of(id)?).filter(|s| s.tool == id)
+    });
+    let tool = settings.map_or(id, |s| s.tool);
+    let Some(solid_model::Kind::Extrude { sketch, .. }) = doc.item(tool).map(|i| &i.kind) else { return depth };
+    if !doc.item(*sketch).is_some_and(|i| i.is_fixed_face_sketch()) { return depth; }
+    let Some(s) = settings else { return format!("{depth}. Separate body"); };
+    let Some(stock) = doc.item(s.stock) else { return depth };
+    let effect = if s.mode == solid_model::CombineMode::Cut { "Cuts" } else { "Adds to" };
+    format!("{depth}. {effect} {}", stock.name)
+}
+
+pub(crate) fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
+    if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
+    // A Revolve Cut's row edits its Revolve's Angle and Axis (decision N-093).
+    if let (Field::Size(0 | 1), Some((_, tool))) = (field, doc.revolve_feature_inputs(id)) {
+        return apply_field(doc, tool, field, text);
+    }
+    let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
+    let text = text.trim();
+    if let Field::AxisMeasure(k) = field {
+        let diameter = match text {
+            "Radius" => false,
+            "Diameter" => true,
+            _ => return "Choose Radius or Diameter.".into(),
+        };
+        let message = match doc.sketch_set_axis_measure(id, k, diameter) {
+            Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
+            Err(reason) => reason,
+        };
+        return dimensions::with_state(doc, id, message);
+    }
+    if let Field::RoundMeasure(k) = field {
+        let Some(measure) = solid_engine::RoundMeasure::ALL.into_iter().find(|mode| mode.label() == text) else {
+            return "Choose Centre, Nearest side, or Farthest side.".into();
+        };
+        let message = match doc.sketch_set_round_measure(id, k, measure, without_noise) {
+            Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
+            Err(reason) => reason,
+        };
+        return dimensions::with_state(doc, id, message);
+    }
+    if matches!(field, Field::PartName) {
+        return match doc.rename_part_row(id, text) {
+            Ok(()) => format!("Renamed part to {}", text.trim()),
+            Err(reason) => reason,
+        };
+    }
+    if matches!(field, Field::ExtrusionEnd) {
+        return extrusion_ends::edit_end(doc, id, text, None);
+    }
+    if matches!(field, Field::Name) {
+        return match doc.rename_row(id, text) {
+            Ok(()) => format!("Renamed to {}", text.trim()),
+            Err(reason) => reason,
+        };
+    }
+    if let Field::Outline(outline, i) = field {
+        return features::edit_outline(doc, id, outline, i, text);
+    }
+    if let (Field::Size(1), solid_model::Kind::Revolve { sketch, .. }) = (field, &item.kind) {
+        return features::edit_axis(doc, id, *sketch, text);
+    }
+    if let Field::Size(index) = field {
+        if let solid_model::Kind::Rib {flipped,..} = item.kind {
+            return match read_value(text,Quantity::Length) {
+                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {t} mm")}
+                Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
+            };
+        }
+        if item.reference_plane().is_some() { return planes::edit(doc, id, index, text); }
+        if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
+            return patterns::edit_size(doc, id, index, text);
+        }
+        if item.kind.is_modifier() {
+            return finish::edit_size(doc, id, index, text, None);
+        }
+    }
+    let quantity = match (field, &item.kind) {
+        (Field::Density, _) => Quantity::Scalar,
+        (Field::Size(1), solid_model::Kind::Combine { .. }) => Quantity::Length,
+        (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
+        | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
+        (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
+            matches!(dimensions::lookup(&sketch.constraints, k), Some(solid_engine::Constraint::Angle(..)))
+        }) => Quantity::Angle,
+        _ => Quantity::Length,
+    };
+    let value = match read_value(text, quantity) {
+        Ok(value) => value,
+        Err(error) => {
+            let message = error.message(text);
+            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+                dimensions::with_state(doc, id, message)
+            } else {
+                message
+            };
+        }
+    };
+    let shown = show_number(value);
+    match field {
+        Field::Point(p, axis) => {
+            let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
+                return "Point no longer exists".into();
+            };
+            target[axis] = value;
+            dimensions::move_point(doc, id, p, target)
+        }
+        Field::Dimension(k) => {
+            #[cfg(test)]
+            dimension_edit::EDITS.set(dimension_edit::EDITS.get() + 1);
+            sketch_timing::dimension();
+            let message = match doc.sketch_set_dimension(id, k, value) {
+                Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
+                Err(reason) => reason,
+            };
+            dimensions::with_state(doc, id, message)
+        }
+        Field::Size(i) => {
+            if i == 1 && doc.extrusion_settings(id).is_some() {
+                return match doc.set_extrusion_depth(id, value) {
+                    // The words name the End that is set: a Mid Plane stays Mid Plane (N-090).
+                    Ok(()) => fixed_extrusion_status(doc, id, format!("{} depth {} mm",
+                        if doc.extrusion_settings(id).is_some_and(|s| s.both) { "Mid Plane" } else { "Blind" },
+                        show_number(value))),
+                    Err(reason) => reason,
+                };
+            }
+            if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
+                if i == 1 {
+                    return match doc.set_extrude_draft(id, value) {
+                        Ok(()) => format!("Draft {shown} degrees"),
+                        Err(reason) => reason,
+                    };
+                }
+                return match doc.set_extrusion_depth(id, value) {
+                    Ok(()) => fixed_extrusion_status(doc, id, format!("Depth {shown} mm")),
+                    Err(reason) => reason,
+                };
+            }
+            if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
+                if value <= 0. || value > 360. {
+                    return "Angle must be greater than zero and at most 360 degrees".into();
+                }
+                doc.set_revolve(id, value);
+                return format!("Angle {shown} degrees");
+            }
+            let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
+            let (caption, old) = primitive.params()[i];
+            let Some(shape) = primitive.with_param(i, value) else {
+                return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
+            };
+            doc.set_shape(id, shape);
+            format!("{caption} {shown} mm")
+        }
+        Field::Position(i) => {
+            let mut p = item.position;
+            p[i] = value;
+            doc.set_position(id, p);
+            format!("Position {} {shown} mm", ["X", "Y", "Z"][i])
+        }
+        Field::Rotation(i) => {
+            let mut r = item.rotation;
+            r[i] = value;
+            doc.set_rotation(id, r);
+            format!("Rotation {} {shown} degrees", ["X", "Y", "Z"][i])
+        }
+        Field::Density => {
+            if value <= 0. { return "Density must be greater than zero".into(); }
+            doc.set_density(id, value);
+            format!("Density {shown} g/cm³")
+        }
+        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName | Field::AxisMeasure(_) | Field::RoundMeasure(_) => unreachable!(),
+    }
+}
+
+#[derive(Clone)]
+pub(crate) enum FieldExit {
+    Return(String),
+    Blur(String),
+    Escape,
+}
+
+impl FieldExit {
+    pub(crate) fn focuses_view(&self) -> bool {
+        !matches!(self, Self::Blur(_))
+    }
+
+    pub(crate) fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        if state.editor.as_ref().is_some_and(|editor| {
+            matches!(field, Field::Position(_) | Field::Rotation(_))
+                || editor.id != id && matches!(field, Field::Size(_) | Field::ExtrusionEnd)
+        }) {
+            return None;
+        }
+        if matches!(&self, Self::Blur(text) if text == shown) {
+            return None;
+        }
+        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_) | Field::RoundMeasure(_)) {
+            if let Some(pose) = state.display_pose(id) {
+                return state
+                    .doc
+                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
+                    .unwrap_or_else(Some);
+            }
+        }
+        if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            return (shown != text).then(|| {
+                let face = state.extrusion_end_face(id);
+                extrusion_ends::edit_end(&mut state.doc, id, text, face)
+            });
+        }
+        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if state.doc.cylinder_hole(id).is_some() && text != shown {
+                let Some(guide) = state.cylinder_hole_guide(id) else {
+                    return Some("Wait for the cylindrical Hole’s input before changing its position".into());
+                };
+                return finish::edit_cylinder_hole_position(&mut state.doc, id, i, text.trim(), guide.measured);
+            }
+        }
+        self.finish_on_face(
+            &mut state.doc,
+            id,
+            field,
+            shown,
+            state.shown_hole_face.as_ref(),
+            &mut state.hole_draft,
+        )
+    }
+
+    pub(crate) fn finish_on_face(
+        self,
+        doc: &mut Document,
+        id: ItemId,
+        field: Field,
+        shown: &str,
+        face: Option<&finish::HoleFace>,
+        draft: &mut Option<(ItemId, u64, [f64; 2])>,
+    ) -> Option<String> {
+        if matches!(self, Self::Escape) {
+            *draft = None;
+        }
+        if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
+            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
+                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
+            }
+        }
+        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if let solid_model::Kind::Hole { at, sketch, .. } = doc.item(id)?.kind {
+                if shown == text {
+                    return None;
+                }
+
+                if sketch.is_some() {
+                    return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
+                }
+                let Some(face) = face else {
+                    return Some("Pick a flat face on the input and press Use Pick to place the hole".into());
+                };
+                let value = match read_value(text.trim(), Quantity::Length) {
+                    Ok(value) => value,
+                    Err(error) => return Some(error.message(text)),
+                };
+                let edge_distances = doc.hole_edge_distances(id);
+                if edge_distances.is_some() && value < 0. {
+                    return Some("An edge distance must be zero or greater.".into());
+                }
+                let mut uv = draft
+                    .filter(|(hole, rev, _)| *hole == id && *rev == doc.revision())
+                    .map_or_else(
+                        || edge_distances.unwrap_or_else(|| face.coordinates(at)),
+                        |(_, _, uv)| uv,
+                    );
+                uv[i - 2] = value;
+                let message = format!(
+                    "{} {} mm",
+                    (if edge_distances.is_some() {
+                        ["Edge 1", "Edge 2"]
+                    } else {
+                        ["X", "Y"]
+                    })[i - 2],
+                    show_number(value)
+                );
+                if edge_distances.is_some() {
+                    return Some(match face.0.at_edge_distances(&doc.item(id)?.pick_names, uv) {
+                        Ok((pick, names)) => {
+                            doc.begin_group();
+                            doc.set_hole_pick(id, pick);
+                            doc.set_pick_names(id, names);
+                            doc.end_group();
+                            *draft = None;
+                            message
+                        }
+                        Err(err) => {
+                            *draft = Some((id, doc.revision(), uv));
+                            format!(
+                                "{}. Edit the distances or press Escape to cancel.",
+                                err.message.trim_end_matches('.')
+                            )
+                        }
+                    });
+                }
+                return Some(match face.commit_offset(doc, id, uv, message) {
+                    Ok(message) => {
+                        *draft = None;
+                        message
+                    }
+                    Err(_) => {
+                        *draft = Some((id, doc.revision(), uv));
+                        "Centre outside the face. Edit the other coordinate or press Escape to cancel.".into()
+                    }
+                });
+            }
+        }
+        self.finish(doc, id, field, shown)
+    }
+
+    pub(crate) fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        match self {
+            Self::Escape => Some("Edit cancelled".into()),
+            Self::Return(text) | Self::Blur(text) => commit_field(doc, id, field, shown, &text),
+        }
+    }
+}
+
+pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
+    (text != shown).then(|| apply_field(doc, id, field, text))
+}
+
+// A worker can answer the same edit in more than one frame. Keep the command's own
+// answer until another interaction takes its place, and replace only the build detail.
+pub(crate) struct EditStatus {
+    pub(crate) revision: u64,
+    pub(crate) answer: String,
+    pub(crate) consequence: Option<String>,
+}
+
+impl EditStatus {
+    pub(crate) fn message(&self) -> String {
+        let Some(detail) = &self.consequence else { return self.answer.clone() };
+        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
+        format!("{}. {detail}", answer.trim_end_matches('.'))
+    }
+}
+
+#[cfg(test)]
+mod tests;
