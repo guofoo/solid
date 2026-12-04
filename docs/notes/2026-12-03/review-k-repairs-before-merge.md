@@ -484,3 +484,147 @@ I found no route where an answer changes the meaning.
 **Not run:** rows a control adds, Sketch Row fields and section fields.
 
 Ended (date): Fri Dec 4 01:49 PST 2026.
+
+---
+
+# Review K, part 2: draft2 round two, at eb007ad2 (38b00844 plus a merge of main) (started Fri Dec 4 02:07:51 PST 2026)
+
+**Can draft2 merge: Clean.** No loss of work and no wrong part or number confirmed. No dependency the brief names is missing from `depends_on`.
+
+Probe: `probes-k/d3_pairs_window.py` (hidden window, copies of by-hand-7 `bracket.solid`). The worktree ends clean.
+
+## The table on this commit
+| Run | Result | Runs | Wall | CPU (user + sys) |
+| --- | --- | --- | --- | --- |
+| 1 | 14 passed | 131 | 168.7 s | 756 s |
+| 2 | 14 passed | 131 | 182.2 s | 858 s |
+| The cylinder-Hole panel alone | 1 passed | 27 | 51.5 s | 65 s |
+
+- The MEANING lines of runs 1 and 2 are identical when sorted. The cylinder panel run alone gives the same 27 lines as inside the whole table.
+- The Undo reset shares no state that changes an outcome.
+- The window probes ran beside run 1, so its wall time is high.
+
+## The repair out (`Meaning::of` returns 0)
+- Failures per panel, exactly as the author says: Extrude 8/9, axis dimension 4/4, Extrude Cut 8/8, Mirror 5/8, Revolve 3/4, cylinder Hole 6/27, sketch Hole 26/33. 7 tests fail; Fillet, Chamfer and both Patterns pass.
+- The 21 cylinder-Hole and 7 sketch-Hole runs that still pass are all a control the field does not name, where the typed value is meant to be taken:
+  - Diameter with the depth rule (Blind, Up to Next), Suppressed, Reverse and Other end.
+  - From end and Angle with the depth rule, Kind, screw Size and Suppressed.
+  - Escape runs, which hold no typed value.
+- None of them is a hole in the table.
+- The other passing runs: Mirror Offset with Whole body, Keep Original or Suppressed; Extrude Draft with Reverse; and the two-direction pattern's rows with the axes, the second-direction toggle (which hides Second Spacing and Second Count) and Suppressed. These also follow the list.
+
+## `depends_on`, both ways, on the hidden window
+Each pair: type without Return, change the control by the accessibility press, then the Return key, then Save.
+
+**Named control changed: the draft is dropped and the control stands.**
+- Extrude 1 Depth 7 with Both sides: Blind 100.
+- Cut 1 Depth 7 with Reverse: through_all, reversed.
+- Hole 1 Diameter 9 with Kind Counterbore: 6.6, Counterbore M6.
+- Mirror Offset 5 with the plane list: the list press commits the draft first (as the End list does), so the file holds Front with offset 5. That is the field as typed, not a stale value.
+
+**A control the field does not name: Return commits the typed value.**
+- **D1:** Mirror Offset 5 with Keep Original gives offset 5 and keep false. Repaired.
+- Mirror Offset 5 with Whole body: offset 5, whole body.
+- Hole Diameter 9 with Suppressed: 9, suppressed.
+- Hole Diameter 9 with Reverse: 9, reversed.
+- Extrude Draft 1 with Reverse: draft 1, reversed.
+
+**Fallback, as known:** Hole 1 Depth (the depth row is a fallback field) with 5 typed, then Suppressed: the field returns to Through All, and the file holds Through All and suppressed. The typed 5 is dropped, visibly.
+
+**A dependency the list misses?** From the code, against the brief's list:
+- Extrusion End and Depth with Both, Reverse and End.
+- Hole sizes with Kind and Size; the depth row is a fallback, so it depends on everything.
+- From end and Angle with Other end.
+- Second Spacing and Second Count with the second-direction toggle.
+- Dimension Value with Measure as (param1).
+- Revolve Angle with its axis.
+
+Every pair the brief names is covered. One case is outside the brief: Linear Spacing does not depend on the first Axis. The repaired table takes the typed spacing when the axis changes. A spacing is a distance whichever axis it runs along, so I count that as right.
+
+## Not run
+- Planar Hole X/Y on the window: the bracket's holes are at sketch points. I ran the Hole depth fallback in its place.
+- The opposite fault (drop on every refresh) and `draft1`'s tests with it.
+- A rename of another row, another part answering, and the Undo command with a typed value.
+- Rows a control adds, Sketch Row fields and section fields.
+- Five fields that name their controls, run in the harness: four are covered on the window above, and the table covers the rest.
+
+Ended (date): Fri Dec 4 02:19 PST 2026.
+
+---
+
+# Review K, part 2: digits4 at 59d5a803 (started Fri Dec 4 02:28:52 PST 2026)
+
+**Can digits4 merge: no. A wrong number is confirmed.** A ball r10 shelled 0.3 (exact truth 365.794) gets an engine value of 377.75 ± 1.52, so the truth is 12 outside its bound. The hidden window writes "about 380 mm3" and "Mass about 0.38 g" while the exact body builds, then 365.794. 380 is 14.2 from the truth, more than its step of 10, so the last digit is untrue. Three more shells fall outside their bound with their numerals still true; one of them is a regression from main. The cause is that the shell's inner sphere is not seen as round.
+
+Probes:
+- `probes-k/zzk_g4.rs` (engine; also run on a scratch copy of main, with `facet_cases.rs` copied in).
+- `zzk_g4_fix.rs` (model, writes the window's fixtures).
+- `g4_window.py` (hidden window).
+- A temporary `eprintln` in `FacetSide::shortfall` to see which branch each side takes, reverted.
+- The worktree ends clean.
+
+## The truths
+- I checked every closed form of `facet_cases.rs` by hand: the Minkowski sum for rounded boxes, the napkin ring 4/3 π(R²−r²)^{3/2}, Steinmetz 16/3 r³, Pappus for the chamfer, the frustum, the shells.
+- 26 of the 32 at ×1 are also built by the exact kernel. All 26 agree with the closed form to ≤ 4e-12 relative, and the crossed bores to 6e-8.
+- The six the kernel builds from triangles were checked by formula only: two balls mirrored, the ball with a hole, the torus cut through its middle, forty holes, the ball and rod.
+- No truth in the table is wrong.
+
+## Ten bodies not in the table (value ± bound against the truth; the numeral; places coarser)
+| Body | Truth | Value ± bound | Written | |
+| --- | --- | --- | --- | --- |
+| Cylinder r10 h40 cut at 30° through its centre | 6283.19 | 6281.73 ± 6.51 | 6300 | ok |
+| Cone r10 h20, hole r2 down its axis | 1876.58 | 1876.70 ± 0.34 | 1877 | ok |
+| Torus cut by a tilted plane | | | | not built (my cutting box removed everything): **not run** |
+| Two cylinders r5 crossing (union) | 5616.52 | 5416.10 ± 208.58 | 5000 | inside by a margin of 0.039; the triangles alone were 7 off, the estimate moved it 200 |
+| Ball less an octant | 3665.19 | 3665.09 ± 0.69 | 3670 | ok |
+| Box with a 20 and a 0.05 fillet | 114849.52 | 114856.22 ± 28.16 | 114900 | ok |
+| Rod r0.5 l200 turned 30/40/50 | 157.08 | 157.080 ± 0.012 | 157.1 | ok |
+| **Ball r10 shelled 0.3** | **365.79** | **377.75 ± 1.52** | **380** | **outside; untrue digit** |
+| Rounded box (r5) shelled 0.3 | 1297.23 | 1493.04 ± 198.91 | 1000 | 3 places coarse (only the ×10 cell is exempt) |
+| Lens of two balls | 871.27 | 871.07 ± 0.59 | 870 | ok |
+| Rounded box (r2) mirrored | 47403.37 | 47647.78 ± 245.94 | 48000 | inside by 0.006 |
+
+More shells, to place it:
+| Body | Truth | Value ± bound | Written | |
+| --- | --- | --- | --- | --- |
+| Ball shelled 1 | 1135.16 | 1143.24 ± 4.43 | 1140 | **outside** (on main inside, ± 8.93) |
+| Ball shelled 2 | 2044.13 | 2042.58 ± 11.97 | 2000 | ok |
+| Ball shelled 5 | 3665.19 | 3655.10 ± 22.31 | 3700 | ok |
+| **Cylinder r10 h20 shelled 2** | 3066.19 | 3067.72 ± 0.72 | 3070 | **outside** (on main inside, ± 4.82): both sides took the narrow 6 % branch |
+| Cylinder shelled 0.3 | 548.69 | 549.03 ± 0.91 | 550 | ok |
+
+- **The same hollows made as a ball less a ball** (r 9.7, 9, 8, 5) are all inside. Both sides take the even branch, and the inner side is seen as round, with an estimate of 12.09 for r 9.7.
+- **In a Shell of a ball, the inner side is not seen as round.** For 0.3: estimate 0.05, most 1.43, held 0.21, so it adds 0.03 ± 0.71 where the inner facets give back about 12.5. Only the outer 13.25 is added.
+- **On main the same shelled ball 0.3 was also outside** (377.73 ± 6.05), but written "about 400", a true numeral at that step. digits4 narrows the bound and now writes an untrue 380.
+
+## The narrow case (6 %)
+- It applies to every round primitive and its sides: ball, torus, cylinder, frustum, cone with a hole, washer, rod, lens, a ball less an octant. The facets' ratios run 0.638 to 0.685.
+- On every one of those I built, the truth is inside 6 % of the estimate, except the **cylinder shelled 2**. There it applies to both sides and the truth is 1.53 off a bound of 0.72.
+- On the shelled balls the outer side is "even" (correct) and the inner falls to the middle rule with a wrong "most".
+
+## The margin of 0.01 (every edge filleted 2, ×10)
+Size ×0.99, ×1.005, ×1.01 and fillet ×0.99, ×1.005, ×1.01, in ten combinations: margin 0.006 in every one, written "about 23000000" to "about 25000000", all true. The margin is the same structure every time: it does not change with size or radius, so it is not one facet from failing. The rounded box mirrored shows the same 0.006.
+
+## Faults put back (failure lines over the 96 cells)
+- Flat faces' triangles counted as round: 20 (the author said 21).
+- The bound cut to a tenth: 68.
+- The estimate doubled: 120 failure lines (a cell can fail twice: bound and digit). Every cell is caught.
+
+## Exact bodies
+- `tools/gate/volumes.sh`: "39 bodies compared, 0 not compared, all as recorded", 320.8 s of CPU.
+- `the_volume_the_window_writes_is_true_to_its_last_digit`: passed. It writes, for example, 1364825.9 for 1364825.880697, and 197.185 for 197.185308.
+
+## On the hidden window (each panel while "checking exact geometry", then settled)
+- **Filleted box:** "about 24000 mm3", "Mass about 24 g", "about 5000 mm2", then "volume 23701.687 mm3", "Mass 23.702 g", "area 4886.442 mm2". All true.
+- **Ball:** "about 4190 mm3", "about 1260 mm2", "Mass about 4.19 g", then 4188.79, 1256.637, 4.189. True.
+- **Two balls mirrored (stays approximate):** "about 8380 mm3" (8377.58), "about 2510 mm2" (2513.27), "Mass about 8.38 g". True; K2 is answered.
+- **Ball shelled 0.3:** "about 380 mm3" and "Mass about 0.38 g" for 365.794 and 0.366: **untrue**. The area "about 2440 mm2" (2439.007) is true. Then exact: 365.794.
+- **Ring:** not run. My fixture's cylinder did not cut, so it showed the whole ball.
+
+## Not run
+- The tilted cut of a torus.
+- The ring on the window.
+- Densities other than the engine's one.
+- The torus or cone variants of the shell defect, and a Shell with an open face.
+
+Ended (date): Fri Dec 4 02:37 PST 2026.

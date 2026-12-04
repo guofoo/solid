@@ -34,6 +34,17 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
+  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
+  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
+  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
+  It is now built by a half turn, at the one place every kind of solid is placed: the
+  window, the part opened from its STEP file and the independent reader all give
+  96,115.920554, and the window writes 96115.921. The same holds for every kind of solid
+  drawn on Right: a Loft there read its area 0.0003 mm2 short, a hole through a plate drawn
+  there 0.0005 mm3 off once written to STEP. A part saved by v0.34 opens in the same place
+  and saves as the same bytes.
+
 **Delete: a part keeps its body, and Delete says what it removed**
 
 - After any Delete a part has the body its remaining rows make. **Delete Union 1 only** on
@@ -197,6 +208,28 @@ check and one more hour of the reviewer.
 - **Plane says why it refuses a round face**, and what to do: a flat face, two parallel flat
   faces or a base plane; a plane through a round face's axis is not made yet.
 
+**A typed value belongs to the field as it was when typed**
+
+- When another control of the panel changes what a field means, or whether it is there, a
+  value half-typed in the field is dropped and the field shows what is now true. A depth of
+  7 typed on a Blind Cut and not entered, End then set to Through All: the field reads
+  "Automatic", and Return, a click elsewhere or Escape keeps Through All (Return used to put
+  Blind back, with depth 7). The same for every row of a panel against every list (End, a
+  Hole's Kind and screw Size, an Axis, a Plane, Measure as), every check box (Both sides,
+  Reverse Direction, Second direction) and Other end, each against the rows it changes.
+- **A control that does not change what a field means leaves the typed value alone**:
+  a Fillet's Radius typed, Suppressed ticked, Return: the Radius is taken. Each row names
+  the controls it depends on (`panel_text::depends_on`): an extrusion's Depth its End, Both
+  sides and Reverse; Draft its End and Both sides; a Hole's Diameter and bore sizes its Kind
+  and screw Size; From end and Angle on a cylinder Other end; a pattern's second Count and
+  Spacing Second direction (the first ones nothing); a Revolve's Angle its Axis; a Mirror's
+  Offset its Plane; a Fillet's or Chamfer's size nothing; a dimension's Value its Measure
+  as. A row that names nothing there is taken to depend on the whole panel.
+- With the mouse, opening a list or clicking a box already enters what was typed first, as
+  before; what changes is a control changed while the field keeps the keyboard (a screen
+  reader's toggle, a list entry chosen with the field still focused). A value typed while a
+  build answers is still what is saved when nothing changed its field's meaning.
+
 **Known problems**
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
@@ -269,8 +302,6 @@ check and one more hour of the reviewer.
 - The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
   its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
   file is measured exactly on import; the part, by the kernel, is not.
-- The bracket of this morning reads 96115.921 both ways, and by hand 96,115.9203; an
-  independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
@@ -300,6 +331,14 @@ check and one more hour of the reviewer.
   feature's own row says whether it failed.
 - Where nothing is within the snap's reach, the grid can put a point on a place where three
   lines pass, untied, and the status names nothing (older than v0.34.1).
+- A value typed in the Sketch Row's fields (Count, Spacing, Direction) or in the section
+  view's offset is not yet dropped when the panel's other control changes; they are applied
+  together by Apply Row, and the section by its own Return. Rows a control adds (a Hole's
+  bore rows after Kind, the second direction's rows) are tested only as they go away.
+- Rows that name no dependency, and so drop a typed value at any change of their panel:
+  a planar Hole's X and Y (or Edge 1 and 2), a sketch Hole's Points and Sketch rows, a
+  primitive's sizes, a Shell's or Rib's thickness, a Plane's rows, a circular pattern's and a
+  pattern along an edge or a cylinder's rows, and a sketch's point and outline fields.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

@@ -1,0 +1,33 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.74s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 4 real (4 answers), 8 cannot be built:
+  Seed by IntersectTop, First: cannot be built: the document repeats only the last feature of a part's history
+  Tool by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by IntersectTop, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235533325) panicked at crates/model/tests/delete_table.rs:674:5:
+1 faults:
+Stock by IntersectTop, First, All: parts [(256000.0, [[-56.594990155397824, -10.338585802393077, -22.091371671679916], [58.19499015539782, 103.13858580239307, 22.891371671679913]])], by the oracle [(256000.0, [[-27.42519875847663, -7.533177550549524, -48.25066732468908], [89.27153612599291, 109.29451699266056, 46.08857258939543]])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.36s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 12.90
+user 14.99
+sys 0.82

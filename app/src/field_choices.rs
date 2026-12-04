@@ -59,7 +59,7 @@ impl Choices {
         }
     }
 
-    fn labels(self, doc: &Document, shown: &str) -> Vec<String> {
+    pub(super) fn labels(self, doc: &Document, shown: &str) -> Vec<String> {
         use solid_model::{ExtrusionEnd, HoleKind, Metric};
         let mut labels: Vec<&str> = match self {
             Self::End(mode) => {

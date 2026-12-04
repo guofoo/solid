@@ -1,0 +1,34 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused variable: `slot`
+   --> crates/model/src/document/finish.rs:326:29
+    |
+326 |                         let slot = slots.iter().position(|c| c == curve).map_or(usize::MAX, |i| i + 1);
+    |                             ^^^^ help: if this is intentional, prefix it with an underscore: `_slot`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.98s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 4 real (4 answers), 0 cannot be built:
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235572093) panicked at crates/model/tests/delete_table.rs:674:5:
+1 faults:
+Projection by IntersectTop, StoodOn, All: after the delete ["Sketch 1: Sketch 1: Box 1 edge (start / left) is gone. Edit the sketch to replace or release the reference."] fail
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 7.45
+user 10.52
+sys 0.70
