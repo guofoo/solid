@@ -8,6 +8,13 @@ use solid_engine::{CylinderHolePick, Mesh, MeshEngine, MeshHit, MeshPart, P3};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 use std::{f64::consts::PI, sync::Arc, time::Duration};
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 /// K(k) and E(k), the complete elliptic integrals of modulus k, by the arithmetic-geometric mean.
 fn elliptic(k: f64) -> (f64, f64) {
     let (mut a, mut b) = (1., (1. - k * k).sqrt());
@@ -30,7 +37,7 @@ fn half_steinmetz(big: f64, r: f64) -> f64 {
 }
 
 fn build(engine: &mut MeshEngine, doc: &Document, id: ItemId) -> Arc<Mesh> {
-    let mesh = engine.build_within(&doc.tagged_solid_of(id).unwrap(), Duration::from_secs(120)).unwrap();
+    let mesh = engine.build_within(&doc.tagged_solid_of(id).unwrap(), hang()).unwrap();
     assert!(mesh.exact, "{:?}", mesh.approximation_reason());
     mesh
 }

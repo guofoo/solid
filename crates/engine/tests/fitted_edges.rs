@@ -12,6 +12,13 @@ use solid_engine::*;
 use std::f64::consts::PI;
 use std::time::Duration;
 
+/// A build waits for its answer up to the gate's hang seconds (decision N-078), never a
+/// deadline of its own.
+fn hang() -> Duration {
+    Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap())
+}
+
+
 /// K(k) and E(k), the complete elliptic integrals of modulus k, by the arithmetic-geometric mean.
 fn elliptic(k: f64) -> (f64, f64) {
     let (mut a, mut b) = (1., (1. - k * k).sqrt());
@@ -42,7 +49,7 @@ fn a_cylinder_drilled_across_misses_its_closed_form_by_the_axis_of_the_drill_and
     for (axis, rotation, today) in [("X", [0., 0., 90.], 2.2e-7), ("Z", [90., 0., 0.], 2.9e-4), ("45 degrees between X and Z", [90., 45., 0.], 1.45e-4)] {
         let drill = Solid::Placed { solid: Box::new(Solid::Cylinder { radius: 2., top_radius: 2., height: 40. }), position: [0., -10., 0.], rotation };
         let solid = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Cylinder { radius: 10., top_radius: 10., height: 40. }), tools: vec![drill] };
-        let mesh = MeshEngine::new().build_within(&solid, Duration::from_secs(120)).unwrap();
+        let mesh = MeshEngine::new().build_within(&solid, hang()).unwrap();
         assert!(mesh.exact, "{axis}: {:?}", mesh.approximation_reason());
         let fine = integrate_exact(&solid, vec![1e-11]).unwrap()[0].0;
         let error = mesh.volume_error().unwrap();

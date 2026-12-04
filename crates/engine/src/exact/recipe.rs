@@ -229,6 +229,19 @@ pub(super) fn lower(
             height,
             both,
         } if valid(height.abs()) => {
+            // An extrusion downward (a negative height) is built upward and turned over: a half
+            // turn about the plane's u axis, the profile mirrored in v so that it lands where it
+            // was drawn. It was built mirrored through the plane, and the kernel integrates a
+            // round face it has mirrored wrong (a circle of radius 10 extruded -10 held
+            // 3,141.5905 mm3 for 3,141.5927, `tests/turned_extrusions.rs`).
+            let turned = height < 0.;
+            let mirrored;
+            let profile = if turned {
+                mirrored = profile.mirrored_in_v();
+                &mirrored
+            } else {
+                profile
+            };
             let op = |sketch| Op::Extrude {
                 sketch,
                 plane: plane.kernel(),
@@ -303,13 +316,10 @@ pub(super) fn lower(
                     }
                 }
             };
-            let mut scale = plane.kernel_frame_scale();
-            for (s, n) in scale.iter_mut().zip(crate::plane_axes(plane).2) {
-                if n != 0. && height < 0. {
-                    *s = -*s;
-                }
-            }
-            placed(graph, source, [0.; 3], [0.; 3], scale)
+            // A half turn about u, as a turn: the kernel takes a scale of -1 as a mirror.
+            let (u, _, _) = crate::plane_axes(plane);
+            let turn = if turned { u.map(|c| if c != 0. { 180. } else { 0. }) } else { [0.; 3] };
+            placed(graph, source, [0.; 3], turn, plane.kernel_frame_scale())
         }
         Solid::DraftedExtrude {
             ref profile,
