@@ -148,11 +148,12 @@ impl State {
     }
 
     /// A tool that waits for a pick in the view: a feature command pressed first, Mirror
-    /// waiting for its plane, a hole from two edges, a section's face.
+    /// waiting for its plane, a hole from two edges, a section's face, Edges on a Fillet or a
+    /// Chamfer (the edge under the pointer is named before the click).
     pub(super) fn pick_tool_active(&self) -> bool {
         self.part_picking() && self.editor.is_none()
             && (self.feature_pick.is_some() || self.mirror_waiting() || self.plane_waiting() || self.edge_hole.is_some()
-                || self.section_face_pending())
+                || self.section_face_pending() || self.edge_edit.as_ref().is_some_and(|e| !e.submitted))
     }
 
     fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {

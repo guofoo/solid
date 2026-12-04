@@ -1,0 +1,40 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: unused variable: `old`
+   --> app/src/edge_edit/tests.rs:957:232
+    |
+957 | ...s(feature,names.clone());let old=app.s.doc.to_json();let q=app.s.doc.tagged_solid_of(body).unwrap();app.s.modifier_worker=Some(c...
+    |                                 ^^^ help: if this is intentional, prefix it with an underscore: `_old`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> app/src/finish.rs:42:9
+   |
+42 |     let mut answer = answer.into_iter();
+   |         ----^^^^^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 3 warnings (run `cargo fix --bin "solid" -p solid --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 16.91s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 1 test
+L3 after edit: points=[[0.0, -10.0, -15.0]] names=[None]
+L3 undo same bytes as before=true : points=[[20.0, 0.0, 15.0], [0.0, -10.0, -15.0]] names=[Some("Box 1 edge (front / right)"), Some("Box 1 edge (back / bottom)")]
+L3 redo same bytes as after=true : points=[[0.0, -10.0, -15.0]] names=[None]
+L3 resized: Err(BuildError { message: "The edge is no longer at the stored point. Pick it again.", feature: None, kind: General }) hand=42551.4159265359
+test edge_edit::tests::l3_undo_redo_and_a_new_fillet_keep_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 846 filtered out; finished in 0.70s
+

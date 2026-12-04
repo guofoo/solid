@@ -423,6 +423,9 @@ pub struct Document {
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
+    /// Which document this is: given once, when it is made or read, and kept through every
+    /// edit, Undo and Redo. A record of a selection belongs to the document it was taken in.
+    identity: u64,
     // First revision before a consecutive run of edits to the same item.
     local_edits: Option<(ItemId, u64)>,
     revolve_notices: Vec<(ItemId, &'static str)>,
@@ -479,7 +482,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
         }
     }
 
@@ -946,6 +949,12 @@ impl Document {
     /// program share a revision, so it also tells a new or opened document from the one before.
     pub fn revision(&self) -> u64 {
         self.revision
+    }
+
+    /// Which document this is, unlike every other document of this run of the program (a new,
+    /// opened, imported or recovered one), and the same through every edit of it.
+    pub fn identity(&self) -> u64 {
+        self.identity
     }
 
     /// Changed since new, open or save: the items differ from what was saved (or from none).
