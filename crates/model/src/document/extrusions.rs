@@ -243,7 +243,9 @@ impl Document {
     /// edges the sketch refers to; else every part, and the one the cut meets. The refusals name
     /// the command and say what to do next.
     pub fn draft_cut(&self, command: &str, selection: &[ItemId], rolled_stock: Option<ItemId>) -> Result<DraftExtrusion, String> {
-        let named = |reason: String| reason.replace("an Extrude Cut", &format!("a {command}")).replace("Extrude Cut", command);
+        let named = |reason: String| if command == "Extrude Cut" { reason } else {
+            reason.replace("an Extrude Cut", &format!("a {command}")).replace("Extrude Cut", command)
+        };
         let profile = match selection {
             &[sketch] => Some(sketch),
             _ => None,
