@@ -36,3 +36,18 @@ Shared with `revcut2`, by the engineer's account: `app/src/features.rs`, `crates
 v0.34.1 entry). Alone on `main` it compiles for every target; the model's tests with
 `SOLID_SKETCH_COMPARE=1` and the engine's: 1,134 passed, 0 failed; the app's: 843 passed,
 0 failed. It waits for a reviewer before it merges (N-101).
+
+**Reviewed before its merge** (review K, 22:34 to 23:04, in
+`../review-k-repairs-before-merge.md`): clean. The channel sketch's 48 edits all accepted;
+31,138 typed edits, none moving the centreline unsaid, none refused, the largest residual
+7.7e-9 mm; against v0.34 over 2,732 edits no pose changed and nothing newly refused; the
+notice names only what the solver moved, and Undo and Redo each say what that step did.
+Minor, not a regression: a radius to the sketch's Vertical axis reads "Distance" in the
+list while the panel shows "Measure as: Radius".
+
+**Merged by the architect at 23:31** (`sketch8a`; one conflict, a line of
+`crates/model/src/document.rs` where the document's identity had been added on `main` and
+a field removed on the branch: both kept). On the merged tree: every target compiled; the
+model's tests with `SOLID_SKETCH_COMPARE=1`: 700 passed, 0 failed; the app's: 849 passed, 0
+failed. The outline of a round face as a reference, Collinear and file version 43 stay on
+`sketch8`, held (N-101).

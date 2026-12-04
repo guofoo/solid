@@ -237,7 +237,7 @@ impl Adapter {
         self.system.x.clone_from(&trial.x);
         let report = self.system.solve(&inspect);
         // A fully fixed sketch has no placement preference to recover. Keep
-        // its existing solve order, except for an explicit retry of an old value.
+        // its existing solve order, except on a tolerance retry.
         if report.converged || slid || (initial.dof == 0 && !holds.refine_fixed) {
             return Ok(report);
         }
@@ -633,12 +633,15 @@ impl SketchGeometry {
         self.finish_edit(None, first_new, Holds { points: held, fillet: radius, ..Holds::default() })
     }
 
-    /// A value the sketch recently held merits a tighter retry when rounding
-    /// the permanent anchors back to their exact positions spoils convergence.
-    pub fn solve_returning_dimension(
-        &mut self, first_new: u64, points: &[PointId], fillet: Option<CurveId>,
-    ) -> Result<(), SolveError> {
-        self.finish_edit(None, first_new, Holds { points, fillet, refine_fixed: true, ..Holds::default() })
+    /// Recover a feasible dimension when clamping the fixed datums in the
+    /// ordinary solution put a measurement outside the document tolerance.
+    pub fn solve_typed_dimension(&mut self, first: u64, fillet: Option<CurveId>) -> Result<(), SolveError> {
+        let holds = Holds { fillet, ..Holds::default() };
+        match self.finish_edit(None, first, holds) {
+            Err(e) if e.message == accuracy::EXCEEDS_TOLERANCE =>
+                self.finish_edit(None, first, Holds { refine_fixed: true, ..holds }),
+            result => result,
+        }
     }
 
     /// Try a relation with point positions and curve sizes held for this solve only.

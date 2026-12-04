@@ -1,0 +1,27 @@
+{
+  "format": "solid-document",
+  "version": 23,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":2,"role":"top"}],"description":"the top of Box 1","curve_labels":[null]},{"faces":[{"item":2,"role":"front"},{"item":2,"role":"top"}],"description":"Box 1 edge (front / top)","curve_labels":[null,null],"corner":{"first":true,"faces":[{"item":2,"role":"right"}]}}],
+      "sketch": {"plane": "xz", "part_curves":[[4,13]], "support":{"body":2,"origin":[0.0, 10.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [16, 5, 5], "points": [{"id": 1, "at": [-6.0, -14.5]}, {"id": 2, "at": [6.0, -14.5]}, {"id": 13, "at": [20.0, -15.0]}, {"id": 14, "at": [-20.0, -15.0]}, {"id": 15, "at": [20.0, -15.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "construction": true}, {"id": 4, "number": 2, "type": "line", "a": 13, "b": 14, "construction": true}], "constraints": [{"id": 4, "type": "coincident", "a": 15, "b": 13}], "outlines": []},
+      "position": [0.0, 20.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

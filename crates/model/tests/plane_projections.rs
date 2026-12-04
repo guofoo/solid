@@ -247,3 +247,36 @@ fn both_sketch_axes_can_display_a_diameter_without_changing_the_distance() {
         assert_eq!(reopened.sketch_axis_measure(s, d), Some(true));
     }
 }
+
+const SHEAVE: &str = include_str!("../../../docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid");
+
+#[test]
+fn adopting_the_longer_sheave_projection_does_not_report_a_moved_centreline() {
+    for text in [SHEAVE, include_str!("../../../docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid")] {
+        let mut doc = document(text);
+        let mut engine = MeshEngine::new();
+        doc.sketch_set_dimension(1, 24, 100.).unwrap();
+        let drawing = projected(&doc, 3, &mut engine);
+        assert!(close(at(&drawing, 4)[1], 50.));
+        assert!(close(at(&drawing, 5)[1], -50.));
+        assert!(close(at(&drawing, 4)[0], 0.));
+        let (result, edit) = doc.file_snapshot().edit_sketch(3, |d| {
+            d.edit_on_part(3, drawing.sketch_geometry.as_deref(), |d| d.sketch_set_dimension(3, 5, 50.))
+        });
+        result.unwrap();
+        assert!(doc.commit_sketch_edit(edit.unwrap()));
+        assert!(doc.sketch_motion_notices().is_empty());
+        assert!(doc.undo() && doc.sketch_motion_notices().is_empty());
+        assert!(doc.redo() && doc.sketch_motion_notices().is_empty());
+    }
+}
+
+#[test]
+fn a_radius_to_the_drawn_axis_is_named_as_a_radius_and_a_projected_offset_is_a_distance() {
+    let mut doc = document(SHEAVE);
+    doc.sketch_set_axis_measure(1, 23, false).unwrap();
+    assert_eq!(doc.sketch_constraint_name(1, 23).unwrap(), "Radius Point 6 to Line 1 = 15 mm");
+    assert!(doc.sketch_constraint_name(3, 2).unwrap().starts_with("Distance "));
+    doc.sketch_set_axis_measure(1, 23, true).unwrap();
+    assert!(doc.sketch_constraint_name(1, 23).unwrap().starts_with("Diameter "));
+}

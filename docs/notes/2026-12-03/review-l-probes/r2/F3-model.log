@@ -1,0 +1,41 @@
+warning: unused variable: `c`
+   --> crates/model/src/document/sketch/ties.rs:375:75
+    |
+375 |         let point = candidates.iter().filter(|c| c.1.pointlike()).filter(|c| match &curve {
+    |                                                                           ^ help: if this is intentional, prefix it with an underscore: `_c`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.89s
+     Running tests/ties.rs (target/release/build/solid-model/c880c6109b8da124/out/ties-c880c6109b8da124)
+
+running 9 tests
+test a_sketch_axis_takes_a_point_only_where_the_grid_puts_it_on_the_axis ... ok
+test a_tie_that_adds_nothing_is_left_out_and_one_that_cannot_be_made_is_refused ... ok
+test a_click_beside_a_curve_lands_on_it_where_the_grid_put_it_across ... ok
+test a_tie_far_from_the_origin_and_very_near_it ... ok
+test three_lines_through_a_point_a_line_across_an_arc_and_an_arc_ending_on_a_line ... ok
+test parallel_lines_are_not_a_crossing_at_any_distance_from_the_origin ... ok
+test more_specific_on_the_same_curve_wins_otherwise_the_nearer ... FAILED
+test a_click_at_a_crossing_off_the_grid_is_tied_to_both_lines ... ok
+test a_point_on_an_arc_or_a_circle_is_held_on_it ... ok
+
+failures:
+
+---- more_specific_on_the_same_curve_wins_otherwise_the_nearer stdout ----
+
+thread 'more_specific_on_the_same_curve_wins_otherwise_the_nearer' (234199218) panicked at crates/model/tests/ties.rs:213:5:
+assertion `left == right` failed: PlacedOn { at: [12.9, 21.0], ties: [Point(3)], kind: Point, alike: 0, edge_names: [] }
+  left: (Point, [Point(3)])
+ right: (Curve, [Curve(1)])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    more_specific_on_the_same_curve_wins_otherwise_the_nearer
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test ties`
