@@ -98,14 +98,18 @@ impl HoleShape {
         stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
         let bounds = mesh.bounding_box();
-        self.cutters_at(diameter, depth, ends, entries, seed, along, (bounds.max - bounds.min).length(),
-            |point, normal, along| if along { crate::finish::axis_start(mesh, point, normal) } else { crate::finish::hole_start(mesh, point, normal) }, stop)
+        let bounds = [[bounds.min.x, bounds.min.y, bounds.min.z], [bounds.max.x, bounds.max.y, bounds.max.z]];
+        self.cutters_at(diameter, depth, ends, entries, seed, along, bounds,
+            |point, normal, along| if along { crate::finish::axis_start(mesh, point, normal) } else { crate::finish::hole_start(mesh, point, normal) },
+            |point, normal| Ok(crate::finish::line_hits(mesh, point, normal)), stop)
     }
 
     pub(crate) fn cutters_at(
         self, diameter: f64, depth: Option<f64>, ends: &[f64], entries: &[FacePick], seed: Option<FacePick>, along: bool,
-        span: f64, mut surface_at: impl FnMut(P3, P3, bool) -> Result<FacePick, BuildError>, stop: &dyn Fn() -> bool,
+        bounds: [P3; 2], mut surface_at: impl FnMut(P3, P3, bool) -> Result<FacePick, BuildError>,
+        mut line: impl FnMut(P3, P3) -> Result<Vec<(f64, FacePick)>, BuildError>, stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
+        let span = (0..3).map(|i| (bounds[1][i] - bounds[0][i]).powi(2)).sum::<f64>().sqrt();
         // `along`: each entry is an axis (N-083), found on this body by itself, and the hole
         // starts where the line first enters the part from outside, wherever the stored point
         // is along it. Mirrored and patterned copies of such entries are axes too.
@@ -124,13 +128,53 @@ impl HoleShape {
         let mut heads = Vec::new();
         for (index, &at) in entries.iter().enumerate() {
             crate::mesh_engine::check_cancelled(stop)?;
-            let (start, normal, mut clearance) = crate::finish::drill_entry(&mut surface_at, at, shift, index, radius).map_err(|e| {
-                if along && matches!(e.kind, crate::BuildErrorKind::General) { BuildError::new(format!(
-                    // The same words as a face Hole's copy that misses (the true-ups' wording).
-                    "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
-                    index + 1)) } else { e }
-            })?;
-            let mut start = start;
+            let length = ends.get(index).copied().or(depth).unwrap_or(span + 2.);
+            let (mut start, normal, mut clearance) = match shift {
+                // A Hole on a flat face (a row with a seed): each entry begins where the seed
+                // begins, moved with the pattern; `hole_copies::begins` says what is there,
+                // the one rule `bindings::land` asks before the build.
+                Some(shift) if !along => {
+                    let n = crate::finish::normal(at)?;
+                    let begin: P3 = std::array::from_fn(|i| at.point[i] + shift * n[i]);
+                    match crate::hole_copies::begins(line(begin, n)?, n) {
+                        crate::hole_copies::Begins::OnFace(face) => {
+                            // Across a radius, the uphill lip rises r*tan(inclination) along the bore axis.
+                            let tangent = crate::display::cross(face.normal, n);
+                            (face.point, n, radius * dot(tangent, tangent).sqrt() / dot(face.normal, n))
+                        }
+                        crate::hole_copies::Begins::InMaterial => return Err(BuildError::new(format!(
+                            "Hole copy {} {}. Move the seed hole, change the pattern, or delete the repeat.", index + 1,
+                            crate::hole_copies::begins_words(crate::LeftOutKind::InMaterial).trim_end_matches(": it is left out")))),
+                        // In the air: the seed's drill moved, begun there. A copy that cannot
+                        // reach the part says so as before.
+                        crate::hole_copies::Begins::InAir => {
+                            let drill = n.map(|v| -v);
+                            if crate::hole_copies::off_bounds(bounds, begin, drill, radius, Some(length)) {
+                                return Err(crate::finish::copy_misses(index));
+                            }
+                            if recess.is_some() { return Err(BuildError::new(format!(
+                                "Hole copy {} {}. Move the seed hole, change the pattern, or delete the repeat.", index + 1,
+                                crate::hole_copies::begins_words(crate::LeftOutKind::NoSeat).trim_end_matches(": it is left out")))); }
+                            (begin, n, 0.)
+                        }
+                    }
+                }
+                _ => match crate::finish::drill_entry(&mut surface_at, at, shift, index, radius) {
+                    Ok(entry) => entry,
+                    // An axis that meets no face on its line (over a hole narrower than the
+                    // drill) begins where it was put, as one over a pocket does below
+                    // (`hole_copies`); one that cannot reach the part says so.
+                    Err(e) if along && matches!(e.kind, crate::BuildErrorKind::General) => {
+                        let n = crate::finish::normal(at)?;
+                        if crate::hole_copies::off_bounds(bounds, at.point, n.map(|v| -v), radius, Some(length)) {
+                            // The same words as a face Hole's copy that misses (the true-ups' wording).
+                            return Err(crate::finish::copy_misses(index));
+                        }
+                        (at.point, n, 0.)
+                    }
+                    Err(e) => return Err(e),
+                },
+            };
             if along {
                 // An entry found along its axis (N-083) may be round and steep there: the
                 // drill reaches back to where it was put, outside the surface, and no further
@@ -145,7 +189,6 @@ impl HoleShape {
                 } else if lift > 0. { clearance = clearance.min(span) + lift; }
             }
             locations.record(start, normal);
-            let length = ends.get(index).copied().or(depth).unwrap_or(span + 2.);
             let cutter = |bottom, top, length, extension| RoundCutter {
                 bottom,
                 top,

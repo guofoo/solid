@@ -47,13 +47,84 @@ pub struct LeftOutCopy {
 pub enum LeftOutKind {
     /// Its cut removes nothing: it is in an opening of the part.
     InVoid,
-    /// It would cut, but a Hole on a flat face is drilled from that face, which is not at the
-    /// copy's place (a known limit: such a copy is left out and said).
+    /// It would cut, but where its Up to Next stops cannot be told (a known limit: such a
+    /// copy is left out and said).
     PartlyInVoid,
     /// Its cut removes nothing: it is off the part.
     OffPart,
     /// Up to Next with no void to stop in.
     NoGap,
+    /// A copy of a Hole on a flat face whose beginning, the seed's moved, is inside material
+    /// (a face higher than the seed's is over it): a drill cannot begin there.
+    InMaterial,
+    /// A counterbored or countersunk copy with no face at the seed's level under it: its
+    /// seat would not be whole.
+    NoSeat,
+}
+
+/// How far a face may be from a flat-face copy's beginning and still be the face it begins
+/// on, in mm. Farther, the copy begins in the air above the part or inside it (`begins`).
+pub(crate) const ON_FACE: f64 = 1e-6;
+
+/// Where a copy of a Hole on a flat face begins: its seed's beginning moved with the pattern.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Begins {
+    /// On a face of the part, facing out along the drill's back: drilled from that face.
+    OnFace(crate::FacePick),
+    /// In the air: over a lower face, a pocket, a hole or off the part. The copy is its
+    /// seed's drill moved, and begins there; whether it cuts is measured (`bindings::land`).
+    InAir,
+    /// Inside material: the first face above it along its axis faces out.
+    InMaterial,
+}
+
+/// The one rule for where a flat-face copy begins, from every crossing of its axis line with
+/// the part's faces: `(distance along the outward normal n from the beginning, the face's
+/// outward normal there and point)`. Both backends and the landing of a row's copies
+/// (`bindings::land`) ask it, each with the faces it has.
+pub(crate) fn begins(hits: impl IntoIterator<Item = (f64, crate::FacePick)>, n: P3) -> Begins {
+    let mut on: Option<(f64, crate::FacePick)> = None;
+    let mut above: Option<(f64, bool)> = None;
+    for (t, hit) in hits {
+        let facing = dot(hit.normal, n);
+        if facing.abs() < 1e-10 { continue; }
+        if t.abs() <= ON_FACE {
+            if facing > 0. && on.is_none_or(|(d, _)| t.abs() < d) { on = Some((t.abs(), hit)); }
+        } else if t > 0. && above.is_none_or(|(d, _)| t < d) {
+            above = Some((t, facing > 0.));
+        }
+    }
+    match (on, above) {
+        (Some((_, face)), _) => Begins::OnFace(face),
+        (None, Some((_, true))) => Begins::InMaterial,
+        _ => Begins::InAir,
+    }
+}
+
+/// Every crossing of the line through `p` along `n` with the display's faces, for `begins`.
+pub(crate) fn line_hits(mesh: &Mesh, p: P3, n: P3) -> Vec<(f64, crate::FacePick)> {
+    triangle_hits(mesh.face_triangles().map(|(_, t)| t), p, n)
+}
+
+pub(crate) fn triangle_hits(triangles: impl Iterator<Item = [P3; 3]>, p: P3, n: P3) -> Vec<(f64, crate::FacePick)> {
+    triangles.filter_map(|[a, b, c]| {
+        let normal = cross(sub(b, a), sub(c, a));
+        let denom = dot(normal, n);
+        let scale = dot(normal, normal);
+        if denom.abs() <= 1e-12 * scale.sqrt() { return None; }
+        let t = dot(normal, sub(a, p)) / denom;
+        let hit: P3 = std::array::from_fn(|i| p[i] + t * n[i]);
+        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| dot(cross(sub(y, x), sub(hit, x)), normal) >= -1e-12 * scale)
+            .then(|| Some((t, crate::FacePick { point: hit, normal: unit(normal)? }))).flatten()
+    }).collect()
+}
+
+/// The words for a copy left out by where it begins.
+pub(crate) fn begins_words(kind: LeftOutKind) -> String {
+    match kind {
+        LeftOutKind::InMaterial => "begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out".into(),
+        _ => "is over a lower face or an opening, with no face at the seed's level for its counterbore or countersink to seat on: it is left out".into(),
+    }
 }
 
 /// How far from its stored point an entry's face may be and still be the face it begins on:
@@ -89,14 +160,13 @@ fn entering(mesh: &Mesh, p: P3, d: P3, from: f64) -> Option<(f64, u32)> {
     }).min_by(|a, b| a.0.total_cmp(&b.0))
 }
 
-/// The copy's drill as a solid, for measuring what it removes: a cylinder from `begin` along
-/// `drill`, `length` long (`None`: through the stock's bounds), a hair narrower and shorter
-/// than the drill so that a wall or floor it would only touch is not counted.
+/// The copy's drill as a solid, for measuring what it removes: the cylinder the build cuts,
+/// from `begin` along `drill`, `length` long (`None`: through the stock's bounds). A removal
+/// below `crate::combination::COUNTED_MM3` is taken as nothing, and the words say so.
 pub(crate) fn drill_solid(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length: Option<f64>) -> Solid {
-    const HAIR: f64 = 1e-4;
     let [lo, hi] = bounds(mesh);
     let (center, height): (P3, f64) = match length {
-        Some(d) => (std::array::from_fn(|i| begin[i] + drill[i] * d / 2.), (d - 2. * HAIR).max(HAIR)),
+        Some(d) => (std::array::from_fn(|i| begin[i] + drill[i] * d / 2.), d),
         None => {
             let middle: P3 = std::array::from_fn(|i| (lo[i] + hi[i]) / 2.);
             let t = dot(sub(middle, begin), drill);
@@ -106,8 +176,7 @@ pub(crate) fn drill_solid(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length
     };
     let (u, w) = perpendicular(drill);
     let (position, rotation) = crate::placement_from_matrix(std::array::from_fn(|i| [u[i], drill[i], w[i], center[i]]));
-    let r = radius - HAIR;
-    Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r, top_radius: r, height }), position, rotation }
+    Solid::Placed { solid: Box::new(Solid::Cylinder { radius, top_radius: radius, height }), position, rotation }
 }
 
 fn bounds(mesh: &Mesh) -> [P3; 2] {
@@ -117,7 +186,11 @@ fn bounds(mesh: &Mesh) -> [P3; 2] {
 /// Whether the copy's drill, a cylinder of `radius` from `begin` along `drill` for `length`
 /// (or the whole line), cannot meet the stock's bounds at all: off the part.
 pub(crate) fn off_part(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length: Option<f64>) -> bool {
-    let [lo, hi] = bounds(mesh);
+    off_bounds(bounds(mesh), begin, drill, radius, length)
+}
+
+/// The same, against the part's bounds.
+pub(crate) fn off_bounds([lo, hi]: [P3; 2], begin: P3, drill: P3, radius: f64, length: Option<f64>) -> bool {
     let (mut near, mut far) = match length { Some(l) => (0., l), None => (f64::NEG_INFINITY, f64::INFINITY) };
     for i in 0..3 {
         let (low, high) = (lo[i] - radius, hi[i] + radius);
@@ -131,6 +204,9 @@ pub(crate) fn off_part(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length: O
     }
     near > far
 }
+
+/// What "removes nothing" means for a measured copy: the tolerance it was measured to.
+pub(crate) const NOTHING: &str = " (under 0.0005 mm3, measured with the drill that cuts)";
 
 /// What the copy at `p` lands in, for its words: the wall of the opening around it, looked for
 /// across the drill a little below its point, or the part's outside.
@@ -149,6 +225,6 @@ pub(crate) fn describe(mesh: &Mesh, p: P3, drill: P3, radius: f64, off: bool) ->
     let name = wall.and_then(|(_, face)| mesh.face_description(face as usize)).filter(|d| !d.is_empty());
     match name {
         Some(name) => (LeftOutKind::InVoid, format!("lands in {name} and removes nothing")),
-        None => (LeftOutKind::InVoid, "lands in an opening of the part and removes nothing".into()),
+        None => (LeftOutKind::InVoid, format!("lands in an opening of the part and removes nothing")),
     }
 }

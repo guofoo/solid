@@ -83,13 +83,13 @@ fn review_h_edge_grids() {
             ("Z opposite", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 4.5 * BORE)).abs() < 1e-3, "{}", m.volume),
             ("Z", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 6. * BORE)).abs() < 1e-3, "{}", m.volume),
             ("X parallel", Err(e)) => assert_eq!(e, "Choose an Axis 2 that is not parallel to the picked edge."),
-            // Since v0.34.1 (by-hand 8, finding 6): the row above the plate does not fail the
-            // three on it. Those copies would cut (Through All, from above), but a Hole put on a
-            // flat face is drilled from that face, which is not under them: left out and said
-            // (a known limit in the changelog).
+            // Since v0.34.1 (by-hand 8, finding 6, and the ruling on hole3's reviews): the row
+            // above the plate begins in the air, each copy its seed's drill moved, and goes
+            // through (Through All). Each lies on the axis of a copy on the plate and drills
+            // the same bore: three bores, and none is left out (they were left out as a limit).
             ("Y", Ok(m)) => {
-                assert!(m.exact && (m.volume - (60000. - 3. * BORE)).abs() < 1e-3, "{}", m.volume);
-                assert_eq!(m.left_out.iter().filter(|c| c.owner == row && c.kind == solid_engine::LeftOutKind::PartlyInVoid).count(), 3, "{:?}", m.left_out);
+                assert!(m.exact && (m.volume - (60000. - 3. * BORE)).abs() < 1e-3, "{} {:?}", m.volume, m.left_out);
+                assert!(m.left_out.iter().all(|c| c.owner != row), "{:?}", m.left_out);
             }
             (label, other) => panic!("{label}: {:?}", other.map(|m| m.volume)),
         }

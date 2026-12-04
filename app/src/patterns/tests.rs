@@ -1368,6 +1368,34 @@ fn a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geomet
     }
 }
 
+/// A Revolve Cut under a Linear Pattern with a copy past the shaft's end: the row says how many
+/// of its grooves change the part (review L of hole3, second round), and the volume is the
+/// shaft less two grooves.
+#[test]
+fn a_row_of_revolve_cuts_says_how_many_grooves_cut() {
+    use solid_engine::{Outline, Plane};
+    use solid_model::RevolveAxis;
+    let mut s = State::default();
+    let mut engine = MeshEngine::new();
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(sketch, Outline::Rect { center: [2.5, 5.], size: [105., 10.] }).unwrap();
+    s.doc.revolve_on(sketch, RevolveAxis::Horizontal, 360.).unwrap();
+    let groove = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(groove, Outline::Rect { center: [0., 9.5], size: [1.5, 1.] }).unwrap();
+    let draft = s.doc.draft_automatic_cut(groove, None).unwrap().with_turn(RevolveAxis::Horizontal, 360.).unwrap();
+    let edit = draft.build(&mut engine, &|| false).map_err(|e| e.message).unwrap();
+    let (cut, _) = s.doc.commit_extrusion(edit).unwrap();
+    // Grooves at x = 0, 40 and 80; the shaft ends at 55.
+    let row = s.doc.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing: 40., count: 3 }).unwrap();
+    let built = engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+    assert!(built.exact);
+    let hand = std::f64::consts::PI * (100. * 105. - 2. * 19. * 1.5);
+    assert!((built.volume - hand).abs() < 1e-3, "{} against {hand}", built.volume);
+    s.accept_body(row, Ok(built));
+    assert!(s.combination_notice(row).is_some_and(|s| s.contains("2 of 3 copies change the part")), "{:?}", s.combination_notice(row));
+    assert!(s.tree_rows().iter().any(|r| r.id == row && r.name.ends_with("(2 of 3 cut)")));
+}
+
 #[test]
 fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
     use solid_engine::{Outline, Plane};

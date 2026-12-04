@@ -279,6 +279,37 @@ check and one more hour of the reviewer.
 - A repeated Extrude Cut or Revolve Cut says how many of its copies change the part on its
   row and panel ("2 of 3 cut"), counted by the build on the exact body.
 
+**A repeated Hole on a flat face: a copy over a lower step, a pocket or a hole is drilled from the seed's level**
+
+- A Hole on a plate's top face under a Linear Pattern of 3 at 20, whose third copy lands over
+  a step 2 mm lower, now builds all three. The third copy begins where the seed begins, at the
+  top face's level, in the air, and drills what is left of its depth below the step: Blind 6
+  over a step 1 mm lower removes 5 deep, over one 4 mm lower 2 deep; Through All goes
+  through; Up to Next drills from the first material it meets to the first void. The row
+  failed whole with "Hole copy 3 does not land on the part", which was untrue, and the copy on
+  the face was not built either; over a step more than 2 mm lower the copy was left out "only
+  in part" though it would cut.
+- The same for a copy over a pocket, over a hole narrower than the drill (it enlarges it) and
+  half over the plate's edge, under a Linear or Circular Pattern, a Mirror and the points of a
+  sketch, for a simple, counterbored or tapped Hole. A copy wholly in a wider hole is left out
+  ("lands in the wall of Cylinder 1 ... and removes nothing"), one off the plate as before.
+- A copy under a face higher than the seed's would begin inside the part: it is left out with
+  "begins inside the part, under a face higher than the seed's, where a drill cannot begin".
+- A counterbore or countersink needs a whole seat: a copy that is not on a face is left out
+  with "is over a lower face or an opening, with no face at the seed's level for its
+  counterbore or countersink to seat on".
+- A Hole at several points of a sketch, one of which is not over the part: that point is left
+  out and said when its drill removes nothing ("lands off the part"), and drilled from where
+  it was put when it would cut (its rim takes the plate's side, or it is over a narrower
+  hole). The Hole failed whole with "Point 3 of Sketch 1 is not over the part: its axis misses
+  it". A Hole of one such point still says that.
+- A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
+  mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
+  Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
+  0.0005 mm3, measured with the drill that cuts)".
+- A Revolve Cut under a Linear Pattern with a groove past the shaft's end reads "(2 of 3 cut)",
+  now tested with the volume by hand, as an Extrude Cut's count is.
+
 **What you type is answered, and Hole pressed first works rolled back**
 
 - Letters typed into a field while the part is still building ("abc" in a Hole's Diameter just
@@ -292,14 +323,17 @@ check and one more hour of the reviewer.
 **Known problems**
 
 - Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
-  before it clears the first (over a smaller hole, its words quote why), and a copy of a Hole
-  on a flat face that does not begin on its face (a grid's row of Through All copies above a
-  plate). A Mirror with only such a copy says it
-  "makes nothing", which is not the whole truth.
+  before it clears the first (over a smaller hole on a hub, its words quote why), and an Up to
+  Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:
+  "Up to Next has no wall to start from"). A Mirror with only such a copy says it "makes
+  nothing", which is not the whole truth.
+- A point of a sketch over a lower step or a pocket is drilled from the face its axis meets
+  (N-083), while a pattern's copy there begins at its seed's level: Blind 6 at a point over a
+  step 1 mm lower is 6 deep, a copy there 5. Each is as decided; they differ.
 - Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
-  rim in material; a Revolve Cut under a repeater (it is counted by the same function as an
-  Extrude Cut, untested). A repeated Hole counts a copy on its seed as cutting (judged on the
-  part before the row); a repeated cut counts it as not (judged after the copies before it).
+  rim in material (checked by the reviewer by hand). A repeated Hole counts a copy on its seed
+  as cutting (judged on the part before the row); a repeated cut counts it as not (judged after
+  the copies before it).
 - A Hole of one entry that lands in an existing hole keeps its old words ("the drill centre
   misses its cylindrical face", "Up to Next finds no void").
 - A 0.5 mm Hole through a cylinder of radius 1000 still builds approximate where the same Cut

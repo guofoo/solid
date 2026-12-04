@@ -352,14 +352,32 @@ fn neighbours_at_the_edge_of_the_face() {
     let body = p.body(hole);
     assert!(close(body.volume, W * H * D - PI * 16. * H / 2.), "{}", body.volume);
 
-    // Just off the face: the feature fails and names the point.
+    // Just off the face, with another point on it: its axis misses the plate, but its rim
+    // takes the plate's side, so it is drilled from where it was put (the ruling on hole3's
+    // reviews): the segment of the drill past a chord 0.5 from its centre, through the plate.
     let mut p = plate_with_sketch();
     p.doc.sketch_add_point(p.sketch, [0., 0.], &[]).unwrap();
     p.doc.sketch_add_point(p.sketch, [W / 2. + 0.5, 0.], &[]).unwrap();
     let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 8., None).unwrap();
-    assert_eq!(p.error(hole), "Hole 1: Point 2 of Sketch 1 is not over the part: its axis misses it.");
+    let body = p.body(hole);
+    let segment = 16. * (0.5f64 / 4.).acos() - 0.5 * (16f64 - 0.25).sqrt();
+    assert!(body.exact && close(body.volume, W * H * D - PI * 16. * H - segment * H), "{}", body.volume);
+    assert!(body.left_out.is_empty(), "{:?}", body.left_out);
+    // Wholly off: left out and said, and the other point is drilled.
+    let mut p = plate_with_sketch();
+    p.doc.sketch_add_point(p.sketch, [0., 0.], &[]).unwrap();
+    p.doc.sketch_add_point(p.sketch, [W / 2. + 5., 0.], &[]).unwrap();
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 8., None).unwrap();
+    let body = p.body(hole);
+    assert!(body.exact && close(body.volume, W * H * D - PI * 16. * H), "{}", body.volume);
+    assert_eq!(body.left_out.iter().map(|c| c.kind).collect::<Vec<_>>(), [solid_engine::LeftOutKind::OffPart], "{:?}", body.left_out);
+    // A Hole of that one point alone fails and names it, as before.
+    let mut p = plate_with_sketch();
+    p.doc.sketch_add_point(p.sketch, [W / 2. + 0.5, 0.], &[]).unwrap();
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 8., None).unwrap();
+    assert_eq!(p.error(hole), "Hole 1: Point 1 of Sketch 1 is not over the part: its axis misses it.");
     let history = p.doc.build_history(hole, &mut MeshEngine::new(), &|| false).unwrap();
-    assert!(close(history.rows[&hole].mesh.as_ref().unwrap().volume, W * H * D), "no hole is made when one point is off");
+    assert!(close(history.rows[&hole].mesh.as_ref().unwrap().volume, W * H * D), "no hole is made when its one point is off");
 
     // A counterbore whose seat breaks the edge: centre 4 from the edge, seat radius 5.
     let mut p = plate_with_sketch();

@@ -271,3 +271,303 @@ fn a_copy_left_out_cuts_again_when_the_part_changes_under_it() {
     assert!((built.volume - (stock - 4. * w)).abs() < 1e-3, "{}", built.volume);
     assert_eq!(built.left_out.iter().filter(|c| c.owner == row).count(), 1);
 }
+
+// An ordinary Hole on a flat face, under every repeater (the review of hole3's third round).
+//
+// The plate: x -30..30, y -11..5, z -15..15, with a tunnel along x (y -7..-3, z -10..10), so
+// that Up to Next has a void to stop in: a top wall 8 thick and a bottom wall 4 thick; 24 000
+// mm3. The seed is on the top face (y = 5) at x = -20; the copy that lands at the place
+// tried is at x = 20 (a Linear Pattern of 3 at 20, whose second copy at x = 0 is on the face; a
+// Circular Pattern of 2 about the Y axis; a Mirror about the Right plane; the three points of a
+// sketch on the top face). What is at the place, made before the Hole:
+// - Lower1, Lower4: a step 1 or 4 mm lower (x 10..30), removing 600 or 2400;
+// - Higher: a step 2 mm higher (x 10..30, y 3..7, added), adding 1200;
+// - Pocket: a pocket 10 x 10, 2 deep, removing 200;
+// - LargerHole, SmallerHole: a hole of radius 3 or 1 through the plate, removing pi r^2 12;
+// - HalfOverEdge: the plate's end cut at x = 19 (the copy's centre 1 mm off the plate),
+//   removing 11 x 16 x 30 - 11 x 4 x 20 = 4400;
+// - OffPart: the plate's end cut at x = 10, removing 20 x 16 x 30 - 20 x 4 x 20 = 8000.
+// The ruling: a copy begins where its seed begins (y = 5), moved; from there it travels
+// through air if air is there; a Blind depth is measured from that beginning; Up to Next stops
+// at the first void after it has entered material; Through All goes through. So a straight
+// drill of disc area a removes a * L, L the material on its axis from y = 5:
+//   Blind 6 / Through All / Up to Next: on the face 6 / 12 / 8; over Lower1 5 / 11 / 7;
+//   over Lower4 2 / 8 / 4; over the pocket 4 / 10 / 6.
+// Over the smaller hole a = pi (r^2 - 1); half over the edge a is the circle's segment past a
+// chord 1 from its centre, r^2 acos(1/r) - sqrt(r^2 - 1). A copy that begins inside material
+// (Higher) is left out; a counterbore whose copy is not on a face has no whole seat and is
+// left out; a copy that removes nothing is left out. The points of a sketch are entries of
+// their own (N-083): one over the higher step is drilled from its top (y = 7: 6 / 14 / 10),
+// and Up to Next for one whose axis meets no face is left out (a known limit).
+// The volumes agree within 0.001 mm3.
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum HoleType { Simple, Counterbore, Tapped }
+const HOLE_TYPES: [HoleType; 3] = [HoleType::Simple, HoleType::Counterbore, HoleType::Tapped];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum FlatPlace { Face, Lower1, Lower4, Higher, Pocket, LargerHole, SmallerHole, HalfOverEdge, OffPart }
+const FLAT_PLACES: [FlatPlace; 9] = [FlatPlace::Face, FlatPlace::Lower1, FlatPlace::Lower4, FlatPlace::Higher, FlatPlace::Pocket,
+    FlatPlace::LargerHole, FlatPlace::SmallerHole, FlatPlace::HalfOverEdge, FlatPlace::OffPart];
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum FlatRepeater { Linear3, Circular2, Mirror, SketchPoints }
+const FLAT_REPEATERS: [FlatRepeater; 4] = [FlatRepeater::Linear3, FlatRepeater::Circular2, FlatRepeater::Mirror, FlatRepeater::SketchPoints];
+
+/// The spec, the drill's diameter and the counterbore's (radius, depth), from the M4 and M5
+/// presets: a simple Hole of 4, an M4 counterbore (4.5, seat 8 x 4.4), an M5 tapped (4.2).
+fn hole_type(kind: HoleType) -> (solid_model::HoleSpec, f64, Option<(f64, f64)>) {
+    use solid_model::{HoleKind, HoleSpec, Metric};
+    match kind {
+        HoleType::Simple => (HoleSpec::default(), 4., None),
+        HoleType::Counterbore => {
+            let (spec, d) = HoleSpec::preset(HoleKind::Counterbore, Metric::named("M4").unwrap());
+            assert_eq!((d, spec.shape), (4.5, solid_engine::HoleShape::Counterbore { diameter: 8., depth: 4.4 }));
+            (spec, d, Some((4., 4.4)))
+        }
+        HoleType::Tapped => {
+            let (spec, d) = HoleSpec::preset(HoleKind::Tapped, Metric::named("M5").unwrap());
+            assert_eq!(d, 4.2);
+            (spec, d, None)
+        }
+    }
+}
+
+/// The material on a straight drill's axis from y = 5 at the place, by the depth rule.
+fn flat_length(place: FlatPlace, depth: Depth) -> f64 {
+    use {Depth::*, FlatPlace::*};
+    match (place, depth) {
+        (Lower1, Blind) => 5., (Lower1, ThroughAll) => 11., (Lower1, Next) => 7.,
+        (Lower4, Blind) => 2., (Lower4, ThroughAll) => 8., (Lower4, Next) => 4.,
+        (Pocket, Blind) => 4., (Pocket, ThroughAll) => 10., (Pocket, Next) => 6.,
+        (_, Blind) => 6., (_, ThroughAll) => 12., (_, Next) => 8.,
+    }
+}
+
+fn flat_expected(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth: Depth) -> (Want, u32) {
+    use FlatPlace::*;
+    use LeftOutKind::{InMaterial, InVoid, NoSeat, PartlyInVoid};
+    let (_, d, seat) = hole_type(kind);
+    let r = d / 2.;
+    let disc = PI * r * r;
+    let seat_volume = seat.map_or(0., |(big, deep)| PI * (big * big - r * r) * deep);
+    let on_face = disc * flat_length(Face, depth) + seat_volume;
+    let stock = 24000. - match place {
+        Face => 0., Lower1 => 600., Lower4 => 2400., Higher => -1200., Pocket => 200.,
+        LargerHole => PI * 9. * 12., SmallerHole => PI * 12., HalfOverEdge => 4400., OffPart => 8000.,
+    };
+    let sketch = repeater == FlatRepeater::SketchPoints;
+    let segment = r * r * (1. / r).acos() - (r * r - 1.).sqrt();
+    // A point of a sketch over a lower face or the pocket is drilled from that face (N-083):
+    // Blind 6 from y = 4, 1 or 3 is 6, 4 (to the tunnel) or 6 deep, and its seat of 4.4 is
+    // all in material but from y = 1 (4).
+    let from_its_face = |place: FlatPlace| {
+        let blind = if place == Lower4 { 4. } else { 6. };
+        let length = if depth == Depth::Blind { blind } else { flat_length(place, depth) };
+        disc * length + seat.map_or(0., |(big, deep)| PI * (big * big - r * r) * if place == Lower4 { 4. } else { deep })
+    };
+    // What the entry at the place does.
+    let at_place: Result<f64, LeftOutKind> = match place {
+        Face => Ok(on_face),
+        OffPart => Err(LeftOutKind::OffPart),
+        // A point of a sketch is drilled from the top of the step over it (N-083).
+        Higher if sketch => Ok(disc * match depth { Depth::Blind => 6., Depth::ThroughAll => 14., Depth::Next => 10. } + seat_volume),
+        Higher => Err(InMaterial),
+        Lower1 | Lower4 | Pocket if sketch => Ok(from_its_face(place)),
+        _ if seat.is_some() => Err(NoSeat),
+        LargerHole => Err(InVoid),
+        SmallerHole | HalfOverEdge if sketch && depth == Depth::Next => Err(PartlyInVoid),
+        SmallerHole => Ok(PI * (r * r - 1.) * flat_length(place, depth)),
+        HalfOverEdge => Ok(segment * flat_length(place, depth)),
+        Lower1 | Lower4 | Pocket => Ok(disc * flat_length(place, depth)),
+    };
+    let (on_faces, of) = match repeater { FlatRepeater::Linear3 | FlatRepeater::SketchPoints => (2., 3), _ => (1., 2) };
+    let want = match at_place {
+        Ok(cut) => Want::Built(stock - on_faces * on_face - cut, vec![]),
+        // The Circular Pattern's and the Mirror's only copy: the repeater makes nothing.
+        Err(why) if of == 2 => Want::Fails(match why {
+            LeftOutKind::OffPart => "lands off the part", InMaterial => "begins inside the part", NoSeat => "no face at the seed's level",
+            InVoid => "lands in", _ => "would cut",
+        }, stock - on_face),
+        Err(why) => Want::Built(stock - on_faces * on_face, vec![why]),
+    };
+    (want, of)
+}
+
+fn add_box(doc: &mut Document, size: [f64; 3], at: P3) -> ItemId {
+    let id = doc.add(ShapeKind::Box);
+    doc.set_shape(id, Shape::Box { width: size[0], height: size[1], depth: size[2] });
+    doc.set_position(id, at);
+    id
+}
+
+/// What was built: the row's volume, what it left out and of how many, or its failure's words
+/// and the body it passes on.
+fn flat_case(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth: Depth) -> (Want, Vec<u32>, String) {
+    use FlatPlace::*;
+    let mut doc = Document::new();
+    let plate = add_box(&mut doc, [60., 16., 30.], [0., -3., 0.]);
+    let tunnel = add_box(&mut doc, [80., 4., 20.], [0., -5., 0.]);
+    let mut stock = doc.combine(CombineMode::Cut, &[plate, tunnel]).unwrap();
+    let (mode, tool) = match place {
+        Face => (None, None),
+        Lower1 => (Some(CombineMode::Cut), Some(add_box(&mut doc, [20., 2., 40.], [20., 5., 0.]))),
+        Lower4 => (Some(CombineMode::Cut), Some(add_box(&mut doc, [20., 8., 40.], [20., 5., 0.]))),
+        Higher => (Some(CombineMode::Union), Some(add_box(&mut doc, [20., 4., 30.], [20., 5., 0.]))),
+        Pocket => (Some(CombineMode::Cut), Some(add_box(&mut doc, [10., 4., 10.], [20., 5., 0.]))),
+        LargerHole | SmallerHole => {
+            let id = doc.add(ShapeKind::Cylinder);
+            doc.set_shape(id, Shape::Cylinder { radius: if place == LargerHole { 3. } else { 1. }, height: 40. });
+            doc.set_position(id, [20., -3., 0.]);
+            (Some(CombineMode::Cut), Some(id))
+        }
+        HalfOverEdge => (Some(CombineMode::Cut), Some(add_box(&mut doc, [42., 40., 40.], [40., 0., 0.]))),
+        OffPart => (Some(CombineMode::Cut), Some(add_box(&mut doc, [60., 40., 40.], [40., 0., 0.]))),
+    };
+    if let (Some(mode), Some(tool)) = (mode, tool) { stock = doc.combine(mode, &[stock, tool]).unwrap(); }
+    let (spec, d, _) = hole_type(kind);
+    let mut engine = MeshEngine::new();
+    let up = [0., 1., 0.];
+    let (seed, row) = if repeater == FlatRepeater::SketchPoints {
+        let mesh = build(&mut engine, &doc, stock);
+        let face = mesh.face_at([-20., 5., 0.], up).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sketch = doc.add_sketch(plane);
+        doc.attach_sketch(sketch, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        for x in [-20., 0., 20.] { doc.sketch_add_point(sketch, [x, 0.], &[]).unwrap(); }
+        let hole = doc.hole_at_sketch_points(stock, sketch, spec, d, match depth { Depth::Blind => Some(6.), _ => None }).unwrap();
+        (hole, hole)
+    } else {
+        let hole = doc.hole(stock, d, Some(6.), solid_engine::FacePick { point: [-20., 5., 0.], normal: up }).unwrap();
+        // False when nothing changes (a simple Hole Blind 6 is made so).
+        doc.set_hole_spec(hole, spec, d, match depth { Depth::Blind => Some(6.), _ => None });
+        let row = match repeater {
+            FlatRepeater::Linear3 => doc.pattern(hole, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 20., count: 3 }),
+            FlatRepeater::Circular2 => doc.pattern(hole, solid_model::PatternKind::Circular { axis: solid_model::Axis::Y, center: [0.; 3], angle: 360., count: 2 }),
+            FlatRepeater::Mirror => doc.mirror_with_mode(hole, Plane3::Yz, 0., true, false),
+            FlatRepeater::SketchPoints => unreachable!(),
+        }.unwrap();
+        (hole, row)
+    };
+    if depth == Depth::Next { assert!(doc.set_hole_to_next(seed, true)); }
+    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
+        Ok(built) => {
+            assert!(built.exact, "{:?}", built.approximation_reason());
+            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+            let words = left.iter().map(|c| c.reason.clone()).collect::<Vec<_>>().join("; ");
+            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), left.iter().map(|c| c.of).collect(), words)
+        }
+        Err(error) => {
+            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
+            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
+            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
+            (Want::Fails("", passed), vec![], reason)
+        }
+    }
+}
+
+#[test]
+fn every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule() {
+    let mut wrong = Vec::new();
+    let mut count = 0;
+    for kind in HOLE_TYPES {
+        for place in FLAT_PLACES {
+            for repeater in FLAT_REPEATERS {
+                for depth in DEPTHS {
+                    count += 1;
+                    let (got, of, words) = flat_case(kind, place, repeater, depth);
+                    let (want, row_of) = flat_expected(kind, place, repeater, depth);
+                    let line = format!("{kind:?} {place:?} {repeater:?} {depth:?}: {got:?} of {of:?} (hand {want:?} of {row_of}): {words}");
+                    println!("{line}");
+                    let right = match (&got, &want) {
+                        (Want::Built(v, left), Want::Built(hand, hand_left)) =>
+                            (v - hand).abs() <= 1e-3 && left == hand_left && of.iter().all(|&n| n == row_of),
+                        (Want::Fails(_, v), Want::Fails(said, hand)) =>
+                            (v - hand).abs() <= 1e-3 && words.contains("makes nothing") && words.contains(said),
+                        _ => false,
+                    };
+                    if !right { wrong.push(line); }
+                }
+            }
+        }
+    }
+    assert_eq!(count, HOLE_TYPES.len() * FLAT_PLACES.len() * FLAT_REPEATERS.len() * DEPTHS.len());
+    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// A repeated Extrude Cut and Revolve Cut: the copies that change the part are counted (the
+/// row's "(N of M cut)"), against the volume by hand. The seed is one of the M.
+#[test]
+fn a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut() {
+    use solid_engine::{Outline, Plane};
+    use solid_model::{Axis, PatternKind, RevolveAxis};
+    let mut engine = MeshEngine::new();
+    let mut wrong = Vec::new();
+    // An Extrude Cut: a box 6 x 6 through a plate 60 x 10 x 30 (x -30..30) at x = -20; each
+    // copy whole on the plate removes 360, one at x = 30 half of it (180), one past x = 33
+    // nothing.
+    let mut doc = Document::new();
+    let plate = add_box(&mut doc, [60., 10., 30.], [0.; 3]);
+    let cutter = add_box(&mut doc, [6., 20., 6.], [-20., 0., 0.]);
+    let cut = doc.combine(CombineMode::Cut, &[plate, cutter]).unwrap();
+    for (spacing, count, hand, counted) in [(25., 4, 18000. - 2. * 360. - 180., (3, 4)), (50., 3, 18000. - 360. - 180., (2, 3)), (10., 3, 18000. - 3. * 360., (3, 3))] {
+        let mut d = Document::from_json(&doc.to_json()).unwrap();
+        let row = d.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing, count }).unwrap();
+        let built = build(&mut engine, &d, row);
+        let got = (built.volume, built.combination.as_ref().and_then(|c| c.copies_cut));
+        println!("Extrude Cut {spacing} x {count}: {got:?} (hand {hand}, {counted:?})");
+        if (got.0 - hand).abs() > 1e-3 || got.1 != Some(counted) { wrong.push(format!("Extrude Cut {spacing} x {count}: {got:?}")); }
+    }
+    // A Revolve Cut: a groove 1.5 wide and 1 deep at x = 0 on a shaft of radius 10 from x = -50
+    // to 55; one groove removes pi (10^2 - 9^2) 1.5, and a copy past the shaft's end nothing.
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sketch, Outline::Rect { center: [2.5, 5.], size: [105., 10.] }).unwrap();
+    doc.revolve_on(sketch, RevolveAxis::Horizontal, 360.).unwrap();
+    let groove = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(groove, Outline::Rect { center: [0., 9.5], size: [1.5, 1.] }).unwrap();
+    let draft = doc.draft_automatic_cut(groove, None).unwrap().with_turn(RevolveAxis::Horizontal, 360.).unwrap();
+    let edit = draft.build(&mut engine, &|| false).map_err(|e| e.message).unwrap();
+    let (cut, _) = doc.commit_extrusion(edit).unwrap();
+    let one = PI * (100. - 81.) * 1.5;
+    let shaft = PI * 100. * 105.;
+    for (spacing, count, grooves, counted) in [(40., 3, 2., (2, 3)), (60., 2, 1., (1, 2)), (30., 4, 2., (2, 4)), (20., 3, 3., (3, 3))] {
+        let mut d = Document::from_json(&doc.to_json()).unwrap();
+        let row = d.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing, count }).unwrap();
+        let built = build(&mut engine, &d, row);
+        let got = (built.volume, built.combination.as_ref().and_then(|c| c.copies_cut));
+        let hand = shaft - grooves * one;
+        println!("Revolve Cut {spacing} x {count}: {got:?} (hand {hand}, {counted:?})");
+        if (got.0 - hand).abs() > 1e-3 || got.1 != Some(counted) { wrong.push(format!("Revolve Cut {spacing} x {count}: {got:?}")); }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The drill that measures is the drill that cuts (review L of hole3, second round): a copy
+/// over a hole 0.0001 mm narrower than itself removes the sliver, pi (2^2 - 1.99995^2) 6, about
+/// 0.0038 mm3, and is built; over a hole as wide as itself it removes nothing and is left out,
+/// with the tolerance in its words.
+#[test]
+fn a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver() {
+    for (existing, hand_left) in [(1.99995, vec![]), (2., vec![LeftOutKind::InVoid])] {
+        let mut doc = Document::new();
+        let plate = add_box(&mut doc, [60., 16., 30.], [0., -3., 0.]);
+        let tunnel = add_box(&mut doc, [80., 4., 20.], [0., -5., 0.]);
+        let stock = doc.combine(CombineMode::Cut, &[plate, tunnel]).unwrap();
+        let bore = doc.add(ShapeKind::Cylinder);
+        doc.set_shape(bore, Shape::Cylinder { radius: existing, height: 40. });
+        doc.set_position(bore, [20., -3., 0.]);
+        let stock = doc.combine(CombineMode::Cut, &[stock, bore]).unwrap();
+        let hole = doc.hole(stock, 4., Some(6.), solid_engine::FacePick { point: [-20., 5., 0.], normal: [0., 1., 0.] }).unwrap();
+        let row = doc.pattern(hole, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 20., count: 3 }).unwrap();
+        let built = build(&mut MeshEngine::new(), &doc, row);
+        let sliver = PI * (4. - existing * existing) * 6.;
+        let hand = 24000. - PI * existing * existing * 12. - 2. * PI * 4. * 6. - sliver;
+        let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+        println!("existing radius {existing}: {} (hand {hand}, the sliver {sliver}); {:?}", built.volume, left);
+        assert!((built.volume - hand).abs() < 2e-4, "existing radius {existing}: {} against {hand}", built.volume);
+        assert_eq!(left.iter().map(|c| c.kind).collect::<Vec<_>>(), hand_left);
+        assert!(left.iter().all(|c| c.reason.contains("removes nothing (under 0.0005 mm3, measured with the drill that cuts)")), "{left:?}");
+    }
+}

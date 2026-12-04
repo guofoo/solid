@@ -52,6 +52,9 @@ impl CombinationReport {
     }
 }
 
+/// The least change a cut is counted for (mm3): half the 0.001 mm3 the window shows.
+pub(crate) const COUNTED_MM3: f64 = 5e-4;
+
 pub(crate) fn same_volume(a: f64, b: f64, exact: bool) -> bool {
     let scale = a.abs().max(b.abs());
     let rounding = 128. * f64::EPSILON * scale;
@@ -59,7 +62,7 @@ pub(crate) fn same_volume(a: f64, b: f64, exact: bool) -> bool {
     // splitting the same surfaces can move it by that much. Accept that noise only
     // below half the 0.001 mm3 the window shows: a real 10 mm3 pocket in a large
     // block is still a change, while a cut in air beside a rounded shell is not.
-    let integral = if exact { (1e-9 * scale).min(5e-4) } else { 0. };
+    let integral = if exact { (1e-9 * scale).min(COUNTED_MM3) } else { 0. };
     (a - b).abs() <= rounding.max(integral)
 }
 

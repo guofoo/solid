@@ -24,7 +24,7 @@ pub(super) fn cutters(
     let ends = ends.to_vec();
     worker.read_body_cancellable(steps, Some(stop), move |k, b| {
         let bounds = makepad_csg_brep::query::api_queries::brep_bounding_box(k, b, true)?;
-        let span = (bounds.max() - bounds.min()).length();
+        let bounds = [bounds.min().to_array(), bounds.max().to_array()];
         let faces = p1::faces(b, None)?
             .into_iter()
             .map(|f| {
@@ -32,6 +32,7 @@ pub(super) fn cutters(
                 Ok::<_, BrepError>((f, planar))
             })
             .collect::<Result<Vec<_>, _>>()?;
+        let body = std::cell::RefCell::new(b);
         Ok(shape.cutters_at(
             diameter,
             depth,
@@ -39,9 +40,9 @@ pub(super) fn cutters(
             &entries,
             seed,
             along,
-            span,
+            bounds,
             |p, n, along| {
-                let hits = intersections(k, b, &faces, p, n).map_err(|e| {
+                let hits = intersections(k, &mut body.borrow_mut(), &faces, p, n).map_err(|e| {
                     crate::approximation::unsupported(format!(
                         "the hole entry could not be verified: {e}"
                     ))
@@ -72,6 +73,15 @@ pub(super) fn cutters(
                     ));
                 }
                 Ok(surface)
+            },
+            // Every crossing of a flat-face copy's axis line (`hole_copies::begins`).
+            |p, n| {
+                let hits = intersections(k, &mut body.borrow_mut(), &faces, p, n).map_err(|e| {
+                    crate::approximation::unsupported(format!(
+                        "the hole entry could not be verified: {e}"
+                    ))
+                })?;
+                Ok(hits.into_iter().map(|(t, surface, _)| (t, surface)).collect())
             },
             &|| false,
         ))
