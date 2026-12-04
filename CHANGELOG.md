@@ -33,7 +33,10 @@ check and one more hour of the reviewer.
   little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
   (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
   It is now built by a half turn: the window, the part opened from its STEP file and the
-  independent reader all give 96,115.920554, and the window writes 96115.921.
+  independent reader all give 96,115.920554, and the window writes 96115.921. The same holds
+  for every kind of solid drawn on Right: a Loft there read its area 0.0003 mm2 short, a
+  hole through a plate drawn there 0.0005 mm3 off once written to STEP. A part saved by
+  v0.34 opens in the same place and saves as the same bytes.
 - A ball or a round part built from triangles is written to the ten mm3 where its facets bear
   that out, not the hundred: two balls of radius 10 read "about 8400" for 8,377.58, and now
   "about 8380".
