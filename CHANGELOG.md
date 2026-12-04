@@ -2,6 +2,51 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.1: repairs only (2026-12-03; in work, not tagged)
+
+The repairs for what the eighth by-hand session and the third pass of the review found in
+v0.34 (decisions N-099, N-100; the list is under v0.34, "Found after the tag"). No new
+command. Each piece is added here as it lands; the tag waits for all of them, a release
+check and one more hour of the reviewer.
+
+**The digits a body can bear, and a STEP file that reads back** (landed first)
+
+- A hole or pocket cut from a face (a Cut or an Extrude going into the part) now reads its true
+  volume. It was built upside down by mirroring, which the geometry kernel measures slightly
+  wrong on a round face: the split clamp's plain bore read 44575.223 mm3 for
+  44,575.22204 (54,000 less 3,000 pi). It now reads 44575.222; its slit 43854.221, its cross
+  hole 42412.524, as worked by hand.
+- A chamfer on a bore's rim that a slit cuts through is now written to the digits the kernel
+  can vouch for. The kernel measures a chamfer cut by a slit up to 0.005 mm3 wrong (the part
+  itself is right: an independent reader of its STEP file finds the closed form). The clamp
+  reads 42349.6 mm3 (42,349.601 by hand), and after the bore went to 24, 51127.8
+  (51,127.749): one decimal, where it wrote three and the third was wrong.
+- Two bores crossing square are written to the digits the kernel can vouch for: a block
+  160 x 80 x 120 with bores of 32 along two of its sides wrote 1364825.883 for
+  1,364,825.8807, and now writes 1364825.9; a 40 x 20 x 30 block with bores of 18, 12619.9
+  (12,619.8597), where it wrote 12619.859. Where two round faces meet, the kernel trims each
+  by a curve it fitted, and the window now allows for it on every such edge.
+- A large flat plate keeps its three decimals: 34,567.8987 x 30,432.1689 x 0.3211 wrote
+  337789540 and now writes 337789535.907, its true volume.
+- A STEP file Solid exports is one Solid can import. The clamp's chamfer had been built where
+  it met the bore 0.000013 mm off its surface, past the file's own 0.00001, and its STEP file
+  would not import; it now does, and reads back the clamp's true volume. Each solid an export
+  writes is first read back as an import would read it; one that would be refused is left out
+  of the file, with the importer's words and the face numbered as in the file.
+
+**Known problems**
+
+- A part with two bores that cross, or with a chamfer or a fillet that another cut
+  interrupts, is written to one decimal (two before): the kernel's own measure of such a
+  body is off in the third. Plain bores, turned parts and plates keep three.
+- The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
+  its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
+  file is measured exactly on import; the part, by the kernel, is not.
+- The bracket of this morning reads 96115.921 both ways, and by hand 96,115.9203; an
+  independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
+- A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
+  not import: export it again.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
