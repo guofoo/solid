@@ -22,6 +22,13 @@ One entry per version: what a user can now do, and what is known not to work yet
   when a later edit makes it so. The sheave's rim made 100 across left the groove cutting
   the rim off the web: Cut 1 now reads "The cut leaves the part in 2 pieces that do not
   touch". Extrude Cut and Revolve Cut alike.
+- **A sketch turned about its own Horizontal axis can be edited at once.** After a Revolve
+  Cut about the sketch's Horizontal axis, adding a point, a line, a circle or a dimension
+  to that sketch was refused ("Duplicate point 5.") until the file was reopened: the cut
+  was prepared aside and committed without the sketch's ids. Every edit prepared aside
+  (Extrude Cut, Revolve Cut, a boss that joins its part, a feature inserted on Roll Back)
+  is now committed with all of its ids, and the ids a file saves stay the same through
+  Delete and Undo.
 - Left out: the same notice for a **Hole** that parts its part; Reverse for a Revolve Cut;
   a projected line offered in the axis list under its own words. A circle turned about a
   line is built from triangles, so a Revolve Cut of a circle over two parts cannot tell

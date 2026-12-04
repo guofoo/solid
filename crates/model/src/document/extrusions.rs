@@ -301,10 +301,7 @@ impl Document {
         if self.revision() != edit.revision {
             return Err("Extrusion inputs changed before the result was ready".into());
         }
-        self.record();
-        self.items = edit.document.items;
-        self.next_id = edit.document.next_id;
-        self.structure_changed();
+        self.adopt_staged(edit.document);
         Ok(edit.result)
     }
 }

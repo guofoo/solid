@@ -201,3 +201,46 @@ fn a_groove_repeats_as_a_cut_three_at_a_pitch_of_four_and_mirrored() {
     assert_eq!(exact(&mut engine, &Document::from_json(&text).unwrap(), mirror), six);
 }
 
+
+/// The `next_ids` the file writes for a sketch: what its id allocators hand out next.
+fn saved_ids(doc: &Document, sketch: ItemId) -> String {
+    let text = doc.to_json();
+    let name = &doc.item(sketch).unwrap().name;
+    let at = text.find(&format!(r#""name": "{name}""#)).unwrap();
+    let ids = &text[at..][text[at..].find(r#""next_ids": "#).unwrap()..];
+    ids[..ids.find(']').unwrap() + 1].to_owned()
+}
+
+#[test]
+fn a_sketch_turned_about_a_fresh_axis_can_be_edited_at_once_and_keeps_its_ids_through_delete_and_undo() {
+    // Review I3, finding 8: a Revolve Cut about the sketch's own Horizontal axis made the
+    // axis's guide line aside and committed it without the sketch's id allocator, so the next
+    // point, line, circle or dimension in that sketch was refused as a duplicate.
+    let mut engine = MeshEngine::new();
+    for (command, axis) in [("Revolve Cut", RevolveAxis::Horizontal), ("Revolve Cut", RevolveAxis::Vertical), ("Revolve", RevolveAxis::Horizontal)] {
+        let mut doc = Document::new();
+        shaft(&mut doc);
+        let (sketch, feature) = if command == "Revolve" {
+            let s = groove_sketch(&mut doc, Outline::Rect { center: [0., 30.], size: [4., 4.] });
+            (s, doc.revolve_on(s, axis, 360.).unwrap())
+        } else {
+            let center = if axis == RevolveAxis::Vertical { [9., 0.] } else { [0., 10.] };
+            let s = groove_sketch(&mut doc, Outline::Rect { center, size: [1.5, 2.] });
+            (s, revolve_cut(&mut doc, s, axis, &mut engine).unwrap().0)
+        };
+        doc.sketch_add_point(sketch, [40., 40.], &[]).unwrap_or_else(|e| panic!("{command} {axis:?}: point: {e}"));
+        let line = doc.sketch_add_curve(sketch, LooseCurve::Line { a: SketchPoint::At([40., 30.]), b: SketchPoint::At([44., 30.]) })
+            .unwrap_or_else(|e| panic!("{command} {axis:?}: line: {e}"));
+        doc.try_sketch_add(sketch, Outline::Circle { center: [50., 50.], radius: 1. }).unwrap_or_else(|e| panic!("{command} {axis:?}: circle: {e}"));
+        doc.sketch_constrain(sketch, solid_engine::Constraint::Length(line, 4.)).unwrap_or_else(|e| panic!("{command} {axis:?}: dimension: {e}"));
+        let ids = saved_ids(&doc, sketch);
+        let before = doc.to_json();
+        doc.delete_rows(&[feature], &Default::default()).unwrap();
+        assert!(doc.undo());
+        assert_eq!(doc.to_json(), before, "{command} {axis:?}: Delete and Undo");
+        assert_eq!(saved_ids(&doc, sketch), ids);
+        let opened = Document::from_json(&before).unwrap();
+        assert_eq!(opened.to_json(), before);
+        assert_eq!(saved_ids(&opened, sketch), ids, "{command} {axis:?}: saved and opened");
+    }
+}

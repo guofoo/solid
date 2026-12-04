@@ -352,8 +352,6 @@ impl Document {
         }
         let mut staged = self.build_snapshot();
         staged.insertion_body = Some(body);
-        staged.next_outline_id = self.next_outline_id;
-        staged.sketch_ids.clone_from(&self.sketch_ids);
         staged.begin_group();
         let wrapper = create(&mut staged)?;
         if wrapper < self.next_id || staged.inputs_of(wrapper).first()?.id != body {
@@ -395,13 +393,7 @@ impl Document {
         let roots = staged.items.iter().filter(|i| !children.contains(&i.id));
         crate::file::validate_depth(&staged.items, &indices, roots).ok()?;
         staged.check_duplicate_copies(&[]).ok()?;
-        self.record();
-        self.items = staged.items;
-        self.part_numbers = staged.part_numbers;
-        self.next_id = staged.next_id;
-        self.next_outline_id = staged.next_outline_id;
-        self.sketch_ids = staged.sketch_ids;
-        self.structure_changed();
+        self.adopt_staged(staged);
         Some(wrapper)
     }
 }

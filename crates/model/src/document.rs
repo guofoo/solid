@@ -590,12 +590,31 @@ impl Document {
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
+    /// A copy to prepare an edit aside, with the rows and every allocator that hands out
+    /// their ids, so that what it prepares can be committed whole by [`Document::adopt_staged`].
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
         doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
+        doc.next_outline_id = self.next_outline_id;
+        doc.sketch_ids.clone_from(&self.sketch_ids);
         doc.sketch_edit_values.clone_from(&self.sketch_edit_values);
         doc
+    }
+
+    /// Commit what a copy from [`Document::build_snapshot`] prepared, as one undo step: the
+    /// rows together with every allocator that handed out their ids (item ids, part numbers,
+    /// outline ids, and each sketch's point, curve and constraint ids). The one way a
+    /// transaction prepared aside is committed, so that no allocator is left behind (review I3,
+    /// finding 8: a Revolve Cut's new Horizontal guide left the sketch's ids behind).
+    pub(crate) fn adopt_staged(&mut self, staged: Document) {
+        self.record();
+        self.items = staged.items;
+        self.part_numbers = staged.part_numbers;
+        self.next_id = staged.next_id;
+        self.next_outline_id = staged.next_outline_id;
+        self.sketch_ids = staged.sketch_ids;
+        self.structure_changed();
     }
 
     /// Read previously committed values for the same driving dimension.
