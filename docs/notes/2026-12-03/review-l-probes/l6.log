@@ -1,0 +1,21 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.73s
+     Running unittests src/lib.rs (target/release/build/solid-model/8a83828170d226bf/out/solid_model-8a83828170d226bf)
+
+running 1 test
+L6 separate: asks=true q="Delete Part 1 and what is built on it: Extrude 9 in Part 2 and Sketch 1 in Part 2? That is all of Part 2, and what other parts build on it"
+  receipt=Ok("Deleted 5 rows: Box 1, Cut 1, Box 2, Extrude 9 and Sketch 1")
+  removed=["Sketch 1", "Cut 1", "Box 1", "Extrude 9", "Box 2"] extrude stays=false
+  sketch now (attachment target, projections)=None
+  dangling=[]
+  undo same bytes=true
+L6 joined: asks=true q="Delete Part 1 and what is built on it: Extrude 9 in Part 2 and Sketch 1 in Part 2? That is all of Part 2, and what other parts build on it"
+  receipt=Ok("Deleted 5 rows: Box 1, Cut 1, Box 2, Extrude 9 and Sketch 1")
+  removed=["Box 1", "Cut 1", "Sketch 1", "Extrude 9", "Box 2"] extrude stays=false
+  sketch now (attachment target, projections)=None
+  dangling=[]
+  undo same bytes=true
+test document::delete_table::l6_whole_part_by_heading_with_another_part_on_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 0.00s
+

@@ -94,8 +94,7 @@ impl App {
         self.s.open_document = None;
         self.s.added.clear();
         self.s.clear_builds();
-        self.s.selection.clear();
-        self.s.doc = doc;
+        self.replace_document(cx, doc);
         self.ui
             .solid_viewport(cx, ids!(viewport))
             .reset_camera(cx, true, false);

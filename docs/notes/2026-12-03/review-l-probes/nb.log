@@ -1,0 +1,42 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.56s
+     Running unittests src/lib.rs (target/release/build/solid-model/8a83828170d226bf/out/solid_model-8a83828170d226bf)
+
+running 1 test
+18 entries x 6 routes = 108 cells; 10 cannot be built:
+  Plain(Seed) by ToolBranch: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by ToolBranchTwoDeep: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by PatternCopy: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by MirrorCopy: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(Seed) by FinishBetween: cannot be built: a repeat of a feature that is not the last of its part's history
+  Plain(PlaneLink) by ToolBranch: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by ToolBranchTwoDeep: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by PatternCopy: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by MirrorCopy: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+  Plain(PlaneLink) by FinishBetween: cannot be built: a reference plane is not in a part's history: it is deleted only directly
+18 cells also taken with Delete ... only
+
+thread 'document::delete_table::the_table_by_every_route' (233459821) panicked at crates/model/src/document/delete_table.rs:325:5:
+11 faults:
+Plain(Tool) by StockChain: Cut 2 went, though it can stand on what stays
+Plain(Tool) by ToolBranch: Cut 3 went, though it can stand on what stays
+Plain(Tool) by ToolBranchTwoDeep: Cut 4 went, though it can stand on what stays
+Plain(Tool) by PatternCopy: Cut 2 went, though it can stand on what stays
+Plain(Tool) by MirrorCopy: Cut 2 went, though it can stand on what stays
+Plain(Attachment) by ToolBranch: Sketch 1 went, though it can stand on what stays
+Plain(Attachment) by ToolBranchTwoDeep: Sketch 1 went, though it can stand on what stays
+Plain(PlaneSupport) by ToolBranch: Plane 1 went, though it can stand on what stays
+Plain(PlaneSupport) by ToolBranchTwoDeep: Plane 1 went, though it can stand on what stays
+Plain(FixedStock) by ToolBranch: Sketch 1 went, though it can stand on what stays
+Plain(FixedStock) by ToolBranchTwoDeep: Sketch 1 went, though it can stand on what stays
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test document::delete_table::the_table_by_every_route ... FAILED
+
+failures:
+
+failures:
+    document::delete_table::the_table_by_every_route
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 105 filtered out; finished in 5.07s
+
+error: test failed, to rerun pass `-p solid-model --lib`

@@ -1,0 +1,120 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.15s
+     Running unittests src/lib.rs (target/release/build/solid-model/8a83828170d226bf/out/solid_model-8a83828170d226bf)
+
+running 4 tests
+test document::delete_table::l1_needs_body_by_hand ... L1 Cut-tool alone=false: before outer=Some(56216.0) (hand 56216)
+L1 Cut-tool alone=false delete inner Cut (hand after: 56000 with the slab as tool): asks=false question="Delete Cut 1 and what is built on it: ? Box 3 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 3. Box 2 stays")
+  removed=["Cut 1", "Box 3"]
+  roots before=[("Cut 2", Some(56216.0))]
+  roots after=[("Cut 2", Some(56000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L1 Cut-tool alone=true: before outer=Some(56216.0) (hand 56216)
+L1 Cut-tool alone=true delete inner Cut (hand after: 56000 with the slab as tool): asks=false question="Delete Cut 1 and what is built on it: ? Box 3 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 3. Box 2 stays")
+  removed=["Cut 1", "Box 3"]
+  roots before=[("Cut 2", Some(56216.0))]
+  roots after=[("Cut 2", Some(56000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L1 Intersect-tool alone=false: before outer=Some(7784.0) (hand 7784)
+L1 Intersect-tool alone=false delete inner Cut (hand after: 8000): asks=false question="Delete Cut 1 and what is built on it: ? Box 3 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 3. Box 2 stays")
+  removed=["Cut 1", "Box 3"]
+  roots before=[("Intersect 1", Some(7784.0))]
+  roots after=[("Intersect 1", Some(8000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L1 Intersect-tool alone=true: before outer=Some(7784.0) (hand 7784)
+L1 Intersect-tool alone=true delete inner Cut (hand after: 8000): asks=false question="Delete Cut 1 and what is built on it: ? Box 3 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 3. Box 2 stays")
+  removed=["Box 3", "Cut 1"]
+  roots before=[("Intersect 1", Some(7784.0))]
+  roots after=[("Intersect 1", Some(8000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L1 finish-only-tool before outer=Some(56004.292036728264)
+L1 the tool's only feature is a Fillet, deleted (hand after 56000): asks=false question="Delete Fillet 1 and what is built on it: ?" alone=None
+  receipt=Ok("Removed Fillet 1. Box 2 stays in the part")
+  removed=["Fillet 1"]
+  roots before=[("Cut 1", Some(56004.292036728264))]
+  roots after=[("Cut 1", Some(56000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L1 the tool is a primitive with no feature, deleted: asks=true question="Delete Box 2 and what is built on it: Cut 1?" alone=None
+  receipt=Ok("Deleted 2 rows: Cut 1 and Box 2")
+  removed=["Cut 1", "Box 2"]
+  roots before=[("Cut 1", Some(56000.0))]
+  roots after=[("Box 1", Some(64000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+ok
+test document::delete_table::l2_seed_cells_built_by_hand ... L2 seed-toolbranch mirror=Some(5)
+L2 seed-toolbranch outer=Some(6) vol=Some(63027.0) (hand 64000 - 2*(1000-27) = 62054)
+L2 Seed by ToolBranch: delete the inner Cut (the Mirror's seed): asks=true question="Delete Cut 1 and what is built on it: Mirror 1? Box 3 goes with them" alone=None
+  receipt=Ok("Deleted 3 rows: Cut 1, Box 3 and Mirror 1")
+  removed=["Box 3", "Cut 1", "Mirror 1"]
+  roots before=[("Cut 2", Some(63027.0))]
+  roots after=[("Cut 2", Some(63000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L2 seed-finish mirror=None vol=None
+L2 Seed by FinishBetween: delete the Cut under the mirrored Fillet: asks=false question="Delete Cut 1 and what is built on it: ? Box 2 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 2. Box 1 stays")
+  removed=["Box 2", "Cut 1"]
+  roots before=[("Fillet 1", Some(7963.707963271008))]
+  roots after=[("Fillet 1", Some(7995.707963271008))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+ok
+test document::delete_table::l3_routes_the_lists_lack ... L3 pattern-of-mirror row=Some(5) vol=Some(63872.0)
+L3 pattern of a Mirror: delete the Cut: asks=true question="Delete Cut 1 and what is built on it: Mirror 1 and Linear Pattern 1? Box 2 goes with them" alone=None
+  receipt=Ok("Deleted 4 rows: Cut 1, Box 2, Mirror 1 and Linear Pattern 1")
+  removed=["Linear Pattern 1", "Cut 1", "Box 2", "Mirror 1"]
+  roots before=[("Linear Pattern 1", Some(63872.0))]
+  roots after=[("Box 1", Some(64000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L3 suppressed Fillet between, sketch on the maker's face: delete the Cut: asks=true question="Delete Cut 1 and what is built on it: Sketch 1? Box 2 goes with them" alone=Some("Delete Cut 1 only")
+  receipt=Ok("Deleted 3 rows: Cut 1, Box 2 and Sketch 1")
+  removed=["Box 2", "Sketch 1", "Cut 1"]
+  roots before=[("Fillet 1", Some(63968.0))]
+  roots after=[("Fillet 1", Some(64000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L3 duplicate copies=[6]
+L3 duplicate: delete the original Cut: asks=false question="Delete Cut 1 and what is built on it: ? Box 2 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 2. Box 1 stays")
+  removed=["Cut 1", "Box 2"]
+  roots before=[("Cut 1", Some(63968.0)), ("Cut 1 copy", Some(63968.0))]
+  roots after=[("Box 1", Some(64000.0)), ("Cut 1 copy", Some(63968.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+L3 moved part: delete its top Cut: asks=false question="Delete Cut 1 and what is built on it: ? Box 2 goes with them" alone=None
+  receipt=Ok("Removed Cut 1 with its tool Box 2. Box 1 stays")
+  removed=["Box 2", "Cut 1"]
+  roots before=[("Cut 1", Some(63968.0))]
+  roots after=[("Box 1", Some(64000.0))]
+  dangling=[]
+  failures=[]
+  undo same bytes=true
+ok
+test document::delete_table::l4_moved_part_keeps_place ... L4 base world before=[[0.8660254037844387, 0.0, 0.49999999999999994, 30.0], [0.0, 1.0, 0.0, 0.0], [-0.49999999999999994, 0.0, 0.8660254037844387, 0.0]]
+L4 base world after =Some([[0.8660254037844387, 0.0, 0.49999999999999994, 30.0], [0.0, 1.0, 0.0, 0.0], [-0.49999999999999994, 0.0, 0.8660254037844387, 0.0]])
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.47s
+
