@@ -132,6 +132,24 @@ pub struct StepFile {
     product: Option<String>,
 }
 
+/// The importer's "face #N" for a file numbered from 1, as numbered `base` rows later.
+fn renumber_faces(words: &str, base: usize) -> String {
+    let mut out = String::new();
+    let mut rest = words;
+    while let Some(i) = rest.find("face #") {
+        out.push_str(&rest[..i + 6]);
+        rest = &rest[i + 6..];
+        let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+        match digits.parse::<usize>() {
+            Ok(n) => out.push_str(&(n + base).to_string()),
+            Err(_) => out.push_str(&digits),
+        }
+        rest = &rest[digits.len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
 impl StepFile {
     /// Name the file's one product, which holds every solid added. Without a name it is "Solid".
     pub fn set_product(&mut self, name: &str) {
@@ -189,7 +207,7 @@ impl StepFile {
             .ok_or_else(|| StepError::Encoding("The exact build recipe is unavailable".into()))?;
         let base = self.rows.len();
         let name = string(name);
-        let (rows, solids) = exact
+        let (rows, solids, alone) = exact
             .worker
             .read_body(steps, move |k, b| {
                 let mut records = Records {
@@ -198,9 +216,25 @@ impl StepFile {
                     matrix,
                 };
                 let solids = topology::body(&mut records, k, b, &name)?;
-                Ok((records.rows, solids))
+                // The same records numbered from 1, as a file of their own, to read back.
+                let mut first = Records { base: 0, rows: Vec::new(), matrix };
+                let roots = topology::body(&mut first, k, b, &name)?;
+                Ok((records.rows, solids, (first.rows, roots)))
             })
             .map_err(|e| StepError::Encoding(e.message))?;
+        // A file we write is one we can read (review of v0.34, by-hand session 8): each solid is
+        // read back as the importer will read it, and one that would be refused is not written.
+        // The importer's words name the face, numbered as in the file this export writes.
+        let (alone_rows, roots) = alone;
+        for root in roots {
+            let text = Self::from_source_rows(alone_rows.clone(), root).map_err(StepError::Encoding)?;
+            if let Err(e) = crate::import_step(&text).and_then(|i| if i.bodies.is_empty() { Err(i.omitted.join("; ")) } else { Ok(()) }) {
+                let words = renumber_faces(&e, base);
+                return Err(StepError::Omitted(StepOmission::Failed(crate::BuildError::new(format!(
+                    "it would not read back from STEP ({words}). Nothing of it was written"
+                )))));
+            }
+        }
         self.rows.extend(rows);
         self.solids.extend(solids);
         Ok((mesh.volume, mesh.area))

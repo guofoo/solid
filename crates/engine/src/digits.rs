@@ -21,10 +21,12 @@ pub const EXACT_VOLUME_ERROR: f64 = 1e-11;
 /// An exact volume's rounding, as a share of the body's whole area times its size.
 pub const EXACT_ROUNDING: f64 = 1e-14;
 /// How far an edge the kernel fitted (one that is not a line or a circle) is taken to lie from
-/// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm): the
-/// kernel's own zone tolerance, four times the most measured on the faces it can be
-/// (2.6e-6 mm, on a cylinder drilled across by another, `tests/fitted_edges.rs`).
-pub const ASSUMED_FIT: f64 = 1e-5;
+/// a face that is neither flat nor a cylinder, where its distance cannot be measured (mm). On
+/// a chamfer's cone cut by a slit (`tests/slit_chamfers.rs`) the volume misses its closed
+/// form by as much as a fitted miss of 5.1e-5 mm along those edges would make (a bore of 24,
+/// a chamfer of 1, a slit of 2): this is four times that. (On a cylinder, where it is
+/// measured, the most is 2.6e-6 mm.)
+pub const ASSUMED_FIT: f64 = 2e-4;
 /// An exact area's error, as a share of the area.
 pub const EXACT_AREA_ERROR: f64 = 1e-9;
 /// A body built from triangles: its facets' shortfall from its round faces is worked out from
@@ -140,7 +142,15 @@ pub(crate) fn fitted_trims(
         }
     };
     let mut fitted = Fitted::default();
-    for e in edges.iter().filter(|e| e.kind != "line" && e.kind != "circle") {
+    // An edge the facade calls a circle whose radius is fifty times its length or more is
+    // a nearly straight piece of some other curve (where a slit's plane cuts a chamfer's cone,
+    // a hyperbola, read as a circle of radius 5,000 over 1.4 mm): a fitted edge too.
+    let fitted_edge = |e: &makepad_csg_graph::BrepEntity| match e.kind {
+        "line" => false,
+        "circle" => e.radius.is_none_or(|r| !(r.abs() < 50. * e.size.abs())),
+        _ => true,
+    };
+    for e in edges.iter().filter(|e| fitted_edge(e)) {
         let strip = e.size.abs() * e.faces.iter().map(|&f| miss(f, &e.points)).sum::<f64>();
         let reach = e.points.iter().map(|p| { let d = sub(*p, middle); dot(d, d).sqrt() }).fold(0., f64::max);
         if strip.is_finite() && reach.is_finite() {

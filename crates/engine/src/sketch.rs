@@ -83,6 +83,26 @@ pub enum Segment {
     Arc { through: P2, to: P2 },
 }
 
+impl Profile {
+    /// The same outlines with every v coordinate negated, in the same order and direction.
+    pub(crate) fn mirrored_in_v(&self) -> Profile {
+        let m = |p: P2| [p[0], -p[1]];
+        Profile {
+            outlines: self.outlines.iter().map(|o| match o {
+                Outline::Rect { center, size } => Outline::Rect { center: m(*center), size: *size },
+                Outline::Circle { center, radius } => Outline::Circle { center: m(*center), radius: *radius },
+                Outline::Path { start, segments } => Outline::Path {
+                    start: m(*start),
+                    segments: segments.iter().map(|s| match s {
+                        Segment::Line { to } => Segment::Line { to: m(*to) },
+                        Segment::Arc { through, to } => Segment::Arc { through: m(*through), to: m(*to) },
+                    }).collect(),
+                },
+            }).collect(),
+        }
+    }
+}
+
 impl Segment {
     fn end(&self) -> P2 {
         match self {
