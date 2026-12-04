@@ -10,6 +10,9 @@ pub struct CombinationReport {
     pub separate_pieces: bool,
     /// At least one individually checked feature copy changes no material.
     pub ineffective_copy: bool,
+    /// A cut that leaves its stock in more pieces than it had: how many there are now
+    /// (decision N-093). Counted on the result's outward shells, so a cavity is no piece.
+    pub split_pieces: Option<usize>,
 }
 
 impl Solid {
@@ -39,6 +42,7 @@ impl CombinationReport {
             unchanged_tool,
             separate_pieces: false,
             ineffective_copy: false,
+            split_pieces: None,
         }
     }
 }
@@ -164,6 +168,15 @@ impl OuterShell {
             None => face,
         }
     }
+}
+
+/// How many pieces that do not touch a cut leaves where its stock had fewer, if it does.
+pub(crate) fn split_pieces(result: &TriMesh, stock: impl FnOnce() -> Result<std::sync::Arc<TriMesh>, crate::BuildError>)
+    -> Result<Option<usize>, crate::BuildError> {
+    let after = outward_shells(result).len();
+    if after < 2 { return Ok(None); }
+    let before = outward_shells(&*stock()?).len();
+    Ok((after > before).then_some(after))
 }
 
 // Weld the seams below modelling precision and keep only outward shells.

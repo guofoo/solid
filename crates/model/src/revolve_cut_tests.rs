@@ -200,3 +200,4 @@ fn a_groove_repeats_as_a_cut_three_at_a_pitch_of_four_and_mirrored() {
     let text = doc.to_json();
     assert_eq!(exact(&mut engine, &Document::from_json(&text).unwrap(), mirror), six);
 }
+

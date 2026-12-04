@@ -237,6 +237,48 @@ impl Document {
         })
     }
 
+    /// The one rule that chooses what a cut from a sketch acts on, for Extrude Cut and Revolve
+    /// Cut alike (decision N-093): a part selected with the sketch; the part the sketch belongs
+    /// to (a face, a plane made from the part, a fixed sketch's part); the part or parts whose
+    /// edges the sketch refers to; else every part, and the one the cut meets. The refusals name
+    /// the command and say what to do next.
+    pub fn draft_cut(&self, command: &str, selection: &[ItemId], rolled_stock: Option<ItemId>) -> Result<DraftExtrusion, String> {
+        let named = |reason: String| reason.replace("an Extrude Cut", &format!("a {command}")).replace("Extrude Cut", command);
+        let profile = match selection {
+            &[sketch] => Some(sketch),
+            _ => None,
+        }.filter(|&id| self.item(id).and_then(Item::sketch).is_some_and(|s| s.has_closed_profile()) && self.parent_of(id).is_none());
+        let draft = match profile {
+            Some(sketch) if self.sketch_stock(sketch).is_none() => {
+                let parts = self.referenced_parts(sketch);
+                match (rolled_stock, parts.as_slice()) {
+                    (None, &[part]) => self.draft_extrusion(CombineMode::Cut, part, sketch),
+                    (None, [_, _, ..]) => Ok(DraftExtrusion {
+                        revision: self.revision(), document: self.build_snapshot(), stocks: parts, sketch,
+                        mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
+                    }),
+                    _ => self.draft_automatic_cut(sketch, rolled_stock),
+                }
+            }
+            _ => match self.extrusion_inputs(CombineMode::Cut, selection, rolled_stock)? {
+                Some((sketch, stock)) => self.draft_extrusion(CombineMode::Cut, stock, sketch),
+                None => Err("For Extrude Cut, select an unused sketch with a closed outline".into()),
+            },
+        };
+        draft.map_err(named)
+    }
+
+    /// The parts whose edges or faces a sketch on its own plane refers to, oldest first.
+    fn referenced_parts(&self, sketch: ItemId) -> Vec<ItemId> {
+        let Some(s) = self.item(sketch).and_then(Item::sketch) else { return Vec::new() };
+        let mut parts = Vec::new();
+        for owner in s.projected_sources.values().flatten() {
+            let root = self.root_and_pose(*owner).0;
+            if self.item(root).is_some_and(Item::is_body) && !parts.contains(&root) { parts.push(root); }
+        }
+        parts
+    }
+
     pub fn draft_automatic_cut(&self, sketch: ItemId, rolled_stock: Option<ItemId>) -> Result<DraftExtrusion, String> {
         let stocks: Vec<_> = if let Some(stock) = rolled_stock {
             vec![stock]
