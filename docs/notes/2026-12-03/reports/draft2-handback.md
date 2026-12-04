@@ -83,3 +83,15 @@ Plane, other patterns, sketch point and outline fields.
 answering, the Undo command.
 
 **Checks:** app tests 869 passed; demos 5 of 5 passed.
+
+**Reviewed again before its merge** (review K, 02:07 to 02:19): clean. The table run twice
+and one panel alone: identical outcomes, 131 runs, about 170 s of wall time on the busy
+machine; with the repair out, the author's failures exactly, and the runs that still pass
+are the ones that should; a control a field names drops its draft and stands in the file,
+one it does not name leaves the typed value to be committed; nothing from the brief's
+list is missing from `depends_on`. Not run: planar X/Y, the opposite fault, Sketch Row and
+section fields.
+
+**Merged by the architect at 02:27** (no conflict). On the merged tree: every target
+compiled; the app's tests: 876 passed, 0 failed; `tools/gate/demos.sh` on v0.14, v0.23,
+v0.33 and v0.34: all four passed.

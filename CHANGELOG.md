@@ -226,6 +226,28 @@ check and one more hour of the reviewer.
 - The filleted boxes now read "about 24000" (every edge 2), "about 22000" (every edge 5) and
   "about 23790" (one edge 5): true to the last digit written.
 
+**A typed value belongs to the field as it was when typed**
+
+- When another control of the panel changes what a field means, or whether it is there, a
+  value half-typed in the field is dropped and the field shows what is now true. A depth of
+  7 typed on a Blind Cut and not entered, End then set to Through All: the field reads
+  "Automatic", and Return, a click elsewhere or Escape keeps Through All (Return used to put
+  Blind back, with depth 7). The same for every row of a panel against every list (End, a
+  Hole's Kind and screw Size, an Axis, a Plane, Measure as), every check box (Both sides,
+  Reverse Direction, Second direction) and Other end, each against the rows it changes.
+- **A control that does not change what a field means leaves the typed value alone**:
+  a Fillet's Radius typed, Suppressed ticked, Return: the Radius is taken. Each row names
+  the controls it depends on (`panel_text::depends_on`): an extrusion's Depth its End, Both
+  sides and Reverse; Draft its End and Both sides; a Hole's Diameter and bore sizes its Kind
+  and screw Size; From end and Angle on a cylinder Other end; a pattern's second Count and
+  Spacing Second direction (the first ones nothing); a Revolve's Angle its Axis; a Mirror's
+  Offset its Plane; a Fillet's or Chamfer's size nothing; a dimension's Value its Measure
+  as. A row that names nothing there is taken to depend on the whole panel.
+- With the mouse, opening a list or clicking a box already enters what was typed first, as
+  before; what changes is a control changed while the field keeps the keyboard (a screen
+  reader's toggle, a list entry chosen with the field still focused). A value typed while a
+  build answers is still what is saved when nothing changed its field's meaning.
+
 **Known problems**
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
@@ -276,6 +298,14 @@ check and one more hour of the reviewer.
   coarser than its triangles' own miss (8,000,000 for 7,826,430): true, but coarser than
   the rule's two places. The rule holds for a surface curved one way; a saddle (a torus's
   inner side) is not proved, only measured (the tori in the table).
+- A value typed in the Sketch Row's fields (Count, Spacing, Direction) or in the section
+  view's offset is not yet dropped when the panel's other control changes; they are applied
+  together by Apply Row, and the section by its own Return. Rows a control adds (a Hole's
+  bore rows after Kind, the second direction's rows) are tested only as they go away.
+- Rows that name no dependency, and so drop a typed value at any change of their panel:
+  a planar Hole's X and Y (or Edge 1 and 2), a sketch Hole's Points and Sketch rows, a
+  primitive's sizes, a Shell's or Rib's thickness, a Plane's rows, a circular pattern's and a
+  pattern along an edge or a cylinder's rows, and a sketch's point and outline fields.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
