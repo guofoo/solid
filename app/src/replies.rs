@@ -230,6 +230,7 @@ impl App {
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
             self.show_status(cx, &failures.join(" "));
         }
+        if changed { self.refresh_wait_count(cx); }
     }
 
     /// Display results change the view's cached meshes, without editing the document.
@@ -259,6 +260,7 @@ impl App {
         failures.extend(self.s.build_failure_status(errors));
         self.report_combination_notices(checked, &mut failures);
         if !failures.is_empty() { self.build_status(cx, failures.join(" ")); }
+        if changed { self.refresh_wait_count(cx); }
     }
 
     fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
@@ -443,3 +445,17 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+impl App {
+    /// The status of a part that did not build gives the tree's count of waiting rows: when an
+    /// answer from another part changes that count, the status says the new one (review I3,
+    /// finding 11).
+    pub(crate) fn refresh_wait_count(&mut self, cx: &mut Cx) {
+        let Some(old) = self.s.wait_summary.as_ref().map(|w| w.shown.clone()).filter(|s| !s.is_empty()) else { return };
+        let Some(now) = self.s.wait_summary_now() else { return };
+        let label = self.ui.label(cx, ids!(status)).text();
+        if now != old && label.contains(&old) {
+            self.ui.label(cx, ids!(status)).set_text(cx, &label.replace(&old, &now));
+        }
+    }
+}

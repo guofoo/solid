@@ -464,7 +464,11 @@ impl Document {
             let item = self.item(id)?;
             Some(if plan.headings.contains(&id) { self.part_name(id).unwrap_or_else(|| item.name.clone()) } else { item.name.clone() })
         }).collect();
+        // The rows and every allocator together (adopt_staged), then the notes about names that
+        // came back into view, which the staged copy collected.
+        let mut notes = std::mem::take(&mut work.name_notes);
         self.adopt_staged(work);
+        self.name_notes.append(&mut notes);
         let count = names.len();
         self.name_last_edit(&format!("deletion of {} and what is built on it ({count} rows)", list(&asked)));
         survivors.retain(|&id| self.item(id).is_some());

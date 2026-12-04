@@ -114,3 +114,53 @@ merged tree: every target compiled (`cargo test --release --offline --no-run`);
 `tools/gate/volumes.sh`: 38 bodies compared, all as recorded; the engine's and the app's
 tests: 1,275 passed, 0 failed. The engineer's own run on the same code: the whole suite
 passed but for the ten table lines, and 34 demo scripts passed.
+
+## Follow-up branch `digits4`: the bracket's three numbers, Mirrors, the approximate Mirror's digits (handed back at `bcc7b51b` on 2026-12-04 at about 00:45)
+
+Can this be merged: Yes, after the independent review (N-101). Branch `digits4` is at
+bcc7b51b in `.worktrees/v019`, with main merged and nothing under vendor/ changed.
+
+Checks on the tree before the last merge, which brought in only model naming code: engine
+and model tests pass; `volumes.sh` reads 38 bodies, all as recorded, with no line changed;
+demos v0.20 and v0.34 pass. After that merge I reran only the four new tests, and they
+pass.
+
+**1. The bracket: all three numbers were wrong.** The closed form, step by step, is
+96,115.920554.
+- Kernel 96,115.920923 (+3.7e-4), hand 96,115.9203 (-2.5e-4), STEP reader 96,115.916293
+  (-4.3e-3).
+- Cause: the L sits on the Right plane, which was applied as a scale (-1, 1, -1). The
+  kernel measured faces built that way wrong and exported them wrong.
+- Smallest case: an L on Right less a slot, off -3.69e-4; the same slot in a plain box is
+  exact (3.5e-8).
+- The importer's integral is not off. It agreed with the reader to 1e-12 and read the file
+  faithfully; the file was wrong.
+- Repair: a half turn about y in `recipe.rs`. Kernel, importer and reader now all give
+  .920554 at every step.
+- The window wrote 96115.921 before by luck; it now writes 96115.921 truly, by both routes.
+- Tests: `turned_extrusions.rs` fails with the half turn taken out; `bracket_digits.rs`
+  checks every step.
+
+**2. Mirror: nothing found.** An exact Mirror of a cylinder, a cone, a filleted block and a
+holed block, alone or kept, holds its closed form to 1e-8. A drafted extrusion going down
+is exact (`mirrored_parts.rs`).
+
+**3. K2.** The bound was 0.4 times the facets' correction. Where facets are cut evenly
+(share 0.62 to 0.71) it is now 0.1; the worst measured error there is 2.7% (a frustum). The
+two balls read "about 8380", not "about 8400" (truth 8,377.58). `facet_digits.rs` fails
+with 0.4.
+
+For the owner: the kernel measures and exports faces built by any non-identity scale
+wrong, even a scale that is a rotation.
+
+## The architect's reading, and why it went back before its review (00:47)
+
+The repair is where an Extrude is placed (`recipe.rs:325`). The same frame scale is
+still passed to the kernel where a Loft is placed (`recipe.rs:453`), and how a Revolve, a
+drafted extrusion, a Sweep and a Hole on the Right plane get their frame was not read.
+By the engineer's own finding a Loft on the Right plane is then measured and exported
+wrong today. Sent back: the Right plane's frame is a half turn about y at one place, for
+every kind of solid, so that no scale that is a rotation reaches the kernel; a table of
+every kind of solid by the three base planes against closed forms and through STEP;
+nothing moved (built vertices against `main`, and a v0.34 file the same bytes); and a
+part on the Right plane in the table of volumes, which has had no witness for this.

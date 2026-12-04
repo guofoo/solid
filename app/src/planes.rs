@@ -188,6 +188,8 @@ impl State {
     }
 }
 
+/// Plane refuses a face that is not flat with its reason and what to do (by-hand session 8).
+pub(super) const ROUND_FACE: &str = "A plane needs a flat face, or two parallel flat faces: this face is round. A plane through a round face's axis is not made yet: pick a flat face, or a base plane";
 pub(super) const CHOOSE_PLANE: &str = "Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.";
 
 impl State {
@@ -263,7 +265,9 @@ impl App {
         // A face that is not flat is refused at the click and selects nothing (review I2,
         // finding 1).
         if self.s.bodies.get(&hit.body).and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_none() {
-            self.status(cx, CHOOSE_PLANE);
+            // Why, and what to do (by-hand session 8): Plane still waits.
+            let why = if matches!(hit.part, Part::Face(_)) { ROUND_FACE } else { "Pick one or two flat faces for a plane" };
+            self.status(cx, &format!("{why}. {CHOOSE_PLANE}"));
             return;
         }
         let before = self.s.pick_state();
@@ -321,6 +325,10 @@ impl App {
                 let Part::Face(i) = hit.part else {
                     return Err("Pick one or two flat faces for a plane".into());
                 };
+                // A round face is refused with its reason and what to do (by-hand session 8).
+                if mesh.flat_face_normal(solid_engine::MeshPart::Face(i)).is_none() {
+                    return Err(ROUND_FACE.into());
+                }
                 let matrix = self.s.doc.world_matrix(hit.body);
                 let (position, rotation) = solid_engine::placement_from_matrix(matrix);
                 if !self.s.bodies[&hit.body].current {
@@ -701,4 +709,21 @@ mod tests {
         assert_eq!(app.s.doc.revision(), revision);
         assert_eq!(app.s.sketch_frames.get(&id), Some(&frame));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn plane_says_why_it_refuses_a_round_face() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Cylinder);
+    let mesh = solid_engine::MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.document_changed(&mut cx);
+    let round = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal.is_none()).unwrap();
+    app.command(&mut cx, Command::Plane);
+    app.accept_pointer_part(&mut cx, PickedPart { body, part: Part::Face(round as u32), point: mesh.face_info[round].middle, normal: [1., 0., 0.] }, false);
+    let status = app.ui.label(&cx, ids!(status)).text();
+    assert!(status.contains("A plane needs a flat face, or two parallel flat faces: this face is round"), "{status}");
+    assert!(app.s.doc.items().iter().all(|i| i.reference_plane().is_none()));
 }

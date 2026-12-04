@@ -109,19 +109,10 @@ impl State {
             [one, rest @ ..] => format!("{} and {} other features failed", one.name, rest.len()),
         };
         let top = &history.rows[&root];
-        let summary = if failed.is_empty() {
+        let causes: Vec<ItemId> = failed_items.iter().map(|i| i.id).collect();
+        let waits = top.mesh.is_none() && !failed.is_empty();
+        let summary = if failed.is_empty() || waits {
             None
-        } else if top.mesh.is_none() {
-            let waiting = history
-                .rows
-                .values()
-                .filter(|r| r.waiting_for.is_some())
-                .count();
-            match waiting {
-                0 => None,
-                1 => Some(format!("{failed}. 1 feature waits for it")),
-                n => Some(format!("{failed}. {n} features wait for it")),
-            }
         } else if let Some(reason) = top.reason() {
             let stock = self.doc.inputs_of(root)[0];
             if failed_items.len() > 1 {
@@ -143,8 +134,38 @@ impl State {
             ))
         };
         self.history.parts.insert(root, history);
+        if waits {
+            // The count is the tree's, in every part, now (review I3, finding 11); a later
+            // answer that changes it changes the status too (`wait_summary_now`).
+            self.wait_summary = Some(WaitSummary { failed, causes, shown: String::new() });
+            return self.wait_summary_now();
+        }
         summary
     }
+
+    /// The status of a part that did not build: what failed, and how many rows of the tree
+    /// wait for it at this moment. `None` when no row waits.
+    pub(super) fn wait_summary_now(&mut self) -> Option<String> {
+        let summary = self.wait_summary.as_ref()?;
+        let text = match self.waiting_count(&summary.causes) {
+            0 => return None,
+            1 => format!("{}. 1 feature waits for it", summary.failed),
+            n => format!("{}. {n} features wait for it", summary.failed),
+        };
+        self.wait_summary.as_mut().unwrap().shown = text.clone();
+        Some(text)
+    }
+}
+
+/// What the status last said of a part that did not build, to say it again with the tree's
+/// count when another answer changes that count.
+pub(crate) struct WaitSummary {
+    failed: String,
+    causes: Vec<ItemId>,
+    pub(crate) shown: String,
+}
+
+impl State {
 
     pub(super) fn displayed_solid(&self, id: ItemId, tagged: bool) -> Option<solid_engine::Solid> {
         if let Some(part) = self.history.part_containing(id)
