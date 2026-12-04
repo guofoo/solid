@@ -56,6 +56,40 @@ impl Item {
         out
     }
 
+    /// Re-point each support where `to` answers, given its kind, its target and the name in
+    /// `pick_names` of the face or edge it stands on (an attachment and a "(fixed)" stock: slot 0;
+    /// a projected edge: the slot after the face's, in the order of the part curves; a plane's
+    /// faces: theirs). One walk for a finish or an Intersect taken out of its part
+    /// (`splice_source`) and for Delete's plan and its carrying out (delete6).
+    pub(super) fn repoint_supports(&mut self, mut to: impl FnMut(super::Reference, ItemId, Option<&PickName>) -> Option<ItemId>) {
+        use super::Reference;
+        let names = self.pick_names.clone();
+        let name = |slot: usize| names.get(slot).and_then(Option::as_ref);
+        match &mut self.kind {
+            Kind::Sketch(sk) => {
+                if let Some((stock, _)) = &mut sk.fixed_stock {
+                    if let Some(n) = to(Reference::FixedStock, *stock, name(0)) { *stock = n; }
+                }
+                let slots: Vec<_> = sk.part_curves.iter().map(|r| r.0).collect();
+                for (curve, target) in sk.projected_sources.iter_mut() {
+                    let slot = slots.iter().position(|c| c == curve).map_or(usize::MAX, |i| i + 1);
+                    if let Some(t) = target.as_mut() {
+                        if let Some(n) = to(Reference::Projection, *t, name(slot)) { *t = n; }
+                    }
+                }
+                if let Some(a) = sk.attachment.as_mut() {
+                    if let Some(n) = to(Reference::Attachment, a.target, name(0)) { a.target = n; }
+                }
+            }
+            Kind::Plane(plane) => {
+                for (slot, face) in plane.support.faces_mut().iter_mut().enumerate() {
+                    if let Some(n) = to(Reference::PlaneSupport, face.target, name(slot)) { face.target = n; }
+                }
+            }
+            _ => {}
+        }
+    }
+
     pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
         self.supports().into_iter().map(|(_, id)| id)
     }

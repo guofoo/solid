@@ -21,14 +21,13 @@ run with `DELETE_TABLE_CELLS='<cells>' cargo test --release --offline -p solid-m
 | H2 | The same Hole moved 4 mm | as H1, with `at.point[0] -= 4.` | `Stock by` | caught, 11 cells |
 | O3 | A receipt one row short on the path with no question (review L, second round, O3) | `deletion.rs :: messages.push(format!("Deleted {}", objects.join(", "))); =>` the list without its last name | `Two sketches selected together` | caught, 1 cell ("Sketch 2 went unnamed") |
 | CP | `compose_placements`, which Delete and the oracle share, composes in the wrong order (review L, second round) | `crates/engine/src/placement.rs :: placement_matrix(outer.0, outer.1), placement_matrix(inner.0, inner.1), =>` the two swapped | `by IntersectTop, First` | caught, 1 cell (Stock by IntersectTop, First: the operand against its place worked out by hand) |
+| F1 | A face a Fillet's round face had split is not found whole again when the Fillet is deleted (found by the table in delete6) | `crates/engine/src/bindings.rs :: if hits.0.is_none() && !name.ends.is_empty() && name.ends.iter().flatten().all(\|f\| name.faces.contains(f)) { => if false {` | `Stock by` | caught, 4 cells (Stock by StockChain, ToolBranch, FinishBetween and IntersectTop, Standing, All) |
+| F2 | A sketch on an Intersect's other body deleted with the part's first feature (found by the table in delete6) | `delete_plan.rs :: if kept.contains(&(kind, other)) && !lost.contains(&(kind, other)) { return false; } => let _ = (&kept, &lost);` | `Attachment by IntersectTop, First\|Projection by IntersectTop, First` | caught, 2 cells (Attachment and Projection by IntersectTop, First, All) |
 | T12 | A "(fixed)" sketch keeps a deleted body as its owner (second pass, 12) | not in this table: a "(fixed)" sketch needs a face that cannot be named, which a document built from named primitives does not have; `delete_plan.rs`'s unit test `a_fixed_sketch_on_a_body_that_goes_...` holds it | — | — |
 
-Each was run with only its cells (`DELETE_TABLE_CELLS`), on the finished table: all fourteen
-that the table can reach are caught; T12 is held by the unit test in `delete_plan.rs`. The five
-cells listed in `FAILING` (two findings: a Hole on a filleted end fails when the Fillet is
-deleted; a sketch on an Intersect's operand goes when the part's first feature is deleted)
-still fail under every fault and are not counted above; with every fault taken out again the
-table passes with them still failing as listed.
+Each was run with only its cells (`DELETE_TABLE_CELLS`), on the finished table: all sixteen
+that the table can reach are caught; T12 is held by the unit test in `delete_plan.rs`. No cell
+is listed as failing.
 
 The smallest move the comparison sees: a part's centre of mass is held to 1e-7 mm (the largest
 difference shown by a cell that passes is 1.6e-12 mm), so a feature of volume v in a part of

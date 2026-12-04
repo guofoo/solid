@@ -420,6 +420,12 @@ fn stock_hole(c: &mut Cell) -> Result<(), String> {
         && mesh.face_name(i).is_some_and(|n| n.faces.iter().all(|f| f.item == base) && n.faces.iter().any(|f| f.role == if end > 0. { "top" } else { "bottom" })))
         .ok_or("no end face of the base")?;
     let name = mesh.face_name(face).unwrap().clone();
+    // A Plane on the same end face, 1 mm off: a second kind of row that names the face (its
+    // support), held by the same cells (it must build after every delete that keeps it).
+    // It stands on the body under the Hole (the finish, where there is one).
+    let (support, grid, plane) = mesh.sketch_support(face).ok_or("the end face gives no support")?;
+    let on = d.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(PlaneFace { target: top, grid, plane }), offset: 1. }, vec![support])?;
+    c.tags.insert("plane", on);
     let id = d.hole(top, 6., Some(8.), solid_engine::FacePick { point, normal }).ok_or("no Hole here")?;
     d.set_pick_names(id, vec![Some(name)]);
     c.tags.insert("hole", id);
@@ -470,14 +476,22 @@ fn parts(d: &Document) -> Result<Vec<Part>, String> {
 /// Every row's state: what failed or waits, by name.
 fn failed(d: &Document) -> Vec<String> {
     let mut out = vec![];
+    let mut seen = HashSet::new();
+    let mut omitted = HashSet::new();
     for root in d.roots().into_iter().filter(|r| r.is_body()) {
         let history = d.build_history(root.id, &mut MeshEngine::new(), &|| false).unwrap();
+        omitted.extend(history.omitted.iter().copied());
         for (id, row) in &history.rows {
+            seen.insert(*id);
             if row.failure.is_some() { out.push(format!("{}: {}", d.item(*id).unwrap().name, row.reason().unwrap_or(""))); }
         }
     }
-    for item in d.items().iter().filter(|i| !i.is_body()) {
-        let query = if item.reference_plane().is_some() { d.reference_plane_query(item.id) } else { d.sketch_plane_query(item.id) };
+    // A sketch or a plane in a part's history has its state there. One on no part's history is
+    // built as the window builds it (`nested_recipe`): on a face, without the rows the histories
+    // left out (a failed finish passes its body on); else by its own query.
+    for item in d.items().iter().filter(|i| !i.is_body() && !seen.contains(&i.id)) {
+        let query = if item.reference_plane().is_some() || d.sketch_has_support(item.id) { d.drawing_plane_in_history(item.id, &omitted) }
+            else { d.sketch_plane_query(item.id) };
         if let Some(q) = query {
             match MeshEngine::new().build(&q) {
                 Ok(m) if m.sketch_error.is_none() => {}
@@ -556,7 +570,9 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
             // routes are paired, to keep the table's time): IntersectTop takes Attachment.
             const TURN: [Entry; 3] = [Entry::CylinderEnd, Entry::Attachment, Entry::Projection];
             let index = ROUTES.iter().position(|x| *x == r).unwrap();
-            if e != Entry::Stock && TURN[index % 3] != e {
+            // IntersectTop takes Projection too: the two routes to its operand's faces (the first
+            // feature deleted, the Intersect deleted) give one answer (delete6).
+            if e != Entry::Stock && TURN[index % 3] != e && !(r == Route::IntersectTop && e == Entry::Projection) {
                 return Err("the first feature is taken for the Stock entry, and for one of CylinderEnd, Attachment and Projection by route in turn".into());
             }
             let mut out: Vec<&'static str> = c.tags.keys().copied().filter(|t| *t != "other").collect();
@@ -673,6 +689,29 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
         }
         (now, expected) => faults.push(format!("parts {now:?} / oracle {expected:?}")),
     }
+    // The Fillet under the Stock entry's Hole deleted: the Hole stays on the end face, whole again,
+    // and is where it was. By hand: the part without the Hole (built so), less a cylinder of 6 by
+    // 8 whose centre is 4 mm under the end face, 5 mm off the base's axis, in the base's frame.
+    if e == Entry::Stock && p == Position::Standing && a == Answer::All && c.id("hole").is_some() {
+        let bare = route(r, &["dep", "hole", "plane"].into_iter().collect());
+        match (parts(&c.d), parts(&bare.d)) {
+            (Ok(now), Ok(without)) if now.len() == 1 && without.len() == 1 => {
+                let (v0, c0) = (without[0].volume, without[0].centre);
+                let v = std::f64::consts::PI * 9. * 8.;
+                let end = if r == Route::UnionTop { -1. } else { 1. };
+                let m = c.d.world_matrix(c.tags["base"]);
+                let local = [5., 16. * end, 0.];
+                let ch: P3 = std::array::from_fn(|i| (0..3).map(|k| m[i][k] * local[k]).sum::<f64>() + m[i][3]);
+                let volume = v0 - v;
+                let centre: P3 = std::array::from_fn(|i| (v0 * c0[i] - v * ch[i]) / volume);
+                let off = (0..3).map(|i| (now[0].centre[i] - centre[i]).abs()).fold(0., f64::max);
+                if (now[0].volume - volume).abs() > 1e-6 * volume || off > 1e-6 {
+                    faults.push(format!("the Hole is not where it was: {} mm3 at {:?}, by hand {volume} at {centre:?}", now[0].volume, now[0].centre));
+                }
+            }
+            (now, without) => faults.push(format!("the Hole's hand figure: parts {now:?}, without the Hole {without:?}")),
+        }
+    }
     // The Intersect's operand left on its own when the part's first feature goes: its place in
     // the world by hand, from its own placement and the part's, multiplied as matrices here and
     // not through `compose_placements` (which Delete and the oracle both use).
@@ -754,20 +793,10 @@ fn owners() -> Vec<Result<(), String>> {
 }
 
 /// Cells that do not pass yet, each asserted to still fail so that it is noticed when it starts
-/// to pass. A finding in Delete (delete6): the Fillet on the base's rim deleted ("Standing"),
-/// without a question, leaves the Hole on that end face failing: the face's name, taken with the
-/// Fillet there, is "the end of Cylinder 1, the piece beside the end of Cylinder 1", and with the
-/// Fillet gone the build says that piece is gone, where the plan keeps the Hole because a face's
-/// piece borders do not count (the face reunites). The Hole is on four routes.
-/// A second (delete6): the part's first feature deleted under an Intersect releases the
-/// Intersect's operand, a part of its own where it was, but takes the sketch on the operand's own
-/// face (or projecting the operand's own edge) with the part, named in the question; deleting the
-/// Intersect itself keeps that sketch on the operand ("StoodOn" passes).
-const FAILING: [&str; 5] = [
-    "Stock by StockChain, Standing, All", "Stock by ToolBranch, Standing, All",
-    "Stock by FinishBetween, Standing, All", "Stock by IntersectTop, Standing, All",
-    "Attachment by IntersectTop, First, All",
-];
+/// to pass. None: the two faults the table found in delete6 are repaired (a Hole on a filleted
+/// end left failing when the Fillet went, in the engine's reading of a piece's name; a sketch
+/// on an Intersect's operand deleted with the part's first feature, by `surviving_operand`).
+const FAILING: [&str; 0] = [];
 
 #[test]
 fn the_table_by_every_route_on_real_documents() {
