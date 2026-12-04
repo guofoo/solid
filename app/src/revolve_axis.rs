@@ -126,7 +126,7 @@ impl App {
         self.open_revolve_choices(cx, rect.pos + dvec2(0., rect.size.y), entries);
     }
 
-    pub(super) fn revolve_axis_chosen(&mut self, cx: &mut Cx, axis: RevolveAxis) {
+    pub(crate) fn revolve_axis_chosen(&mut self, cx: &mut Cx, axis: RevolveAxis) {
         let message = self.s.choose_revolve_axis(axis);
         self.status(cx, &message);
         self.document_changed(cx);

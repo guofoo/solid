@@ -16,24 +16,14 @@ pub(crate) enum FeaturePicker {
     Sections(sections::Sections),
 }
 
-/// The selection and picks as they were before a pick a tool may refuse.
-pub(crate) struct PickState {
-    selection: Vec<ItemId>,
-    picks: Vec<PickedPart>,
-    part_owners: std::collections::HashSet<ItemId>,
-    headings: std::collections::HashSet<ItemId>,
-}
-
 #[derive(Clone, Copy)]
 pub(crate) struct FeaturePick {
     pub(crate) tool: FeaturePicker,
     revision: u64,
-    /// The first id a row made in this visit can have: what the tool made is the rows from it on.
-    first_made: ItemId,
 }
 
 impl FeaturePicker {
-    fn from_command(command: Command) -> Option<Self> {
+    pub(crate) fn from_command(command: Command) -> Option<Self> {
         match command {
             Command::Finish(Finish::Hole) => Some(Self::Hole),
             Command::Finish(tool @ (Finish::Fillet | Finish::Chamfer | Finish::Shell)) => Some(Self::Finish(tool)),
@@ -155,9 +145,9 @@ impl App {
                 | Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
                 return false;
             }
-            // Another command leaves the tool as Escape does: what was picked for this tool is
-            // not the next command's input (N-087), so that command starts with nothing picked.
-            self.leave_feature_pick(cx);
+            // Another command has already ended the visit (`command`); this leaves what is left.
+            self.end_visit(cx);
+            self.s.feature_pick = None;
         }
         let Some(tool) = request.filter(|tool| tool.needs_picks(&self.s)) else { return false; };
         self.begin_feature_pick(cx, tool);
@@ -167,7 +157,9 @@ impl App {
     pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
         self.s.choose_tool(Tool::Select);
         if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
-        self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision(), first_made: self.s.doc.next_item_id() });
+        self.begin_visit(false);
+        if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
+        self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
         self.ui.text_input(cx, ids!(feature_pick_count)).set_text(cx, &tool.count().map(|n| n.to_string()).unwrap_or_default());
@@ -377,23 +369,10 @@ impl App {
         }
     }
 
-    /// Close the tool and drop what was picked inside it. What the tool made in this visit
-    /// (the Holes the Hole tool drilled) stays selected; nothing else does (review I2, finding 1).
-    pub(super) fn leave_feature_pick(&mut self, cx: &mut Cx) -> Option<FeaturePicker> {
-        // Edges is left as a tool is: what it lit is not the next command's pick (N-097).
-        if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
-        let pick = self.s.feature_pick.take()?;
-        let made = self.s.made_in_visit(pick);
-        if !self.s.picks.is_empty() || made != self.s.selection {
-            self.s.picks.clear();
-            self.pick_item(cx, None, false, false);
-            for (index, &id) in made.iter().enumerate() { self.pick_item(cx, Some(id), index > 0, false); }
-        }
-        Some(pick.tool)
-    }
-
+    /// Escape, Cancel or the command pressed again: the visit ends (`visit.rs`).
     fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
-        let Some(tool) = self.leave_feature_pick(cx) else { return false; };
+        let Some(tool) = self.s.feature_pick.map(|pick| pick.tool) else { return false; };
+        self.end_visit(cx);
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, if tool == FeaturePicker::Hole { "Hole tool closed. Click a part or sketch to select it." } else { "Feature command cancelled" });
         self.document_changed(cx);
@@ -420,7 +399,6 @@ impl App {
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
         let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
         let message = self.start_picked_feature(pick.tool, &value, &count);
-        if self.s.mirror_waiting() { self.s.mirror_wait_from_tool(); }
         if self.s.pending_feature_name().is_none() && !self.s.mirror_waiting() {
             self.s.feature_pick = Some(pick);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
@@ -497,21 +475,6 @@ impl State {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
     }
 
-    /// What is selected and picked, to put back when a tool refuses a pick.
-    pub(crate) fn pick_state(&self) -> PickState {
-        PickState { selection: self.selection.clone(), picks: self.picks.clone(),
-            part_owners: self.part_owners.clone(), headings: self.headings.clone() }
-    }
-
-    pub(crate) fn restore_pick_state(&mut self, before: PickState) {
-        PickState { selection: self.selection, picks: self.picks, part_owners: self.part_owners, headings: self.headings } = before;
-    }
-
-    /// The selected rows the tool made in this visit, known by their ids: a row made after the
-    /// tool opened, never one that was there before, whatever its kind.
-    fn made_in_visit(&self, pick: FeaturePick) -> Vec<ItemId> {
-        self.selection.iter().copied().filter(|&id| id >= pick.first_made && self.doc.item(id).is_some()).collect()
-    }
 }
 
 #[cfg(test)]
