@@ -327,7 +327,7 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   and names, the Hole's pattern copy (Codex), Plane's second face, End back to Blind
   (Codex). All in `rulings/by-hand-8-assignments.md`.
 
-## State at 21:20: three of v0.34.1's repairs are on `main`
+## State at 21:18: three of v0.34.1's repairs are on `main`
 
 - Merged by the architect, each with every target compiled and tests run on the merged
   tree: `digits3` (20:26; `reports/digits3-handback.md`; ten lines of the volumes table
@@ -337,8 +337,8 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   `v0.34.1: repairs only`, that each piece is added to.
 - **Running, five in all**: `revcut2` (Claude, `.worktrees/v019`, in its last checks since
   19:53); `edges3` (Claude, `.worktrees/reviewA`, since 20:20); `ties3` (Claude,
-  `.worktrees/v015`, since 20:45: a click on a crossing saved on a grid point); `delete4`
-  (Claude, `.worktrees/v016`, since 21:15: Delete's table by every route); `sketch8`
+  `.worktrees/v015`, since about 20:45: a click on a crossing saved on a grid point); `delete4`
+  (Claude, `.worktrees/v016`, since about 21:13: Delete's table by every route); `sketch8`
   (Codex, `.worktrees/audit`, since 18:45).
 - Waiting for a place: the status count and part headings with Plane's second face (the
   status engineer); the Hole's pattern copy on an existing hole (Codex); End back to
