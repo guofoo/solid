@@ -347,6 +347,24 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
 - For the owner: three faults in the vendored kernel's measure
   (`reports/digits3-handback.md`); whether the tag `v0.34` should be removed (kept, N-100).
 
+## State at 21:42: two directions from the owner
+
+- **Decision N-101** (owner, about 21:30): a repair is reviewed before it merges, and no
+  new feature starts until one review comes back clean (no loss of work, no wrong part
+  or number). The three repairs merged before it (`digits3`, `delete3`, `fixh3`) are
+  reviewed on `main` first; every branch still out is reviewed on its branch before the
+  merge. The cylinder's outline and Collinear in `sketch8` stay on their branch.
+- **Decision N-102** (owner, about 21:40): no more Codex sessions until further notice;
+  Opus 5.5 instead. The Codex session running then (`sketch8`, in its last checks) is
+  left to finish and is not resumed. The review that the Codex reviewer would have done
+  goes to the Claude reviewer who read the Codex-written work twice: review K,
+  `rulings/review-k-brief.md`, in `.worktrees/reviewB`; it starts when a place is free.
+- **Running, five in all, each in its last checks (load 34 at 21:39)**: `revcut2`,
+  `edges3`, `ties3`, `delete4` (Claude), `sketch8` (Codex).
+- Waiting for a place, now all for Claude engineers: review K; the status count and
+  part headings with Plane's second face; the Hole's pattern copy on an existing hole;
+  End going back to Blind; the digits' open questions.
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.
