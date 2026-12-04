@@ -7,6 +7,13 @@
 use solid_engine::*;
 use std::f64::consts::PI;
 
+/// The cells the rule writes more than two places coarser than they bear, named in the
+/// changelog's known problems: a box with every edge filleted, shelled 1 or 2, at ten times its
+/// size. The facets lean along its long edges where they meet the corners, and what the facets
+/// alone can stand off there is hundreds of times what they do; the cavity repeats most of it,
+/// so its triangles alone miss by little. Each still holds the truth and is written true.
+pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x10"];
+
 fn cylinder(r: f64, h: f64, at: [f64; 3]) -> Solid {
     Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r, top_radius: r, height: h }), position: at, rotation: [0.; 3] }
 }
@@ -103,4 +110,47 @@ pub fn at_size(k: f64) -> Vec<(String, Solid, f64)> {
 /// Every body at a tenth, one and ten times its size.
 pub fn every() -> Vec<(String, Solid, f64)> {
     [0.1, 1., 10.].into_iter().flat_map(|k| at_size(k).into_iter().map(move |(what, solid, truth)| (format!("{what}, x{k}"), solid, truth))).collect()
+}
+
+/// Hollow bodies at `k` times their size (review K of digits4: a ball shelled 0.3 was written
+/// "about 380" for 365.794): each round primitive and a rounded box shelled 0.3, 1 and 2, closed,
+/// and with its flat end open where it has one that a Shell opens cleanly (a cylinder's top);
+/// a block with a blind bore, a through bore and a ball's pocket; a ring.
+pub fn hollow_at_size(k: f64) -> Vec<(String, Solid, f64)> {
+    let k3 = k.powi(3);
+    let shell = |solid: Solid, t: f64, open: Vec<FacePick>| Solid::Shell { solid: Box::new(solid), thickness: t * k, open };
+    let block = || Solid::Box { size: [40. * k, 20. * k, 30. * k] };
+    // A cone r 10 h 20 eroded by t: the same cone, its base raised by t and its point lowered by
+    // t / sin a, where tan a = r / h.
+    let (r, h): (f64, f64) = (10., 20.);
+    let sin = r / (r * r + h * h).sqrt();
+    let mut cases: Vec<(String, Solid, f64)> = Vec::new();
+    for t in [0.3, 1., 2.] {
+        let hi = h - t - t / sin;
+        cases.extend([
+            (format!("a ball shelled {t}"), shell(Solid::Sphere { radius: 10. * k }, t, vec![]), 4. / 3. * PI * (1000. - (10f64 - t).powi(3)) * k3),
+            (format!("a cylinder shelled {t}"), shell(cylinder(10. * k, 20. * k, [0.; 3]), t, vec![]), PI * (100. * 20. - (10f64 - t).powi(2) * (20. - 2. * t)) * k3),
+            (format!("a cylinder shelled {t}, its top open"), shell(cylinder(10. * k, 20. * k, [0.; 3]), t, vec![FacePick { point: [0., 10. * k, 0.], normal: [0., 1., 0.] }]),
+                PI * (100. * 20. - (10f64 - t).powi(2) * (20. - t)) * k3),
+            (format!("a cone shelled {t}"), shell(Solid::Cylinder { radius: r * k, top_radius: 0., height: h * k }, t, vec![]),
+                PI / 3. * (r * r * h - (hi * r / h).powi(2) * hi) * k3),
+            (format!("a torus shelled {t}"), shell(Solid::Torus { radius: 20. * k, tube: 5. * k }, t, vec![]), 2. * PI * PI * 20. * (25. - (5f64 - t).powi(2)) * k3),
+            // The rounded box eroded by t is the rounded box 2t smaller, rounded 5 - t.
+            (format!("a rounded box shelled {t}"), shell(Solid::Fillet { solid: Box::new(block()), radius: 5. * k, edges: vec![] }, t, vec![]),
+                (rounded(40., 20., 30., 5.) - rounded(40. - 2. * t, 20. - 2. * t, 30. - 2. * t, 5. - t)) * k3),
+        ]);
+    }
+    let less = |a: Solid, tool: Solid| boolean(BoolMode::Difference, a, vec![tool]);
+    cases.extend([
+        ("a block with a blind bore".into(), less(block(), cylinder(5. * k, 20. * k, [0., 10. * k, 0.])), (24000. - PI * 25. * 10.) * k3),
+        ("a block with a through bore".into(), less(block(), cylinder(5. * k, 40. * k, [0.; 3])), (24000. - PI * 25. * 20.) * k3),
+        ("a block with a ball's pocket".into(), less(block(), placed(Solid::Sphere { radius: 6. * k }, [0., 10. * k, 0.], [0.; 3])), (24000. - 2. / 3. * PI * 216.) * k3),
+        ("a ring".into(), less(cylinder(10. * k, 5. * k, [0.; 3]), cylinder(7. * k, 10. * k, [0.; 3])), PI * (100. - 49.) * 5. * k3),
+    ]);
+    cases
+}
+
+/// Every hollow body at a tenth, one and ten times its size.
+pub fn hollow() -> Vec<(String, Solid, f64)> {
+    [0.1, 1., 10.].into_iter().flat_map(|k| hollow_at_size(k).into_iter().map(move |(what, solid, truth)| (format!("{what}, x{k}"), solid, truth))).collect()
 }

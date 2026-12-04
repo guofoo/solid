@@ -225,6 +225,15 @@ check and one more hour of the reviewer.
   closed form, and by the window's own numeral for the same cells.
 - The filleted boxes now read "about 24000" (every edge 2), "about 22000" (every edge 5) and
   "about 23790" (one edge 5): true to the last digit written.
+- **A Shell's inside is measured too.** A ball shelled 0.3 read "about 380 mm3" and "Mass
+  about 0.38 g" for 365.794 while its exact body was built: the cavity a Shell makes from
+  triangles is the facets outside it moved in by the wall (on a grid, or exactly for a
+  prism), not cut from a surface of its own, and was taken for a flat or a cut one. Each
+  cavity triangle is now measured against the facet it was moved from (its distance less the
+  wall), and that facet's shortfall counts only for the part of its area the cavity does not
+  repeat. Held by a second table of 22 hollow bodies at three sizes (balls, cylinders, cones,
+  tori and rounded boxes shelled 0.3, 1 and 2, cylinders open at the top, blind and through
+  bores, a ball's pocket, a ring).
 
 **A typed value belongs to the field as it was when typed**
 
@@ -293,10 +302,12 @@ check and one more hour of the reviewer.
   lines pass, untied, and the status names nothing (older than v0.34.1).
 - A body built from triangles with every edge filleted is written coarsely: the facets'
   rows lean along the long edges where three fillets meet, and what they alone can stand off
-  there is a hundred to three hundred times what they do ("about 24000" for 23,701.69). A box
-  with every edge filleted 5 and shelled 2, at ten times its size, is written three places
-  coarser than its triangles' own miss (8,000,000 for 7,826,430): true, but coarser than
-  the rule's two places. The rule holds for a surface curved one way; a saddle (a torus's
+  there is a hundred to three hundred times what they do ("about 24000" for 23,701.69). The
+  same box shelled 1 or 2, at ten times its size, is written three places coarser than its
+  triangles' own miss (8,000,000 for 7,826,430): true, but coarser than the rule's two
+  places. A shelled ball, cylinder or torus is written to the ten or the hundred ("about
+  360" for 365.794): the cavity's corners lie off the true surface by up to the wall times
+  the square of the facets' lean, and that is held whole. The rule holds for a surface curved one way; a saddle (a torus's
   inner side) is not proved, only measured (the tori in the table).
 - A value typed in the Sketch Row's fields (Count, Spacing, Direction) or in the section
   view's offset is not yet dropped when the panel's other control changes; they are applied

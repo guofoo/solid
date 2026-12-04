@@ -12,17 +12,23 @@ use solid_engine::*;
 #[path = "common/facet_cases.rs"]
 mod facet_cases;
 
-/// The cells the rule writes more than two places coarser than they bear, named in the
-/// changelog's known problems: the facets of a box with every edge filleted and shelled lean
-/// along its long edges where they meet the corners, and what the facets alone can stand off
-/// there is three hundred times what they do. Each still holds the truth and is written true.
-const KNOWN_COARSE: [&str; 1] = ["a filleted and shelled box, x10"];
 
 #[test]
 fn every_body_of_triangles_is_written_to_digits_its_bound_holds() {
+    check(facet_cases::every());
+}
+
+/// Review K of digits4: a ball shelled 0.3 was written "about 380" for 365.794: a Shell's
+/// cavity is the facets outside it moved in, not chords of a surface of its own.
+#[test]
+fn every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds() {
+    check(facet_cases::hollow());
+}
+
+fn check(cases: Vec<(String, Solid, f64)>) {
     let mut failed = Vec::new();
     let (mut cells, mut tightest, mut coarsest) = (0, (f64::INFINITY, String::new()), (0f64, String::new()));
-    for (what, solid, truth) in facet_cases::every() {
+    for (what, solid, truth) in cases {
         let mesh = match MeshEngine::mesh_only().build(&solid) {
             Ok(mesh) => mesh,
             Err(e) => { failed.push(format!("{what}: {}", e.message)); continue; }
@@ -43,7 +49,7 @@ fn every_body_of_triangles_is_written_to_digits_its_bound_holds() {
         if coarser > coarsest.0 { coarsest = (coarser, what.clone()); }
         if !(off <= volume.error) { failed.push(format!("{what}: {:.4} +- {:.4} does not hold {truth:.4}", volume.value, volume.error)); }
         if !((written - truth).abs() <= step) { failed.push(format!("{what}: writes {written} for {truth:.4}")); }
-        if coarser > 2. && !KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: written to {step} where it bears {bears:.4}")); }
+        if coarser > 2. && !facet_cases::KNOWN_COARSE.contains(&what.as_str()) { failed.push(format!("{what}: written to {step} where it bears {bears:.4}")); }
     }
     println!("FACETS {cells} cells; the tightest {:.2} of its bound left ({}); the coarsest {} places ({})", tightest.0, tightest.1, coarsest.0, coarsest.1);
     assert!(failed.is_empty(), "{} of {cells} cells:\n{}", failed.len(), failed.join("\n"));

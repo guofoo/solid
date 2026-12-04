@@ -179,7 +179,9 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     // A triangle of a face found flat stands off nothing, whatever its corner normals: where a
     // fillet meets a flat face tangent, the corners they share take a normal averaged over both.
     let planar: Vec<bool> = mesh.face_of.iter().map(|&f| mesh.face_info.get(f as usize).is_some_and(|f| f.normal.is_some())).collect();
-    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar));
+        // A Shell's cavity that the kernel made on a grid: the wall it was hollowed by, per triangle.
+    let wall: Vec<f64> = origin.iter().map(|&i| crate::topology::cavity_wall(source.tag(i))).collect();
+    mesh.facets = Some(facet_shortfall(&points, &triangles, &normals, &planar, &wall));
     Ok(mesh)
 }
 
@@ -197,7 +199,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
 /// facet's, linear in between, so the area it adds, half the mean square slope times the area,
 /// is at most `A/2 max |t_i|^2`: half of that is added, and all of it is its error (a sphere's
 /// facets, measured, fall short by nearly all of it). A flat facet, whose corner normals are its own, adds nothing.
-fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool]) -> crate::digits::Facets {
+fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: &[bool], wall: &[f64]) -> crate::digits::Facets {
     // A triangle in the plane of a flat face it borders is flat too, though it was counted in
     // the round face beside it (a sliver along a fillet's tangent line): grown edge by edge.
     let mut planar = planar.to_vec();
@@ -287,8 +289,13 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
         }
         near
     };
+    // A Shell's cavity: the area of it that repeats each facet outside it, and how far it lies
+    // from where the wall puts it.
+    let (repeated, repeated_wall, walls) = cavity_walls(points, triangles, wall);
+    f.walls = walls;
+    let walled = |t: usize| wall.get(t).is_some_and(|w| *w > 0.);
     for t in 0..triangles.len() {
-        if planar.get(t).copied().unwrap_or(false) { continue; }
+        if planar.get(t).copied().unwrap_or(false) || walled(t) { continue; }
         let (p, n) = corner(t);
         let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
         let Some(facet) = unit(twice) else { continue };
@@ -417,6 +424,22 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
         let held = if count > 0 { area * sum / count as f64 } else { 0. };
         let held = if held.is_finite() { held } else { 0. };
         let bulges = if convex < 0. { 1 } else { 0 };
+        // What the cavity repeats of this facet it takes back: only the rest of its area counts,
+        // and where the cavity repeats more than all of it (offset from a bore), the other way.
+        let share = 1. - repeated.get(t).copied().unwrap_or(0.) / area;
+        // The cavity moved in from a facet that leans off the surface by a lies off the true
+        // inner surface by more than the facet does: by up to the wall times (1 / cos a - 1),
+        // about a^2 / 2 (a cylinder's: the wall times (pi / n)^2 / 6 on average), with a no more
+        // than the facets round it lean (review K of digits4: the shelled cylinders).
+        let steep = leans.iter().flat_map(|(_, s)| s.iter()).map(|s| dot(*s, *s)).fold(0., f64::max);
+        let beyond = repeated_wall.get(t).copied().unwrap_or(0.) * steep / 2.;
+        if beyond.is_finite() && beyond > 0. {
+            if bulges == 0 { f.walls.offset += beyond / 2.; f.walls.spread += beyond / 2.; } else { f.walls.spread += beyond; }
+        }
+        let (volume, standoff, held) = (volume * share.abs(), standoff * share.abs(), held * share.abs());
+        let flip = |side: usize| if share < 0. { 1 - side } else { side };
+        let volume = if share < 0. { -volume } else { volume };
+        let bulges = flip(bulges);
         if doubted {
             // Its corner normals are not trusted: it falls short by up to the most of the three.
             f.sides[bulges].doubt += standoff.max(held).max(volume.abs());
@@ -431,6 +454,59 @@ fn facet_shortfall(points: &[V], triangles: &[[u32; 3]], normals: &[V], planar: 
         f.area_size += crate::digits::FACET_SPREAD * segments + unsure;
     }
     f
+}
+
+/// A Shell's cavity (review K of digits4: a ball shelled 0.3 was written "about 380" for
+/// 365.794) is not cut from a surface of its own: the kernel moved the facets outside it in by
+/// the wall (on a grid, or exactly for a prism), so it falls short of the true inner surface by
+/// what those facets fall short of the true outer one, and lies off it by how far it was put.
+/// Each of its triangles is measured against the facet it was moved from (the nearest facet
+/// outside it that faces the other way): its corners' distance to it, less the wall, is
+/// material it has too much of; and its area, given to that facet, is the part of the facet's
+/// shortfall it repeats. Returns that area per facet, the same times the wall, and the material
+/// with how far it can be off.
+fn cavity_walls(points: &[V], triangles: &[[u32; 3]], wall: &[f64]) -> (Vec<f64>, Vec<f64>, crate::digits::Walls) {
+    let mut repeated = vec![0.; triangles.len()];
+    let mut repeated_wall = vec![0.; triangles.len()];
+    let mut walls = crate::digits::Walls::default();
+    let walled = |t: usize| wall.get(t).is_some_and(|w| *w > 0.);
+    if !(0..triangles.len()).any(walled) { return (repeated, repeated_wall, walls); }
+    let vec = |p: V| makepad_csg_math::dvec3(p[0], p[1], p[2]);
+    let kept: Vec<usize> = (0..triangles.len()).filter(|&t| !walled(t)).collect();
+    if kept.is_empty() { return (repeated, repeated_wall, walls); }
+    let mut outside = TriMesh::new();
+    outside.vertices = points.iter().map(|p| vec(*p)).collect();
+    outside.triangles = kept.iter().map(|&t| triangles[t]).collect();
+    let bvh = makepad_csg_mesh::bvh::Bvh::build(&outside);
+    let facing = |t: usize| { let p = triangles[t].map(|i| points[i as usize]); unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))) };
+    for t in (0..triangles.len()).filter(|&t| walled(t)) {
+        let p = triangles[t].map(|i| points[i as usize]);
+        let twice = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+        let area = dot(twice, twice).sqrt() / 2.;
+        let Some(own) = unit(twice) else { continue };
+        let middle = [0, 1, 2].map(|k| (p[0][k] + p[1][k] + p[2][k]) / 3.);
+        // A point's distance to the facet it was moved from: not to one it meets (the rim of an
+        // opening, the faces at its edge), which faces across it.
+        let from = |x: V| bvh.closest(vec(x)).and_then(|(d, _, k)| {
+            let o = *kept.get(k as usize)?;
+            facing(o).filter(|n| dot(*n, own) < -0.5).map(|_| (d, o))
+        });
+        let seen: Vec<(f64, usize)> = [p[0], p[1], p[2], middle].into_iter().filter_map(from).collect();
+        if seen.is_empty() {
+            // Nothing outside it to measure by: as far off as the wall.
+            walls.spread += area * wall[t];
+            continue;
+        }
+        let mean = seen.iter().map(|s| s.0).sum::<f64>() / seen.len() as f64;
+        let spread = seen.iter().map(|s| (s.0 - mean).abs()).fold(0., f64::max);
+        if !(mean.is_finite() && spread.is_finite()) { walls.spread += area * wall[t]; continue; }
+        walls.offset += area * (mean - wall[t]);
+        walls.spread += area * spread + if seen.len() < 4 { area * (mean - wall[t]).abs() } else { 0. };
+        let nearest = from(middle).map_or(seen[0].1, |s| s.1);
+        repeated[nearest] += area;
+        repeated_wall[nearest] += area * wall[t];
+    }
+    (repeated, repeated_wall, walls)
 }
 
 /// The normal of a corner that has no direction at all.

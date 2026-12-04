@@ -76,7 +76,8 @@ impl FacetSide {
     /// itself.
     fn shortfall(&self, centre: P3, sign: f64) -> (f64, P3, f64) {
         let estimate = self.volume.abs();
-        let (volume, moment, error) = if self.standoff > 0. && (0.62..=0.71).contains(&(estimate / self.standoff)) {
+        let even = self.standoff > 0. && (0.62..=0.71).contains(&(estimate / self.standoff));
+        let (volume, moment, error) = if even {
             (self.volume, self.moment, FACET_SPREAD_EVEN * estimate)
         } else {
             let half = self.standoff.max(self.held).max(estimate) / 2.;
@@ -87,12 +88,22 @@ impl FacetSide {
     }
 }
 
+/// A Shell's cavity, measured against the facets it was moved in from (`display::cavity_walls`):
+/// its area times how much farther than the wall its corners lie from them (mm3, material it has
+/// too much of), and how far that can be off over its triangles.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct Walls {
+    pub(crate) offset: f64,
+    pub(crate) spread: f64,
+}
+
 /// How far the facets of a body built from triangles fall short of the round faces they stand
 /// for: each side of them, the area (mm2) to add and how far that can be off. Worked out where
 /// the mesh is made (`display::facet_shortfall`).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Facets {
     pub(crate) sides: [FacetSide; 2],
+    pub(crate) walls: Walls,
     pub(crate) area: f64,
     pub(crate) area_size: f64,
 }
@@ -101,7 +112,8 @@ impl Facets {
     /// The volume and moment to add to the facets', and how far the result can be off.
     fn shortfall(&self, centre: P3) -> (f64, P3, f64) {
         let [a, b] = [self.sides[0].shortfall(centre, 1.), self.sides[1].shortfall(centre, -1.)];
-        (a.0 + b.0, std::array::from_fn(|k| a.1[k] + b.1[k]), a.2 + b.2)
+        let w = -self.walls.offset;
+        (a.0 + b.0 + w, std::array::from_fn(|k| a.1[k] + b.1[k] + centre[k] * w), a.2 + b.2 + self.walls.spread)
     }
 }
 
