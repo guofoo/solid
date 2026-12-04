@@ -551,3 +551,185 @@ fn the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives() {
     app.refresh_scene_selection(&mut cx);
     assert!(status(&app, &cx).contains("2 edges, 1 lost") && status(&app, &cx).contains("Take Away Lost"), "{}", status(&app, &cx));
 }
+
+/// The kinds of drawing Edges can be shown on. A new kind is a new row of the table below:
+/// `drawn` and `says_lost` match on every kind.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Drawn { PreviewUnnamed, PreviewStaleNames, Exact, Approximate }
+const DRAWN: [Drawn; 4] = [Drawn::PreviewUnnamed, Drawn::PreviewStaleNames, Drawn::Exact, Drawn::Approximate];
+
+impl Drawn {
+    fn of(self, doc: &solid_model::Document, id: ItemId) -> Arc<Mesh> {
+        match self {
+            Drawn::PreviewUnnamed => MeshEngine::mesh_only().build(&doc.solid_of(id).unwrap()).unwrap_or_else(|_| {
+                let mut mesh = (*Drawn::PreviewStaleNames.of(doc, id)).clone();
+                mesh.edge_names.clear();
+                Arc::new(mesh)
+            }),
+            // A part on a sketched face has its preview from the command's engine.
+            Drawn::PreviewStaleNames => MeshEngine::mesh_only().build(&doc.tagged_solid_of(id).unwrap())
+                .or_else(|_| MeshEngine::for_command().build(&doc.tagged_solid_of(id).unwrap())).unwrap(),
+            Drawn::Exact => MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).unwrap(),
+            Drawn::Approximate => {
+                let mut mesh = (*MeshEngine::new().build(&doc.tagged_solid_of(id).unwrap()).unwrap()).clone();
+                mesh.exact = false;
+                Arc::new(mesh)
+            }
+        }
+    }
+
+    /// Only the exact body answers whether a named edge is lost (review I3, the ruling).
+    fn answers(self) -> bool {
+        match self { Drawn::Exact => true, Drawn::PreviewUnnamed | Drawn::PreviewStaleNames | Drawn::Approximate => false }
+    }
+}
+
+/// The engines a commit can be checked by: the window's, and mesh-only (no names in its answer).
+#[derive(Clone, Copy, Debug)]
+enum Commit { Window, MeshOnly }
+const COMMITS: [Commit; 2] = [Commit::Window, Commit::MeshOnly];
+
+/// Review I3's third test to keep, generated from the lists: a Fillet on two named edges of a
+/// box widened from 40 to 60 (both names still on the exact body, the stored points not), for
+/// every kind of drawing at entry and every commit engine. At each moment (entering, each
+/// click, the body replaced, Finish, the answer) Edges says "lost" only on the exact body's
+/// answer, which the build gives too; the untouched edge keeps its stored name through a
+/// commit without names, and builds after a resize.
+#[test]
+fn lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name() {
+    use solid_model::Shape;
+    const FRONT_RIGHT: [f64; 3] = [20., 0., 15.];
+    const BACK_BOTTOM: [f64; 3] = [0., -10., -15.];
+    let mut rows = 0;
+    for drawn in DRAWN {
+        for commit in COMMITS {
+            rows += 1;
+            let row = format!("{drawn:?} / {commit:?}");
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let b = app.s.doc.add(ShapeKind::Box);
+            let named = MeshEngine::new().build(&app.s.doc.tagged_solid_of(b).unwrap()).unwrap();
+            let names: Vec<_> = [FRONT_RIGHT, BACK_BOTTOM].iter().map(|&p| named.edge_name(named.edge_at(p).unwrap() as usize)).collect();
+            let f = app.s.doc.fillet(b, 1., vec![FRONT_RIGHT, BACK_BOTTOM]).unwrap();
+            app.s.doc.set_pick_names(f, names.clone());
+            app.s.doc.set_shape(b, Shape::Box { width: 60., height: 20., depth: 30. });
+            // The build's answer on the exact input: both found, the Fillet builds.
+            let exact = Drawn::Exact.of(&app.s.doc, b);
+            assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap()).is_ok(), "{row}: the Fillet builds");
+            assert!(exact.stored_edges(&[FRONT_RIGHT, BACK_BOTTOM], &names, ([0.; 3], [0.; 3])).iter().all(|e| matches!(e, StoredEdge::Found(..))), "{row}");
+            // Entering, on this kind of drawing.
+            app.s.accept_body(b, Ok(drawn.of(&app.s.doc, b)));
+            app.s.selection = vec![f];
+            app.command(&mut cx, Command::EditEdges);
+            let entered = status(&app, &cx);
+            assert!(!entered.contains("lost") && !count(&app, &cx).contains("lost"), "{row}: entering says {entered}");
+            assert!(!app.ui.widget(&cx, ids!(take_away_lost)).visible(), "{row}");
+            assert_eq!(entered.contains("Checking"), !drawn.answers(), "{row}: {entered}");
+            assert_eq!(app.s.take_away_lost_edge(), "No edge of Fillet 1 is lost", "{row}");
+            // A click: the back bottom edge, lit on every kind, is taken away.
+            let clicked = click(&mut app, &mut cx, b, BACK_BOTTOM);
+            assert!(clicked.starts_with("Took away ") && !clicked.contains("lost"), "{row}: {clicked}");
+            // The body replaced: the exact body after a drawing that is not, a preview after it.
+            let next = if drawn.answers() { Drawn::PreviewStaleNames } else { Drawn::Exact };
+            app.s.accept_body(b, Ok(next.of(&app.s.doc, b)));
+            app.refresh_scene_selection(&mut cx);
+            assert!(!status(&app, &cx).contains("lost") && !count(&app, &cx).contains("lost"), "{row}: replaced, {}", status(&app, &cx));
+            assert_eq!(count(&app, &cx), "1 edge", "{row}");
+            // Finish, and the answer from this commit engine.
+            if matches!(commit, Commit::MeshOnly) {
+                app.s.modifier_worker = Some(solid_engine::TaskWorker::new(Box::new(MeshEngine::mesh_only()), Box::new(|| {})).unwrap());
+            }
+            app.command(&mut cx, Command::FinishEdges);
+            answered(&mut app, &mut cx);
+            let stored = app.s.doc.finish_edges(f).unwrap();
+            assert_eq!(stored.points.len(), 1, "{row}");
+            assert_eq!(stored.names[0].as_ref().map(|n| &n.faces), names[0].as_ref().map(|n| &n.faces), "{row}: the untouched edge keeps its name");
+            assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap(), stored, "{row}");
+            // Resized: the name finds the edge; 60 x 28 x 38 less a 28 mm straight round.
+            app.s.doc.set_shape(b, Shape::Box { width: 60., height: 28., depth: 38. });
+            let hand = 60. * 28. * 38. - 28. * (1. - PI / 4.);
+            let v = volume(&app.s.doc, f);
+            assert!(close(v, hand), "{row}: {v} against {hand}");
+        }
+    }
+    assert_eq!(rows, DRAWN.len() * COMMITS.len());
+}
+
+/// A genuine loss on each kind of drawing: lost only on the exact body, where the build
+/// fails for the same edge; on any other drawing it is still being checked.
+#[test]
+fn a_genuine_loss_is_said_only_where_the_build_fails_for_it() {
+    for drawn in DRAWN {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let d = &mut app.s.doc;
+        let b = d.add(ShapeKind::Box);
+        let h = d.hole(b, 8., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+        let m = MeshEngine::new().build(&d.tagged_solid_of(h).unwrap()).unwrap();
+        let points = [[4., 10., 0.], TOP_BACK];
+        let f = d.fillet(h, 1., points.to_vec()).unwrap();
+        d.set_pick_names(f, points.iter().map(|&p| m.edge_name(m.edge_at(p).unwrap() as usize)).collect());
+        assert!(d.release(h));
+        let build = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());
+        assert!(build.is_err(), "{drawn:?}: the build fails for the rim");
+        app.s.accept_body(b, Ok(drawn.of(&app.s.doc, b)));
+        app.s.selection = vec![f];
+        app.command(&mut cx, Command::EditEdges);
+        let said = count(&app, &cx);
+        assert_eq!(said == "2 edges, 1 lost", drawn.answers(), "{drawn:?}: {said}");
+        assert_eq!(app.ui.widget(&cx, ids!(take_away_lost)).visible(), drawn.answers(), "{drawn:?}");
+        app.command(&mut cx, Command::CancelEdges);
+    }
+}
+
+/// The designer's split clamp (by-hand session 8): a 1 mm Chamfer on both rims of a bore that a
+/// slit interrupts, the bore taken from 20 to 24. The Chamfer is built, so Edges shows its two
+/// edges and none lost, on the preview and on the exact body; one taken out and put back is
+/// no change, and the volume is the same.
+#[test]
+fn the_clamps_chamfer_on_two_interrupted_rims_shows_two_edges_none_lost() {
+    let text = include_str!("clamp.solid")
+        .replace(r#""type": "circle", "center": 1, "radius": 10.0"#, r#""type": "circle", "center": 1, "radius": 12.0"#)
+        .replace(r#""type": "diameter", "curve": 1, "value": 20.0"#, r#""type": "diameter", "curve": 1, "value": 24.0"#);
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::from_json(&text).unwrap();
+    let (input, chamfer) = (11, 12);
+    let built = volume(&app.s.doc, chamfer);
+    let before = volume(&app.s.doc, input);
+    assert!(built < before, "the Chamfer is built and removes {}", before - built);
+    let json = app.s.doc.to_json();
+    for drawn in DRAWN {
+        app.s.accept_body(input, Ok(drawn.of(&app.s.doc, input)));
+        app.s.selection = vec![chamfer];
+        app.command(&mut cx, Command::EditEdges);
+        assert_eq!(count(&app, &cx), "2 edges", "{drawn:?}: {}", status(&app, &cx));
+        assert!(!status(&app, &cx).contains("lost"), "{drawn:?}: {}", status(&app, &cx));
+        if drawn.answers() {
+            assert_eq!(app.s.picks.len(), 2, "both rims lit");
+            let rim = app.s.picks[0];
+            app.command(&mut cx, Command::Part(Some(rim), false));
+            assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::Part(Some(rim), false));
+            assert!(status(&app, &cx).starts_with("Added "), "{}", status(&app, &cx));
+            app.command(&mut cx, Command::FinishEdges);
+            assert!(status(&app, &cx).ends_with("nothing changed"), "{}", status(&app, &cx));
+            assert_eq!(app.s.doc.to_json(), json);
+            assert!(close(volume(&app.s.doc, chamfer), built));
+        } else {
+            app.command(&mut cx, Command::CancelEdges);
+        }
+    }
+}
+
+/// Edges names the edge under the pointer before the click, as the changelog says.
+#[test]
+fn edges_names_the_edge_under_the_pointer() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT]).unwrap();
+    exact_input(&mut app, b);
+    app.s.selection = vec![f];
+    app.command(&mut cx, Command::EditEdges);
+    let at = edge(&app, b, TOP_BACK);
+    app.part_hover(&mut cx, Some(solid_viewport::view::PartHit { body: b, part: at.part, point: at.point, normal: at.normal }));
+    let words = app.s.part_words(&at).unwrap();
+    assert!(status(&app, &cx).starts_with(&format!("Under the pointer: {words}. Fillet 1: 1 edge")), "{}", status(&app, &cx));
+}

@@ -239,7 +239,7 @@ impl Mesh {
         self.edge_name(edge)
     }
 
-    fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
+    pub(crate) fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
         let help = "Pick the piece you want on the input, then press Use Pick.";
         if edge { index(self.edge_candidates(),name,label,help) }
         else { self.face_index(name, label, help) }
@@ -865,7 +865,15 @@ impl Bindings {
                     resolved[i] = click;
                 }
                 if let Some(n) = &mut name {
-                    let id = mesh.pick_index(n,edge,&tag.label)?;
+                    // An edge's name is resolved by the one answer Edges also shows (review I3).
+                    let id = if edge {
+                        match mesh.named_edge(n, &tag.label) {
+                            crate::NamedEdge::Found(id) => id,
+                            crate::NamedEdge::Lost(err) => return Err(err),
+                            crate::NamedEdge::Unchecked => return Err(BuildError::about_feature(&tag.label,
+                                format_args!("could not verify {} on its exact input.", n.description))),
+                        }
+                    } else { mesh.pick_index(n,edge,&tag.label)? };
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {
                             *n = edge_name;

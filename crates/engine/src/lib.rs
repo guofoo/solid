@@ -13,6 +13,7 @@ mod display;
 pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
+pub use edge_set::{NamedEdge, StoredEdge};
 mod exact;
 mod exact_cost;
 mod digits;

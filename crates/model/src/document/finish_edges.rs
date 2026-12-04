@@ -70,6 +70,13 @@ impl FinishEdges {
             self.name, Self::edit_count(count, lost.len()))
     }
 
+    /// The status while some named edges of the set are not checked: the drawing shown is
+    /// a preview or an approximate body, and only the exact body says whether an edge is lost.
+    pub fn status_checking(&self, count: usize, unchecked: usize) -> String {
+        let which = if unchecked == count { "its edges".to_string() } else { format!("{unchecked} of its edges") };
+        format!("{}: {}. Checking {which} on the exact body. {}", self.name, edges(count), Self::HOW)
+    }
+
     /// The first edge taken away from a feature on every edge: said once, with what the set becomes.
     pub fn listed_from_every(&self, what: &str, others: usize) -> String {
         format!("Took away {what}. {} rounded every edge of its part; it now lists the other {others} by name, so an edge the part gains later is not rounded. {}",
