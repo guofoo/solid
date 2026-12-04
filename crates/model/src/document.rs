@@ -497,6 +497,12 @@ impl Document {
     }
 
     /// Remaining allocations before the file's signed integer range is exhausted.
+    /// The id the next new row takes. Ids are never reused, so every row made after this
+    /// moment has this id or a higher one: a tool knows by it what it made.
+    pub fn next_item_id(&self) -> ItemId {
+        self.next_id
+    }
+
     pub fn remaining_item_ids(&self) -> u64 {
         (i64::MAX as u64 - 1).saturating_sub(self.next_id)
     }

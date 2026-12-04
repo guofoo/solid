@@ -51,6 +51,14 @@ impl State {
 
     /// Hole with a sketch selected: one Hole at every point of it. No worker is needed:
     /// the document stores the sketch, and the display builds it like any other edit.
+    /// The Hole tool holds `sketch` and waits for the person to Shift-click which part to drill:
+    /// it has points, and several parts could take them.
+    pub(crate) fn hole_sketch_waits_for_its_part(&self, sketch: ItemId) -> bool {
+        self.hole_picking() && !self.doc.sketch_hole_points(sketch).is_empty()
+            && self.doc.roots().into_iter().filter(|i| i.is_body() && i.visible).nth(1).is_some()
+            && self.sketch_hole_body(sketch).is_err()
+    }
+
     pub(crate) fn hole_at_selected_sketch(&mut self) -> Option<String> {
         let sketch = self.selected_hole_sketch()?;
         let name = self.doc.item(sketch)?.name.clone();

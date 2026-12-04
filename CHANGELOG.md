@@ -118,12 +118,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 
 **Not tagged yet, by decision N-097.** A review of this version's Delete and Edges (the
-second pass of review I, 2026-12-03) found faults that must be repaired first. Until they
-are, on this build:
-
-- **Delete can remove a Hole you did not mean.** Press Hole, click inside an existing bore
-  (refused, rightly), then press Delete: the existing Hole goes.
-- A pattern of a Hole at two points says "repeated 3 times" for one added copy.
+second pass of review I, 2026-12-03) found faults that must be repaired first. The ones
+listed here are repaired on this build (v0.33.18, v0.33.19 and the merges of Delete and Edges).
 
 **From the first pass of that review**, the faults that held the tag under decision N-095
 are repaired (v0.33.12 to v0.33.17 below). Still in repair:
@@ -132,6 +128,24 @@ are repaired (v0.33.12 to v0.33.17 below). Still in repair:
   undone (v0.33.18): "(checking)" in the row's name keeps a script's press from finding the
   row while it builds (`demos/v0.11.sh`), and a note under every such row pushes the last
   rows out of the tree's view (`demos/v0.6.sh`, `v0.27.sh`).
+
+## v0.33.19: a refused pick selects nothing (2026-12-03)
+
+- **A pick a tool refuses selects nothing.** Press Hole and click inside an existing bore:
+  the Hole tool says why it cannot drill there, and nothing is selected, so Delete pressed
+  next deletes nothing. Before, the existing Hole was selected and Delete removed it. The
+  same holds for a face Plane refuses (a face that is not flat is refused at the click) and
+  a sketch Revolve refuses.
+- When you leave a tool, by Escape or by another command, what stays selected is only what
+  the tool made while it was open (the Holes the Hole tool drilled), never what was there
+  before.
+- A pattern says how many copies of the feature it made, in the count you typed: a Linear
+  Pattern of count 2 of a Hole at two sketch points says "Hole 1 repeated once" (it was "3
+  times"), though it drills two more holes.
+- For those who keep the code: the guards against a wait on the clock (`tests::clocks`) and
+  against the window reading a name's text (`tests::seam`) now read every Rust file through
+  one walk (`tests::sources`), past comments and across a statement's lines. What each
+  holds and cannot hold is in `docs/ARCHITECTURE.md`.
 
 ## v0.33.18: one failure is one failure (2026-12-03)
 

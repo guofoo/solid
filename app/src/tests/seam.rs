@@ -1,7 +1,7 @@
 //! Display code may address triangles and segments by their view-local membership.
 //! Modelling commands ask the engine or document what a picked surface means.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 const DRAWING_MEMBERSHIP: &[(&str, &str)] = &[
     ("app/src/replies.rs", "copies the draw buffers into the viewport"),
@@ -16,14 +16,6 @@ const OTHER_FIELDS: &[(&str, &str, &str)] = &[
     ("crates/viewport/src/view.rs", "node.role = a11y_tree::Role::Canvas", "sets the accessibility role"),
     ("crates/viewport/src/view/replacement.rs", "self.faces", "uploads a face draw buffer"),
 ];
-
-fn sources(dir: &Path, found: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        if path.is_dir() { sources(&path, found); }
-        else if path.extension().is_some_and(|e| e == "rs") { found.push(path); }
-    }
-}
 
 fn test_source(path: &Path) -> bool {
     path.components().any(|part| part.as_os_str() == "tests")
@@ -83,7 +75,8 @@ fn forbidden(path: &str, field: &str, next: &str, line: &str) -> bool {
 }
 
 fn violations(path: &str, source: &str) -> Vec<String> {
-    let code = production_lines(source);
+    // Comments out first: `m. // why` then `face_names` on the next line is the field to Rust.
+    let code = production_lines(&super::sources::without_comments(source));
     let mut violations = Vec::new();
     for (offset, _) in code.match_indices('.') {
         let (field, next) = identifier(&code[offset + 1..]);
@@ -95,16 +88,18 @@ fn violations(path: &str, source: &str) -> Vec<String> {
             violations.push(format!("{path}:{number}: .{field}"));
         }
     }
-    let lines: Vec<&str> = code.lines().collect();
-    for (index, line) in lines.iter().enumerate() {
-        if let Some(form) = reads_name_text(line, &lines[index + 1..(index + 1 + BINDING_REACH).min(lines.len())]) {
-            violations.push(format!("{path}:{}: {form}", index + 1));
+    // Each statement with its lines joined, and the statements after it for a local.
+    let statements = super::sources::statements(&code);
+    let texts: Vec<&str> = statements.iter().map(|(_, text)| text.as_str()).collect();
+    for (index, (number, statement)) in statements.iter().enumerate() {
+        if let Some(form) = reads_name_text(statement, &texts[index + 1..(index + 1 + BINDING_REACH).min(texts.len())]) {
+            violations.push(format!("{path}:{number}: {form}"));
         }
     }
     violations
 }
 
-/// How many lines after a `let` that holds a name's text the guard follows that local.
+/// How many statements after a `let` that holds a name's text the guard follows that local.
 const BINDING_REACH: usize = 30;
 
 /// Methods that search, compare or take apart text.
@@ -280,6 +275,17 @@ fn the_guard_catches_a_name_read_in_each_way_code_would_write_it() {
         "fn e(n: &PickName) -> bool { n.description == \"Top\" }",
         "fn f(n: &PickName) -> bool { let d = &n.description; d.contains(\"Hole\") }",
         "fn g(m: &Mesh, i: usize) -> bool { m.edge_name(i).is_some_and(|n| format!(\"{n:?}\").contains(\"Hole\")) }",
+        // Review I2: the five of its second pass; the last, a comment after the dot, was missed.
+        "fn branch(n: &PickName)->bool { n.description == String::from(\"Top\") }",
+        "fn branch2(n: &PickName)->bool { \"Top\" == n.description }",
+        "fn branch3(n: &PickName)->bool { n.description.eq(\"Top\") }",
+        "fn branch4(n: &PickName)->bool { matches!(&*n.description, \"Top\") }",
+        "fn branch5(m: &Mesh)->bool { let table = &m. // NEW5\nface_names; table[0].is_some() }",
+        // And theirs: a block comment, a doc comment, a statement over three lines.
+        "let table = &m. /* the names */ face_names;",
+        "let table = &m\n    /// why\n    .edge_names;",
+        "let found = name\n    .description\n    == \"Top\";",
+        "if mesh\n    .face_description(i)\n    .is_some_and(|d| d.contains(\"Hole\")) { }",
         // Their neighbours.
         "if \"Top\" == name.description { }",
         "if name.description != \"Top\" { }",
@@ -318,14 +324,13 @@ fn the_guard_catches_a_name_read_in_each_way_code_would_write_it() {
 
 #[test]
 fn the_window_asks_the_engine_for_pick_meaning() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    let mut files = Vec::new();
-    sources(&root.join("app/src"), &mut files);
-    sources(&root.join("crates/viewport/src"), &mut files);
-    files.sort();
+    // The walk the three source guards share, kept to the window's crates: the engine and the
+    // document are where names are read, by design.
+    let root = super::sources::root();
     let mut found = Vec::new();
-    for file in files {
+    for file in super::sources::rust_files() {
         let path = file.strip_prefix(root).unwrap();
+        if !(path.starts_with("app") || path.starts_with("crates/viewport")) { continue; }
         // Fixtures can assemble or inspect synthetic meshes and saved identities.
         if test_source(path) { continue; }
         let code = std::fs::read_to_string(&file).unwrap();

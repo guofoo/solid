@@ -673,7 +673,6 @@ impl State {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
                 let repeatable = item.kind.repeatable();
-                let single_hole = matches!(item.kind, Kind::Hole { .. });
                 let source = item.name.clone();
                 let drilled = result.as_ref().ok().and_then(|mesh| mesh.hole_row);
                 let coincidence = match (&creation, &item.kind) {
@@ -724,11 +723,11 @@ impl State {
                         };
                         message = format!("{}: {notice}. {hint}", feature.name);
                     } else {
+                        // In the terms the person set: the copies of the row the count they typed
+                        // makes (one fewer than the count, which counts the original), whatever
+                        // the row drills at each copy; a mirror makes one (review I2, finding 10).
                         let repeats = match &feature.kind {
-                            Kind::Pattern { pattern, .. } => {
-                                let count = drilled.filter(|_| single_hole).map_or(pattern.count() as usize, |row| row.entries);
-                                format!("{} times", count - 1)
-                            }
+                            Kind::Pattern { pattern, .. } if pattern.count() > 2 => format!("{} times", pattern.count() - 1),
                             _ => "once".into(),
                         };
                         message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);

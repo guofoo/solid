@@ -97,21 +97,27 @@ found, by kind, is in `docs/notes/2026-12-03/reports/seam-list.md`; what is left
 pattern defaults and field bounds, Delete over a whole selection, and the tolerances for a
 repair's face.
 
-What the source guards hold, and what they do not (as of v0.33.11, after a reviewer
-injected violations and found each catching one form in seven):
+What the source guards hold, and what they do not (as of v0.33.19, after two reviews
+injected violations: the first found each guard catching one form in seven, the second
+found two of them reading only some files and stopping at a comment or a line break).
+All three source guards read through one walk, `tests::sources`: every Rust file of the
+repository but those under `vendor/`, `docs/`, `target/` and hidden folders, with
+comments taken out and a statement's lines joined, so a new crate is read without being
+listed, and every workspace member must be among what was read.
 
-- `tests::seam`: no line of `app/src` or `crates/viewport/src` reads a mesh's naming
-  tables or takes a `Mesh`, a `PickName` or a `SurfaceName` apart in a pattern, and none
-  compares, matches or searches a name's text, also through a local name used within
-  thirty lines. It cannot hold text that is passed through a function, a field or another
-  file before it is compared.
-- `tests::clocks`: no test waits on a literal duration, written there or through a name
-  bound in the same file, and none compares elapsed time with a number. It cannot hold a
-  value that comes from another file. The deliberate short waits of `disk.rs` and
-  `display_worker.rs` are listed in it by name.
-- `tests::temp_places`: in every Rust file of the repository but those under `vendor/`,
-  `docs/`, `target/` and hidden folders (so a new crate is read without being listed, and
-  every workspace member must be among what was read), no code names
+- `tests::seam`: in the product code of `app` and `crates/viewport` that the walk finds,
+  no statement reads a mesh's naming tables or takes a `Mesh`, a `PickName` or a
+  `SurfaceName` apart in a pattern, and none compares, matches or searches a name's text,
+  also through a local name used within thirty lines. It cannot hold text that is passed
+  through a function, a field or another file before it is compared.
+- `tests::clocks`: in every file of the walk, no wait uses a duration built from a number
+  written there or bound to a name in the same file, no elapsed time is compared with a
+  number (whichever side the number is on), and no sleep stands outside a loop. It cannot
+  hold a value that comes from another file or out of a function. The twelve places where
+  a literal clock is right (the product's own give-up times, a latency trace, sleeps that
+  hold a lock longer than any give-up time, lower bounds a busy machine cannot break) are
+  listed in it with their reasons, and each must still be found.
+- `tests::temp_places`: in every file of the walk, no code names
   `std::env::temp_dir` however it is spelt or imported, holds a string that, with its
   escapes decoded, starts with `/tmp`, `/var/tmp`, `/private/tmp` or `/var/folders` (or
   follows an `=` with one), or reads `TMPDIR`, comments and other strings aside; a test

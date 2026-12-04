@@ -221,18 +221,6 @@ fn names_the_temporary_directory(line: &str) -> bool {
     !lines_naming_the_temporary_directory(line).is_empty()
 }
 
-fn sources(root: &Path, dir: &Path, found: &mut Vec<PathBuf>) {
-    for entry in std::fs::read_dir(dir).unwrap().flatten() {
-        let path = entry.path();
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if path.is_dir() {
-            let skipped = name.starts_with('.') || name == "target"
-                || (dir == root && (name == "vendor" || name == "docs"));
-            if !skipped { sources(root, &path, found); }
-        } else if path.extension().is_some_and(|e| e == "rs") { found.push(path); }
-    }
-}
-
 #[test]
 fn the_classifier_finds_each_form_of_a_temporary_place_and_passes_the_look_alikes() {
     for line in [
@@ -431,15 +419,9 @@ fn a_child_process_never_removes_its_parents_folder() {
 
 #[test]
 fn no_test_names_a_place_in_the_temporary_directory_itself() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
-    let mut files = Vec::new();
-    sources(root, root, &mut files);
-    // Each member of the workspace is among what was read.
-    let manifest = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
-    let members = manifest.lines().find(|l| l.trim_start().starts_with("members")).expect("the workspace's members");
-    for member in members.split('"').skip(1).step_by(2) {
-        assert!(files.iter().any(|f| f.starts_with(root.join(member))), "the member {member} was not read");
-    }
+    // The walk the three source guards share; it checks that each workspace member was read.
+    let root = super::sources::root();
+    let files = super::sources::rust_files();
     // This file holds the forms as examples; the helper is the one place allowed.
     let exempt = [Path::new("app/src/tests/temp_places.rs"), Path::new("crates/model/tests/support/temp_place.rs")];
     let mut used = vec![false; ALLOWED.len()];
