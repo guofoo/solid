@@ -1,0 +1,568 @@
+//! Delete's table by every route, on real documents (decisions N-100, N-101).
+//!
+//! Every cell is a document whose rows all build before the delete, whose references are
+//! taken from a build (never written by hand), and whose bodies, tools and features each sit
+//! at a placement of their own. After the delete, what is asserted is measured on what was
+//! built: the rows present, each part's volume and its bounds in the world from its built
+//! mesh against an oracle (the same document built without what went), each row's state, a
+//! surviving sketch's or plane's place, the receipt's words, and the same bytes after Undo.
+//! Nothing is read from the planner. The lists (routes, entries, positions, answers, owners)
+//! are matched exhaustively, and a cell the document does not allow says why by name.
+//! `delete_table_mutations.md` beside this file lists the known faults that the table must
+//! catch when each is put back.
+use solid_engine::{Engine, Mesh, MeshEngine, MeshHit, MeshPart, Outline, PickName, Plane, Plane3, P3};
+use solid_model::{CombineMode, Document, ItemId, PlaneFace, PlaneSupport, ReferencePlane, Shape, ShapeKind};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+/// Where the row that is deleted sits relative to the body its dependents stand on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Route { StockChain, ToolBranch, ToolBranchTwoDeep, PatternCopy, MirrorCopy, FinishBetween, UnionTop, IntersectTop, FilletedCutter }
+const ROUTES: [Route; 9] = [Route::StockChain, Route::ToolBranch, Route::ToolBranchTwoDeep, Route::PatternCopy, Route::MirrorCopy,
+    Route::FinishBetween, Route::UnionTop, Route::IntersectTop, Route::FilletedCutter];
+
+/// What stands on the route's body: one entry of the table at the head of `delete_plan.rs`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Entry { Stock, Seed, Tool, Face, EdgeEnd, Attachment, PlaneSupport, Projection, CylinderEnd }
+const ENTRIES: [Entry; 9] = [Entry::Stock, Entry::Seed, Entry::Tool, Entry::Face, Entry::EdgeEnd, Entry::Attachment,
+    Entry::PlaneSupport, Entry::Projection, Entry::CylinderEnd];
+
+/// Which row is deleted.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Position { StoodOn, Standing, Between, Maker }
+const POSITIONS: [Position; 4] = [Position::StoodOn, Position::Standing, Position::Between, Position::Maker];
+
+/// The bar's answer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Answer { All, Only, Cancel }
+const ANSWERS: [Answer; 3] = [Answer::All, Answer::Only, Answer::Cancel];
+
+/// A move and a turn of its own for the n-th row made.
+fn place(d: &mut Document, id: ItemId, n: f64) {
+    d.set_position(id, [0.4 * n, -0.3 * n, 0.2 * n]);
+    d.set_rotation(id, [0.7 * n, 1.1 * n, -0.5 * n]);
+}
+
+fn involves(name: &PickName, id: ItemId, ends: bool) -> bool {
+    fn walk(f: &solid_engine::SurfaceName, id: ItemId) -> bool { f.item == id || f.parents.iter().any(|p| walk(p, id)) }
+    if ends { name.ends.iter().flatten().any(|f| walk(f, id)) } else { name.faces.iter().any(|f| walk(f, id)) }
+}
+
+fn build(d: &Document, id: ItemId) -> Result<Arc<Mesh>, String> {
+    MeshEngine::new().build(&d.tagged_solid_of(id).ok_or("no solid")?).map_err(|e| e.message)
+}
+
+/// A built document with its rows by tag.
+struct Cell { d: Document, tags: HashMap<&'static str, ItemId>, top: Option<ItemId> }
+
+impl Cell {
+    fn id(&self, tag: &str) -> Option<ItemId> { self.tags.get(tag).copied() }
+}
+
+/// The route's part, without the rows whose tags are in `skip` (a Boolean or a finish left out
+/// passes its stock on; an Intersect left out leaves its operand as a part of its own where it
+/// was).
+fn route(r: Route, skip: &HashSet<&'static str>) -> Cell {
+    let mut d = Document::new();
+    let mut tags = HashMap::new();
+    let mut n = 1.;
+    let mut add = |d: &mut Document, tags: &mut HashMap<&'static str, ItemId>, tag: &'static str, kind: ShapeKind, shape: Shape, y: f64| -> Option<ItemId> {
+        if skip.contains(tag) { return None; }
+        let id = d.add(kind);
+        d.set_shape(id, shape);
+        place(d, id, n);
+        let p = d.item(id).unwrap().position;
+        d.set_position(id, [p[0], p[1] + y, p[2]]);
+        n += 1.;
+        tags.insert(tag, id);
+        Some(id)
+    };
+    let Some(base) = add(&mut d, &mut tags, "base", ShapeKind::Cylinder, Shape::Cylinder { radius: 12., height: 40. }, 0.) else {
+        return Cell { d, tags, top: None };
+    };
+    let slab = Shape::Box { width: 40., height: 10., depth: 40. };
+    let combine = |d: &mut Document, tags: &mut HashMap<&'static str, ItemId>, tag: &'static str, mode, stock: ItemId, tool: Option<ItemId>| -> ItemId {
+        match tool {
+            Some(tool) if !skip.contains(tag) => {
+                let id = d.combine(mode, &[stock, tool]).unwrap();
+                tags.insert(tag, id);
+                id
+            }
+            _ => stock,
+        }
+    };
+    let top = match r {
+        Route::StockChain | Route::PatternCopy | Route::MirrorCopy | Route::FinishBetween => {
+            let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, slab, -19.);
+            if let Some(m) = maker { let p = d.item(m).unwrap().position; d.set_position(m, [p[0] + 14., p[1], p[2]]); }
+            let m = combine(&mut d, &mut tags, "M", CombineMode::Cut, base, maker);
+            match r {
+                Route::PatternCopy if !skip.contains("copy") && tags.contains_key("M") => {
+                    let id = d.pattern(m, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 2., count: 2 }).unwrap();
+                    tags.insert("copy", id);
+                    id
+                }
+                Route::MirrorCopy if !skip.contains("copy") && tags.contains_key("M") => {
+                    let id = d.mirror_with_mode(m, Plane3::Yz, 0., true, false).unwrap();
+                    tags.insert("copy", id);
+                    id
+                }
+                Route::FinishBetween if !skip.contains("finish") => {
+                    // The finish rounds the shortest edge the maker made: what the entries stand on
+                    // (the base's top rim, the maker's longest edge or a face) is the same without it.
+                    let mesh = build(&d, m).unwrap();
+                    let mk = tags.get("maker").copied();
+                    let (at, name) = (0..mesh.edge_info.len())
+                        .filter_map(|i| { let n = mesh.edge_name(i)?; mk.is_some_and(|mk| involves(&n, mk, false)).then_some((i, n)) })
+                        .min_by(|a, b| mesh.edge_info[a.0].length.total_cmp(&mesh.edge_info[b.0].length))
+                        .map(|(i, n)| (mesh.edge_info[i].middle, n))
+                        .or_else(|| edge_where(&mesh, |n| involves(n, base, false)))
+                        .unwrap();
+                    let id = d.fillet(m, 1., vec![at]).unwrap();
+                    d.set_pick_names(id, vec![Some(name)]);
+                    tags.insert("finish", id);
+                    id
+                }
+                _ => m,
+            }
+        }
+        Route::ToolBranch => {
+            let tool = add(&mut d, &mut tags, "slab", ShapeKind::Box, slab, -19.);
+            let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, Shape::Box { width: 6., height: 20., depth: 6. }, -19.);
+            let inner = tool.map(|t| combine(&mut d, &mut tags, "M", CombineMode::Cut, t, maker));
+            combine(&mut d, &mut tags, "outer", CombineMode::Cut, base, inner)
+        }
+        Route::ToolBranchTwoDeep => {
+            let wide = add(&mut d, &mut tags, "wide", ShapeKind::Box, Shape::Box { width: 40., height: 12., depth: 40. }, -20.);
+            let tool = add(&mut d, &mut tags, "slab", ShapeKind::Box, Shape::Box { width: 20., height: 20., depth: 20. }, -20.);
+            let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, Shape::Box { width: 6., height: 30., depth: 6. }, -20.);
+            let inner = tool.map(|t| combine(&mut d, &mut tags, "M", CombineMode::Cut, t, maker));
+            let middle = wide.map(|w| combine(&mut d, &mut tags, "middle", CombineMode::Cut, w, inner));
+            combine(&mut d, &mut tags, "outer", CombineMode::Cut, base, middle)
+        }
+        Route::UnionTop | Route::IntersectTop => {
+            let (mode, shape, y) = if r == Route::UnionTop {
+                (CombineMode::Union, Shape::Box { width: 10., height: 10., depth: 30. }, 22.)
+            } else {
+                (CombineMode::Intersect, Shape::Box { width: 40., height: 44., depth: 40. }, 7.)
+            };
+            let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, shape, y);
+            let m = combine(&mut d, &mut tags, "M", mode, base, maker);
+            if r == Route::IntersectTop && skip.contains("M") && !skip.contains("maker") {
+                // The Intersect left out: its operand is a part of its own, where it was.
+            }
+            m
+        }
+        Route::FilletedCutter => {
+            let maker = add(&mut d, &mut tags, "maker", ShapeKind::Box, slab, -19.);
+            let round = maker.filter(|_| !skip.contains("cutter_round")).map(|m| {
+                let mesh = build(&d, m).unwrap();
+                let (at, name) = edge_where(&mesh, |_| true).unwrap();
+                let id = d.fillet(m, 1., vec![at]).unwrap();
+                d.set_pick_names(id, vec![Some(name)]);
+                tags.insert("cutter_round", id);
+                id
+            }).or(maker);
+            combine(&mut d, &mut tags, "M", CombineMode::Cut, base, round)
+        }
+    };
+    // The part's own move and turn: a jump shows in the world. An Intersect's operand left on
+    // its own (the oracle of deleting the Intersect) stands where it stood inside it.
+    if r == Route::IntersectTop && skip.contains("M") {
+        if let Some(&m) = tags.get("maker") {
+            let own = { let i = d.item(m).unwrap(); (i.position, i.rotation) };
+            let (p, r) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
+            d.set_position(m, p);
+            d.set_rotation(m, r);
+        }
+    }
+    if d.parent_of(top).is_none() {
+        let own = { let i = d.item(top).unwrap(); (i.position, i.rotation) };
+        let (p, r) = solid_engine::compose_placements(([30., 5., -8.], [10., 30., 5.]), own);
+        d.set_position(top, p);
+        d.set_rotation(top, r);
+    }
+    Cell { d, tags, top: Some(top) }
+}
+
+/// The longest edge whose lasting name passes: the same edge in a document and in its oracle.
+fn edge_where(mesh: &Mesh, pred: impl Fn(&PickName) -> bool) -> Option<(P3, PickName)> {
+    (0..mesh.edge_info.len())
+        .filter_map(|i| { let name = mesh.edge_name(i)?; pred(&name).then_some((i, name)) })
+        .max_by(|a, b| mesh.edge_info[a.0].length.total_cmp(&mesh.edge_info[b.0].length)
+            .then(mesh.edge_info[a.0].middle[1].total_cmp(&mesh.edge_info[b.0].middle[1])))
+        .map(|(i, name)| (mesh.edge_info[i].middle, name))
+}
+
+fn flat_face_where(mesh: &Mesh, pred: impl Fn(&PickName) -> bool) -> Option<usize> {
+    (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal.is_some() && mesh.face_name(i).is_some_and(&pred))
+}
+
+/// The entry's row on the cell's top body, its references taken from a build.
+fn other_box(d: &mut Document) -> ItemId {
+    let other = d.add(ShapeKind::Box);
+    d.set_shape(other, Shape::Box { width: 80., height: 60., depth: 80. });
+    place(d, other, 9.);
+    other
+}
+
+fn entry(c: &mut Cell, e: Entry) -> Result<(), String> {
+    let mut top = c.top.ok_or("no part")?;
+    let maker = c.id("maker");
+    let made = |n: &PickName| maker.is_some_and(|m| involves(n, m, false));
+    let mut mesh = build(&c.d, top)?;
+    // A face of the maker that stands as a part of its own (an Intersect's operand left on its own).
+    if matches!(e, Entry::Attachment | Entry::PlaneSupport | Entry::Projection) && flat_face_where(&mesh, |n| made(n)).is_none() {
+        if let Some(m) = maker.filter(|&m| c.d.parent_of(m).is_none() && m != top) {
+            top = m;
+            mesh = build(&c.d, top)?;
+        }
+    }
+    let d = &mut c.d;
+    let dep = match e {
+        Entry::Stock => {
+            let base = c.tags["base"];
+            // An edge both of whose faces the base made, the one at its top where there is one: the
+            // same edge in the document and in its oracle.
+            let alone = |n: &PickName| n.faces.iter().chain(n.ends.iter().flatten()).all(|f| f.item == base);
+            // The rim away from the maker: there in the document and in its oracle alike.
+            let away = d.item(maker.unwrap_or(base)).map_or("top", |m| if m.position[1] > 0. { "bottom" } else { "top" });
+            let rim = |n: &PickName| n.faces.iter().any(|f| f.role.contains(away));
+            let (at, name) = edge_where(&mesh, |n| alone(n) && rim(n)).or_else(|| edge_where(&mesh, |n| alone(n)))
+                .ok_or("no edge of the base alone")?;
+            let id = d.fillet(top, 0.5, vec![at]).ok_or("no Fillet here")?;
+            d.set_pick_names(id, vec![Some(name)]);
+            id
+        }
+        Entry::Seed => {
+            let m = c.tags.get("M").copied().ok_or("no feature to repeat")?;
+            d.mirror_with_mode(m, Plane3::Xy, 0., true, false).ok_or("the document repeats only the last feature of a part's history")?
+        }
+        Entry::Tool => {
+            let other = other_box(d);
+            let id = d.combine(CombineMode::Cut, &[other, top]).unwrap();
+            c.tags.insert("other", other);
+            id
+        }
+        Entry::Face => {
+            let (at, name) = edge_where(&mesh, |n| made(n)).ok_or("no edge that the maker made")?;
+            let id = d.chamfer(top, 0.1, vec![at]).ok_or("no Chamfer here")?;
+            d.set_pick_names(id, vec![Some(name)]);
+            id
+        }
+        Entry::EdgeEnd => {
+            let (at, name) = edge_where(&mesh, |n| maker.is_some_and(|m| involves(n, m, true)) && !made(n))
+                .ok_or("no edge of the part ends on a face the maker made")?;
+            let id = d.chamfer(top, 0.1, vec![at]).ok_or("no Chamfer here")?;
+            d.set_pick_names(id, vec![Some(name)]);
+            id
+        }
+        Entry::Attachment | Entry::PlaneSupport => {
+            let face = flat_face_where(&mesh, |n| made(n)).ok_or("no flat face that the maker made")?;
+            let (name, grid, plane) = mesh.sketch_support(face).ok_or("the face gives no support")?;
+            if e == Entry::Attachment {
+                let s = d.add_sketch(Plane::Xy);
+                let frame = mesh.resolve_sketch_plane(&name, &grid, plane).map_err(|e| e.message)?;
+                d.attach_sketch(s, top, name, grid, plane, (frame.position, frame.rotation))?;
+                d.sketch_add(s, Outline::Rect { center: [0.5; 2], size: [2.; 2] }).ok_or("no outline")?;
+                s
+            } else {
+                d.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(PlaneFace { target: top, grid, plane }), offset: 1. }, vec![name])?
+            }
+        }
+        Entry::Projection => {
+            let s = d.add_sketch(Plane::Xy);
+            let query = d.sketch_plane_query(s).ok_or("no plane query")?;
+            let plane = MeshEngine::new().build(&query).map_err(|e| e.message)?;
+            let edge = plane.sketch_edges.iter().find(|x| x.unique && x.source == Some(top) && made(&x.name))
+                .ok_or("no edge that the maker made projects into a sketch on Front")?.clone();
+            d.edit_on_part(s, None, |d| d.convert_edges(s, std::slice::from_ref(&edge), true).map(|_| ()))?;
+            s
+        }
+        Entry::CylinderEnd => {
+            let base = c.tags["base"];
+            let face = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal.is_none()
+                && mesh.face_name(i).is_some_and(|n| involves(n, base, false))).ok_or("no round face of the base")?;
+            // A pick near the middle of the round face's height, where the drill has room.
+            let middle = mesh.face_info[face].middle;
+            let mut found = None;
+            'tries: for y in [5., 0., 10., -5.] {
+                for normal in [[1., 0., 0.], [-1., 0., 0.], [0., 0., 1.], [0., 0., -1.]] {
+                    let point = [middle[0], y, middle[2]];
+                    let Some(pick) = mesh.cylinder_hole_pick(MeshHit { part: MeshPart::Face(face as u32), point, normal }).ok().flatten() else { continue };
+                    let mut trial = Document::from_json(&d.to_json()).unwrap();
+                    let Some(h) = trial.hole_on_cylinder(top, pick.clone(), 2.) else { continue };
+                    if build(&trial, h).is_ok() && trial.build_history(top, &mut MeshEngine::new(), &|| false).is_some_and(|hb| hb.rows.get(&h).is_none_or(|r| r.failure.is_none())) {
+                        found = Some(pick);
+                        break 'tries;
+                    }
+                }
+            }
+            d.hole_on_cylinder(top, found.ok_or("no Hole on this round face has room to drill")?, 2.).ok_or("no Hole here")?
+        }
+    };
+    c.tags.insert("dep", dep);
+    Ok(())
+}
+
+/// What a person sees of every part: its volume and its bounds in the world, from its built body.
+fn parts(d: &Document) -> Result<Vec<(f64, [P3; 2])>, String> {
+    let mut out = vec![];
+    for root in d.roots().into_iter().filter(|r| r.is_body()) {
+        let history = d.build_history(root.id, &mut MeshEngine::new(), &|| false).ok_or("no history")?;
+        let mesh = match history.rows.get(&root.id).and_then(|r| r.mesh.clone()) {
+            Some(mesh) => mesh,
+            None => build(d, root.id)?,
+        };
+        // The body's vertices in the world: a bound that does not depend on the body's own frame.
+        let m = d.world_matrix(root.id);
+        let mut lo = [f64::MAX; 3];
+        let mut hi = [f64::MIN; 3];
+        for v in mesh.positions.iter() {
+            let p: P3 = std::array::from_fn(|i| f64::from(v[i]));
+            let w: P3 = std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum::<f64>() + m[i][3]);
+            for i in 0..3 { lo[i] = lo[i].min(w[i]); hi[i] = hi[i].max(w[i]); }
+        }
+        out.push((mesh.volume, [lo, hi]));
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    Ok(out)
+}
+
+/// Every row's state: what failed or waits, by name.
+fn failed(d: &Document) -> Vec<String> {
+    let mut out = vec![];
+    for root in d.roots().into_iter().filter(|r| r.is_body()) {
+        let history = d.build_history(root.id, &mut MeshEngine::new(), &|| false).unwrap();
+        for (id, row) in &history.rows {
+            if row.failure.is_some() { out.push(format!("{}: {}", d.item(*id).unwrap().name, row.reason().unwrap_or(""))); }
+        }
+    }
+    for item in d.items().iter().filter(|i| !i.is_body()) {
+        let query = if item.reference_plane().is_some() { d.reference_plane_query(item.id) } else { d.sketch_plane_query(item.id) };
+        if let Some(q) = query {
+            match MeshEngine::new().build(&q) {
+                Ok(m) if m.sketch_error.is_none() => {}
+                Ok(m) => out.push(format!("{}: {}", item.name, m.sketch_error.as_ref().map(|e| e.message.clone()).unwrap_or_default())),
+                Err(e) => out.push(format!("{}: {}", item.name, e.message)),
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+fn close(a: &[(f64, [P3; 2])], b: &[(f64, [P3; 2])]) -> bool {
+    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| (x.0 - y.0).abs() <= 1e-6 * x.0.abs().max(1.)
+        && x.1.iter().flatten().zip(y.1.iter().flatten()).all(|(p, q)| (p - q).abs() < 1e-3))
+}
+
+/// The tags that go, by hand, for each position: never read from the planner.
+fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>, &'static str), String> {
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    let copies = matches!(r, Route::PatternCopy | Route::MirrorCopy);
+    let cutter = |out: &mut Vec<&'static str>| {
+        out.push("maker");
+        if r == Route::FilletedCutter { out.push("cutter_round"); }
+    };
+    Ok(match p {
+        Position::StoodOn if r == Route::IntersectTop => {
+            // An Intersect's operand stays, a part of its own where it was; what stood on its
+            // faces stands on it.
+            let mut out = vec!["M"];
+            if matches!(e, Entry::Seed | Entry::CylinderEnd) { out.push("dep"); }
+            (out, "M")
+        }
+        Position::StoodOn | Position::Maker => {
+            let mut out = vec!["M"];
+            cutter(&mut out);
+            if copies { out.push("copy"); }
+            if breaks { out.push("dep"); }
+            (out, "M")
+        }
+        Position::Standing => {
+            let mut out = vec!["dep"];
+            if e == Entry::Tool {
+                // A Cut takes its tool with it: here, the whole route's part.
+                out.extend(c.tags.keys().copied().filter(|t| *t != "dep" && *t != "other"));
+            }
+            (out, "dep")
+        }
+        Position::Between => {
+            let between = match r {
+                Route::FinishBetween => "finish",
+                Route::ToolBranch | Route::ToolBranchTwoDeep => "outer",
+                _ => return Err("this route has no row between".into()),
+            };
+            let mut out = vec![between];
+            if between == "outer" {
+                // The outer Cut takes its tool branch, maker and all.
+                out.extend(["M", "maker", "slab", "middle", "wide"].into_iter().filter(|t| c.tags.contains_key(t)));
+                if breaks { out.push("dep"); }
+            } else if e == Entry::CylinderEnd {
+                out.push("dep");
+            }
+            (out, between)
+        }
+    })
+}
+
+/// One cell and one answer: Ok(true) when it ran, Ok(false) when the answer is not offered.
+fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
+    let mut c = route(r, &HashSet::new());
+    entry(&mut c, e).map_err(|why| format!("cannot be built: {why}"))?;
+    let (gone_tags, delete_tag) = goes(r, e, p, &c).map_err(|why| format!("cannot be built: {why}"))?;
+    let delete_tag = if p == Position::Maker { "maker" } else { delete_tag };
+    let Some(delete) = c.id(delete_tag) else { return Err("cannot be built: no such row on this route".into()) };
+    let label = format!("{e:?} by {r:?}, {p:?}, {a:?}");
+    if a == Answer::Cancel {
+        let bytes = c.d.to_json();
+        c.d.delete_plan(&[delete], &HashSet::new())?;
+        return if c.d.to_json() == bytes { Ok(true) } else { Err(format!("{label}: Cancel changed the file")) };
+    }
+    // A cell is a real document: every row builds before the delete.
+    let before_failed = failed(&c.d);
+    if !before_failed.is_empty() { return Err(format!("{label}: before the delete {before_failed:?} fail")); }
+    let names: HashMap<ItemId, String> = c.d.items().iter().map(|i| (i.id, i.name.clone())).collect();
+    let bytes = c.d.to_json();
+    let plan = c.d.delete_plan(&[delete], &HashSet::new())?;
+    let mut gone: HashSet<&'static str> = gone_tags.into_iter().collect();
+    let receipt = match a {
+        Answer::Cancel => { if c.d.to_json() != bytes { return Err(format!("{label}: Cancel changed the file")); } return Ok(true); }
+        Answer::Only => {
+            if plan.alone_label().is_none() { return Ok(false); }
+            // What stood on the row stays, to fail and be repaired.
+            gone.remove("dep");
+            c.d.delete_rows(&[delete], &HashSet::new()).map(|r| r.1)?
+        }
+        Answer::All if plan.asks() => c.d.delete_planned(&plan).map(|r| r.1)?,
+        Answer::All => c.d.delete_unasked(&[delete], &HashSet::new()).map(|r| r.1)?,
+    };
+    let mut faults = vec![];
+    // The rows present.
+    for (tag, id) in &c.tags {
+        let present = c.d.item(*id).is_some();
+        if gone.contains(tag) == present {
+            faults.push(format!("{} ({tag}) {}", names[id], if present { "stays, but goes by the table" } else { "went, but stays by the table" }));
+        }
+    }
+    // The words: the receipt or the bar names every row that went.
+    for id in names.keys().filter(|id| c.d.item(**id).is_none()) {
+        let words = if plan.asks() && a == Answer::All { plan.question().to_string() + " " + &receipt } else { receipt.clone() };
+        if !words.contains(names[id].as_str()) { faults.push(format!("{} went unnamed (\"{receipt}\")", names[id])); }
+    }
+    // What was built: each part's volume and place in the world against the oracle, the same
+    // document built without what went (and without what stood on it, for "only").
+    let mut skip = gone.clone();
+    if a == Answer::Only { skip.insert("dep"); }
+    let mut oracle = route(r, &skip);
+    if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
+    else if e == Entry::Tool { other_box(&mut oracle.d); }
+    match (parts(&c.d), parts(&oracle.d)) {
+        (Ok(now), Ok(expected)) => if !close(&now, &expected) { faults.push(format!("parts {now:?}, by the oracle {expected:?}")); },
+        (now, expected) => faults.push(format!("parts {now:?} / oracle {expected:?}")),
+    }
+    // Each row's state: after "all" nothing fails; after "only" the row that stood on what went
+    // fails, and nothing else.
+    let now_failed = failed(&c.d);
+    // A Chamfer on an edge where the Intersect met its operand has no edge left: it fails, as
+    // what merely comes later does (N-050).
+    let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd);
+    let allowed: Vec<_> = if a == Answer::Only || lost_edge { c.id("dep").map(|id| names[&id].clone()).into_iter().collect() } else { vec![] };
+    if now_failed.iter().any(|n| !allowed.iter().any(|a| n.starts_with(&format!("{a}:")))) { faults.push(format!("after the delete {now_failed:?} fail")); }
+    // The same bytes after one Undo.
+    if !c.d.undo() || c.d.to_json() != bytes { faults.push("Undo does not give the same bytes".into()); }
+    if faults.is_empty() { Ok(true) } else { Err(format!("{label}: {}", faults.join("; "))) }
+}
+
+/// An owner of sketches deleted, and a row deleted with its own sketch, beside a route's part.
+fn owners() -> Vec<Result<(), String>> {
+    let mut out = vec![];
+    for owner in ["Loft", "Sweep", "Extrude with its own sketch selected"] {
+        let mut c = route(Route::StockChain, &HashSet::new());
+        let before = parts(&c.d);
+        let d = &mut c.d;
+        let low = d.add_sketch_placed(Plane::Xz, [80., 0., 0.], [0.; 3]).unwrap();
+        d.sketch_add(low, Outline::Rect { center: [0.; 2], size: [6.; 2] }).unwrap();
+        let (row, select) = match owner {
+            "Loft" => {
+                let high = d.add_sketch_placed(Plane::Xz, [80., 10., 0.], [0.; 3]).unwrap();
+                d.sketch_add(high, Outline::Rect { center: [0.; 2], size: [3.; 2] }).unwrap();
+                let id = d.loft(&[low, high]).unwrap();
+                (id, vec![id])
+            }
+            "Sweep" => {
+                let path = d.add_sketch_placed(Plane::Xy, [80., 0., 0.], [0.; 3]).unwrap();
+                d.sketch_add_path(path, [0., 0.], &[solid_engine::Segment::Line { to: [0., 10.] }], &[]).unwrap();
+                match d.sweep(low, path) {
+                    Ok(id) => (id, vec![id]),
+                    Err(why) => { out.push(Err(format!("cannot be built: Sweep: {why}"))); continue; }
+                }
+            }
+            _ => {
+                let id = d.extrude(low, 4.).unwrap();
+                (id, vec![low, id])
+            }
+        };
+        let names: Vec<_> = d.items().iter().filter(|i| d.parent_of(i.id) == Some(row) || i.id == row).map(|i| i.name.clone()).collect();
+        let bytes = d.to_json();
+        let plan = d.delete_plan(&select, &Default::default()).unwrap();
+        let receipt = if plan.asks() { d.delete_planned(&plan).map(|r| r.1) } else { d.delete_unasked(&select, &Default::default()).map(|r| r.1) };
+        let mut faults = vec![];
+        match receipt {
+            Err(why) => faults.push(format!("refused: {why}")),
+            Ok(receipt) => {
+                for n in &names { if !receipt.contains(n.as_str()) { faults.push(format!("{n} went unnamed (\"{receipt}\")")); } }
+                if d.items().iter().any(|i| names.contains(&i.name)) { faults.push("a row of it stays".into()); }
+            }
+        }
+        if parts(d) != before { faults.push("the route's part changed".into()); }
+        if !d.undo() || d.to_json() != bytes { faults.push("Undo does not give the same bytes".into()); }
+        out.push(if faults.is_empty() { Ok(()) } else { Err(format!("{owner}: {}", faults.join("; "))) });
+    }
+    out
+}
+
+#[test]
+#[ignore = "in work: the Stock cells' oracle rounds the other rim (7 cells); the mutations are not yet run (delete_table_mutations.md)"]
+fn the_table_by_every_route_on_real_documents() {
+    let (mut ran, mut answers, mut not_built, mut faults) = (0, 0, vec![], vec![]);
+    // Routes are paired where one varies the other (a tool branch one or two deep, a Pattern's
+    // or a Mirror's copy, a Union or an Intersect on top): each pair takes the entries in turn.
+    let pairs: [&[Route]; 6] = [&[Route::StockChain], &[Route::ToolBranch, Route::ToolBranchTwoDeep], &[Route::PatternCopy, Route::MirrorCopy],
+        &[Route::FinishBetween], &[Route::UnionTop, Route::IntersectTop], &[Route::FilletedCutter]];
+    for pair in pairs {
+        for (k, e) in ENTRIES.into_iter().enumerate() {
+            let r = pair[k % pair.len()];
+            for p in POSITIONS {
+                let mut real = false;
+                for a in ANSWERS {
+                    // DELETE_TABLE_CELLS=<words> runs only the cells whose label has them (for the
+                    // mutations' runs); the table's acceptance runs all.
+                    let label = format!("{e:?} by {r:?}, {p:?}, {a:?}");
+                    if std::env::var("DELETE_TABLE_CELLS").is_ok_and(|w| !w.split('|').any(|w| label.contains(w))) { continue; }
+                    match run(r, e, p, a) {
+                        Ok(true) => { answers += 1; real = true; }
+                        Ok(false) => {}
+                        Err(why) if why.starts_with("cannot be built") => { not_built.push(format!("{e:?} by {r:?}, {p:?}: {why}")); break; }
+                        Err(why) => { faults.push(why); real = true; }
+                    }
+                }
+                if real { ran += 1; }
+            }
+        }
+    }
+    for result in owners() {
+        match result {
+            Ok(()) => { ran += 1; answers += 1; }
+            Err(why) if why.starts_with("cannot be built") => not_built.push(why),
+            Err(why) => faults.push(why),
+        }
+    }
+    let cells = 6 * ENTRIES.len() * POSITIONS.len() + 3;
+    assert_eq!(ROUTES.len(), 9, "a new route goes into a pair");
+    println!("{cells} cells: {ran} real ({answers} answers), {} cannot be built:", not_built.len());
+    for why in &not_built { println!("  {why}"); }
+    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+}
+
