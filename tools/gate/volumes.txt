@@ -3,7 +3,7 @@
 # "ran out of time": the exact build ran out of the app's CPU allowance (120 s). Not compared while it still does.
 crates/model/tests/fixtures/bracket-slots.solid | Cut 1 #11 | exact | 94200.398495 mm3 | 34806.0309 mm2 | 17 faces | 35 edges
 crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942336 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
-crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15 | failed: makes nothing: none of its 4 copies cuts: the first, Hole copy 5, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15 | failed: makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
 crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
 crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15 | exact | 61755.921458 mm3 | 36645.7768 mm2 | 56 faces | 102 edges
 crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13 | exact | 21954.234547 mm3 | 5722.1272 mm2 | 33 faces | 71 edges

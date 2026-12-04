@@ -863,9 +863,8 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
         diameter: 1.,
         depth: None,
     };
-    // Beside the part the copy does not land; below its face it would begin inside the part
-    // (`hole_copies::begins`). Each says so, with what can be done.
-    for (copy, words) in [(top(20., 5.), "Hole copy 2 does not land on the part."), (top(2., 2.), "Hole copy 2 begins inside the part")] {
+    // Beside the part the copy does not land, and says so, with what can be done.
+    for (copy, words) in [(top(20., 5.), "Hole copy 2 does not land on the part.")] {
         for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
             let message = engine.build(&recipe(copy)).unwrap_err().message;
             assert!(message.starts_with(words), "{message}");
@@ -873,13 +872,16 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
             assert!(!message.contains("Pick it again") && !message.contains("off the body"), "{message}");
         }
     }
-    // Above it the copy begins in the air, its seed's drill moved, and goes through (the
-    // ruling on hole3's review): both drills take 10 deep of radius 0.5.
-    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
-        let built = engine.build(&recipe(top(2., 8.))).unwrap();
-        if built.exact {
-            let hand = 1000. - 2. * std::f64::consts::PI * 0.25 * 10.;
-            assert!((built.volume - hand).abs() < 1e-6, "{} against {hand}", built.volume);
+    // Below its seed's face or above it, the copy is on that face (the ruling on hole3's third
+    // review): it begins where its axis meets the face and goes through. Both drills take 10
+    // deep of radius 0.5.
+    for copy in [top(2., 2.), top(2., 8.)] {
+        for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+            let built = engine.build(&recipe(copy)).unwrap();
+            if built.exact {
+                let hand = 1000. - 2. * std::f64::consts::PI * 0.25 * 10.;
+                assert!((built.volume - hand).abs() < 1e-6, "{} against {hand}", built.volume);
+            }
         }
     }
     // A copy that lands still builds.

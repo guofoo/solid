@@ -1060,7 +1060,7 @@ fn land(
                         }
                     };
                     if removes {
-                        words.push((i, crate::LeftOutKind::InMaterial, crate::hole_copies::begins_words(crate::LeftOutKind::InMaterial)));
+                        words.push((i, crate::LeftOutKind::InMaterial, crate::hole_copies::inside_words(&mesh, begin, normal)));
                     } else {
                         let (kind, reason) = crate::hole_copies::describe(&mesh, begin, drill, radius, false);
                         words.push((i, kind, format!("{reason}{}", crate::hole_copies::NOTHING)));

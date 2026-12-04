@@ -352,10 +352,14 @@ check and one more hour of the reviewer.
   its point is over (N-083), while a pattern's or mirror's copy is the seed's hole moved, its
   depth measured from the seed's level; so over a step 1 mm lower, Blind 6 is 6 deep at a
   point of a sketch and 5 deep in material for a copy.
-- A copy left out because it lands in a hole that is already there says so ("lands in the wall
-  of ... and removes nothing"), even where a face above it would also have it begin inside
-  the part: the designer's cover (Mirror 3 of its four countersunk holes) said "begins inside
-  the part".
+- A copy left out is given the reason it has: one whose drill would remove nothing says so
+  first, and one that would cut from inside the part names the face over it along its axis
+  ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
+  countersunk holes across the top of the plate they are in: each copy stands on a hole that
+  is there, facing up, and its drill would go up into the air beside the corner boss. The row
+  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
+  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
+  the seed's".
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under

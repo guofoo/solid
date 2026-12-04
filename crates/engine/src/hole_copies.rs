@@ -148,6 +148,26 @@ pub(crate) fn triangle_hits(triangles: impl Iterator<Item = [P3; 3]>, p: P3, n: 
     }).collect()
 }
 
+/// The words for a copy that begins inside the part, naming the face over it along its axis
+/// (`n`, out of the part at the seed's face): the face it would have had to come through.
+pub(crate) fn inside_words(mesh: &Mesh, begin: P3, n: P3) -> String {
+    let over = mesh.face_triangles().filter_map(|(face, [a, b, c])| {
+        let normal = cross(sub(b, a), sub(c, a));
+        let denom = dot(normal, n);
+        if denom <= 0. { return None; }
+        let t = dot(normal, sub(a, begin)) / denom;
+        if !(t > ON_FACE) { return None; }
+        let hit: P3 = std::array::from_fn(|i| begin[i] + t * n[i]);
+        let scale = dot(normal, normal);
+        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| dot(cross(sub(y, x), sub(hit, x)), normal) >= -1e-12 * scale)
+            .then_some((t, face))
+    }).min_by(|a, b| a.0.total_cmp(&b.0));
+    match over.and_then(|(_, face)| mesh.face_description(face as usize).filter(|d| !d.is_empty())) {
+        Some(name) => format!("begins inside the part, under {name} along its axis, where a drill cannot begin: it is left out"),
+        None => begins_words(LeftOutKind::InMaterial),
+    }
+}
+
 /// The words for a copy left out by where it begins.
 pub(crate) fn begins_words(kind: LeftOutKind) -> String {
     match kind {
@@ -196,11 +216,14 @@ pub(crate) fn drill_solid(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length
     let [lo, hi] = bounds(mesh);
     let (center, height): (P3, f64) = match length {
         Some(d) => (std::array::from_fn(|i| begin[i] + drill[i] * d / 2.), d),
+        // Through All: from its beginning, forward, past the stock's far side; never back
+        // into what is behind its beginning.
         None => {
-            let middle: P3 = std::array::from_fn(|i| (lo[i] + hi[i]) / 2.);
-            let t = dot(sub(middle, begin), drill);
-            let span = (0..3).map(|i| (hi[i] - lo[i]).powi(2)).sum::<f64>().sqrt() + 2.;
-            (std::array::from_fn(|i| begin[i] + drill[i] * t), 2. * span)
+            let far = (0..8).map(|k: usize| {
+                let corner: P3 = std::array::from_fn(|i| if k >> i & 1 == 1 { hi[i] } else { lo[i] });
+                dot(sub(corner, begin), drill)
+            }).fold(0., f64::max) + 1.;
+            (std::array::from_fn(|i| begin[i] + drill[i] * far / 2.), far)
         }
     };
     let (u, w) = perpendicular(drill);
