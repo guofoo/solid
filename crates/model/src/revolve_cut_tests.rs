@@ -244,3 +244,66 @@ fn a_sketch_turned_about_a_fresh_axis_can_be_edited_at_once_and_keeps_its_ids_th
         assert_eq!(saved_ids(&opened, sketch), ids, "{command} {axis:?}: saved and opened");
     }
 }
+
+mod references {
+    //! Review K, R1: a cut cuts the part its profile meets; what the sketch refers to only
+    //! breaks a tie. Two boxes 20 wide, A at x = 0 and B at x = 100 (or 30); a sketch on Front.
+    use super::*;
+    use solid_engine::{Constraint, Mesh, ProjectedCurve, ProjectedEdge};
+
+    fn boxed(d: &mut Document, x: f64) -> ItemId {
+        let b = d.add(ShapeKind::Box);
+        d.set_shape(b, Shape::Box { width: 20., height: 10., depth: 10. });
+        d.set_position(b, [x, 0., 0.]);
+        b
+    }
+    /// Dimension corner `point` of the profile from the projection of `part`'s edge at x = `edge`.
+    fn refer(d: &mut Document, s: ItemId, part: ItemId, edge: f64, point: u32, gap: f64) {
+        let mesh: std::sync::Arc<Mesh> = MeshEngine::new().build(&d.sketch_plane_query(s).unwrap()).unwrap();
+        let e: ProjectedEdge = mesh.sketch_edges.iter().find(|e| e.unique && e.source == Some(part)
+            && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if (a[0] - edge).abs() < 1e-6 && (b[0] - edge).abs() < 1e-6)).cloned().unwrap();
+        d.edit_on_part(s, None, |d| {
+            let curve = d.convert_edges(s, std::slice::from_ref(&e), true)?[0];
+            d.sketch_constrain(s, Constraint::DistanceToLine(point, curve, gap))
+        }).unwrap();
+    }
+    fn outcome(d: &mut Document, s: ItemId, command: &str) -> Result<ItemId, String> {
+        let draft = d.draft_cut(command, &[s], None)?;
+        let draft = if command == "Revolve Cut" { draft.with_turn(RevolveAxis::Vertical, 90.)? } else { draft };
+        let edit = draft.build(&mut MeshEngine::new(), &|| false).map_err(|e| e.message)?;
+        let (cut, _) = d.commit_extrusion(edit)?;
+        Ok(d.inputs_of(cut)[0].id)
+    }
+
+    #[test]
+    fn the_part_the_profile_meets_is_cut_and_a_reference_only_breaks_a_tie() {
+        // (case, B's x, profile centre and width, references to A and to B, the part, or the refusal's start)
+        let cases: [(&str, f64, [f64; 3], bool, bool, Result<char, &str>); 6] = [
+            ("over B, refers to A", 100., [100., 0., 4.], true, false, Ok('B')),
+            ("over A and B, refers to A", 30., [15., 0., 24.], true, false, Ok('A')),
+            ("over A and B, refers to both", 30., [15., 0., 24.], true, true, Err("The cut meets Part 1, Part 2. Shift-select the part to cut and press")),
+            ("over A and B, refers to neither", 30., [15., 0., 24.], false, false, Err("The cut meets Part 1, Part 2. Shift-select the part to cut and press")),
+            ("over nothing, refers to A", 100., [200., 0., 4.], true, false, Err("The cut")),
+            ("over B, refers to nothing", 100., [100., 0., 4.], false, false, Ok('B')),
+        ];
+        for command in ["Extrude Cut", "Revolve Cut"] {
+            for (case, bx, [cx, cy, w], to_a, to_b, expected) in cases {
+                let mut d = Document::new();
+                let a = boxed(&mut d, 0.);
+                let b = boxed(&mut d, bx);
+                let s = d.add_sketch(Plane::Xy);
+                // Revolve Cut turns the profile a quarter about the Vertical axis: keep it off
+                // the axis, on the same side, so that it sweeps the same parts.
+                d.try_sketch_add(s, Outline::Rect { center: [cx, cy], size: [w, 4.] }).unwrap();
+                if to_a { refer(&mut d, s, a, 10., 1, (cx - w / 2. - 10.).abs().max(1.)); }
+                if to_b { refer(&mut d, s, b, bx + 10., 2, (bx + 10. - (cx + w / 2.)).abs().max(1.)); }
+                let got = outcome(&mut d, s, command);
+                match expected {
+                    Ok(part) => assert_eq!(got, Ok(if part == 'A' { a } else { b }), "{command}: {case}"),
+                    Err(start) => assert!(got.as_ref().is_err_and(|m| m.starts_with(start)), "{command}: {case}: {got:?}"),
+                }
+                if let Err(message) = &got { assert!(!message.contains("Move the sketch onto the body") || !to_a || cx != 100., "{command}: {case}: {message}"); }
+            }
+        }
+    }
+}

@@ -607,14 +607,22 @@ impl Document {
     /// outline ids, and each sketch's point, curve and constraint ids). The one way a
     /// transaction prepared aside is committed, so that no allocator is left behind (review I3,
     /// finding 8: a Revolve Cut's new Horizontal guide left the sketch's ids behind).
-    pub(crate) fn adopt_staged(&mut self, staged: Document) {
+    pub(crate) fn adopt_staged(&mut self, mut staged: Document) {
         self.record();
-        self.items = staged.items;
+        self.items = std::mem::take(&mut staged.items);
+        self.adopt_allocators(staged);
+        self.structure_changed();
+    }
+
+    /// Every allocator of a staged copy: what [`Document::adopt_staged`] takes with the rows,
+    /// and what an edit that commits its one changed row by itself takes after it
+    /// (`edit_on_part`, whose row goes through `change` for a sketch's motion and a Revolve's
+    /// touching check, which a whole-row commit would skip).
+    pub(crate) fn adopt_allocators(&mut self, staged: Document) {
         self.part_numbers = staged.part_numbers;
-        self.next_id = staged.next_id;
+        self.next_id = self.next_id.max(staged.next_id);
         self.next_outline_id = staged.next_outline_id;
         self.sketch_ids = staged.sketch_ids;
-        self.structure_changed();
     }
 
     /// Read previously committed values for the same driving dimension.

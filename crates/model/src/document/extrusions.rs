@@ -15,6 +15,9 @@ pub struct DraftExtrusion {
     depth: f64,
     /// A Revolve Cut: the sketch turned about this axis by this angle instead of extruded.
     turn: Option<(crate::RevolveAxis, f64)>,
+    /// Parts the sketch refers to: among several parts the profile meets, the one of these
+    /// that it meets is cut. They never choose a part the profile does not meet (N-093).
+    preferred: Vec<ItemId>,
     omitted: HashSet<ItemId>,
 }
 
@@ -82,23 +85,26 @@ impl DraftExtrusion {
         }
         let mut matches = Vec::new();
         let mut unverified = Vec::new();
-        let mut prepared = None;
         for &stock in &self.stocks {
             if stop() { return Err(error("Build cancelled.")); }
             let name = || self.document.part_name(stock).unwrap_or_else(|| self.document.item(stock).unwrap().name.clone());
             match self.build_on(stock, engine, stop, true) {
-                Ok(Some(cut)) if cut.mesh.exact => {
-                    matches.push(name());
-                    if prepared.is_none() { prepared = Some(cut); }
-                }
+                Ok(Some(cut)) if cut.mesh.exact => matches.push((stock, name(), cut)),
                 Ok(None) => {}
                 _ => unverified.push(name()),
             }
         }
         if stop() { return Err(error("Build cancelled.")); }
-        if matches.len() > 1 {
-            return Err(error(format!("The cut meets {}. Shift-select the part to cut and press {} again.", matches.join(", "), self.command())));
+        if matches.len() > 1 && unverified.is_empty() {
+            // A tie between parts the profile meets is broken by the one the sketch refers to.
+            let named: Vec<_> = matches.iter().enumerate().filter(|(_, m)| self.preferred.contains(&m.0)).map(|(i, _)| i).collect();
+            if let [only] = named[..] { return Ok(matches.swap_remove(only).2); }
         }
+        if matches.len() > 1 {
+            let names: Vec<_> = matches.iter().map(|m| m.1.as_str()).collect();
+            return Err(error(format!("The cut meets {}. Shift-select the part to cut and press {} again.", names.join(", "), self.command())));
+        }
+        let prepared = matches.pop().map(|m| m.2);
         if !unverified.is_empty() {
             return Err(error(format!("Solid could not check whether the cut meets {}. Shift-select the part to cut and press {} again.", unverified.join(", "), self.command())));
         }
@@ -233,7 +239,7 @@ impl Document {
         self.check_wrap(stock, sketch, true)?;
         if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
         Ok(DraftExtrusion {
-            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
+            revision: self.revision(), document: self.build_snapshot(), stocks: vec![stock], sketch, mode, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, preferred: Vec::new(), omitted: HashSet::new(),
         })
     }
 
@@ -252,15 +258,9 @@ impl Document {
         }.filter(|&id| self.item(id).and_then(Item::sketch).is_some_and(|s| s.has_closed_profile()) && self.parent_of(id).is_none());
         let draft = match profile {
             Some(sketch) if self.sketch_stock(sketch).is_none() => {
+                // The part the profile meets; what the sketch refers to only breaks a tie.
                 let parts = self.referenced_parts(sketch);
-                match (rolled_stock, parts.as_slice()) {
-                    (None, &[part]) => self.draft_extrusion(CombineMode::Cut, part, sketch),
-                    (None, [_, _, ..]) => Ok(DraftExtrusion {
-                        revision: self.revision(), document: self.build_snapshot(), stocks: parts, sketch,
-                        mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
-                    }),
-                    _ => self.draft_automatic_cut(sketch, rolled_stock),
-                }
+                self.draft_automatic_cut(sketch, rolled_stock).map(|mut draft| { draft.preferred = parts; draft })
             }
             _ => match self.extrusion_inputs(CombineMode::Cut, selection, rolled_stock)? {
                 Some((sketch, stock)) => self.draft_extrusion(CombineMode::Cut, stock, sketch),
@@ -294,7 +294,7 @@ impl Document {
         }
         Ok(DraftExtrusion {
             revision: self.revision(), document: self.build_snapshot(), stocks, sketch,
-            mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, omitted: HashSet::new(),
+            mode: CombineMode::Cut, depth: DEFAULT_EXTRUSION_DEPTH, turn: None, preferred: Vec::new(), omitted: HashSet::new(),
         })
     }
 

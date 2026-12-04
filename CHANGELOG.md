@@ -6,8 +6,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - **Revolve Cut and Extrude Cut choose their part by one rule**: a part Shift-selected with
   the sketch; else the part the sketch belongs to (a face, a plane made from the part, a
-  "(fixed)" sketch's part); else the part whose edges the sketch refers to; else the one
-  part the cut meets. A groove sketched on Front over a sheave, with a line taken from the
+  "(fixed)" sketch's part); else the part the profile meets. Where it meets several, the one
+  of them whose edges the sketch refers to, if only one is; otherwise both commands ask for
+  the part to be Shift-selected. A rectangle over one box dimensioned from a neighbouring
+  box's edge cuts the box it is over. A groove sketched on Front over a sheave, with a line taken from the
   sheave's rim, is now cut by Revolve Cut pressed in the open sketch or with the sketch
   selected; until now it was refused unless the part was Shift-selected too. Where it
   meets two parts, both commands say so and ask for the part in the same words.
