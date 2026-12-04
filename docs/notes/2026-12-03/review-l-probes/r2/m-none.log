@@ -1,0 +1,56 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.50s
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 2 tests
+Solid Circular4 Blind: Built(50608.89886695574, []) (hand Built(50608.89828153351, [])): 
+[brep] the faces' names: tessellating face 0: 2 of 2 boundary edges did not survive triangulation; the entities are listed without them
+Solid Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+[brep] the faces' names: tessellating face 2: 2 of 68 boundary edges did not survive triangulation; the entities are listed without them
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+Solid Circular4 Next: Built(50356.44700588517, []) (hand Built(50356.4466794865, [])): 
+Solid Mirror Blind: Built(50829.88945119493, []) (hand Built(50829.88945118382, [])): 
+Solid Mirror ThroughAll: Built(50703.66365019739, []) (hand Built(50703.66365016032, [])): 
+Solid Mirror Next: Built(50703.66365015595, []) (hand Built(50703.66365016032, [])): 
+Solid AlongAxis(10.0, 2) Blind: Built(50829.889451194904, []) (hand Built(50829.88945118382, [])): 
+Solid AlongAxis(10.0, 2) ThroughAll: Built(50356.44667952851, []) (hand Built(50356.4466794865, [])): 
+Solid AlongAxis(10.0, 2) Next: Built(50703.663650240196, []) (hand Built(50703.66365016032, [])): 
+LargerHole Circular4 Blind: Built(50364.16445878421, [InVoid]) (hand Built(50364.16387338992, [InVoid])): lands in the wall of Hole 1 and removes nothing
+LargerHole Circular4 ThroughAll: Built(50174.82549941173, []) (hand Built(50174.82517185467, [])): 
+LargerHole Circular4 Next: Built(50174.825498841725, [InVoid]) (hand Built(50174.82517185467, [InVoid])): lands in the wall of Hole 1, and from there Up to Next finds no void to stop in: it removes nothing
+LargerHole Mirror Blind: Fails("", 50585.155043023464) (hand Fails("lands in the wall of Hole 1", 50585.15504304024)): makes nothing: its copy, Hole copy 2, lands in the wall of Hole 1 and removes nothing
+LargerHole Mirror ThroughAll: Built(50522.04214255136, []) (hand Built(50522.04214252849, [])): 
+LargerHole Mirror Next: Fails("", 50522.04214254609) (hand Fails("lands in the wall of Hole 1", 50522.04214252849)): makes nothing: its copy, Hole copy 2, lands in the wall of Hole 1, and from there Up to Next finds no void to stop in: it removes nothing
+Pocket Circular4 Blind: Built(50581.13611836787, []) (hand Built(50581.13553285715, [])): 
+Pocket Circular4 ThroughAll: Built(50328.68425843367, []) (hand Built(50328.68393081014, [])): 
+Pocket Circular4 Next: Built(50328.684257298104, []) (hand Built(50328.68393081014, [])): 
+Pocket Mirror Blind: Built(50802.12670260712, []) (hand Built(50802.12670250747, [])): 
+Pocket Mirror ThroughAll: Built(50675.9009015733, []) (hand Built(50675.90090148396, [])): 
+Pocket Mirror Next: Built(50675.90090156899, []) (hand Built(50675.90090148396, [])): 
+SmallerHole Circular4 Blind: Built(50594.72238083382, []) (hand Built(50594.721795442725, [])): 
+SmallerHole Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+SmallerHole Circular4 Next: Built(50490.763721544965, [PartlyInVoid]) (hand Built(50490.763395108545, [PartlyInVoid])): would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face
+SmallerHole Mirror Blind: Built(50815.71296507306, []) (hand Built(50815.712965093044, [])): 
+SmallerHole Mirror ThroughAll: Built(50703.66365019739, []) (hand Built(50703.66365016032, [])): 
+SmallerHole Mirror Next: Fails("", 50837.9803658158) (hand Fails("would cut, but is left out", 50837.980365782365)): makes nothing: its copy, Hole copy 2, would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face
+OffPart AlongAxis(30.0, 2) Blind: Fails("", 50940.38503602554) (hand Fails("lands off the part", 50940.385036008985)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) ThroughAll: Fails("", 50703.66365019227) (hand Fails("lands off the part", 50703.66365016032)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) Next: Fails("", 50877.27213554816) (hand Fails("lands off the part", 50877.27213549723)): makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Blind: Built(50829.88945119473, [OffPart]) (hand Built(50829.88945118382, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) ThroughAll: Built(50356.44667952849, [OffPart]) (hand Built(50356.4466794865, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Next: Built(50703.66365024011, [OffPart]) (hand Built(50703.66365016032, [OffPart])): lands off the part and removes nothing: check the pattern's spacing, count or plane
+NoGap AlongAxis(20.0, 2) Blind: Built(57113.074758383744, []) (hand Built(57113.074758363415, [])): 
+test every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule has been running for over 60 seconds
+NoGap AlongAxis(20.0, 2) ThroughAll: Built(56364.07950328869, []) (hand Built(56364.079503222, [])): 
+NoGap AlongAxis(20.0, 2) Next: Fails("", 57160.45744273717) (hand Fails("finds no void to stop in", 57160.45744267682)): makes nothing: its copy, Hole copy 2, finds no void to stop in: Up to Next would go through the part
+OnSeed MirrorOnSeed Blind: Built(50940.38503602554, []) (hand Built(50940.385036008985, [])): 
+OnSeed MirrorOnSeed ThroughAll: Built(50703.66365019227, []) (hand Built(50703.66365016032, [])): 
+OnSeed MirrorOnSeed Next: Built(50877.27213554816, []) (hand Built(50877.27213549723, [])): 
+test every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.07s
+
+real 75.19
+user 102.61
+sys 1.61

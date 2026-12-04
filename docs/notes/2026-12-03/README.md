@@ -393,6 +393,40 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   suite and every demo are run on the merged tree by the architect (five engineers each
   running everything put the machine at a load of 34 and timed out two tests).
 
+## State at 02:50 on 2026-12-04: fourteen pieces of v0.34.1 on `main`, three out
+
+- **The owner asked for a review of all the work** (23:40): `architect-review-of-the-work-so-far.md`,
+  decision N-103 (a repair is done when its test fails with the repair taken out; one new
+  command at a time; three updates to the architecture ahead of any new command; a fresh
+  engineer after the third round on one class).
+- **On `main`, each reviewed on its branch before its merge** (after the three merged
+  before the rule, which were reviewed on `main`): `digits3`, `delete3`, `fixh3`; `fixh4`
+  (22:39), `edges3` (22:57), `sketch8a` (23:31), `ties3` (00:03), `revcut2` and `edges4`
+  (00:04), `words6` (00:39), `draft2` (02:27), `digits4a` (02:38: the Right plane's frame
+  as a half turn), `delete4` (02:50: the table that holds Delete's class). The whole suite
+  on the tree with the first eleven: 2,140 passed, 0 failed (00:39).
+- **Reviews so far under N-101**: nineteen, by two Claude reviewers who wrote none of
+  the code (`review-k-repairs-before-merge.md`; `review-l-*.md`); ten sent the work
+  back. What they stopped: a loss of work in Edges; a regression in Revolve Cut that came
+  from the architect's ruling; a wrong part in the ties; a hollow table for Delete; a
+  regression in Edges' follow-up; a table of 24 minutes and a draft dropped by an
+  unrelated control; a repair of the Right plane at one kind of solid only; an estimate
+  that wrote "about 25000" for 23,702 and then "about 380" for 366; a pattern that left out
+  a copy that would cut.
+- **Out, three**: `hole3` (a new Claude engineer; third round, in review L); the estimate
+  for bodies built from triangles (`digits4`, a fresh engineer from `rulings/facets-brief.md`;
+  second round: the inside of a Shell); `delete6` (the fresh engineer who finished the
+  table: the blind spot of a Hole moved inside its part).
+- **Fresh engineers (N-103)** took over Delete's table after five rounds and the digits
+  after four: each finished in about an hour what had stalled.
+- **Then**: a release check run alone on the gate worktree; one hour of a reviewer on the
+  merged whole; the tag `v0.34.1`; the ninth by-hand session; the eighth grade.
+- For the owner: four known faults in the vendored kernel's measure (a mirrored round
+  face; faces integrated over fitted trims; the integral's dependence on the drill's
+  direction; faces built through any scale, even one that is a rotation, measured and
+  exported wrong): `reports/digits2-handback.md`, `reports/digits3-handback.md`. Whether
+  Codex may be used for the review before a tag. Whether the tag `v0.34` stays.
+
 ## What is in this folder
 
 - `reports/`: engineers' reports and hand-backs of this date.

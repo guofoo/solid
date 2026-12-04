@@ -1,0 +1,90 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe2.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe2.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe2") generated 2 warnings (run `cargo fix --test "l_hole_probe2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.64s
+     Running tests/l_hole_probe2.rs (target/release/build/solid-model/be604c71d6128ccd/out/l_hole_probe2-be604c71d6128ccd)
+
+running 7 tests
+P Cut pattern of 4 at 25, copies 3 and 4 partly or wholly off the plate: built 17100.000000 exact=true left out []
+P Cut pattern of 3 at 50, copies 2 and 3 off the plate: built 17460.000000 exact=true left out []
+P height 40: copies at y 10 and 25: built 50829.889451 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P pattern of 3 along the axis, copy 3 off: built 50829.889451 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P Mirror of that pattern: built 50608.898282 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P height 80 (seed alone Ok(101991.26565676546)): built 101770.274487 exact=true left out []
+P over a pocket 6 wide 2 deep blind: pattern of 4: built 50581.136118 exact=true left out []
+P over a pocket 6 wide 2 deep blind: one copy removes 110.495585; built row Some(50581.13611836787); four copies would be 50553.766490, three 50664.262075; the Hole placed by itself at 180 gives None (removes None)
+P circular 2 over 360: built 50829.889451 exact=true left out []
+P circular 1 over 360: refused by the document
+P circular 2 over 720: refused by the document
+P one Blind drill removes 110.495585
+test p_other_repeaters ... ok
+P flat face, step under copy 3, Blind 6: FAILS Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat. | row reason Some("Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.") | body passed on by the row Some(16724.601776313735)
+Q flat Blind 6: plate less the step 15600.000000; one Blind 6 drill 75.398224; on the step a Blind 6 from the stored point removes 25.132741
+P flat face, step under copy 3, Through All: FAILS Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat. | row reason Some("Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.") | body passed on by the row Some(16674.33629385806)
+Q flat Through All: plate less the step 15600.000000; one Blind 6 drill 75.398224; on the step a Blind 6 from the stored point removes 25.132741
+test q_flat_face_copy_over_a_step ... ok
+P height 28 (seed alone Ok(35625.12084975928)): FAILS Hole copy 2 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat. | row reason Some("Hole copy 2 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.") | body passed on by the row Some(35625.12084975928)
+P height 12 (seed alone Err(BuildError { message: "Hole 1: From end is outside the cylindrical face.", feature: Some(ErrorFeature { label: "Hole 1", detail_start: Some(8) }), kind: General })): FAILS Hole 1: From end is outside the cylindrical face. | row reason Some("Linear Pattern 1: Hole 1 failed, so there is no feature to repeat") | body passed on by the row Some(15315.264186247612)
+P reopened: FAILS Hole 1: From end is outside the cylindrical face. | row reason Some("Linear Pattern 1: Hole 1 failed, so there is no feature to repeat") | body passed on by the row Some(15315.264186247612)
+P reopened saves the same bytes: true
+test p_resized_none_cut ... ok
+P inner: along 15 x 3, copy 3 off: built 50829.889451 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+Q revolve groove at x=0, spacing 40 x 3 (shaft from -50 to 55): volume 32807.652082 exact=true copies_cut Some((2, 3)); hand: grooves on the shaft 2
+Q revolve hand figures: shaft 32986.722863, one groove 89.535391, shaft less 1/2/3 grooves 32897.187472 32807.652081 32718.116691
+Q revolve groove at x=0, spacing 60 x 2 (shaft from -50 to 55): volume 32897.187472 exact=true copies_cut Some((1, 2)); hand: grooves on the shaft 1
+Q revolve hand figures: shaft 32986.722863, one groove 89.535391, shaft less 1/2/3 grooves 32897.187472 32807.652081 32718.116691
+Q revolve groove at x=0, spacing 30 x 4 (shaft from -50 to 55): volume 32807.652082 exact=true copies_cut Some((2, 4)); hand: grooves on the shaft 2
+Q revolve hand figures: shaft 32986.722863, one groove 89.535391, shaft less 1/2/3 grooves 32897.187472 32807.652081 32718.116691
+test q_revolve_cut_pattern ... ok
+P outer: circular 4 of that: built 50166.917113 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+Q hand: 8 drills 50166.915942
+test q_pattern_of_a_pattern ... ok
+P over a pocket 6 wide 2 deep through: pattern of 4: built 50328.684258 exact=true left out []
+P over a pocket 6 wide 2 deep through: one copy removes 319.847927; built row Some(50328.68425843367); four copies would be 49716.357119, three 50036.205047; the Hole placed by itself at 180 gives None (removes None)
+P partly over a hole 4.2 wide, 2.5 deg off: Circular 4: built 50479.679017 exact=true left out []
+Q partly over a hole 4.2 wide, 2.5 deg off: stock 50877.272137; the seed removes 110.495585; three copies like it 50435.289798; built Some(50479.67901696487)
+
+thread 'q_three_places' (235985687) panicked at crates/model/tests/l_hole_probe2.rs:254:9:
+assertion failed: doc.set_hole(seed, D, depth)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test q_three_places ... FAILED
+P over a pocket 6 wide 2 deep next: pattern of 4: built 50328.684257 exact=true left out []
+P over a pocket 6 wide 2 deep next: one copy removes 173.608485; built row Some(50328.684257298104); four copies would be 50301.314888, three 50474.923373; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore blind: pattern of 4: built 50594.722381 exact=true left out []
+P over a hole 2 wide into the bore blind: one copy removes 110.495585; built row Some(50594.72238083382); four copies would be 50569.606512, three 50680.102097; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore through: pattern of 4: built 50356.447007 exact=true left out []
+P over a hole 2 wide into the bore through: one copy removes 307.925201; built row Some(50356.4470070578); four copies would be 49779.888047, three 50087.813248; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 2 wide into the bore next: pattern of 4: built 50490.763722 exact=true left out [(6, 2, 4, PartlyInVoid, "would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face")]
+P over a hole 2 wide into the bore next: one copy removes 173.608485; built row Some(50490.763721544965); four copies would be 50317.154910, three 50490.763395; the Hole placed by itself at 180 gives None (removes None)
+[brep] the faces' names: tessellating face 5: 2 of 2 boundary edges did not survive triangulation; the entities are listed without them
+P over a hole 3.6 wide into the bore blind: pattern of 4: built 50562.680519 exact=true left out []
+P over a hole 3.6 wide into the bore blind: one copy removes 110.495585; built row Some(50562.680519438916); four copies would be 50481.433217, three 50591.928802; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 3.6 wide into the bore through: pattern of 4: built 50356.447007 exact=true left out []
+P over a hole 3.6 wide into the bore through: one copy removes 219.751906; built row Some(50356.4470070578); four copies would be 50044.407932, three 50264.159838; the Hole placed by itself at 180 gives None (removes None)
+P over a hole 3.6 wide into the bore next: pattern of 4: built 50402.590427 exact=true left out [(6, 2, 4, PartlyInVoid, "would cut, but is left out: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face")]
+P over a hole 3.6 wide into the bore next: one copy removes 173.608485; built row Some(50402.59042680581); four copies would be 50228.981615, three 50402.590100; the Hole placed by itself at 180 gives None (removes None)
+test p_partly ... ok
+
+failures:
+
+failures:
+    q_three_places
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 21.88s
+
+error: test failed, to rerun pass `-p solid-model --test l_hole_probe2`

@@ -1,0 +1,30 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe2.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe2.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe2") generated 2 warnings (run `cargo fix --test "l_hole_probe2" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.17s
+     Running tests/l_hole_probe2.rs (target/release/build/solid-model/be604c71d6128ccd/out/l_hole_probe2-be604c71d6128ccd)
+
+running 1 test
+P flat control: no step, spacing 20: built 17773.805329 exact=true left out []
+P flat control: no step, copy 3 off the plate (spacing 30): built 17849.203553 exact=true left out [(3, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P flat control: step, spacing 20: FAILS Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat. | row reason Some("Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.") | body passed on by the row Some(16724.601776313735)
+P flat control: step 0.5 deep, spacing 20: FAILS Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat. | row reason Some("Hole copy 3 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.") | body passed on by the row Some(17624.601776313735)
+test q_flat_controls ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.47s
+
