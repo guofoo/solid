@@ -69,23 +69,26 @@ enum Depth { Blind, ThroughAll, Next }
 const DEPTHS: [Depth; 3] = [Depth::Blind, Depth::ThroughAll, Depth::Next];
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Repeater { Circular4, Mirror, AlongAxis(f64) }
+enum Repeater { Circular4, Mirror, AlongAxis(f64, u32) }
 
 /// Where the copy lands, and on what: (a) wholly in an existing hole, (b) partly in one, (c) off
 /// the part, (d) where Up to Next has no gap, (e) on the part as its seed does.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Landing { InHole, PartlyInHole, OffPart, NoGap, Cuts }
 
-/// The class: each landing under each repeater that can make it.
-const CASES: [(Landing, Repeater); 8] = [
+/// The class: each landing under each repeater that can make it, with all of the repeater's
+/// copies missing (the Mirror's one copy, the pattern of 2), some (the pattern of 4 or of 3),
+/// or none. The seed is at y = -5; a pattern along the axis goes towards +y.
+const CASES: [(Landing, Repeater); 9] = [
     (Landing::InHole, Repeater::Circular4),
     (Landing::InHole, Repeater::Mirror),
     (Landing::PartlyInHole, Repeater::Circular4),
-    (Landing::OffPart, Repeater::AlongAxis(30.)),
-    (Landing::NoGap, Repeater::AlongAxis(20.)),
+    (Landing::OffPart, Repeater::AlongAxis(30., 2)),
+    (Landing::OffPart, Repeater::AlongAxis(15., 3)),
+    (Landing::NoGap, Repeater::AlongAxis(20., 2)),
     (Landing::Cuts, Repeater::Circular4),
     (Landing::Cuts, Repeater::Mirror),
-    (Landing::Cuts, Repeater::AlongAxis(10.)),
+    (Landing::Cuts, Repeater::AlongAxis(10., 2)),
 ];
 
 /// The existing hole the copy lands in: at angle 180, Blind 15 (through the wall into the bore).
@@ -93,13 +96,23 @@ fn existing(landing: Landing) -> Option<f64> {
     match landing { Landing::InHole => Some(D), Landing::PartlyInHole => Some(2.), _ => None }
 }
 
+#[derive(Debug, PartialEq)]
+enum Want {
+    /// The row's volume and the kinds of the entries it left out.
+    Built(f64, Vec<LeftOutKind>),
+    /// None of the repeater's copies cuts: it fails with these words, and passes on its seed's
+    /// body, of this volume.
+    Fails(&'static str, f64),
+}
+
 /// The volume each depth rule removes, by hand, and what is left out.
-fn expected(landing: Landing, repeater: Repeater, depth: Depth) -> (f64, Vec<LeftOutKind>) {
+fn expected(landing: Landing, repeater: Repeater, depth: Depth) -> Want {
     let r = D / 2.;
     let one = match depth { Depth::Blind => blind(r), Depth::ThroughAll => 2. * wall(r), Depth::Next => wall(r) };
     let short_bore = landing == Landing::NoGap;
     let stock = PI * R * R * 40. - PI * BORE * BORE * if short_bore { 20. } else { 40. };
     let hole = existing(landing).map_or(0., |d| wall(d / 2.));
+    let seed = stock - hole - one;
     use {Depth::*, Landing::*, Repeater::*};
     let (removed, left) = match (landing, repeater, depth) {
         // Through All through the hub: two opposite drills are one line, which goes through
@@ -107,21 +120,24 @@ fn expected(landing: Landing, repeater: Repeater, depth: Depth) -> (f64, Vec<Lef
         (InHole | PartlyInHole | Cuts, Circular4, ThroughAll) => (4. * wall(r) - hole, vec![]),
         (InHole | Cuts, Mirror, ThroughAll) => (2. * wall(r) - hole, vec![]),
         (InHole, Circular4, _) => (3. * one, vec![LeftOutKind::InVoid]),
-        (InHole, Mirror, _) => (one, vec![LeftOutKind::InVoid]),
+        (InHole, Mirror, _) => return Want::Fails("lands in the wall of Hole 1 and removes nothing", seed),
         (PartlyInHole, Circular4, _) => (3. * one, vec![LeftOutKind::PartlyInVoid]),
-        (OffPart, _, _) => (one, vec![LeftOutKind::OffPart]),
+        (OffPart, AlongAxis(_, 2), _) => return Want::Fails("lands off the part", seed),
+        (OffPart, AlongAxis(_, 3), _) => (2. * one, vec![LeftOutKind::OffPart]),
         (NoGap, _, Blind) => (2. * one, vec![]),
         (NoGap, _, ThroughAll) => (one + 2. * s(R, r), vec![]),
-        (NoGap, _, Next) => (one, vec![LeftOutKind::NoGap]),
+        (NoGap, _, Next) => return Want::Fails("finds no void to stop in", seed),
         (Cuts, Circular4, _) => (4. * one, vec![]),
         (Cuts, Mirror, _) => (2. * one, vec![]),
-        (Cuts, AlongAxis(_), _) => (2. * one, vec![]),
+        (Cuts, AlongAxis(..), _) => (2. * one, vec![]),
         other => unreachable!("{other:?}"),
     };
-    (stock - hole - removed, left)
+    Want::Built(stock - hole - removed, left)
 }
 
-fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (f64, Vec<LeftOutKind>, String) {
+/// What was built: the row's volume and what it left out, or its failure's words and the
+/// volume of the body its history passes on (its seed's).
+fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (Want, String) {
     let mut doc = Document::new();
     let outside = cylinder(&mut doc, R, 40.);
     let bore = cylinder(&mut doc, BORE, if landing == Landing::NoGap { 20. } else { 120. });
@@ -145,12 +161,23 @@ fn case(landing: Landing, repeater: Repeater, depth: Depth) -> (f64, Vec<LeftOut
     let row = match repeater {
         Repeater::Circular4 => doc.pattern_about_pick(seed, 360., 4, axis),
         Repeater::Mirror => doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false),
-        Repeater::AlongAxis(spacing) => doc.pattern_along_cylinder(seed, spacing, 2, axis),
+        Repeater::AlongAxis(spacing, count) => doc.pattern_along_cylinder(seed, spacing, count, axis),
     }.unwrap();
-    let built = build(&mut engine, &doc, row);
-    let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
-    let words = left.iter().map(|c| c.reason.clone()).collect::<Vec<_>>().join("; ");
-    (built.volume, left.iter().map(|c| c.kind).collect(), words)
+    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
+        Ok(built) => {
+            assert!(built.exact, "{:?}", built.approximation_reason());
+            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+            let words = left.iter().map(|c| c.reason.clone()).collect::<Vec<_>>().join("; ");
+            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), words)
+        }
+        Err(error) => {
+            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
+            assert!(history.omitted.contains(&row), "{error}");
+            let reason = history.rows[&row].reason().unwrap_or_default().to_owned();
+            let passed = history.rows[&seed].mesh.as_ref().map_or(0., |m| m.volume);
+            (Want::Fails("", passed), reason)
+        }
+    }
 }
 
 #[test]
@@ -160,14 +187,20 @@ fn every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule() {
     for &(landing, repeater) in &CASES {
         for depth in DEPTHS {
             count += 1;
-            let (volume, left, words) = case(landing, repeater, depth);
-            let (want, want_left) = expected(landing, repeater, depth);
-            let line = format!("{landing:?} {repeater:?} {depth:?}: {volume:.6} (hand {want:.6}), left out {left:?} (hand {want_left:?}): {words}");
+            let (got, words) = case(landing, repeater, depth);
+            let want = expected(landing, repeater, depth);
+            let line = format!("{landing:?} {repeater:?} {depth:?}: {got:?} (hand {want:?}): {words}");
             println!("{line}");
             // Within 0.001 mm3: the kernel fits the edges where the drills cross the hub
             // (v0.33.14); the largest difference seen is 0.000585, on four Blind drills.
-            if (volume - want).abs() > 1e-3 || left != want_left { wrong.push(line); }
-            if landing == Landing::InHole && !left.is_empty() { assert!(words.contains("Hole 1"), "{words}"); }
+            let right = match (&got, &want) {
+                (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
+                (Want::Fails(_, v), Want::Fails(said, hand)) =>
+                    (v - hand).abs() <= 1e-3 && words.contains("makes nothing") && words.contains(said),
+                _ => false,
+            };
+            if !right { wrong.push(line); }
+            if landing == Landing::InHole && !words.is_empty() { assert!(words.contains("Hole 1"), "{words}"); }
             if landing == Landing::OffPart { assert!(words.contains("off the part"), "{words}"); }
         }
     }

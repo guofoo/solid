@@ -1043,6 +1043,19 @@ fn land(
         return Err(BuildError::about_feature(&label, what));
     }
     let owners: Vec<_> = (0..count).map(|i| tag.as_ref().map_or((0, i as u32), |t| t.entry_owner(i))).collect();
+    // A repeater that made nothing has failed (the coordinator's ruling on finding 6): when
+    // none of the copies it adds (its slots other than 0) cuts, it fails with the true reason
+    // and passes its body on, as a failed row does. Its seed does not count as its copy.
+    let hole = tag.as_ref().map_or(0, |t| t.item);
+    let repeaters: std::collections::BTreeSet<u64> = owners.iter().map(|(o, _)| *o).filter(|o| *o != hole).collect();
+    for repeater in repeaters {
+        let copies: Vec<usize> = (0..count).filter(|&i| owners[i].0 == repeater && owners[i].1 != 0).collect();
+        if copies.is_empty() || copies.iter().any(|&i| keep[i]) { continue; }
+        let (i, _, reason) = words.iter().find(|(i, _, _)| copies.contains(i)).expect("a copy left out has its words");
+        let what = if copies.len() == 1 { "its copy".to_owned() } else { format!("none of its {} copies cuts: the first", copies.len()) };
+        // The old words name the entry ("Hole copy N"), which the row's tests and demos read.
+        return Err(BuildError::new(format!("makes nothing: {what}, Hole copy {}, {reason}", i + 1)));
+    }
     let mut left = Vec::with_capacity(words.len());
     for (i, kind, reason) in words {
         let (owner, slot) = owners[i];
