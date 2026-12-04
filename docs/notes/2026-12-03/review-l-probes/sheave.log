@@ -1,0 +1,33 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe") generated 2 warnings (run `cargo fix --test "l_hole_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.19s
+     Running tests/l_hole_probe.rs (target/release/build/solid-model/c3445a6000675a01/out/l_hole_probe-c3445a6000675a01)
+
+running 1 test
+P sheave: Hole 2 row 54004.146593, Hole 3 row 53926.874457, one set-screw drill by hand W = 77.272346 (the kernel's Hole 3 - Hole 2: 77.272137)
+P sheave pattern of 4 of Hole 3: built 53772.329969 exact=true left out [(15, 3, 4, InVoid, "lands in the wall of Hole 2 and removes nothing")]
+P sheave: row 53772.329969 against Hole 3 less two copies 53772.329764 (diff 2.05e-4)
+[brep] the faces' names: tessellating face 4: 2 of 101 boundary edges did not survive triangulation; the entities are listed without them
+P Hole 2 moved 45 degrees: built 53695.057769 exact=true left out []
+P sheave moved: row 53695.057769 against Hole 3 less three copies 53679.172377 (diff 1.59e1)
+P Hole 2 moved back: built 53772.329969 exact=true left out [(15, 3, 4, InVoid, "lands in the wall of Hole 2 and removes nothing")]
+test p_sheave ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 16.80s
+

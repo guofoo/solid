@@ -1,0 +1,108 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+warning: unused import: `landing`
+   --> crates/engine/src/bindings.rs:972:30
+    |
+972 |     use crate::hole_copies::{landing, Landing, Reach};
+    |                              ^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `0` is never read
+  --> crates/engine/src/hole_copies.rs:63:11
+   |
+63 |     Blind(f64),
+   |     ----- ^^^
+   |     |
+   |     field in this variant
+   |
+   = note: `Reach` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+help: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field
+   |
+63 -     Blind(f64),
+63 +     Blind(()),
+   |
+
+warning: variants `Partly` and `LeftOut` are never constructed
+  --> crates/engine/src/hole_copies.rs:73:5
+   |
+69 | pub(crate) enum Landing {
+   |                 ------- variants in this enum
+...
+73 |     Partly { gap: f64 },
+   |     ^^^^^^
+74 |     LeftOut(LeftOutKind, String),
+   |     ^^^^^^^
+   |
+   = note: `Landing` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: function `window` is never used
+  --> crates/engine/src/hole_copies.rs:80:4
+   |
+80 | fn window(along: bool) -> f64 {
+   |    ^^^^^^
+
+warning: function `next_hit` is never used
+  --> crates/engine/src/hole_copies.rs:87:4
+   |
+87 | fn next_hit(mesh: &Mesh, p: P3, d: P3, from: f64) -> Option<(f64, u32, bool)> {
+   |    ^^^^^^^^
+
+warning: function `inside` is never used
+   --> crates/engine/src/hole_copies.rs:103:4
+    |
+103 | fn inside(mesh: &Mesh, p: P3, d: P3, margin: f64) -> bool {
+    |    ^^^^^^
+
+warning: function `landing` is never used
+   --> crates/engine/src/hole_copies.rs:109:15
+    |
+109 | pub(crate) fn landing(mesh: &Mesh, at: FacePick, radius: f64, reach: Reach, along: bool) -> Landing {
+    |               ^^^^^^^
+
+warning: function `next_hit_entering` is never used
+   --> crates/engine/src/hole_copies.rs:166:4
+    |
+166 | fn next_hit_entering(mesh: &Mesh, p: P3, d: P3, from: f64) -> Option<f64> {
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: function `perpendicular` is never used
+   --> crates/engine/src/hole_copies.rs:180:4
+    |
+180 | fn perpendicular(d: P3) -> (P3, P3) {
+    |    ^^^^^^^^^^^^^
+
+warning: function `describe_void` is never used
+   --> crates/engine/src/hole_copies.rs:188:4
+    |
+188 | fn describe_void(mesh: &Mesh, p: P3, drill: P3, radius: f64) -> (LeftOutKind, String) {
+    |    ^^^^^^^^^^^^^
+
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: `solid-engine` (lib) generated 10 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.86s
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 2 tests
+
+thread 'a_copy_left_out_cuts_again_when_the_part_changes_under_it' (235385264) panicked at crates/model/tests/hole_copies.rs:25:76:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Hole 2: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face.", feature: Some(ErrorFeature { label: "Hole 2", detail_start: Some(8) }), kind: General }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... FAILED
+InHole Circular4 Blind: Built(50482.6730659222, []) (hand Built(50545.78538102176, [InVoid])): 
+InHole Circular4 ThroughAll: Built(50356.44700702169, []) (hand Built(50356.4466794865, [])): 
+InHole Circular4 Next: Fails("", 50703.66365015595) (hand Built(50356.4466794865, [InVoid])): Hole 2: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face.
+
+thread 'every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule' (235385265) panicked at crates/model/tests/hole_copies.rs:203:66:
+Hole 2: Up to Next meets the curved face (the wall of Cylinder 2) again before the whole profile clears the curved face (the wall of Cylinder 1). Choose Blind or Up to Face.
+test every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule ... FAILED
+
+failures:
+
+failures:
+    a_copy_left_out_cuts_again_when_the_part_changes_under_it
+    every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+
+error: test failed, to rerun pass `-p solid-model --test hole_copies`

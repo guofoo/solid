@@ -1,0 +1,54 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused import: `LeftOutKind`
+  --> crates/model/tests/l_hole_probe.rs:14:38
+   |
+14 | use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, MeshPart, Plane3, P3};
+   |                                      ^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wall` is never used
+  --> crates/model/tests/l_hole_probe.rs:64:4
+   |
+64 | fn wall(r: f64) -> f64 { s(R, r) - s(BORE, r) }
+   |    ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_hole_probe") generated 2 warnings (run `cargo fix --test "l_hole_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.60s
+     Running tests/l_hole_probe.rs (target/release/build/solid-model/c3445a6000675a01/out/l_hole_probe-c3445a6000675a01)
+
+running 3 tests
+P Cut pattern of 4 at 25, copies 3 and 4 partly or wholly off the plate: built 17100.000000 exact=true left out []
+P Cut pattern of 3 at 50, copies 2 and 3 off the plate: built 17460.000000 exact=true left out []
+P height 40: copies at y 10 and 25: built 50829.889451 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P pattern of 3 along the axis, copy 3 off: built 50829.889451 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P over a pocket 6 wide 2 deep blind: pattern of 4: built 50581.136118 exact=true left out []
+
+thread 'p_partly' (235401975) panicked at crates/model/tests/l_hole_probe.rs:25:61:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test p_partly ... FAILED
+P Mirror of that pattern: built 50608.898282 exact=true left out [(5, 2, 3, OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+P height 80 (seed alone Ok(101991.26565676546)): built 101770.274487 exact=true left out []
+P circular 2 over 360: built 50829.889451 exact=true left out []
+P circular 1 over 360: refused by the document
+P circular 2 over 720: refused by the document
+P one Blind drill removes 110.495585
+test p_other_repeaters ... ok
+P height 28 (seed alone Ok(35625.12084975928)): FAILS makes nothing: none of its 2 copies cuts: the first, Hole copy 2, lands in the top of Cylinder 1 and removes nothing | row reason Some("makes nothing: none of its 2 copies cuts: the first, Hole copy 2, lands in the top of Cylinder 1 and removes nothing") | body passed on by the row Some(35625.12084975928)
+P height 12 (seed alone Err(BuildError { message: "Hole 1: From end is outside the cylindrical face.", feature: Some(ErrorFeature { label: "Hole 1", detail_start: Some(8) }), kind: General })): FAILS Hole 1: From end is outside the cylindrical face. | row reason Some("Linear Pattern 1: Hole 1 failed, so there is no feature to repeat") | body passed on by the row Some(15315.264186247612)
+P reopened: FAILS Hole 1: From end is outside the cylindrical face. | row reason Some("Linear Pattern 1: Hole 1 failed, so there is no feature to repeat") | body passed on by the row Some(15315.264186247612)
+P reopened saves the same bytes: true
+test p_resized_none_cut ... ok
+
+failures:
+
+failures:
+    p_partly
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.16s
+
+error: test failed, to rerun pass `-p solid-model --test l_hole_probe`
