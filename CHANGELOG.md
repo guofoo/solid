@@ -43,10 +43,11 @@ check and one more hour of the reviewer.
 - What the status names before the click is what is saved: the place, now written in the
   status ("The point goes on Line 3 and Line 1, at (10.4, 20)"), and every curve the point
   is tied to. One place in the document decides it for every kind of target (a point of the
-  sketch, the origin, a crossing, a curve, a sketch axis): the nearest to the pointer wins,
-  something drawn always wins over the grid, and nothing after it moves the point. Where
-  two are exactly as near, the same one wins every time and the status says "the nearest of
-  2 alike".
+  sketch, the origin, a crossing, a curve, a sketch axis): within the snap's reach a point
+  wins, then a crossing, then a curve, then an axis, and of two of a kind the nearer to the
+  pointer; something drawn always wins over the grid, and nothing after it moves the point.
+  Where two of a kind are exactly as near, the same one wins every time and the status says
+  "the nearest of 2 alike".
 - A point that lands at the origin by way of an axis or the grid is said to be on the origin,
   as it is saved.
 

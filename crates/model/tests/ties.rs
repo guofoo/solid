@@ -101,10 +101,12 @@ fn three_lines_through_a_point_a_line_across_an_arc_and_an_arc_ending_on_a_line(
     assert!(near(on.at, [8., 6.], 1e-9), "{:?}", on.at);
     assert_eq!(curves(&on.ties), [arc, l]);
 
-    // The arc's end (10, 0) lies on a line through it: a click there is on both.
-    let l2 = line(&mut d, s, [10., -5.], [10., 5.]);
+    // The arc's end (10, 0) on a line through it: a click there is on the end, a point of the
+    // sketch, which wins over the curves through it (N-095: the status names the point).
+    line(&mut d, s, [10., -5.], [10., 5.]);
+    let end = d.sketch_geometry(s).unwrap().points.iter().find(|(_, p)| *p == [10., 0.]).unwrap().0;
     let on = place(&d, s, [10.3, 0.2], [10., 0.], 1.).unwrap();
-    assert_eq!((on.at, curves(&on.ties)), ([10., 0.], vec![arc, l2]));
+    assert_eq!((on.at, on.ties), ([10., 0.], vec![SketchTie::Point(end)]));
 }
 
 /// Finding 5: two parallel lines 0.0008 mm apart are not a crossing, near the origin or a
@@ -128,7 +130,8 @@ fn parallel_lines_are_not_a_crossing_at_any_distance_from_the_origin() {
 fn a_tie_far_from_the_origin_and_very_near_it() {
     for (x, reach) in [(1_000_000., 1.), (0.001, 0.0001)] {
         let (mut d, s) = sketch();
-        let l = line(&mut d, s, [x - 0.01, x], [x + 0.01, x]);
+        // Long enough that its ends are out of reach: the click is on the line itself.
+        let l = line(&mut d, s, [x - 100. * reach, x], [x + 100. * reach, x]);
         let pointer = [x + 0.002, x + reach / 4.];
         let on = place(&d, s, pointer, pointer, reach).unwrap();
         assert_eq!(on.ties, [SketchTie::Curve(l)], "at {x}");

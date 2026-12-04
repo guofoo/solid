@@ -26,7 +26,7 @@ impl SketchTie {
     }
 }
 
-/// The kinds of thing a click can land on, in the order they win when two are equally near.
+/// The kinds of thing a click can land on, in the order they win within reach.
 /// A new kind (a projected outline, say) is a new variant here and a new row of the table of
 /// pairs in `crates/model/tests/ties.rs`; `Sketch::place_on` ranks every kind the same way.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -193,10 +193,10 @@ impl Locus {
 impl Sketch {
     /// What a click lands on (N-093, N-095): the one place that decides it, for the hover and
     /// for the click. Every kind of target is a candidate: a point of the sketch, the origin, a
-    /// crossing of two curves, a curve, a sketch axis; each is measured by its distance from
-    /// the pointer, the nearest within `reach` (the snap's radius on the screen, in sketch
-    /// millimetres at the pointer) wins, and something drawn always wins over the grid. Two
-    /// equally near are ranked by kind and then by id, the same every time. The answer is the
+    /// crossing of two curves, a curve, a sketch axis. Within `reach` (the snap's radius on the
+    /// screen, in sketch millimetres at the pointer) the kinds win in that order, and within a
+    /// kind the nearest to the pointer, then the lowest id: the same every time. Something drawn
+    /// always wins over the grid. The answer is the
     /// place and every curve through it, and nothing after this moves the point or works the
     /// ties out again; `None` means the grid's own place, untied.
     pub fn place_on(&self, g: &SketchGeometry, pointer: P2, grid: P2, reach: f64, moving: Option<PointId>) -> Option<PlacedOn> {
@@ -268,7 +268,11 @@ impl Sketch {
         // Distances that differ by less than "the same place" are equal: a crossing computed a
         // hair off the pointer is as near as the curve under it, and wins by its kind.
         let step = |d: f64| if d == f64::MAX { u64::MAX } else { (d / tolerance).round() as u64 };
-        candidates.sort_by(|a, b| step(a.0).cmp(&step(b.0)).then(a.1.cmp(&b.1)).then(a.2.cmp(&b.2)));
+        // A kind before a farther kind: a point of a curve, or a crossing on it, is never nearer
+        // the pointer than the curve itself, so by distance alone a click could not land on an
+        // end or a crossing; within reach a point wins, then a crossing, a curve, an axis. Then
+        // the nearer, then the lower id.
+        candidates.sort_by(|a, b| a.1.cmp(&b.1).then(step(a.0).cmp(&step(b.0))).then(a.2.cmp(&b.2)));
         let mut chosen = candidates.into_iter();
         let (d, kind, _, at, mut ties) = chosen.next()?;
         // Any place at (0, 0) is on the origin too, whatever else it is on.
