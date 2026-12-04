@@ -135,3 +135,42 @@ The facade's change neither fixed these nor broke anything I tried. The radial H
 8. `probes2/typed_race.py`: a second dimension typed while the first solves, 10 runs, values read from the saved file.
 
 Ended (date): Thu Dec  3 18:12:50 PST 2026.
+
+## What you typed (v0.33.14), run: the coordinator's eight (started Thu Dec 3 18:13:29 PST 2026)
+
+How it was run:
+- A throw-away app test (`probes2/zz_review_j2_typed.rs`) was added as a module under `app/src/refresh/tests/`, then removed. `refresh/tests.rs` was restored and the worktree is clean.
+- It uses the handle `draft1`'s own tests use: the bracket's Chamfer 1 set to 15 mm, and the failed history of that revision held at the mailbox (`take_failed_history`). That answer is released with `deliver` while the field holds a draft.
+- **older** means a committed rename was made after the held revision, so the answer arrives for an older revision. **same** means no such edit.
+- Each case runs to Return or to a blur (focus to the view). Then Save, and the saved file is reopened with `Document::open`.
+- Every case runs in all four combinations (older/same × Return/blur) unless its line says otherwise.
+- The window runs used the hidden window with private folders (`data3/`, `locks3/`) and `quit`; pgrep shows none left.
+
+| # | Case | Result |
+| --- | --- | --- |
+| 1 | Hole on a round face: From end (12) and Angle (39) | Kept in all 4 combinations. The file holds (12, 270) and (20, 39). |
+| 2 | Pattern Count (4) and Spacing (51); a Sketch Row's count edited on an existing row (5 to 7) | Kept in all 4. The Row's count was run with Return only, older and same. The file holds count 4, spacing 51, and 7 outlines. |
+| 3 | Sketch dimension typed while an earlier one solves (window) | Kept 10 of 10 (the first part of this pass). The file holds the last values typed. |
+| 4 | Rename (Extrude 1 to Gusset) | Kept in all 4. |
+| 5 | Placement X 3.5 and rotation Y 35 | Kept in all 4. |
+| 6 | Undo pressed while the rename is typed; Delete pressed (the bar does open: "Nothing is deleted yet: answer Delete 14 or Cancel above"); Edges pressed on Fillet 1 while its radius is typed | Draft kept in each, and Return commits and saves it: Gusset, Gusset, 3. |
+| 7 | Revolve Angle (270), Revolve Cut Angle (180), Extrude 3 depth (7), Cut 1 depth with End changed before the answer | Revolve, Revolve Cut and Extrude 3 depth kept: the depth is saved as -7, keeping the cut's side. For Cut 1 see N4. |
+| 8 | Document taken back with a field focused | **Not reached.** `Command::Discard(Discard::Reload)` with no reload offer does nothing; recovery proper needs a second instance and a recovery copy, which I did not build. What was seen: the typed rename stayed in the field. Save then refused "bracket.solid changed on disk since this document was opened or saved", so the disk's version stayed in the file. No value was written over another. |
+| F8 | Other end pressed while the input rebuilds (hidden window: height 40 to 60 typed, then Other end on the Hole, the part still "checking exact geometry" at the press) | **10 of 10** saved From end 45 from the upper end (60 - 15), the hole in place. Repaired on the window. |
+
+Outcome:
+- Blur (focus moved without Return): in every case the field shows the value typed, and the value is committed and saved. No stale value was left showing.
+- No case saved a value the person did not type, and no case lost one they did: no loss of work.
+
+### N4. A depth draft typed before the End is changed puts the End back to Blind on Return. Wrong behaviour, said in the status. CONFIRMED by test.
+
+`app/src/refresh.rs` (the draft binding `Property(id, Size(1))` survives the End change) and `crates/model/src/document/extrusions.rs:406-426` (`set_extrusion_depth` sets Blind). The test is `review_j2_typed_end_and_delete`:
+1. The bracket's Cut 1 is made Blind.
+2. Depth 7 is typed and not committed.
+3. End is changed to Through All, as the list does.
+4. The held answer lands; the field still shows 7.
+5. Return.
+
+The status says "Blind depth 7 mm" and the file holds (Blind, -7): the End the person chose last is undone. The depth field stays shown under Through All, and its draft survives the change of End by design (same binding). A person who chooses Through All while a depth is half-typed then presses Return to "finish" gets Blind. It is said, so it is not silent, and one Undo brings it back.
+
+This pass's clock: Thu Dec  3 18:27:36 PST 2026.
