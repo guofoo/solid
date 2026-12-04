@@ -440,6 +440,8 @@ pub struct Document {
     pub(crate) original_file: Option<crate::file::OriginalFile>,
     recovered: bool,
     pub(crate) open_notes: Vec<String>,
+    /// Rows renamed because they came back into view beside a row of their name (review I3, 12).
+    pub(crate) name_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
@@ -482,7 +484,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
+            open_notes: Vec::new(), name_notes: Vec::new(), unknown_fields: None, revision: next_revision(), identity: next_revision(), local_edits: None, revolve_notices: Vec::new(), sketch_motion_notices: Vec::new(), sketch_edit_values: None, referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0, steps_forgotten: 0,
         }
     }
 
@@ -1299,7 +1301,8 @@ impl Document {
     pub(crate) fn row_names(&self) -> Vec<(RowName, &str)> {
         let imported: HashSet<ItemId> = self.part_stock_ids().into_iter().map(|(_, stock)| stock)
             .filter(|id| self.item(*id).is_some_and(|i| matches!(i.kind, Kind::Imported(_)))).collect();
-        let headings = self.part_headings().iter().map(|(root, name)| (RowName::Heading(*root), name.as_str()));
+        let stocks: HashMap<ItemId, ItemId> = self.part_stock_ids().into_iter().collect();
+        let headings = self.part_headings().iter().map(|(root, name)| (RowName::Heading(stocks.get(root).copied().unwrap_or(*root)), name.as_str()));
         let items = self.items.iter().filter(|i| !imported.contains(&i.id)).map(|i| (RowName::Item(i.id), i.name.as_str()));
         headings.chain(items).collect()
     }
@@ -1313,6 +1316,41 @@ impl Document {
     pub fn name_in_use(&self, name: &str, own: Option<RowName>) -> bool {
         let name = name.trim();
         self.row_names().into_iter().any(|(row, other)| Some(row) != own && other.trim() == name)
+    }
+
+    /// The rows the tree shows now and their names.
+    pub(crate) fn shown_names(&self) -> HashMap<RowName, String> {
+        self.row_names().into_iter().map(|(row, name)| (row, name.trim().to_owned())).collect()
+    }
+
+    /// After an edit that brings rows back into view (a Boolean removed, a finish taken off):
+    /// a row that comes back with a name a row already shown has is given a number, and a
+    /// note says so once (review I3, finding 12). The rows that stayed keep their names.
+    pub(crate) fn rename_returned_rows(&mut self, before: &HashMap<RowName, String>) {
+        let now = self.shown_names();
+        let mut returned: Vec<_> = now.iter()
+            .filter(|(row, name)| before.get(row) != Some(*name)
+                && now.iter().any(|(other, n)| other != *row && n == *name && before.get(other) == Some(n)))
+            .map(|(row, name)| (*row, name.clone())).collect();
+        returned.sort_by_key(|(row, _)| match row { RowName::Heading(id) | RowName::Item(id) => *id });
+        for (row, name) in returned {
+            let new = self.free_name(&name, &[]);
+            match row {
+                RowName::Heading(stock) => if let Some(item) = self.items.iter_mut().find(|i| i.id == stock) {
+                    item.part_name = Some(new.clone());
+                },
+                RowName::Item(id) => if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
+                    item.name = new.clone();
+                },
+            }
+            self.part_labels.take();
+            self.name_notes.push(format!("{name} came back beside another {name}, so it is {new} now"));
+        }
+    }
+
+    /// What `rename_returned_rows` said, once.
+    pub fn take_name_notes(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.name_notes)
     }
 
     /// `wanted`, or the first of "<wanted> 2", "<wanted> 3" and on that no row reads and none
@@ -1740,8 +1778,10 @@ impl Document {
     }
 
     fn free_number<'a>(kind_name: &str, items: impl Iterator<Item = &'a Item>) -> u64 {
-        let number = |item: &Item| item.name.strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
-        let used: HashSet<_> = items.filter_map(number).collect();
+        // A heading a person gave counts too: a new row's name never equals it (review I3, 12).
+        let number = |name: &str| name.trim().strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
+        let used: HashSet<_> = items.flat_map(|item| [Some(item.name.as_str()), item.part_name.as_deref()])
+            .flatten().filter_map(number).collect();
         used.iter()
             .max()
             .copied()
@@ -1834,7 +1874,9 @@ fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3
 
 /// A row of the tree, for the one check of its name: a part's heading (by the part's root)
 /// or an item's row.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// A heading is known by its part's stock, which keeps its identity when a Boolean over the
+/// part is made or removed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RowName {
     Heading(ItemId),
     Item(ItemId),

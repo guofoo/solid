@@ -221,6 +221,7 @@ impl Document {
             self.record();
             self.items = work.items;
             self.structure_changed();
+            self.name_notes.append(&mut work.name_notes);
         }
         survivors.retain(|&id| self.item(id).is_some());
         survivors.dedup();

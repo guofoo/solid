@@ -467,6 +467,7 @@ impl Document {
         self.record();
         self.items = work.items;
         self.structure_changed();
+        self.name_notes.append(&mut work.name_notes);
         let count = names.len();
         self.name_last_edit(&format!("deletion of {} and what is built on it ({count} rows)", list(&asked)));
         survivors.retain(|&id| self.item(id).is_some());

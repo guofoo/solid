@@ -309,3 +309,63 @@ fn a_repair_by_undo_before_the_last_answer_and_a_second_part_that_is_fine() {
 
 
 mod drafts;
+
+/// The designer's bracket with a separate boss that stands on its first solid: on a face of
+/// Extrude 1 itself (`on_plane` false) or on Plane 1, which is on that face (true).
+fn bracket_with_a_satellite(on_plane: bool) -> (Cx, App) {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = opened(BRACKET);
+    let sketch = if on_plane {
+        app.s.doc.add_sketch_on_plane(3).unwrap()
+    } else {
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(2).unwrap()).unwrap();
+        let face = (0..mesh.face_info.len()).find(|&i| mesh.face_info[i].normal == Some([0., 1., 0.])
+            && mesh.sketch_support(i).is_some()).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sketch = app.s.doc.add_sketch(plane);
+        app.s.doc.attach_sketch(sketch, 2, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        sketch
+    };
+    app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
+    app.s.doc.extrude(sketch, 5.).unwrap();
+    app.document_changed(&mut cx);
+    assert_round(&round(&mut app, &mut cx), &[]);
+    (cx, app)
+}
+
+/// At every moment the status gives a number of waiting features, it is the number of rows
+/// the tree shows as "(waiting for ...)" then.
+fn assert_counts_agree(seen: &[(String, Vec<String>)]) {
+    for (status, rows) in seen {
+        let shown = rows.iter().filter(|r| r.contains(" (waiting for ")).count();
+        let said = status.split(". ").find_map(|part| {
+            let words: Vec<_> = part.split_whitespace().collect();
+            match words.as_slice() {
+                [n, "features", "wait", ..] | [n, "feature", "waits", ..] => n.parse::<usize>().ok(),
+                _ => None,
+            }
+        });
+        if let Some(said) = said {
+            assert_eq!(said, shown, "the status says {said}, the tree shows {shown}: {status}\n{rows:?}\n{seen:#?}");
+        }
+    }
+}
+
+#[test]
+fn the_status_counts_the_waiting_rows_the_tree_shows_in_every_part() {
+    for on_plane in [false, true] {
+        for _try in 0..3 {
+            let (mut cx, mut app) = bracket_with_a_satellite(on_plane);
+            break_first_profile(&mut app, &mut cx);
+            let seen = round(&mut app, &mut cx);
+            assert_counts_agree(&seen);
+            let (status, rows) = seen.last().unwrap();
+            let waiting = rows.iter().filter(|r| r.contains(" (waiting for Extrude 1)")).count();
+            assert!(waiting >= 13 && status.contains(&format!("{waiting} features wait for it")),
+                "{on_plane}: {status} {rows:?}");
+            // The boss on its own part waits too.
+            assert!(rows.iter().any(|r| r.starts_with("Extrude 4 (waiting for Extrude 1)")), "{rows:?}");
+        }
+    }
+}
