@@ -64,6 +64,9 @@ check and one more hour of the reviewer.
   measured from (it moved 4 mm in silence before).
 - An edge projected from the inner body of an Intersect stays on that body when the
   Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
+- **Deleting a feature inside a Boolean's tool** (a Cut that shaped a cutter) takes it out
+  of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
+  Before, the outer Cut and everything that stood on it were deleted with it.
 
 **Known problems**
 
@@ -78,7 +81,8 @@ check and one more hour of the reviewer.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
-  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone): that is
+  known only by building the part without the row, which the bar does not do.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
