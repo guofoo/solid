@@ -288,6 +288,11 @@ impl Exact {
                     let id = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default())?;
                     Ok(worker.mesh_diagnostic(graph::eval::brep_steps(&graph, id), recipe::CHORD, Some(stop))?)
                 })?;
+            } else {
+                // The root is the cut up to placements and tags, which move no piece: its
+                // mesh counts them, and the stock is meshed only when the result has two.
+                let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
+                report.split_pieces = crate::combination::split_pieces(&source, || Ok(worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?))?;
             }
             PhaseTrace::mark(&mut trace, "combination");
             if solid.has_feature_copies() {

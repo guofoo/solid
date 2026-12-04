@@ -141,6 +141,36 @@ check and one more hour of the reviewer.
 - A point that lands at the origin by way of an axis or the grid is said to be on the origin,
   as it is saved; a rim's centre at the origin is tied to both.
 
+**Revolve Cut: the part and the axis it takes, and a cut that parts the part**
+
+- **Revolve Cut and Extrude Cut choose their part by one rule**: a part Shift-selected with
+  the sketch; else the part the sketch belongs to (a face, a plane made from the part, a
+  "(fixed)" sketch's part); else the part the profile meets. Where it meets several, the one
+  of them whose edges the sketch refers to, if only one is; otherwise both commands ask for
+  the part to be Shift-selected. A rectangle over one box dimensioned from a neighbouring
+  box's edge cuts the box it is over. A groove sketched on Front over a sheave, with a line taken from the
+  sheave's rim, is now cut by Revolve Cut pressed in the open sketch or with the sketch
+  selected; until now it was refused unless the part was Shift-selected too. Where it
+  meets two parts, both commands say so and ask for the part in the same words.
+- **A line projected from the part is not a centreline.** Revolve and Revolve Cut no longer
+  count it ("3 centrelines" for one drawn) and never take it as the axis without asking:
+  with no centreline drawn they ask, and the list holds the drawn centrelines and the
+  sketch's two axes. With exactly one centreline drawn, it is the axis, as before. The
+  sheave's groove was cut about the projected rim line without a word (61,410.1 mm³); it
+  now asks, and about the Horizontal axis removes 2π·(115/3)·20 mm³: 57,009.435 mm³.
+- **A cut that leaves its part in more pieces than it had says so**: once in the status
+  when it is made, and on its row's panel (select the Cut) for as long as it is true, also
+  when a later edit makes it so. The sheave's rim made 100 across left the groove cutting
+  the rim off the web: Cut 1 now reads "The cut leaves the part in 2 pieces that do not
+  touch". Extrude Cut and Revolve Cut alike.
+- **A sketch turned about its own Horizontal axis can be edited at once.** After a Revolve
+  Cut about the sketch's Horizontal axis, adding a point, a line, a circle or a dimension
+  to that sketch was refused ("Duplicate point 5.") until the file was reopened: the cut
+  was prepared aside and committed without the sketch's ids. Every edit prepared aside
+  (Extrude Cut, Revolve Cut, a boss that joins its part, a feature inserted on Roll Back)
+  is now committed with all of its ids, and the ids a file saves stay the same through
+  Delete and Undo.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -161,6 +191,16 @@ check and one more hour of the reviewer.
   one on its end) convert that edge into the sketch twice; the sketch solves as before.
 - Within the snap's reach of a line's end a point goes to the end, as the status says: to
   tie a point to the line that close to its end, zoom in.
+- Left out of Revolve Cut's piece: the same notice for a **Hole** that parts its part; Reverse for a Revolve Cut;
+  a projected line offered in the axis list under its own words. A circle turned about a
+  line is built from triangles, so a Revolve Cut of a circle over two parts cannot tell
+  which it meets: it says so and asks for the part to be Shift-selected.
+- A cut whose profile is over one part but whose depth passes through another behind it,
+  or a sketch on one part's face that reaches over another, cuts the one part only.
+- An ordinary line drawn in the sketch, also one drawn along a projected edge, is taken as
+  the axis without a question when it is the only one. When a Revolve Cut's profile is on
+  the far side of its axis the refusal says "Move the sketch onto the body" though it is
+  on it.
 - A tool's picks are still kept in the selection while the tool is open (so that they are
   lit and the build reads them); the selection from before is put back when the tool ends.
   The class is held by a table of every tool, stage and exit (584 cells, by saved bytes),
@@ -210,8 +250,7 @@ check and one more hour of the reviewer.
 - Files are unchanged: a Revolve Cut is a Cut of the part and a Revolve, which every
   file version holds.
 - Left out: **Reverse** for a Revolve Cut (Revolve has no Reverse either; a partial angle
-  turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
-  the part in two pieces (it is made and nothing is said, as before).
+  turns one way from the sketch).
 
 - **Delete with what is built on it.** Select a feature that others are built on and press
   Delete: a bar names everything that will go, in the tree's order, and asks, as in
