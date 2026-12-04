@@ -1,0 +1,54 @@
+# edges3: Edges says "lost" only on the exact body; a commit keeps the names it was not told about (review I3 findings 6 and 14; by-hand 8 finding 5)
+
+Engineer: Claude (Opus, high effort), the one who wrote `edges2`. Worktree
+`.worktrees/reviewA`, branch `edges3`, handed back at `48692de2` on 2026-12-03 at about
+22:00. Brief: the message summarised in `rulings/by-hand-8-assignments.md`. **Not merged:
+under decision N-101 it is reviewed on its branch first** (review L,
+`rulings/review-l-brief.md`, started at 22:05 in `.worktrees/v018`).
+
+## The hand-back, as given
+
+Can this be merged: Yes. `edges3` at `48692de2`, with `main` merged in. Every target
+builds, and the whole check passed: 34 demos, 2,108 tests, volumes all as recorded.
+
+**What happened on the hidden window, and why:**
+- **Review 6:** previews carry approximate names of their own. Edges looked stored names
+  up on any mesh that had names, so on the widened box's preview the good front/right edge
+  was "lost" (Take Away Lost lit), and the status kept saying so after the exact body
+  arrived.
+- **Clamp:** same cause. Its preview called both chamfered rims lost (2 lost at bore 20
+  and at 24); on the exact body Edges showed 2 edges, none lost. The hover was silent
+  because `pick_tool_active` did not include Edges.
+- **Review 14:** Finish took the worker's names as final. A mesh-only answer carries none,
+  so the untouched back/bottom edge lost its name.
+
+**The one function:** `Mesh::named_edge` in `crates/engine/src/edge_set.rs` gives the
+answer only on an exact body; on anything else the edge is "unchecked". The build used to
+resolve names with `pick_index` in `bindings.rs`, and Edges with `named_edge_index` on any
+named mesh. Both now call `named_edge`. Finish keeps a name its answer lacks (`kept_names`
+in `app/src/finish.rs`, used in all three places an answer's names replace stored ones).
+
+**Tests:** a table of 4 drawing kinds x 2 commit engines = 8 rows, walking entry, clicks,
+the body replaced, Finish and the answer; plus a genuine-loss table over the same 4 kinds,
+the clamp, and the hover. Nothing found beyond the three. I could not show them failing on
+the old code, because they use the new types; the window runs above show the faults
+instead.
+
+**On the window now:** the box says "Checking its edges on the exact body", with no lost
+and no Take Away Lost. After exact it shows 2 edges, and the saved file keeps the
+back/bottom name. The clamp shows 2 edges, none lost, and names the edge under the pointer.
+
+**Left:**
+- A part that never gets an exact body says "checking" for good; this is listed under
+  known problems.
+- Two engine `shell_offset` tests timed out once under load and passed alone and in the
+  full run.
+- I did not change how Edges is left.
+
+## The architect's note
+
+- No change under `vendor/`.
+- Two tests timing out under load, with the limit at 900 seconds, is the machine at a
+  load of 34 with five engineers each running the whole suite and every demo for their
+  hand-back. From the next brief an engineer runs the tests and demos of what it touched;
+  the whole suite and every demo are run once, on the merged tree, by the architect.

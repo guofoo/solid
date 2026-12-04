@@ -1,0 +1,130 @@
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/app)
+warning: variable does not need to be mutable
+   --> app/src/sketch_tools/on_curve/tests/review.rs:369:10
+    |
+369 |     let (mut cx, mut app, id) = new_sketch();
+    |          ----^^
+    |          |
+    |          help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 2 warnings (run `cargo fix --bin "solid" -p solid --tests` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.63s
+     Running unittests src/main.rs (target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c)
+
+running 6 tests
+T5 alt: named=None saved=(5, [10.4, 20.0]) ties=[] status=Point added
+CROSS collinear=false pointer=[10.4, 20.0] grid=[10.0, 20.0] predicted=[10.400000000000002, 20.0] actual=[10.400000000000002, 20.0] tied=[1, 3] intended=3 primary=1 other=2 status=Point added: 2 coincident
+CLICK0 point=3 ties=[1] state=Under dof=4 redun=[]
+T4 three-lines-one-point reach=1 pointer=[10.2, 10.1] -> Ok("on the centreline Line 1 and the centreline Line 2 and the centreline Line 3 where they cross, at (10, 10)") saved=Some((7, [10.0, 10.0])) dof Some(12)->Some(11)
+CLICK1 point=4 ties=[1] state=Under dof=5 redun=[]
+CLICK2 point=5 ties=[1] state=Under dof=6 redun=[]
+CLICK3 point=6 ties=[1] state=Under dof=7 redun=[]
+ZIG 0 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 1 corner
+ZIG 1 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 2 corners
+CLICK4 point=7 ties=[1] state=Under dof=8 redun=[]
+ZIG 2 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 3 corners
+ZIG 3 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 4 corners
+ZIG 4 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 5 corners
+CLICK5 point=8 ties=[1] state=Under dof=9 redun=[]
+ZIG 5 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 6 corners
+ZIG 6 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 7 corners
+ZIG 7 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 8 corners
+ZIG 8 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 9 corners
+ZIG 9 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 10 corners
+CLICK6 point=9 ties=[1] state=Under dof=10 redun=[]
+ZIG 10 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 11 corners
+ZIG 11 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 12 corners
+ZIG 12 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 13 corners
+ZIG 13 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 14 corners
+ZIG 14 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 15 corners
+CLICK7 point=10 ties=[1] state=Under dof=11 redun=[]
+ZIG 15 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 16 corners
+ZIG 16 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 17 corners
+ZIG 17 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 18 corners
+ZIG 18 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 19 corners
+ZIG 19 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 20 corners
+CLICK8 point=11 ties=[1] state=Under dof=12 redun=[]
+ZIG 20 curves=2 ties=2 dof=6 status=Under redundant=[] msg=Segment 0 mm, 21 corners
+CLICK9 point=12 ties=[1] state=Under dof=13 redun=[]
+CLICK10 point=13 ties=[1] state=Under dof=14 redun=[]
+CLICK11 point=14 ties=[1] state=Under dof=15 redun=[]
+CLICK12 point=15 ties=[1] state=Under dof=16 redun=[]
+CLICK13 point=16 ties=[1] state=Under dof=17 redun=[]
+CLICK14 point=17 ties=[1] state=Under dof=18 redun=[]
+CLICK15 point=18 ties=[1] state=Under dof=19 redun=[]
+CLICK16 point=19 ties=[1] state=Under dof=20 redun=[]
+CLICK17 point=20 ties=[1] state=Under dof=21 redun=[]
+COLLECTED []
+CLICK18 point=21 ties=[1] state=Under dof=22 redun=[]
+PITCH 5 7 Ok(24)
+PITCH 6 8 Ok(25)
+CLICK19 point=22 ties=[1] state=Under dof=23 redun=[]
+PITCH 7 9 Ok(26)
+PITCH 8 10 Ok(27)
+DIM 3 4 distance=7 result=Ok(22)
+PITCH 9 11 Ok(28)
+DIM 4 5 distance=7 result=Ok(23)
+DIM 5 6 distance=7 result=Ok(24)
+PITCH 10 12 Ok(29)
+DIM 6 7 distance=7 result=Ok(25)
+DIM 7 8 distance=7 result=Ok(26)
+PITCH 11 13 Ok(30)
+DIM 8 9 distance=7 result=Ok(27)
+PITCH 12 14 Ok(31)
+DIM 9 10 distance=7 result=Ok(28)
+DIM 10 11 distance=7 result=Ok(29)
+PITCH 13 15 Ok(32)
+DIM 11 12 distance=7 result=Ok(30)
+PITCH 14 16 Ok(33)
+DIM 12 13 distance=7 result=Ok(31)
+DIM 13 14 distance=7 result=Ok(32)
+PITCH 15 17 Ok(34)
+DIM 14 15 distance=7 result=Ok(33)
+DIM 15 16 distance=7 result=Ok(34)
+PITCH 16 18 Ok(35)
+DIM 16 17 distance=7 result=Ok(35)
+PITCH 17 19 Ok(36)
+DIM 17 18 distance=7 result=Ok(36)
+DIM 18 19 distance=7 result=Ok(37)
+PITCH 18 20 Ok(37)
+DIM 19 20 distance=7 result=Ok(38)
+T1b beside: hover's part target (wins in hover) = Some([-0.129999999999999, -15.0]); document's answer (wins in click) = Some(([0.0, -14.5], "on the centreline Line 1, at (0, -14.5)"))
+PITCH 19 21 Ok(38)
+DIM 20 21 distance=7 result=Ok(39)
+DIM 21 22 distance=7 result=Ok(40)
+PITCH 20 22 Ok(39)
+PITCH 21 23 Ok(40)
+PITCH 22 24 Ok(41)
+PITCH 23 25 Ok(42)
+ZIG TOTAL curve_count=22 pitched=19 state=Ok((Under, 8, []))
+test sketch_tools::on_curve::tests::review::i3_twenty_points_and_dimensions ... ok
+test sketch_tools::on_curve::tests::review::i3_twenty_lines_from_curve_to_curve ... ok
+T5 chain: first corner status=Segment 0 mm, 1 corner; doc points=4; snap points=[[-5.0, 5.0], [25.0, 5.0], [10.4, -5.0], [10.4, 25.0], [0.0, 0.0], [10.399999999999999, 5.0], [20.0, 15.0], [0.0, 15.0]]; index of first corner=Some(5)
+T5 chain close: named=None; status=Segment 0 mm, 4 corners; points=[(1, [-5.0, 5.0]), (2, [25.0, 5.0]), (3, [10.4, -5.0]), (4, [10.4, 25.0])]; constraints=[]
+CROSS collinear=true pointer=[10.4, 20.0] grid=[10.0, 20.0] predicted=[10.400000000000002, 20.0] actual=[10.400000000000002, 20.0] tied=[1, 2, 3] intended=3 primary=1 other=2 status=Point added: 3 coincident
+T4 line-arc reach=1 pointer=[5.1, 8.6] -> Ok("on the construction Circle 1 and the centreline Line 1 where they cross, at (5, 8.66)") saved=Some((4, [5.000439980641704, 8.66])) dof Some(7)->Some(7)
+test sketch_tools::on_curve::tests::review::i3_two_nearby_crossings ... ok
+T1b collinear: hover's part target (wins in hover) = Some([-0.129999999999999, -15.0]); document's answer (wins in click) = Some(([0.0, -15.0], "on the centreline Line 1, at (0, -15)"))
+test sketch_tools::on_curve::tests::review::t1b_hover_decision_with_raw_pointer ... ok
+T5 drag (pointer = grid (10,20) since a windowless test has no raw pointer): during=Point 7 at (10, 20). Sketch 1 has 14 degrees of freedom left. Point 1 can still move. The point goes on the centreline Line 1 and the centreline Line 2 where they cross, at (10, 20); hold Alt to place it free lit=Some(([10.0, 20.0], [Curve(1), Curve(2)])) saved=Some((7, [10.0, 20.0])) ties=[1, 2] h=1 v=3
+test sketch_tools::on_curve::tests::review::t5_alt_chain_drag ... ok
+T4 two-circles-near reach=1 pointer=[10.0, 0.3] -> Ok("on the construction Circle 1 and the construction Circle 2 where they cross, at (9.95, 0.999)") saved=Some((3, [9.95, 0.9987492177719172])) dof Some(6)->Some(6)
+T4 tangent reach=1 pointer=[0.05, 10.2] -> Ok("on the construction Circle 1 and the centreline Line 1 where they cross, at (0, 10)") saved=Some((4, [0.0, 10.0])) dof Some(7)->Some(7)
+T4 crossing-off-trimmed reach=1 pointer=[20.1, 20.2] -> Ok("on Point 2, at (19.5, 20)") saved=Some((5, [19.5, 20.0])) dof Some(8)->Some(8)
+T4 axes-and-line-at-origin reach=1 pointer=[0.2, 0.3] -> Ok("on the Origin, at (0, 0)") saved=Some((4, [0.0, 0.0])) dof Some(4)->Some(4)
+T4 reach-covers-many reach=8 pointer=[10.2, 10.1] -> Ok("on the centreline Line 1 and the centreline Line 2 and the centreline Line 3 where they cross, at (10, 10)") saved=Some((7, [10.0, 10.0])) dof Some(12)->Some(11)
+T4 reach-covers-none reach=0.01 pointer=[10.2, 10.1] -> Ok("") saved=Some((7, [10.0, 10.0])) dof Some(12)->Some(14)
+test sketch_tools::on_curve::tests::review::t4_side_cases ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 842 filtered out; finished in 0.44s
+
