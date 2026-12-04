@@ -1,0 +1,62 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.65s
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 2 tests
+InHole Circular4 Blind: Fails("", 50766.77655063335) (hand Built(50545.78538102176, [InVoid])): Hole 2: Hole copy 3 lands in the wall of Hole 1 and removes nothing
+
+thread 'a_copy_left_out_cuts_again_when_the_part_changes_under_it' (235386424) panicked at crates/model/tests/hole_copies.rs:25:76:
+called `Result::unwrap()` on an `Err` value: BuildError { message: "Hole 2: Hole copy 3 lands in the wall of Hole 1 and removes nothing", feature: Some(ErrorFeature { label: "Hole 2", detail_start: Some(8) }), kind: General }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... FAILED
+InHole Circular4 ThroughAll: Built(50356.44700702169, []) (hand Built(50356.4466794865, [])): 
+InHole Circular4 Next: Fails("", 50703.66365015595) (hand Built(50356.4466794865, [InVoid])): Hole 2: Hole copy 3 lands in the wall of Hole 1 and removes nothing
+InHole Mirror Blind: Fails("", 50766.77655063335) (hand Fails("lands in the wall of Hole 1 and removes nothing", 50766.776550672075)): Hole 2: Hole copy 2 lands in the wall of Hole 1 and removes nothing
+InHole Mirror ThroughAll: Built(50703.66365016124, []) (hand Built(50703.66365016032, [])): 
+InHole Mirror Next: Fails("", 50703.66365015595) (hand Fails("lands in the wall of Hole 1 and removes nothing", 50703.66365016032)): Hole 2: Hole copy 2 lands in the wall of Hole 1 and removes nothing
+PartlyInHole Circular4 Blind: Built(50680.10268205398, [PartlyInVoid]) (hand Built(50680.1020966438, [PartlyInVoid])): lands in the wall of Hole 1 only in part, so it is left out: its depth is measured from where its axis meets the part, and its axis meets none within that depth
+PartlyInHole Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+PartlyInHole Circular4 Next: Built(50490.763721544965, [PartlyInVoid]) (hand Built(50490.763395108545, [PartlyInVoid])): lands in the wall of Hole 1 only in part, so it is left out: Up to Next is measured from a face at its point, and there is none
+OffPart AlongAxis(30.0, 2) Blind: Fails("", 50940.38503602554) (hand Fails("lands off the part", 50940.385036008985)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) ThroughAll: Fails("", 50703.66365019227) (hand Fails("lands off the part", 50703.66365016032)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) Next: Fails("", 50877.27213554816) (hand Fails("lands off the part", 50877.27213549723)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Blind: Fails("", 50940.38503602554) (hand Built(50829.88945118382, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) ThroughAll: Fails("", 50703.66365019227) (hand Built(50356.4466794865, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Next: Fails("", 50877.27213554816) (hand Built(50703.66365016032, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+NoGap AlongAxis(20.0, 2) Blind: Built(57113.074758383744, []) (hand Built(57113.074758363415, [])): 
+NoGap AlongAxis(20.0, 2) ThroughAll: Built(56364.07950328869, []) (hand Built(56364.079503222, [])): 
+NoGap AlongAxis(20.0, 2) Next: Fails("", 57160.45744273717) (hand Fails("finds no void to stop in", 57160.45744267682)): makes nothing: its copy, Hole copy 2, finds no void to stop in: Up to Next would go through the part
+Cuts Circular4 Blind: Built(50608.89886695574, []) (hand Built(50608.89828153351, [])): 
+Cuts Circular4 ThroughAll: Built(50356.4470070578, []) (hand Built(50356.4466794865, [])): 
+Cuts Circular4 Next: Built(50356.44700588517, []) (hand Built(50356.4466794865, [])): 
+Cuts Mirror Blind: Built(50829.88945119493, []) (hand Built(50829.88945118382, [])): 
+Cuts Mirror ThroughAll: Built(50703.66365019739, []) (hand Built(50703.66365016032, [])): 
+Cuts Mirror Next: Built(50703.66365015595, []) (hand Built(50703.66365016032, [])): 
+Cuts AlongAxis(10.0, 2) Blind: Built(50829.889451194904, []) (hand Built(50829.88945118382, [])): 
+Cuts AlongAxis(10.0, 2) ThroughAll: Built(50356.44667952851, []) (hand Built(50356.4466794865, [])): 
+Cuts AlongAxis(10.0, 2) Next: Built(50703.663650240196, []) (hand Built(50703.66365016032, [])): 
+
+thread 'every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule' (235386425) panicked at crates/model/tests/hole_copies.rs:208:5:
+10 of 27 cases:
+InHole Circular4 Blind: Fails("", 50766.77655063335) (hand Built(50545.78538102176, [InVoid])): Hole 2: Hole copy 3 lands in the wall of Hole 1 and removes nothing
+InHole Circular4 Next: Fails("", 50703.66365015595) (hand Built(50356.4466794865, [InVoid])): Hole 2: Hole copy 3 lands in the wall of Hole 1 and removes nothing
+InHole Mirror Blind: Fails("", 50766.77655063335) (hand Fails("lands in the wall of Hole 1 and removes nothing", 50766.776550672075)): Hole 2: Hole copy 2 lands in the wall of Hole 1 and removes nothing
+InHole Mirror Next: Fails("", 50703.66365015595) (hand Fails("lands in the wall of Hole 1 and removes nothing", 50703.66365016032)): Hole 2: Hole copy 2 lands in the wall of Hole 1 and removes nothing
+OffPart AlongAxis(30.0, 2) Blind: Fails("", 50940.38503602554) (hand Fails("lands off the part", 50940.385036008985)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) ThroughAll: Fails("", 50703.66365019227) (hand Fails("lands off the part", 50703.66365016032)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(30.0, 2) Next: Fails("", 50877.27213554816) (hand Fails("lands off the part", 50877.27213549723)): Hole 1: Hole copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Blind: Fails("", 50940.38503602554) (hand Built(50829.88945118382, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) ThroughAll: Fails("", 50703.66365019227) (hand Built(50356.4466794865, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+OffPart AlongAxis(15.0, 3) Next: Fails("", 50877.27213554816) (hand Built(50703.66365016032, [OffPart])): Hole 1: Hole copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+test every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule ... FAILED
+
+failures:
+
+failures:
+    a_copy_left_out_cuts_again_when_the_part_changes_under_it
+    every_landing_of_a_repeated_hole_under_every_repeater_and_depth_rule
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.17s
+
+error: test failed, to rerun pass `-p solid-model --test hole_copies`
