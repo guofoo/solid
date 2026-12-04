@@ -34,6 +34,21 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+**Edges says "lost" only on the exact body, and a commit keeps the names it was not told about**
+
+- Whether a Fillet's or a Chamfer's named edge is on its part has one answer, the one its
+  build uses on the exact body, and Edges shows that answer. While the view shows a preview
+  or an approximate body, Edges says it is checking those edges on the exact body: it calls
+  none lost and offers no Take Away Lost. On v0.34 a preview called a good edge lost (after
+  a box was widened from 40 to 60, and on the split clamp's two chamfered rims after the
+  bore went from 20 to 24), and Take Away Lost then removed it from the feature.
+- When the exact body replaces the preview, the status says what it now finds; it used to
+  keep the preview's "lost".
+- Finish changes only what was changed: an answer that carries no names (an approximate
+  body, the mesh-only engine) keeps every name the feature held. On v0.34 such an answer
+  erased the name of an edge nobody touched, and the Fillet failed after the next resize.
+- Edges names the edge under the pointer before the click, as v0.34 said it did.
+
 **Known problems**
 
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
@@ -46,6 +61,9 @@ check and one more hour of the reviewer.
   independent reader of its STEP file gives 96,115.9163. Which is right is not yet worked out.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
+- On a part whose exact body is never made (approximate to the end), Edges keeps saying it is
+  checking the named edges and never calls one lost; the feature's own row says whether it
+  failed.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
