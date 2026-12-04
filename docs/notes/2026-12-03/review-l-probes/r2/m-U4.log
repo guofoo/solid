@@ -1,0 +1,27 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.16s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 7 real (9 answers), 1 cannot be built:
+  CylinderEnd by ToolBranch, First: cannot be built: the first feature is taken for the Stock entry alone
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235569428) panicked at crates/model/tests/delete_table.rs:674:5:
+2 faults:
+CylinderEnd by ToolBranch, StoodOn, All: Hole 1 (dep) stays, but goes by the table; parts [(15413.242355407967, [[18.24567105782379, -11.369154560642613, -22.143013786519862], [42.73218416284453, 26.342977195740136, 6.899411300099178]])], by the oracle [(15508.108027143606, [[18.24361616995609, -11.369327391081143, -22.148417441370853], [42.73340813325596, 26.343029546257412, 6.900740113046767]])]
+CylinderEnd by ToolBranch, Maker, All: Hole 1 (dep) stays, but goes by the table; parts [(15413.242355407967, [[18.24567105782379, -11.369154560642613, -22.143013786519862], [42.73218416284453, 26.342977195740136, 6.899411300099178]])], by the oracle [(15508.108027143606, [[18.24361616995609, -11.369327391081143, -22.148417441370853], [42.73340813325596, 26.343029546257412, 6.900740113046767]])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.07s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 14.94
+user 19.33
+sys 1.00

@@ -1,0 +1,29 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.82s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 7 real (7 answers), 1 cannot be built:
+  EdgeEnd by ToolBranch, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235578889) panicked at crates/model/tests/delete_table.rs:674:5:
+4 faults:
+Stock by ToolBranch, StoodOn, All: Cut 2 (outer) went, but stays by the table; Box 1 (slab) went, but stays by the table; parts [(18091.566183565254, [[18.158643788362532, -16.92785170494906, -23.04982341825185], [42.7261243681891, 26.264554572028747, 6.822588282605924]])], by the oracle [(15504.100526028153, [[18.24361616995609, -11.369327391081143, -22.148417441370853], [42.7261243681891, 26.264554572028747, 6.822588282605924]])]
+Tool by ToolBranch, StoodOn, All: Cut 3 (dep) went, but stays by the table; Cylinder 1 (base) went, but stays by the table; Box 1 (slab) went, but stays by the table; Cut 2 (outer) went, but stays by the table; parts [(384000.0, [[-45.05688605772201, -40.386290155990245, -47.48658109092942], [52.256886057722014, 34.98629015599024, 51.086581090929414]])], by the oracle [(368505.06088502466, [[-45.056884765625, -40.38629150390625, -47.48657989501953], [52.25688552856445, 34.986289978027344, 51.08658218383789]])]
+PlaneSupport by ToolBranch, StoodOn, All: Box 1 (slab) went, but stays by the table; Cut 2 (outer) went, but stays by the table; parts [(18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])], by the oracle [(15508.108027143606, [[18.24361616995609, -11.369327391081143, -22.148417441370853], [42.73340813325596, 26.343029546257412, 6.900740113046767]])]
+CylinderEnd by ToolBranch, StoodOn, All: Cut 2 (outer) went, but stays by the table; Box 1 (slab) went, but stays by the table; parts [(18095.573684679668, [[18.159869051673162, -16.9277982256661, -23.048494010608707], [42.732183480184645, 26.34297638009104, 6.8994111834814245]])], by the oracle [(15508.108027143606, [[18.24361616995609, -11.369327391081143, -22.148417441370853], [42.73340813325596, 26.343029546257412, 6.900740113046767]])]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.30s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 13.38
+user 15.48
+sys 0.78

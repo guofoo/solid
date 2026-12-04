@@ -1,0 +1,32 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+warning: unused variable: `h`
+   --> crates/model/tests/l_delete_probe.rs:714:13
+    |
+714 |         let h = d.hole_on_cylinder(cyl, pick, 4.).unwrap();
+    |             ^ help: if this is intentional, prefix it with an underscore: `_h`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "l_delete_probe") generated 1 warning (run `cargo fix --test "l_delete_probe" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.35s
+     Running tests/l_delete_probe.rs (target/release/build/solid-model/e1d1e16d5b51a756/out/l_delete_probe-e1d1e16d5b51a756)
+
+running 2 tests
+L moved hole by 0: parts [(17795.031655594867, [[-12.0, -20.0, -12.0], [12.0, 20.0, 12.0]])]
+L chamfer StockChain: exact=true reason=None volume 15998.780542 plain cut Some((15998.673250672822, true)); window: value 15998.7805 +- 0.0021 written 15998.78 ; plain - chamfered = -0.107291
+L moved hole by 4: parts [(17795.031655594743, [[-12.0, -20.0, -12.0], [12.0, 20.0, 12.0]])]
+L chamfer ToolBranch: exact=true reason=None volume 15713.376925 plain cut Some((15713.408023491003, true)); window: value 15713.3769 +- 0.0027 written 15713.380000000001 ; plain - chamfered = 0.031098
+L moved hole by 0.05: parts [(17795.031655594867, [[-12.0, -20.0, -12.0], [12.0, 20.0, 12.0]])]
+L the table's close() sees 4 mm: false, sees 0.05 mm: false
+test l_moved_hole_seen ... ok
+L chamfer ToolBranchTwoDeep: exact=true reason=None volume 17444.956282 plain cut Some((17444.987946276127, true)); window: value 17444.9563 +- 0.0021 written 17444.96 ; plain - chamfered = 0.031665
+L chamfer PatternCopy: error A 0.1 mm chamfer does not fit. The distance to the next edge across the face is 0.037 mm.
+L chamfer MirrorCopy: exact=true reason=None volume 15409.417157 plain cut Some((15409.555060350693, true)); window: value 15409.4172 +- 0.1206 written 15409 ; plain - chamfered = 0.137904
+L chamfer FinishBetween: exact=false reason=Some("the exact kernel could not verify this shape") volume 15978.010265 plain cut Some((15998.857605204956, true)); window: value 15969.1704 +- 44.9509 written 16000 ; plain - chamfered = 20.847340
+L chamfer UnionTop: exact=true reason=None volume 20327.677411 plain cut Some((20327.827411492985, true)); window: value 20327.6774 +- 0.0004 written 20327.677411494416 ; plain - chamfered = 0.150000
+L chamfer IntersectTop: exact=true reason=None volume 11205.563078 plain cut Some((11205.648921915681, true)); window: value 11205.5631 +- 0.2326 written 11206 ; plain - chamfered = 0.085844
+L chamfer FilletedCutter: no Face cell
+test l_face_chamfers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 6.13s
+

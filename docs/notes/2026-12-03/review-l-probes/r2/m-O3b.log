@@ -1,0 +1,46 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.55s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 104 real (104 answers), 24 cannot be built:
+  EdgeEnd by StockChain, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by StockChain, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Seed by ToolBranchTwoDeep, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Maker: cannot be built: the document repeats only the last feature of a part's history
+  EdgeEnd by ToolBranch, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by ToolBranch, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Seed by MirrorCopy, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Maker: cannot be built: the document repeats only the last feature of a part's history
+  EdgeEnd by PatternCopy, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by PatternCopy, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Seed by FinishBetween, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Maker: cannot be built: the document repeats only the last feature of a part's history
+  EdgeEnd by FinishBetween, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FinishBetween, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Seed by IntersectTop, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Maker: cannot be built: the document repeats only the last feature of a part's history
+  EdgeEnd by IntersectTop, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by IntersectTop, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Face by FilletedCutter, StoodOn: cannot be built: no edge that the maker made
+  Face by FilletedCutter, Maker: cannot be built: no edge that the maker made
+  EdgeEnd by FilletedCutter, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FilletedCutter, Maker: cannot be built: no edge of the part ends on a face the maker made
+  Projection by FilletedCutter, StoodOn: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  Projection by FilletedCutter, Maker: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235606137) panicked at crates/model/tests/delete_table.rs:674:5:
+1 faults:
+Extrude with its own sketch selected: Sketch 1 went unnamed ("Deleted 2 rows: Extrude 1")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 136.03s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`

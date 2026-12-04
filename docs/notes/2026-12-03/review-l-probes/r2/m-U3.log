@@ -1,0 +1,26 @@
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/v018/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.02s
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 1 real (1 answers), 0 cannot be built:
+0 cells listed as failing still fail
+
+thread 'the_table_by_every_route_on_real_documents' (235568302) panicked at crates/model/tests/delete_table.rs:674:5:
+2 faults:
+Loft: Sketch 1 went unnamed ("Deleted Loft 1"); Sketch 2 went unnamed ("Deleted Loft 1")
+Sweep: Sketch 1 went unnamed ("Deleted Sweep 1"); Sketch 2 went unnamed ("Deleted Sweep 1")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    the_table_by_every_route_on_real_documents
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+error: test failed, to rerun pass `-p solid-model --test delete_table`
+real 5.87
+user 8.72
+sys 0.67

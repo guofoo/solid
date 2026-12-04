@@ -1,0 +1,232 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/bytemuck)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax/lex)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax/session)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax/base)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api/macro)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax_api)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/micro_serde/derive)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/cpu_budget)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/micro_serde)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax/backend)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/key_code)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/derive)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/math)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/html)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/shader)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/core_util)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/ttf-parser)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/regex)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/simd-adler32)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/objc-sys)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_exact)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/bitflags)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/civil_time)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/fast_inflate)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/byteorder)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/base64)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/network)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/zune/zune-png)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/rustybuzz)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/compute)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/script/compute_sched)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/sdfer)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/strict_json)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/toml_parser)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/remote)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/font_core)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/a11y)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/gpu_trace)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/lock_free)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/platform/hal)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/mp/makepad/libs/jobs)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-src/vendor/csg_brep)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-src/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-src/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 44s
+     Running tests/delete_table.rs (/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/reviewL/d4-target/release/build/solid-model/1886c6f26c5542fb/out/delete_table-1886c6f26c5542fb)
+
+running 1 test
+test the_table_by_every_route_on_real_documents ... 318 cells: 177 real (376 answers), 141 cannot be built:
+  Stock by StockChain, Between: cannot be built: this route has no row between
+  Seed by StockChain, Between: cannot be built: this route has no row between
+  Seed by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  Tool by StockChain, Between: cannot be built: this route has no row between
+  Tool by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by StockChain, Between: cannot be built: this route has no row between
+  Face by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by StockChain, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by StockChain, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by StockChain, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by StockChain, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by StockChain, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by StockChain, Between: cannot be built: this route has no row between
+  Attachment by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by StockChain, Between: cannot be built: this route has no row between
+  PlaneSupport by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by StockChain, Between: cannot be built: this route has no row between
+  Projection by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by StockChain, Between: cannot be built: this route has no row between
+  CylinderEnd by StockChain, First: cannot be built: the first feature is taken for the Stock entry alone
+  Seed by ToolBranchTwoDeep, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by ToolBranchTwoDeep, First: cannot be built: the document repeats only the last feature of a part's history
+  Tool by ToolBranch, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by ToolBranchTwoDeep, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by ToolBranch, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by ToolBranch, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by ToolBranch, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by ToolBranch, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by ToolBranch, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by ToolBranchTwoDeep, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by ToolBranch, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by ToolBranchTwoDeep, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by ToolBranch, First: cannot be built: the first feature is taken for the Stock entry alone
+  Stock by PatternCopy, Between: cannot be built: this route has no row between
+  Seed by MirrorCopy, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by MirrorCopy, First: cannot be built: the document repeats only the last feature of a part's history
+  Tool by PatternCopy, Between: cannot be built: this route has no row between
+  Tool by PatternCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by MirrorCopy, Between: cannot be built: this route has no row between
+  Face by MirrorCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by PatternCopy, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by PatternCopy, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by PatternCopy, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by PatternCopy, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by PatternCopy, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by MirrorCopy, Between: cannot be built: this route has no row between
+  Attachment by MirrorCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by PatternCopy, Between: cannot be built: this route has no row between
+  PlaneSupport by PatternCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by MirrorCopy, Between: cannot be built: this route has no row between
+  Projection by MirrorCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by PatternCopy, Between: cannot be built: this route has no row between
+  CylinderEnd by PatternCopy, First: cannot be built: the first feature is taken for the Stock entry alone
+  Seed by FinishBetween, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by FinishBetween, First: cannot be built: the document repeats only the last feature of a part's history
+  Tool by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by FinishBetween, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FinishBetween, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FinishBetween, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FinishBetween, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FinishBetween, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by FinishBetween, First: cannot be built: the first feature is taken for the Stock entry alone
+  Stock by IntersectTop, Between: cannot be built: this route has no row between
+  Seed by IntersectTop, StoodOn: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Standing: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Between: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, Maker: cannot be built: the document repeats only the last feature of a part's history
+  Seed by IntersectTop, First: cannot be built: the document repeats only the last feature of a part's history
+  Tool by IntersectTop, Between: cannot be built: this route has no row between
+  Tool by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by IntersectTop, Between: cannot be built: this route has no row between
+  Face by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by IntersectTop, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by IntersectTop, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by IntersectTop, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by IntersectTop, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by IntersectTop, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by IntersectTop, Between: cannot be built: this route has no row between
+  Attachment by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by IntersectTop, Between: cannot be built: this route has no row between
+  PlaneSupport by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by IntersectTop, Between: cannot be built: this route has no row between
+  Projection by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by IntersectTop, Between: cannot be built: this route has no row between
+  CylinderEnd by IntersectTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Stock by UnionTop, Between: cannot be built: this route has no row between
+  Seed by UnionTop, Between: cannot be built: this route has no row between
+  Seed by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Tool by UnionTop, Between: cannot be built: this route has no row between
+  Tool by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by UnionTop, Between: cannot be built: this route has no row between
+  Face by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  EdgeEnd by UnionTop, Between: cannot be built: this route has no row between
+  EdgeEnd by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Attachment by UnionTop, Between: cannot be built: this route has no row between
+  Attachment by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by UnionTop, Between: cannot be built: this route has no row between
+  PlaneSupport by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by UnionTop, Between: cannot be built: this route has no row between
+  Projection by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  CylinderEnd by UnionTop, Between: cannot be built: this route has no row between
+  CylinderEnd by UnionTop, First: cannot be built: the first feature is taken for the Stock entry alone
+  Stock by FilletedCutter, Between: cannot be built: this route has no row between
+  Seed by FilletedCutter, Between: cannot be built: this route has no row between
+  Seed by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+  Tool by FilletedCutter, Between: cannot be built: this route has no row between
+  Tool by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+  Face by FilletedCutter, StoodOn: cannot be built: no edge that the maker made
+  Face by FilletedCutter, Standing: cannot be built: no edge that the maker made
+  Face by FilletedCutter, Between: cannot be built: no edge that the maker made
+  Face by FilletedCutter, Maker: cannot be built: no edge that the maker made
+  Face by FilletedCutter, First: cannot be built: no edge that the maker made
+  EdgeEnd by FilletedCutter, StoodOn: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FilletedCutter, Standing: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FilletedCutter, Between: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FilletedCutter, Maker: cannot be built: no edge of the part ends on a face the maker made
+  EdgeEnd by FilletedCutter, First: cannot be built: no edge of the part ends on a face the maker made
+  Attachment by FilletedCutter, Between: cannot be built: this route has no row between
+  Attachment by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+  PlaneSupport by FilletedCutter, Between: cannot be built: this route has no row between
+  PlaneSupport by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+  Projection by FilletedCutter, StoodOn: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  Projection by FilletedCutter, Standing: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  Projection by FilletedCutter, Between: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  Projection by FilletedCutter, Maker: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  Projection by FilletedCutter, First: cannot be built: no edge that the maker made projects into a sketch on Top or Front
+  CylinderEnd by FilletedCutter, Between: cannot be built: this route has no row between
+  CylinderEnd by FilletedCutter, First: cannot be built: the first feature is taken for the Stock entry alone
+0 cells listed as failing still fail
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 413.14s
+
+real 578.62
+user 1072.34
+sys 16.81
+exit 0
