@@ -200,3 +200,51 @@ extrusions, the mirrored parts, the bracket's test, the witness in the table of 
 and the changelog's bullet; every target compiles; its tests are running. The facets'
 estimate stays on `digits4` and goes to a fresh engineer (decision N-103: four rounds
 on the digits by one engineer today), from `rulings/facets-brief.md`.
+
+## The facets' estimate, finished by a fresh engineer (`digits4` at `59d5a803`, 2026-12-04, about 02:27; in review K before it merges)
+
+**Can this be merged: Yes, once it is reviewed, with one cell outside the acceptance.** In
+all 96 cells the true volume is inside the bound and the window's numeral is true to its
+last digit. One cell is written three places coarser than the body bears, where the rule
+allows two. The tests exempt it by name and the changelog lists it.
+
+**Rule:** each side of the round faces falls short by between nothing and the most its
+facets can stand off. That most is bounded by how far the facets around each corner lean,
+not by the mesh's corner normals, which were wrong on the fillets. The window writes the
+middle of that range, plus or minus half of it. Facets cut evenly (estimate 0.62 to 0.71
+of the most their normals show) keep their estimate, plus or minus 6 %.
+
+**Table:** 32 bodies x 3 sizes = 96 cells. One density only: the engine offers no second.
+Smallest margin: 0.01 of the bound (every edge filleted 2, x10). Coarsest:
+filleted-and-shelled box x10, three places.
+
+**Written now:** every edge filleted 2: "about 24000" (truth 23,701.69). One edge filleted
+5: "about 23790" (truth 23,785.40). Ball: "about 4190" (truth 4,188.79).
+
+**Delete table's chamfered cylinder:** a wrong number, not a wrong part. The Delete table
+reads the triangles' own volume. The triangles hold 15,813.12 against 15,833.25: the
+72-sided cylinder's usual 20 mm3 shortfall, the same on the plain cut. Before (a7cdff5b):
+15,825.33 +/- 12.21, written 15800. After: 15,828.81 +/- 15.69, written 15800.
+
+**Faults put back:** flat faces' triangles counted as round fails 21 cells. Bound narrowed
+to a tenth fails 68.
+
+**Checks:** engine tests and app mass_properties tests pass; volumes.sh 39/39 as recorded;
+demos v0.20 and v0.34 pass.
+
+**Left:** bodies with every edge filleted are written coarsely. Saddles are only measured,
+not proved. Branch `digits4` at 59d5a803.
+
+**`digits4a` (the Right-plane repair) merged by the architect on 2026-12-04 at 02:38**, on
+review L's reading that it moved nothing (its product code is the same as was reviewed).
+Alone on `main` before the merge: the engine's and the model's tests, 1,144 passed, 0
+failed; `tools/gate/volumes.sh`, 39 bodies, all as recorded; demos v0.10, v0.20 and v0.34
+passed. On the merged tree: every target compiled; the app's and the engine's tests,
+1,315 passed, 0 failed; the volumes table again as recorded.
+
+**The facets' estimate reviewed before its merge** (review K, 02:28 to 02:37): not clean.
+The table's truths are right and the rule held on the solid bodies the reviewer built,
+but it does not see the inner wall of a Shell: a ball of radius 10 shelled 0.3 (exact
+365.794) gets 377.75 +/- 1.52 and is written "about 380" while the exact body builds.
+Back to its engineer: every round face seen from both sides, and hollow bodies in the
+table.

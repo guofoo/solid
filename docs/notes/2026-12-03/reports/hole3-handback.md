@@ -65,3 +65,50 @@ so it needs changes in `recipe.rs`, `exact.rs` and the app. Left.
 **Shared files I touched:** `CHANGELOG.md`, `demos/v0.11.sh`, and in the app `combine.rs`,
 `patterns.rs`, `refresh.rs`, `commands.rs`, `replies.rs`, `deferred_input.rs` and
 `field_choices.rs`.
+
+## The review before its merge, and the third hand-back (2026-12-04)
+
+**Review L, 01:45 to 01:55** (`../review-l-hole3-before-merge.md`): the designer's case
+right to a hand figure worked two ways; not clean. An Up to Next copy over a shallow
+pocket was left out with "removes nothing" where it would drill from the pocket's floor
+into the bore (a hole too few, untrue words); a copy over a smaller hole was left out by
+design; the table did not fail with the far-wall drill put back; a patterned Extrude Cut
+said nothing. The ruling sent back: "has this copy something to remove" is decided by
+what the cut would remove, not by where its axis starts; the table holds both directions.
+
+**Third hand-back (`8602db93`, about 02:45):**
+
+**Can this be merged: Yes.** The four review faults are repaired. The last run on
+`62c604ca` had 2004 tests passed and 1 failed (`review_h_edge_grids`, then updated); the
+six demos passed, and the volume table matched, 38 bodies. Since then `main` is merged in
+(`8602db93`), every target builds, and the hole, review-H, history and cylinder tests
+pass. After that merge I did not rerun the volume table, which now has a new part, or the
+demos.
+
+**How "something to remove" is decided:** a copy is the seed's drill moved, beginning
+where it was put. A copy that begins on a face cuts. One that does not is cut from the
+stock on the exact body and its volume compared. Up to Next is measured from the first
+material it meets. The volume table took 321.5 s of CPU against 297.4 s without the
+landing (+8%), measured on this branch, not on `main`.
+
+**Table:** 13 places x repeaters x 3 depth rules = 39 cells, each checking volume against
+a hand figure and the count the row says. Each fault put back fails cells: a copy in a
+void fails the whole row, 2 cells fail; a Blind copy drilled from the far wall, 4; a copy
+that would cut is left out, 10; a copy with nothing to cut is counted as cut, 6.
+
+**Pocket, Circular 4:** Blind built 50,581.1361, hand 50,581.1355 (with the fault
+50,553.427); Up to Next built 50,328.6843, hand 50,328.6839.
+**Smaller hole, Blind:** Circular 4 built 50,594.7224, hand 50,594.7218 (with the fault
+50,482.673); Mirror built 50,815.7130, hand 50,815.7130.
+
+**Extrude Cut and Revolve Cut:** both are counted by one function on the exact body; the
+row reads "(2 of 3 cut)". Extrude Cut is tested; Revolve Cut is not.
+
+**Changed expectation:** `review_h_edge_grids` "Y" used to fail the row. It now builds 3
+and leaves 3 out.
+
+**Left (in the changelog):** two kinds of copy that would cut are still left out and said
+rather than built: an Up to Next copy over a smaller hole; a copy of a Hole on a flat face
+whose face is not under it. Not in the table: a copy partly over a hole, on a thin wall,
+or with only its rim in material. A Hole that leaves the part in pieces still says
+nothing. Item 4 not started.

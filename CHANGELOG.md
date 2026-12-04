@@ -46,6 +46,17 @@ check and one more hour of the reviewer.
   writes is first read back as an import would read it; one that would be refused is left out
   of the file, with the importer's words and the face numbered as in the file.
 
+- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
+  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
+  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
+  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
+  It is now built by a half turn, at the one place every kind of solid is placed: the
+  window, the part opened from its STEP file and the independent reader all give
+  96,115.920554, and the window writes 96115.921. The same holds for every kind of solid
+  drawn on Right: a Loft there read its area 0.0003 mm2 short, a hole through a plate drawn
+  there 0.0005 mm3 off once written to STEP. A part saved by v0.34 opens in the same place
+  and saves as the same bytes.
+
 **Delete: a part keeps its body, and Delete says what it removed**
 
 - After any Delete a part has the body its remaining rows make. **Delete Union 1 only** on
@@ -76,6 +87,15 @@ check and one more hour of the reviewer.
   measured from (it moved 4 mm in silence before).
 - An edge projected from the inner body of an Intersect stays on that body when the
   Intersect is deleted, as a sketch on its face does: one choice of the body that stays.
+- **Deleting a feature inside a Boolean's tool** (a Cut that shaped a cutter) takes it out
+  of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
+  Before, the outer Cut and everything that stood on it were deleted with it.
+- What Delete does is held by a table of real documents, every way one row stands on another
+  by every route to it (318 cells, 177 of them built, none failing): after each delete the part
+  is measured against the same part built without what went, to its volume and its place in
+  the world, and every fault found in Delete this week fails it when put back. A body that
+  stays after Delete is where it was: the table had read a move of 0.078 mm, which was its
+  own comparison rounding the other end of a cylinder.
 
 **A tool's picks: leaving a tool leaves what you had selected**
 
@@ -274,7 +294,8 @@ check and one more hour of the reviewer.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
   not import: export it again.
 - The bar does not say beforehand that a later feature with no reference to the deleted row
-  will fail (the plate's Rib, which had nothing to reach once the bosses were gone).
+  will fail (the plate's Rib, which had nothing to reach once the bosses were gone): that is
+  known only by building the part without the row, which the bar does not do.
 - A radius to the sketch's own Vertical axis reads "Distance" in the list of dimensions
   while its panel shows "Measure as: Radius".
 - In one Line chain, two corners placed on the same edge of the part (one on the edge,

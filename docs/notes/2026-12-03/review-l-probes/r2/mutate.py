@@ -1,12 +1,11 @@
 import sys
-root='/Users/edwardtan/git/solid-new/.worktrees/v018/'
+root='/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine/src/'
 M={
- 'M1a':[('app/src/edge_edit.rs',"        if !mesh.exact { return edges.checking_click(); }\n","")],
- 'M1b':[('app/src/edge_edit.rs',"        if !mesh.exact { return edges.checking_click(); }\n",""),
-        ('crates/engine/src/edge_set.rs',"            if !self.exact { return StoredEdge::Unchecked; }","            if !self.exact { return at_point(p).map_or(StoredEdge::Unchecked, |(e, at)| StoredEdge::Found(e, at)); }")],
- 'M2':[('app/src/edge_edit.rs',"            if edit.set().iter().any(|held| solid_engine::same_edge_name(held.name.as_ref(), slot.name.as_ref())) {","            if false && edit.set().iter().any(|held| solid_engine::same_edge_name(held.name.as_ref(), slot.name.as_ref())) {")],
- 'M6':[('crates/engine/src/edge_set.rs',"            if !self.exact { return StoredEdge::Unchecked; }","            if !self.exact { return if names.get(slot).and_then(Option::as_ref).is_some() { StoredEdge::Lost } else { StoredEdge::Unchecked }; }")],
- 'M14':[('app/src/finish.rs',"    (0..count).map(|i| answer.next().flatten().or_else(|| sent.get(i).cloned().flatten())).collect()","    let _ = (count, sent); answer.collect()")],
+ 'VOIDFAILS':[('bindings.rs',"            Some(false) => {\n","            Some(false) => {\n                if true { return Err(BuildError::about_feature(&label, \"a copy removes nothing\")); }\n")],
+ 'FARWALL':[('hole_shape.rs',"                    start = at.point;\n","                    let _ = at.point;\n")],
+ 'OVERLEAVE':[('bindings.rs',"        let removes = if off { Some(false) } else {","        let removes = if true { Some(false) } else {")],
+ 'UNDERLEAVE':[('bindings.rs',"            Some(false) => {\n","            Some(false) if false => {\n")],
+ 'LOOSE':[('combination.rs',"    let integral = if exact { (1e-9 * scale).min(5e-4) } else { 0. };","    let integral = if exact { 0.05 } else { 0. };")],
 }
 for f,a,b in M[sys.argv[1]]:
-    s=open(root+f).read(); assert a in s,(f,a); open(root+f,'w').write(s.replace(a,b,1))
+    s=open(root+f).read(); assert a in s,(sys.argv[1],a[:50]); open(root+f,'w').write(s.replace(a,b,1))
