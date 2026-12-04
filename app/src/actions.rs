@@ -467,7 +467,9 @@ impl App {
         let point = on.as_ref().map_or(point, |on| on.at);
         let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on.clone()));
         self.hover_sketch(cx, point);
-        if let Some(shown) = shown.filter(|shown| *shown != on) {
+        // Named on every hover that lands on something: another message (a click's, an Undo's)
+        // may have taken the status since the same answer was last named.
+        if let Some(shown) = shown.filter(|shown| *shown != on || on.is_some()) {
             self.show_on_curve(cx, shown.is_some());
         }
     }
