@@ -172,8 +172,8 @@ fn expected_refusal(c: &Cell) -> Option<&'static str> {
 /// finds a curve's B-spline form off its shape: a circle's 1.6e-7 or 2.2e-7 mm off its arc
 /// (`SmEllipse` tests 1 and 2, which allow 1.5e-9; the rail on the boss, its arc starting
 /// 2.4e-6 degrees short of a quarter turn at the tangent point of parallel sides), or a
-/// B-spline with coincident control points or a cusp (`SmBSplineCurve` tests 14 and 15). They
-/// come with or without the repairs where the cell builds without them. A known problem
+/// B-spline with coincident control points, a point of zero speed and a cusp (`SmBSplineCurve`
+/// tests 5, 11, 13, 14 and 15; also with the opposite-rail repair taken out). A known problem
 /// (kernel2), in the kernel's curves: large, small, distance, step, radius, offset along the
 /// web, top.
 const CHECK_FINDINGS: &[(f64, f64, f64, f64, f64, f64, bool)] = &[
@@ -186,7 +186,15 @@ const CHECK_FINDINGS: &[(f64, f64, f64, f64, f64, f64, bool)] = &[
 ];
 
 /// The lines of the kernel's check a cell of [`CHECK_FINDINGS`] may give.
-const CURVE_FINDINGS: [&str; 4] = ["SmEllipse::Test #1 ", "SmEllipse::Test #2 ", "SmBSplineCurve::Test #14 ", "SmBSplineCurve::Test #15 "];
+const CURVE_FINDINGS: [&str; 7] = [
+    "SmEllipse::Test #1 ",
+    "SmEllipse::Test #2 ",
+    "SmBSplineCurve::Test #5 ",
+    "SmBSplineCurve::Test #11 ",
+    "SmBSplineCurve::Test #13 ",
+    "SmBSplineCurve::Test #14 ",
+    "SmBSplineCurve::Test #15 ",
+];
 
 /// The kernel's tolerance (`geom::tol::ZONE_TOL_3D`): each fillet face lies within it of the
 /// rolling ball's surface, so the body's volume may differ from the hand figure by the fillet
