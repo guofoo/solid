@@ -29,16 +29,16 @@ fn outcome(app: &mut App, cx: &mut Cx, feature: Feature, sketch: ItemId, press: 
     let command = Command::Sketch(SketchCommand::Feature(feature));
     match press {
         Press::Selected => {
-            app.s.selection = vec![sketch];
+            app.s.set_input_rows(vec![sketch]);
             app.command(cx, command);
         }
         Press::InTheSketch => {
-            app.s.selection = vec![sketch];
+            app.s.set_input_rows(vec![sketch]);
             app.s.edit_sketch();
             app.command(cx, command);
         }
         Press::First => {
-            app.s.selection.clear();
+            app.s.inputs_mut().rows_mut().clear();
             app.command(cx, command);
             app.command(cx, Command::Pick(Some(sketch), false));
             if feature == Feature::Cut { app.feature_pick_key(cx, KeyCode::ReturnKey); }
@@ -55,7 +55,7 @@ fn outcome(app: &mut App, cx: &mut Cx, feature: Feature, sketch: ItemId, press: 
     if app.s.doc.items().len() == before {
         return Err(words(message));
     }
-    let cut = app.s.selection[0];
+    let cut = app.s.inputs().rows()[0];
     let stock = app.s.doc.inputs_of(cut)[0].id;
     assert!(app.s.doc.undo());
     Ok(stock)
@@ -91,7 +91,7 @@ fn extrude_cut_and_revolve_cut_choose_the_same_part_by_one_rule_however_they_are
             let point = mesh.face_info[top].middle;
             s.pick_part(Some(PickedPart { body: b, part: Part::Face(top as u32), point, normal: [0., 1., 0.] }), false);
             s.sketch_on_face().unwrap();
-            let sk = groove(s, s.selection[0], Outline::Rect { center: [0., 0.], size: [4., 4.] });
+            let sk = groove(s, s.inputs().rows()[0], Outline::Rect { center: [0., 0.], size: [4., 4.] });
             s.finish_sketch();
             (sk, Some(b))
         }),
@@ -154,7 +154,7 @@ fn a_projection_of_the_part_is_no_centreline_for_revolve_cut_or_revolve() {
         s.doc = Document::from_json(SHEAVE).unwrap();
         let sk = s.doc.items().iter().find(|i| i.name == "Sketch 2").unwrap().id;
         assert!(s.doc.revolve_centrelines(sk).is_empty());
-        s.selection = vec![sk];
+        s.set_input_rows(vec![sk]);
         let revision = s.doc.revision();
         let asked = s.make_feature(feature);
         let command = if feature == Feature::Revolve { "Revolve" } else { "Revolve Cut" };
@@ -165,7 +165,7 @@ fn a_projection_of_the_part_is_no_centreline_for_revolve_cut_or_revolve() {
         // One drawn centreline beside the projection: it is the axis, without the question.
         let drawn = s.doc.sketch_add_curve(sk, LooseCurve::Line { a: SketchPoint::At([-20., 0.]), b: SketchPoint::At([50., 0.]) }).unwrap();
         assert_eq!(s.doc.revolve_centrelines(sk), [drawn]);
-        s.selection = vec![sk];
+        s.set_input_rows(vec![sk]);
         assert_eq!(s.revolve_axis_given(sk), Some(RevolveAxis::Line(drawn)));
     }
 }
@@ -179,13 +179,13 @@ fn the_sheave_groove_asks_for_its_axis_and_removes_the_hand_figure() {
     let before = MeshEngine::new().build(&s.doc.solid_of(part).unwrap()).unwrap();
     assert!(before.exact);
     assert_eq!(format!("{:.3}", before.volume), "61826.543");
-    s.selection = vec![sk];
+    s.set_input_rows(vec![sk]);
     assert!(s.make_feature(Feature::RevolveCut).starts_with("Revolve Cut needs an axis"));
     assert_eq!(s.choose_revolve_axis(RevolveAxis::Horizontal), "Building Revolve Cut");
     let answer = reply(s.extrusion_worker.as_ref().unwrap());
     let made = s.finish_extrusion(answer).unwrap();
     assert_eq!(made, "Cut 1 cuts 360 degrees about Horizontal axis. Change Angle or Axis on the right");
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     assert_eq!(s.doc.inputs_of(cut)[0].id, part);
     let after = MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap();
     assert!(after.exact);
@@ -215,7 +215,7 @@ fn a_cut_made_into_pieces_says_so_once_in_the_status_extrude_cut_and_revolve_cut
         let sk = s.doc.add_sketch(Plane::Xy);
         s.doc.try_sketch_add(sk, Outline::Rect { center: [8., 31.], size: [12., 4.] }).unwrap();
         s.doc.sketch_add_curve(sk, LooseCurve::Line { a: SketchPoint::At([-20., 0.]), b: SketchPoint::At([50., 0.]) }).unwrap();
-        s.selection = vec![sk];
+        s.set_input_rows(vec![sk]);
         let status = s.make_feature(feature);
         assert!(status.starts_with("Building"), "{status}");
         let answer = reply(s.extrusion_worker.as_ref().unwrap());
@@ -232,10 +232,10 @@ fn a_cut_made_into_pieces_says_so_once_in_the_status_extrude_cut_and_revolve_cut
     let b = boxed(&mut s, 0.);
     let sk = s.doc.add_sketch(Plane::Xz);
     s.doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
-    s.selection = vec![b, sk];
+    s.set_input_rows(vec![b, sk]);
     s.make_feature(Feature::Cut);
     let made = s.finish_extrusion(reply(s.extrusion_worker.as_ref().unwrap())).unwrap();
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     s.doc.set_extrusion_end(cut, solid_model::ExtrusionEnd::ThroughAll, None).unwrap();
     let through = MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap();
     assert!(!made.contains("pieces") && through.combination.unwrap().split_pieces.is_none(), "{made}");

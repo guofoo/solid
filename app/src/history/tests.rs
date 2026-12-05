@@ -29,7 +29,7 @@ fn rolling_back_or_forward_changes_only_the_view_and_keeps_other_parts_visible()
         state.doc.revision(),
         state.doc.undo_description(),
     );
-    state.selection = vec![hole];
+    state.set_input_rows(vec![hole]);
     assert!(state.roll_back().contains("before Hole 1"));
     assert_eq!(state.rollback_body(), Some(plate));
     assert_eq!(
@@ -58,7 +58,7 @@ fn rolling_back_or_forward_changes_only_the_view_and_keeps_other_parts_visible()
         .collect();
     assert_eq!(requested, [plate, other]);
     state.roll_forward();
-    assert_eq!(state.selection, [top]);
+    assert_eq!(state.inputs().rows(), [top]);
     assert_eq!(
         state
             .displayed_items()
@@ -84,11 +84,11 @@ fn changing_parts_removing_the_anchor_or_opening_a_file_ends_rollback() {
     let b = s.doc.add(ShapeKind::Box);
     let h = hole(&mut s, b);
     for end in 0..4 {
-        s.selection = vec![h];
+        s.set_input_rows(vec![h]);
         s.roll_back();
         assert_eq!(s.rollback_body(), Some(b));
         match end {
-            0 => s.selection = vec![c],
+            0 => s.set_input_rows(vec![c]),
             1 => {
                 assert!(s.doc.undo());
             }
@@ -117,7 +117,7 @@ fn a_rolled_back_export_refuses_before_preparation_and_when_an_older_export_is_r
         .build(&app.s.doc.tagged_solid_of(h).unwrap())
         .unwrap();
     app.s.accept_body(h, Ok(mesh));
-    app.s.selection = vec![h];
+    app.s.set_input_rows(vec![h]);
     app.s.prepare_stl().unwrap();
     app.s.roll_back();
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -147,7 +147,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
         let h = hole(&mut s, b);
         s.doc.set_position(h, [60., 30., 2.]);
         s.doc.set_rotation(h, [0., 0., 90.]);
-        s.selection = vec![h];
+        s.set_input_rows(vec![h]);
         s.roll_back();
         let mesh = MeshEngine::new()
             .build(&s.doc.tagged_solid_of(b).unwrap())
@@ -169,7 +169,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
             false,
         );
         s.sketch_on_face().unwrap();
-        let sk = s.selection[0];
+        let sk = s.inputs().rows()[0];
         let frame = s.doc.world_matrix(sk);
         let origin = solid_viewport::math::origin(&frame);
         assert!((origin[0] - 50.).abs() < 1e-8);
@@ -183,7 +183,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
             )
             .unwrap();
         s.finish_sketch();
-        s.selection = vec![sk, b];
+        s.set_input_rows(vec![sk, b]);
         let before = s.doc.items().to_vec();
         let (feature, expected) = if additive {
             (features::Feature::Extrude, "Union 1 made from Extrude 1. Change Depth on the right")
@@ -231,7 +231,7 @@ fn a_late_pick_on_the_previous_top_cannot_be_used_on_the_rolled_back_stock() {
         let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
         s.accept_body(id, Ok(mesh));
     }
-    s.selection = vec![h];
+    s.set_input_rows(vec![h]);
     s.roll_back();
     assert!(s.pickable_body(h).is_err());
     assert!(s.pickable_body(b).is_ok());
@@ -292,7 +292,7 @@ fn a_selected_hole_gets_its_coordinates_when_its_stock_arrives_from_history() {
         normal: [0., 1., 0.],
     };
     let top = app.s.doc.hole(failed, 3., None, picked).unwrap();
-    app.s.selection = vec![top];
+    app.s.set_input_rows(vec![top]);
     app.refresh_panels(&mut cx);
     assert!(app.s.shown_hole_face.is_none());
     let history = app
@@ -364,7 +364,7 @@ fn a_boss_added_before_a_hole_follows_the_same_face_after_roll_forward_and_thinn
             },
         )
         .unwrap();
-    s.selection = vec![bore];
+    s.set_input_rows(vec![bore]);
     s.roll_back();
     let mut engine = MeshEngine::new();
     let mesh = engine
@@ -392,7 +392,7 @@ fn a_boss_added_before_a_hole_follows_the_same_face_after_roll_forward_and_thinn
         false,
     );
     s.sketch_on_face().unwrap();
-    let profile = s.selection[0];
+    let profile = s.inputs().rows()[0];
     assert_eq!(s.doc.sketch_attachment(profile).unwrap().target, plate);
     s.doc
         .sketch_add(
@@ -443,7 +443,7 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
         let hole = hole(&mut s, base);
         let fillet = s.doc.fillet(hole, 1., vec![[30., 5., 20.]]).unwrap();
         if rolled {
-            s.selection = vec![fillet];
+            s.set_input_rows(vec![fillet]);
             s.roll_back();
         }
         let id = s.rollback_body().unwrap_or(fillet);
@@ -626,7 +626,7 @@ fn the_part_heading_precedes_its_flat_history_and_the_bar_precedes_the_anchor() 
     let tool = s.doc.add(ShapeKind::Cylinder);
     let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
     let bore = hole(&mut s, cut);
-    s.selection = vec![bore];
+    s.set_input_rows(vec![bore]);
     s.roll_back();
     let rows=s.tree_rows();
     assert_eq!(rows.iter().filter(|r| r.bar).map(|r| r.id).collect::<Vec<_>>(), [bore]);
@@ -642,18 +642,18 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     let pose = ([37., -12., 25.], [13., 22., -31.]);
     s.doc.set_position(later, pose.0);
     s.doc.set_rotation(later, pose.1);
-    s.selection = vec![later];
+    s.set_input_rows(vec![later]);
     s.roll_back();
     assert_eq!(s.rollback_body(), Some(stock));
     let (origin, axes) = solid_engine::compose_placements(pose, ([0., 0., 15.], [0.; 3]));
     let profile = s.doc.add_sketch_placed(Plane::Xy, origin, axes).unwrap();
     s.doc.try_sketch_add(profile, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
     s.rollback_sketches.push(profile);
-    s.selection = vec![stock, profile];
+    s.set_input_rows(vec![stock, profile]);
     let before = s.doc.items().to_vec();
     let note = s.build_cut_for_test();
     assert!(note.starts_with("Cut 1 is Blind at 10 mm."), "{note}");
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     assert_eq!(s.rollback_body(), Some(cut));
     assert_eq!(s.doc.parent_of(cut), Some(later));
 
@@ -662,7 +662,7 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     assert!(cut_mesh.exact);
     assert!((cut_mesh.volume - (24000. - 40. * std::f64::consts::PI)).abs() < 1e-4);
     s.roll_forward();
-    assert_eq!(s.selection, [later]);
+    assert_eq!(s.inputs().rows(), [later]);
     let final_mesh = engine.build(&s.displayed_solid(later, true).unwrap()).unwrap();
     assert!(final_mesh.exact);
     assert!((final_mesh.volume - (24000. - 85. * std::f64::consts::PI)).abs() < 1e-4);
@@ -684,7 +684,7 @@ fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
     let hole = hole(&mut s, body);
     s.doc.set_hole_pick(hole, FacePick { point: [1000., 30., 0.], normal: [0., 1., 0.] });
     let fillet = s.doc.fillet(hole, 1., vec![]).unwrap();
-    s.selection = vec![fillet];
+    s.set_input_rows(vec![fillet]);
     let job = s.next_job().unwrap();
     s.accept_body(fillet, MeshEngine::new().build(&job.bodies[0].1));
     s.request_failed_previews().unwrap();
@@ -710,12 +710,12 @@ fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
         s.doc.set_position(tool, world.0);
         s.doc.set_rotation(tool, world.1);
         let before = s.doc.items().to_vec();
-        s.selection = vec![later];
+        s.set_input_rows(vec![later]);
         s.roll_back();
-        s.selection.push(tool);
+        s.inputs_mut().rows_mut().push(tool);
         s.retain_visible_selection();
         let message = s.combine_selected(mode);
-        let result = s.selection[0];
+        let result = s.inputs().rows()[0];
         assert_eq!(s.rollback_body(), Some(result), "{message}");
         assert_eq!(s.doc.inputs_of(result).iter().map(|i| i.id).collect::<Vec<_>>(), [stock, tool]);
         assert_eq!(s.doc.inputs_of(later)[1].id, old_tool);
@@ -725,7 +725,7 @@ fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
         let saved = Document::from_json(&s.doc.to_json()).unwrap();
         assert_eq!(saved.items(), s.doc.items());
         s.roll_forward();
-        assert_eq!(s.selection, [later]);
+        assert_eq!(s.inputs().rows(), [later]);
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         assert!(s.doc.redo());
@@ -748,10 +748,10 @@ fn rollback_excludes_a_cuts_tool_and_the_tools_of_its_successors_from_measuremen
         let mesh = engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
         s.cache_measure(id, &mesh);
     }
-    s.selection = vec![cut];
+    s.set_input_rows(vec![cut]);
     s.roll_back();
     for excluded in [tool, cut, later, round, next_tool] {
-        s.selection = vec![excluded];
+        s.set_input_rows(vec![excluded]);
         s.retain_visible_selection();
         let item = s.doc.item(excluded).unwrap();
         assert_eq!(s.measure(item), super::ROLLED_MEASURE, "{}", item.name);
@@ -774,7 +774,7 @@ fn the_panel_has_no_fields_for_a_rolled_back_tool() {
     let stock = app.s.doc.add(ShapeKind::Box);
     let tool = app.s.doc.add(ShapeKind::Cylinder);
     let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
-    app.s.selection = vec![cut];
+    app.s.set_input_rows(vec![cut]);
     app.s.roll_back();
     app.pick_row(&mut cx, tool, false, false);
     assert_eq!(app.s.props_item, None);
@@ -791,7 +791,7 @@ fn selecting_an_excluded_tool_requests_no_geometry() {
     let stock = app.s.doc.add(ShapeKind::Box);
     let tool = app.s.doc.add(ShapeKind::Cylinder);
     let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
-    app.s.selection = vec![cut];
+    app.s.set_input_rows(vec![cut]);
     app.s.roll_back();
     app.document_changed(&mut cx);
     assert!(!app.s.nested_builds.requested.contains(&tool));
@@ -800,7 +800,7 @@ fn selecting_an_excluded_tool_requests_no_geometry() {
     app.s.nested_builds.clear();
     let revisions = (app.s.root_builds.revision, app.s.nested_builds.revision);
     app.pick_row(&mut cx, tool, false, false);
-    assert_eq!(app.s.selection, [tool]);
+    assert_eq!(app.s.inputs().rows(), [tool]);
     assert_eq!(app.s.rollback, Some(cut));
     assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
     assert!(!app.s.nested_builds.requested.contains(&tool));

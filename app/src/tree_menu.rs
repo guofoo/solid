@@ -52,13 +52,13 @@ impl State {
         match target {
             Target::Choice(id, _) => self.props_item == Some(id),
             Target::Space | Target::Alternatives => true,
-            Target::ViewBody(id) => self.selection == [id] && !self.headings.contains(&id),
+            Target::ViewBody(id) => self.inputs().rows() == [id] && !self.inputs().heading_ids().contains(&id),
             Target::SectionPlane => self.view_section().is_some(),
             Target::CopyDirection => self.editor.as_ref().and_then(|e| e.pending_copy) == Some(sketch_copies::CopyTool::Row),
             Target::MirrorPlane => self.mirror_waiting(),
             Target::RevolveAxis => self.revolve_waiting(),
-            Target::Row(id, heading) => self.selection == [id] && self.headings.contains(&id) == heading,
-            Target::Part(hit) => self.picks.iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
+            Target::Row(id, heading) => self.inputs().rows() == [id] && self.inputs().heading_ids().contains(&id) == heading,
+            Target::Part(hit) => self.inputs().parts().iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
         }
     }
 
@@ -487,11 +487,11 @@ fn a_refused_menu_selection_cannot_apply_the_command_to_a_different_row() {
     let mut s = State::default();
     let a = s.doc.add(solid_model::ShapeKind::Box);
     let b = s.doc.add(solid_model::ShapeKind::Cylinder);
-    s.selection = vec![a];
+    s.set_input_rows(vec![a]);
     assert!(!s.menu_target_selected(Target::Row(b, false)));
     assert!(s.menu_target_selected(Target::Row(a, false)));
     assert!(!s.menu_target_selected(Target::Row(a, true)));
-    s.headings.insert(a);
+    s.inputs_mut().heading_ids_mut().insert(a);
     assert!(!s.menu_target_selected(Target::Row(a, false)));
     assert!(s.menu_target_selected(Target::Row(a, true)));
 }
@@ -515,10 +515,10 @@ fn selecting_other_uses_the_chosen_body_and_rejects_a_list_if_its_displayed_mesh
         let actions = cx.capture_actions(|cx| cx.widget_action(menu,MenuAction::Chosen(0)));
         assert!(app.take_menu_command(&mut cx,&actions));
         if changed {
-            assert!(app.s.picks.is_empty());
+            assert!(app.s.inputs().parts().is_empty());
             assert_eq!(app.ui.label(&cx,ids!(status)).text(),"The body changed. Open its menu again");
         } else {
-            assert_eq!(app.s.picks,[hit]);
+            assert_eq!(app.s.inputs().parts(),[hit]);
         }
     }
 }

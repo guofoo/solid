@@ -103,7 +103,7 @@ mod tests {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let (block, cut, chamfer) = keyway(&mut app);
         let before = app.s.doc.items().to_vec();
-        app.s.selection = vec![cut];
+        app.s.set_input_rows(vec![cut]);
         app.command(&mut cx, Command::Delete);
         assert!(app.ui.view(&cx, ids!(delete_prompt)).visible());
         assert_eq!(app.ui.label(&cx, ids!(delete_question)).text(), "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 goes with them");
@@ -120,7 +120,7 @@ mod tests {
         assert!(!app.ui.view(&cx, ids!(delete_prompt)).visible());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Deleted 3 rows: Cut 1, Box 2 and Chamfer 1");
         assert!(app.s.doc.item(chamfer).is_none());
-        assert_eq!(app.s.selection, [block]);
+        assert_eq!(app.s.inputs().rows(), [block]);
         app.command(&mut cx, Command::Undo);
         assert_eq!(app.s.doc.items(), before.as_slice());
         app.command(&mut cx, Command::Redo);
@@ -133,7 +133,7 @@ mod tests {
         let (_, cut, _) = keyway(&mut app);
         let before = app.s.doc.items().to_vec();
         for answer in 0..3 {
-            app.s.selection = vec![cut];
+            app.s.set_input_rows(vec![cut]);
             app.command(&mut cx, Command::Delete);
             assert!(app.s.delete_question.is_some());
             match answer {
@@ -159,7 +159,7 @@ mod tests {
     fn delete_only_the_selected_row_leaves_what_names_its_faces_to_fail() {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let (block, cut, chamfer) = keyway(&mut app);
-        app.s.selection = vec![cut];
+        app.s.set_input_rows(vec![cut]);
         app.command(&mut cx, Command::Delete);
         assert!(app.ui.widget(&cx, ids!(delete_alone)).visible());
         assert_eq!(app.ui.button(&cx, ids!(delete_alone)).text(), "Delete Cut 1 only");
@@ -173,13 +173,13 @@ mod tests {
     fn delete_with_nothing_built_on_it_does_not_ask() {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let (_, cut, chamfer) = keyway(&mut app);
-        app.s.selection = vec![chamfer];
+        app.s.set_input_rows(vec![chamfer]);
         app.command(&mut cx, Command::Delete);
         assert!(app.s.delete_question.is_none());
         assert!(app.s.doc.item(chamfer).is_none());
         assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Removed Chamfer 1"));
         // Shift+Delete still removes the whole part without a question.
-        app.s.selection = vec![cut];
+        app.s.set_input_rows(vec![cut]);
         app.command(&mut cx, Command::DeletePart);
         assert!(app.s.delete_question.is_none() && app.s.doc.items().is_empty());
     }
@@ -188,9 +188,9 @@ mod tests {
     fn a_feature_in_a_rolled_back_part_asks_the_same_and_the_rollback_ends_with_its_row() {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let (_, cut, chamfer) = keyway(&mut app);
-        app.s.selection = vec![chamfer];
+        app.s.set_input_rows(vec![chamfer]);
         app.command(&mut cx, Command::RollBack);
-        app.s.selection = vec![cut];
+        app.s.set_input_rows(vec![cut]);
         app.command(&mut cx, Command::Delete);
         assert!(app.ui.label(&cx, ids!(delete_question)).text().contains(": Chamfer 1?"));
         choose(&mut app, &mut cx, ids!(delete_confirm));

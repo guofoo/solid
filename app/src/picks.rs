@@ -20,7 +20,7 @@ impl App {
             Err(reason) => { self.status(cx, &reason); return; }
         };
         self.s.added.push(id);
-        self.s.selection = vec![id];
+        self.s.set_input_rows(vec![id]);
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
         self.status(cx, &format!("Added {name}"));
         self.document_changed(cx);
@@ -54,8 +54,8 @@ impl App {
         let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
         if done {
-            self.s.selection = self.s.doc.history_selection().to_vec();
-            self.s.headings.clone_from(self.s.doc.history_headings());
+            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
+            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
         }
         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
         self.history_status(cx, message, done);
@@ -67,8 +67,8 @@ impl App {
         let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
         if done {
-            self.s.selection = self.s.doc.history_selection().to_vec();
-            self.s.headings.clone_from(self.s.doc.history_headings());
+            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
+            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
         }
         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
         self.history_status(cx, message, done);
@@ -107,7 +107,7 @@ impl App {
             return;
         }
         self.pick_row(cx, id, additive, double);
-        if self.s.selection == [id] && self.s.editor.is_none() {
+        if self.s.inputs().rows() == [id] && self.s.editor.is_none() {
             self.s.lit_feature = Some(id);
             self.refresh_scene_selection(cx);
             if double { self.inspect_feature(cx, id); }
@@ -119,7 +119,7 @@ impl App {
             || self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()))).then_some(id);
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
-        if edit && self.s.editor.is_none() && self.s.selection == [id] {
+        if edit && self.s.editor.is_none() && self.s.inputs().rows() == [id] {
             self.command(cx, Command::Sketch(SketchCommand::Edit));
         }
     }
@@ -143,30 +143,9 @@ impl App {
         };
         self.s.pick_intent += 1;
         self.s.lit_feature = None;
-        let same_row = id.is_some_and(|id| self.s.headings.contains(&id) == heading);
-        if !additive { self.s.headings.clear(); }
-        if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
-        else if let Some(id) = id { self.s.part_owners.remove(&id); self.s.unmapped_view_rows.remove(&id); }
-        let selection = &mut self.s.selection;
-        match (id, additive) {
-            (Some(id), true) => {
-                if let Some(at) = selection.iter().position(|s| *s == id) {
-                    if same_row { selection.remove(at); }
-                } else {
-                    selection.push(id);
-                }
-            }
-            // A plain click means this object as a whole: picked faces and edges go, also on it.
-            (Some(id), false) => {
-                *selection = vec![id];
-                self.s.picks.clear();
-            }
-            (None, true) => {}
-            (None, false) => selection.clear(),
-        }
-        if let Some(id) = id {
-            if heading && selection.contains(&id) { self.s.headings.insert(id); } else { self.s.headings.remove(&id); }
-        }
+        if !additive { self.s.unmapped_view_rows.clear(); }
+        else if let Some(id) = id { self.s.unmapped_view_rows.remove(&id); }
+        self.s.inputs_mut().pick_row(id, additive, heading);
         let selected = self.s.selection_status();
         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
         self.status(cx, &self.s.feature_pick_message(message));

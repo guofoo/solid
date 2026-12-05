@@ -115,9 +115,10 @@ impl App {
         }
         banner.set_visible(cx, notice.is_some());
         self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
-        s.doc.remember_rows(&s.selection, &s.headings);
+        s.remember_selection();
+        let editing = s.editor.as_ref().is_some_and(|e| s.inputs().rows() == [e.id]);
         if let Some(e) = &mut s.editor {
-            if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
+            if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| editing) {
                 e.picked.retain(|pick| pick.exists(sk));
                 e.remember_fillet_value(sk);
             } else {
@@ -171,7 +172,7 @@ impl App {
             s.pending_sections = None;
             if let Some(worker) = &s.section_worker { worker.cancel(); }
         }
-        if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
+        if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.inputs().rows() != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
             if let Some(worker) = &s.revolve_worker { worker.cancel(); }
         }
@@ -179,7 +180,7 @@ impl App {
             s.pending_extrusion = None;
             if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
         }
-        let sketch_selection: Vec<_> = s.selection.iter().copied()
+        let sketch_selection: Vec<_> = s.inputs().rows().iter().copied()
             .filter(|&id| features::sketch(&s.doc, id).is_some()).collect();
         let sketch_changed = self.sketch_selection != sketch_selection;
         self.sketch_selection = sketch_selection;
@@ -246,7 +247,7 @@ impl App {
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_sketch_point_picking(s.hole_picking());
         viewport.set_picked_parts(cx, s.highlighted_parts());
-        let radial = s.selection.iter().chain(s.props_item.iter())
+        let radial = s.inputs().rows().iter().chain(s.props_item.iter())
             .any(|&id| s.doc.cylinder_hole(id).is_some());
         if s.editor.is_none() && (s.doc.has_planes() || radial) {
             self.refresh_measure_overlay(cx);
@@ -264,14 +265,14 @@ impl App {
 
     pub(crate) fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
-        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.selection.len() {
+        let rolled = s.inputs().rows().len() == 1 && s.rolled_rows().contains(&s.inputs().rows()[0]);
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.inputs().rows().first().filter(|_| s.inputs().rows().len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.inputs().rows().len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
         });
         self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
-        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.part_owners.is_empty());
+        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.inputs().subpart_owners().is_empty());
         let hint = s.picked_hint().filter(|_| s.part_picking());
         self.ui.label(cx, ids!(hint)).set_text(
             cx,
@@ -318,21 +319,7 @@ impl App {
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e| e.on_picked_face
             || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
-        // The properties of a single selected item.
-        // Properties shows the one selected row. A face picked on it stays a reference for that
-        // row's fields (Up to Face), so the row shown is the selected one, not the face's feature
-        // the tree lights: the two differ while a face is picked (a known problem, v0.34.1).
-        let shown = match s.selection.as_slice() { [id] => Some(*id), _ => None };
-        // A row the open tool holds as its pick is not shown as selected (review M, V2).
-        let held = s.held_rows();
-        // Nor is a body row standing only for a face the tool holds (Plane's face).
-        let lit = s.tree_selection();
-        let shown = shown.filter(|id| !held.iter().any(|row| row.0 == *id) && (held.is_empty() || lit.iter().any(|row| row.0 == *id)));
-        let single = if let Some(id) = shown.filter(|_| s.pending_feature_name().is_none() && !s.feature_form_open()) {
-            s.doc.item(id).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
-        } else {
-            None
-        };
+        let single = s.properties_row().and_then(|id| s.doc.item(id)).cloned();
         let panel = single.as_ref().map(|item| {
             let large_idle = !sketching && features::sketch(&s.doc, item.id).is_some_and(sketch_presentation::large);
             if large_idle && s.doc.cached_sketch_state(item.id).is_none() {
@@ -360,7 +347,7 @@ impl App {
         self.s.props_item = item_id;
         self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
-            let heading = self.s.headings.contains(&item.id);
+            let heading = self.s.inputs().heading_ids().contains(&item.id);
             if heading {
                 self.show_field(cx, ids!(name), Field::PartName, self.s.doc.part_name(item.id).unwrap_or_default());
             } else {
@@ -608,12 +595,12 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
-        let guide = self.s.props_item.filter(|id| !self.s.headings.contains(id) && self.s.editor.is_none())
+        let guide = self.s.props_item.filter(|id| !self.s.inputs().heading_ids().contains(id) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));
         for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
             self.ui.widget(cx, path).set_visible(cx, guide.is_some());
         }
-        let radial = self.s.props_item.is_some_and(|id| !self.s.headings.contains(&id)
+        let radial = self.s.props_item.is_some_and(|id| !self.s.inputs().heading_ids().contains(&id)
             && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
         self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
         if let Some(guide) = guide {

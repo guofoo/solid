@@ -19,7 +19,7 @@ pub(super) struct Pending {
 impl State {
     /// A visit ended while its section feature was on the worker: it goes on (`visit.rs`).
     pub(crate) fn rebase_pending_sections(&mut self) {
-        let selection = self.selection.clone();
+        let selection = self.inputs().rows().to_vec();
         if let Some(pending) = &mut self.pending_sections { pending.selected = selection; }
     }
 }
@@ -58,7 +58,7 @@ impl SectionJob {
 impl Pending {
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
-            && self.selected == s.selection
+            && self.selected == s.inputs().rows()
             && s.editor.is_none()
             && s.drag.is_none()
     }
@@ -89,19 +89,19 @@ impl State {
             return Err("Finish the sketch first".into());
         }
         match command {
-            Sections::Sweep if self.selection.len() != 2 => return Err("Sweep needs a profile sketch and a path sketch: Shift-click them in the list".into()),
-            Sections::Loft if self.selection.len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
+            Sections::Sweep if self.inputs().rows().len() != 2 => return Err("Sweep needs a profile sketch and a path sketch: Shift-click them in the list".into()),
+            Sections::Loft if self.inputs().rows().len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
             _ => {}
         }
         let candidates = match command {
-            Sections::Sweep => self.doc.sweep_candidates(self.selection[0], self.selection[1])?,
-            Sections::Rib => vec![self.doc.rib_candidate_for_selection(&self.selection, rib_thickness)?],
-            Sections::Loft => vec![self.doc.loft_candidate(&self.selection, |id| self.sketch_frames.get(&id).copied())?],
+            Sections::Sweep => self.doc.sweep_candidates(self.inputs().rows()[0], self.inputs().rows()[1])?,
+            Sections::Rib => vec![self.doc.rib_candidate_for_selection(self.inputs().rows(), rib_thickness)?],
+            Sections::Loft => vec![self.doc.loft_candidate(self.inputs().rows(), |id| self.sketch_frames.get(&id).copied())?],
         };
         self.pending_sections = Some(Pending {
             command,
             revision: self.doc.revision(),
-            selected: self.selection.clone(),
+            selected: self.inputs().rows().to_vec(),
         });
         self.section_request += 1;
         Ok(SectionJob { request: self.section_request, candidates })
@@ -150,8 +150,8 @@ impl State {
             Ok(id) => id,
             Err(reason) => return Some(reason),
         };
-        self.selection = vec![id];
-        self.picks.clear();
+        self.set_input_rows(vec![id]);
+        self.inputs_mut().parts_mut().clear();
         self.added.push(id);
         self.accept_body(id, Ok(mesh));
         Some(format!("{}: {}", self.doc.item(id)?.name, description(&self.doc, &kind)))

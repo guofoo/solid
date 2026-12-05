@@ -196,7 +196,7 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if was_editing && self.s.editor.is_none() && self.s.selection.len() == 1 {
+        if was_editing && self.s.editor.is_none() && self.s.inputs().rows().len() == 1 {
             if let SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft)) = command {
                 self.begin_feature_pick(cx, crate::commands::picking::FeaturePicker::Sections(tool));
                 return;

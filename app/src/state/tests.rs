@@ -55,12 +55,12 @@ fn hiding_a_selected_body_excludes_it_from_the_selection_and_select_all() {
     let a = s.doc.add(ShapeKind::Box);
     let b = s.doc.add(ShapeKind::Sphere);
     s.select_all();
-    assert_eq!(s.selection, [a, b]);
+    assert_eq!(s.inputs().rows(), [a, b]);
     s.doc.set_visible(a, false);
     s.retain_visible_selection();
-    assert_eq!(s.selection, [b]);
+    assert_eq!(s.inputs().rows(), [b]);
     s.select_all();
-    assert_eq!(s.selection, [b]);
+    assert_eq!(s.inputs().rows(), [b]);
 }
 
 #[test]
@@ -92,7 +92,7 @@ fn a_cut_far_from_its_origin_turns_about_the_same_built_bounds_as_its_view_handl
     let cut = s.doc.combine(CombineMode::Cut, &[a, b]).unwrap();
     s.doc.set_position(cut, [10., 0., 0.]);
     s.accept_body(cut, MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()));
-    s.selection = vec![cut];
+    s.set_input_rows(vec![cut]);
     let scene = SceneBody {
         id: cut,
         mesh: s.bodies[&cut].view.clone(),
@@ -165,14 +165,14 @@ fn every_body_kind_turns_about_its_built_middle_and_sketches_have_no_handle() {
     doc.set_position(b, [0., 0., 12.]);
     roots.push(doc.loft(&[a, b]).unwrap());
     let sketch = doc.add_sketch(Plane::Xy);
-    s.selection = vec![sketch];
+    s.set_input_rows(vec![sketch]);
     assert_eq!(s.selection_pivot(), None);
     let mut engine = MeshEngine::new();
     for id in roots {
         let mesh = engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
         let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
         s.accept_body(id, Ok(mesh));
-        s.selection = vec![id];
+        s.set_input_rows(vec![id]);
         let matrix = s.doc.world_matrix(id);
         let expected = solid_viewport::math::apply(&matrix, middle);
         assert_eq!(s.selection_pivot(), Some(expected));
@@ -197,7 +197,7 @@ fn only_drawn_selected_bodies_turn_about_the_drawn_pivot() {
     for id in [visible, hidden] {
         s.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh: mesh.clone() });
     }
-    s.selection = vec![visible, hidden, unbuilt];
+    s.set_input_rows(vec![visible, hidden, unbuilt]);
     s.doc.set_visible(hidden, false);
     let originals = s.doc.items().to_vec();
     s.drag_begin();

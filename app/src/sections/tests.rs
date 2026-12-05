@@ -39,15 +39,15 @@ fn sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_t
         let profile = circle(&mut s, Plane::Yz, 2.);
         let path = s.doc.add_sketch(Plane::Xy);
         lines(&mut s, path, [0.; 2], &[[20., 0.]]);
-        s.selection = if reverse {
+        s.set_input_rows(if reverse {
             vec![path, profile]
         } else {
             vec![profile, path]
-        };
+        });
         let before = s.doc.items().to_vec();
         let msg = run(&mut s, Sections::Sweep);
         assert_eq!(msg, "Sweep 1: Sketch 1 along Sketch 2");
-        let body = s.selection[0];
+        let body = s.inputs().rows()[0];
         assert_eq!(s.doc.item(body).unwrap().kind, Kind::Sweep { profile, path });
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
@@ -64,7 +64,7 @@ fn sweep_prefers_the_first_selected_profile_when_both_orders_build() {
     for id in [a, b] {
         lines(&mut s, id, [0.; 2], &[[0., 20.]]);
     }
-    s.selection = vec![b, a];
+    s.set_input_rows(vec![b, a]);
     assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
     assert!(s.doc.undo());
 
@@ -91,19 +91,19 @@ fn sweep_prefers_the_first_selected_profile_when_both_orders_build() {
             &[solid_model::DrawRelation::Shared(0, end)],
         )
         .unwrap();
-    s.selection = vec![a, b];
+    s.set_input_rows(vec![a, b]);
     assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
 }
 
 fn refused(s: &mut State, command: Sections, reason: &str) {
     let revision = s.doc.revision();
     let before = s.doc.to_json();
-    let selection = s.selection.clone();
+    let selection = s.inputs().rows().to_vec();
     let message = run(s, command);
     assert!(message.contains(reason), "expected {reason} in {message}");
     assert_eq!(s.doc.to_json(), before);
     assert_eq!(s.doc.revision(), revision);
-    assert_eq!(s.selection, selection);
+    assert_eq!(s.inputs().rows(), selection);
 }
 
 #[test]
@@ -134,7 +134,7 @@ fn missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_unt
                 )
                 .unwrap();
         }
-        s.selection = vec![profile, path];
+        s.set_input_rows(vec![profile, path]);
         refused(&mut s, Sections::Sweep, reason);
     }
 }
@@ -146,7 +146,7 @@ fn sweep_rejects_missing_extra_duplicate_body_and_owned_inputs() {
     let b = s.doc.add_sketch(Plane::Xy);
     lines(&mut s, b, [0.; 2], &[[10., 0.]]);
     let empty = s.doc.add_sketch(Plane::Xy);
-    s.selection = vec![b, empty];
+    s.set_input_rows(vec![b, empty]);
     refused(&mut s, Sections::Sweep, "closed outline");
     let body = s.doc.extrude(a, 4.).unwrap();
     let extra = circle(&mut s, Plane::Yz, 1.);
@@ -158,8 +158,8 @@ fn sweep_rejects_missing_extra_duplicate_body_and_owned_inputs() {
         vec![b, body],
         vec![a, b],
     ] {
-        s.selection = ids;
-        let reason = if s.selection.len() == 2 {
+        s.set_input_rows(ids);
+        let reason = if s.inputs().rows().len() == 2 {
             "Choose different sketches"
         } else {
             "Sweep needs a profile sketch and a path sketch"
@@ -175,14 +175,14 @@ fn a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep() {
         let a = circle(&mut s, Plane::Yz, 2.);
         let b = s.doc.add_sketch(Plane::Xy);
         lines(&mut s, b, [0.; 2], &[[20., 0.]]);
-        s.selection = vec![a, b];
+        s.set_input_rows(vec![a, b]);
         let reply = build(s.section_job(Sections::Sweep).unwrap());
         match change {
             0 => {
                 let _ = s.section_job(Sections::Loft);
             }
             1 => s.doc.rename(a, "New profile"),
-            _ => s.selection.reverse(),
+            _ => s.inputs_mut().rows_mut().reverse(),
         }
         assert!(s.finish_section(reply).is_none());
         assert_eq!(s.doc.roots().len(), 2);
@@ -214,7 +214,7 @@ fn loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal
         let [middle, low, high] = ids[..] else {
             unreachable!()
         };
-        s.selection = vec![middle, high, low];
+        s.set_input_rows(vec![middle, high, low]);
         let order = if reversed_normal {
             [high, middle, low]
         } else {
@@ -232,7 +232,7 @@ fn loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal
         );
         assert_eq!(
             s.doc
-                .inputs_of(s.selection[0])
+                .inputs_of(s.inputs().rows()[0])
                 .iter()
                 .map(|i| i.id)
                 .collect::<Vec<_>>(),
@@ -248,9 +248,9 @@ fn a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_
     let mut s = State::default();
     let a = circle(&mut s, Plane::Xy, 2.);
     let b = circle(&mut s, Plane::Xy, 4.);
-    s.selection = vec![a];
+    s.set_input_rows(vec![a]);
     refused(&mut s, Sections::Loft, "two or more sketches");
-    s.selection = vec![a, b];
+    s.set_input_rows(vec![a, b]);
     refused(&mut s, Sections::Loft, "same plane");
     s.doc.set_position(b, [0., 0., 40.]);
     s.doc.set_rotation(b, [5., 0., 0.]);
@@ -267,12 +267,12 @@ fn a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_
         .unwrap();
     refused(&mut s, Sections::Loft, "one closed outline");
     let empty = s.doc.add_sketch(Plane::Xy);
-    s.selection = vec![a, empty];
+    s.set_input_rows(vec![a, empty]);
     refused(&mut s, Sections::Loft, "one closed outline");
     s.doc.extrude(a, 5.).unwrap();
-    s.selection = vec![b, a];
+    s.set_input_rows(vec![b, a]);
     refused(&mut s, Sections::Loft, "not yet used by a feature");
-    s.selection = vec![b, b];
+    s.set_input_rows(vec![b, b]);
     refused(&mut s, Sections::Loft, "not yet used by a feature");
 }
 
@@ -290,7 +290,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
             lines(&mut s, b, [0.; 2], &[[10., 0.]]);
             b
         };
-        s.selection = vec![a, b];
+        s.set_input_rows(vec![a, b]);
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         app.s = s;
         app.document_changed(&mut cx);
@@ -312,7 +312,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
             app.take_built(&mut cx);
             std::thread::yield_now();
         }
-        let body = app.s.selection[0];
+        let body = app.s.inputs().rows()[0];
         assert!(app.s.sketch_look(a).is_none() && app.s.sketch_look(b).is_none());
         app.s.doc.rename(a, "Rim");
         app.document_changed(&mut cx);
@@ -402,7 +402,7 @@ fn drawn_section(s: &mut State, plane: Plane, tool: SketchTool, start: [f64; 2],
         .to_lowercase()
         .contains("outline"));
     s.finish_sketch();
-    s.selection[0]
+    s.inputs().rows()[0]
 }
 
 fn volume(s: &State, id: ItemId) -> f64 {
@@ -422,7 +422,7 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     let mut s = State::default();
     let rim = drawn_section(&mut s, Plane::Yz, SketchTool::Circle, [0., 0.], [2., 0.]);
     s.new_sketch(Plane::Xy);
-    let path = s.selection[0];
+    let path = s.inputs().rows()[0];
     let d = &mut s.editor.as_mut().unwrap().drawing;
     d.choose(SketchTool::Path);
     d.click([0., 0.], 0.1);
@@ -446,31 +446,31 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
         panic!("expected length")
     };
     assert_eq!(s.finish_sketch(), "Sketch 2: 1 path, no closed outline");
-    s.selection = vec![rim, path];
+    s.set_input_rows(vec![rim, path]);
     assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 1 along Sketch 2");
-    let handle = s.selection[0];
+    let handle = s.inputs().rows()[0];
     near(volume(&s, handle), 699.3);
 
     let square = drawn_section(&mut s, Plane::Xy, SketchTool::Rectangle, [-10., -10.], [10., 10.]);
     let top = drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [4., 0.]);
     apply_field(&mut s.doc, top, Field::Position(2), "40");
-    s.selection = vec![top, square];
+    s.set_input_rows(vec![top, square]);
     assert_eq!(
         run(&mut s, Sections::Loft),
         "Loft 1: 2 sections: Sketch 3, Sketch 4"
     );
     // The untwisted ruled surface: 7924.215 mm3 between a true circle and the square, a little
     // less for the circle's 72-sided polygon.
-    near(volume(&s, s.selection[0]), 7922.1);
+    near(volume(&s, s.inputs().rows()[0]), 7922.1);
 
     drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [10., 0.]);
     s.make_feature(Feature::Extrude);
-    let boss = s.selection[0];
+    let boss = s.inputs().rows()[0];
     apply_field(&mut s.doc, boss, Field::Size(0), "20");
     apply_field(&mut s.doc, boss, Field::Size(1), "5");
     near(MeshEngine::mesh_only().build(&s.doc.solid_of(boss).unwrap()).unwrap().volume, 5240.3);
 
-    s.selection = vec![path];
+    s.set_input_rows(vec![path]);
     s.edit_sketch();
     apply_field(&mut s.doc, path, Field::Dimension(length), "30");
     s.finish_sketch();
@@ -503,14 +503,14 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         };
         let base = app.s.doc.add(ShapeKind::Box);
         app.s.accept_body(base, MeshEngine::new().build(&app.s.doc.solid_of(base).unwrap()));
-        app.s.selection = vec![a];
+        app.s.set_input_rows(vec![a]);
         app.command(&mut cx, Command::Tool(Tool::Measure));
         app.document_changed(&mut cx);
         let field = app.ui.text_input(&cx, ids!(name));
         field.set_key_focus(&mut cx);
         field.set_text(&mut cx, "Base section");
         // Deliver the worker reply with the two inputs selected and the old field still bound.
-        app.s.selection.push(b);
+        app.s.inputs_mut().rows_mut().push(b);
         assert_eq!(app.s.start_sections(command), format!("Building {command:?}"));
         for point in [[0.; 3], [3., 4., 0.]] {
             app.measure_click(&mut cx, crate::measurement::Hit { body: base, part: None, point });
@@ -525,7 +525,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         }
         assert_eq!(app.s.doc.item(a).unwrap().name, "Base section");
         let root = app.s.doc.parent_of(a).unwrap();
-        assert_eq!(app.s.selection, [root]);
+        assert_eq!(app.s.inputs().rows(), [root]);
         assert_eq!(app.s.doc.item(root).unwrap().name, format!("{command:?} 1"));
         assert!(app.s.measurement.overlay().is_none());
         let status = match command {
@@ -541,7 +541,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
 fn finishing_a_sketch_counts_both_its_outlines_and_its_paths() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
     lines(&mut s, id, [9., 0.], &[[12., 0.]]);
     assert_eq!(s.finish_sketch(), "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it");
@@ -553,7 +553,7 @@ fn the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume() {
     let mut s = State::default();
     drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [10., 0.]);
     s.make_feature(Feature::Extrude);
-    let boss = s.selection[0];
+    let boss = s.inputs().rows()[0];
     apply_field(&mut s.doc, boss, Field::Size(0), "20");
     apply_field(&mut s.doc, boss, Field::Size(1), "5");
     let mesh = MeshEngine::new().build(&s.doc.solid_of(boss).unwrap()).unwrap();
@@ -574,15 +574,15 @@ fn section_commands_refuse_planes_in_either_slot_without_changing_selection() {
     let sketch = circle(&mut s, Plane::Xz, 2.);
     for command in [Sections::Loft, Sections::Sweep] {
         for pair in [[a,b], [a,sketch], [sketch,a]] {
-            s.selection = pair.to_vec();
+            s.set_input_rows(pair.to_vec());
             refused(&mut s, command, "sketch");
         }
     }
-    s.selection = vec![a];
+    s.set_input_rows(vec![a]);
     for feature in [Feature::Extrude, Feature::Revolve, Feature::Cut] {
         let before = s.doc.to_json();
         assert!(s.make_feature(feature).to_lowercase().contains("sketch"));
         assert_eq!(s.doc.to_json(), before);
-        assert_eq!(s.selection, [a]);
+        assert_eq!(s.inputs().rows(), [a]);
     }
 }

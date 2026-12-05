@@ -60,6 +60,7 @@ mod deferred_input;
 mod refresh;
 mod replies;
 mod picks;
+mod selection;
 mod visit;
 mod file_commands;
 mod commands;
@@ -78,7 +79,6 @@ use commands::shortcut;
 use disk::SaveRequest;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
-
 use makepad_widgets::makepad_platform::event::finger::TouchState;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
@@ -306,7 +306,7 @@ impl App {
                 return;
             }
             if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
-                self.edge_reply=None;self.s.picks.clear();self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
+                self.edge_reply=None;self.s.inputs_mut().parts_mut().clear();self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
             }
             if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
                 self.refresh_panels(cx);

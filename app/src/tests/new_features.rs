@@ -65,7 +65,7 @@ fn new_hole_cut_and_mirror_rows_report_the_exact_build_before_the_first_reply() 
             }
             _ => app.s.doc.mirror(stock, solid_engine::Plane3::Yz, -25., true).unwrap(),
         };
-        app.s.selection = vec![id];
+        app.s.set_input_rows(vec![id]);
         app.document_changed(&mut cx);
         let note = "checking exact geometry: the exact body is still being built";
         let row = |app: &App| app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap();
@@ -87,7 +87,7 @@ fn the_panel_rebuild_button_restarts_the_build_without_editing_the_document() {
     let stock = app.s.doc.add(ShapeKind::Box);
     let id = app.s.doc.fillet(stock, 1., vec![]).unwrap();
     app.s.worker = Some(display_worker());
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.document_changed(&mut cx);
     let button = app.ui.widget(&cx, ids!(rebuild));
     assert!(!button.visible());
@@ -147,7 +147,7 @@ fn a_mirror_of_a_hole_on_the_cover_makes_its_row() {
     let (mut cx, mut app, dir) = open_edited("cover-mirror-timeout", "-mirror", |text| text);
     until(&mut cx, &mut app, "the cover is exact", exact);
     let hole = named(&app, "Hole 2").unwrap();
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     let cpu = command_to_row(&mut cx, &mut app, "Mirror 3", |cx, app| {
         app.command(cx, Command::Pattern(patterns::PatternTool::Mirror));
         app.mirror_chosen(cx, Some(solid_engine::Plane3::Yz));
@@ -163,7 +163,7 @@ fn a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row() {
     // used to be dropped for time; it is now refused at once, in words.
     let (mut cx, mut app, dir) = open("cover-planecut-timeout");
     until(&mut cx, &mut app, "the cover is exact", exact);
-    app.s.selection = vec![named(&app, "Sketch 5").unwrap()];
+    app.s.set_input_rows(vec![named(&app, "Sketch 5").unwrap()]);
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(features::Feature::Cut)));
     until(&mut cx, &mut app, "the cut is answered", |app| app.s.pending_extrusion.is_none());
     let status = app.ui.label(&cx, ids!(status)).text();
@@ -172,7 +172,7 @@ fn a_cut_from_a_plane_above_the_cover_is_answered_in_words_or_makes_its_row() {
     // One step to the side: the plane 9 above Top, where the cut reaches the plate.
     let (mut cx, mut app, dir) = open_edited("cover-planecut-timeout", "-9", |text| text.replace("\"offset\": 20.0", "\"offset\": 9.0"));
     until(&mut cx, &mut app, "the cover is exact", exact);
-    app.s.selection = vec![named(&app, "Sketch 5").unwrap()];
+    app.s.set_input_rows(vec![named(&app, "Sketch 5").unwrap()]);
     let before = app.s.bodies[&root(&app)].mesh.volume;
     let cpu = command_to_row(&mut cx, &mut app, "Cut 3", |cx, app| {
         app.command(cx, Command::Sketch(SketchCommand::Feature(features::Feature::Cut)));

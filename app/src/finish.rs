@@ -18,14 +18,14 @@ pub(super) struct FinishReply {
 
 struct CheckedFinish {
     mesh: Arc<Mesh>,
-    picks: Vec<Option<PickName>>,
+    names: Vec<Option<PickName>>,
     hole_entry: Option<(FacePick, bool)>,
 }
 
 impl FinishReply {
     fn new(request: u64, body: ItemId, result: Result<Arc<Mesh>, BuildError>) -> Self {
         let result = result.map(|mesh| CheckedFinish {
-            picks: mesh.captured_picks().to_vec(),
+            names: mesh.captured_picks().to_vec(),
             hole_entry: mesh.repaired_hole_entry,
             mesh,
         });
@@ -256,7 +256,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
 
 impl State {
     pub(super) fn suppress_selected(&mut self, value: bool) -> String {
-        let [id] = self.selection[..] else { return "Select one finishing feature".into() };
+        let [id] = self.inputs().rows()[..] else { return "Select one finishing feature".into() };
         let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier() || i.kind.repeatable()) else {
             return "Select one finishing feature".into();
         };
@@ -269,7 +269,7 @@ impl State {
     }
 
     pub(super) fn remove_feature(&mut self) -> String {
-        let [id] = self.selection[..] else { return "Select one finishing feature".into() };
+        let [id] = self.inputs().rows()[..] else { return "Select one finishing feature".into() };
         if let Some(reason) = self.doc.repeated_feature_refusal(id, true) {
             return reason;
         }
@@ -285,7 +285,7 @@ impl State {
         if !self.doc.release(id) {
             return "The feature could not be removed".into();
         }
-        self.selection = vec![body];
+        self.set_input_rows(vec![body]);
         message
     }
 
@@ -311,13 +311,13 @@ impl State {
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
-        if let [id] = self.selection.as_slice() {
-            let target = if tool == Finish::SketchOnFace { self.picks.first().map(|p|p.body) } else {None};
+        if let [id] = self.inputs().rows() {
+            let target = if tool == Finish::SketchOnFace { self.inputs().parts().first().map(|p|p.body) } else {None};
             self.require_built_input(target.or_else(||self.repair_input()).unwrap_or(*id))?;
         }
-        let [pick] = self.picks.as_slice() else {
-            if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
-                && self.bodies.contains_key(&self.selection[0]) {
+        let [pick] = self.inputs().parts() else {
+            if tool == Finish::Hole && self.inputs().parts().is_empty() && self.inputs().rows().len() == 1
+                && self.bodies.contains_key(&self.inputs().rows()[0]) {
                 return Err("Hole needs a selected flat or cylindrical face, or a sketch with points. Click the face, then press Hole".into());
             }
             return Err(need.into());
@@ -331,9 +331,9 @@ impl State {
 
     fn edge_modifier(&self, tool: Finish) -> Result<(ItemId, Modifier), String> {
         let need = "Pick edges on one body, or select the body for all sharp edges. Choose a part of its own";
-        let body = match (self.picks.first(), self.selection.as_slice()) {
+        let body = match (self.inputs().parts().first(), self.inputs().rows()) {
             (Some(p), _) => p.body,
-            (None, [body]) if !self.part_owners.contains(body) => *body,
+            (None, [body]) if !self.inputs().subpart_owners().contains(body) => *body,
             _ => return Err(need.into()),
         };
         if (self.doc.parent_of(body).is_some() && self.repair_input() != Some(body)) || !self.doc.item(body).is_some_and(|i| i.is_body()) {
@@ -341,7 +341,7 @@ impl State {
         }
         self.require_built_input(body)?;
         let mut edges = Vec::new();
-        for pick in &self.picks {
+        for pick in self.inputs().parts() {
             let Part::Edge(i) = pick.part else { return Err(need.into()) };
             if pick.body != body {
                 return Err(need.into());
@@ -367,14 +367,14 @@ impl State {
 
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
         use solid_model::Kind;
-        let [body] = self.selection[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
+        let [body] = self.inputs().rows()[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
         let item = self.doc.item(body).filter(|_| self.selected_repair() == Some(body)).ok_or("Select a failed or suppressed finishing feature")?;
         let tool = match item.kind {
             Kind::Hole {..} => Finish::Hole, Kind::Shell {..} => Finish::Shell,
             Kind::Fillet {..} => Finish::Fillet, Kind::Chamfer {..} => Finish::Chamfer,
             _ => return Err("Select a failed or suppressed finishing feature".into()),
         };
-        if self.picks.is_empty() { return Err("Pick the replacement face or edges first".into()); }
+        if self.inputs().parts().is_empty() { return Err("Pick the replacement face or edges first".into()); }
         self.doc.check_enable_copies(body)?;
         self.finish_job(tool, true, None)
     }
@@ -412,11 +412,11 @@ impl State {
         self.pending_modifier = None;
         let (picked, mut modifier) = match tool {
             Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
-            Finish::Shell if self.picks.len() > 1 => {
-                let body = self.picks[0].body;
+            Finish::Shell if self.inputs().parts().len() > 1 => {
+                let body = self.inputs().parts()[0].body;
                 self.require_built_input(body)?;
-                let mut faces = Vec::with_capacity(self.picks.len());
-                for pick in &self.picks {
+                let mut faces = Vec::with_capacity(self.inputs().parts().len());
+                for pick in self.inputs().parts() {
                     if pick.body != body { return Err("Pick shell openings on one part".into()); }
                     faces.push(self.flat_pick(pick).ok_or("Every shell opening must be a flat face")?);
                 }
@@ -431,8 +431,8 @@ impl State {
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
         };
-        let mut raw_hit = self.picks.first().map(|p| p.point);
-        let body = if repair { self.selection[0] } else { picked };
+        let mut raw_hit = self.inputs().parts().first().map(|p| p.point);
+        let body = if repair { self.inputs().rows()[0] } else { picked };
         if repair && picked != body {
             let source = self.doc.item(picked).filter(|_| self.repair_input() == Some(picked))
                 .ok_or("Pick the replacement on this feature’s input")?;
@@ -467,11 +467,11 @@ impl State {
             else { self.doc.new_feature_tag(label) };
         let [x,y,z,_] = self.doc.world_matrix(body)[1];
         tag.set_display_up([x,y,z]);
-        tag.capture = !self.picks.is_empty();
+        tag.capture = !self.inputs().parts().is_empty();
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
             let matrix = self.doc.item(picked).filter(|_| repair && picked != body)
                 .map(|item| placement_matrix(item.position, item.rotation));
-            tag.set_edge_hits(self.picks.iter().map(|p| {
+            tag.set_edge_hits(self.inputs().parts().iter().map(|p| {
                 let mesh = &self.bodies[&picked].mesh;
                 let Part::Edge(id) = p.part else { unreachable!("validated edge selection") };
                 // A selection from the tree or keyboard may have no cursor on
@@ -490,7 +490,7 @@ impl State {
             }
         }
         if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
-            tag.picks = self.picks.iter().map(|p| mesh.pick_name(p.mesh_hit())).collect();
+            tag.picks = self.inputs().parts().iter().map(|p| mesh.pick_name(p.mesh_hit())).collect();
         }
         let names = tag.picks.clone();
         let solid = feature.tagged(tag);
@@ -525,15 +525,15 @@ impl State {
             let solid_model::FinishPick::Edges(set) = pending.modifier.pick() else { return None };
             let count = set.len();
             let (names, failure) = match result {
-                Ok(checked) => (kept_names(&pending.names, checked.picks), None),
+                Ok(checked) => (kept_names(&pending.names, checked.names), None),
                 Err(err) => (pending.names, Some(err.message)),
             };
             if !self.doc.apply_repick(body, &pending.modifier.pick(), names) {
                 return Some("The feature could not use those edges".into());
             }
             self.edge_edit = None;
-            self.picks.clear();
-            self.part_owners.clear();
+            self.inputs_mut().parts_mut().clear();
+            self.inputs_mut().subpart_owners_mut().clear();
             self.repair_view = None;
             return Some(match failure {
                 None => edges.applied(count),
@@ -549,7 +549,7 @@ impl State {
         };
         let Some(checked) = checked else { return self.insert_modifier(pending, None) };
         if pending.repair {
-            let CheckedFinish { mesh, picks, hole_entry } = checked;
+            let CheckedFinish { mesh, names: picks, hole_entry } = checked;
             let picks = kept_names(&pending.names, picks);
             let pick = hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
             let mut notice = self.doc.repick_notice(body, &pick, &picks)?;
@@ -558,7 +558,7 @@ impl State {
                 notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
             }
             if !self.doc.apply_repick(body, &pick, picks) { return Some("The feature could not use that pick".into()); }
-            self.picks.clear();
+            self.inputs_mut().parts_mut().clear();
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {
                 self.bodies.remove(&body);
@@ -574,7 +574,7 @@ impl State {
         let body = pending.body;
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         let (mesh, names) = match checked {
-            Some(checked) => (Some(checked.mesh), kept_names(&pending.names, checked.picks)),
+            Some(checked) => (Some(checked.mesh), kept_names(&pending.names, checked.names)),
             None => (None, pending.names),
         };
         self.doc.begin_group();
@@ -589,8 +589,8 @@ impl State {
                 self.hole_inputs.insert(body, input);
             }
         }
-        self.selection = vec![id];
-        self.picks.clear();
+        self.set_input_rows(vec![id]);
+        self.inputs_mut().parts_mut().clear();
         let name = self.doc.item(id)?.name.clone();
         let Some(mesh) = mesh else {
             return Some(format!("Created {name}. Its exact body is still being built"));

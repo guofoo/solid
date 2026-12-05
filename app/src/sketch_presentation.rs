@@ -162,11 +162,11 @@ impl App {
                 match ready.try_recv() {
                     Err(TryRecvError::Empty) => true,
                     Ok(Ok(())) => {
-                    panel |= self.s.editor.is_none() && self.s.selection == [id];
+                    panel |= self.s.editor.is_none() && self.s.inputs().rows() == [id];
                         false
                     }
                     _ => {
-                    panel |= self.s.editor.is_none() && self.s.selection == [id];
+                    panel |= self.s.editor.is_none() && self.s.inputs().rows() == [id];
                         *slot = None;
                         true
                     }
@@ -176,7 +176,7 @@ impl App {
             self.refresh_sketches(cx);
         }
         if panel {
-            let id = self.s.selection[0];
+            let id = self.s.inputs().rows()[0];
             let text = if self.s.doc.cached_sketch_state(id).is_some() {
                 self.s.sketch_panel(id).state
             } else {

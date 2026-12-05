@@ -53,7 +53,7 @@ impl ReboundPicks {
         let lost = self.after.iter().any(Option::is_none);
         let mut seen = std::collections::HashSet::new();
         let mut parts = self.after.into_iter();
-        state.picks.retain_mut(|p| {
+        state.inputs_mut().parts_mut().retain_mut(|p| {
             if p.body != id { return true }
             if let Some(hit) = parts.next().flatten() {
                 *p = hit;
@@ -61,7 +61,7 @@ impl ReboundPicks {
             } else { false }
         });
         if lost {
-            state.part_owners.insert(id);
+            state.inputs_mut().subpart_owners_mut().insert(id);
             return Some("The updated body no longer contains a picked part. Pick it again".into());
         }
         None
@@ -77,59 +77,53 @@ impl State {
         self.hole_draft = None;
         self.pick_intent += 1;
         self.lit_feature = None;
-        if self.repair_view.is_some_and(|id| self.selection == [id] && self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()))
+        if self.repair_view.is_some_and(|id| self.inputs().rows() == [id] && self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()))
             && !hit.is_some_and(|h| matches!(h.part, Part::Face(_))) {
-            self.picks.clear();
+            self.inputs_mut().parts_mut().clear();
             return "Pick a named flat face, then press Replace Reference".into();
         }
-        if !additive { self.headings.clear(); } else if let Some(p)=hit { self.headings.remove(&p.body); }
+        if !additive { self.inputs_mut().heading_ids_mut().clear(); } else if let Some(p)=hit { self.inputs_mut().heading_ids_mut().remove(&p.body); }
         let Some(hit) = hit else {
-            self.picks.clear();
+            self.inputs_mut().parts_mut().clear();
             if !additive {
-                self.selection.clear();
+                self.inputs_mut().rows_mut().clear();
             }
             return self.selection_status();
         };
-        let status = match self.part_status(&hit) {
+        let status = match self.selection_words(Some(&hit)) {
             Ok(status) => status,
             Err(reason) => return reason.into(),
         };
-        let sketch = self.sketch_pick_target.filter(|&id| self.selection == [id] && matches!(hit.part,Part::Face(_))
+        let sketch = self.sketch_pick_target.filter(|&id| self.inputs().rows() == [id] && matches!(hit.part,Part::Face(_))
             && (!additive || self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())));
         let owner = sketch.or(self.repair_view.filter(|_| self.repair_input() == Some(hit.body))).unwrap_or(hit.body);
         if !additive {
-            self.selection.clear();
-            self.part_owners.clear();
+            self.inputs_mut().rows_mut().clear();
+            self.inputs_mut().subpart_owners_mut().clear();
             self.unmapped_view_rows.clear();
-            self.picks.clear();
-        } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
+            self.inputs_mut().parts_mut().clear();
+        } else if let Some(i) = self.inputs().parts().iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             // The same part clicked again leaves the picks. A part that came into the selection
             // only with its picks leaves with the last of them, so the selection never falls to
             // the part's last row (review H, finding 7).
             let words = self.part_words(&hit).unwrap_or_else(|_| "the pick".into());
-            self.picks.remove(i);
-            if self.part_owners.contains(&owner) && !self.picks.iter().any(|p| p.body == hit.body) {
-                self.part_owners.remove(&owner);
-                self.selection.retain(|&id| id != owner);
+            self.inputs_mut().parts_mut().remove(i);
+            if self.inputs().subpart_owners().contains(&owner) && !self.inputs().parts().iter().any(|p| p.body == hit.body) {
+                self.inputs_mut().subpart_owners_mut().remove(&owner);
+                self.inputs_mut().rows_mut().retain(|&id| id != owner);
             }
             let removed = format!("Removed {words} from the picks");
-            return if self.selection.is_empty() { removed } else { format!("{removed}. {}", self.picked_status()) };
+            return if self.inputs().rows().is_empty() { removed } else { format!("{removed}. {}", self.picked_status()) };
         }
-        if !self.selection.contains(&owner) {
-            self.part_owners.insert(owner);
-            self.selection.push(owner);
+        if !self.inputs().rows().contains(&owner) {
+            self.inputs_mut().subpart_owners_mut().insert(owner);
+            self.inputs_mut().rows_mut().push(owner);
         }
-        self.picks.push(hit);
+        self.inputs_mut().parts_mut().push(hit);
         if !self.bodies[&hit.body].current && !self.failures.contains_key(&hit.body) {
             return UPDATING_PICK.into();
         }
         status
-    }
-
-    pub(super) fn picked_status(&self) -> String {
-        self.picks.last().map_or_else(|| self.selection_status(), |hit| {
-            self.part_status(hit).unwrap_or_else(str::to_owned)
-        })
     }
 
     /// What a click on this part would pick, in the document's words.
@@ -156,15 +150,6 @@ impl State {
                 || self.section_face_pending() || self.edge_edit.as_ref().is_some_and(|e| !e.submitted))
     }
 
-    fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
-        let mut status = format!("Selected {}", self.part_words(hit)?);
-        if let Some(note) = self.failure_text(hit.body).or_else(|| self.change_notice(hit.body)) {
-            status.push_str(". ");
-            status.push_str(&note);
-        }
-        Ok(status)
-    }
-
     pub(super) fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
         if self.doc.plain_delete_body(hit.body) { return Some(hit.body); }
         let built = self.bodies.get(&hit.body)?;
@@ -172,28 +157,8 @@ impl State {
         self.doc.picked_surface(item, &built.mesh, hit.mesh_hit()).ok()?.delete_row(built.current)
     }
 
-    /// What the window saw of the selection; the document says which rows Delete acts on (N-097).
-    pub(super) fn delete_targets(&self) -> Result<Vec<ItemId>, &'static str> {
-        self.delete_targets_of(&self.selection, &self.picks, &self.part_owners, self.repair_view)
-    }
-
-    /// Delete's rows for a selection, as `delete_targets` reads the one standing.
-    pub(crate) fn delete_targets_of(&self, selection: &[ItemId], picks: &[PickedPart],
-        part_owners: &std::collections::HashSet<ItemId>, repair_view: Option<ItemId>) -> Result<Vec<ItemId>, &'static str> {
-        let choices: Vec<_> = selection.iter().map(|&row| {
-            let body = if repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
-            solid_model::DeleteChoice {
-                row,
-                part_in_view: part_owners.contains(&row),
-                unmapped: self.unmapped_view_rows.contains(&row),
-                picked: picks.iter().filter(|hit| hit.body == body).map(|hit| self.picked_delete_row(hit)).collect(),
-            }
-        }).collect();
-        self.doc.delete_rows_of(&choices)
-    }
-
     pub(super) fn picked_hint(&self) -> Option<String> {
-        self.describe_part(self.picks.last()?).ok()
+        self.describe_part(self.inputs().parts().last()?).ok()
     }
 
     pub(super) fn pickable_body(&self, id: ItemId) -> Result<(&solid_model::Item, &Mesh), &'static str> {
@@ -242,7 +207,7 @@ impl State {
         let mut area_error = 0.;
         let mut approximate_edges = false;
         let mut approximate_faces = false;
-        for hit in &self.picks {
+        for hit in self.inputs().parts() {
             let mesh = &self.bodies.get(&hit.body)?.mesh;
             let details = mesh.picked_part(hit.mesh_hit()).ok()?;
             match details.geometry {
@@ -263,7 +228,7 @@ impl State {
             }
         }
         let mut parts = Vec::new();
-        for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.picks.len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
+        for (n, noun, total, error, unit, approximate) in [(count, "edge", length, None, "mm", approximate_edges), (self.inputs().parts().len() - count, "face", area, Some(area_error), "mm2", approximate_faces)] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
                 let qualifier = if approximate { "about " } else { "" };
@@ -375,13 +340,13 @@ mod tests {
         s.pick_part(Some(PickedPart { body: id, part: face, point: top, normal }), false);
         s.pick_part(Some(PickedPart { body: id, part: edge, point: rim, normal }), true);
         s.accept_body(id, MeshEngine::new().build(&solid));
-        assert_eq!(s.picks.len(), 2);
-        assert_eq!(s.picks[0].point, top);
-        assert_eq!(s.picks[1].point, rim);
+        assert_eq!(s.inputs().parts().len(), 2);
+        assert_eq!(s.inputs().parts()[0].point, top);
+        assert_eq!(s.inputs().parts()[1].point, rim);
         let mesh = &s.bodies[&id].mesh;
         assert!(mesh.exact);
-        let Part::Face(f) = s.picks[0].part else { panic!("lost face") };
-        let Part::Edge(e) = s.picks[1].part else { panic!("lost rim") };
+        let Part::Face(f) = s.inputs().parts()[0].part else { panic!("lost face") };
+        let Part::Edge(e) = s.inputs().parts()[1].part else { panic!("lost rim") };
         assert_eq!(mesh.face_info[f as usize].normal, Some(normal));
         assert!((mesh.edge_info[e as usize].length - 6. * std::f64::consts::PI).abs() < 1e-5);
     }
@@ -441,17 +406,17 @@ mod tests {
         s.pick_part(Some(edge(a, 0)), false);
         s.pick_part(Some(edge(a, 1)), true);
         s.pick_part(Some(edge(b, 0)), true);
-        assert_eq!(s.picks, [edge(a, 0), edge(a, 1), edge(b, 0)]);
-        assert_eq!(s.selection, [a, b]);
+        assert_eq!(s.inputs().parts(), [edge(a, 0), edge(a, 1), edge(b, 0)]);
+        assert_eq!(s.inputs().rows(), [a, b]);
         s.pick_part(Some(PickedPart { point: [2.; 3], ..edge(a, 0) }), true);
-        assert_eq!(s.picks, [edge(a, 1), edge(b, 0)]);
+        assert_eq!(s.inputs().parts(), [edge(a, 1), edge(b, 0)]);
         s.pick_part(Some(edge(b, 1)), false);
-        assert_eq!(s.picks, [edge(b, 1)]);
-        assert_eq!(s.selection, [b]);
+        assert_eq!(s.inputs().parts(), [edge(b, 1)]);
+        assert_eq!(s.inputs().rows(), [b]);
         for additive in [true, false] {
             s.pick_part(Some(edge(b, 0)), false);
             s.pick_part(None, additive);
-            assert!(s.picks.is_empty());
+            assert!(s.inputs().parts().is_empty());
         }
     }
 
@@ -465,18 +430,18 @@ mod tests {
         s.pick_part(Some(edge(a, 0)), false);
         s.pick_part(Some(edge(b, 0)), true);
         s.select_all();
-        assert_eq!(s.picks.len(), 2);
-        s.selection = vec![a];
+        assert_eq!(s.inputs().parts().len(), 2);
+        s.set_input_rows(vec![a]);
         s.retain_visible_selection();
-        assert_eq!(s.picks, [edge(a, 0)]);
+        assert_eq!(s.inputs().parts(), [edge(a, 0)]);
         s.pick_part(Some(edge(b, 0)), true);
         s.doc.set_shape(b, Shape::Box { width: 10., height: 8., depth: 6. });
         s.next_job();
-        assert_eq!(s.picks, [edge(a, 0)]);
+        assert_eq!(s.inputs().parts(), [edge(a, 0)]);
         s.doc.undo();
         s.next_job();
         s.set_visible(a, false);
-        assert!(s.picks.is_empty());
+        assert!(s.inputs().parts().is_empty());
     }
 
     #[test]
@@ -546,10 +511,10 @@ mod replacements {
             s.accept_body(id, Ok(exact.clone()));
             // The faces merge. The two tangent edges remain distinct members.
             let count = if faces { 1 } else { 2 };
-            assert_eq!(s.picks.len(), count);
+            assert_eq!(s.inputs().parts().len(), count);
             assert!(s.picked_note().unwrap().starts_with(&format!("Picked: {count} ")));
-            s.pick_part(Some(s.picks[0]), true);
-            assert_eq!(s.picks.len(), count - 1);
+            s.pick_part(Some(s.inputs().parts()[0]), true);
+            assert_eq!(s.inputs().parts().len(), count - 1);
         }
     }
 
@@ -568,7 +533,7 @@ mod replacements {
         let mut times = Vec::new();
         let mut elapsed = Vec::new();
         for _ in 0..15 {
-            app.s.picks.clear();
+            app.s.inputs_mut().parts_mut().clear();
             app.s.accept_body(id, Ok(preview.clone()));
             for p in picks { app.s.pick_part(Some(p), true); }
             if app.s.view_section().is_none() { app.s.toggle_section(); }
@@ -584,7 +549,7 @@ mod replacements {
             app.refresh_pick_labels(&mut cx);
             times.push((submit + commit.elapsed()).as_micros());
             elapsed.push(start.elapsed().as_micros());
-            assert_eq!(app.s.picks.len(), 2);
+            assert_eq!(app.s.inputs().parts().len(), 2);
         }
         times.sort_unstable();
         elapsed.sort_unstable();
@@ -607,7 +572,7 @@ fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_me
     let preview = app.s.bodies[&id].mesh.clone();
     assert!(!preview.exact);
     wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     let ui_builds = VIEW_MESH_BUILDS.with(|n| n.get());
     app.s.drag_begin();
     app.take_built(&mut cx);
@@ -636,7 +601,7 @@ fn a_face_that_disappears_does_not_rebind_to_a_distant_surface() {
     s.accept_body(id, Ok(before));
     s.pick_part(Some(PickedPart { body: id, part, point, normal }), false);
     let notice = s.accept_body(id, Ok(make(4.)));
-    assert!(s.picks.is_empty(), "picked face jumped to another surface");
+    assert!(s.inputs().parts().is_empty(), "picked face jumped to another surface");
     assert!(notice.is_some());
 }
 
@@ -702,7 +667,7 @@ fn triangle_picks_label_each_approximate_length_area_and_mixed_total() {
         for part in [Part::Face(face as u32),Part::Edge(0)] {
             let hit=PickedPart{body:id,part,point:[0.;3],normal:[0.,1.,0.]};
             assert_eq!(s.describe_part(&hit).unwrap().contains("about "),!exact);
-            s.picks.push(hit);
+            s.inputs_mut().parts_mut().push(hit);
         }
     }
     let note=s.picked_note().unwrap();
@@ -725,14 +690,14 @@ fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the
     let part = Part::Face(old.face_at(point, normal).unwrap());
     let hit = PickedPart { body: id, point, part, normal };
     app.s.pick_part(Some(hit), false);
-    assert_eq!(app.s.picks, [hit], "a click on the still-displayed mesh was refused");
+    assert_eq!(app.s.inputs().parts(), [hit], "a click on the still-displayed mesh was refused");
     assert!(app.s.modifier_job(Finish::Hole).err().unwrap().contains("rebuild"));
     let exact = MeshEngine::new().build(&job.bodies[0].1).unwrap();
     app.queue_replacement(&cx, id, exact.clone(), true);
     let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
-    assert_eq!(app.s.picks[0].point, [0., 12., 0.]);
-    assert_eq!(app.s.picks[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));
+    assert_eq!(app.s.inputs().parts()[0].point, [0., 12., 0.]);
+    assert_eq!(app.s.inputs().parts()[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));
     assert!(app.s.modifier_job(Finish::Hole).is_ok());
 }
 
@@ -772,7 +737,7 @@ mod delete_picks {
         let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
         assert!(mesh.exact);
         s.accept_body(root, Ok(mesh.clone()));
-        s.selection = vec![rib];
+        s.set_input_rows(vec![rib]);
         s.lit_feature = Some(rib);
         let lit: Vec<_> = s.highlighted_parts().into_iter().map(|(_, part)| {
             let Part::Face(i) = part else { panic!("{part:?}") };
@@ -790,14 +755,14 @@ mod delete_picks {
         s.pick_part(Some(stock),true);
         let lit: Vec<_>=s.tree_rows().into_iter().filter(|r|r.selected).map(|r|r.id).collect();
         assert_eq!(lit,[plate,union]);
-        s.picks.clear();
+        s.inputs_mut().parts_mut().clear();
         for (row,expected,excluded) in [(plate,stock,added),(tool,added,stock),(union,added,stock)] {
-            s.selection=vec![row];
+            s.set_input_rows(vec![row]);
             s.lit_feature=Some(row);
             let highlight=s.highlighted_parts();
             assert!(highlight.contains(&(union,expected.part)));
             assert!(!highlight.contains(&(union,excluded.part)));
-            assert!(s.picks.is_empty());
+            assert!(s.inputs().parts().is_empty());
         }
     }
 
@@ -821,9 +786,9 @@ mod delete_picks {
         s.pick_part(Some(face(&s, union, tool)), true);
         let rev = s.doc.revision();
         assert!(s.delete_selection().contains("select the feature in the tree"));
-        assert_eq!(s.picks.len(), 2);
+        assert_eq!(s.inputs().parts().len(), 2);
         s.bodies.get_mut(&union).unwrap().current = false;
-        s.picks.pop();
+        s.inputs_mut().parts_mut().pop();
         assert!(s.delete_selection().contains("select the feature in the tree"));
         let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(union).unwrap()).unwrap();
         s.accept_body(union, Ok(mesh));
@@ -835,7 +800,7 @@ mod delete_picks {
         s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
         assert!(s.delete_selection().contains("select the feature in the tree"));
         assert_eq!(rev, s.doc.revision());
-        assert_eq!(s.selection, [union]);
+        assert_eq!(s.inputs().rows(), [union]);
     }
     #[test]
     fn the_rim_and_wall_of_a_named_hole_delete_one_hole_and_a_plain_mesh_box_still_deletes() {
@@ -912,7 +877,7 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
             let name = mesh.face_description(index as usize).unwrap();
             let expected = format!("Selected {name}");
             assert_eq!(s.pick_part(Some(hit), false), expected, "patterned={patterned}");
-            assert_eq!(s.selection, [id], "the command still operates on the displayed body");
+            assert_eq!(s.inputs().rows(), [id], "the command still operates on the displayed body");
         }
         let p = [6.,35.,0.];
         let part = Part::Edge(mesh.edge_at(p).unwrap());
@@ -923,12 +888,12 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
         let name = mesh.edge_description(index as usize).unwrap();
         assert!(name.contains("Cylinder 2") && name.contains("Hole 1"), "{name}");
         assert_eq!(s.pick_part(Some(hit), true), format!("Selected {name}"));
-        let remaining = s.picks[0];
+        let remaining = s.inputs().parts()[0];
         let Part::Face(index) = remaining.part else { unreachable!() };
         assert_eq!(s.pick_part(Some(hit), true),
             format!("Removed {name} from the picks. Selected {}", mesh.face_description(index as usize).unwrap()));
         assert_eq!(s.pick_part(None, false), "Nothing selected");
-        s.picks.clear();
+        s.inputs_mut().parts_mut().clear();
         s.clear_measurement();
         s.choose_tool(measurement::Tool::Measure);
         let face = Part::Face(mesh.face_at([6.,0.,0.],[-1.,0.,0.]).unwrap());
@@ -941,8 +906,8 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
 impl State {
     /// Tree highlighting is visual only. It must never supply edges to Fillet or faces to Hole.
     pub(super) fn highlighted_parts(&self) -> Vec<(ItemId, Part)> {
-        let mut parts: Vec<_> = self.picks.iter().map(|p|(p.body,p.part)).collect();
-        let Some(row) = self.lit_feature.filter(|r|self.selection==[*r]) else { return parts };
+        let mut parts: Vec<_> = self.inputs().parts().iter().map(|p|(p.body,p.part)).collect();
+        let Some(row) = self.lit_feature.filter(|r|self.inputs().rows()==[*r]) else { return parts };
         let Some(root) = combine::root_of(&self.doc,row) else { return parts };
         let body = self.rollback_body().filter(|&id| combine::root_of(&self.doc,id).is_some_and(|r|r.id==root.id)).unwrap_or(root.id);
         if let Some(built) = self.bodies.get(&body).filter(|b| b.current && b.mesh.exact) {
