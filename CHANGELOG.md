@@ -19,8 +19,9 @@ check and one more hour of the reviewer.
 - A chamfer on a bore's rim that a slit cuts through is now written to the digits the kernel
   can vouch for. The kernel measures a chamfer cut by a slit up to 0.005 mm3 wrong (the part
   itself is right: an independent reader of its STEP file finds the closed form). The clamp
-  reads 42349.6 mm3 (42,349.601 by hand), and after the bore went to 24, 51127.8
-  (51,127.749): one decimal, where it wrote three and the third was wrong.
+  reads 42349.6 mm3 (42,349.601 by hand); with its bore at 24 it reads 38310.3; and after
+  the designer's whole change (bore 24, height 40, width 56) 51127.8 (51,127.749): one
+  decimal, where it wrote three and the third was wrong.
 - Two bores crossing square are written to the digits the kernel can vouch for: a block
   160 x 80 x 120 with bores of 32 along two of its sides wrote 1364825.883 for
   1,364,825.8807, and now writes 1364825.9; a 40 x 20 x 30 block with bores of 18, 12619.9
@@ -300,7 +301,8 @@ check and one more hour of the reviewer.
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
   interrupts, is written to one decimal (two before): the kernel's own measure of such a
   body is off in the third. Plain bores, turned parts and plates keep three.
-- The clamp with a chamfer cut by the slit reads 51127.8 in the part and 51127.7 opened from
+- The clamp with a chamfer cut by the slit, after the designer's whole change (bore 24,
+  height 40, width 56), reads 51127.8 in the part and 51127.7 opened from
   its own STEP file: both within a step of the true 51,127.749, but not the same digit. The
   file is measured exactly on import; the part, by the kernel, is not.
 - A STEP file v0.34 wrote of a part cut downward with a chamfer on its round edge still does
