@@ -20,3 +20,20 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   23:40), `measure` (Claude, since 22:24), `trim2` (Claude, since 23:26).
 - The next free place goes to a Codex worker: the lever's fillet (the ninth session's
   finding 7), then Edges' total length.
+
+## State at 00:30: `trim2` handed back and in review; five of five places, three Codex and two Claude
+
+- **`trim2` handed back at 00:29** (`trim2-handback.md`): "Yes". A touch is a meeting;
+  a trim keeps what is still true and ties the new end; the receipt names what went; a
+  table of 127 cells (50 fail with "a touch is not a meeting" put back, 72 with "drops
+  relations"); the lever 2514.4163 mm2, and 3474.9824 after the designer's change. It
+  changed the sketch's solver (a Tangent whose point is tied to both curves) and ran
+  the solver comparison on five files only.
+- **Review T** (a Codex reviewer, `gpt-6.2-astra`, high; session `01a24553-b4d4-77d2-8dfc-437520c85e39`;
+  `.worktrees/reviewB` detached at `84127167`; `review-t-brief.md`), since 00:30: the
+  lever on the hidden window, the whole solver comparison, every saved sketch solved on
+  `main` and on the branch, the faults put back, one step to the side of the table.
+- Running: `picks` (Codex), `holes6` (Codex), `measure` (Claude), the review of
+  `viewsplit` (Claude).
+- Waiting for a place: `fillet2` (brief written; Codex), Edges' total length, Delete's
+  "only" and the failed mark, the status's words.
