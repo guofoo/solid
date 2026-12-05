@@ -202,3 +202,58 @@ depth measured from the seed's level".
 **Gates:** engine, model and app tests pass, 872 in the app. Two tests now build a copy
 under or over its seed's face, by the ruling. Volumes: all 39 as recorded, 254.1 s of CPU.
 All six demos pass.
+
+## The fourth review, the restart, and the last round by a fresh engineer (2026-12-04)
+
+**Review K, 05:19 to 05:45** (the `hole3` section at the end of
+`../review-k-repairs-before-merge.md`): eight parts of its own match hand figures, steps
+are drilled from the seed's level, all five faults caught, 122 saved files the same. Not
+clean: on the designer's own sheave the panel says the copy that lands in Hole 2 "finds
+no void to stop in", the phrase the designer had called false; a grid whose copies land
+on each other (6 copies, 3 bores) counts them as cut and says nothing; a counterbore
+across a slot is left out with words that are not quite true. The machine was restarted
+before the round was sent; a fresh engineer took it from `../rulings/hole5-brief.md`.
+
+**Hand-back (`1b312e9a`, about 18:45):**
+
+**Can this be merged: Yes.** It still needs the independent review on its branch. All
+three faults are repaired. Each fix fails its tests when the fault is put back, and every
+check I ran passed. Branch `hole3` is at 1b312e9a in `.worktrees/v017`. main is merged in
+and every target builds. The worktree is clean.
+
+**The one function for a copy's words:** `hole_copies::words(Landing)` in
+`crates/engine/src/hole_copies.rs`. Before, words were chosen in `describe`,
+`inside_words`, `begins_words`, the NO_VOID branch of `bindings::land`, and the NoWall,
+Unresolved and fallback strings in `land` and `hole_shape`.
+
+**The sheave, read on the hidden window:** "3 of 4 copies cut. The copy turned 270 degrees
+lands in Hole 2, an opening already there, and removes nothing (under 0.0005 mm3, measured
+with the drill that cuts)". 53772.33 mm3. The copy's words now come from measuring Hole
+3's drill moved to that place.
+
+**Copies on each other:** a copy whose cut lies inside the cut of the seed or of an
+earlier copy is left out and not counted; it is the later one. The seed counts as one of
+the row (so "3 of 6 cut"). Partly overlapping copies both cut. If none of a repeater's
+copies cuts, the repeater makes nothing. New cells: 36 (6 kinds of landing x 2 Hole kinds
+x 3 depth rules), plus review K's grid at 59623.009 mm3 and one panel test in the app.
+Two points of a sketch at one place give only one hole, by design.
+
+**Faults put back:** words not measured: 2 of 39 cells fail. Coinciding copies counted as
+cut: 24 of 36, 11 of 39, the grid test, `review_h_edge_grids`, the `patterns` test and the
+app test fail. Counterbore seat not measured: 36 of 324 cells and the slot test fail.
+
+**The counterbore across a slot:** "would have a seat that is not whole: part of its
+counterbore or countersink is on the face at the seed's level and part is over an opening,
+a lower face or past the part's edge: it is left out".
+
+**volumes.sh:** 39 bodies compared. One line differed and I rewrote the table for it: the
+cover's Mirror 3 now says "lands in the opening bounded by the side of Extrude 2 along Arc
+6". Its state and volume are the same.
+
+**Tests and demos:** all six demos pass. App: 873 passed, 0 failed (three of its tests
+changed for the new rule). Engine: 442 passed. Model: 715 passed.
+
+**Left:** coinciding copies are found from where each cut begins and ends along its axis,
+not by measuring volume. A copy that lies inside two earlier copies together still counts
+as cut. A counterbore copy with its whole seat on the face is still left out (said as a
+known limit). Two sketch points at one place drill one hole with nothing said.
