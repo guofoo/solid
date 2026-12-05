@@ -1,0 +1,63 @@
+== plane_shift_escape ()
+ plane shift -> Picked: the top of Box 1. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face
+ escape -> Plane cancelled
+CASE p1-plane: status='Plane cancelled' lit=[] props=[] | key -> 'Select something to delete' Q=[] [] | gone=[]
+p1-plane pid 91589 exited 0
+== revcut ()
+ asks -> Picked: Sketch 1. Revolve Cut needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve Cut ['Vertical axis', 'Horizontal axis']
+ escape -> Revolve Cut cancelled | sketch open: False ['Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Edit Sketch', 'Sketch 1']
+CASE p1-revcut: status='Revolve Cut cancelled' lit=[] props=[] | key -> 'Select something to delete' Q=[] [] | gone=[]
+p1-revcut pid 91846 exited 0
+== revcut (True,)
+ in sketch -> Pick: click an outline to edit it ['Finish Sketch', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Sketch 1']
+ asks -> Revolve Cut needs an axis: Sketch 1 has no centreline. Choose Vertical axis or Horizontal axis from the list, or pick a line in the sketch and press Revolve Cut ['Vertical axis', 'Horizontal axis']
+ escape -> Revolve Cut cancelled | sketch open: False ['Finish Sketch', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row', 'Sketch Mirror', 'Sketch 1']
+ delete inside the sketch:
+CASE p1-revcut-insketch-in: status='Revolve Cut cancelled' lit=['Sketch 1'] props=['Sketch 1'] | key -> 'Pick an outline curve, point, dimension or relation to delete' Q=[] [] | gone=[]
+ after delete, buttons: ['Finish Sketch', 'Sketch Fillet', 'Sketch Ring', 'Sketch Row']
+CASE p1-revcut-insketch: status='Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/replay/work/p1-revcut-insketch.solid' lit=['Sketch 1'] props=['Sketch 1'] | key -> 'Pick an outline curve, point, dimension or relation to delete' Q=[] [] | gone=[]
+p1-revcut-insketch pid 92062 exited 0
+== usepick ('new',)
+ use pick -> Click the new flat face
+ empty -> Nothing selected. Use Pick cancelled
+CASE p1-usepick-new: status='Nothing selected. Use Pick cancelled' lit=[] props=[] | key -> 'Select something to delete' Q=[] [] | gone=[]
+p1-usepick-new pid 92428 exited 0
+== usepick ('old',)
+ face clicked -> Selected flat face of Box 1
+p1-usepick-old pid 92652 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/probes/lib.py", line 104, in wrap
+    try: return f(*a)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/probes/part1.py", line 47, in usepick
+    w.press('Use Pick'); print(' use pick ->', w.status())
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/probes/mw.py", line 38, in press
+    r = self.rc('ui', 'act', f'q=role=button name="{s}"', 'press', 'wait=1'); assert 'handled:' in r, (s, r); return r
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/probes/mw.py", line 25, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui', 'act', 'q=role=button name="Use Pick"', 'press', 'wait=1'), '{"err":"no such node (ui find lists matches)"}\n', '')
+PROBE ERROR usepick ('old',)
+== edges_row ()
+ row pressed -> Selected Fillet 1. Fillet 2 kept its edges. Edges cancelled | Edges open: False
+CASE p1-edges-row: status='Selected Fillet 1. Fillet 2 kept its edges. Edges cancelled' lit=['Fillet 1'] props=['Fillet 1'] | key -> 'Removed Fillet 1. Box 1 stays in the part. Shift+Delete removes the whole part' Q=[] [] | gone=['Fillet 1']
+p1-edges-row pid 92713 exited 0
+== recent ('Plane',)
+p1-recent-Plane-teach pid 93005 exited 0
+ tool waits -> Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.
+CASE p1-recent-Plane: status='Opened p1-recent-Plane-b.solid' lit=[] props=[] | key -> 'Select something to delete' Q=[] [] | gone=[]
+p1-recent-Plane pid 93042 exited 0
+== recent ('Linear Pattern',)
+p1-recent-LinearPattern-teach pid 93190 exited 0
+ tool waits -> Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.
+CASE p1-recent-LinearPattern: status='Opened p1-recent-LinearPattern-b.solid' lit=[] props=[] | key -> 'Select something to delete' Q=[] [] | gone=[]
+p1-recent-LinearPattern pid 93223 exited 0
+== n7 ()
+ picked -> Picked: First. Pick a direction edge, or press Return or Apply to use the default direction.
+ menu -> ['Delete', 'Rename', 'Hide', 'Rebuild']
+ menu Delete -> Deleted Second. Linear Pattern cancelled [] []
+ four after -> {'status': 'Deleted Second. Linear Pattern cancelled', 'lit': [], 'properties': []}
+CASE p1-n7 gone= ['Second']
+p1-n7 pid 93382 exited 0
+== sketch_delete ()
+ in sketch -> Pick: click an outline to edit it
+CASE p1-sketch-delete: status='Pick: click an outline to edit it' lit=['Sketch 1'] props=['Sketch 1'] | key -> 'Pick an outline curve, point, dimension or relation to delete' Q=[] [] | gone=[]
+p1-sketch-delete pid 93603 exited 0

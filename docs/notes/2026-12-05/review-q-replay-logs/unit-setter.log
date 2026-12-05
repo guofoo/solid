@@ -1,0 +1,50 @@
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/mut/solid/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 21.35s
+  Executable unittests src/main.rs (target/release/build/solid/a44b3c75e00eef5c/out/solid-a44b3c75e00eef5c)
+diff --git a/app/src/selection/operands.rs b/app/src/selection/operands.rs
+index 9d11212..a59acbb 100644
+--- a/app/src/selection/operands.rs
++++ b/app/src/selection/operands.rs
+@@ -26,6 +26,9 @@ impl State {
+     #[cfg(test)]
+     pub(crate) fn selected_value(&self) -> Selection { self.chosen.clone() }
+ 
++    #[allow(dead_code)]
++    pub(crate) fn fault_keep(&mut self) { if let Some(v) = &self.visit { self.chosen = v.operands.clone(); } }
++
+     pub(crate) fn select_result(&mut self, rows: Vec<ItemId>) {
+         self.chosen = Selection { selection: rows, ..Default::default() };
+         self.chosen.sync_order();
+
+BUILD exit=0
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.48s
+     Running unittests src/main.rs (target/release/build/solid/a44b3c75e00eef5c/out/solid-a44b3c75e00eef5c)
+
+running 8 tests
+test tests::sources::comments_go_and_strings_stay ... ok
+test tests::sources::selection_fields::access::attempts::a_visit_cannot_expose_operands_to_destructuring - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_new_public_mutable_accessor_in_the_module_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_copy_the_tools_rows_via_the_selection_writer - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_the_persons_rows_past_inputs_is_refused - should panic ... ok
+test tests::sources::selection_fields::access::attempts::a_unit_result_cannot_write_the_tools_picks_into_the_selection - should panic ... ok
+test tests::sources::selection_fields::access::attempts::copying_a_visits_operands_past_inputs_is_refused - should panic ... ok
+test tests::sources::the_walk_reads_every_folder_of_tests ... FAILED
+
+failures:
+
+---- tests::sources::the_walk_reads_every_folder_of_tests stdout ----
+
+thread 'tests::sources::the_walk_reads_every_folder_of_tests' (16703083) panicked at app/src/tests/selection_access.rs:54:17:
+app/src/selection/operands.rs exposes fault_keep from selection or tool operands
+
+
+failures:
+    tests::sources::the_walk_reads_every_folder_of_tests
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 890 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+error: 1 target failed:
+    `-p solid --bin solid`
+
+TEST exit=101 wall=2s
