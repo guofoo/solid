@@ -149,21 +149,28 @@ impl Repeat {
         if let RepeatOperation::Pattern { step, count } = self.operation {
             if let Err(reason) = step.check_grid(count) { return Some(Solid::Invalid(reason.message)); }
         }
-        let mut seed = &source;
-        while let Solid::Tagged { solid, .. } = seed { seed = solid; }
+        let seed = Self::seed_feature(&source);
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::AlongCylinder { .. } | RepeatOperation::GridAlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::Holes { layout, .. } if !layout.slots.is_empty() && layout.count.is_none()))
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_)))
+            || (!self.whole_body && matches!(seed, Solid::Hole { .. } | Solid::Holes { .. } | Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
         }
+        self.resolved(source, owner)
+    }
+
+    pub(crate) fn seed_feature(mut seed: &Solid) -> &Solid {
+        while let Solid::Tagged { solid, .. } = seed { seed = solid; }
+        seed
+    }
+
+    pub(crate) fn resolved(self, source: Solid, owner: Option<u64>) -> Option<Solid> {
         if self.whole_body {
             return self.copy(self.place(source));
         }
         self.feature(source, owner)
     }
 
-    fn place(&self, solid: Solid) -> Solid {
+    pub(crate) fn place(&self, solid: Solid) -> Solid {
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
 

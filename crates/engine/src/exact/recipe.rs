@@ -705,6 +705,9 @@ pub(super) fn lower(
         }
         Solid::Hole { solid: ref body, shape, diameter, depth, .. }
         | Solid::Holes { solid: ref body, shape, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
+            if let Solid::Holes { ref layout, .. } = solid {
+                if let Some(passed) = &layout.passed_body { return child(graph, passed); }
+            }
             let entries = match solid {
                 Solid::Hole { at, .. } => std::slice::from_ref(at),
                 // A row of more than EXACT_GROUP_LIMIT entries is cut in groups, one after another.

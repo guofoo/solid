@@ -102,7 +102,7 @@ impl App {
             self.hole_creation_notice = Some((id, self.s.doc.revision()));
         } else {
             let message = if self.s.hole_picking() { self.s.feature_pick_message(message) } else { message };
-            self.status(cx, &message);
+            self.field_answer(cx, &message);
         }
         self.document_changed(cx);
     }
@@ -429,8 +429,10 @@ impl App {
         if self.s.visit.is_some() { return; }
         let Some((id, false)) = self.s.properties_row() else { return };
         let Some(item) = self.s.doc.item(id) else { return };
-        if self.s.doc.is_hole_repeater(id)
-            && self.ui.label(cx, ids!(status)).text() == format!("Selected {}", item.name)
+        let selection = format!("Selected {}", item.name);
+        let shown = self.ui.label(cx, ids!(status)).text();
+        if self.s.doc.is_hole_repeater(id) && self.edit_status.is_none()
+            && (shown == selection || shown.starts_with(&format!("{selection}. ")))
             && self.s.copies_cut(id).is_some() {
             self.show_status(cx, &self.s.gesture_status());
         }
@@ -440,6 +442,10 @@ impl App {
     /// display result can also complete the current edit's receipt.
     pub(super) fn publish_build_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
         mut failures: Vec<String>, revolved: Vec<String>, independent: bool) {
+        #[cfg(test)]
+        let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
+            self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()) && self.s.file.is_none())
+            .map(|e| e.receipt().to_owned());
         let consequence = independent || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
         if consequence {
@@ -448,7 +454,11 @@ impl App {
         } else if !revolved.is_empty() {
             self.build_status(cx, refresh::join_status(&revolved));
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            self.show_status(cx, &refresh::join_status(&failures));
+            self.build_status(cx, refresh::join_status(&failures));
+        }
+        #[cfg(test)]
+        if let Some(answer) = primary {
+            crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
         }
     }
 

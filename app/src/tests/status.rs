@@ -42,3 +42,9 @@ pub(crate) fn check_stops(parts: &[impl AsRef<str>], text: &str) {
     }
     assert!(remaining.is_empty(), "unexpected text after the last message in {text:?}");
 }
+
+pub(crate) fn receipt(answer: &str, settled: &str) {
+    assert!(settled == answer || settled.strip_prefix(answer).is_some_and(|rest|
+        rest.starts_with(". ") || (answer.ends_with(['.', '!', '?']) && rest.starts_with(' '))),
+        "settled status lost the command receipt {answer:?}: {settled:?}");
+}

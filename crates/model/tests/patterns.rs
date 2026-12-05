@@ -746,8 +746,10 @@ fn a_hole_copy_over_its_seeds_face_is_on_that_face() {
     // hole again, so it removes nothing more (review K of hole3, finding 2), and the pattern,
     // none of whose copies cuts, has made nothing and says so.
     let row = doc.pattern(hole, linear(Axis::Y, 20., 2)).unwrap();
-    let error = MeshEngine::new().build(&doc.tagged_solid_of(row).unwrap()).unwrap_err();
-    assert_eq!(error.message, "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and its drill fits entirely within that cut");
+    let body = mesh(&doc, row);
+    let missed = body.left_out.iter().find(|miss| miss.owner == row).unwrap();
+    assert_eq!(missed.slot, 1);
+    assert_eq!(missed.reason, "lands where Hole 1 has already cut, and its drill fits entirely within that cut");
     // A change to the input can move the seed face. Both lateral entries follow it.
     doc.set_pattern(row, linear(Axis::X, 10., 2));
     doc.set_shape(base, Shape::Box { width: 30., height: 12., depth: 30. });

@@ -154,16 +154,12 @@ fn a_missing_nested_drill_names_the_point_inside_its_copy() {
         "../fixtures/by-hand-5/cover-fresh-hole-timeout.solid"
     ))
     .unwrap();
-    let e = MeshEngine::new()
-        .build_within(&d.tagged_solid_of(15).unwrap(), CPU)
-        .unwrap_err();
-    assert!(
-        e.message
-            .contains("at copy 2, the hole at point 1 of its seed row"),
-        "{e}"
-    );
-    let (count, misses) = e.hole_failure.as_deref().unwrap();
-    assert_eq!((count.cut, count.of, misses.len()), (4, 8, 4));
+    let mesh = result(&mut MeshEngine::new(), &d, 15).unwrap();
+    let misses: Vec<_> = mesh.left_out.iter().filter(|miss| miss.owner == 15).collect();
+    assert!(misses.iter().any(|miss| miss.slot == 1 &&
+        miss.point_description().as_deref() == Some("the hole at point 1 of its seed row")));
+    assert_eq!(count(&mesh, 15), (4, 8));
+    assert_eq!(misses.len(), 4);
 }
 
 #[test]

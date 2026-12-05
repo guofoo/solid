@@ -174,7 +174,7 @@ impl Bindings {
         let mirror = matches!(usage, SketchPlaneUse::Mirror { .. });
         let mut feature = frame.place_feature(usage)?;
         if mirror || matches!(feature, Solid::SketchHoles(_)) {
-            self.prepare_node(&mut feature, hints, false, stop, build)?;
+            self.prepare_node(&mut feature, hints, stop, build)?;
         }
         Ok(feature)
     }

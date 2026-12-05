@@ -153,7 +153,7 @@ fn a_batch_of_checked_rows_reports_each_rows_measurement_once() {
                 let result = engine.build(&app.s.doc.tagged_solid_of(row).unwrap());
                 let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
                 let words = app.s.copies_cut(row).unwrap().1;
-                let heading = if matches!(cut, Cut::Some) { "Row 5 failed. " } else { "Row 5: " };
+                let heading = "Row 5: ";
                 app.publish_build_notices(&mut cx, vec![row, outer], failed, Vec::new(), true);
                 let shown = app.ui.label(&cx, ids!(status)).text();
                 assert_eq!(shown, format!("{receipt}. {heading}{words}"));

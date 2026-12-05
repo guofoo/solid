@@ -65,7 +65,7 @@ impl App {
         let text = self.with_visit_notice(text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
-        self.edit_status = (keep && (self.s.doc.can_undo() || self.s.doc.can_redo()))
+        self.edit_status = keep
             .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
         self.show_status(cx, &text);
     }

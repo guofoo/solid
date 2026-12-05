@@ -580,15 +580,15 @@ impl Bindings {
         stop: &dyn Fn() -> bool,
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
-        self.prepare_node(s, hints, false, stop, build)?;
+        self.prepare_node(s, hints, stop, build)?;
         if !self.to_next && matches!(row(s), Some(Solid::Holes {layout,picks,seed,..}) if layout.needs_placement(*seed,picks)) {
-            let omitted = land(s,false,false,stop,build)?;
+            let omitted = land(s,false,stop,build)?;
             self.record_drills(s,omitted);
         }
         Ok(())
     }
 
-    fn prepare_node(&mut self, s: &mut Solid, hints: &[Hint], repeat_seed: bool, stop: &dyn Fn() -> bool,
+    fn prepare_node(&mut self, s: &mut Solid, hints: &[Hint], stop: &dyn Fn() -> bool,
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         let mut land_row = false;
@@ -608,7 +608,7 @@ impl Bindings {
                 self.placed_sketch = true;
                 match &mut usage {
                     SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, stop, build)?,
-                    SketchPlaneUse::Mirror { source, repeat, .. } => self.prepare_node(source, hints, !repeat.whole_body, stop, build)?,
+                    SketchPlaneUse::Mirror { source, .. } => self.prepare_node(source, hints, stop, build)?,
                     _ => (),
                 }
                 if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {
@@ -627,15 +627,15 @@ impl Bindings {
                 let mirror = matches!(usage, SketchPlaneUse::Mirror { .. });
                 *s = frame.place_feature(usage)?;
                 if mirror || matches!(s, Solid::SketchHoles(_)) {
-                    self.prepare_node(s, hints, repeat_seed, stop, build)?;
+                    self.prepare_node(s, hints, stop, build)?;
                 }
             }
             Solid::HoleToNext(hole) => {
                 self.to_next = true;
-                self.prepare_node(hole, hints, repeat_seed, stop, build)?;
+                self.prepare_node(hole, hints, stop, build)?;
                 self.to_next = false;
                 let mut hole = std::mem::replace(hole.as_mut(), Solid::Invalid("Missing hole.".into()));
-                let omitted = hole_to_next(&mut hole, "Hole", repeat_seed, stop, build)?;
+                let omitted = hole_to_next(&mut hole, "Hole", stop, build)?;
                 self.record_drills(&hole, omitted);
                 *s = hole;
             }
@@ -672,7 +672,7 @@ impl Bindings {
                 if let Solid::Holes { solid: stock, .. } = &mut **solid {
                     self.prepare(stock, hints, stop, build)?;
                 } else {
-                    self.prepare_node(solid, hints, repeat_seed, stop, build)?;
+                    self.prepare_node(solid, hints, stop, build)?;
                 }
                 if referenced_sketch {
                     let mut feature = solid.as_ref();
@@ -740,9 +740,9 @@ impl Bindings {
             }
             Solid::DeferredRepeat { solid, repeat, owner } => {
                 let to_next = !repeat.whole_body && is_next(solid);
-                self.prepare_node(solid, hints, !repeat.whole_body, stop, build)?;
+                self.prepare_node(solid, hints, stop, build)?;
                 if matches!(row(solid), Some(Solid::Holes {layout,..}) if layout.count.is_none()) {
-                    let omitted = land(solid, to_next, true, stop, build)?;
+                    let omitted = land(solid, to_next, stop, build)?;
                     self.record_drills(solid, omitted);
                 }
                 use crate::RepeatOperation::*;
@@ -817,11 +817,22 @@ impl Bindings {
                     operation => operation.clone(),
                 };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
-                *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
+                let drilled = matches!(crate::Repeat::seed_feature(&seed), Solid::Hole { .. } | Solid::Holes { .. });
+                let passed_body = (!repeat.whole_body && drilled).then(|| repeat.place(seed.clone()));
+                *s = repeat.clone().resolved(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
                 // Every copied drill lands on the part by itself (`hole_copies`): a copy can
                 // meet a different wall, the keyway or an existing hole instead of what its
                 // seed met. Up to Next also finds and verifies each copy's own gap.
-                let omitted = if to_next { hole_to_next(s, "Hole", repeat_seed, stop, build)? } else { land(s, false, repeat_seed, stop, build)? };
+                let omitted = if to_next { hole_to_next(s, "Hole", stop, build)? } else { land(s, false, stop, build)? };
+                if let Some(body) = passed_body {
+                    let mut node = &mut *s;
+                    while let Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } = node { node = solid; }
+                    if let Solid::Holes { layout, .. } = node {
+                        if layout.cuts.iter().all(|(i, _)| layout.slots[*i] == 0) {
+                            layout.passed_body = Some(Arc::new(body));
+                        }
+                    }
+                }
                 self.record_drills(s, omitted);
             }
             Solid::Boolean { a, tools, .. } => {
@@ -834,7 +845,7 @@ impl Bindings {
                 self.prepare(solid, hints, stop, build)?;
                 land_row = layout.needs_placement(*seed,picks) && layout.count.is_none() && !self.to_next;
             }
-            Solid::Placed { solid, .. } => self.prepare_node(solid,hints,repeat_seed,stop,build)?,
+            Solid::Placed { solid, .. } => self.prepare_node(solid,hints,stop,build)?,
             Solid::Rib { solid, .. }
             | Solid::Fillet { solid, .. }
             | Solid::Chamfer { solid, .. }
@@ -845,7 +856,7 @@ impl Bindings {
             _ => {}
         }
         if land_row {
-            let omitted = land(s, false, repeat_seed, stop, build)?;
+            let omitted = land(s, false, stop, build)?;
             self.record_drills(s, omitted);
         }
         Ok(())
@@ -1360,7 +1371,6 @@ impl HoleRow<'_> {
 fn land(
     s: &mut Solid,
     to_next: bool,
-    repeat_seed: bool,
     stop: &dyn Fn() -> bool,
     build: &mut Resolve<'_>,
 ) -> Result<Vec<crate::LeftOutCopy>, BuildError> {
@@ -1645,7 +1655,7 @@ fn land(
         e.hole_failure = Some(Box::new((report, left)));
         e
     };
-    if cuts.is_empty() && !(repeat_seed && repeated) {
+    if cuts.is_empty() && !repeated && !(layout.sketch_points && count > 1) {
         let reason = &left[0].reason;
         if count == 1 && !repeated && left[0].kind == crate::LeftOutKind::NoGap {
             return Err(failed(
@@ -1662,28 +1672,6 @@ fn land(
                     format!("no entry cuts: the first {reason}")
                 },
             ),
-            left,
-        ));
-    }
-    if repeated
-        && !repeat_seed
-        && !left.iter().any(|c| c.kind == crate::LeftOutKind::TooClose)
-        && cuts.iter().all(|(i, _)| slot(*i) == 0)
-    {
-        let copies = (0..count).filter(|&i| slot(i) != 0).count();
-        let first = (0..count).find(|&i| slot(i) != 0).unwrap();
-        let what = if copies == 1 {
-            "its copy".to_owned()
-        } else {
-            format!("none of the {copies} holes at its new positions cuts: the first")
-        };
-        let miss = left.iter().find(|c| c.slot == slot(first)).unwrap();
-        let location = match miss.point_description() {
-            Some(drill) => format!("at copy {}, {drill}", miss.slot + 1),
-            None => format!("Hole copy {}", miss.slot + 1),
-        };
-        return Err(failed(
-            BuildError::new(format!("makes nothing: {what}, {location}, {}", miss.reason)),
             left,
         ));
     }
@@ -1770,15 +1758,14 @@ fn is_next(mut seed: &Solid) -> bool {
 fn hole_to_next(
     s: &mut Solid,
     label: &str,
-    repeat_seed: bool,
     stop: &dyn Fn() -> bool,
     build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
 ) -> Result<Vec<crate::LeftOutCopy>, BuildError> {
     let refuse = |e: BuildError| if matches!(e.kind, crate::BuildErrorKind::Cancelled) { e } else { BuildError::about_feature(label, e.message) };
-    if row(s).is_some() { return land(s, true, repeat_seed, stop, build); }
+    if row(s).is_some() { return land(s, true, stop, build); }
     match s {
-        Solid::Tagged { tag, solid } => hole_to_next(solid, &tag.label.clone(), repeat_seed, stop, build),
-        Solid::Placed { solid, .. } => hole_to_next(solid, label, repeat_seed, stop, build),
+        Solid::Tagged { tag, solid } => hole_to_next(solid, &tag.label.clone(), stop, build),
+        Solid::Placed { solid, .. } => hole_to_next(solid, label, stop, build),
         Solid::Hole { solid, diameter, depth, at, .. } => {
             let mesh = build(solid, ResolveInput::ExtrusionNext)?
                 .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;

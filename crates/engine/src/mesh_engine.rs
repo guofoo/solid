@@ -768,6 +768,9 @@ fn lower(
             if let Some(d) = depth {
                 positive("hole depth", *d)?;
             }
+            if let Solid::Holes { ref layout, .. } = solid {
+                if let Some(passed) = &layout.passed_body { return lower(graph, passed, engine, stop, picks); }
+            }
             let entries = match solid {
                 Solid::Hole { at, .. } => std::slice::from_ref(at),
                 Solid::Holes { picks, .. } if (1..=4096).contains(&picks.len()) => picks,
@@ -806,6 +809,7 @@ fn lower(
                 seated
             };
             picks.hole_row = Some(tools.row);
+            if cutters.is_empty() { return Ok(source); }
             let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, stop)?;
             check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
             return Ok(drilled);

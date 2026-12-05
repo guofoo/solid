@@ -767,17 +767,8 @@ impl Document {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
-        let mut nominal = HashSet::new();
         while let Some(item) = pending.pop() {
-            // A later feature normally sees the body a failed row passed on. A repeater
-            // moves its seed's nominal drills, including ones left out at the old positions.
-            let omitted_here = omitted.is_some_and(|ids| ids.contains(&item.id)) && !nominal.contains(&item.id);
-            if !item.suppressed && !omitted_here && item.kind.whole_body() == Some(false) {
-                if let Some(seed) = item.stock_input().filter(|seed| omitted.is_some_and(|ids| ids.contains(seed))
-                    && self.is_hole_repeater(*seed)) {
-                    nominal.insert(seed);
-                }
-            }
+            let omitted_here = omitted.is_some_and(|ids| ids.contains(&item.id));
             order.push(item);
             if let Kind::Rib { source, .. } | Kind::Hole { source, sketch: Some(_), .. } = item.kind { pending.push(self.item(source)?); }
             else if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
@@ -789,7 +780,7 @@ impl Document {
         }
         let drill_row = order.iter().any(|i| matches!(i.kind, Kind::Hole { .. }))
             && order.iter().any(|i| i.kind.whole_body() == Some(false));
-        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && (order.len() <= 64 || drill_row));
+        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || drill_row || (request_tags && order.len() <= 64);
         let mut frames = HashMap::new();
         if tagged {
             let matrix = solid_engine::placement_matrix([0.;3],self.world_pose(id).1);
@@ -813,7 +804,7 @@ impl Document {
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
-            let pass_stock = item.suppressed || (omitted.is_some_and(|ids| ids.contains(&item.id)) && !nominal.contains(&item.id));
+            let pass_stock = item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id));
             let solid = match &item.kind {
                 Kind::Imported(source) => Some(Solid::Embedded(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),

@@ -22,6 +22,9 @@ pub struct HoleLayout {
     pub(crate) round_seeds: Vec<Option<crate::FacePick>>,
     pub(crate) supports: Vec<Option<crate::FacePick>>,
     pub(crate) cuts: Vec<(usize, Drill)>,
+    /// A row with no new cut passes its placed input body on.
+    /// Keep this beside the nominal drill locations so a later row can move them.
+    pub(crate) passed_body: Option<std::sync::Arc<Solid>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]

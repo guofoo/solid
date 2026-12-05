@@ -1,7 +1,6 @@
 //! World-frame patterns and mirror.
 
 mod attached;
-mod source;
 
 use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
 use makepad_widgets::*;
@@ -273,9 +272,22 @@ enum PatternResult {
     Body(MeshResult),
     Reference(Result<CheckedReference, BuildError>),
     HoleRow(Result<HoleRowSource, BuildError>),
-    MeasuredSource { mesh: Arc<Mesh>, nominal: Solid },
-    Unavailable(BuildError),
-    RowFeature(CheckedReference, Arc<Mesh>),
+}
+
+impl ReferencePick {
+    fn build(&self, seed: Solid, item: &Item, whole: bool, tag: solid_engine::NodeTag,
+        start: Option<PatternStart>, engine: &mut dyn Engine, stop: &dyn Fn() -> bool,
+    ) -> Result<CheckedReference, BuildError> {
+        let reference = self.tool.reference_kind().resolve(&self.displayed, &seed, self.hit.mesh_hit(), whole, stop)?;
+        let creation = match reference {
+            RepeatReference::AcrossFace(name) => Creation::OnFace(name),
+            RepeatReference::AboutAxis(name) => Creation::AboutPick { name, angle: SWEEP, count: CIRCULAR_COUNT },
+            RepeatReference::AlongEdge { edge, spacing } => Creation::LinearEdge { edge, spacing, count: LINEAR_COUNT },
+        }.with_start(start);
+        let recipe = creation.preview(seed, item, whole, tag);
+        let built = engine.build_cancellable(&recipe, stop);
+        Ok(CheckedReference { creation, built })
+    }
 }
 
 struct CheckedReference {
@@ -404,16 +416,13 @@ impl State {
                 let whole_body = self.doc.default_whole_repeat(body);
                 let hole = self.pattern_item(body).unwrap();
                 let stage = &self.pending_pattern.as_ref().unwrap().stage;
-                if self.doc.is_hole_repeater(body) {
-                    source::submit(self.modifier_worker.as_ref().unwrap(), job.revision,
-                        self.doc.build_snapshot(), hole.into_owned(), stage, start);
-                } else if let Stage::Reference(edge) = stage {
+                if let Stage::Reference(edge) = stage {
                     let reference = edge.clone();
                     let item = hole.into_owned();
                     let tag = self.doc.new_feature_tag(tool.label());
                     let (_, seed) = job.bodies.into_iter().next().unwrap();
                     self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
-                        let result = reference.build(seed, None, &item, whole_body, tag, start, engine, stop);
+                        let result = reference.build(seed, &item, whole_body, tag, start, engine, stop);
                         ModifierReply::Pattern(PatternReply {
                             request: job.revision, body, result: PatternResult::Reference(result),
                         })
@@ -700,26 +709,8 @@ impl State {
         }
         let item = self.pattern_item(body)?;
         let whole_body = self.doc.default_whole_repeat(body);
-        let mut nominal = None;
         let tool = pending.tool();
         let (stage, result, hole_row) = match (pending.stage, reply.result) {
-            (_, PatternResult::Unavailable(error)) => {
-                let reason = match error.hole_failure.as_deref() {
-                    Some((count, left)) if count.owner == body && count.cut == 0 => {
-                        let mut sentences = vec![format!("{} cuts no hole", item.name)];
-                        sentences.extend(self.omission_words(&item, left));
-                        sentences.join(". ")
-                    }
-                    _ => error.message,
-                };
-                return Some(Progress::Status(format!("{} was not made: {reason}", tool.label())));
-            }
-            (stage @ Stage::Source(..), PatternResult::MeasuredSource { mesh, nominal: recipe }) => {
-                nominal = Some(recipe);
-                (stage, Ok(mesh), None)
-            }
-            (Stage::Reference(_) | Stage::Feature(..), PatternResult::RowFeature(feature, stock)) =>
-                (Stage::Feature(feature.creation, Some(stock)), feature.built, None),
             (Stage::Reference(reference), PatternResult::Reference(result)) => {
                 let CheckedReference { creation, built } = match result {
                     Ok(reference) => reference,
@@ -742,6 +733,15 @@ impl State {
             (stage @ (Stage::Source(..) | Stage::Feature(..)), PatternResult::Body(result)) => (stage, result, None),
             _ => return None,
         };
+        // A part with no surviving drill is still stock for a finish, but
+        // the designer cannot create a feature repeat of that empty row.
+        if let Ok(mesh) = &result {
+            if mesh.hole_counts.iter().any(|c| c.owner == body && c.cut == 0) {
+                let mut reason = vec![format!("{} cuts no hole", item.name)];
+                reason.extend(self.omission_words(&item, &mesh.left_out));
+                return Some(Progress::Status(format!("{} was not made: {}", tool.label(), reason.join(". "))));
+            }
+        }
         Some(match stage {
             Stage::Reference(_) => unreachable!(),
             Stage::Source(tool, plane) => {
@@ -752,7 +752,7 @@ impl State {
                 let creation = if let Some((axis, spacing)) = hole_row {
                     Creation::Linear { axis, spacing, count: LINEAR_COUNT }
                 } else { Creation::from_source(tool, &item, &mesh, whole_body, plane) }.with_start(pending.start);
-                let seed = nominal.or_else(|| self.displayed_solid(body, true))?;
+                let seed = self.displayed_solid(body, true)?;
                 let solid = creation.preview(seed, &item, whole_body, self.doc.new_feature_tag(tool.label()));
                 let feature_mode = !whole_body;
                 let fallback = feature_mode.then_some(mesh);
