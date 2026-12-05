@@ -121,3 +121,17 @@ fn round_surfaces_and_trim_edges_only_supply_the_axis_they_have() {
     }
     assert!(bad.is_empty(), "failed geometry cells: {bad:?}");
 }
+
+#[test]
+fn a_second_pattern_of_the_turned_bushing_keeps_both_first_drills() {
+    let (mut doc, hole, _) = Geometry::SlantedRim.fixture();
+    let seed = exact(&doc, hole);
+    let bore = round(&seed, hole, false, 24.);
+    let name = seed.pattern_axis_name(bore.mesh_hit()).unwrap();
+    // Two drills 60° apart, then three pairs 120° apart, give the same bolt circle.
+    let pair = doc.pattern_about_pick(hole, 60., 2, name.clone()).unwrap();
+    let ring = doc.pattern_about_pick(pair, 360., 3, name).unwrap();
+    let mesh = exact(&Document::from_json(&doc.to_json()).unwrap(), ring);
+    assert!(mesh.left_out.is_empty(), "{:?}", mesh.left_out);
+    assert!((mesh.volume - 42229.9156).abs() < 0.001, "{}", mesh.volume);
+}

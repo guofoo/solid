@@ -708,9 +708,10 @@ impl Bindings {
                 let to_next = !repeat.whole_body && is_next(solid);
                 self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
+                let local_pose = repeat.take_attached_pose(solid);
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
                 let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
-                let place = |v| -> [f64; 3] { std::array::from_fn(|i| turn(v)[i] + repeat.position[i]) };
+                let place = |v| std::array::from_fn::<_, 3, _>(|i| turn(v)[i] + repeat.position[i]);
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         if name.faces.iter().any(|face| !solid.has_origin(face)) {
@@ -726,12 +727,6 @@ impl Bindings {
                     mesh.straight_edges.get(i).copied().flatten().map(turn)
                         .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))
                 };
-                // An attached axis and its seed move together. Check and build the copies in
-                // the seed frame, then place the result. Rotating the stock and every drill
-                // separately can make an exact subtraction miss an oblique flange.
-                let local_pose = matches!(repeat.operation, AboutPick { .. })
-                    .then_some((repeat.position, repeat.rotation))
-                    .filter(|&(p,r)| p != [0.; 3] || r != [0.; 3]);
                 repeat.operation = match &repeat.operation {
                     AlongEdge { name, spacing, count } => {
                         let delta = edge_direction(name)?.map(|x| x * *spacing);
@@ -784,7 +779,6 @@ impl Bindings {
                     }
                     operation => operation.clone(),
                 };
-                if local_pose.is_some() { repeat.position = [0.; 3]; repeat.rotation = [0.; 3]; }
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
                 *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
                 // Every copied drill lands on the part by itself (`hole_copies`): a copy can

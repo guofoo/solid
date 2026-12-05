@@ -167,6 +167,25 @@ impl Repeat {
         self.feature(source, owner)
     }
 
+    /// The named axis and its seed share a frame. Land the drills there and move the
+    /// finished body once. For a second bolt circle also take the first circle's
+    /// pose out of its tagged input, keeping the first circle's feature identities.
+    pub(crate) fn take_attached_pose(&mut self, mut input: &mut Solid) -> Option<(P3, P3)> {
+        if !matches!(self.operation, RepeatOperation::AboutPick { .. }) { return None; }
+        let mut pose = (std::mem::take(&mut self.position), std::mem::take(&mut self.rotation));
+        loop {
+            match input {
+                Solid::Tagged { solid, .. } => input = solid,
+                Solid::Placed { solid, position, rotation } => {
+                    pose = crate::compose_placements(pose, (*position, *rotation));
+                    *input = std::mem::replace(solid.as_mut(), Solid::Invalid("Missing placed input.".into()));
+                }
+                _ => break,
+            }
+        }
+        (pose != ([0.; 3], [0.; 3])).then_some(pose)
+    }
+
     fn place(&self, solid: Solid) -> Solid {
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
