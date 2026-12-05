@@ -401,6 +401,13 @@ check and one more hour of the reviewer.
   cut, and removes nothing more"); it read "Linear Pattern 1" and said nothing. The seed is
   one of the six, as in every row's count. The later copy is the one left out; two copies that
   only partly overlap both cut and are both counted.
+- Whether a copy removes anything more is decided by the cut it would make: the copies are
+  taken in their order, each cut from the body as it stands after the ones before it, measured
+  on the exact body (the same cut at the same place, the same way and no deeper, is known
+  without measuring). A Hole on a channel's floor mirrored or turned onto its ceiling is now
+  drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
+  Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
+  wall onto the opposite wall.
 - So a repeater all of whose copies land on what is already cut has made nothing, and says so
   as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
   plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
@@ -433,8 +440,7 @@ check and one more hour of the reviewer.
   "Up to Next has no wall to start from"). A Mirror with only such a copy says it "makes
   nothing", which is not the whole truth.
 - Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
-  rim in material (checked by the reviewer by hand). A copy that lies inside what two or more
-  earlier copies cut together, but inside neither alone, is still counted as cutting.
+  rim in material (checked by the reviewer by hand).
 - A counterbored or countersunk copy whose whole seat is on the face but whose axis is over a
   narrower hole is left out (said so, as a known limit), though it would cut.
 - Two points of a sketch at one place are one point (review F, finding 5): a Hole at them
