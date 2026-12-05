@@ -51,7 +51,7 @@ moment, tool open or not; `end_visit` never puts back what the screen no longer 
 the table presses Delete after every step; and if the rule cannot be held without
 keeping picks apart from the selection, say so in a hand-back of "No".
 
-**Second hand-back (`c8d4327a`, about 19:45):**
+**Second hand-back (`c8d4327a`, about 20:08):**
 
 **Can this be merged: No.** V1, V2 and V3 are repaired on `visit5` (c8d4327a, main
 merged). But the rule cannot hold for a face picked with no tool open unless the
