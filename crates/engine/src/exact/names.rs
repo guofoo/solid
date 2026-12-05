@@ -526,6 +526,7 @@ pub(super) fn qualify_shared_edges(
             name.ends.push(other);
         }
         name.ends.sort();
+        name.split_junction = name.ends.iter().any(|end| !end.is_empty());
     }
     Ok(())
 }

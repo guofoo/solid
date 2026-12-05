@@ -17,6 +17,8 @@ pub struct PickName {
     pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
+    /// A shared generator formerly saved by point. Keep that fallback if its trims change.
+    pub split_junction: bool,
     /// A descriptive member of a piece's full sorted border. Never used for matching.
     pub piece_beside: Option<usize>,
     pub curve_labels: Vec<Option<String>>,
@@ -101,6 +103,7 @@ impl PickName {
             description,
             removed_owners: Default::default(),
             ends: vec![],
+            split_junction: false,
             piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
@@ -114,6 +117,7 @@ impl PickName {
         }
     }
     pub fn set_corner(&mut self, first: bool, surfaces: Vec<SurfaceName>) {
+        self.split_junction = false;
         self.location = PickLocation::Corner { first };
         self.ends = vec![surfaces];
     }

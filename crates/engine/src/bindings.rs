@@ -249,6 +249,7 @@ impl Mesh {
         let mut name = name.clone();
         if self.edge_candidates().filter(|(_,p)| p.faces == name.faces).take(2).count() == 1 {
             name.ends.clear();
+            name.split_junction = false;
         }
         (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
@@ -897,8 +898,11 @@ impl Bindings {
                 }
                 if let Some(n) = &mut name {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
-                    let id = if edge { mesh.build_edge_index(n, &tag.label, "The saved pick needs a replacement.")? }
-                        else { mesh.pick_index(n,edge,&tag.label)? };
+                    let id = if edge {
+                        mesh.require_finish_edge(n, click.point, &tag.label)?
+                    } else {
+                        mesh.pick_index(n, edge, &tag.label)?
+                    };
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {
                             *n = edge_name;

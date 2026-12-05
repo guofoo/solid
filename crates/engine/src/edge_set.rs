@@ -20,6 +20,17 @@ pub enum NamedEdge {
     Unchecked,
 }
 
+impl NamedEdge {
+    fn require(self, name: &PickName, label: &str) -> Result<usize, BuildError> {
+        match self {
+            Self::Found(i) => Ok(i),
+            Self::Lost(error) => Err(error),
+            Self::Unchecked => Err(BuildError::about_feature(label, format_args!(
+                "could not verify {} on its exact input.", name.description))),
+        }
+    }
+}
+
 /// A stored edge of a finishing feature on the drawing shown, for Edges.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum StoredEdge {
@@ -60,29 +71,41 @@ impl Mesh {
         }
     }
 
+    /// If a formerly point-picked split junction changes its incident faces, its
+    /// original point is still an independent witness on this exact body.
+    pub(crate) fn finish_edge_index(&self, name: &PickName, point: P3, label: &str) -> NamedEdge {
+        let named = self.named_edge(name, label);
+        if name.split_junction && matches!(named, NamedEdge::Lost(_)) {
+            if let Some(i) = self.edge_at(point) {
+                return NamedEdge::Found(i as usize);
+            }
+        }
+        named
+    }
+
+    pub(crate) fn require_finish_edge(&self, name: &PickName, point: P3, label: &str) -> Result<usize, BuildError> {
+        self.finish_edge_index(name, point, label).require(name, label)
+    }
+
     /// The edge a build binds a stored name to, or why it cannot: every build that resolves
     /// an edge's name (a Fillet's or a Chamfer's edges, a pattern's direction or axis) asks
     /// here, and a body that is not exact cannot answer.
     pub(crate) fn build_edge_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-        match self.named_edge_with(name, label, help) {
-            NamedEdge::Found(i) => Ok(i),
-            NamedEdge::Lost(err) => Err(err),
-            NamedEdge::Unchecked => Err(BuildError::about_feature(label, format_args!("could not verify {} on its exact input.", name.description))),
-        }
+        self.named_edge_with(name, label, help).require(name, label)
     }
 
     /// For each stored edge of a finishing feature, where it is on this drawing. `points` are
     /// in the feature's frame, and `input` is where this mesh's body sits in that frame. Only
     /// an exact body answers, as the build's does. An edge with a lasting name is found by
-    /// [`Mesh::named_edge`] only: it is never matched by place to an edge that lies there now
-    /// (N-097). An edge without a name is found at its stored point, as the build finds it.
+    /// the build's resolver. A split junction can also use its original point while
+    /// its two incident faces change. An unnamed edge uses its stored point.
     pub fn stored_edges(&self, points: &[P3], names: &[Option<PickName>], input: (P3, P3)) -> Vec<StoredEdge> {
         let to_mesh = inverse_placement_matrix(placement_matrix(input.0, input.1));
         let at_point = |p: P3| self.edge_at(p).and_then(|e| Some((e, self.edge_pick_point(e as usize, p)?)));
         points.iter().enumerate().map(|(slot, &stored)| {
             let p = apply(to_mesh, stored);
             if !self.exact { return StoredEdge::Unchecked; }
-            match names.get(slot).and_then(Option::as_ref).map(|name| self.named_edge(name, "Edge")) {
+            match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge")) {
                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost, |at| StoredEdge::Found(e as u32, at)),
                 Some(NamedEdge::Lost(_)) => StoredEdge::Lost,
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,

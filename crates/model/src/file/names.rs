@@ -70,6 +70,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                         .join(",");
                     if n.faces.len() == 1 { format!(r#","piece":{a}"#) } else { format!(r#","ends":[{a}]"#) }
                 };
+                let split = if n.split_junction { r#","split_junction":true"# } else { "" };
                 let beside = n.piece_beside.map(|side| format!(r#","beside":{side}"#)).unwrap_or_default();
                 let labels = n
                     .curve_labels
@@ -78,7 +79,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{split}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -207,6 +208,11 @@ pub(super) fn read(
                             .ok_or_else(bad)?,
                     );
                 }
+            }
+            if let Some(flag) = v.get("split_junction") {
+                if version < super::SPLIT_JUNCTION_SINCE || flag.as_bool() != Some(true)
+                    || name.ends.len() != 2 || name.ends.iter().all(Vec::is_empty) { return Err(bad()); }
+                name.split_junction = true;
             }
             if let Some(corner) = v.get("corner") {
                 if i==0 || !matches!(kind,Kind::Sketch(_)) || !name.ends.is_empty() ||
