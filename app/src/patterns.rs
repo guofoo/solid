@@ -618,7 +618,7 @@ impl State {
             // A copy in an earlier entry's cut: that entry named as the window names it.
             let reason = match c.lands_on {
                 Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
-                    solid_engine::coinciding_words(&self.entry_name(item, slot)),
+                    solid_engine::coinciding_words(&self.entry_name(item, slot), c.measured),
                 _ => c.reason.clone(),
             };
             format!("{} {reason}", self.copy_words(item, c.slot))

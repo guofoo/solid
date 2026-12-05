@@ -1165,17 +1165,60 @@ fn land(
             Err(e) => return Err(refuse(e)),
         }
     }
-    // A copy whose cut lies inside the cut of the seed or of an earlier copy of the row removes
-    // nothing more: it is left out and not counted as cut, taken in the row's order, so that
-    // it is the later one (partly overlapping copies both cut).
+    // The entries in their order, each cut from the body as it stands after the entries before
+    // it: one whose cut removes nothing more is left out and not counted, so that it is the later
+    // one (partly overlapping copies both cut). The same cut as an earlier entry's (`same_cut`)
+    // is known without measuring; a cut whose box meets no earlier cut's removes what it removes
+    // from the stock; any other is measured on the exact body, against the earlier cuts it
+    // meets (the others cannot change what it removes).
+    let recess = shape.recess(*diameter, None).ok().flatten();
+    let widest = recess.map_or(radius, |r| r.mouth.max(r.bottom).max(radius));
+    let mut cuts: Vec<(usize, crate::hole_copies::CutExtent, ([f64; 3], [f64; 3]))> = Vec::new();
     for later in 0..count {
         let Some(this) = extents[later].filter(|_| keep[later]) else { continue };
-        let Some(earlier) = (0..later).find(|&j| keep[j] && extents[j].is_some_and(|e| crate::hole_copies::inside_cut(seated, e, this))) else { continue };
-        keep[later] = false;
-        let with = if earlier == 0 { label.clone() } else { format!("Hole copy {}", earlier + 1) };
-        let (kind, reason) = said(Landing::Coincides { with: &with });
-        words.push((later, kind, reason));
-        lands_on.push((later, earlier));
+        let this_box = crate::hole_copies::cut_box(&mesh, this, widest);
+        let (on, measured) = if let Some(&(j, _, _)) = cuts.iter().find(|(_, e, _)| crate::hole_copies::same_cut(*e, this)) {
+            (Some(Some(j)), false)
+        } else {
+            let near: Vec<usize> = cuts.iter().filter(|(_, _, b)| crate::combination::boxes_meet(*b, this_box, 1e-9)).map(|(j, _, _)| *j).collect();
+            if near.is_empty() { (None, false) } else {
+                let solids = |set: &[usize]| set.iter().flat_map(|&j| crate::hole_copies::cut_solids(&mesh, extents[j].expect("a kept cut"), radius, recess)).collect::<Vec<_>>();
+                let mut volume = |tools: Vec<Solid>| -> Result<Option<f64>, BuildError> {
+                    let cut = Solid::Boolean { mode: crate::BoolMode::Difference, a: stock.clone(), tools };
+                    match build(&cut, ResolveInput::Exact) {
+                        Ok(Some(m)) if m.exact => Ok(Some(m.volume)),
+                        Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+                        _ => Ok(None),
+                    }
+                };
+                let nothing_more = |volume: &mut dyn FnMut(Vec<Solid>) -> Result<Option<f64>, BuildError>, set: &[usize]| -> Result<bool, BuildError> {
+                    let before = volume(solids(set))?;
+                    let mut with = solids(set);
+                    with.extend(crate::hole_copies::cut_solids(&mesh, this, radius, recess));
+                    let after = volume(with)?;
+                    // Not measured: it is built, and the build says what it removed.
+                    Ok(matches!((before, after), (Some(b), Some(a)) if crate::combination::same_volume(b, a, true)))
+                };
+                if nothing_more(&mut volume, &near)? {
+                    // Which earlier cut it lies in: the one it meets, or the first that holds it alone.
+                    let mut named = None;
+                    if near.len() == 1 { named = Some(near[0]); } else {
+                        for &j in &near { if nothing_more(&mut volume, &[j])? { named = Some(j); break; } }
+                    }
+                    (Some(named), true)
+                } else { (None, true) }
+            }
+        };
+        match on {
+            None => cuts.push((later, this, this_box)),
+            Some(earlier) => {
+                keep[later] = false;
+                let with = earlier.map(|e| if e == 0 { label.clone() } else { format!("Hole copy {}", e + 1) });
+                let (kind, reason) = said(Landing::Coincides { with: with.as_deref(), measured });
+                words.push((later, kind, reason));
+                if let Some(e) = earlier { lands_on.push((later, e)); }
+            }
+        }
     }
     words.sort_by_key(|(i, _, _)| *i);
     if let Some((_, _, reason)) = words.first().filter(|_| keep.iter().all(|k| !k)) {
@@ -1201,7 +1244,8 @@ fn land(
         let (owner, slot) = owners[i];
         let of = owners.iter().filter(|(o, _)| *o == owner).count() as u32;
         let on = lands_on.iter().find(|(l, _)| *l == i).map(|&(_, e)| owners[e]);
-        left.push(crate::LeftOutCopy { owner, slot, of, hole: tag.as_ref().map_or(0, |t| t.item), reason, kind, lands_on: on });
+        let measured = reason.ends_with(crate::hole_copies::NOTHING);
+        left.push(crate::LeftOutCopy { owner, slot, of, hole: tag.as_ref().map_or(0, |t| t.item), reason, kind, lands_on: on, measured });
     }
     let retain = |list: &mut Vec<FacePick>| { let mut k = keep.iter(); list.retain(|_| *k.next().unwrap()); };
     retain(picks);

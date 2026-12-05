@@ -19,9 +19,10 @@
 //! Whether the cut removes anything is measured, not guessed: a copy that begins on a face of
 //! the part cuts (its drill enters material at once); one that begins off its face is cut
 //! from the stock on the exact kernel, and its volume compared (`removes`); an Up to Next copy
-//! cuts when a void to stop in is found after material. A copy whose cut lies inside the cut of
-//! the seed or of an earlier copy of the row removes nothing more, and is left out and not
-//! counted (`inside_cut`). What is left out says which it is, in words chosen in one place from
+//! cuts when a void to stop in is found after material. The entries are then taken in their
+//! order, each cut from the body as it stands after the entries before it: one whose cut
+//! removes nothing more (measured, or the same cut as an earlier one, `same_cut`) is left out
+//! and not counted. What is left out says which it is, in words chosen in one place from
 //! what was measured (`words`, from a `Landing`).
 use crate::display::{cross, dot, sub, unit};
 use crate::{Mesh, Solid, P3};
@@ -46,6 +47,8 @@ pub struct LeftOutCopy {
     /// For `LeftOutKind::Coincides`: the row and slot of the entry whose cut this one lies in,
     /// so that the window can name it in its own words (`coinciding_words`).
     pub lands_on: Option<(u64, u32)>,
+    /// Whether what it removes was measured (its words then give the tolerance).
+    pub measured: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -198,9 +201,10 @@ pub(crate) enum Landing<'a> {
     /// Up to Next: it would cut, but where it stops cannot be told (the reason, in the words
     /// of the check that found it).
     Unresolved(&'a str),
-    /// Its cut lies inside the cut of an earlier entry of the same row (named): it removes
-    /// nothing more.
-    Coincides { with: &'a str },
+    /// Its cut, taken after the cuts of the entries before it, removes nothing more: it lies
+    /// in the cut of the earlier entry named (`None`: of several together). `measured`: found
+    /// by measuring, to `NOTHING`'s tolerance, rather than as the same cut (`same_cut`).
+    Coincides { with: Option<&'a str>, measured: bool },
 }
 
 /// The words for an entry left out, from what was measured of it: the one place a copy's
@@ -235,14 +239,16 @@ pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
         Landing::NoWall => (LeftOutKind::PartlyInVoid,
             "would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All".into()),
         Landing::Unresolved(why) => (LeftOutKind::PartlyInVoid, format!("would cut, but is left out: {}", why.trim_end_matches('.'))),
-        Landing::Coincides { with } => (LeftOutKind::Coincides,
-            format!("lands where {with} has already cut, and removes nothing more")),
+        Landing::Coincides { with: Some(with), measured } => (LeftOutKind::Coincides,
+            format!("lands where {with} has already cut, and removes nothing more{}", if measured { NOTHING } else { "" })),
+        Landing::Coincides { with: None, measured } => (LeftOutKind::Coincides,
+            format!("lands where earlier copies of the row have already cut, and removes nothing more{}", if measured { NOTHING } else { "" })),
     }
 }
 
 /// The words for an entry whose cut lies inside the cut of the entry named `with` (a name the
 /// window gives it): `words` for `Landing::Coincides`.
-pub fn coinciding_words(with: &str) -> String { words(Landing::Coincides { with }).1 }
+pub fn coinciding_words(with: &str, measured: bool) -> String { words(Landing::Coincides { with: Some(with), measured }).1 }
 
 /// How much of a seat is on a face at the seed's level, measured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -275,32 +281,54 @@ pub(crate) struct CutExtent {
     pub length: Option<f64>,
 }
 
-/// How close two entries' axes and beginnings must be to be the same cut, in mm: the same
-/// point, to the rounding of a pattern's transform.
+/// How close two entries' beginnings must be to be the same cut, in mm: the same point, to the
+/// rounding of a pattern's transform.
 const SAME_CUT: f64 = 1e-6;
 
-/// Whether the cut `later` lies inside the cut `earlier` (both of one row: the same drill and
-/// seat), so that it removes nothing more. They must be on one axis line. A drill begins on a
-/// face that faces out, or in the air, and reaches back out of the part from there
-/// (`hole_shape::cutters_at`), so the earlier cut is all of its axis line up to its end: a
-/// straight drill lies inside it when it ends no farther along that line, in either
-/// direction. A seated drill (a counterbore or countersink) must also begin where the earlier
-/// one begins, the same way.
-pub(crate) fn inside_cut(seated: bool, earlier: CutExtent, later: CutExtent) -> bool {
-    let along = dot(earlier.drill, later.drill);
-    if along.abs() < 1. - 1e-12 { return false; }
-    let offset = sub(later.from, earlier.from);
-    let t = dot(offset, earlier.drill);
-    let across: P3 = std::array::from_fn(|i| offset[i] - t * earlier.drill[i]);
-    if dot(across, across).sqrt() > SAME_CUT { return false; }
+/// Whether `later` is provably the same cut as `earlier`, or a shorter one of it (both of one
+/// row: the same drill and seat): the same direction, the same beginning, and no deeper. Only
+/// then does it stand in for measuring; anything else is measured (`bindings::land`).
+pub(crate) fn same_cut(earlier: CutExtent, later: CutExtent) -> bool {
     let reach = |l: Option<f64>| l.unwrap_or(f64::INFINITY);
-    if seated {
-        return along > 0. && t.abs() <= SAME_CUT && reach(later.length) <= reach(earlier.length) + SAME_CUT;
+    dot(earlier.drill, later.drill) >= 1. - 1e-12
+        && dot(sub(later.from, earlier.from), sub(later.from, earlier.from)).sqrt() <= SAME_CUT
+        && reach(later.length) <= reach(earlier.length) + SAME_CUT
+}
+
+/// An entry's cut as solids, for measuring it: its drill from where it begins (Through All: past
+/// the stock's far side), and its counterbore or countersink at its beginning.
+pub(crate) fn cut_solids(mesh: &Mesh, cut: CutExtent, radius: f64, recess: Option<crate::hole_shape::Recess>) -> Vec<Solid> {
+    let mut solids = vec![drill_solid(mesh, cut.from, cut.drill, radius, cut.length)];
+    if let Some(r) = recess {
+        let center: P3 = std::array::from_fn(|i| cut.from[i] + cut.drill[i] * r.depth / 2.);
+        let (u, w) = perpendicular(cut.drill);
+        let (position, rotation) = crate::placement_from_matrix(std::array::from_fn(|i| [u[i], cut.drill[i], w[i], center[i]]));
+        solids.push(Solid::Placed { solid: Box::new(Solid::Cylinder { radius: r.mouth, top_radius: r.bottom, height: r.depth }), position, rotation });
     }
-    // Where the later drill ends along the earlier's axis: its far end, or (drilled the other
-    // way, back out of the earlier's cut) its beginning.
-    let end = if along > 0. { t + reach(later.length) } else { t };
-    end <= reach(earlier.length) + SAME_CUT
+    solids
+}
+
+/// The box an entry's cut lies in (its drill and seat, `widest` the larger of their radii).
+pub(crate) fn cut_box(mesh: &Mesh, cut: CutExtent, widest: f64) -> ([f64; 3], [f64; 3]) {
+    let length = cut.length.unwrap_or_else(|| through_length(mesh, cut.from, cut.drill));
+    let end: P3 = std::array::from_fn(|i| cut.from[i] + cut.drill[i] * length);
+    let mut lo = [0.; 3];
+    let mut hi = [0.; 3];
+    for i in 0..3 {
+        let spread = widest * (1. - cut.drill[i] * cut.drill[i]).max(0.).sqrt();
+        lo[i] = cut.from[i].min(end[i]) - spread;
+        hi[i] = cut.from[i].max(end[i]) + spread;
+    }
+    (lo, hi)
+}
+
+/// How far a Through All drill from `begin` goes to pass the stock's far side.
+fn through_length(mesh: &Mesh, begin: P3, drill: P3) -> f64 {
+    let [lo, hi] = bounds(mesh);
+    (0..8).map(|k: usize| {
+        let corner: P3 = std::array::from_fn(|i| if k >> i & 1 == 1 { hi[i] } else { lo[i] });
+        dot(sub(corner, begin), drill)
+    }).fold(0., f64::max) + 1.
 }
 
 /// How far from its stored point an entry's face may be and still be the face it begins on:
@@ -340,16 +368,12 @@ fn entering(mesh: &Mesh, p: P3, d: P3, from: f64) -> Option<(f64, u32)> {
 /// from `begin` along `drill`, `length` long (`None`: through the stock's bounds). A removal
 /// below `crate::combination::COUNTED_MM3` is taken as nothing, and the words say so.
 pub(crate) fn drill_solid(mesh: &Mesh, begin: P3, drill: P3, radius: f64, length: Option<f64>) -> Solid {
-    let [lo, hi] = bounds(mesh);
     let (center, height): (P3, f64) = match length {
         Some(d) => (std::array::from_fn(|i| begin[i] + drill[i] * d / 2.), d),
         // Through All: from its beginning, forward, past the stock's far side; never back
         // into what is behind its beginning.
         None => {
-            let far = (0..8).map(|k: usize| {
-                let corner: P3 = std::array::from_fn(|i| if k >> i & 1 == 1 { hi[i] } else { lo[i] });
-                dot(sub(corner, begin), drill)
-            }).fold(0., f64::max) + 1.;
+            let far = through_length(mesh, begin, drill);
             (std::array::from_fn(|i| begin[i] + drill[i] * far / 2.), far)
         }
     };

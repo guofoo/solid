@@ -187,8 +187,10 @@ fn expected_words(place: Place, repeater: Repeater, depth: Depth) -> Vec<String>
     match (place, repeater, depth) {
         // Through All: the copy at 180 drills the seed's line again, and the one at 270 the
         // line of the copy at 90.
-        (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) => vec![lands_on(seed), lands_on("Hole copy 2")],
-        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => vec![its_copy(&lands_on(seed))],
+        // Drilled the other way along the same line, so measured (not the same cut).
+        (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) =>
+            vec![format!("{}{NOTHING}", lands_on(seed)), format!("{}{NOTHING}", lands_on("Hole copy 2"))],
+        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => vec![its_copy(&format!("{}{NOTHING}", lands_on(seed)))],
         // The designer's case (by-hand 8, finding 6): Hole 1's twin is in Hole 1.
         (LargerHole, Circular4, Blind | Next) => vec![in_hole_1],
         (LargerHole, Mirror, _) => vec![its_copy(&in_hole_1)],
@@ -926,4 +928,141 @@ fn a_counterbore_across_a_slot_is_left_out_because_its_seat_would_not_be_whole()
         assert!((built.volume - hand).abs() < 1e-3, "{depth:?}: {} against {hand}", built.volume);
         assert_eq!(left, [(2, 3, LeftOutKind::NoSeat, "would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out")], "{depth:?}");
     }
+}
+
+// A Hole on a face inside the part (review M of hole3, N1): the floor or the ceiling of a
+// channel, the wall of a pocket; each face faces out into the opening, and
+// back along a drill's axis from it is the opening and then material. Each seed under each
+// repeater that puts its copy on the opposite inside face, on the same face, in the opening's
+// air, or on the seed; Blind 3 and Through All. Whether a copy has something to remove is
+// decided by the cut it would make, taken after the cuts before it.
+//
+// The channel: a plate 100 x 10 x 60 (y -5..5) with a channel through it along X (y -1..1,
+// z -10..10): 56 000 mm3. A Hole of 4 on the floor (0, -1, 0) facing up, or on the ceiling
+// (0, 1, 0) facing down: Blind 3 removes 12 pi, Through All 16 pi (4 to the plate's face).
+// For the copies in the channel's air the Hole is of 1.5, so that a copy across the channel
+// (2 high) is in air: Blind 3 removes nothing there, Through All the 20 beyond the channel's
+// side.
+// The pocket: the plate with a pocket 20 x 6 x 20 from its top (x -10..10, y -1..5): 57 600.
+// A Hole of 4 on its wall x = -10 at (-10, 2, 0) facing +x: Blind 3 removes 12 pi, Through
+// All 40 pi 4 = 160 pi.
+// A bore's wall is not among them: a Hole on a cylinder starts on its outside, and one on a
+// bore's inside is refused ("To drill from the inside of a bore, make a plane in the bore and
+// use Extrude Cut").
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Inside { ChannelFloor, ChannelCeiling, PocketWall }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum InsideRepeater {
+    /// A Mirror across the plane between the seed's face and the opposite one.
+    MirrorAcross,
+    /// A Circular Pattern of 2 about the axis between them: the copy on the opposite face.
+    TurnedAcross,
+    /// A Linear Pattern (or a pattern along the bore) that keeps the copy on the seed's face.
+    SameFace,
+    /// The copy on the seed's own axis, drilling the seed's hole again.
+    OnSeed,
+    /// A Circular Pattern of 4 about the channel's length: two copies in the channel's air,
+    /// one on the ceiling.
+    InTheAir,
+}
+
+const INSIDE: [(Inside, InsideRepeater); 13] = {
+    use {Inside::*, InsideRepeater::*};
+    [(ChannelFloor, MirrorAcross), (ChannelFloor, TurnedAcross), (ChannelFloor, SameFace), (ChannelFloor, OnSeed), (ChannelFloor, InTheAir),
+     (ChannelCeiling, MirrorAcross), (ChannelCeiling, TurnedAcross), (ChannelCeiling, SameFace), (ChannelCeiling, OnSeed),
+     (PocketWall, MirrorAcross), (PocketWall, TurnedAcross), (PocketWall, SameFace), (PocketWall, OnSeed)]
+};
+
+/// The volume by hand, the count, and each left-out entry's words (or the failure's).
+fn inside_expected(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Want, (u32, u32), Vec<String>) {
+    use InsideRepeater::*;
+    let r = if repeater == InTheAir { 0.75 } else { 2. };
+    let (stock, one) = match (place, depth) {
+        (Inside::ChannelFloor | Inside::ChannelCeiling, Depth::Blind) => (56000., PI * r * r * 3.),
+        (Inside::ChannelFloor | Inside::ChannelCeiling, _) => (56000., PI * r * r * 4.),
+        (Inside::PocketWall, Depth::Blind) => (57600., PI * r * r * 3.),
+        (Inside::PocketWall, _) => (57600., PI * r * r * 40.),
+    };
+    match repeater {
+        MirrorAcross | TurnedAcross | SameFace => (Want::Built(stock - 2. * one, vec![]), (2, 2), vec![]),
+        OnSeed => (Want::Fails("", stock - one), (1, 2), vec![its_copy(&lands_on("Hole 1"))]),
+        // The copies at 90 and 270 begin in the channel's air at z = 1 and -1, facing its sides
+        // 9 away: a Blind 3 drill there removes nothing; Through All reaches the side and goes on
+        // to the plate's face at 30: 20 of material. The copy at 180 is on the ceiling.
+        InTheAir => match depth {
+            Depth::Blind => (Want::Built(stock - 2. * one, vec![LeftOutKind::InVoid; 2]), (2, 4),
+                vec![format!("lands in the opening bounded by the top of Box 2 and removes nothing{NOTHING}"),
+                     format!("lands in the opening bounded by the bottom of Box 2 and removes nothing{NOTHING}")]),
+            _ => (Want::Built(stock - 2. * one - 2. * PI * r * r * 20., vec![]), (4, 4), vec![]),
+        },
+    }
+}
+
+fn inside_case(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Want, (u32, u32), Vec<String>) {
+    use solid_model::{Axis, PatternKind};
+    use InsideRepeater::*;
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let blind = match depth { Depth::Blind => Some(3.), _ => None };
+    let (seed, row) = {
+        let plate = add_box(&mut doc, [100., 10., 60.], [0.; 3]);
+        let (cavity, at, normal) = match place {
+            Inside::ChannelFloor => (add_box(&mut doc, [120., 2., 20.], [0.; 3]), [0., -1., 0.], [0., 1., 0.]),
+            Inside::ChannelCeiling => (add_box(&mut doc, [120., 2., 20.], [0.; 3]), [0., 1., 0.], [0., -1., 0.]),
+            _ => (add_box(&mut doc, [20., 8., 20.], [0., 3., 0.]), [-10., 2., 0.], [1., 0., 0.]),
+        };
+        let stock = doc.combine(CombineMode::Cut, &[plate, cavity]).unwrap();
+        let d = if repeater == InTheAir { 1.5 } else { 4. };
+        let seed = doc.hole(stock, d, Some(3.), solid_engine::FacePick { point: at, normal }).unwrap();
+        doc.set_hole(seed, d, blind);
+        let pocket = place == Inside::PocketWall;
+        let row = match repeater {
+            MirrorAcross => doc.mirror_with_mode(seed, if pocket { Plane3::Yz } else { Plane3::Xz }, 0., true, false),
+            TurnedAcross => doc.pattern(seed, PatternKind::Circular { axis: if pocket { Axis::Y } else { Axis::Z }, center: [0.; 3], angle: 360., count: 2 }),
+            SameFace => doc.pattern(seed, if pocket { PatternKind::Linear { axis: Axis::Z, spacing: 6., count: 2 } } else { PatternKind::Linear { axis: Axis::X, spacing: 20., count: 2 } }),
+            OnSeed => doc.pattern(seed, PatternKind::Linear { axis: if pocket { Axis::X } else { Axis::Y }, spacing: if place == Inside::ChannelCeiling { -2. } else { 2. }, count: 2 }),
+            InTheAir => doc.pattern(seed, PatternKind::Circular { axis: Axis::X, center: [0.; 3], angle: 360., count: 4 }),
+        }.unwrap();
+        (seed, row)
+    };
+    let of = inside_expected(place, repeater, depth).1 .1;
+    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
+        Ok(built) => {
+            assert!(built.exact, "{:?}", built.approximation_reason());
+            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+            let counted = (of - left.len() as u32, left.first().map_or(of, |c| c.of));
+            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), counted, left.iter().map(|c| c.reason.clone()).collect())
+        }
+        Err(error) => {
+            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
+            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
+            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
+            (Want::Fails("", passed), (1, of), vec![reason])
+        }
+    }
+}
+
+#[test]
+fn a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there() {
+    let mut wrong = Vec::new();
+    let mut count = 0;
+    for &(place, repeater) in &INSIDE {
+        for depth in [Depth::Blind, Depth::ThroughAll] {
+            count += 1;
+            let (got, counted, words) = inside_case(place, repeater, depth);
+            let (want, hand_counted, hand_words) = inside_expected(place, repeater, depth);
+            let line = format!("{place:?} {repeater:?} {depth:?}: {got:?} {counted:?} {words:?} (hand {want:?} {hand_counted:?} {hand_words:?})");
+            println!("{line}");
+            let right = words == hand_words && counted == hand_counted && match (&got, &want) {
+                (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
+                (Want::Fails(_, v), Want::Fails(_, hand)) => (v - hand).abs() <= 1e-3,
+                _ => false,
+            };
+            if !right { wrong.push(line); }
+        }
+    }
+    assert_eq!(count, INSIDE.len() * 2);
+    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
