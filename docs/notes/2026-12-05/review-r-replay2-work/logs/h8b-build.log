@@ -1,0 +1,18 @@
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/crates/worker)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/vendor/csg_brep)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/app)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/crates/viewport)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/crates/model)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.87s
+exit 0

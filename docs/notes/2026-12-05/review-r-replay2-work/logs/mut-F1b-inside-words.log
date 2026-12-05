@@ -1,0 +1,134 @@
+
+running 2 tests
+test review_r::a_round_seat_compares_only_the_stock_beneath_its_own_ring ... ok
+test review_r::seats_on_surfaces_of_revolution ... FAILED
+
+failures:
+
+---- review_r::seats_on_surfaces_of_revolution stdout ----
+Cylinder Around sink=false 4/4 measured Bounded { value: 27698.200649879, error: 0.005759829676546947 } hand 27698.200078892463
+Cylinder Along sink=false 2/2 measured Bounded { value: 27986.266997142517, error: 0.0012150453728158592 } hand 27986.2669806003
+Cylinder Across sink=false 1/2 measured Bounded { value: 28128.893930787373, error: 2.32714696960122 } hand 28130.300431454216
+Cylinder MirrorThrough sink=false 2/2 measured Bounded { value: 27986.26699708943, error: 0.0012150453728608122 } hand 27986.2669806003
+Cylinder MirrorSquare sink=false 2/2 measured Bounded { value: 27986.26699714247, error: 0.0012150453728158586 } hand 27986.2669806003
+Cylinder OverEdge sink=false 1/2 measured Bounded { value: 28128.893930787373, error: 2.32714696960122 } hand 28130.300431454216
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 1 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 1 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 1 mm below the round face along its axis: it is left out"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Cylinder Above sink=false 1/2 measured Bounded { value: 28128.893930787373, error: 2.32714696960122 } hand 28130.300431454216
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 2 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 2 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 2 mm below the round face along its axis: it is left out"
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.002 mm below the round face along its axis: it is left out"
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.000002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.000002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.000002 mm below the round face along its axis: it is left out"
+Cylinder AroundOffset(9) sink=false 4/4 measured Bounded { value: 27698.200649879003, error: 0.005759829676546947 } hand 27698.200078892463
+Cylinder Around sink=true 4/4 measured Bounded { value: 27861.35932318114, error: 0.17990498791013076 } hand 27861.35870454637
+Cylinder Along sink=true 2/2 measured Bounded { value: 28067.84629336309, error: 0.03458199380947703 } hand 28067.846293427254
+Cylinder Across sink=true 1/2 measured Bounded { value: 28169.82399497044, error: 2.172204908590559 } hand 28171.090087867695
+Cylinder MirrorThrough sink=true 2/2 measured Bounded { value: 28067.846293354272, error: 0.034581993817120904 } hand 28067.846293427254
+Cylinder MirrorSquare sink=true 2/2 measured Bounded { value: 28067.846293363044, error: 0.034581993809477025 } hand 28067.846293427254
+Cylinder OverEdge sink=true 1/2 measured Bounded { value: 28169.82399497044, error: 2.172204908590559 } hand 28171.090087867695
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 1 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 1 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 1 mm below the round face along its axis: it is left out"
+Cylinder Above sink=true 1/2 measured Bounded { value: 28169.82399497044, error: 2.172204908590559 } hand 28171.090087867695
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 2 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 2 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 2 mm below the round face along its axis: it is left out"
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.002 mm below the round face along its axis: it is left out"
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies/review_r.rs:407:25:
+assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.000002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.000002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.000002 mm below the round face along its axis: it is left out"
+Cylinder AroundOffset(9) sink=true 4/4 measured Bounded { value: 27861.359323181143, error: 0.17990498791013068 } hand 27861.35870454637
+Cone Around sink=false 4/4 measured Bounded { value: 28742.531349750716, error: 0.21732482143505188 } hand 28742.530750001206
+Cone Along sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone Across sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone MirrorThrough sink=false 2/2 measured Bounded { value: 29032.03110635268, error: 0.04096891023061867 } hand 29032.031091752968
+Cone MirrorSquare sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone Around sink=true 4/4 measured Bounded { value: 28906.50203365805, error: 0.3993313594297 } hand 28906.501397704465
+Cone Along sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Cone Across sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Cone MirrorThrough sink=true 2/2 measured Bounded { value: 29114.016413411635, error: 0.06916691088126581 } hand 29114.016415604598
+Cone MirrorSquare sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Ball Around sink=false 4/4 measured Bounded { value: 13587.608227657833, error: 3.532519608084083 } hand 13588.25062794875
+Ball Along sink=false 1/2 measured Bounded { value: 13999.450228626441, error: 2.892746045503985 } hand 13999.937862852737
+Ball Across sink=false 1/2 measured Bounded { value: 13999.450228626441, error: 2.892746045503985 } hand 13999.937862852737
+Ball MirrorThrough sink=false 2/2 measured Bounded { value: 13862.34852310928, error: 3.1071246452321715 } hand 13862.708784551409
+Ball MirrorSquare sink=false 2/2 measured Bounded { value: 13862.351633371565, error: 3.13015689051336 } hand 13862.708784551409
+Ball Around sink=true 4/4 measured Bounded { value: 13744.258891845611, error: 3.774369723983366 } hand 13744.508531698995
+Ball Along sink=true 1/2 measured Bounded { value: 14038.66788483239, error: 2.9511623931369573 } hand 14039.0023387903
+Ball Across sink=true 1/2 measured Bounded { value: 14038.66788483239, error: 2.9511623931369573 } hand 14039.0023387903
+Ball MirrorThrough sink=true 2/2 measured Bounded { value: 13940.672814450967, error: 3.2290904553759425 } hand 13940.83773642653
+Ball MirrorSquare sink=true 2/2 measured Bounded { value: 13940.67060206704, error: 3.2313028393092993 } hand 13940.83773642653
+Flat Around sink=false 4/4 measured Bounded { value: 35396.81421052573, error: 3.0337507003195876e-6 } hand 35396.81421051058
+Flat Along sink=false 2/2 measured Bounded { value: 35698.40710525616, error: 8.173426307427249e-7 } hand 35698.40710525529
+Flat Across sink=false 2/2 measured Bounded { value: 35698.40710525219, error: 8.173426307428018e-7 } hand 35698.40710525529
+Flat MirrorThrough sink=false 2/2 measured Bounded { value: 35698.40710525615, error: 1.5170568581242655e-6 } hand 35698.40710525529
+Flat MirrorSquare sink=false 2/2 measured Bounded { value: 35698.40710525615, error: 8.173426307427587e-7 } hand 35698.40710525529
+Flat Around sink=true 4/4 measured Bounded { value: 35564.36581871345, error: 2.952925736988894e-6 } hand 35564.365655077716
+Flat Along sink=true 2/2 measured Bounded { value: 35782.18290935163, error: 7.769350499619187e-7 } hand 35782.182827538854
+Flat Across sink=true 2/2 measured Bounded { value: 35782.18290934962, error: 7.769350499619957e-7 } hand 35782.182827538854
+Flat MirrorThrough sink=true 2/2 measured Bounded { value: 35782.18290935134, error: 1.476649277343459e-6 } hand 35782.182827538854
+Flat MirrorSquare sink=true 2/2 measured Bounded { value: 35782.18290935134, error: 7.769350499619525e-7 } hand 35782.182827538854
+54 repeated Hole cells
+
+thread 'review_r::seats_on_surfaces_of_revolution' (31499196) panicked at crates/model/tests/hole_copies.rs:1853:9:
+8 of 54 cells failed:
+seat Cylinder sink=false Into: assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 1 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 1 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 1 mm below the round face along its axis: it is left out"
+seat Cylinder sink=false MirrorBeside: assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 2 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 2 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 2 mm below the round face along its axis: it is left out"
+seat Cylinder sink=false AroundOffset(3): assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.002 mm below the round face along its axis: it is left out"
+seat Cylinder sink=false AroundOffset(6): assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.000002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.000002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.000002 mm below the round face along its axis: it is left out"
+seat Cylinder sink=true Into: assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 1 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 1 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 1 mm below the round face along its axis: it is left out"
+seat Cylinder sink=true MirrorBeside: assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 1, of: 2, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 2 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 2 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 2 mm below the round face along its axis: it is left out"
+seat Cylinder sink=true AroundOffset(3): assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.002 mm below the round face along its axis: it is left out"
+seat Cylinder sink=true AroundOffset(6): assertion `left == right` failed: LeftOutCopy { owner: 3, slot: 2, of: 4, point: None, seed_positions: [], seed_ordinal: 1, hole: 2, reason: "begins 0.000002 mm below the round face along its axis: it is left out", kind: NoSeat, lands_on: None, measured: false, proof: None }
+  left: "begins 0.000002 mm below the round face along its axis: it is left out"
+ right: "begins inside the part, 0.000002 mm below the round face along its axis: it is left out"
+
+
+failures:
+    review_r::seats_on_surfaces_of_revolution
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 59.44s
+
+real 59.98
+user 57.88
+sys 0.25
+exit 101

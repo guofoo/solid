@@ -1,0 +1,28 @@
+Hole 3 selected             | status: Selected Hole 3 | tree: ['Hole 3=blue']
++ face (shift-click)        | status: Selected 2 objects: Hole 3, Block | tree: ['Block=blue', 'Hole 3=blue']
+Linear Pattern open         | status: Row 5 repeats this feature. Insert before its seed or after Row 5 | tree: ['Block=blue', 'Hole 3=blue']
+   fields []
+after Escape                | status: Nothing selected | tree: []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-face-row-row-first.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   last item {'name': 'Row 5', 'pattern': {'source': 4, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 20.0, 'count': 2}}
+m-face-row-row-first pid 19992 exited 0
+Circular Pattern open       | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+after Escape                | status: Circular Pattern 1: 6 of 12 holes cut. At the copy turned 0°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 60°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 120°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 180°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 240°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 300°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: []
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open again | status: Circular Pattern 1 repeats this feature. Insert before its seed or after Circular Pattern 1 | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Delete                      | status: Nothing is deleted yet: answer Delete 2 or Cancel above | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=amber']
+   buttons ['Delete', 'Cancel'] ['#4f static_text "m-delete-cancel.solid * - Solid [remote]" offscreen', '#e7 static_text "Delete Row 5 and what is built on it: Circular Pattern 1?" 11,131 1180x19', '#1cc static_text "Nothing is deleted yet: answer Delete 2 or Cancel above" 11,789 342x22', '#12c static_text "1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts)" 1083,248 227x39']
+Cancel                      | status: Delete cancelled. Nothing was deleted | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Escape                      | status: Nothing selected | tree: []
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Delete on Row 5             | status: Nothing is deleted yet: answer Delete 2 or Cancel above | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=amber']
+   buttons ['Delete', 'Cancel']
+Cancel                      | status: Delete cancelled. Nothing was deleted | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-delete-cancel.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-delete-cancel pid 20565 exited 0
+Circular Pattern open, settled| status: makes nothing: its copy, Hole copy 2, lands in an opening of the part and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Fillet pressed              | status: Building Fillet | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Escape                      | status: Nothing selected | tree: []
+Escape again                | status: Nothing selected | tree: []
+m-tool-settled pid 21724 exited 0
