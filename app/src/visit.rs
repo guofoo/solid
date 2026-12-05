@@ -85,6 +85,14 @@ impl State {
         Some(if shown { before.clone() } else { PickState { document: self.doc.identity(), ..Default::default() } })
     }
 
+    /// The rows the tree lights that the open tool holds as its picks: lit now, not lit for the
+    /// selection the tool opened with.
+    pub(crate) fn held_rows(&self) -> Vec<(ItemId, bool)> {
+        let Some(visit) = &self.visit else { return Vec::new() };
+        let before = self.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+        self.tree_selection().into_iter().filter(|row| !before.contains(row)).collect()
+    }
+
     /// A message about what a click selected, said while a tool is open: the tool holds it as its
     /// pick, and Delete never removes it, so it is said "Picked", not "Selected".
     pub(crate) fn held_words(&self, message: String) -> String {

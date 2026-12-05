@@ -214,8 +214,10 @@ fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
             _ => {}
         }
     }
+    // Properties shows the one row selected, never a pick a tool holds.
     if let Some(shown_name) = &props {
-        if names.len() != 1 || &names[0] != shown_name { return disagree("Properties shows a row the tree does not light alone"); }
+        let selected: Vec<_> = lit.iter().filter(|row| shown.contains(&(row.id, row.heading))).map(|row| &row.name).collect();
+        if selected != [shown_name] { return disagree("Properties shows a row the tree does not light as the one selected"); }
     }
     let mut want: Vec<_> = shown.iter().map(|&(id, _)| id).collect();
     want.sort();

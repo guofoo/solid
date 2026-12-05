@@ -276,14 +276,20 @@ check and one more hour of the reviewer.
   1" while the tree and Properties kept the Fillet that Edges was open on, and Delete removed
   that Fillet; pressing another part's heading and Shift+Delete deleted the part Edges was
   open on (review M, finding M1).
-- A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the patterns,
-  Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick, or says
-  why it cannot; leaving it puts back what you had selected before, and Delete never
-  removes a tool's pick.
-- A face selected, then Fillet or Chamfer pressed and left (Escape, Cancel, another
-  command, or a build the worker refused): the face is selected again. Before, the tree and
-  Properties showed the part while the face was gone, and Delete answered "For this pick,
-  select the feature in the tree".
+- **What the screen shows selected is what Delete acts on, with a tool open or not.** The
+  status, the rows the tree lights, Properties and what Delete and Shift+Delete remove are
+  the same. A face, an edge or a row a tool takes is said "Picked: ...", not "Selected", and
+  Delete never removes it. With Use Pick waiting for a face, a click on empty space says
+  "Nothing selected", and Delete now removes nothing (before, it deleted the sketch: review
+  M, V1); a face of another part clicked there is "Picked: the top of Box 2".
+- Leaving a tool puts back what you had selected before it only where the tree still lights
+  it. A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the
+  patterns, Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick,
+  or says why it cannot.
+- Fillet or Chamfer pressed with a face selected starts with nothing selected and asks for
+  edges; Delete then removes nothing (before, the tree lit the part's last feature and
+  Delete asked to remove the whole part: V3). Properties shows the row the tree lights: for
+  a picked face, the feature that made it.
 
 **A typed value belongs to the field as it was when typed**
 
@@ -309,12 +315,9 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
-- A face or an edge selected in the view: the tree lights the feature that made it (what
-  Delete removes), while Properties shows the part's last feature ("Selected the top of Box
-  1": Box 1 lit, Properties "Hole 1"). Nothing is removed that was not lit; the words of
-  the two panels differ. While a feature tool is open, its picks are counted in the status
-  ("Selected 2 objects") where the tree may light one row for them. The visit's table does
-  not compare the status and Properties row by row while a face or an edge is picked.
+- The selection and a tool's picks are still one set (the change that keeps them apart comes
+  after this version). Which rows a tool holds is worked out from what the tree lit when it
+  opened; the visit's table checks it at every step of its 1,398 cells, not elsewhere.
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
