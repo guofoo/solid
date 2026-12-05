@@ -8,7 +8,8 @@ mod shell_check;
 pub(crate) mod shell_round;
 use crate::guard::{BrepError, DiagnosticKind};
 use crate::profile::{sketch_curves, Frame};
-use makepad_csg_brep::blend::fillet_executive::session::FilletSession;
+use makepad_csg_brep::blend::fillet_executive::session::{FilletBody, FilletObject, FilletSession};
+use makepad_csg_brep::error::EntityRef;
 use makepad_csg_brep::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use makepad_csg_brep::boolean::api_brep::{boolean_difference, boolean_intersection, boolean_union};
 use makepad_csg_brep::curve::curve::Curve;
@@ -27,7 +28,7 @@ use makepad_csg_brep::query::api_queries::{brep_bounding_box, brep_is_manifold_s
 use makepad_csg_brep::sweep::api_brep::{create_curve_sweep, create_linear_sweep, create_rotational_sweep};
 use makepad_csg_brep::sweep::api_surfaces::create_skin_primitive;
 use makepad_csg_brep::topology::brep::{mirror, p2, p3, p5};
-use makepad_csg_brep::topology::{Brep, EdgeId, FaceId};
+use makepad_csg_brep::topology::{Brep, EdgeId, FaceId, VertexId};
 use makepad_csg_cad::Sketch;
 use makepad_csg_graph::HoleKind;
 
@@ -488,7 +489,16 @@ fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64, generator: F
             session.do_fillet(k)
         };
         if let Err(e) = done {
-            return Err(blend_failure(e, &session.executive().error, size, bevel));
+            let failure = blend_failure(e, &session.executive().error, size, bevel);
+            let vertex = match session.executive().error.vertex {
+                Some(FilletObject::Topology(FilletBody::Target, EntityRef::Vertex(v))) => Some(v),
+                _ => None,
+            };
+            drop(session);
+            return Err(match failure {
+                BlendFailure::Corner(what, note) => corner_failure(k, b, edges, vertex, size, what, &note),
+                BlendFailure::Other(e) => e,
+            });
         }
     }
     p5::stitch_and_orient(k, b, &p5::StitchAndOrientOptions::default())?;
@@ -497,26 +507,103 @@ fn blend(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64, generator: F
 }
 
 /// A failed fillet or chamfer, in the words of the executive's error record when it has one
-/// (the kernel's own status alone is a bare "upstream status 1001").
-fn blend_failure<O>(e: makepad_csg_brep::SolidError, info: &makepad_csg_brep::blend::fillet_executive::p3::ErrorInfo<O>, size: f64, bevel: bool) -> BrepError {
+/// (the kernel's own status alone is a bare "upstream status 1001"); a corner that could not
+/// be closed is said by [`corner_failure`], which needs the body.
+enum BlendFailure {
+    /// The executive could not make or close the corner at a vertex: "fillet" or "chamfer",
+    /// and the executive's comment.
+    Corner(&'static str, String),
+    Other(BrepError),
+}
+
+fn blend_failure<O>(e: makepad_csg_brep::SolidError, info: &makepad_csg_brep::blend::fillet_executive::p3::ErrorInfo<O>, size: f64, bevel: bool) -> BlendFailure {
     use makepad_csg_brep::blend::fillet_geom::p1::FilletErrorType as T;
     if e.is_unported() {
-        return e.into();
+        return BlendFailure::Other(e.into());
     }
     let what = if bevel { "chamfer" } else { "fillet" };
     let why = match info.code {
         c if c == T::NoRoom as i32 => format!("the {size} mm {what} does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge)"),
         c if c == T::BadMerge as i32 || c == T::BadTrim as i32 || c == T::BadInt as i32 => format!("the {size} mm {what} runs into a neighbouring face it cannot trim against (often too large for the material beside the edge: try a smaller size)"),
-        c if c == T::VertexProblem as i32 || c == T::CornerUnsupported as i32 => format!("the {size} mm {what} cannot close a corner where the selected edges meet"),
+        c if c == T::VertexProblem as i32 || c == T::CornerUnsupported as i32 => return BlendFailure::Corner(what, info.comment.trim().to_string()),
         c if c == T::EdgeProblem as i32 => format!("the {size} mm {what} cannot be built along a selected edge"),
-        _ => return e.into(),
+        _ => return BlendFailure::Other(e.into()),
     };
     let note = info.comment.trim();
-    if info.code == T::NoRoom as i32 || note.is_empty() || note == "<no comment>" {
+    BlendFailure::Other(if info.code == T::NoRoom as i32 || note.is_empty() || note == "<no comment>" {
         BrepError::Kernel(why)
     } else {
         BrepError::Kernel(format!("{why} ({note})"))
+    })
+}
+
+/// The narrowest face beside the picked edges, when it is narrower than `size`: the least
+/// distance from a picked edge, across one of its faces, to an edge of that face that touches
+/// no picked edge (a step 3 mm high beside a 4 mm fillet's edge: 3).
+fn narrowest_face_beside(k: &Kernel, b: &Body, edges: &[EdgeId], size: f64) -> Option<f64> {
+    use makepad_csg_brep::topology::edge;
+    const N: usize = 256;
+    let ends = |e: EdgeId| edge::vertices(b, e, None).map(|v| v.into_iter().flatten().collect::<Vec<_>>()).unwrap_or_default();
+    let picked_ends: Vec<VertexId> = edges.iter().flat_map(|&e| ends(e)).collect();
+    let all: Vec<EdgeId> = b.edges().ids().collect();
+    let mut narrowest: Option<f64> = None;
+    for &p in edges {
+        let Ok(Some(along)) = crate::query::sampled(k, b, p, N) else { continue };
+        for face in edge::faces(b, p, None).ok()? {
+            for &q in &all {
+                if edges.contains(&q) || ends(q).iter().any(|v| picked_ends.contains(v)) || !edge::faces(b, q, None).is_ok_and(|f| f.contains(&face)) {
+                    continue;
+                }
+                let Ok(Some(other)) = crate::query::sampled(k, b, q, N) else { continue };
+                for &x in &along {
+                    for w in other.windows(2) {
+                        let y = crate::query::on_segment(x, w[0], w[1]);
+                        let d = ((x[0] - y[0]).powi(2) + (x[1] - y[1]).powi(2) + (x[2] - y[2]).powi(2)).sqrt();
+                        narrowest = Some(narrowest.map_or(d, |n: f64| n.min(d)));
+                    }
+                }
+            }
+        }
     }
+    narrowest.filter(|&d| d < size - 1e-6)
+}
+
+/// A corner the executive could not make or close, in words true of what was picked (kernel2):
+/// that the size does not fit, when a face beside the picked edges is narrower than it; else
+/// where the corner is (its vertex, when the executive names one), and whether two or more
+/// of the picked edges meet there, or a picked edge ends there, or runs on there into an edge
+/// that was not picked and could be (tangent to it, and as concave or convex: a tangent chain
+/// picked in part).
+fn corner_failure(k: &Kernel, b: &mut Body, edges: &[EdgeId], vertex: Option<VertexId>, size: f64, what: &str, note: &str) -> BrepError {
+    let place = vertex.and_then(|v| {
+        let point = b.vertex(v).ok()?.point;
+        let at = makepad_csg_brep::topology::vertex::edges(b, v, None).ok()?;
+        let picked: Vec<EdgeId> = at.iter().copied().filter(|e| edges.contains(e)).collect();
+        let mut runs_on = false;
+        for &p in &picked {
+            let Ok((p_convex, _)) = crate::tess::edge_is_convex(k, b, p) else { continue };
+            for &q in at.iter().filter(|e| !edges.contains(e)) {
+                let tangent = makepad_csg_brep::blend::fillet_corner::p1::test_g1_continuity(k, b, Some(v), Some(p), Some(q), 1.0).is_ok_and(|(g1, _)| g1);
+                runs_on |= tangent && crate::tess::edge_is_convex(k, b, q).is_ok_and(|(convex, smooth)| convex == p_convex && !smooth);
+            }
+        }
+        // to the micrometre, without a "-0.000"
+        let mm = |x: f64| (x * 1000.).round() / 1000. + 0.;
+        Some((format!("({:.3}, {:.3}, {:.3})", mm(point.x), mm(point.y), mm(point.z)), picked.len(), runs_on))
+    });
+    let narrow = narrowest_face_beside(k, b, edges, size);
+    let why = match place {
+        _ if narrow.is_some() => {
+            let wide = (narrow.unwrap_or(0.) * 1000.).round() / 1000.;
+            format!("the {size} mm {what} does not fit: a face beside the selected edges is {wide} mm wide, narrower than that (a smaller size, or more material beside the edge)")
+        }
+        Some((at, _, true)) => format!("the {size} mm {what} cannot end at {at}, where the selected edge runs on smoothly into an edge that is not selected (select that edge too)"),
+        Some((at, n, false)) if n >= 2 => format!("the {size} mm {what} cannot close the corner at {at}, where {n} of the selected edges meet"),
+        Some((at, _, false)) => format!("the {size} mm {what} cannot end at {at}, where the selected edge ends"),
+        None if edges.len() == 1 => format!("the {size} mm {what} cannot end the selected edge"),
+        None => format!("the {size} mm {what} cannot close a corner where the selected edges meet"),
+    };
+    BrepError::Kernel(if note.is_empty() || note == "<no comment>" { why } else { format!("{why} ({note})") })
 }
 
 /// Rounds these edges.
