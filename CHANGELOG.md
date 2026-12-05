@@ -279,7 +279,7 @@ check and one more hour of the reviewer.
   Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick, or says
   why it cannot; leaving it puts back what you had selected before, and Delete never
   removes a tool's pick.
-- A face selected, then Fillet, Chamfer or Shell pressed and left (Escape, Cancel, another
+- A face selected, then Fillet or Chamfer pressed and left (Escape, Cancel, another
   command, or a build the worker refused): the face is selected again. Before, the tree and
   Properties showed the part while the face was gone, and Delete answered "For this pick,
   select the feature in the tree".
