@@ -2585,6 +2585,49 @@ fn transform_in(
     {
         return Ok(());
     }
+    // A scale of one size on every axis, some of them negative, is that size times a turn or
+    // a mirror. Made so (a mirror in a coordinate plane through the origin, the rest a half
+    // turn folded into the placement), every face keeps its exact surface and its trims. Made
+    // through `turn_to_nurbs`, every face became a B-spline whose UV trims were fitted anew:
+    // a circle of radius 10 extruded 10 and so mirrored held 3,141.5905 mm3 for 3,141.5927,
+    // and a later Boolean met the B-spline planes in fitted curves.
+    if let Some(s) = scale {
+        let size = s.x.abs();
+        let negative = [s.x < 0.0, s.y < 0.0, s.z < 0.0];
+        if negative.contains(&true)
+            && size > crate::math::EFF_ZERO
+            && crate::geom::tol::are_same(s.y.abs(), size)
+            && crate::geom::tol::are_same(s.z.abs(), size)
+        {
+            let mut flip = negative;
+            if negative.iter().filter(|&&n| n).count() % 2 == 1 {
+                let axis = negative.iter().position(|&n| n).unwrap_or(0);
+                flip[axis] = false;
+                let (x, y) = match axis {
+                    0 => (Vec3::Y, Vec3::Z),
+                    1 => (Vec3::Z, Vec3::X),
+                    _ => (Vec3::X, Vec3::Y),
+                };
+                let notifications = notifications.as_deref_mut();
+                crate::topology::brep::mirror::mirror_with_notifications(
+                    k,
+                    b,
+                    &Axis2Placement::new(Vec3::ZERO, x, y),
+                    notifications,
+                )?;
+            }
+            // zero or two axes left to negate: a half turn, `placement` after it
+            let signed = |v: Vec3, flip: bool| if flip { -v } else { v };
+            let turned = Axis2Placement::new(
+                placement.origin(),
+                signed(placement.x_axis(), flip[0]),
+                signed(placement.y_axis(), flip[1]),
+            );
+            let env = notifications.ok_or_else(|| SolidError::null_pointer(OP))?;
+            let size = Vec3::new(size, size, size);
+            return transform_in(k, b, &turned, Some(size), scale_tolerances, env);
+        }
+    }
     crate::error::ignore_status(notify_pre_edit(k, b, notifications.as_deref_mut()))?;
     if scale.is_some_and(|s| {
         !crate::geom::tol::are_same(s.x, s.y)
