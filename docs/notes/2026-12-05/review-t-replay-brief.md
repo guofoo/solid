@@ -32,8 +32,10 @@ Yes". You replay, read-only as before: you fix nothing and commit nothing.
    least twenty: tangencies of every pairing, at an end, inside a span, with the point
    tied by Point on, by Coincident, by Midpoint; under-defined, fully defined and
    over-defined; ones drawn through the window's commands) and open each with the
-   supplied build of `main` (/Users/edwardtan/git/solid-new/target/release/solid , a
-   COPY of each file, hidden) and with the branch: the same solved figures, the same
+   supplied build of `main`
+   (/private/tmp/claude-501/s/283008210176/scratchpad/main-bin/solid , with its
+   `solid-remote` beside it: a copy of the shared checkout's release build of
+   `a8acf10d`, `main`'s last product commit; a COPY of each file, hidden) and with the branch: the same solved figures, the same
    freedoms, the same volume, the same bytes on save.
 3. **The new saved kind, `tangent_at`, under file version 43**: a file that holds one,
    opened by the build of `main`: it must say the file is newer and lose nothing (the
@@ -73,8 +75,9 @@ pgrep that it has gone); never kill or pkill; never touch a `solid` process you 
 start. The demo scripts and the tests start the app their own way, and that is allowed:
 run `tools/gate/demos.sh` against `./target/release/solid` itself, wrapped in nothing.
 Never press Open, Import STEP, Save As, Export STL or Export STEP in a window, and never
-Save a document with no path. The build of `main` in the shared checkout is used as it
-is: build nothing and change nothing there. Times from `date`.
+Save a document with no path. The build of `main` is the copy named in item 2: build
+nothing and change nothing in the shared checkout, whose own binary may be rebuilt
+while you work. Times from `date`.
 
 ## What to hand back
 
