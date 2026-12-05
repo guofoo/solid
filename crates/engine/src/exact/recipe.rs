@@ -535,6 +535,7 @@ pub(super) fn lower(
             let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
             let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
+            let mut circular_roots = Vec::new();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
                 let picked = worker.finish_edges(input_steps.clone(), stop)?;
@@ -566,6 +567,9 @@ pub(super) fn lower(
                             }
                         }
                     }
+                    if !chain.info.closed && matches!(solid, Solid::Fillet { .. }) {
+                        circular_roots.extend(entities.iter().filter(|e| !e.convex && e.kind == "circle" && chain.members.contains(&e.at)).map(|e| e.id));
+                    }
                     length += chain.info.length;
                     if !edges.is_empty() {
                         filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
@@ -587,7 +591,13 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
+            let result = match worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop)) {
+                Err(error) if error.kind == makepad_csg_brep_model::guard::DiagnosticKind::Finish && !circular_roots.is_empty() => {
+                    let height = super::boss_fillet::selected_height(worker, input_steps, stop, &circular_roots)?;
+                    return Err(super::boss_fillet::refusal(height, size, &error.message));
+                }
+                answer => answer?,
+            };
             crate::finish::check_blend_bounds(
                 &input,
                 &result,

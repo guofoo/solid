@@ -416,6 +416,7 @@ struct ErrorFeature {
 #[derive(Clone, Debug, PartialEq)]
 enum BuildErrorKind {
     General,
+    MeshFinishEnd,
     InvalidFeature(FeatureRefusal),
     MissingPick,
     Cancelled,

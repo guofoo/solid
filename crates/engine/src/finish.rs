@@ -271,12 +271,12 @@ fn fit(
 ) -> Result<(), BuildError> {
     let c = &chains[i];
     let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
-    for ((a, b), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
+    for ((start, end), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
         if stop() {
             return Err(BuildError::new("Build cancelled."));
         }
-        let Some(e) = unit(sub(b, a)) else { continue };
-        let mid = std::array::from_fn(|k| (a[k] + b[k]) * 0.5);
+        let Some(e) = unit(sub(end, start)) else { continue };
+        let mid = std::array::from_fn(|k| (start[k] + end[k]) * 0.5);
         for ray in [cross([n1.x, n1.y, n1.z], e), cross(e, [n2.x, n2.y, n2.z])] {
             if let cad::EdgeShape::Circle { center, radius, .. } = &c.shape {
                 let inward = sub([center.x, center.y, center.z], mid);
@@ -294,6 +294,14 @@ fn fit(
                     let limit = if chosen[j] { h / 2. } else { h };
                     if setback >= limit - 1e-9 {
                         let what = if round { "fillet" } else { "chamfer" };
+                        // Adjacent chords end at the same vertex. Their separation at this
+                        // sample is not the usable width of either supporting face.
+                        if [a, b].iter().any(|p| *p == start || *p == end) {
+                            return Err(BuildError {
+                                kind: crate::BuildErrorKind::MeshFinishEnd,
+                                ..BuildError::new(format!("The triangle model could not verify the {size} mm {what} where the edges meet."))
+                            });
+                        }
                         return Err(BuildError::new(format!("A {size} mm {what} does not fit. The distance to the next edge across the face is {h:.3} mm.")));
                     }
                 }

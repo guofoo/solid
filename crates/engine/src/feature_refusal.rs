@@ -4,6 +4,7 @@ use crate::{BuildError, BuildErrorKind};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum FeatureRefusal {
+    BossFilletHeight,
     CountersinkAngle,
     RecessDiameter,
     RecessDepth,
@@ -24,6 +25,7 @@ pub enum FeatureRefusal {
 impl FeatureRefusal {
     pub fn message(self) -> &'static str {
         match self {
+            Self::BossFilletHeight => "The fillet needs more height on the boss.",
             Self::CountersinkAngle => "The countersink included angle must be between 0 and 180 degrees.",
             Self::RecessDiameter => "The recess diameter must be larger than the drill diameter.",
             Self::RecessDepth => "The recess needs a positive depth within the drilled hole.",

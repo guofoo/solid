@@ -446,7 +446,19 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
+**Fillets where a cylindrical boss meets a web**
+
+- Picking either half of a boss junction remembers the web side where it ends. The pick
+  follows changes to boss diameter, centre distance and web thickness. Finishing an edit
+  to the edge set also names the surviving picks on the exact input.
+- When a circular junction fillet fails, the lever reports the measured step. Its small
+  boss stands 1 mm above the web and the R3 fillet needs 3 mm.
+
 **Known problems**
+
+- At the large boss of the resized lever the exact kernel cannot close the end corner of
+  an R3 fillet, even with 4 mm of step. The row reports the kernel refusal and the part
+  keeps its unfilleted volume of 31,661.841 mm³.
 
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
   acts on that feature, while Properties shows another row** (the part's last feature:

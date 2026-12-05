@@ -1,5 +1,6 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
+mod boss_fillet;
 mod cylinder_ends;
 mod chains;
 mod drill;
@@ -169,7 +170,7 @@ impl Exact {
             Err(fused) if match &fused.kind {
                 General => true,
                 Refused(reason) => *reason != Approximation::TimedOut,
-                InvalidFeature(_) | MissingPick | Cancelled => false,
+                InvalidFeature(_) | MissingPick | Cancelled | MeshFinishEnd => false,
             } && solid.any_node(|s| matches!(s, Solid::Boolean { .. }) && s.has_feature_copies())
                 && !stop() => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
                 Err(e) if !matches!(e.kind, Cancelled) => Err(fused),
@@ -441,6 +442,7 @@ impl Exact {
         for edge in &mesh.part_edges {
             *multiplicity.entry(edge.name.faces.clone()).or_insert(0) += 1;
         }
+        names::qualify_shared_edges(worker, &steps, stop, &mut mesh, &named_members, &properties.edges, &multiplicity)?;
         // Distinct trimmed members occasionally have the same adjacent and end faces.
         // Keep them for diagnosing a split, but a fresh pick cannot name either uniquely.
         let ambiguous = {
