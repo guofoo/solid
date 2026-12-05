@@ -153,3 +153,29 @@ together); this folder holds what begins today.
 - Still running: review N (Codex, since 22:20), the ninth by-hand session (Claude, since
   22:21), `measure` (Claude, since 22:24), `picks` stages 2 and 3 as one (Codex,
   resumed 22:50).
+
+## State at 23:40: review N holds the tag; five of five places, three Codex and two Claude
+
+- **Review N** (Codex, 22:20 to 23:35; `review-n-final-tree.md`, probes in
+  `review-n-probes/`, parts and logs in `review-n-work/`): "Hold v0.34.1". Nine
+  confirmed findings: N8, a loss of work (Delete on a face of a Boolean's tool asks
+  nothing); N6, N2, N9, wrong parts in repeated Holes; N3, N1, wrong numbers; N4, N7,
+  wrong behaviour; N5, the record. Every earlier loss of work replays as held; three
+  new parts match their hand figures. Decision N-108.
+- **The ninth by-hand session** (Claude, 22:22 to 23:20; `by-hand-9-on-v0.34.1.md`):
+  21, 21 and 14. Who has what: `by-hand-9-assignments.md`.
+- **`picks` stage 1 merged at 23:37** (`deab7cf3`; the merged tree is the reviewed
+  commit's tree, so its 34 demos and 880 app tests stand for it). **The `picks`
+  engineer was stopped and resumed at 23:38** (the same Codex session; follow-up in
+  the scratch folder, `codex/picks/followup-3.txt`) with N8, N7, the designer's
+  Escape case and the stage 1 reviewer's warning folded into its stage.
+- **`holes6`** (a fresh Codex engineer, `gpt-6.2-astra`, high; session `01a24525-42ef-7441-9e49-3397d7c7863f`;
+  `.worktrees/v017`, branch `holes6`; `holes6-brief.md`), since 23:40: N6, N2, N9,
+  N1, N4 and the shortcut and words of N3.
+- **`trim2`** (a Claude engineer; `.worktrees/fixhist`; `trim2-brief.md`), since
+  23:24: the designer's first finding.
+- Still running: `measure` (Claude, since 22:24), `viewsplit` (Codex, since 23:15).
+- **Waiting for a place**: the written digit of N3 and the designer's "about 55000"
+  (to the `measure` engineer with its next message); Edges' total length; Delete's
+  "only" and the failed mark; the status's words; the lever's fillet; then the Circular
+  Pattern's axis after `picks`.
