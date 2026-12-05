@@ -116,6 +116,12 @@ If stage 2 cannot be finished, stage 1 is handed back alone with what stopped st
 - A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/v015 , on a new
   branch `picks` cut from `main`. Commit there. Never edit the shared checkout
   /Users/edwardtan/git/solid-new in place.
+- This brief and the notes it names are in the shared checkout, at
+  /Users/edwardtan/git/solid-new/docs/notes/ : read them there (some are newer than your
+  branch). Read only.
+- A reviewer and a designer are using the app on this machine while you work, on the
+  tree your branch was cut from. If the review finds a fault in this family, it will be
+  sent to you as the first thing your change must hold.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/picks
 - The reviews of this family, with their probes: docs/notes/2026-12-04/
   (`review-m-merged-whole.md`, `review-m-visit5-before-merge.md`,
@@ -153,7 +159,9 @@ If stage 2 cannot be finished, stage 1 is handed back alone with what stopped st
 - Changelog: add a piece under the heading `## v0.34.2` at the top of CHANGELOG.md (a
   bold line naming the piece, then bullets saying what a user now sees: the second
   colour, Up to Face asked for as a pick; known problems in the one list at the end of
-  that entry). Add no other document.
+  that entry). If the heading is not there yet when you merge `main`, add it above
+  `## v0.34.1` as `## v0.34.2: the structure under the repairs (in work, not tagged)`.
+  Add no other document.
 - Before the hand-back: `git merge main`, then build every target
   (`cargo test --release --offline --no-run`).
 - Honest reporting: a failure is reported as a failure, a skipped check as skipped.
