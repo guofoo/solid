@@ -362,7 +362,7 @@ fn a_tangent_at_a_point_holds_its_own_point_through_every_edit() {
 }
 
 fn review_file(name: &str) -> Document {
-    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/trim-review").join(format!("{name}.solid"));
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/trim_meetings/parts").join(format!("{name}.solid"));
     Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 

@@ -18,6 +18,13 @@ pub(crate) struct PickSession {
     revision: u64,
 }
 
+impl PickSession {
+    /// The command gathering these picks.
+    pub(crate) fn command(&self) -> PickCommand {
+        self.command
+    }
+}
+
 impl PickCommand {
     fn from_sketch(command: SketchCommand) -> Option<Self> {
         Some(match command {

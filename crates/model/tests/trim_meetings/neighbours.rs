@@ -258,7 +258,7 @@ fn a_tangent_whose_contact_survives_on_the_other_piece_survives_the_later_trim()
 use super::holds_table::tangents_true;
 
 fn review_file(name: &str) -> Document {
-    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/trim-review").join(format!("{name}.solid"));
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/trim_meetings/parts").join(format!("{name}.solid"));
     Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 

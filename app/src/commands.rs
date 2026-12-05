@@ -191,7 +191,9 @@ impl App {
             self.document_changed(cx);
         }
         if self.s.blocks_in_sketch(command) {
-            self.status(cx, "Finish the sketch first");
+            // Trim or Tangent stays armed, and the status says what it asks for (ruling 5).
+            let message = self.trim_or_tangent_prompt().map_or("Finish the sketch first".into(), |p| format!("Finish the sketch first. {p}"));
+            self.status(cx, &message);
             return false;
         }
         if !self.s.command_allowed(command) {

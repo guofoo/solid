@@ -841,8 +841,8 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
     assert!(!app.ui.widget(&cx, ids!(param0_row)).visible());
 }
 
-/// Tangent with the point clicked first (trim2): Tangent at that point, with a Point on
-/// for a curve the point is not an end of; a point off a curve is refused.
+/// Tangent with the point clicked first (trim2): the Tangent at that point alone, which holds
+/// the point on both curves itself; a point off a curve is refused.
 #[test]
 fn tangent_with_a_point_first_holds_the_tangency_at_that_point() {
     let (s, id) = rectangle();
