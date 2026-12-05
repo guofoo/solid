@@ -198,6 +198,8 @@ impl State {
     /// build found (a cut that removes nothing, bodies that do not touch, a copy that misses).
     /// A density is a lasting property of the part and stays in the panel (README tour, 2026-12-03).
     pub(super) fn change_notice(&self, id: ItemId) -> Option<String> {
+        // failure_text already includes this row's measured omissions.
+        if self.failures.contains_key(&id) { return None; }
         self.notices(id, false)
     }
 

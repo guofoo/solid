@@ -243,10 +243,10 @@ pub(super) fn support(
         SeatOn::OffLine(offset)
     } else if (seed_radius - copy_radius).abs() > ENTRY_MM {
         SeatOn::OtherRadius { seed: seed_radius, copy: copy_radius }
-    } else if t.abs() > ENTRY_MM {
-        SeatOn::RoundLevel(t)
     } else if (a[2] - b[2]).abs() > ANGLE || (a[3] - b[3]).abs() > ANGLE {
         SeatOn::OtherAngle
+    } else if t.abs() > ENTRY_MM {
+        SeatOn::RoundLevel(t)
     } else {
         SeatOn::Unverified
     }))

@@ -484,6 +484,7 @@ check and one more hour of the reviewer.
 **Patterns of a partly cut Hole row**
 
 - Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
+- The status reports each row’s omitted holes once. A mirrored counterbore that meets a shaft two degrees from square identifies the change of angle. A turn of 0.0005° and a separation of 0.0001 mm keep their measured digits.
 
 **Known problems**
 

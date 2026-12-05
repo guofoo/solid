@@ -1218,7 +1218,7 @@ fn n3_long_near_coincident_drills_cut_a_measurable_crescent() {
             let close = spacing < 0.00015;
             assert_eq!(count(&mesh, row), (if close { 1 } else { 2 }, 2));
             if close {
-                assert_eq!(mesh.left_out[0].reason, format!("is {spacing:.9} mm from copy 1, closer than two bores can be told apart: it is left out"));
+                assert_eq!(mesh.left_out[0].reason, format!("is {spacing} mm from copy 1, closer than two bores can be told apart: it is left out"));
             } else {
                 assert!(mesh.left_out.is_empty());
             }
@@ -1914,5 +1914,5 @@ fn repeated_drill_table() {
     review_r::round_seats(&mut table);
     review_r::close_bores(&mut table);
     close_seat_volumes(&mut table);
-    table.finish(3738);
+    table.finish(3740);
 }

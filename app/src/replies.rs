@@ -220,16 +220,7 @@ impl App {
                 self.status(cx, &self.s.picked_status());
             }
         }
-        let has_failure = !failures.is_empty();
-        self.report_combination_notices(checked, &mut failures);
-        if has_failure {
-            failures.extend(revolve_notices);
-            self.build_status(cx, failures.join(" "));
-        } else if !revolve_notices.is_empty() {
-            self.build_status(cx, revolve_notices.join(". "));
-        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            self.show_status(cx, &failures.join(" "));
-        }
+        self.publish_build_notices(cx, checked, failures, revolve_notices, false);
         if changed {
             self.refresh_wait_count(cx);
             self.refresh_selected_hole_count(cx);
@@ -261,8 +252,7 @@ impl App {
             self.refresh_part_ready(cx);
         }
         failures.extend(self.s.build_failure_status(errors));
-        self.report_combination_notices(checked, &mut failures);
-        if !failures.is_empty() { self.build_status(cx, failures.join(" ")); }
+        self.publish_build_notices(cx, checked, failures, Vec::new(), true);
         if changed {
             self.refresh_wait_count(cx);
             self.refresh_selected_hole_count(cx);
@@ -397,7 +387,7 @@ impl App {
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
-                if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
+                if let Some(message) = answer { self.write_status(cx, &message); }
             }
         }
     }
@@ -446,6 +436,22 @@ impl App {
         }
     }
 
+    /// Publish the consequences of this batch together. An independently published
+    /// display result can also complete the current edit's receipt.
+    pub(super) fn publish_build_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
+        mut failures: Vec<String>, revolved: Vec<String>, independent: bool) {
+        let consequence = independent || !failures.is_empty();
+        self.report_combination_notices(checked, &mut failures);
+        if consequence {
+            failures.extend(revolved);
+            if !failures.is_empty() { self.build_status(cx, refresh::join_status(&failures)); }
+        } else if !revolved.is_empty() {
+            self.build_status(cx, refresh::join_status(&revolved));
+        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
+            self.show_status(cx, &refresh::join_status(&failures));
+        }
+    }
+
     /// A combination's notice for each checked body, once per revision and text.
     fn report_combination_notices(&mut self, checked: Vec<ItemId>, failures: &mut Vec<String>) {
         for id in checked {
@@ -454,7 +460,10 @@ impl App {
                 let revision = self.s.doc.revision();
                 if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)
                     && (self.s.doc.can_undo() || self.s.doc.can_redo()) {
-                    failures.push(format!("{}: {note}", self.s.doc.item(id).unwrap().name));
+                    let name = &self.s.doc.item(id).unwrap().name;
+                    let in_receipt = self.edit_status.as_ref().is_some_and(|edit| edit.revision == revision
+                        && edit.answer.starts_with(&format!("{name}: ")) && edit.answer.ends_with(&note));
+                    if !in_receipt { failures.push(format!("{name}: {note}")); }
                 }
                 self.s.last_combination_notices.insert(id, (revision,note));
             } else { self.s.last_combination_notices.remove(&id); }
@@ -474,7 +483,7 @@ impl App {
         let Some(now) = self.s.wait_summary_now() else { return };
         let label = self.ui.label(cx, ids!(status)).text();
         if now != old && label.contains(&old) {
-            self.ui.label(cx, ids!(status)).set_text(cx, &label.replace(&old, &now));
+            self.write_status(cx, &label.replace(&old, &now));
         }
     }
 }

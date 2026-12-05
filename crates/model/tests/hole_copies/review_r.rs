@@ -84,7 +84,7 @@ pub(super) fn close_bores(table: &mut Table) {
                     assert_eq!(body.left_out.len(), (3 - kept) as usize);
                     for omitted in &body.left_out {
                         let distance = if circular { spacing } else { f64::from(omitted.slot) * spacing };
-                        assert_eq!(omitted.reason, format!("is {distance:.9} mm from copy 1, closer than two bores can be told apart: it is left out"));
+                        assert_eq!(omitted.reason, format!("is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"));
                     }
                     let area = |r| bore_section(r, spacing, circular, kept);
                     let head = match shape {
@@ -195,6 +195,7 @@ enum SeatMove {
     Into,
     Above,
     MirrorBeside,
+    TiltedMirror,
     AroundOffset(i32),
 }
 
@@ -275,9 +276,9 @@ pub(super) fn round_seats(table: &mut Table) {
 
             for op in [
                 Around, Along, Across, MirrorThrough, MirrorSquare, OverEdge, Into, Above,
-                MirrorBeside, AroundOffset(3), AroundOffset(6), AroundOffset(9),
+                MirrorBeside, TiltedMirror, AroundOffset(3), AroundOffset(6), AroundOffset(9),
             ] {
-                if matches!(op, OverEdge | Into | Above | MirrorBeside | AroundOffset(_)) && face != Cylinder {
+                if matches!(op, OverEdge | Into | Above | MirrorBeside | TiltedMirror | AroundOffset(_)) && face != Cylinder {
                     continue;
                 }
                 table.cell(format!("seat {face:?} sink={sink} {op:?}"), || {
@@ -304,15 +305,18 @@ pub(super) fn round_seats(table: &mut Table) {
                     let volume = shape.volume();
                     d.set_position(stock, [0.; 3]);
                     d.set_shape(stock, shape);
+                    let mut pick = FacePick { point: [r, y, 0.], normal };
+                    if op == TiltedMirror {
+                        let (sin, cos) = 1_f64.to_radians().sin_cos();
+                        d.set_rotation(stock, [0., 0., 1.]);
+                        pick = FacePick { point: [r * cos, r * sin, 0.], normal: [cos, sin, 0.] };
+                    }
                     let hole = d
                         .hole(
                             stock,
                             4.,
                             Some(6.),
-                            FacePick {
-                                point: [r, y, 0.],
-                                normal,
-                            },
+                            pick,
                         )
                         .unwrap();
                     let seat = if sink {
@@ -364,7 +368,7 @@ pub(super) fn round_seats(table: &mut Table) {
                                 count: 2,
                             },
                         ),
-                        MirrorThrough => d.mirror_with_mode(hole, Plane3::Yz, 0., true, false),
+                        MirrorThrough | TiltedMirror => d.mirror_with_mode(hole, Plane3::Yz, 0., true, false),
                         MirrorSquare => d.mirror_with_mode(hole, Plane3::Xz, 0., true, false),
                     }
                     .unwrap();
@@ -379,6 +383,7 @@ pub(super) fn round_seats(table: &mut Table) {
                         (MirrorSquare, Cone) => Some("meets the cone at radius 13.583333333 mm (seed radius 16.25 mm)"),
                         (Into, _) => Some("begins inside the part, 1 mm below the round face along its axis"),
                         (Above, _) => Some("begins 1 mm above the round face along its axis"),
+                        (TiltedMirror, _) => Some("meets the round face at a different angle from the seed"),
                         (MirrorBeside, _) => Some("begins inside the part, 2 mm below the round face along its axis"),
                         (AroundOffset(3), _) if slot == 2 => Some("begins inside the part, 0.002 mm below the round face along its axis"),
                         (AroundOffset(3), _) => Some("meets the round face 0.001 mm off the seed's line"),
@@ -423,7 +428,7 @@ pub(super) fn round_seats(table: &mut Table) {
 fn seats_on_surfaces_of_revolution() {
     let mut table = Table::default();
     round_seats(&mut table);
-    table.finish(54);
+    table.finish(56);
 }
 
 #[test]
@@ -537,5 +542,6 @@ fn distinct_bore_positions_at_a_large_coordinate_still_name_their_distance() {
         .0
         .parse::<f64>()
         .unwrap();
-    assert_eq!(distance, 2. * (plane - x));
+    let hand = 2. * (plane - x);
+    assert_eq!(distance, format!("{hand:.9e}").parse::<f64>().unwrap());
 }

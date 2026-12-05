@@ -26,13 +26,14 @@ fn create(s: &mut State, tool: PatternTool) -> (ItemId, String) {
             Progress::Status(message) => {
                 let [id] = s.inputs().rows()[..] else { panic!("expected one selected feature") };
                 assert_eq!(s.doc.tagged_solid_of(id), Some(preview));
+                crate::tests::status::check(&message);
                 return (id, message);
             }
         }
     }
 }
 
-fn check_close_circular_copy(angle: f64) {
+fn check_close_circular_copy(angle: f64, radius: f64, name: &str, distance: &str) {
     let mut s = State::default();
     let plate = s.doc.add(ShapeKind::Box);
     s.doc.set_shape(plate, Shape::Box { width: 300., height: 100., depth: 300. });
@@ -41,23 +42,28 @@ fn check_close_circular_copy(angle: f64) {
         point: [0., 50., 0.], normal: [0., 1., 0.],
     }).unwrap();
     let row = s.doc.pattern(hole, PatternKind::Circular {
-        axis: Axis::Y, center: [-100., 0., 0.], angle, count: 2,
+        axis: Axis::Y, center: [-radius, 0., 0.], angle, count: 2,
     }).unwrap();
     let body = MeshEngine::new().build_within(&s.doc.tagged_solid_of(row).unwrap(), crate::worker_failures::GATE_WAIT).unwrap();
     assert!((body.volume - 8992146.018).abs() < 0.001);
     s.accept_measure(row, Ok(body));
     assert_eq!(s.copies_cut(row), Some(("1 of 2 cut".into(),
-        "1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out".into())));
+        format!("1 of 2 holes cut. {name} is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"))));
 }
 
 #[test]
 fn circular_copy_whose_written_angle_is_zero_has_a_number() {
-    check_close_circular_copy(2. * (0.0001_f64 / 200.).asin().to_degrees());
+    check_close_circular_copy(2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
 }
 
 #[test]
 fn circular_copy_whose_written_angle_is_a_full_turn_has_a_number() {
-    check_close_circular_copy(360. - 2. * (0.0001_f64 / 200.).asin().to_degrees());
+    check_close_circular_copy(360. - 2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
+}
+
+#[test]
+fn the_written_turn_keeps_the_half_thousandth_of_a_degree() {
+    check_close_circular_copy(0.0005, 5., "The copy turned 0.0005°", "0.000043633");
 }
 
 #[test]
@@ -1733,7 +1739,10 @@ fn finish_pattern(s: &mut State, started: String) -> String {
     loop {
         assert!(std::time::Instant::now() < until, "waiting for the pattern after {started}");
         if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
-            if let Some(message) = s.modifier_reply(reply) { return message; }
+            if let Some(message) = s.modifier_reply(reply) {
+                crate::tests::status::check(&message);
+                return message;
+            }
         }
         std::thread::yield_now();
     }

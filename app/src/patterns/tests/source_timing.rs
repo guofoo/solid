@@ -127,3 +127,34 @@ fn a_mirror_on_a_face_supported_plane_repeats_the_partial_rows_nominal_drills() 
     let mesh = engine.build(&saved.tagged_solid_of(mirror).unwrap()).unwrap();
     assert!(mesh.hole_counts.iter().any(|c| c.owner == mirror && (c.cut, c.of) == (2, 4)));
 }
+
+/// The result of the command is already in its receipt when the two checked
+/// rows report. Each row's own measurement must appear exactly once.
+#[test]
+fn a_batch_of_checked_rows_reports_each_rows_measurement_once() {
+    let mut failures = Vec::new();
+    for tool in TOOLS {
+        for cut in [Cut::All, Cut::Some] {
+            let test = std::panic::catch_unwind(|| {
+                let (mut cx, mut app) = widget_tree_without_a_window();
+                let (doc, row) = pocket(cut);
+                app.s.doc = doc;
+                app.s.set_input_rows(vec![row]);
+                let started = app.s.start_pattern_on(tool, (tool == PatternTool::Mirror).then_some(Plane3::Yz));
+                let receipt = finish_pattern(&mut app.s, started);
+                app.field_answer(&mut cx, &receipt);
+                let outer = app.s.doc.parent_of(row).unwrap();
+                let mut engine = MeshEngine::new();
+                let result = engine.build(&app.s.doc.tagged_solid_of(row).unwrap());
+                let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
+                let words = app.s.copies_cut(row).unwrap().1;
+                let heading = if matches!(cut, Cut::Some) { "Row 5 failed. " } else { "Row 5: " };
+                app.publish_build_notices(&mut cx, vec![row, outer], failed, Vec::new(), true);
+                let shown = app.ui.label(&cx, ids!(status)).text();
+                assert_eq!(shown, format!("{receipt}. {heading}{words}"));
+            });
+            if test.is_err() { failures.push((tool, cut)); }
+        }
+    }
+    assert!(failures.is_empty(), "{} of 6 statuses failed: {failures:?}", failures.len());
+}

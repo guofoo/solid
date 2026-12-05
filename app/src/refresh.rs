@@ -2,6 +2,21 @@
 
 use super::*;
 
+/// Join complete status messages. Keep the punctuation a worker already supplied.
+pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
+    let mut status = String::new();
+    for part in parts.iter().map(AsRef::as_ref).filter(|part| !part.is_empty()) {
+        if !status.is_empty() {
+            if !status.ends_with(['.', '?', '!']) { status.push('.'); }
+            status.push(' ');
+        }
+        status.push_str(part);
+    }
+    #[cfg(test)]
+    crate::tests::status::check_stops(parts, &status);
+    status
+}
+
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -67,9 +82,15 @@ impl App {
             (Some(file), _) => file.operation.message(),
             (None, _) => text,
         };
-        self.ui.label(cx, ids!(status)).set_text(cx, text);
+        self.write_status(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+    }
+
+    pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
+        #[cfg(test)]
+        crate::tests::status::check(text);
+        self.ui.label(cx, ids!(status)).set_text(cx, text);
     }
 
     /// Refresh after an edit, a selection change or a change of tool.
@@ -199,7 +220,7 @@ impl App {
             notices.extend(self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
                 Some(format!("{}: {words}.", self.s.doc.item(id)?.name))
             }));
-            if !notices.is_empty() { self.build_status(cx, notices.join(" ")); }
+            if !notices.is_empty() { self.build_status(cx, join_status(&notices)); }
         }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }

@@ -410,7 +410,7 @@ impl EditStatus {
     pub(crate) fn message(&self) -> String {
         let Some(detail) = &self.consequence else { return self.answer.clone() };
         let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
-        format!("{}. {detail}", answer.trim_end_matches('.'))
+        refresh::join_status(&[answer, detail.as_str()])
     }
 }
 

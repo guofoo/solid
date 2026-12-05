@@ -312,16 +312,29 @@ pub(crate) enum Landing<'a> {
     },
 }
 
+/// A length or angle in a drill report. Preserve a nonzero sub-nanometre
+/// separation in scientific notation when nine decimal places would hide it.
+pub fn drill_measure(value: f64) -> String {
+    let trim = |s: &str| s.trim_end_matches('0').trim_end_matches('.').to_owned();
+    if value != 0. && value.abs() < 1e-9 {
+        let scientific = format!("{value:.9e}");
+        let (digits, exponent) = scientific.split_once('e').unwrap();
+        return format!("{}e{exponent}", trim(digits));
+    }
+    if value == 0. { return "0".into(); }
+    trim(&format!("{value:.9}"))
+}
+
 /// The words for an entry left out, from what was measured of it: the one place a copy's
 /// reason is chosen. They follow "The copy ... " (or "Hole copy N, ").
 pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
-    let mm = |value: f64| format!("{value:.9}").trim_end_matches('0').trim_end_matches('.').to_owned();
     match landing {
         Landing::PointOffPart => (LeftOutKind::OffPart, "lands off the part and removes nothing: move the sketch point onto the part".into()),
         Landing::Close { distance, previous } => {
-            let mm = if distance < 1e-9 || BORE_SEPARATION_MM-distance < 0.5e-9 {
-                distance.to_string()
-            } else {format!("{distance:.9}")};
+            let mut mm = drill_measure(distance);
+            if distance < BORE_SEPARATION_MM && mm == drill_measure(BORE_SEPARATION_MM) {
+                mm = format!("just under {mm}");
+            }
             (LeftOutKind::TooClose, format!("is {mm} mm from {previous}, closer than two bores can be told apart: it is left out"))
         }
         Landing::OffPart => (LeftOutKind::OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane".into()),
@@ -348,13 +361,13 @@ pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
         Landing::Seat(SeatOn::Whole) => (LeftOutKind::NoSeat,
             "has its whole seat on the face at the seed's level, but its axis is over an opening, where a counterbore or countersink is not drilled: it is left out (a known limit)".into()),
         Landing::Seat(SeatOn::OffLine(distance)) => (LeftOutKind::NoSeat,
-            format!("meets the round face {} mm off the seed's line: it is left out", mm(distance))),
+            format!("meets the round face {} mm off the seed's line: it is left out", drill_measure(distance))),
         Landing::Seat(SeatOn::OtherRadius { seed, copy }) => (LeftOutKind::NoSeat,
-            format!("meets the cone at radius {} mm (seed radius {} mm): it is left out", mm(copy), mm(seed))),
+            format!("meets the cone at radius {} mm (seed radius {} mm): it is left out", drill_measure(copy), drill_measure(seed))),
         Landing::InsideRound(depth) => (LeftOutKind::InMaterial,
-            format!("begins inside the part, {} mm below the round face along its axis: it is left out", mm(depth))),
+            format!("begins inside the part, {} mm below the round face along its axis: it is left out", drill_measure(depth))),
         Landing::Seat(SeatOn::RoundLevel(distance)) => (LeftOutKind::NoSeat,
-            format!("begins {} mm {} the round face along its axis: it is left out", mm(distance.abs()), if distance < 0. { "above" } else { "below" })),
+            format!("begins {} mm {} the round face along its axis: it is left out", drill_measure(distance.abs()), if distance < 0. { "above" } else { "below" })),
         Landing::Seat(SeatOn::OtherAngle) => (LeftOutKind::NoSeat,
             "meets the round face at a different angle from the seed: it is left out".into()),
         Landing::Seat(SeatOn::RoundEdge) => (LeftOutKind::NoSeat,
