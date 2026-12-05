@@ -11,6 +11,9 @@ const BUILT: &str =
     include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid");
 const CHANGED: &str =
     include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid");
+// When kernel2 lands, add each newly supported large-boss radius here. The
+// document regression and the isolated corner replay both consult this list.
+const KERNEL_BUILDS_AT: &[f64] = &[15., 16., 16.5, 17., 17.03, 17.06, 17.09];
 const WAIT: Duration = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 
 fn points(doc: &Document) -> Vec<P3> {
@@ -20,30 +23,54 @@ fn points(doc: &Document) -> Vec<P3> {
     edges.clone()
 }
 
-fn final_body(id: u64, solid: Solid) -> Result<Arc<Mesh>, String> {
-    let (wake, events) = mpsc::channel();
-    let worker = DisplayWorker::new(move || {
-        let _ = wake.send(());
-    });
-    worker.submit(Job {
-        revision: 1,
-        bodies: vec![(id, solid)],
-    });
-    let deadline = Instant::now() + WAIT;
-    loop {
-        while let Some((mut built, last)) = worker.poll() {
-            if !last {
-                continue;
-            }
-            return built.bodies.pop().unwrap().1.map_err(|e| e.message);
+struct DisplayBuild {
+    worker: DisplayWorker,
+    events: mpsc::Receiver<()>,
+    revision: u64,
+}
+
+impl DisplayBuild {
+    fn new() -> Self {
+        let (wake, events) = mpsc::channel();
+        let worker = DisplayWorker::new(move || {
+            let _ = wake.send(());
+        });
+        Self {
+            worker,
+            events,
+            revision: 0,
         }
-        if let Some(error) = worker.take_failure() {
-            panic!("building row {id}: {error}");
-        }
-        events
-            .recv_timeout(deadline.saturating_duration_since(Instant::now()))
-            .unwrap_or_else(|_| panic!("waiting for the final body of row {id}"));
     }
+
+    fn row(&mut self, doc: &Document, id: u64) -> Result<Arc<Mesh>, String> {
+        self.body(id, doc.tagged_solid_of(id).unwrap())
+    }
+
+    fn body(&mut self, id: u64, solid: Solid) -> Result<Arc<Mesh>, String> {
+        self.revision += 1;
+        self.worker.submit(Job {
+            revision: self.revision,
+            bodies: vec![(id, solid)],
+        });
+        let deadline = Instant::now() + WAIT;
+        loop {
+            while let Some((mut built, last)) = self.worker.poll() {
+                if last && built.revision == self.revision {
+                    return built.bodies.pop().unwrap().1.map_err(|e| e.message);
+                }
+            }
+            if let Some(error) = self.worker.take_failure() {
+                panic!("building row {id}: {error}");
+            }
+            self.events
+                .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+                .unwrap_or_else(|_| panic!("waiting for the final body of row {id}"));
+        }
+    }
+}
+
+fn final_body(id: u64, solid: Solid) -> Result<Arc<Mesh>, String> {
+    DisplayBuild::new().body(id, solid)
 }
 
 fn build(doc: &Document, id: u64) -> Result<Arc<Mesh>, String> {
@@ -77,7 +104,11 @@ fn stock_volume(d: f64, r: f64, t: f64) -> f64 {
 // Independently, at height y the horizontal footprint is a circular sector less
 // the two half segments outside the tangent lines. Integrate in both directions.
 fn fillet_fill(distance: f64, boss: f64, radius: f64) -> f64 {
-    let theta = ((boss - 10.) / distance).acos();
+    tangent_fill(distance, boss, 10., radius)
+}
+
+fn tangent_fill(distance: f64, boss: f64, other: f64, radius: f64) -> f64 {
+    let theta = ((boss - other) / distance).acos();
     let reach = |v: f64| radius - (v * (2. * radius - v)).sqrt();
     let slices = 100_000;
     let step = radius / f64::from(slices);
@@ -109,10 +140,11 @@ fn assert_volume(body: &Mesh, hand: f64) {
 fn the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it() {
     let mut doc = Document::from_json(BUILT).unwrap();
     assert_eq!(doc.to_json(), BUILT);
+    assert_eq!(Document::from_json(CHANGED).unwrap().to_json(), CHANGED);
     assert_volume(&build(&doc, 13).unwrap(), stock_volume(80., 15., 10.));
     assert_eq!(
         build(&doc, 14).unwrap_err(),
-        "The boss stands 1 mm above the adjoining face. A 3 mm fillet needs 3 mm."
+        "The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm."
     );
 
     // Edges removes the small boss. The command captures the two previously unnamed
@@ -136,13 +168,7 @@ fn the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it() {
     resize(&mut doc, 100., 18., 8.);
     for changed in [&doc, &Document::from_json(CHANGED).unwrap()] {
         assert_volume(&build(changed, 13).unwrap(), stock_volume(100., 18., 8.));
-        let error = build(changed, 14).unwrap_err();
-        assert!(
-            error.contains("boss stands 4 mm")
-                && error.contains("exact kernel")
-                && error.contains("corner"),
-            "{error}"
-        );
+        check_corner(build(changed, 14), 18., stock_volume(100., 18., 8.), 100.);
     }
 }
 
@@ -195,18 +221,39 @@ mod flush;
 
 #[test]
 fn the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick() {
-    let doc = Document::from_json(CHANGED).unwrap();
-    assert_eq!(doc.to_json(), CHANGED);
-    let fillet = Solid::Fillet {
-        solid: Box::new(doc.tagged_solid_of(5).unwrap()),
-        radius: 3.,
-        edges: vec![points(&doc)[0]],
-    };
-    let error = final_body(14, fillet).unwrap_err();
-    assert!(
-        error.contains("boss stands 4 mm")
-            && error.contains("exact kernel")
-            && error.contains("corner"),
-        "{error}"
-    );
+    let d = 100.;
+    for r in [15., 17.09, 17.125, 18.] {
+        let mut doc = Document::from_json(BUILT).unwrap();
+        resize(&mut doc, d, r, 8.);
+        let theta = ((r - 10.) / d).acos();
+        let tangent = (d * d - (r - 10.).powi(2)).sqrt();
+        let stock =
+            8. * (r * r * (PI - theta) + 100. * theta + (r + 10.) * tangent) + 8. * PI * r * r;
+        let half = theta * 0.5;
+        let fillet = Solid::Fillet {
+            solid: Box::new(doc.tagged_solid_of(5).unwrap()),
+            radius: 3.,
+            edges: vec![[r * half.cos(), 4., r * half.sin()]],
+        };
+        check_corner(final_body(14, fillet), r, stock, d);
+    }
 }
+
+fn check_corner(body: Result<Arc<Mesh>, String>, radius: f64, stock: f64, distance: f64) {
+    if KERNEL_BUILDS_AT.contains(&radius) {
+        assert_volume(&body.unwrap(), stock + fillet_fill(distance, radius, 3.));
+    } else {
+        let reason = body.unwrap_err();
+        assert!(
+            reason.contains("exact kernel")
+                && reason.contains("corner")
+                && !reason.contains("beside this edge"),
+            "{reason}"
+        );
+    }
+}
+
+#[path = "lever_fillet/compatibility.rs"]
+mod compatibility;
+#[path = "lever_fillet/widths.rs"]
+mod widths;

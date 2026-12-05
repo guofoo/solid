@@ -443,13 +443,17 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
-**Fillets where a cylindrical boss meets a web**
+**Fillet and Chamfer at a boss, ledge or pocket**
 
 - Picking either half of a boss junction remembers the web side where it ends. The pick
   follows changes to boss diameter, centre distance and web thickness. Finishing an edit
   to the edge set also names the surviving picks on the exact input.
-- When a circular junction fillet fails, the lever reports the measured step. Its small
-  boss stands 1 mm above the web and the R3 fillet needs 3 mm.
+- If the web grows before the boss, the original point can still locate the junction while
+  its faces change. Documents with the new split-junction names use file version 44.
+- A failed fillet or chamfer reports a shortage measured across the adjoining exact face.
+  On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
+  measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
+  chamfer on a 10 mm plate now builds when it fits above the plate.
 
 **Tool picks and selection**
 
@@ -487,9 +491,12 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
-- At the large boss of the resized lever the exact kernel cannot close the end corner of
-  an R3 fillet, even with 4 mm of step. The row reports the kernel refusal and the part
-  keeps its unfilleted volume of 31,661.841 mm³.
+- On the resized lever (100 mm between centres, 8 mm web), the R3 foot fillet
+  builds at boss radii through 17.09 mm. At 17.125 mm and above the kernel fails
+  at the end corner for fillets from R1 to R4. The resized stock is 31,661.841 mm³.
+  On the original R15 boss, an R0.375 fillet on a 0.5 mm step also fails at the tangent
+  end. Where a curved face or spline trim has no verified straight normal section,
+  the refusal gives no measured width.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
