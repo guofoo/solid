@@ -282,7 +282,7 @@ fn a_hole_measured_from_an_end_a_nested_cutter_made_on_the_tool_branch_is_named(
 }
 
 #[test]
-fn a_loft_or_a_sweep_deleted_without_a_question_names_the_sketches_that_go_with_it() {
+fn a_loft_names_its_owned_sketches_before_they_are_deleted() {
     // Review I, third pass, finding 3.
     use solid_engine::Outline;
     let mut d = Document::new();
@@ -291,8 +291,8 @@ fn a_loft_or_a_sweep_deleted_without_a_question_names_the_sketches_that_go_with_
     let high = d.add_sketch_placed(Plane::Xz, [0., 20., 0.], [0.; 3]).unwrap();
     d.sketch_add(high, Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
     let loft = d.loft(&[low, high]).unwrap();
-    assert!(!plan(&d, &[loft]).asks());
-    let (_, message, _) = d.delete_unasked(&[loft], &HashSet::new()).unwrap();
-    assert_eq!(message, "Deleted Loft 1 with Sketch 1 and Sketch 2");
+    let asked = plan(&d, &[loft]);
+    assert!(asked.asks() && asked.question().contains("Sketch 1 and Sketch 2"));
+    d.delete_planned(&asked).unwrap();
     assert!(d.items().is_empty());
 }

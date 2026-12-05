@@ -76,13 +76,13 @@ fn undoing_deletion_from_a_part_heading_restores_the_heading_even_when_it_shares
     let stock = app.s.inputs().rows()[0];
     let top = app.s.doc.fillet(stock, 1., vec![]).unwrap();
     app.pick_tree_row(&mut cx, top, true, false, false);
-    app.command(&mut cx, Command::Delete);
-    assert!(app.s.doc.items().is_empty());
-    app.undo(&mut cx);
-    assert_eq!(app.s.inputs().rows(), [top]);
-    assert!(app.s.inputs().heading_ids().contains(&top), "Undo must restore the part heading");
-    app.command(&mut cx, Command::Delete);
-    assert!(app.s.doc.items().is_empty(), "Delete again should act on the same part");
+    for attempt in 0..2 {
+        assert_eq!(app.s.properties_row(), Some((top, true)), "heading on attempt {attempt}");
+        app.command(&mut cx, Command::Delete);
+        app.command(&mut cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All));
+        assert!(app.s.doc.items().is_empty());
+        if attempt == 0 { app.undo(&mut cx); }
+    }
 }
 
 #[test]
@@ -119,6 +119,6 @@ fn undo_and_redo_name_creation_edit_and_deletion() {
         (Command::Undo, "Undo creation of Box 1"), (Command::Redo, "Redo creation of Box 1"),
         (Command::Redo, "Redo edit to Box 1"), (Command::Redo, "Redo deletion of Box 1")] {
         app.command(&mut cx, cmd);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), note);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{note}. {}", app.s.selection_status()));
     }
 }

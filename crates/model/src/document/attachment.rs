@@ -402,7 +402,7 @@ impl Document {
         let mut name = item.pick_names.first()?.clone()?;
         self.describe_pick(&mut name);
         if !self.item(a.target).is_some_and(Item::is_body) {
-            return Some(Solid::Invalid(format!("{}: {} is gone. Pick a flat face and press Use Pick.", item.name, name.description)));
+            return Some(Solid::Invalid(format!("{}: {} is gone.", item.name, name.description)));
         }
         if sources.active.len() >= 32 || sources.active.contains(&a.target) {
             return Some(Solid::Invalid(format!("{}: sketch face references are circular or more than 32 deep.", item.name)));

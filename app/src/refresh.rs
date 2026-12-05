@@ -4,21 +4,14 @@ use super::*;
 
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
-    let name = path
-        .as_ref()
-        .and_then(|p| p.file_name())
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "Untitled".into());
+    let name = path.as_ref().and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy()).unwrap_or("Untitled".into());
     format!("{name}{} - Solid", if modified { " *" } else { "" })
 }
 
 impl App {
     pub(crate) fn status(&mut self, cx: &mut Cx, text: &str) {
-        let revision = self.s.doc.revision();
-        self.hole_creation_notice = None;
-        self.edit_status = (revision != self.displayed_revision && (self.s.doc.can_undo() || self.s.doc.can_redo()))
-            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
-        self.show_status(cx, text);
+        self.publish_answer(cx, text, self.displayed_revision != self.s.doc.revision());
     }
 
     /// The window's answer to what was typed in a field (`FieldExit::finish_displayed`, the one
@@ -27,11 +20,16 @@ impl App {
     /// failure) is added to it, not put in its place (by-hand 8: "abc" was answered with the
     /// Hole's earlier failure).
     pub(crate) fn field_answer(&mut self, cx: &mut Cx, text: &str) {
+        self.publish_answer(cx, text, true);
+    }
+
+    fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        let text = self.with_visit_notice(text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
-        self.edit_status = (self.s.doc.can_undo() || self.s.doc.can_redo())
+        self.edit_status = (keep && (self.s.doc.can_undo() || self.s.doc.can_redo()))
             .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
-        self.show_status(cx, text);
+        self.show_status(cx, &text);
     }
 
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
@@ -116,7 +114,7 @@ impl App {
         banner.set_visible(cx, notice.is_some());
         self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
         s.remember_selection();
-        let editing = s.editor.as_ref().is_some_and(|e| s.inputs().rows() == [e.id]);
+        let editing = s.editor.as_ref().is_some_and(|e| s.properties_row() == Some((e.id, false)));
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| editing) {
                 e.picked.retain(|pick| pick.exists(sk));
@@ -172,7 +170,7 @@ impl App {
             s.pending_sections = None;
             if let Some(worker) = &s.section_worker { worker.cancel(); }
         }
-        if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.inputs().rows() != [sk] || s.editor.is_some()) {
+        if s.pending_revolve.is_some_and(|(rev, intent)| rev != s.doc.revision() || s.pick_intent != intent || s.editor.is_some()) {
             s.pending_revolve = None;
             if let Some(worker) = &s.revolve_worker { worker.cancel(); }
         }
@@ -263,23 +261,6 @@ impl App {
         self.s.shown_fields.push((path[0], field, text));
     }
 
-    pub(crate) fn refresh_pick_labels(&self, cx: &mut Cx) {
-        let s = &self.s;
-        let rolled = s.inputs().rows().len() == 1 && s.rolled_rows().contains(&s.inputs().rows()[0]);
-        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.inputs().rows().first().filter(|_| s.inputs().rows().len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.inputs().rows().len() {
-            0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
-            1 => String::new(),
-            n => format!("{n} objects selected"),
-        });
-        self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
-        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.inputs().subpart_owners().is_empty());
-        let hint = s.picked_hint().filter(|_| s.part_picking());
-        self.ui.label(cx, ids!(hint)).set_text(
-            cx,
-            hint.as_deref().unwrap_or("Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm"),
-        );
-    }
-
     pub(crate) fn refresh_part_ready(&self, cx: &mut Cx) {
         let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some()
             || self.s.plane_projection_requested(e.id));
@@ -309,7 +290,7 @@ impl App {
         self.s.seed_edge_edit();
         self.sync_feature_pick(cx);
         let s = &self.s;
-        self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.tree_selection());
+        self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.tree_selection(), &s.tool_rows(), s.delete_question.as_ref().map_or(&[], |q| q.rows.as_slice()));
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
         self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
@@ -319,7 +300,7 @@ impl App {
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e| e.on_picked_face
             || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
-        let single = s.properties_row().and_then(|id| s.doc.item(id)).cloned();
+        let single = s.properties_row().and_then(|(id, _)| s.doc.item(id)).cloned();
         let panel = single.as_ref().map(|item| {
             let large_idle = !sketching && features::sketch(&s.doc, item.id).is_some_and(sketch_presentation::large);
             if large_idle && s.doc.cached_sketch_state(item.id).is_none() {
@@ -339,7 +320,10 @@ impl App {
         }
         self.refresh_constraint_rows(cx, &panel.rows);
         self.refresh_pick_labels(cx);
-        self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
+        let locked = single.as_ref().is_some_and(|item| s.rolled_rows().contains(&item.id)) || s.pending_feature_name().is_some();
+        self.ui.view(cx, ids!(name_row)).set_visible(cx, single.is_some());
+        self.ui.widget(cx, ids!(name)).set_disabled(cx, locked);
+        self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some() && !locked);
         self.ui.view(cx, ids!(placement_fields)).set_visible(cx, !sketching);
         let previous_fields = std::mem::take(&mut self.s.shown_fields);
         let item_id = single.as_ref().map(|item| item.id);
@@ -347,7 +331,7 @@ impl App {
         self.s.props_item = item_id;
         self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
-            let heading = self.s.inputs().heading_ids().contains(&item.id);
+            let heading = self.s.properties_row() == Some((item.id, true));
             if heading {
                 self.show_field(cx, ids!(name), Field::PartName, self.s.doc.part_name(item.id).unwrap_or_default());
             } else {
@@ -417,7 +401,7 @@ impl App {
                 self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
             }
             self.ui.button(cx, ids!(use_pick)).set_text(cx,
-                if radial.is_some() || item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
+                self.s.repair_button(item.id).unwrap_or("Use Pick"));
             self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
@@ -567,6 +551,9 @@ impl App {
                 }
             }
         }
+        if locked {
+            self.s.shown_fields.clear();
+        }
         self.show_driving_field(cx);
         self.forget_hidden_properties();
         self.finish_hole_notice(cx);
@@ -595,12 +582,12 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
-        let guide = self.s.props_item.filter(|id| !self.s.inputs().heading_ids().contains(id) && self.s.editor.is_none())
+        let guide = self.s.props_item.filter(|id| self.s.properties_row() == Some((*id, false)) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));
         for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
             self.ui.widget(cx, path).set_visible(cx, guide.is_some());
         }
-        let radial = self.s.props_item.is_some_and(|id| !self.s.inputs().heading_ids().contains(&id)
+        let radial = self.s.props_item.is_some_and(|id| self.s.properties_row() == Some((id, false))
             && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
         self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
         if let Some(guide) = guide {
@@ -626,8 +613,10 @@ impl App {
         let state = readout.state_text();
         sizes.set_text(cx, readout.numbers.as_deref().unwrap_or(&state));
         sizes.set_visible(cx, readout.numbers.is_some() || matches!(readout.state, combine::MeasureState::Ready));
-        self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
-            .and_then(solid_model::HistoryRow::reason).unwrap_or(&state));
+        let failure = self.s.props_item.and_then(|id| {
+            self.s.history.row(id)?.reason().map(|reason| self.s.failure_with_repair(id, reason))
+        });
+        self.ui.label(cx, ids!(build_state)).set_text(cx, failure.as_deref().unwrap_or(&state));
         let rebuild = self.ui.widget(cx, ids!(rebuild));
         let target = self.s.panel_rebuild_target();
         rebuild.set_action_data(target);

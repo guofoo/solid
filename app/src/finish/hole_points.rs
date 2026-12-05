@@ -49,16 +49,6 @@ impl State {
         solid_engine::sketch_plane_side(&shown.mesh, solid_engine::SketchFrame { plane, position, rotation }, &points)
     }
 
-    /// Hole with a sketch selected: one Hole at every point of it. No worker is needed:
-    /// the document stores the sketch, and the display builds it like any other edit.
-    /// The Hole tool holds `sketch` and waits for the person to Shift-click which part to drill:
-    /// it has points, and several parts could take them.
-    pub(crate) fn hole_sketch_waits_for_its_part(&self, sketch: ItemId) -> bool {
-        self.hole_picking() && !self.doc.sketch_hole_points(sketch).is_empty()
-            && self.doc.roots().into_iter().filter(|i| i.is_body() && i.visible).nth(1).is_some()
-            && self.sketch_hole_body(sketch).is_err()
-    }
-
     pub(crate) fn hole_at_selected_sketch(&mut self) -> Option<String> {
         let sketch = self.selected_hole_sketch()?;
         let name = self.doc.item(sketch)?.name.clone();
@@ -77,8 +67,7 @@ impl State {
             Err(reason) => { refusal = Some(reason); None }
         });
         let Some(id) = id else { return Some(refusal.unwrap_or_else(|| "The Hole could not be inserted here".into())) };
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_result(vec![id]);
         let text = self.doc.hole_positions_text(id).unwrap_or_default();
         Some(format!("Created {}: {}", self.doc.item(id)?.name, text.to_lowercase()))
     }
@@ -110,7 +99,7 @@ impl State {
         };
         match result {
             Ok(id) => {
-                self.set_input_rows(vec![id]);
+                self.select_result(vec![id]);
                 let status = self.enter_editor(id, SketchTool::Point, Vec::new());
                 if sketch.is_some() { format!("{status}. Finish Sketch drills them") } else {
                     format!("{} now drills at the points of {}. {status}. Finish Sketch drills them",
@@ -181,9 +170,11 @@ pub(crate) struct PendingHolePoints {
     ready: std::sync::mpsc::Receiver<Result<HoleSketchSupport, String>>,
 }
 
+mod question;
+
 impl App {
     fn open_hole_sketch(&mut self, cx: &mut Cx, sketch: ItemId, converted: Option<ItemId>) {
-        self.s.set_input_rows(vec![sketch]);
+        self.s.select_result(vec![sketch]);
         let status = self.s.enter_editor(sketch, SketchTool::Point, Vec::new());
         let status = converted.map_or_else(
             || format!("{status}. Finish Sketch drills them"),
@@ -196,7 +187,8 @@ impl App {
 
     pub(crate) fn start_hole_points(&mut self, cx: &mut Cx) {
         if self.hold_input(deferred_input::After::HolePoints) { return; }
-        let [hole] = self.s.inputs().rows()[..] else { self.status(cx, "Select a Hole"); return };
+        self.end_visit(cx);
+        let Some((hole, false)) = self.s.properties_row() else { self.status(cx, "Select a Hole"); return };
         let Some(Kind::Hole { at, source, sketch, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
             self.status(cx, "Select a Hole");
             return;
@@ -221,7 +213,7 @@ impl App {
 
     pub(crate) fn cancel_stale_hole_points(&mut self, cx: &mut Cx) {
         if self.pending_hole_points.as_ref().is_some_and(|pending| {
-            pending.revision != self.s.doc.revision() || self.s.inputs().rows() != [pending.hole]
+            pending.revision != self.s.doc.revision() || self.s.properties_row() != Some((pending.hole, false))
         }) {
             self.pending_hole_points = None;
             self.status(cx, "Sketch points cancelled because the selection or document changed");

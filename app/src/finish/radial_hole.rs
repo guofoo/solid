@@ -37,30 +37,28 @@ impl State {
             return Some("The Hole could not be inserted here".into());
         };
         self.hole_inputs.insert(stock, input);
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_result(vec![id]);
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
-    pub(crate) fn replace_cylinder_hole(&mut self, id: ItemId) -> String {
+    pub(crate) fn replace_cylinder_hole(&mut self, id: ItemId) -> Result<String, String> {
         let Some((stock, anchor)) = (match self.round_hole_pick() {
             Some(Ok(anchor)) => Some(anchor),
-            Some(Err(reason)) => return reason,
+            Some(Err(reason)) => return Err(reason),
             None => None,
         }) else {
-            return "Pick another cylindrical face on this input, then press Replace Reference"
-                .into();
+            return Err("Click the new cylindrical face on this input".into());
         };
         if self.repair_input() != Some(stock) {
-            return "Pick the replacement on this feature’s input".into();
+            return Err("Pick the replacement on this feature’s input".into());
         }
         let name = anchor.face.description.clone();
-        if !self.doc.replace_cylinder_hole(id, anchor) {
-            return "The Hole could not use that reference".into();
-        }
-        self.inputs_mut().parts_mut().clear();
+        let already_set = self.doc.cylinder_hole_name(id) == Some(&anchor.face)
+            && self.doc.cylinder_hole(id) == Some(anchor.location.rounded());
+        if !self.doc.replace_cylinder_hole(id, anchor) && !already_set { return Err("The Hole could not use that reference".into()); }
+        self.set_tool_parts(Vec::new());
         self.repair_view = None;
-        format!("The Hole now uses {name}")
+        Ok(format!("The Hole now uses {name}"))
     }
 
     pub(crate) fn cylinder_hole_guide(&self, id: ItemId) -> Option<CylinderHoleGuide> {

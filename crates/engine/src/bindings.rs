@@ -259,7 +259,7 @@ impl Mesh {
     }
 
     pub(crate) fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
-        let help = "Pick the piece you want on the input, then press Use Pick.";
+        let help = "The saved pick needs a replacement.";
         if edge { index(self.edge_candidates(),name,label,help) }
         else { self.face_index(name, label, help) }
     }
@@ -854,7 +854,7 @@ impl Bindings {
             let Some(mesh) = build(source)? else {
                 if let Some(name) = tag.picks.iter().flatten().next() {
                     if name.faces.iter().any(|f| !source.has_origin(f)) {
-                        return Err(BuildError::missing_pick(format!("{} is gone. Pick a replacement on the input, then press Use Pick.", name.description)).with_feature(&tag.label));
+                        return Err(BuildError::missing_pick(format!("{} is gone. The saved pick needs a replacement.", name.description)).with_feature(&tag.label));
                     }
                     return Err(BuildError::about_feature(&tag.label, format_args!("could not verify {} on its input.", name.description)));
                 }
@@ -897,7 +897,7 @@ impl Bindings {
                 }
                 if let Some(n) = &mut name {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
-                    let id = if edge { mesh.build_edge_index(n, &tag.label, "Pick the piece you want on the input, then press Use Pick.")? }
+                    let id = if edge { mesh.build_edge_index(n, &tag.label, "The saved pick needs a replacement.")? }
                         else { mesh.pick_index(n,edge,&tag.label)? };
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {

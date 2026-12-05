@@ -251,7 +251,7 @@ script_mod! {
                         cancel_mirror := Button{text: "Cancel Mirror"}
                     }
                     delete_prompt := Bar{visible: false
-                        delete_question := Label{text: ""}
+                        delete_question := Label{width: Fill height: Fit text: ""}
                         delete_confirm := Button{text: "Delete"}
                         delete_alone := Button{visible: false text: "Delete only"}
                         delete_cancel := Button{text: "Cancel"}
@@ -292,13 +292,6 @@ script_mod! {
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
                             draw_bg.color: #xf8f9fb
                             Heading{text: "Properties"}
-                            feature_pick_panel := View{
-                                visible: false width: Fill height: Fit flow: Down spacing: 4
-                                feature_pick_help := PropertyNote{}
-                                Row{feature_pick_caption := Caption{text: ""} feature_pick_value := Field{}}
-                                feature_pick_count_row := Row{Caption{text: "Count"} feature_pick_count := Field{}}
-                                Row{feature_pick_apply := Button{text: "Apply"} feature_pick_cancel := Button{text: "Cancel"}}
-                            }
                             sketch_pick_task := View{
                                 visible: false width: Fill height: Fit flow: Down spacing: 4
                                 sketch_pick_help := PropertyNote{}
@@ -320,6 +313,7 @@ script_mod! {
                                 }
                                 Row{copy_apply := Button{text: "Apply Row"} copy_cancel := Button{text: "Cancel"}}
                             }
+                            name_row := Row{Caption{text: "Name"} name := Field{}}
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             legacy_row_note := PropertyNote{visible: false text: "This older row has no saved Count or Spacing. Its copies still follow the original."}
@@ -327,10 +321,16 @@ script_mod! {
                                 width: Fill height: 42
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
+                            feature_pick_panel := View{
+                                visible: false width: Fill height: Fit flow: Down spacing: 4
+                                feature_pick_help := PropertyNote{}
+                                Row{feature_pick_caption := Caption{text: ""} feature_pick_value := Field{}}
+                                feature_pick_count_row := Row{Caption{text: "Count"} feature_pick_count := Field{}}
+                                Row{feature_pick_apply := Button{text: "Apply"} feature_pick_cancel := Button{text: "Cancel"}}
+                            }
                             props := View{
                                 width: Fill height: Fit
                                 flow: Down spacing: 4
-                                Row{Caption{text: "Name"} name := Field{}}
                                 driving_row := Row{visible: false driving_caption := Caption{text: "Value"} driving_value := Field{}}
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ChoiceButton{a11y_name: "Choose value"}}

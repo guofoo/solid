@@ -158,7 +158,7 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
     assert_eq!(app.s.inputs().parts().len(), 2);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected edge of Box 1");
     assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
-    assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
+    assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Selected: 2 edges"));
     let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {
         let id = app.ui.button(cx, path).widget_uid();
         let actions = cx.capture_actions(|cx| cx.widget_action(id, ButtonAction::Clicked(Default::default())));

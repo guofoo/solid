@@ -99,8 +99,8 @@ fn every_row_of_the_plate_deleted_with_only_leaves_a_part_whose_rows_wait_for_no
     let original = Document::from_json(PLATE).unwrap();
     let mut offered = 0;
     for id in original.tree_order() {
-        let plan = original.delete_plan(&[id], &HashSet::new()).unwrap();
         let mut d = Document::from_json(PLATE).unwrap();
+        let plan = d.delete_plan(&[id], &HashSet::new()).unwrap();
         let name = original.item(id).unwrap().name.clone();
         if plan.alone_label().is_some() {
             offered += 1;

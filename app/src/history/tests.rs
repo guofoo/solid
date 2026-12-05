@@ -712,7 +712,7 @@ fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
         let before = s.doc.items().to_vec();
         s.set_input_rows(vec![later]);
         s.roll_back();
-        s.inputs_mut().rows_mut().push(tool);
+        s.pick_input_row(Some(tool), true, false);
         s.retain_visible_selection();
         let message = s.combine_selected(mode);
         let result = s.inputs().rows()[0];
@@ -777,7 +777,7 @@ fn the_panel_has_no_fields_for_a_rolled_back_tool() {
     app.s.set_input_rows(vec![cut]);
     app.s.roll_back();
     app.pick_row(&mut cx, tool, false, false);
-    assert_eq!(app.s.props_item, None);
+    assert_eq!(app.s.props_item, Some(tool));
     assert!(app.s.shown_fields.is_empty());
     assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
     app.s.roll_forward();
@@ -826,7 +826,8 @@ fn selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_sc
     let rows=app.s.tree_rows();
     assert!(rows.iter().any(|r|r.id==blend && r.selected && r.heading));
     assert!(rows.iter().any(|r|r.id==round && r.selected && !r.heading));
-    app.s.delete_selection();
+    app.command(&mut cx, Command::Delete);
+    app.command(&mut cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All));
     assert_eq!(app.s.doc.items().iter().map(|i|i.id).collect::<Vec<_>>(),[pin]);
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.items(),before);
@@ -834,10 +835,9 @@ fn selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_sc
 
 #[test]
 fn imported_stock_is_a_heading_without_a_feature_and_a_later_fillet_is_its_first_row() {
-    let step = include_str!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp");
-    let (doc, _) = solid_model::Document::from_step(step).unwrap();
+    let (doc, _) = solid_model::Document::from_step(include_str!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp")).unwrap();
     let stock = doc.roots()[0].id;
-    let mut s = State { doc, ..Default::default() };
+    let mut s = State::with_document(doc);
     let rows = s.tree_rows();
     assert_eq!(rows.len(), 1);
     assert!(rows[0].heading);

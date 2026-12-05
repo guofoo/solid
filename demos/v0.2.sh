@@ -350,7 +350,10 @@ press "Box 1"
 for n in 1 2 3 4; do
     shift_click_row "Cylinder $n"
 done
-expect "the selection" "5 objects selected" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=selected' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | grep -v '^Selected' | head -n 1"
+selection_labels() {
+    rc ui find 'q=role=static_text text="Selected 5 objects: Box 1, Cylinder 1, Cylinder 2, Cylinder 3, Cylinder 4"' | tail -n 1
+}
+expect "the same five selected rows in Properties and status" "-- 2 matches" selection_labels
 press Cut
 expect_status "Cut 1: Box 1 minus 4 bodies"
 expect "the object list" "Part 1, >Box 1, >Cut 1, >>Cylinder 1, >>Cylinder 2, >>Cylinder 3, >>Cylinder 4" tree
