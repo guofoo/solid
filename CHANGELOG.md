@@ -533,8 +533,9 @@ designer's lever)
   sloping face, whose foot is an ellipse), the refusal gives no measured width.
 - With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
   and more towards the small end, the kernel can refuse the foot fillet with a bare
-  "upstream status 1007", which has no words of its own yet. The window shows it in the
-  Fillet or Chamfer row's message and in the status when that row is refused. The
+  "upstream status 1007", which has no words of its own yet. By reading the engine (not
+  seen by hand), the window can show it in the Fillet or Chamfer row's message and in the
+  status when that row is refused. The
   designer's sketch leaves 8e-11 mm along the web, which builds.
 - Unedited version-41 files from the first fillet review retain their original bytes.
   The old reader can report two lost edges on those files. For these review files,
