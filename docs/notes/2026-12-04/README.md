@@ -127,12 +127,12 @@ together); this folder holds what begins today.
   `codex/picks/last.txt`), since 22:24: a tool owns its picks; three stages.
 - Decision N-107 records why these two start before the tag and what waits.
 
-## State at 22:52: five of five places, two Codex and three Claude
+## State at 22:50: five of five places, two Codex and three Claude
 
 - `picks` stage 1 handed back at 22:48 (`picks-handback.md`): moves only, commit
   `fdbbb392`; half the demos not run (the engineer's own wrapper refused the demos'
   command-line exports); my staging was wrong in one place, so stages 2 and 3 are one.
-  **The same Codex session resumed at 22:51** for that stage (follow-up in the scratch
+  **The same Codex session resumed at 22:50** for that stage (follow-up in the scratch
   folder, `codex/picks/followup-2.txt`; the launcher is `run/codex-resume.sh`).
 - **Stage 1 in review** by a Claude reviewer (`.worktrees/v016`, detached at `fdbbb392`;
   scratch `reviewP`): every demo and the app's tests on that commit, the diff read as a
