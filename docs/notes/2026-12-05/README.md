@@ -597,3 +597,38 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `trim2`'s fourth round by a reviewer who wrote none of it; the review of `exact2`;
   `delete4`, `edges2`, `finalexact`; the words piece; the engine's followers of
   `kernel1`.
+
+## State at 15:14: `cpaxis` merged; `fillet2` handed back "Yes" and is in its replay; `holes6` takes `cpaxis` in
+
+- **`cpaxis` is on `main`: `c84ea8e3`** (decision N-120: it merges first, having been
+  reviewed Clean at its stopped head, `review-x2-cpaxis.md`). The merged-tree check
+  (13:35 to 15:14): every target built; 2,101 tests passed, 0 failed, 13 ignored;
+  demos 34 passed, 0 did not, nothing left running; volumes 39 bodies compared, 0 not
+  compared, all as recorded. A frozen build of that tree for reviewers is in the
+  scratchpad under `main-bin-c84ea8e3/` (and `main-bin-b9f1f85e/` is `main` with
+  `kernel2` alone).
+- **`holes6`'s engineer was told at 13:40** that the six files where `cpaxis` meets
+  `holes6` are its to resolve at its `git merge main` (the engine's `bindings`,
+  `display`, `repeat`; the app's `patterns` and its tests; the changelog), with both
+  sides' tables kept, and an hour added. Still at work.
+- **`fillet2`'s takeover handed back at 14:41: "Can this be merged: Yes"**, head
+  `19eaec7f` (`fillet2-handback-2.md`, with its notes on what the stopped round had
+  done). Rulings A and B done and each fails its table when taken out; the kernel's
+  repair in (eleven levers build); the engine's figure is the facade's measure; the
+  lever's volumes held to 0.01 mm3 (worst 6.7e-3 at radius 17.03) until `exact2`; the
+  failure the stopped round wrote down as a known problem was a watcher of old picks
+  riding in the plain recipe, repaired. **Reviewer U replays it since 14:42**
+  (`a0890269eb4a6412d`, `.worktrees/reviewA` at `19eaec7f`, `review-u-replay-brief.md`).
+- File versions, for whoever merges second: `fillet2` writes version 44 only for a
+  file holding a split-junction name and does not read 43; `trim2` writes 43 for a
+  Tangent at a point. After both, the writer gives the least version whose reader
+  understands everything in the file, and the reader takes both.
+- `trim2`'s fresh engineer (`a302d57f0d12bcbd3`) and `exact2` (`aab6fa6ab45807002`)
+  are still at work.
+- Places at 15:14, four of five, all Claude: `trim2`; `holes6`; `exact2`; reviewer U on
+  `fillet2`. The fifth is kept for the next merged-tree check or review to come due.
+- **`delete4` started at 15:15** in the fifth place (Claude `a158272749f52f249`,
+  `.worktrees/v018` on a new branch `delete4` from `main`; `delete4-brief.md`, its
+  worktree set and its note on neighbouring work brought up to date). It does not hold
+  the tag of v0.34.1: what is not reviewed clean when `holes6` and `fillet2` have
+  merged goes to the next point release.
