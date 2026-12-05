@@ -1,0 +1,29 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.25s
+     Running tests/exact1_lever.rs (../target/release/build/solid-model/dc56e146300c490c/out/exact1_lever-dc56e146300c490c)
+
+running 1 test
+LEVER boss-r15.solid stored sketches-moved 0: union Ok((true, 29763.942438396392)) fillet Ok((true, 29839.816988657803))
+LEVER boss-r15.solid solved-on sketches-moved 2: union Ok((true, 29763.94243837692)) fillet Ok((true, 29839.816988638533))
+LEVER boss-r17.03.solid stored sketches-moved 0: union Ok((true, 33867.623323472064)) fillet Ok((true, 33953.04128101484))
+LEVER boss-r17.03.solid solved-on sketches-moved 2: union Ok((true, 33867.62332346311)) fillet Ok((true, 33953.04128100275))
+LEVER boss-r17.06.solid stored sketches-moved 0: union Ok((true, 33930.69544449402)) fillet Ok((true, 34016.25246328412))
+LEVER boss-r17.06.solid solved-on sketches-moved 2: union Ok((true, 33930.69544448439)) fillet Ok((true, 34016.25246327496))
+LEVER boss-r17.09.solid stored sketches-moved 0: union Ok((true, 33993.83839459783)) fillet Ok((true, 34079.53441631182))
+LEVER boss-r17.09.solid solved-on sketches-moved 2: union Ok((true, 33993.83839458745)) fillet Ok((true, 34079.53441630202))
+LEVER boss-r17.125.solid stored sketches-moved 0: union Ok((true, 34067.59469853141)) fillet Ok((true, 34153.45281656072))
+LEVER boss-r17.125.solid solved-on sketches-moved 2: union Ok((true, 34067.59469852003)) fillet Ok((true, 34153.45281654998))
+LEVER boss-r17.25.solid stored sketches-moved 0: union Ok((true, 34331.79728957478)) fillet Ok((true, 34418.23367379231))
+LEVER boss-r17.25.solid solved-on sketches-moved 2: union Ok((true, 34331.79728955912)) fillet Ok((true, 34418.23367377776))
+LEVER boss-r17.375.solid stored sketches-moved 0: union Ok((true, 34597.230271151435)) fillet Ok((true, 34684.24392284799))
+LEVER boss-r17.375.solid solved-on sketches-moved 2: union Ok((true, 34597.230271130145)) fillet Ok((true, 34684.243922841684))
+LEVER boss-r17.5.solid stored sketches-moved 0: union Ok((true, 34863.894116471296)) fillet Ok((true, 34951.48443015264))
+LEVER boss-r17.5.solid solved-on sketches-moved 2: union Ok((true, 34863.894116442476)) fillet Ok((true, 34951.4844301231))
+LEVER boss-r17.solid stored sketches-moved 0: union Ok((true, 33804.622024993405)) fillet Ok((true, 33889.90086299068))
+LEVER boss-r17.solid solved-on sketches-moved 2: union Ok((true, 33804.622024985176)) fillet Ok((true, 33889.900862979666))
+LEVER boss-r18.solid stored sketches-moved 0: union Ok((true, 35942.86760173794)) fillet Ok((true, 36032.75261655353))
+LEVER boss-r18.solid solved-on sketches-moved 2: union Ok((true, 35942.86760164684)) fillet Ok((true, 36032.75261646116))
+test lever_files ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 27.48s
+

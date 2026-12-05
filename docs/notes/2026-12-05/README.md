@@ -459,3 +459,141 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   review of `fillet2`'s second round (reviewer U), `edges2`, `finalexact` (Codex),
   `delete4` (Claude), the words piece and the engine's followers of `kernel1` (not
   briefed).
+
+## State at 11:28: `trim2` handed back and in its second replay; `kernel2` read by the architect and back for one finding
+
+- **`trim2`'s third round handed back "Yes" at 11:27** (`trim2-handback-3.md`, head
+  `64ba9e22`): F (one place every sketch edit passes; 226 cells, all fail with it
+  out), G (one function `fate` with no catch-all; 117 cells), H (a relation moves only
+  if the solver already counts it true; 44 moves), I, J, K; ruling A's 537 files and
+  288 cells the same as on `main`; model 740, engine 442, app 905, 39 volumes, 34
+  demos. **In its second replay since 11:28** with Codex reviewer T (session
+  `01a24553-b4d4-77d2-8dfc-437520c85e39`, `.worktrees/reviewB` at `64ba9e22`,
+  `review-t-replay2-brief.md`; a frozen build of `main` at `bcf42d04` to compare
+  with is in the scratchpad under `main-bin-bcf42d04/`). A fault of the class that
+  held it twice sends the work to a fresh engineer.
+- **`kernel2` handed back "Yes" at 10:57** (`kernel2-handback.md`, head `c01d64a7`).
+  **The architect's review (N-085): repairs A and B accepted as they stand**; the
+  merge is held for one finding in the facade (`narrowest_face_beside` measures a
+  width against a polyline of the neighbouring edge and prints it to the micrometre:
+  suspected by reading, not run). Back with its engineer at 10:58 for the facade's
+  commit, with three facts asked: the designer's own files on the window; a sweep of
+  the boss's offset by decades, along and across the web, against what the sketch
+  solver can leave (0.000001 mm); and why the engine reads the lever at 16.5 0.0054
+  low. The kernel's own tests and the volumes on the merged tree are the architect's,
+  with the merge.
+- Decisions N-115 (a Circular Pattern never guesses its axis; a straight edge gives
+  its line) and N-116 (a part has one body whoever asks; a status is the receipt of
+  the row its command made) are recorded.
+- Places at 11:28, five of five: Codex `fillet2` (08:59), `holes6` (10:39), `cpaxis`
+  (10:39), reviewer T on `trim2` (11:28); Claude `kernel2`'s facade commit (10:58).
+  Four Codex to one Claude for now: the three branches in work are Codex engineers'
+  and their re-reads go to Claude reviewers as they come back.
+- Waiting for a place, in order: the architect's merged-tree check of `kernel2`;
+  reviewer R's fourth read of `holes6`; reviewer Q's read of `cpaxis`' second round;
+  reviewer U's read of `fillet2`'s second round; `delete4` (Claude); `edges2`,
+  `finalexact` (Codex); the words piece (not briefed; it now also holds review X's
+  F2 and F4 and the Fillet's two forms of a length from reviewer R's third read); the
+  engine's followers of `kernel1` (not briefed).
+
+## State at 12:15: Codex out at 12:09; `trim2` held a third time and with a fresh engineer; `kernel2`'s merge staged and in its check
+
+- **Codex hit its usage limit at 12:09** ("try again at Dec 9th, 2026 11:27 PM"). The
+  four Codex workers stopped together: the engineers of `fillet2` (head `1246fd28`),
+  `holes6` (`8bcd35f9`) and `cpaxis` (`06c5402a`), each in its final runs, and
+  reviewer T, whose report was written but for its runs. Every worktree clean, the
+  work committed, no hand-back. Their sessions can be resumed when the limit lifts:
+  `fillet2` `01a24600-d61c-78e2-8433-91aa5a1d7a6a`, `holes6`
+  `01a24525-42ef-7441-9e49-3397d7c7863f`, `cpaxis`
+  `01a246d8-4cf7-7751-ac61-bb8794951ee3`, reviewer T
+  `01a24553-b4d4-77d2-8dfc-437520c85e39`. Until the owner says credits are there,
+  every place is a Claude engineer (decision N-118, to be recorded with N-117 after
+  the merge commit; drafts in the scratchpad under `drafts/`).
+- **`trim2`: reviewer T's second replay says "Hold merge"** (`review-t-replay2.md`,
+  11:28 to 12:08; probes, logs and twelve parts in `review-t-replay2-work/`; its
+  section of runs is empty, the limit having come first): Replace Reference saves a
+  Tangent across 2 mm of air; a Trim hands a directed 60 degree dimension to a line
+  drawn the other way and an untouched extrusion goes from 125 to 1130.455 mm3; a
+  click on a free point trims the line under it and a whole-line trim welds three
+  untouched ends (both on `main` too); a Tangent loses its point though it is held; a
+  distance of 0 is not known as a hold; Delete pressed while Trim is armed. The eight
+  earlier findings are gone and 78 of 78 documents match the frozen `main`. **To a
+  fresh Claude engineer at 12:15** (`a302d57f0d12bcbd3`, `.worktrees/fixhist`, the same
+  branch; `trim2-round4-brief.md`): a Tangent at a point holds its own point, so the
+  hook goes; Trim moves no relation onto a curve it did not cut and joins nothing it
+  did not cut; the thing under the pointer is the thing clicked; Trim in the exit
+  tables. Its last round for v0.34.1.
+- **`kernel2`**: the facade's commit came back at 11:42 (`kernel2-handback-2.md`,
+  head `93abbb51`; the architect's finding was real: 2.999 and 2.993 for a face 3 mm
+  wide; now the exact curves' figure). Read and accepted. **The merge is staged in
+  the main checkout** and its check runs since 11:44: the kernel's own tests 2,589
+  passed, the same names as before; every target built; the suite, the demos and the
+  volumes to come. Notes written meanwhile are uncommitted until the merge commit.
+- **The engineer's sweep and what follows from it** (`kernel2-work/sweep.txt`): the
+  lever's fillet is refused with the boss 1e-10 to 1e-6 mm off the web end's centre,
+  and the sketch solver stops within 1e-6. **`exact1`, a read-only diagnosis, started
+  at 12:13** (Claude `aab6fa6ab45807002`, `.worktrees/v015` at `93abbb51`,
+  `exact1-brief.md`).
+- **`holes6` and `cpaxis` are being read at their stopped heads** since 12:12 by the
+  reviewers who know them: reviewer R (`review-r-replay4-brief.md`, `.worktrees/tester`
+  at `8bcd35f9`) and reviewer Q (`review-x2-brief.md`, `.worktrees/reviewA` at
+  `06c5402a`). Each first says what was done, there being no hand-back.
+- **`fillet2`** waits at `1246fd28`: its last commit records a failure its final suite
+  found. After `kernel2` is on `main` a Claude engineer who wrote none of it finishes
+  the second round from `fillet2-round2-brief.md`: the radii the kernel now builds,
+  and the facade's one measure of a face's width in place of its own.
+- Places at 12:15, five of five, all Claude: the architect's check of `kernel2`;
+  reviewer R on `holes6`; reviewer Q on `cpaxis`; `exact1`; the fresh engineer on
+  `trim2`.
+- Waiting for a place, in order: `fillet2`'s takeover; the repairs the two reviews
+  ask for; the replay of `trim2`'s fourth round; `delete4`, `edges2`, `finalexact`;
+  the words piece; the engine's followers of `kernel1`.
+
+## State at 13:22: `kernel2` merged; `holes6` held by one wrong count and taken over; the sketch's exactness diagnosed and ruled (N-119); `fillet2` taken over
+
+- **`kernel2` is on `main`: `b9f1f85e`**, after the merged-tree check (11:44 to
+  13:21): the kernel's own tests 2,589 passed with the same names; every target
+  built; 2,093 tests passed, 0 failed, 13 ignored; demos 34 passed, 0 did not, nothing
+  left running; volumes 39 bodies compared, 0 not compared, all as recorded.
+- **Decisions N-117, N-118 and N-119 are recorded** (`docs/DECISIONS.md`): `kernel2`
+  accepted and what a sketch owes the kernel; Codex out and Trim's fourth round;
+  the remedy for the sketch's exactness.
+- **`holes6`, reviewer R's fourth read (`review-r-replay4.md`, probes and 85 parts in
+  `review-r-replay4-work/`, the parts ending `.solid-holes6`): not clean, one wrong
+  number.** The one place holds (Chamfer 18 of 18; the repeats on their hand figures;
+  69 of 153 cells fail with it out). A Mirror of a Linear Pattern of the review part
+  leaves out a drill that cuts 7.51 mm3 and says it removes nothing: 9 of 12 and about
+  62690 where the hand figure is 10 of 12 and 62682.31; older than the round. Three
+  small things with it (the receipt check skips saved documents; "Saved" overwritten
+  by a notice; a full stop). **To a Claude engineer who wrote none of it at 13:04**
+  (`a4704c2168d6ec189`, `.worktrees/v017`, `holes6-takeover-brief.md`): whether a copy
+  removes material is asked once, of the stock as it stands, held by a table of real
+  parts against hand figures.
+- **`exact1` came back at 13:08** (`exact1-report.md`, `exact1-probes/`). The 8e-11 is
+  two fixed holds 8.33e-11 mm apart, both said to be the boss's centre (the origin,
+  and the web edge's centre as the kernel worked it from three points of an arc whose
+  ends differ by 1.4e-10 in radius); the 5.4e-3 mm3 at radius 16.5 is that offset
+  through the kernel's fillet. 285 sketches in 89 files: 189 exact, none 1e-6 off or
+  more; 321 of 1,865 equalities stored as two numbers. **Ruled (N-119) and in work
+  since 13:12** by the same engineer, now writing (`aab6fa6ab45807002`, branch
+  `exact2` in `.worktrees/v015`, `exact2-brief.md`): one unknown for what relations
+  make one; two fixed things within tolerance are one place and the sketch's own
+  fixed point wins; a solve ends at the floor; one pose. It moves 42 tracked files
+  (each number by less than 1e-6 mm), 7 of 39 volume lines in the sixth decimal and
+  the pillows' sharp edges from 76 to 74. In v0.34.1 only if its review is clean by
+  the time the other repairs have merged.
+- **`fillet2` taken over at 13:22** by a Claude engineer who wrote none of it
+  (`a5f1a3498ab2835c4`, `.worktrees/audit`, `fillet2-takeover-brief.md`): first what
+  the second round did against rulings A to E; then `main` with `kernel2`, the radii
+  that now build, the facade's one measure of a face's width, the lever's volumes to
+  0.01 mm3 until `exact2`, and the failing round trip that the last commit wrote
+  down as a known problem.
+- `trim2`'s fresh engineer (`a302d57f0d12bcbd3`) and reviewer Q's second read of
+  `cpaxis` (`a0c86893042737f2e`) are still at work.
+- Places at 13:22, five of five, all Claude: reviewer Q on `cpaxis`; `trim2`; `holes6`;
+  `exact2`; `fillet2`.
+- Waiting for a place, in order: reviewer R's read of `holes6`'s repair; reviewer U's
+  read of `fillet2`; the repairs of `cpaxis` after `holes6` merges; the replay of
+  `trim2`'s fourth round by a reviewer who wrote none of it; the review of `exact2`;
+  `delete4`, `edges2`, `finalexact`; the words piece; the engine's followers of
+  `kernel1`.

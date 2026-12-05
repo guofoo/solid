@@ -1,0 +1,7 @@
+AFTER
+#1cc static_text "Sketch 1 has no closed outline to extrude. Selected Sketch 2" 11,789 369x22
+#180 static_text "0 closed outlines, area 0 mm2" 1083,370 217x19
+FOLLOW
+#1cc static_text "Nothing selected" 11,789 108x22
+{"ok":1}
+quit confirmed for 69664

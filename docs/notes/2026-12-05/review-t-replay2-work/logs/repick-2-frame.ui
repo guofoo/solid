@@ -1,0 +1,10 @@
+#1cc static_text "Point on: Point 4, Line 1" 11,789 148x22
+#128 static_text "Under-constrained: 1 degree of freedom" 1083,208 224x41
+#180 static_text "1 closed outline, area 28.274 mm2" 1083,459 217x19
+#1cc static_text "Pick the replacement support edge." 11,789 220x22
+#128 static_text "Under-constrained: 1 degree of freedom" 1083,208 224x41
+#180 static_text "1 closed outline, area 28.274 mm2" 1083,459 217x19
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/repick-2-frame-replace.png","w":0,"sz":[1320,820],"capture_ms":14.025,"encode_ms":18.999,"capture_kind":"pixels","frame":21,"patch":0}
+
+{"ok":1}
+quit confirmed for 28004

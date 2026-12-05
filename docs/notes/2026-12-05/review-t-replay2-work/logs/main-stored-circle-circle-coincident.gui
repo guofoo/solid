@@ -1,0 +1,7 @@
+  #180 static_text "about 39.25 x 25.75 x 6.25 mm, about 4149 mm3" 1083,416 217x38
+  #18a static_text "approximate: the sketch outlines touch or cross" 1083,526 217x38
+#1cc static_text "Pick: click an outline to edit it" 11,789 183x22
+#128 static_text "Under-constrained: 6 degrees of freedom" 1083,208 224x41
+#180 static_text "2 closed outlines, area 663.907 mm2" 1083,425 217x38
+{"ok":1}
+quit confirmed for 49368

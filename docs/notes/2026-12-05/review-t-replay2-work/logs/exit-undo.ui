@@ -1,0 +1,10 @@
+AFTER EXIT
+#1cc static_text "Sketch 1 is as it was opened. Nothing to undo. Click a piece to trim." 11,789 408x22
+#128 static_text "Under-constrained: 8 degrees of freedom. The outline is open at 8 points" 1083,208 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,556 217x19
+NEXT CLICK
+#1cc static_text "Trimmed Line 1 between its end and Line 4. Removed Pattern X: Points 1 and 3, 0 mm (it named a point the trim removed); Pattern Y: Points 1 and 3, 18 mm (it named a point the trim removed); Pattern X: Points 1 and 5, 0 mm (it named a point the trim removed); Pattern Y: Points 1 and 5, 36 mm (it named a point the trim removed). Sketch Row 1 is no longer a row that can be edited: its ties no longer fully place Line 1, Line 2 and Line 3. Click the next piece to trim." 11,789 1309x22
+#128 static_text "Under-constrained: 11 degrees of freedom. The outline is open at 8 points" 1083,208 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,472 217x19
+{"ok":1}
+quit confirmed for 55223

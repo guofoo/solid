@@ -3,7 +3,7 @@
 For reviewer T (the same Codex session that wrote review T and its replay). Your replay
 held `trim2` ("Hold merge. Trim can remove a surviving Tangent or cut the wrong line,
 and a saved Tangent can span a 4 mm gap."). The engineer has answered it and says
-"Can this be merged: @@VERDICT@@". You replay once more, read-only as before: you fix
+"Can this be merged: Yes". You replay once more, read-only as before: you fix
 nothing and commit nothing.
 
 - The rulings this round was held to (F to K, written from your replay):
@@ -15,7 +15,7 @@ nothing and commit nothing.
   /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT . Put this replay's
   work in `replay2/` there.
 - Your worktree /Users/edwardtan/git/solid-new/.worktrees/reviewB : first
-  `git checkout --detach @@HEAD@@` there (the round is the commits after `2551aba9`;
+  `git checkout --detach 64ba9e22` there (the round is the commits after `2551aba9`;
   `main` is merged in, with the large change to how tools hold their picks and the
   kernel's repair), then build
   (`CARGO_BUILD_JOBS=6 cargo build --release --offline -p solid -p solid-remote-client`).
@@ -53,6 +53,11 @@ your report, so say plainly which findings are of that class and which are small
      relation whole again), Save and reopen in between.
    - A file holding a Tangent at a point that is not held, written by hand: what the
      reader does, and whether the file on disk is unchanged until the person saves.
+     The engineer says such a file opens as the plain Tangent with a note, and is
+     refused as damaged where the plain Tangent cannot hold (your `round-gap`): the
+     words, and the bytes on disk after the refusal.
+   - "Ø6 is refused" in your round case: in what words, and what the frozen build of
+     `main` says of the same sketch with a plain Tangent.
    - With F taken out in a private copy: how many cells fail (the engineer's figure
      is in the hand-back).
 4. **G, one function decides a relation's fate at a cut, with no catch-all.** Read it:
@@ -63,7 +68,11 @@ your report, so say plainly which findings are of that class and which are small
    two halves of one line). The Tangent at a point's arm taken out: the cells that fail.
 5. **H, Trim never makes a surviving curve less free.** Your case of the two lines.
    Read the test of "already true by the sketch's relations": is it the solver's own
-   redundancy answer, or a second opinion written for Trim? Then the neighbours that
+   redundancy answer (the engineer: the freedoms unchanged, or named redundant), or a
+   second opinion written for Trim? What Trim writes between two pieces (a line: both
+   ends Point on the piece kept; a Horizontal or Vertical line: the same relation and
+   one end Point on; a round: a shared centre with Equal or a shared end): does a
+   sketch cut and saved by the last round's build still read as pieces? Then the neighbours that
    are nearly pieces: a line Collinear by relation and not by an earlier Trim; a line
    made collinear by two Point on relations; an arc on the same circle as the arc
    that goes (Concentric and Equal; Concentric alone); the two pieces of an earlier

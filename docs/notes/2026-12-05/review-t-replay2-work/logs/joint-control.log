@@ -1,0 +1,66 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: function `cv` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:7:4
+  |
+7 | fn cv(d:&Document,s:u64,k:u32)->Curve{d.sketch_geometry(s).unwrap().curves.into_iter().find(|r|r.0==k).unwrap().1}
+  |    ^^
+
+warning: function `pt` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:8:4
+  |
+8 | fn pt(d:&Document,s:u64,p:u32)->P2{d.sketch_state(s).unwrap().points.iter().find(|r|r.0==p).unwrap().1}
+  |    ^^
+
+warning: function `save` is never used
+  --> crates/model/tests/replay_edges_helpers.inc:10:4
+   |
+10 | fn save(d:&mut Document,name:&str){d.save(&out().join(format!("{name}.solid"))).unwrap();}
+   |    ^^^^
+
+warning: `solid-model` (test "review_joint") generated 8 warnings (run `cargo fix --test "review_joint" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 22.05s
+     Running tests/review_joint.rs (target/release/build/solid-model/ab68cecc06fee65c/out/review_joint-ab68cecc06fee65c)
+
+running 1 test
+JOINT joint-window-saved DOF 8 red [2] points [(1, [-8.0, 17.0]), (2, [0.0, 10.0]), (3, [0.0, 0.0]), (5, [12.0, 10.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 10.0 }), (3, Line { a: 2, b: 5 })] relations [(1, PointOn(2, 2)), (2, Tangent(3, 2))]
+DRAG joint-window-saved fix=Ok([3, 4]) drag=Err("The drag could not reach a constrained position.") DOF 4 red [2] points [(1, [-8.0, 17.0]), (2, [0.0, 10.0]), (3, [0.0, 0.0]), (5, [12.0, 10.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 10.0 }), (3, Line { a: 2, b: 5 })] relations [(1, PointOn(2, 2)), (2, Tangent(3, 2)), (3, Fix(3)), (4, Fix(2))] []
+JOINT joint-remapped-control DOF 7 red [] points [(1, [-8.0, 17.0]), (2, [0.0, 10.0]), (3, [0.0, 0.0]), (5, [12.0, 10.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 10.0 }), (3, Line { a: 2, b: 5 })] relations [(1, PointOn(2, 2)), (2, TangentAt(3, 2, 2))]
+DRAG joint-remapped-control fix=Ok([3, 4]) drag=Ok(()) DOF 3 red [] points [(1, [-8.0, 17.0]), (2, [0.0, 10.0]), (3, [0.0, 0.0]), (5, [12.0, 10.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 10.0 }), (3, Line { a: 2, b: 5 })] relations [(1, PointOn(2, 2)), (2, TangentAt(3, 2, 2)), (3, Fix(3)), (4, Fix(2))] []
+test remapped ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

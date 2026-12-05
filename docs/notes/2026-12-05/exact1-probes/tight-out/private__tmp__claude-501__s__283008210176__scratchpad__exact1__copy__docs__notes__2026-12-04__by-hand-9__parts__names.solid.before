@@ -1,0 +1,28 @@
+{
+  "format": "solid-document",
+  "version": 27,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "part_name": "Part 2",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Cylinder 1",
+      "part_number": 3,
+      "shape": {"type": "cylinder", "radius": 15.0, "height": 40.0},
+      "position": [55.0, 20.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

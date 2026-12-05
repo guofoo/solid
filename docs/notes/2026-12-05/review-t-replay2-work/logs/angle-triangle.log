@@ -1,0 +1,53 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `Constraint::*`
+ --> crates/model/tests/replay_edges_helpers.inc:1:66
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                                                  ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: function `pt` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:8:4
+  |
+8 | fn pt(d:&Document,s:u64,p:u32)->P2{d.sketch_state(s).unwrap().points.iter().find(|r|r.0==p).unwrap().1}
+  |    ^^
+
+warning: `solid-model` (test "review_angle_triangle") generated 6 warnings (run `cargo fix --test "review_angle_triangle" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.68s
+     Running tests/review_angle_triangle.rs (target/release/build/solid-model/ab49dbcd2ed956ef/out/review_angle_triangle-ab49dbcd2ed956ef)
+
+running 1 test
+PATH Ok([4, 5])
+BEFORE extrude=Some(2) Ok(())
+AFTER Ok("Trimmed Line 1 between its end and Line 2 and Line 4. Removed Point on: Point 3, Line 1 (Line 1 went whole, and Line 2 holds what was true of both); Point on: Point 4, Line 1 (Line 1 went whole, and Line 2 holds what was true of both).") buildable=Ok(()) DOF 5 red [] points [(2, [60.218219802176705, 3.837159746195029e-9]), (3, [-30.2182198021767, -3.837159746195029e-9]), (5, [25.0, 10.0]), (6, [30.0, 18.660254037844386]), (7, [15.0, 5.0])] curves [(2, Line { a: 3, b: 2 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 2, b: 7 }), (5, Line { a: 7, b: 3 })] relations [(1, Fix(5)), (2, Fix(6)), (5, Angle(2, 3, 60.0))]
+test angle_body ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

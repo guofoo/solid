@@ -1,0 +1,10 @@
+r17.125: Selected Fillet 1 | 127.125 x 16 x 34.25 mm, volume 34153 mm3 | area 9770.67 mm2, centre (32.15, 0.01, 0)
+r17.125: exit 0
+r17.25: Selected Fillet 1 | 127.25 x 16 x 34.5 mm, volume 34418 mm3 | area 9818.91 mm2, centre (31.98, 0.01, 0)
+r17.25: exit 0
+r17.375: Selected Fillet 1 | 127.375 x 16 x 34.75 mm, volume 34684 mm3 | area 9867.27 mm2, centre (31.82, 0.01, 0)
+r17.375: exit 0
+r17.5: Selected Fillet 1 | 127.5 x 16 x 35 mm, volume 34951 mm3 | area 9915.74 mm2, centre (31.66, 0.01, 0)
+r17.5: exit 0
+r18: Selected Fillet 1 | 128 x 16 x 36 mm, volume 36033 mm3 | area 10110.77 mm2, centre (31.02, 0.01, 0)
+r18: exit 0
