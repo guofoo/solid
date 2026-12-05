@@ -318,9 +318,15 @@ impl State {
         }
         // While a Fillet's edges are changed, its row stays the one marked.
         if let Some(edit) = &self.edge_edit { return vec![(edit.id, false)]; }
-        let mut rows: Vec<_> = self.selection.iter().filter(|id| !self.picks.iter().any(|p| p.body == **id))
-            .map(|id| (*id, self.headings.contains(id))).collect();
-        for pick in &self.picks {
+        self.lit_by(&self.selection, &self.picks, &self.headings)
+    }
+
+    /// The rows the tree lights for a selection: a picked face or edge lights the feature that
+    /// made it, and its body's row is not lit for it.
+    pub(crate) fn lit_by(&self, selection: &[ItemId], picks: &[crate::PickedPart], headings: &std::collections::HashSet<ItemId>) -> Vec<(ItemId, bool)> {
+        let mut rows: Vec<_> = selection.iter().filter(|id| !picks.iter().any(|p| p.body == **id))
+            .map(|id| (*id, headings.contains(id))).collect();
+        for pick in picks {
             let owner = self.picked_delete_row(pick);
             let row = match owner.and_then(|id| self.doc.item(id)) {
                 Some(item) if !matches!(item.kind, Kind::Imported(_)) => (item.id, false),

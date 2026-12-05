@@ -471,6 +471,7 @@ impl State {
     }
 
     pub(crate) fn feature_pick_message(&self, message: String) -> String {
+        let message = self.held_words(message);
         if let Some(pick) = self.feature_pick {
             format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(self))
         } else {

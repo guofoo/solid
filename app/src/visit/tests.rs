@@ -170,9 +170,27 @@ fn end(cx: &mut Cx, app: &mut App, end: End) {
     }
 }
 
-/// What the person sees selected, measured on the window: the rows the status names, the rows the
-/// tree draws lit, the row Properties shows and, with no tool open, the rows Delete would remove.
-/// M1 was a state where they disagree. Err names the disagreement.
+/// The rows the open tool holds as its picks: what the tree lights beyond what it lit for the
+/// selection the tool opened with. None are held with no tool open.
+fn held(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
+    let Some(visit) = &app.s.visit else { return Vec::new() };
+    let before = app.s.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+    let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !before.contains(row)).collect()
+}
+
+/// What the screen shows selected, less what a tool holds: what Delete must act on.
+fn shown_selection(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
+    let held = held(cx, app);
+    let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !held.contains(row)).collect()
+}
+
+/// What the person sees selected, measured on the window, at every step whether a tool is open
+/// or not (review M, M1 and V1): the rows the status names, the rows the tree draws lit, the row
+/// Properties shows, and the rows Delete and Shift+Delete would act on (asked of the state as
+/// Delete would end the open visit, without pressing it). A pick a tool holds is lit and said
+/// "Picked", and Delete never acts on it. Err names the disagreement.
 fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
     // While Delete asks, the tree lights what would go and the status asks.
     if app.s.delete_question.is_some() { return Ok(()); }
@@ -180,39 +198,42 @@ fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
     let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
     let names: Vec<_> = lit.iter().map(|row| row.name.clone()).collect();
     let props = app.ui.view(cx, ids!(props)).visible().then(|| app.ui.text_input(cx, ids!(name)).text());
+    let held = held(cx, app);
+    let shown = shown_selection(cx, app);
     let picks = !app.s.picks.is_empty();
-    let said = if status.starts_with("Nothing selected") { Some(None) } else {
-        status.strip_prefix("Selected ").map(|rest| Some(rest.split(". ").next().unwrap().trim_end_matches('.').to_string()))
-    };
-    let disagree = |what: &str| Err(format!("{what}: status {status:?}, tree lights {names:?}, Properties {props:?}, selection {:?}", app.s.selection));
-    // A face or an edge picked lights the feature that made it, and Properties shows its body;
-    // while a tool is open its picks are in the selection (the one set, a known debt). Then the
-    // status's words and Properties are not compared row by row; Delete still is, with no tool.
-    match &said {
-        Some(None) if !lit.is_empty() => return disagree("the status says nothing is selected"),
-        _ if picks => {}
-        Some(Some(words)) => match words.strip_suffix(" objects").and_then(|n| n.parse::<usize>().ok()) {
+    let disagree = |what: &str| Err(format!("{what}: status {status:?}, tree lights {names:?}, Properties {props:?}, held {held:?}, selection {:?}", app.s.selection));
+    if status.starts_with("Nothing selected") && !lit.is_empty() { return disagree("the status says nothing is selected"); }
+    if let Some(rest) = status.strip_prefix("Selected ") {
+        let words = rest.split(". ").next().unwrap().trim_end_matches('.').to_string();
+        if !held.is_empty() { return disagree("a tool's pick is said to be selected"); }
+        match words.strip_suffix(" objects").and_then(|n| n.parse::<usize>().ok()) {
             Some(count) if count != lit.len() => return disagree("the status counts other rows"),
+            // A face or an edge is named by its words; the tree lights the feature that made it.
             None if !picks && names != [words.clone()] => return disagree("the status names another row"),
+            None if picks && lit.is_empty() => return disagree("the status names a face the tree does not light"),
             _ => {}
-        },
-        _ => {}
-    }
-    match (names.as_slice(), &props) {
-        _ if picks => {}
-        ([one], Some(shown)) if one != shown => return disagree("Properties shows another row"),
-        ([] | [_, _, ..], Some(_)) => return disagree("Properties shows a row the tree does not light alone"),
-        _ => {}
-    }
-    if app.s.visit.is_none() {
-        let mut targets = app.s.delete_targets().unwrap_or_default();
-        let mut lit_ids: Vec<_> = lit.iter().map(|row| row.id).collect();
-        targets.sort();
-        lit_ids.sort();
-        lit_ids.dedup();
-        if targets != lit_ids {
-            return disagree(&format!("Delete would remove rows {targets:?}, the tree lights {lit_ids:?}"));
         }
+    }
+    if let Some(shown_name) = &props {
+        if names.len() != 1 || &names[0] != shown_name { return disagree("Properties shows a row the tree does not light alone"); }
+    }
+    let mut want: Vec<_> = shown.iter().map(|&(id, _)| id).collect();
+    want.sort();
+    want.dedup();
+    let mut delete = app.s.delete_preview(false);
+    delete.sort();
+    delete.dedup();
+    if delete != want {
+        return disagree(&format!("Delete would act on rows {delete:?}, the screen shows {want:?} selected"));
+    }
+    let mut parts: Vec<_> = want.iter().filter_map(|&id| crate::combine::root_of(&app.s.doc, id).map(|root| root.id)).collect();
+    parts.sort();
+    parts.dedup();
+    let mut whole = app.s.delete_preview(true);
+    whole.sort();
+    whole.dedup();
+    if whole != parts {
+        return disagree(&format!("Shift+Delete would remove parts {whole:?}, the screen shows parts {parts:?}"));
     }
     Ok(())
 }
@@ -467,21 +488,16 @@ fn leave(cx: &mut Cx, app: &mut App, tool: Tool, exit: Exit) {
     }
 }
 
-/// The same document, the control selected by the person, the exit if it is an edit of its own
-/// (a press the tool does not take: that press), then Delete or Shift+Delete: no tool in between.
-/// `escape`: the visit had ended before the exit (the worker refused), so Escape or Cancel was the
-/// person's own Escape, which selects nothing.
-fn expected(control: Control, exit: Exit, pressed_with: Option<Pressed>, last: End, escape: bool) -> String {
-    let (mut cx, mut app, f) = fixture();
-    select_control(&mut cx, &mut app, &f, control);
-    if escape { key(&mut cx, &mut app, KeyCode::Escape, false); }
-    match exit {
-        Exit::Undo => { app.command(&mut cx, Command::Undo); }
-        Exit::Redo => { app.command(&mut cx, Command::Redo); }
-        Exit::Delete => end(&mut cx, &mut app, End::Delete),
-        _ => {}
+/// The document as the exit left it (`saved`, the exit's own edit included: Undo, Redo, Delete),
+/// with no tool open: the rows the screen showed selected pressed in the tree (the first plainly,
+/// the others added), then Delete or Shift+Delete.
+fn expected(saved: &str, shown: &[(ItemId, bool)], last: End) -> String {
+    let (mut cx, mut app, _) = fixture();
+    app.s.doc = Document::from_json(saved).unwrap();
+    app.refresh_panels(&mut cx);
+    for (i, &(id, heading)) in shown.iter().enumerate() {
+        app.pick_tree_row(&mut cx, id, heading, i > 0, false);
     }
-    if let Some(what) = pressed_with { press(&mut cx, &mut app, what); }
     end(&mut cx, &mut app, last);
     app.s.doc.to_json()
 }
@@ -506,17 +522,8 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
                   };
                   for &last in ends(exit) {
                     cells += 1;
-                    // A press the tool takes is its pick: Delete removes what the person selected
-                    // before the tool. One it does not take is the person's: Delete removes it.
-                    let theirs = pressed_with.filter(|&(kind, _)| !takes(tool, stage, kind)).map(|(_, what)| what);
-                    // A build the worker refused has ended the visit: Escape is then the person's.
-                    let escape = stage == Stage::WorkerRefused && matches!(exit, Exit::Escape | Exit::Cancel);
-                    let want = if replaces(exit) { String::new() } else {
-                        oracle.entry((format!("{control:?}"), format!("{exit:?}"), format!("{theirs:?}"), format!("{last:?}"), escape))
-                            .or_insert_with(|| expected(control, exit, theirs, last, escape)).clone()
-                    };
                     let cell = format!("{tool:?} / {stage:?} / {exit:?} / {last:?} / control {control:?}");
-                    // The invariant, after every step of the walk.
+                    // The invariant, after every step of the walk, with a tool open too.
                     let check = |cx: &mut Cx, app: &mut App, step: &str, failures: &mut Vec<String>| {
                         if let Err(why) = agree(cx, app) { failures.push(format!("{cell}: after {step}, {why}")); }
                     };
@@ -536,22 +543,39 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
                         None => leave(&mut cx, &mut app, tool, exit),
                     }
                     check(&mut cx, &mut app, "the exit", &mut failures);
-                    // A document replaced: Delete removes nothing of the new one.
+                    // From the lists: a press the tool takes leaves it open; a row or a heading
+                    // it does not take is then the one row the tree lights.
+                    if let Some((kind, what)) = pressed_with {
+                        let lit = app.ui.object_list(&cx, ids!(object_list)).lit_rows();
+                        let lit: Vec<_> = lit.iter().map(|row| (row.id, row.heading)).collect();
+                        let taken = takes(tool, stage, kind);
+                        if taken && app.s.visit.is_none() {
+                            failures.push(format!("{cell}: the tool did not take the press"));
+                        }
+                        match what {
+                            Pressed::Row(id) if !taken && lit != [(id, false)] => failures.push(format!("{cell}: the row pressed is not what is lit: {lit:?}")),
+                            Pressed::Heading(id) if !taken && lit != [(id, true)] => failures.push(format!("{cell}: the heading pressed is not what is lit: {lit:?}")),
+                            _ => {}
+                        }
+                    }
+                    // What Delete must act on: what the screen shows selected now, less what the
+                    // open tool holds as its picks.
+                    let shown = shown_selection(&mut cx, &mut app);
+                    // A document replaced: nothing is selected, and Delete removes nothing of it.
                     let want = if replaces(exit) {
                         assert_ne!(app.s.doc.identity(), first, "{tool:?} {exit:?}: the document was not replaced");
+                        if !shown.is_empty() { failures.push(format!("{cell}: rows lit in the new document: {shown:?}")); }
                         app.s.doc.to_json()
-                    } else { want };
-                    // Plane opens a visit of its own; every other exit leaves no visit open. A
-                    // press the tool takes leaves it open, and Delete ends it.
-                    let open_after = app.s.visit.is_some() && exit != Exit::Plane && pressed_with.is_none();
+                    } else {
+                        let saved = app.s.doc.to_json();
+                        oracle.entry((saved.clone(), shown.clone(), format!("{last:?}"))).or_insert_with(|| expected(&saved, &shown, last)).clone()
+                    };
                     end(&mut cx, &mut app, last);
                     check(&mut cx, &mut app, "Delete", &mut failures);
-                    if open_after || pressed_with.is_some() && app.s.visit.is_some() {
-                        failures.push(format!("{cell}: the visit did not end"));
-                    }
+                    if app.s.visit.is_some() { failures.push(format!("{cell}: the visit did not end")); }
                     if app.s.doc.to_json() != want {
                         let names = |text: &str| Document::from_json(text).unwrap().items().iter().map(|i| i.name.clone()).collect::<Vec<_>>();
-                        failures.push(format!("{cell}: rows {:?}, expected {:?}", names(&app.s.doc.to_json()), names(&want)));
+                        failures.push(format!("{cell}: rows {:?}, expected {:?} (the screen showed {shown:?})", names(&app.s.doc.to_json()), names(&want)));
                     }
                   }
                 }

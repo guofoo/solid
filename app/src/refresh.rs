@@ -306,8 +306,10 @@ impl App {
             || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {
-            s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
+        // Properties shows the one row the tree lights: a picked face's feature, not its body.
+        let lit = s.tree_selection();
+        let single = if lit.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {
+            s.doc.item(lit[0].0).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
             None
         };

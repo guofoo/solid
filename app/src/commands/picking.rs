@@ -159,7 +159,15 @@ impl App {
         // The record is taken before the tool clears the face picked first: leaving the tool
         // puts that face back, and Delete then removes what the tree lights.
         self.begin_visit(false);
-        if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
+        // A face or an edge picked before is not a finish's input (it picks edges, or faces to
+        // leave open, from here on): the tool starts with nothing selected, and the row that was
+        // there for the face is not left lit to be filleted whole (review V3).
+        if matches!(tool, FeaturePicker::Finish(_)) && !self.s.picks.is_empty() {
+            self.s.picks.clear();
+            self.s.selection.clear();
+            self.s.part_owners.clear();
+            self.s.headings.clear();
+        }
         if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();

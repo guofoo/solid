@@ -174,13 +174,19 @@ impl State {
 
     /// What the window saw of the selection; the document says which rows Delete acts on (N-097).
     pub(super) fn delete_targets(&self) -> Result<Vec<ItemId>, &'static str> {
-        let choices: Vec<_> = self.selection.iter().map(|&row| {
-            let body = if self.repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
+        self.delete_targets_of(&self.selection, &self.picks, &self.part_owners, self.repair_view)
+    }
+
+    /// Delete's rows for a selection, as `delete_targets` reads the one standing.
+    pub(crate) fn delete_targets_of(&self, selection: &[ItemId], picks: &[PickedPart],
+        part_owners: &std::collections::HashSet<ItemId>, repair_view: Option<ItemId>) -> Result<Vec<ItemId>, &'static str> {
+        let choices: Vec<_> = selection.iter().map(|&row| {
+            let body = if repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
             solid_model::DeleteChoice {
                 row,
-                part_in_view: self.part_owners.contains(&row),
+                part_in_view: part_owners.contains(&row),
                 unmapped: self.unmapped_view_rows.contains(&row),
-                picked: self.picks.iter().filter(|hit| hit.body == body).map(|hit| self.picked_delete_row(hit)).collect(),
+                picked: picks.iter().filter(|hit| hit.body == body).map(|hit| self.picked_delete_row(hit)).collect(),
             }
         }).collect();
         self.doc.delete_rows_of(&choices)

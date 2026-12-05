@@ -289,6 +289,7 @@ impl App {
                 None => self.refuse_plane_pick(cx, before, waiting),
             }
         } else {
+            let picked = self.s.held_words(picked);
             self.status(cx, &format!("{picked}. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face"));
             self.document_changed(cx);
         }
