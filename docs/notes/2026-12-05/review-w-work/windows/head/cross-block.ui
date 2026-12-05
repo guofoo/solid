@@ -1,0 +1,110 @@
+#47 window "cross-block.solid - Solid" 0,0 1320x820
+  #4f static_text "cross-block.solid - Solid [remote]" offscreen
+  #5b menu_bar
+  #5e button "New" focusable 4,3 28x34 [focus,press]
+  #5f button "Open" focusable 32,3 33x34 [focus,press]
+  #60 button "Recent" focusable 64,3 42x34 [focus,press]
+  #61 button "Import STEP" focusable 107,3 75x34 [focus,press]
+  #62 button "Save" focusable 181,3 29x34 [focus,press]
+  #63 button "Save As" focusable 211,3 47x34 [focus,press]
+  #64 button "Export STL" focusable 258,3 64x34 [focus,press]
+  #65 button "Export STEP" focusable 322,3 73x34 [focus,press]
+  #67 button "Undo" focusable 397,3 34x34 [focus,press]
+  #68 button "Redo" focusable 432,3 34x34 [focus,press]
+  #6a button "Select" focusable 468,3 40x34 [focus,press]
+  #6b button "Move" focusable 508,3 35x34 [focus,press]
+  #6c button "Rotate" focusable 543,3 42x34 [focus,press]
+  #6d button "Measure" focusable 584,3 53x34 [focus,press]
+  #6f button "Duplicate" focusable 641,3 59x34 [focus,press]
+  #70 button "Delete" focusable 699,3 42x34 [focus,press]
+  #72 button "Fit" focusable 760,3 20x34 [focus,press]
+  #73 button "Front" focusable 780,3 34x34 [focus,press]
+  #74 button "Back" focusable 815,3 32x34 [focus,press]
+  #75 button "Top" focusable 847,3 25x34 [focus,press]
+  #76 button "Bottom" focusable 872,3 47x34 [focus,press]
+  #77 button "Right" focusable 919,3 34x34 [focus,press]
+  #78 button "Left" focusable 953,3 26x34 [focus,press]
+  #79 button "Iso" focusable 979,3 22x34 [focus,press]
+  #7a button "Perspective" focusable 1001,3 71x34 [focus,press]
+  #7b button "Section" focusable 1072,3 47x34 [focus,press]
+  #7c button "Shaded Edges" focusable 1119,3 85x34 [focus,press]
+  #7d button "Shaded" focusable 1204,3 47x34 [focus,press]
+  #7e button "Wireframe" focusable 1252,3 64x34 [focus,press]
+  #85 button "Box" focusable 8,43 28x34 [focus,press]
+  #86 button "Cylinder" focusable 38,43 54x34 [focus,press]
+  #87 button "Sphere" focusable 93,43 47x34 [focus,press]
+  #88 button "Cone" focusable 142,43 35x34 [focus,press]
+  #89 button "Torus" focusable 179,43 38x34 [focus,press]
+  #8b button "Sketch Front" focusable 230,43 79x34 [focus,press]
+  #8c button "Sketch Top" focusable 311,43 69x34 [focus,press]
+  #8d button "Sketch Right" focusable 382,43 78x34 [focus,press]
+  #8e button "Sketch on Face" focusable 462,43 92x34 [focus,press]
+  #8f button "Edit Sketch" focusable 556,43 71x34 [focus,press]
+  #90 button "Rib" focusable 629,43 25x34 [focus,press]
+  #92 button "Extrude" focusable 8,83 51x34 [focus,press]
+  #93 button "Extrude Cut" focusable 61,83 74x34 [focus,press]
+  #94 button "Revolve" focusable 137,83 51x34 [focus,press]
+  #95 button "Revolve Cut" focusable 190,83 74x34 [focus,press]
+  #96 button "Sweep" focusable 265,83 45x34 [focus,press]
+  #97 button "Loft" focusable 312,83 28x34 [focus,press]
+  #99 button "Fillet" focusable 353,83 35x34 [focus,press]
+  #9a button "Chamfer" focusable 390,83 55x34 [focus,press]
+  #9b button "Shell" focusable 447,83 35x34 [focus,press]
+  #9c button "Hole" focusable 483,83 33x34 [focus,press]
+  #9d button "Linear Pattern" focusable 518,83 87x34 [focus,press]
+  #9e button "Circular Pattern" focusable 607,83 96x34 [focus,press]
+  #9f button "Mirror" focusable 705,83 41x34 [focus,press]
+  #a1 button "Union" focusable 759,83 40x34 [focus,press]
+  #a2 button "Cut" focusable 800,83 26x34 [focus,press]
+  #a3 button "Intersect" focusable 828,83 59x34 [focus,press]
+  #a4 button "Plane" focusable 889,83 38x34 [focus,press]
+  #1cc static_text "Selected Feature 4" 11,789 120x22
+  #1d3 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 929,789 380x22
+  #f5 static_text "Objects" 13,132 53x30
+  #fa button "Roll Back" focusable 4,750 68x22 [focus,press]
+  #f7 list 0/5 0,171 230x572 [scroll_into_view,scroll]
+    #1e5 check_box on focusable 6,180 12x12 [focus,toggle]
+    #1e8 button "Part 1" focusable 54,176 170x23 [focus,press]
+    #1f4 button "Feature 1" focusable 70,206 154x23 [focus,press]
+    #224 button "Feature 4" focusable 70,236 154x23 [focus,press]
+    #20c button "Feature 2" focusable 86,266 138x23 [focus,press]
+    #218 button "Feature 3" focusable 86,296 138x23 [focus,press]
+  #100 static_text "Properties" 1083,132 71x30
+  #138 static_text "Name" 1083,174 62x22
+  #139 text_field ="Feature 4" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]
+  #13f static_text "Cut of 3 bodies" 1083,214 224x30
+  #180 static_text "40 x 30 x 40 mm, volume 45317.534 mm3" 1083,254 217x38
+  #182 scroll_bar 0/0..2.2 vertical 1290,254 10x36 [set_value,scroll]
+  #183 static_text "Mass 45.318 g" 1083,296 214x20
+  #185 static_text "area 9240.478 mm2, centre (0, 0, -0.027)" 1083,322 217x38
+  #187 scroll_bar 0/0..2.2 vertical 1290,322 10x36 [set_value,scroll]
+  #18a static_text 1083,364 217x19
+  #18f static_text "Part 1 position (mm)" 1083,450 224x30
+  #191 static_text "X" 1083,490 62x22
+  #192 text_field ="0" focusable,editable 1154,490 156x22 [focus,set_value,set_text_selection,replace_text]
+  #195 static_text "Y" 1083,522 62x22
+  #196 text_field ="0" focusable,editable 1154,522 156x22 [focus,set_value,set_text_selection,replace_text]
+  #199 static_text "Z" 1083,554 62x22
+  #19a text_field ="0" focusable,editable 1154,554 156x22 [focus,set_value,set_text_selection,replace_text]
+  #19c static_text "Rotation (degrees)" 1083,594 120x30
+  #19e static_text "X" 1083,634 62x22
+  #19f text_field ="0" focusable,editable 1154,634 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1a2 static_text "Y" 1083,666 62x22
+  #1a3 text_field ="0" focusable,editable 1154,666 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1a6 static_text "Z" 1083,698 62x22
+  #1a7 text_field ="0" focusable,editable 1154,698 156x22 [focus,set_value,set_text_selection,replace_text]
+  #1aa static_text "Density (g/cm³)" 1083,730 99x22
+  #1ab text_field ="1" focusable,editable 1191,730 119x22 [focus,set_value,set_text_selection,replace_text]
+  #1ad static_text "Feature 4's density. First body: Feature 1" 1083,762 224x17
+  #1ae static_text "Colour" offscreen
+  #1b0 button focusable,offscreen [focus,press]
+  #1b1 button focusable,offscreen [focus,press]
+  #1b2 button focusable,offscreen [focus,press]
+  #1b3 button focusable,offscreen [focus,press]
+  #1b4 button focusable,offscreen [focus,press]
+  #1b5 button focusable,offscreen [focus,press]
+  #1b6 button focusable,offscreen [focus,press]
+  #1b7 button focusable,offscreen [focus,press]
+  #1b9 scroll_bar 0/0..117.2 vertical 1310,124 10x652 [set_value,scroll]
+  #fd canvas "3D view" 231,121 838x658
+-- 109 shown of 109 nodes

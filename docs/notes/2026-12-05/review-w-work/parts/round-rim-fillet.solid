@@ -1,0 +1,65 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Feature 1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "cylinder",
+        "radius": 10,
+        "height": 20
+      }
+    },
+    {
+      "id": 2,
+      "name": "Feature 2",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "fillet": {
+        "source": 1,
+        "radius": 2,
+        "edges": [
+          [
+            10,
+            10,
+            0
+          ]
+        ]
+      },
+      "suppressed": false
+    }
+  ]
+}

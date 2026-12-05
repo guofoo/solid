@@ -1,0 +1,10 @@
+--- 7ec093a2/crates/engine/src/digits.rs
++++ copy/crates/engine/src/digits.rs
+@@ -222,6 +222,7 @@
+             return None;
+         }
+         let kernel = (mesh.volume_error()?, mesh.area_error()?);
++        eprintln!("REVIEW_FIRST raw_v={} raw_error={} raw_a={} raw_aerr={} kernel_v={} kernel_bound={} nodes={} moved={} residual={}",m.volume,m.volume_error,m.area,m.area_error,mesh.volume,kernel.0,m.nodes,m.moved,m.residual);
+         let apart = |ours: f64, error: f64, theirs: f64, their_error: f64| {
+             let d = (ours - theirs).abs();
+             if d > error + their_error { d } else { error }

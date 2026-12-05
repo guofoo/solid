@@ -1,0 +1,16 @@
+cap Hole 2 ['#2b8 static_text "checking exact geometry: the exact body is still being built" 69,684 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,684 217x38', '#180 static_text "100 x 38 x 100 mm, volume 85877.942 mm3" 1083,574 217x38 | #185 static_text "area 24683.324 mm2, centre (-0.029, 11.864, 0)" 1083,642 217x38']
+CPU at final cap 0:26.62
+quit/pgrep 82124 0
+quit/pgrep 85281 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 51, in <module>
+    for arg in sys.argv[2:]:
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 29, in run
+    wait('tree button '+name,lambda:rc('ui').stdout,lambda s:any(z==name or z.startswith(name+' (') for z in re.findall(r'button "([^"]+)"',s)))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 23, in wait
+    if p.poll() is not None:raise RuntimeError('exited '+str(p.returncode)+' during '+what+' '+logfile.read_text()[-400:])
+RuntimeError: exited 0 during tree button Hole 1 ed; the exact build goes on
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/cx_api.rs:1661:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/os/hal/event_loop.rs:575:17 - hal: the app quit
+

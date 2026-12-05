@@ -1,0 +1,6 @@
+sphere-plane-x10 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 22 x 24 x 24 mm, about 7100 mm3" 1083,254 217x38 | #185 static_text "about 1800 mm2, centre (-0.2, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "22 x 24 x 24 mm, volume 7095.811 mm3" 1083,254 217x38 | #185 static_text "area 1796.991 mm2, centre (-0.214, 0, 0)" 1083,322 217x38']
+CPU at final sphere-plane-x10 0:25.27
+quit/pgrep 60185 0
+sphere-plane-z3 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 15 mm, about 4950 mm3" 1083,254 217x38 | #185 static_text "about 1550 mm2, centre (0, 0, -2.9) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 15 mm, volume 4948.008 mm3" 1083,254 217x38 | #185 static_text "area 1555.088 mm2, centre (0, 0, -2.893)" 1083,322 217x38']
+CPU at final sphere-plane-z3 0:25.27
+quit/pgrep 66708 0

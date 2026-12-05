@@ -1,0 +1,25 @@
+ball-trim-pole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7150 mm3" 1083,254 217x38 | #185 static_text "about 1900 mm2, centre (0, -0.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 0 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final ball-trim-pole 0:37.38
+quit/pgrep 18416 0
+ball-trim-axial Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7090 mm3" 1083,254 217x38 | #185 static_text "about 1980 mm2, centre (-0.1, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 7092.2 mm3" 1083,254 217x38 | #185 static_text "area 1986.59 mm2, centre (-0.123, 0, 0)" 1083,322 217x38']
+CPU at final ball-trim-axial 0:27.56
+quit/pgrep 37028 0
+concentric-tools Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 30 x 200 x 30 mm, about 164300 mm3" 1083,254 217x38 | #185 static_text "about 31930 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "30 x 200 x 30 mm, volume 164292.037 mm3" 1083,254 217x38 | #185 static_text "area 31926.106 mm2, centre (0, 0, 0)" 1083,322 217x38']
+CPU at final concentric-tools 0:00.46
+quit/pgrep 41618 0
+wall-near-inside Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 22430 mm3" 1083,254 217x38 | #185 static_text "about 5670 mm2, centre (-1, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 20 x 30 mm, volume 22429.204 mm3" 1083,254 217x38 | #185 static_text "area 5670.439 mm2, centre (-1.051, 0, 0)" 1083,322 217x38']
+CPU at final wall-near-inside 0:00.37
+quit/pgrep 41756 0
+quit/pgrep 41846 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 53, in <module>
+    run(Path(file),feat)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 41, in run
+    finished=wait(name+' final body measurements',tree,lambda s:('mm, volume ' in s and 'volume about' not in s and 'checking exact geometry' not in s) or ('(approximate:' in s.lower() and 'checking exact geometry' not in s and 'mm, about ' in s))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/probes/window.py", line 23, in wait
+    if p.poll() is not None:raise RuntimeError('exited '+str(p.returncode)+' during '+what+' '+logfile.read_text()[-400:])
+RuntimeError: exited 0 during Feature 1 final body measurements 1/makepad-remote-41846.sock
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/cx_api.rs:1661:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/os/hal/event_loop.rs:575:17 - hal: the app quit
+

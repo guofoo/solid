@@ -1,0 +1,23 @@
+Hold — the exact window writes zero volume for a drilled ball, a centre outside a frustum, and a wrong last digit for crossed bores.
+
+Figures are kernel / new measure / independent reference. Volumes are in mm³.
+
+- **Wrong volume, drilled ball** — 7147.237500 / 128.537360 / 7147.237521. The window shows 0 mm³ and 0 g.
+- **Wrong centre, frustum** — 0.000000033 / 121.905043 / 0.000000033 mm. The window shows 100 mm on a body ending at 20 mm.
+- **Wrong volume, crossed bores** — 45350.055997 / 45350.051748 / 45350.056010. Main writes .06, head .05.
+- **Wrong digit, translated bore** — 23230.309800 / 23230.309463 / 23230.309800. Head writes .309.
+- **Wrong volume, overlapping tools** — 164292.036732 / 164292.036732 / 164291.976732.
+- **Wrong area, patterned holes** — 31926.105558 / 31926.105675 / 31926.109475 mm².
+- **Wrong volume, shallow step** — 18000 / 18000 / 17999.991.
+- **Wrong behaviour, corner notch** — 1000000.000350 on all three. The volume falls while the window says the cut removes no material.
+- **Wrong approximate bound, arc sweep** — triangles 1578.134807 / corrected 1582.156645 ±0.753007 / true 1579.136704.
+
+Across **208 constructed documents**, written bounds held for **173/184 exact** and **19/22 approximate** roots. Three roots were refused. The cap’s first raw bound missed its subsequent shift. Its full window bound and both head bounds cover the saved reference, **85877.94233713**.
+
+All 39 gate rows, 34 demos, 443 engine tests and 880 app tests passed. Four app tests were ignored. Five save/reopen checks preserved contents.
+
+Gate CPU was **295.6 s**, including **15.2 s** integrating. Head build / integral / main build CPU seconds were knob-hole 38.68/2.58/39.72, knob2 25.30/1.48/27.04, cover-fresh 22.83/1.27/17.81, cap 16.76/1.14/11.35 and cover 16.31/0.65/16.01.
+
+December 5, 2026, **02:18:56–03:33:52 PST**. Worktree clean.
+
+[/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/review-w.md](/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/review-w.md)

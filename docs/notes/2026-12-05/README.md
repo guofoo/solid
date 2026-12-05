@@ -224,3 +224,33 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Running beside it: `picks`' fourth message (Codex, since 02:46), review W of
   `measure` (Codex, since 02:18), `trim2`'s second round (Claude, since 01:31),
   review R of `holes6` (Claude, since 02:55). Five of five, two Codex and three Claude.
+
+## State at 03:41: review W holds `measure`; decision N-110; `fillet2` started
+
+- **Review W of `measure` (Codex, 02:18 to 03:33): Hold** (`review-w-measure.md`, with
+  208 documents, references and logs in `review-w-work/`). A ball with a drill through
+  it reads "volume 0 mm3, Mass 0 g" on the branch (the architect looked at the picture:
+  `review-w-work/ball-trim-pole.png`) and 7147.2 on `main`; a frustum's centre 100 mm
+  outside it; crossed bores 1e-5 off axis lose a hundredth `main` has right; 22 of 184
+  raw bounds and 11 written ones miss. Nothing lost: five save and reopen checks the
+  same. Its findings 5 to 7 are the kernel's fault 5 (on `main` too), 8 a sentence on
+  `main`, 9 the facets' estimator.
+- **Decision N-110** and `measure-round2-brief.md`: the new measure only refines the
+  kernel's figure (checked by the divergence theorem, and inside the kernel's interval,
+  or the window writes exactly what `main` writes); the review's documents become the
+  table; one more round, then shelved if a digit is wrong that `main` has right; and
+  neither `measure` nor `kernel1`'s second round holds the tag of v0.34.1.
+  **Not yet sent**: the measure's engineer (Claude `a8c16ad8c87e119dc`, worktree
+  `v019`) waits for a place.
+- **`fillet2` started at 03:38** (Codex, gpt-6.2-astra, worktree `audit`, branch
+  `fillet2` from `main`; the brief is `fillet2-brief.md`): the lever's fillet that
+  fails after a change of size, a fault on `main`.
+- **`trim2`'s second round is still running**: the "completed" of 03:3x was the
+  engineer waiting on its own tests; the branch is at `2551aba9` or later.
+- Five of five: Codex `picks` (fourth message, since 02:46) and `fillet2`; Claude
+  review R of `holes6` (since 02:55), `kernel1` on fault 5 (since 03:20), `trim2`
+  (since 01:31).
+- **Waiting for a place, in this order**: what a hand-back needs next (review R's
+  findings to the `holes6` engineer; the replays of `picks` and `trim2`); the
+  architect's check of the merged tree for `kernel1` at `1a534f7c`; `measure`'s
+  second round; then `edges2`, `delete4`, the viewport's guard.

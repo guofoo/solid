@@ -1,0 +1,12 @@
+million-radius-3.5 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 23230 mm3" 1083,254 217x38 | #185 static_text "about 5563 mm2, centre (999999.83, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 20 x 30 mm, volume 23230.309 mm3" 1083,254 217x38 | #185 static_text "area 5562.854 mm2, centre (999999.834, 0, 0)" 1083,322 217x38']
+CPU at final million-radius-3.5 0:00.35
+quit/pgrep 70422 0
+million-radius-3.25 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 23340 mm3" 1083,254 217x38 | #185 static_text "about 5542 mm2, centre (999999.86, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 20 x 30 mm, volume 23336.338 mm3" 1083,254 217x38 | #185 static_text "area 5542.041 mm2, centre (999999.858, 0, 0)" 1083,322 217x38']
+CPU at final million-radius-3.25 0:00.32
+quit/pgrep 70668 0
+million-radius-4.5 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 22730 mm3" 1083,254 217x38 | #185 static_text "about 5640 mm2, centre (999999.7, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 20 x 30 mm, volume 22727.66 mm3" 1083,254 217x38 | #185 static_text "area 5638.252 mm2, centre (999999.72, 0, 0)" 1083,322 217x38']
+CPU at final million-radius-4.5 0:00.37
+quit/pgrep 70797 0
+million-radius-1 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 23937 mm3" 1083,254 217x38 | #185 static_text "about 5319 mm2, centre (999999.987, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 20 x 30 mm, volume 23937.168 mm3" 1083,254 217x38 | #185 static_text "area 5319.38 mm2, centre (999999.987, 0, 0)" 1083,322 217x38']
+CPU at final million-radius-1 0:00.37
+quit/pgrep 70927 0

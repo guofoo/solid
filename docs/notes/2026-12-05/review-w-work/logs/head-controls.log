@@ -1,0 +1,21 @@
+arc-sweep-hole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,324 158x57 | #180 static_text "about 24 x 24 x 8 mm, about 1540 mm3" 1083,542 217x38 | #185 static_text "about 960 mm2, centre (13, 7.3, 0) (approximate)" 1083,610 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,652 217x38', '#180 static_text "about 24 x 24 x 8 mm, about 1540 mm3" 1083,542 217x38 | #185 static_text "about 960 mm2, centre (13, 7.3, 0) (approximate)" 1083,610 217x38']
+CPU at final arc-sweep-hole 0:00.24
+quit/pgrep 60304 0
+saddle-1e-05 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 30 x 40 mm, about 45000 mm3" 1083,254 217x38 | #185 static_text "about 9300 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "about 40 x 30 x 40 mm, about 45000 mm3" 1083,254 217x38 | #185 static_text "about 9300 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38']
+CPU at final saddle-1e-05 0:00.37
+quit/pgrep 60344 0
+mirror-cross Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,324 158x57 | #180 static_text "about 100 x 40 x 20 mm, about 24630 mm3" 1083,446 217x38 | #185 static_text "about 6700 mm2, centre (40, 0.2, 0) (approximate)" 1083,514 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,556 217x38', '#180 static_text "100 x 40 x 20 mm, volume 24632.612 mm3" 1083,446 217x38 | #185 static_text "area 6730.255 mm2, centre (40, 0.203, 0)" 1083,514 217x38']
+CPU at final mirror-cross 0:02.11
+quit/pgrep 60440 0
+pattern-fillet Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 140 x 20 x 20 mm, about 20000 mm3" 1083,446 217x38 | #185 static_text "about 5500 mm2, centre (100, 0, 0) (approximate)" 1083,514 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,556 217x38', '#180 static_text "140 x 20 x 20 mm, volume 18694.978 mm3" 1083,446 217x38 | #185 static_text "area 5487.723 mm2, centre (60, -0.079, 0)" 1083,514 217x38']
+CPU at final pattern-fillet 0:07.97
+quit/pgrep 60741 0
+near-cross--1e-05 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 30 x 40 mm, about 45350 mm3" 1083,254 217x38 | #185 static_text "about 9230 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 30 x 40 mm, volume 45350.05 mm3" 1083,254 217x38 | #185 static_text "area 9225.4 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final near-cross--1e-05 0:01.12
+quit/pgrep 62093 0
+concentric-blind Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 30 x 200 x 30 mm, about 164300 mm3" 1083,542 217x38 | #185 static_text "about 31900 mm2, centre (0, 0, 0) (approximate)" 1083,610 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,652 217x38', '#180 static_text "30 x 200 x 30 mm, volume 164292 mm3" 1083,542 217x38 | #185 static_text "area 31926.1 mm2, centre (0, 0, 0)" 1083,610 217x19']
+CPU at final concentric-blind 0:00.69
+quit/pgrep 62261 0
+opposed-blind Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 30 x 200 x 30 mm, about 164300 mm3" 1083,542 217x38 | #185 static_text "about 31900 mm2, centre (0, 0, 0) (approximate)" 1083,610 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,652 217x38', '#180 static_text "30 x 200 x 30 mm, volume 164292 mm3" 1083,542 217x38 | #185 static_text "area 31926.1 mm2, centre (0, 0, 0)" 1083,610 217x19']
+CPU at final opposed-blind 0:00.71
+quit/pgrep 62371 0

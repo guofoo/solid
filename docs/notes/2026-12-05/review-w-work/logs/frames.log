@@ -1,0 +1,12 @@
+grab {"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/windows/head-frames/ball-trim-pole.png","w":0,"sz":[1320,820],"capture_ms":8.974,"encode_ms":30.627,"capture_kind":"pixels","frame":71,"patch":0}
+ball-trim-pole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7150 mm3" 1083,254 217x38 | #185 static_text "about 1900 mm2, centre (0, -0.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 0 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final ball-trim-pole 0:31.94
+quit/pgrep 24840 0
+grab {"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/windows/head-frames/shallow-1e-07.png","w":0,"sz":[1320,820],"capture_ms":2.833,"encode_ms":25.485,"capture_kind":"pixels","frame":9,"patch":0}
+shallow-1e-07 Feature 1 ['#180 static_text "about 40 x 40 x 40 mm, about 50270 mm3" 1083,369 217x38 | #185 static_text "about 7500 mm2, centre (0, 0, 0) (approximate)" 1083,437 217x38 | #18a static_text "(checking exact geometry)" 1083,479 217x19', '#180 static_text "40 x 40 x 40 mm, volume 50270 mm3" 1083,369 217x38 | #185 static_text "area 7539.823 mm2, centre (0, 100, 0)" 1083,437 217x38']
+CPU at final shallow-1e-07 0:00.36
+quit/pgrep 62032 0
+grab {"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/windows/head-frames/cross-near-axis.png","w":0,"sz":[1320,820],"capture_ms":6.173,"encode_ms":26.341,"capture_kind":"pixels","frame":12,"patch":0}
+cross-near-axis Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 30 x 40 mm, about 45350 mm3" 1083,254 217x38 | #185 static_text "about 9230 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 30 x 40 mm, volume 45350.05 mm3" 1083,254 217x38 | #185 static_text "area 9225.4 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final cross-near-axis 0:01.26
+quit/pgrep 62295 0

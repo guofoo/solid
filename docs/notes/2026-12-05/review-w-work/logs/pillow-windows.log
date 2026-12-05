@@ -1,0 +1,6 @@
+pillow Chamfer 1 ['#2ac static_text "checking exact geometry: the exact body is still being built" 69,654 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,492 217x38', '#180 static_text "160 x 75 x 50 mm, volume 215555.4 mm3" 1083,382 217x38 | #185 static_text "area 37939.69 mm2, centre (0, 24.664, 0)" 1083,450 217x38']
+CPU at final pillow 0:11.15
+quit/pgrep 85056 0
+pillow Chamfer 1 ['#2ac static_text "checking exact geometry: the exact body is still being built" 69,654 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,492 217x38', '#180 static_text "160 x 75 x 50 mm, volume 215555.4 mm3" 1083,382 217x38 | #185 static_text "area 37939.69 mm2, centre (0, 24.664, 0)" 1083,450 217x38']
+CPU at final pillow 0:08.70
+quit/pgrep 92285 0
