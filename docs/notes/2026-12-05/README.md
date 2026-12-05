@@ -61,3 +61,65 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   `edges2-brief.md` and `fillet2-brief.md` (Codex).
 - Running: `picks` (Codex, since 23:38), `holes6` (Codex, since 23:40), review T of
   `trim2` (Codex, since 00:30), `measure`'s three follow-ups (Claude, since 01:00).
+
+## State at 01:23: `kernel1` started; five of five places, three Codex and two Claude
+
+- **`kernel1`** (a Claude engineer; `.worktrees/v016`, branch `kernel1` cut from
+  `main` at `bd1a1be5`; `kernel1-brief.md`; scratch `kernel1`), since 01:23: the
+  kernel's four known faults, each first as a smallest case (live or latent; what a
+  STEP file carries), then repaired at its cause in commits that touch the kernel
+  alone. Its hand-back is read by the architect with the kernel's tests and the table
+  of volumes before and after (N-085, not delegated).
+- Running beside it: `picks` (Codex), `holes6` (Codex), review T of `trim2` (Codex),
+  `measure`'s follow-ups (Claude).
+- Next, as places free: review W of `measure` when its follow-ups are back (Codex);
+  `delete4` (Claude); the viewport guard's ten minutes, `fillet2`, `edges2` (Codex).
+
+## State at 01:31: review T holds `trim2`; its second round started; five of five places, two Codex and three Claude
+
+- **Review T** (Codex, 00:30 to 01:27; `review-t-trim2.md`, probes in
+  `review-t-probes/`, parts and logs in `review-t-work/`): "Hold trim2". Thirteen
+  confirmed findings. Of the branch's own making: its change to the sketch's solver
+  makes two valid saved parts open as "damaged", moves a volume on open (3141.593 to
+  3141.599) and counts 11 freedoms for 10 coordinates; and a relation on a curve's
+  extension is taken for a meeting, so a Trim deletes a whole line that meets nothing.
+  There before the branch: a cut splits the cutter and drops its length; a later cut
+  takes Parallel or a diameter from a surviving piece; a Row's editable definition goes
+  unsaid; a Point on that is still true goes; false reasons. What stands: the lever from
+  a blank sketch (2514.416, 3474.982 mm2, 34,749.824 mm3), 88 of 89 saved files solved
+  the same, all 94 volumes the same, 723 model tests with the solver comparison, 880
+  app tests, 34 of 34 demos. The solver comparison could not see the fault: it compares
+  two paths of one build.
+- **The rulings** (`trim2-round2-brief.md`): a file that `main` opens, the branch opens
+  the same, and a saved relation means one thing, fixed by the relation as saved; a
+  meeting is a place both curves pass through between their ends; Trim changes only
+  the curve that was clicked; the receipt is true and names everything that went.
+- **`trim2`'s second round** (the same Claude engineer, the same branch), since 01:31.
+  The same reviewer's session (`01a24553-b4d4-77d2-8dfc-437520c85e39`) replays its
+  probes on the new head.
+- Running beside it: `picks` (Codex), `holes6` (Codex), `measure`'s follow-ups
+  (Claude), `kernel1` (Claude). The next places go to Codex workers: review W of
+  `measure`, the viewport guard, `fillet2`, `edges2`; then `delete4` (Claude).
+
+## State at 01:45: `picks` stages 2 and 3 handed back and in review; five of five places, one Codex and four Claude
+
+- **`picks` handed back at 01:42** (`picks-handback-2.md`, with
+  `picks-expectations.md` and `picks-mutation-cells.md`): "Yes, pending independent
+  review". Stages 2 and 3 as one commit (`22d6705a`; head `06ed6451` after merging
+  `main`): 94 files, 2,472 lines in and 1,689 out; `visit.rs` from 245 lines to 153;
+  the restoring helpers gone. A table of 3,244 cells; with each fault put back 73, 89,
+  72 and 313 cells fail. On the hidden window N8 (every route names every removal and
+  Cancel keeps all), N7 and the Escape case hold, with the reviews' earlier probes. 34
+  of 34 demos, 890 app tests. **It changed the steps of six demos and 83 tests**: Use
+  Pick is now pressed before the reference is clicked and again after; Up to Face is
+  chosen and then its face clicked; Shift+Delete on a row asks before the whole part
+  goes.
+- **Review Q** (a Claude reviewer; `.worktrees/reviewA` detached at `06ed6451`;
+  `review-q-brief.md`; scratch `reviewQ`), since 01:45: the losses replayed, the faults
+  put back, forty cases to the side of the table, every changed expectation, the old
+  steps of the six demos tried on the new build.
+- Running beside it: `holes6` (Codex, since 23:40), `measure`'s follow-ups (Claude,
+  since 01:00), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude, since
+  01:31). **The places lean to Claude for now** because two Codex engineers' branches
+  each need a Claude reviewer; every piece of work that waits is for a Codex worker
+  (review W of `measure`, the viewport guard, `fillet2`, `edges2`) but `delete4`.

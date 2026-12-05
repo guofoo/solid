@@ -1,0 +1,7 @@
+#1cc static_text "Trimmed Line 8 between its end and Line 9. Every relation and dimension stays. Click the next piece to trim." 11,789 653x22
+#131 static_text "Under-constrained: 7 degrees of freedom. Lines branch at a point. The outline is open at 3 points" 1083,174 224x60
+#180 static_text "1 closed outline, area 1000 mm2" 1083,666 217x19
+still checking after trim: True
+  #180 static_text "100 x 38 x 100 mm, volume 85877.942 mm3" 1083,574 217x38
+{"ok":1}
+quit confirmed for 43389

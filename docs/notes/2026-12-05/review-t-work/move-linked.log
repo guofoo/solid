@@ -1,0 +1,25 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.71s
+     Running tests/review_move_linked.rs (target/release/build/solid-model/079e886bf554818c/out/review_move_linked-079e886bf554818c)
+
+running 1 test
+drag mirror-source Ok(())
+CHECK mirror-source [[20.0, 4.999999999999998], [-20.0, 4.999999999999998]] placement error 0.000000000000 freedoms Some((6, []))
+drag mirror-copy Ok(())
+CHECK mirror-copy [[19.999999999999996, 5.000000000000003], [-19.999999999999996, 5.000000000000003]] placement error 0.000000000000 freedoms Some((6, []))
+drag row-source Ok(())
+CHECK row-source [[19.99999999999999, 4.999999999999992], [39.99999999999999, 4.999999999999992], [59.99999999999999, 4.999999999999992]] placement error 0.000000000000 freedoms Some((6, []))
+drag row-copy Ok(())
+CHECK row-copy [[19.999999999999986, 4.999999999999994], [39.999999999999986, 4.999999999999994], [59.999999999999986, 4.999999999999994]] placement error 0.000000000000 freedoms Some((6, []))
+drag ring-source Ok(())
+CHECK ring-source [[19.99999999999999, 4.999999999999992], [-14.33012701892218, 14.82050807568877], [-5.669872981077822, -19.820508075688757]] placement error 0.000000000000 freedoms Some((6, []))
+drag ring-copy Ok(())
+CHECK ring-copy [[20.000000000266315, 5.000000000002643], [-14.330127019057635, 14.820508075918092], [-5.6698729812086865, -19.820508075920728]] placement error 0.000000000000 freedoms Some((6, []))
+drag offset-source Ok(())
+CHECK offset-source [[19.99999999999999, 4.999999999999995], [19.99999999999999, 4.999999999999995]] placement error 0.000000000000 freedoms Some((6, []))
+drag offset-copy Ok(())
+CHECK offset-copy [[20.0, 4.999999999999999], [20.0, 4.999999999999999]] placement error 0.000000000000 freedoms Some((6, []))
+test moving_the_original_after_trimming_either_member ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

@@ -1,0 +1,10 @@
+#1cc static_text "Trim needs two crossings on a circle or a crossing on a line or arc. Click the next piece to trim." 11,789 566x22
+#131 static_text "Under-constrained: 4 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,694 217x38
+
+#1cc static_text "Trim needs two crossings on a circle or a crossing on a line or arc. Click the next piece to trim." 11,789 566x22
+#131 static_text "Under-constrained: 4 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,694 217x38
+
+{"ok":1}
+quit confirmed for 69113

@@ -1,0 +1,2 @@
+tied-arc-line.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.0001', 'mm"]'] | 5 points differ, max 9.9731024009e-05 mm @ P 1 4 | 1 radii differ, max 2.94007665076e-05 mm @ R 1 1 | no-edit saved bytes differ
+TOTAL 2 {'NOTES': 2, 'P': 10, 'R': 2, 'STATE': 2, 'saved': 2, 'same': 1, 'changed_points': 5, 'changed_radii': 1, 'bytes_diff': 1, 'different': 1}

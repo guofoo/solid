@@ -1,0 +1,34 @@
+warning: unused imports: `DisplayWorker`, `Job`, and `Solid`
+ --> crates/model/tests/review_geometry.rs:3:20
+  |
+3 | use solid_engine::{DisplayWorker,Job,Solid};
+  |                    ^^^^^^^^^^^^^ ^^^ ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `sync::mpsc`
+ --> crates/model/tests/review_geometry.rs:4:28
+  |
+4 | use std::{fs,path::PathBuf,sync::mpsc,time::Duration,fmt::Write};
+  |                            ^^^^^^^^^^
+
+warning: unused variable: `hang`
+  --> crates/model/tests/review_geometry.rs:12:9
+   |
+12 |     let hang=Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap());
+   |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hang`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_geometry") generated 3 warnings (run `cargo fix --test "review_geometry" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.41s
+     Running tests/review_geometry.rs (target/release/build/solid-model/8f38d281e62c21fb/out/review_geometry-8f38d281e62c21fb)
+
+running 1 test
+COMPARED 0 actual-fillet.solid
+COMPARED 1 end-on-circle.solid
+COMPARED 2 two-arc-chain.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

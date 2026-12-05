@@ -1,0 +1,3 @@
+end-on-circle.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.000071', 'mm"]'] | 3 points differ, max 6.06263135692e-05 mm @ P 1 2 | 1 radii differ, max 9.58494115011e-06 mm @ R 1 1 | no-edit saved bytes differ
+two-arc-chain.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.000179', 'mm"]'] | 5 points differ, max 0.000178535779033 mm @ P 1 2 | 2 radii differ, max 8.49925697644e-06 mm @ R 1 2 | no-edit saved bytes differ
+TOTAL 3 {'NOTES': 3, 'P': 15, 'R': 4, 'STATE': 3, 'saved': 3, 'same': 1, 'changed_points': 8, 'changed_radii': 3, 'bytes_diff': 2, 'different': 2}

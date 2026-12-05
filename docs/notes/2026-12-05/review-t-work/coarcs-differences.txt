@@ -1,0 +1,4 @@
+near-support.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.000001', 'mm"]'] | 5 points differ, max 1.06118216709e-07 mm @ P 1 4 | 2 radii differ, max 4.57830466871e-08 mm @ R 1 1 | no-edit saved bytes differ
+offset-support.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.000004', 'mm"]'] | 5 points differ, max 3.30522911093e-06 mm @ P 1 5 | 2 radii differ, max 1.40125420067e-06 mm @ R 1 2 | no-edit saved bytes differ
+same-support.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.000001', 'mm"]'] | STATE 1 ['7', '[]'] -> ['11', '[1]'] | no-edit saved bytes differ
+TOTAL 3 {'NOTES': 3, 'P': 15, 'R': 6, 'STATE': 3, 'changed_points': 10, 'changed_radii': 4, 'saved': 3, 'bytes_diff': 3, 'different': 3}

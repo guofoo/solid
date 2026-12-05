@@ -1,0 +1,27 @@
+As a baseline I replayed the same two clicks on the supplied main release binary. On the four-curve sketch both clicks said “Trim needs two crossings on a circle or a crossing on a line or arc. Click the next piece to trim.” On the supplied six-curve file main also cut on the chords and produced two loops, 526.118 mm². As a separate run on trim2 I deleted Line 4 and Line 5 using Pick and Delete in a fresh copy of the designer’s file. Only then did its two clicks produce the hand-back’s receipts and the 2514.416 mm² outline. Saving, reopening, changing Distance first and Diameter second, and extruding gave 3013.634 mm², 3474.982 mm², and 34749.824 mm³. See `cleaned-designer.log`, `cleaned-resized.log` and the corresponding before-Trim and built documents.
+
+Reading the saved relations against each receipt, the untouched snapshot lost IDs 8 and 10 on the first click, 18 and 20 on the second. IDs 9 and 11 remain as arc contacts. The four-curve document lost 8 and 10, then 9 and 11. All four lost constraints are accounted for on each route. The endpoint substitution stated in each receipt is true. The untouched first receipt joins four names without grouping and repeats Line 4. The second names Line 5 twice because the same chord meets the circle twice. On the blank sketch the four corner point IDs really are shared. After resize the centre-to-support-line distance error was at most 3.6 × 10⁻¹⁵ mm and the tangential component of the radius at an end at most 5.4 × 10⁻¹⁰ mm. `tangent-measures.txt` contains all four results before and after.
+
+## 2. Solver and saved parts
+
+The new branch in `crates/engine/src/sketch/solver.rs:95` collects each round’s arc endpoint IDs plus every PointOn or ArcContact ID naming that round. For two rounds it takes the first common ID in the first round’s list and puts it on their line of centres (line 308). Main always used TangentCircles. With no common ID trim2 still does. For line–round, a line sharing an actual arc endpoint used TangentAt already. In the additional case at line 327, either line endpoint’s exact ID in the round’s list now selects TangentAt. Main used distance tangency there. Other line–round pairs keep the old equation. Merely coincident locations or two Point IDs connected by Coincident are outside the new ID lookup. Lines crossing at their interiors do not supply IDs to it.
+
+The fast/slow switch compares two solver execution paths built from the current equation set (`solver.rs:829–843`). Thus even a green comparison can coexist with the saved-file regression. I also opened the exact same immutable inputs with the two separate source builds, compared every solved point’s Euclidean displacement to 10⁻⁹ mm, compared radius values, freedom and redundant IDs per sketch, and saved each opened document to an isolated path before comparing actual bytes.
+
+Of the 89 specified files (16 model fixtures, 17 gate parts, four samples, 20 by-hand-8, 32 by-hand-9), **88 have the same sketch results and no-edit saved bytes**. All 285 sketch-state rows have the same freedom and redundant constraints. Of 2,419 solved points and 500 radii, seven points change and every radius matches at tolerance.
+
+- `docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid` — seven points move, maximum **0.000509634148689 mm**, Sketch 1 Point 9. Main reported no opening adjustment. Trim2 reported up to 0.00051 mm. The bytes saved without an edit differ. No visible body was present in this sketch-only file.
+
+### Newly constructed and saved on main
+
+| Actual main document | Maximum change on trim2 | Freedom, main → trim2 | Reported redundant | No-edit save |
+| --- | --- | --- | --- | --- |
+| Line end Point on circle + Tangent | Three points, 0.000060626313569 mm. Radius also moves 0.000009584941150 mm | 5 → 5 | Empty on both | Different |
+| Rectangle rounded using the real Sketch Fillet command | Same points and radius | 4 → 4 | Empty on both | Identical |
+| Two joined tangent arcs | Five points, 0.000178535779033 mm. Two radii move up to 0.000008499256976 mm | 7 → 7 | Empty on both | Different |
+
+The fillet is a control for the original shared-ID TangentAt path. The free and fully fixed extrusions in findings 1–2 were created on main from the first sketch with no manual change to a saved file. See `probes/make_old.rs`, `probes/old_body.rs`, `probes/locked.rs`, and the actual saved parts under `old/`, `old-body/` and `locked/`.
+
+The recorded branch volume gate returned 0. It compared **39 bodies, all as recorded**, with zero not compared. Its full numeric lines and the recorded expected refusals are in `volumes.log`. The independent wider audit includes every visible root in the 89 specified files. For each raw feature failure I ran the model’s `build_history` using the same engine as the window recovery path, and recorded the final surviving stock’s volume where it exists. `corpus-comparison.tsv` carries every file. `body-comparison.tsv` records each root’s raw result and its displayed result on both trees.
+
+Two further near-concentric tangent arc chains created and accepted on main also moved on trim2, by 0.000000106118 mm and 0.000003305229 mm, with different saved bytes. In the exactly co-circular chain the solved points match at tolerance but the reported freedom and redundancy change (finding 2a). The main-authored inputs, precise differences and diagnostics are in `coarcs/` and `coarcs-differences.txt`.

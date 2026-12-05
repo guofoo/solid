@@ -1,0 +1,178 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/bytemuck)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax/session)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax/lex)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax/base)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/micro_serde/derive)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/script/derive_impl)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax_api/macro)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax/backend)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/core_util)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/regex)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax_api)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/relax/attr)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/key_code)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/math)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/script/derive)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/html)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/shader)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/stack_budget)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/ttf-parser)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/script)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/simd-adler32)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/objc-sys)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/script/compute)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/fast_inflate)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/byteorder)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/civil_time)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/base64)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/bitflags)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/network)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/rustybuzz)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/toml_parser)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/strict_json)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/sdfer)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/remote)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/font_core)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/a11y)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/gpu_trace)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/platform/hal)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/vendor/csg_brep)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/mp/makepad/libs/jobs)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 36s
+     Running tests/review_corpus.rs (target/release/build/solid-model/103f7f9d72aaf356/out/review_corpus-103f7f9d72aaf356)
+
+running 1 test
+COMPARED 0 crates/model/tests/fixtures/bracket-slots.solid
+test review_corpus has been running for over 60 seconds
+COMPARED 1 crates/model/tests/fixtures/by-hand-5/cap.solid
+COMPARED 2 crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid
+COMPARED 3 crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid
+COMPARED 4 crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid
+COMPARED 5 crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid
+COMPARED 6 crates/model/tests/fixtures/coincident-label.solid
+COMPARED 7 crates/model/tests/fixtures/cover-6x4.solid
+COMPARED 8 crates/model/tests/fixtures/cover-v1.solid
+COMPARED 9 crates/model/tests/fixtures/knob2.solid
+COMPARED 10 crates/model/tests/fixtures/m4-countersink-v0.30.6.solid
+COMPARED 11 crates/model/tests/fixtures/mirror-touch.solid
+COMPARED 12 crates/model/tests/fixtures/nested-save-window.solid
+COMPARED 13 crates/model/tests/fixtures/pattern-checkpoint.solid
+COMPARED 14 crates/model/tests/fixtures/recheck-border.solid
+COMPARED 15 crates/model/tests/fixtures/review-missing-line.solid
+COMPARED 16 tools/gate/parts/bracket-session8.solid
+COMPARED 17 tools/gate/parts/bracket.solid
+COMPARED 18 tools/gate/parts/cover-6x4.solid
+COMPARED 19 tools/gate/parts/cover-v1.solid
+COMPARED 20 tools/gate/parts/cover.solid
+COMPARED 21 tools/gate/parts/enclosure.solid
+COMPARED 22 tools/gate/parts/f1.solid
+COMPARED 23 tools/gate/parts/f9.solid
+COMPARED 24 tools/gate/parts/flange.solid
+COMPARED 25 tools/gate/parts/knob-revolve-approx.solid
+COMPARED 26 tools/gate/parts/knob.solid
+COMPARED 27 tools/gate/parts/knob2.solid
+COMPARED 28 tools/gate/parts/pb2.solid
+COMPARED 29 tools/gate/parts/pillow-160-approx.solid
+COMPARED 30 tools/gate/parts/pillow-h60-approx.solid
+COMPARED 31 tools/gate/parts/pillow-v1.solid
+COMPARED 32 tools/gate/parts/pillow.solid
+COMPARED 33 samples/bracket.solid
+COMPARED 34 samples/flange.solid
+COMPARED 35 samples/handle-and-funnel.solid
+COMPARED 36 samples/plate.solid
+COMPARED 37 docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid
+COMPARED 38 docs/notes/2026-12-03/by-hand-8/parts/bracket.solid
+COMPARED 39 docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid
+COMPARED 40 docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid
+COMPARED 41 docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid
+COMPARED 42 docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid
+COMPARED 43 docs/notes/2026-12-03/by-hand-8/parts/clamp.solid
+COMPARED 44 docs/notes/2026-12-03/by-hand-8/parts/fins.solid
+COMPARED 45 docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid
+COMPARED 46 docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid
+COMPARED 47 docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid
+COMPARED 48 docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid
+COMPARED 49 docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid
+COMPARED 50 docs/notes/2026-12-03/by-hand-8/parts/plate.solid
+COMPARED 51 docs/notes/2026-12-03/by-hand-8/parts/probe.solid
+COMPARED 52 docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid
+COMPARED 53 docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid
+COMPARED 54 docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid
+COMPARED 55 docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid
+COMPARED 56 docs/notes/2026-12-03/by-hand-8/parts/sheave.solid
+COMPARED 57 docs/notes/2026-12-04/by-hand-9/parts/bg.solid
+COMPARED 58 docs/notes/2026-12-04/by-hand-9/parts/block-built.solid
+COMPARED 59 docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid
+COMPARED 60 docs/notes/2026-12-04/by-hand-9/parts/block.solid
+COMPARED 61 docs/notes/2026-12-04/by-hand-9/parts/bracket.solid
+COMPARED 62 docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid
+COMPARED 63 docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+COMPARED 64 docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid
+COMPARED 65 docs/notes/2026-12-04/by-hand-9/parts/bushing.solid
+COMPARED 66 docs/notes/2026-12-04/by-hand-9/parts/clamp.solid
+COMPARED 67 docs/notes/2026-12-04/by-hand-9/parts/cross.solid
+COMPARED 68 docs/notes/2026-12-04/by-hand-9/parts/hf.solid
+COMPARED 69 docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid
+COMPARED 70 docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid
+COMPARED 71 docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid
+COMPARED 72 docs/notes/2026-12-04/by-hand-9/parts/lever.solid
+COMPARED 73 docs/notes/2026-12-04/by-hand-9/parts/lp.solid
+COMPARED 74 docs/notes/2026-12-04/by-hand-9/parts/names.solid
+COMPARED 75 docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid
+COMPARED 76 docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid
+COMPARED 77 docs/notes/2026-12-04/by-hand-9/parts/plate.solid
+COMPARED 78 docs/notes/2026-12-04/by-hand-9/parts/plate6.solid
+COMPARED 79 docs/notes/2026-12-04/by-hand-9/parts/rb.solid
+COMPARED 80 docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid
+COMPARED 81 docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid
+COMPARED 82 docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid
+COMPARED 83 docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid
+COMPARED 84 docs/notes/2026-12-04/by-hand-9/parts/sh3.solid
+COMPARED 85 docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid
+COMPARED 86 docs/notes/2026-12-04/by-hand-9/parts/sheave.solid
+COMPARED 87 docs/notes/2026-12-04/by-hand-9/parts/two.solid
+COMPARED 88 docs/notes/2026-12-04/by-hand-9/parts/up.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2357.93s
+

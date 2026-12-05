@@ -1,0 +1,131 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/faults/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/faults/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.10s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/770e812826d3731d/out/trim_meetings-770e812826d3731d)
+
+running 7 tests
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... FAILED
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... FAILED
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... FAILED
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... FAILED
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... FAILED
+
+failures:
+
+---- a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change stdout ----
+
+thread 'a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change' (10105456) panicked at crates/model/tests/trim_meetings.rs:235:5:
+assertion `left == right` failed
+  left: 2
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change stdout ----
+
+thread 'a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change' (10105469) panicked at crates/model/tests/trim_meetings.rs:235:5:
+assertion `left == right` failed
+  left: 2
+ right: 0
+
+---- the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent stdout ----
+
+thread 'the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent' (10105477) panicked at crates/model/tests/trim_meetings.rs:138:5:
+assertion `left == right` failed
+  left: "Trimmed Circle 1 between Line 2 and Line 1. Removed Diameter 1 = 30 mm (it named the piece the trim removed); Point on: Point 3, Circle 1 (Point 3 is now an end of the piece it lay on, which holds it there); Point on: Point 5, Circle 1 (Point 5 is now an end of the piece it lay on, which holds it there)."
+ right: "Trimmed Circle 1 between Line 2 and Line 1. Removed Point on: Point 3, Circle 1 (Point 3 is now an end of the piece it lay on, which holds it there); Point on: Point 5, Circle 1 (Point 5 is now an end of the piece it lay on, which holds it there)."
+
+---- trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left stdout ----
+
+thread 'trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left' (10105479) panicked at crates/model/tests/trim_meetings/trim_table.rs:393:13:
+Trimmed Circle 1 between Line 2 and Line 1. Removed Diameter 1 = 20 mm (it named the piece the trim removed).
+
+---- trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true stdout ----
+
+thread 'trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true' (10105480) panicked at crates/model/tests/trim_meetings/trim_table.rs:357:5:
+72 of 127 cells failed:
+Circle [Crossing, Crossing] by Line: the diameter did not stay a diameter
+Circle [Crossing, Crossing] by Circle: the diameter did not stay a diameter
+Circle [Crossing, Crossing] by Arc: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Line: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Circle: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Arc: the diameter did not stay a diameter
+Circle [Crossing, EndOn] by Line: the diameter did not stay a diameter
+Circle [Crossing, EndOn] by Arc: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Line: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Circle: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Arc: the diameter did not stay a diameter
+Circle [Touch, Touch] by Line: the diameter did not stay a diameter
+Circle [Touch, Touch] by Circle: the diameter did not stay a diameter
+Circle [Touch, Touch] by Arc: the diameter did not stay a diameter
+Circle [Touch, EndOn] by Line: the diameter did not stay a diameter
+Circle [Touch, EndOn] by Arc: the diameter did not stay a diameter
+Circle [EndOn, Crossing] by Line: the diameter did not stay a diameter
+Circle [EndOn, Crossing] by Arc: the diameter did not stay a diameter
+Circle [EndOn, Touch] by Line: the diameter did not stay a diameter
+Circle [EndOn, Touch] by Arc: the diameter did not stay a diameter
+Circle [EndOn, EndOn] by Line: the diameter did not stay a diameter
+Circle [EndOn, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Line: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Circle: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Arc: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Line: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Circle: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Arc: the diameter did not stay a diameter
+Arc [Crossing, EndOn] by Line: the diameter did not stay a diameter
+Arc [Crossing, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Circle: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [Crossing, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [Crossing, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Line: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Circle: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Arc: the diameter did not stay a diameter
+Arc [Touch, Touch] by Line: the diameter did not stay a diameter
+Arc [Touch, Touch] by Circle: the diameter did not stay a diameter
+Arc [Touch, Touch] by Arc: the diameter did not stay a diameter
+Arc [Touch, EndOn] by Line: the diameter did not stay a diameter
+Arc [Touch, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Circle: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [Touch, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [Touch, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [EndOn, Crossing] by Line: the diameter did not stay a diameter
+Arc [EndOn, Crossing] by Arc: the diameter did not stay a diameter
+Arc [EndOn, Touch] by Line: the diameter did not stay a diameter
+Arc [EndOn, Touch] by Arc: the diameter did not stay a diameter
+Arc [EndOn, EndOn] by Line: the diameter did not stay a diameter
+Arc [EndOn, EndOn] by Arc: the diameter did not stay a diameter
+Arc [EndOn, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [EndOn, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [EndOn, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [EndOn, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Circle: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Circle: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, EndOn] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, EndOn] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, Crossing] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, Crossing] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, Touch] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, Touch] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, EndOn] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, EndOn] by Arc: the diameter did not stay a diameter
+
+
+failures:
+    a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change
+    a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change
+    the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent
+    trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left
+    trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`

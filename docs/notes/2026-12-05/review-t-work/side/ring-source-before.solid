@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 31,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [2, null, null], "patterns": [{"kind": "ring", "count": 3, "pivot": 2, "seeds": [1], "copies": [[4], [6]], "guides": [2, 3, 5], "relations": [3, 4, 5, 6, 7, 8, 9]}], "next_ids": [8, 8, 10], "points": [{"id": 1, "at": [15.0, 0.0]}, {"id": 2, "at": [0.0, 0.0]}, {"id": 3, "at": [0.0, 0.0]}, {"id": 4, "at": [-7.499999999999997, 12.99038105676658]}, {"id": 5, "at": [-7.500000000000007, -12.990381056766577]}, {"id": 6, "at": [18.2, -4.2]}, {"id": 7, "at": [18.2, 4.2]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 4.0}, {"id": 2, "number": 1, "type": "line", "a": 3, "b": 1, "construction": true, "guide": true}, {"id": 3, "number": 2, "type": "line", "a": 3, "b": 4, "construction": true, "guide": true}, {"id": 4, "number": 2, "type": "circle", "center": 4, "radius": 4.0}, {"id": 5, "number": 3, "type": "line", "a": 3, "b": 5, "construction": true, "guide": true}, {"id": 6, "number": 3, "type": "circle", "center": 5, "radius": 4.0}, {"id": 7, "number": 4, "type": "line", "a": 6, "b": 7, "drawing": true}], "coincident_corner_angles": true, "constraints": [{"id": 1, "number": 1, "type": "diameter", "curve": 1, "value": 8.0}, {"id": 2, "type": "fix", "point": 2}, {"id": 3, "type": "coincident", "a": 3, "b": 2}, {"id": 4, "type": "equal", "a": 2, "b": 3}, {"id": 5, "number": 1, "type": "angle", "a": 2, "b": 3, "value": 119.99999999999999}, {"id": 6, "type": "equal", "a": 1, "b": 4}, {"id": 7, "type": "equal", "a": 2, "b": 5}, {"id": 8, "number": 2, "type": "angle", "a": 2, "b": 5, "value": 120.00000000000003}, {"id": 9, "type": "equal", "a": 1, "b": 6}], "outlines": [{"id": 1, "curves": [1]}, {"id": 2, "curves": [4]}, {"id": 3, "curves": [6]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}
