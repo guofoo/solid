@@ -546,7 +546,11 @@ pub(crate) fn boolean_post_process_with_notifications(
                 continue;
             }
         }
-        let topological = edge::is_topological(k, brep, e, 10.0)?;
+        // Not upstream (kernel1, fault 5): a gain of 2, not 10, so two faces are made one
+        // only when their surfaces lie within the faces' tolerance of each other (twice
+        // half of it); at 10 a cut up to five tolerances from a face (5e-5 mm) was
+        // merged into it and its sliver of material dropped without a word.
+        let topological = edge::is_topological(k, brep, e, 2.0)?;
         if !topological.is_topological {
             continue;
         }
