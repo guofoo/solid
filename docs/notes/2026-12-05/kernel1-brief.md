@@ -110,7 +110,7 @@ For each of the four, and for any other you meet on the way:
 
 ## What you have
 
-- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/<WORKTREE> , on
+- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/v016 , on
   a new branch `kernel1` cut from `main`. Commit there. Never edit the shared checkout
   /Users/edwardtan/git/solid-new in place.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/kernel1
