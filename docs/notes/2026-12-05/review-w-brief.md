@@ -7,7 +7,9 @@ read-only review: you find faults by reading and by running; you fix nothing and
 nothing. Read /Users/edwardtan/git/solid-new/AGENTS.md first; then the brief the engineer
 was given, /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/measure-brief.md (its
 six-point interface and its stage-0 decision are what the branch is held to); then its
-hand-back, /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/measure-handback.md .
+two hand-backs, `measure-handback.md` and `measure-handback-2.md` in
+/Users/edwardtan/git/solid-new/docs/notes/2026-12-05/ , each with the architect's
+reading under it.
 
 ## Why this matters
 
@@ -25,9 +27,9 @@ authors' kind had passed. That is why you have this.
 
 ## What you have
 
-- A git worktree of your own, detached at commit `7ec093a2`:
+- A git worktree of your own, detached at the branch's head, commit `096ab411`:
   /Users/edwardtan/git/solid-new/.worktrees/v018 . `git diff main...HEAD` is the change
-  (13 files; nothing under `vendor/`). Edit nothing there except throw-away tests and
+  (nothing under `vendor/`). Edit nothing there except throw-away tests and
   scripts, which you remove before you finish; the worktree ends clean (`git status
   --short` prints nothing). Build first: `CARGO_BUILD_JOBS=6 cargo build --release
   --offline -p solid -p solid-remote-client`.
@@ -36,10 +38,11 @@ authors' kind had passed. That is why you have this.
   there as `review-w.md`, as you go; probes under `probes/`.
 - A binary of `main` before this change, already built, read-only (do not build there):
   /Users/edwardtan/git/solid-new/.worktrees/gate/target/release/solid .
-- The engineer goes on working on the same branch in another worktree (three
-  follow-ups: a nearly coincident bore whose written volume rises, a rough figure
-  shown while a body builds, and the measure's CPU cost). You review `7ec093a2` only;
-  what you find in those three places is still worth a line.
+- The branch has two layers: the measure as first handed back (`7ec093a2`) and three
+  commits after it (`8e31bfdd`, `f3cb168e`, `ea8f1dd1`): a wider bound where two
+  parallel bores lie closer than 2e-4 mm, and a stop to the halving of a face "after
+  four levels once it stops converging". You review the head; `git diff
+  7ec093a2..HEAD -- crates` is the second layer.
 - The designer's parts with hand figures: docs/notes/2026-12-03/by-hand-8/parts/ and
   docs/notes/2026-12-04/by-hand-9/parts/ under /Users/edwardtan/git/solid-new/ , with
   the figures in `by-hand-8-on-v0.34.md` and `by-hand-9-on-v0.34.1.md` beside them
@@ -80,7 +83,16 @@ integral, the new measure with its bound, your closed form):
 For every row: does the bound hold your closed form? A row where it does not is a
 finding of "wrong number", with the part saved under OUT_DIR.
 
-**3. The bound, attacked.** Read how the bound is made (`measure.rs`; `Written::checked`
+**3. The bound, attacked. Start with the cap**
+(`crates/model/tests/fixtures/by-hand-5/cap.solid`, "Hole 2"): the first layer wrote
+85877.942548 for it, the head writes .942334, and the kernel's own integral .942336.
+Build `7ec093a2` in a copy under OUT_DIR and read the bound the first layer gave the
+cap: if it was smaller than the 2.1e-4 by which the figure then moved, the bound was
+not a bound, and the question is whether the head's is (what does the head's stop
+after four levels leave in the bound, and is that measured or assumed?). Work the
+cap's volume out independently and say which figure is true.
+
+**The rest of the attack.** Read how the bound is made (`measure.rs`; `Written::checked`
 in `crates/engine/src/digits.rs`). It is "measured, not assumed": the same face at two
 orders, and how far an edge moved onto its two surfaces. Find a face where two orders
 agree and both are wrong (an integrand with a kink between the nodes: an edge that is
@@ -91,7 +103,12 @@ meet in two curves that cross: the Steinmetz saddle points) or does not converge
 is written then? What does the function do with a face it does not know: is "unknown"
 ever silently measured as something else? Where the kernel and the measure differ by
 more than both bounds the bound becomes their difference: build one such body and read
-what the window writes.
+what the window writes. The second layer's rule for two parallel bores closer than
+2e-4 mm is one case of a class (two things closer than the kernel resolves): try its
+neighbours (two concentric bores whose radii differ by 1e-5; a bore 1e-5 from being
+tangent to a wall; a step of 1e-5 between two faces; two crossing bores 1e-5 from
+meeting on one axis; a pattern at spacing 0.00003): the kernel's figure, the measure
+with its bound, your closed form, and what the window writes.
 
 **4. The faults put back, by your own hand** (in a copy of the branch under OUT_DIR,
 its own target folder): "the window writes the kernel's measure" (the author says 12
