@@ -453,6 +453,13 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
+- A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
+  Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
+  open tool and start their own without "... cancelled" in the status (the replay of the
+  picks piece, R1). The tool does end, and the selection is what it was.
+- While Plane waits for its second face, Return typed in a Properties field goes to Plane
+  and not to the field; Return and then Escape clears the selection (R2; the same before
+  this piece).
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
