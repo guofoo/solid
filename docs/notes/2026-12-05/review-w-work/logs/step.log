@@ -1,0 +1,12 @@
+export export-cross 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/step/export-cross.step
+ 
+import export-cross 0  
+export export-ball 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/step/export-ball.step
+ 
+import export-ball 0  
+export export-torus 1  No exact bodies to export. Left out Feature 2: it would not read back from STEP (Solid 1 'torus-revolved-arcs' was left out: the boundary does not enclose a positive solid). Nothing of it was written
+
+export export-frustum 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/step/export-frustum.step
+ 
+import export-frustum 0  
+import hand-bracket 0  

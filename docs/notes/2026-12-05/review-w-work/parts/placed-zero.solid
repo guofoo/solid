@@ -1,0 +1,86 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Feature 1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "box",
+        "width": 40,
+        "height": 20,
+        "depth": 30
+      }
+    },
+    {
+      "id": 2,
+      "name": "Feature 2",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "cylinder",
+        "radius": 3,
+        "height": 60
+      }
+    },
+    {
+      "id": 3,
+      "name": "Feature 3",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "combine": {
+        "mode": "cut",
+        "inputs": [
+          1,
+          2
+        ]
+      }
+    }
+  ]
+}

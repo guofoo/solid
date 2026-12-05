@@ -1,0 +1,15 @@
+--- /Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine/src/exact/measure.rs	2026-12-05 02:18:34
++++ /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/engine/src/exact/measure.rs	2026-12-05 02:59:24
+@@ -621,9 +621,9 @@
+     // of what was summed); and the farthest a moved point still misses a surface, along the
+     // boundary it moves (the body's area times its miss, bounded).
+     let miss = out.residual * area;
+-    out.volume_error = spread.0[1] + 1e-13 * rounding + miss;
+-    out.area_error = spread.0[0] + 1e-14 * area + out.residual * body.size * 4.;
+-    let moment = spread.0[2].max(spread.0[3]).max(spread.0[4]) + 1e-13 * rounding * body.size + miss * body.size;
++    out.volume_error = spread.0[1];
++    out.area_error = spread.0[0];
++    let moment = spread.0[2].max(spread.0[3]).max(spread.0[4]);
+     out.centre_error = if volume.abs() > 0. { (moment + out.volume_error * body.size) / volume.abs() } else { f64::INFINITY };
+     Ok(out)
+ }

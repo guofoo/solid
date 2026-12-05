@@ -1,0 +1,20 @@
+SAVE parted.solid canonical-byte-equivalent True 87ec490456efd917c5a5dd373cdd197060c0f8e4caf7c60b115db40181649939 87ec490456efd917c5a5dd373cdd197060c0f8e4caf7c60b115db40181649939
+parted Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 21600 mm3" 1083,302 217x38 | #185 static_text "about 6000 mm2, centre (0, 0, 0) (approximate)" 1083,370 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,412 217x38', '#180 static_text "40 x 20 x 30 mm, volume 21600 mm3" 1083,302 217x38 | #185 static_text "area 6000 mm2, centre (0, 0, 0)" 1083,370 217x19']
+CPU at final parted 0:00.24
+quit/pgrep 8996 0
+SAVE two-roots.solid canonical-byte-equivalent True 292cd0734c6837b7ab42d424179a9b4676746eea1a5d06f5ae662213ea727ea1 292cd0734c6837b7ab42d424179a9b4676746eea1a5d06f5ae662213ea727ea1
+two-roots Feature 2 ['#180 static_text "about 6 x 10 x 6 mm, about 282.7 mm3" 1083,318 217x38 | #185 static_text "about 245 mm2, centre (25, 0, 0) (approximate)" 1083,386 217x38 | #18a static_text "(checking exact geometry)" 1083,428 217x19', '#180 static_text "6 x 10 x 6 mm, volume 282.743 mm3" 1083,318 217x38 | #185 static_text "area 245.044 mm2, centre (25, 0, 0)" 1083,386 217x19']
+CPU at final two-roots 0:00.32
+quit/pgrep 9086 0
+SAVE shallow-1e-07.solid canonical-byte-equivalent True 9389981bcadec9c35e03afbfbe70aff8b9896c8335459c06995f2a3230ce240a 9389981bcadec9c35e03afbfbe70aff8b9896c8335459c06995f2a3230ce240a
+shallow-1e-07 Feature 1 ['#180 static_text "about 40 x 40 x 40 mm, about 50270 mm3" 1083,369 217x38 | #185 static_text "about 7500 mm2, centre (0, 0, 0) (approximate)" 1083,437 217x38 | #18a static_text "(checking exact geometry)" 1083,479 217x19', '#180 static_text "40 x 40 x 40 mm, volume 50270 mm3" 1083,369 217x38 | #185 static_text "area 7539.823 mm2, centre (0, 100, 0)" 1083,437 217x38']
+CPU at final shallow-1e-07 0:00.33
+quit/pgrep 9263 0
+SAVE cross-near-axis.solid canonical-byte-equivalent True 8def44cfd191babe0e1b51f27b89faacdd31048ed3d2d2278f1757926e4bbf8e 8def44cfd191babe0e1b51f27b89faacdd31048ed3d2d2278f1757926e4bbf8e
+cross-near-axis Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 30 x 40 mm, about 45350 mm3" 1083,254 217x38 | #185 static_text "about 9230 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 30 x 40 mm, volume 45350.05 mm3" 1083,254 217x38 | #185 static_text "area 9225.4 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final cross-near-axis 0:01.40
+quit/pgrep 9440 0
+SAVE ball-trim-pole.solid canonical-byte-equivalent True 742137106e7ec00bb2724fec0a701daabd2b1466d1a72042052c8766198ed007 742137106e7ec00bb2724fec0a701daabd2b1466d1a72042052c8766198ed007
+ball-trim-pole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7150 mm3" 1083,254 217x38 | #185 static_text "about 1900 mm2, centre (0, -0.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 0 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final ball-trim-pole 0:38.80
+quit/pgrep 11086 0

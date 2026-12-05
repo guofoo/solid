@@ -1,0 +1,164 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Feature 1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "sketch": {
+        "plane": "xy",
+        "next_ids": [
+          4,
+          3,
+          1
+        ],
+        "points": [
+          {
+            "id": 1,
+            "at": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": 2,
+            "at": [
+              0,
+              -12
+            ]
+          },
+          {
+            "id": 3,
+            "at": [
+              0,
+              12
+            ]
+          }
+        ],
+        "curves": [
+          {
+            "id": 1,
+            "number": 1,
+            "type": "arc",
+            "center": 1,
+            "start": 2,
+            "end": 3,
+            "clockwise": false
+          },
+          {
+            "id": 2,
+            "number": 2,
+            "type": "line",
+            "a": 3,
+            "b": 2
+          }
+        ],
+        "constraints": [],
+        "outlines": [
+          {
+            "id": 1,
+            "curves": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "Feature 2",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "revolve": {
+        "sketch": 1,
+        "angle": 360
+      }
+    },
+    {
+      "id": 3,
+      "name": "Feature 3",
+      "position": [
+        13.1,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "box",
+        "width": 50,
+        "height": 50,
+        "depth": 50
+      }
+    },
+    {
+      "id": 4,
+      "name": "Feature 4",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "combine": {
+        "mode": "cut",
+        "inputs": [
+          2,
+          3
+        ]
+      }
+    }
+  ]
+}

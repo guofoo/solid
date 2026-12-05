@@ -1,0 +1,7 @@
+KERNEL	crates/model/tests/fixtures/by-hand-5/cap.solid#16	85877.942337227869	24683.324328537037	0.516758750
+REFUSED	crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid#13	exact worker timed out
+KERNEL	crates/model/tests/fixtures/knob2.solid#13	22036.265482831448	5639.190757371035	4.241131042
+KERNEL	tools/gate/parts/knob2.solid#13	22036.265482831448	5639.190757371035	4.111496250
+REFUSED	crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid#15	makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+KERNEL	crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid#14	50774.977578169841	30627.980485708140	0.281442333
+KERNEL	tools/gate/parts/cover.solid#14	90936.681205864603	38887.537914560657	0.390640750

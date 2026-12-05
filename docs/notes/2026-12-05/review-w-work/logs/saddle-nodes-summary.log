@@ -1,0 +1,3 @@
+saddle-0 Counter({'fixed': 1996}) Counter({'off saddle': 1964, 'tested': 1964}) {'largest correction': 0.0, 'largest surface residual': 1.687538997430238e-14}
+saddle-0.0001 Counter({'moved': 16480, 'fixed': 16}) Counter({'tested': 16496}) {'largest correction': 0.00022860803605110792, 'largest surface residual': 1.687538997430238e-14}
+cross-near-axis Counter({'moved': 12780, 'fixed': 16}) Counter({'tested': 12796}) {'largest correction': 6.063795122502573e-06, 'largest surface residual': 1.666666804567285e-11}

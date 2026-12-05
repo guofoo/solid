@@ -1,0 +1,12 @@
+sphere-plane-x10 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 22 x 24 x 24 mm, about 7100 mm3" 1083,254 217x38 | #185 static_text "about 1800 mm2, centre (-0.2, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "22 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 0 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final sphere-plane-x10 0:24.63
+quit/pgrep 60184 0
+sphere-plane-z3 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 15 mm, about 4950 mm3" 1083,254 217x38 | #185 static_text "about 1550 mm2, centre (0, 0, -2.9) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 15 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 1000 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final sphere-plane-z3 0:26.29
+quit/pgrep 66483 0
+cross-near-touch Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 30 x 40 mm, about 45140 mm3" 1083,254 217x38 | #185 static_text "about 9410 mm2, centre (0, 0, -0.1) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "40 x 30 x 40 mm, volume 45141.151 mm3" 1083,254 217x38 | #185 static_text "area 9413.717 mm2, centre (0, 0, -0.132)" 1083,322 217x38']
+CPU at final cross-near-touch 0:00.45
+quit/pgrep 72395 0
+two-roots Feature 2 ['#180 static_text "about 6 x 10 x 6 mm, about 282.7 mm3" 1083,318 217x38 | #185 static_text "about 245 mm2, centre (25, 0, 0) (approximate)" 1083,386 217x38 | #18a static_text "(checking exact geometry)" 1083,428 217x19', '#180 static_text "6 x 10 x 6 mm, volume 282.743 mm3" 1083,318 217x38 | #185 static_text "area 245.044 mm2, centre (25, 0, 0)" 1083,386 217x19']
+CPU at final two-roots 0:00.27
+quit/pgrep 72492 0
