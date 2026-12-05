@@ -191,7 +191,7 @@ with opened('keyway-delete', (block, tool, cut)) as w:
     w.expect('Pick edges on one body to bevel')
     # The keyway's right top edge, from the Iso view.
     w.click(w.at(43, -74))
-    w.expect('Selected edge')
+    w.expect('Picked: edge')  # Chamfer holds the edge as its pick (review M, V2)
     w.key('ReturnKey')
     w.expect('button "Chamfer 1"')
     w.key('Escape')
