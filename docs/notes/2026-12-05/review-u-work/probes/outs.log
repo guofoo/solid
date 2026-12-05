@@ -1,0 +1,38 @@
+== names Sat Dec  5 05:49:29 PST 2026
+exit 101
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... ok
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... FAILED
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes has been running for over 60 seconds
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... FAILED
+thread 'the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it' (19731534) panicked at crates/model/tests/lever_fillet.rs:133:5:
+thread 'each_junction_member_keeps_its_end_and_its_side_through_the_size_changes' (19730285) panicked at crates/model/tests/lever_fillet.rs:186:5:
+32 of 48 cells failed: [(80.0, 15.0, 10.0, -1.0, "large", -1.0), (80.0, 15.0, 10.0, -1.0, "large", 1.0), (80.0, 15.0, 10.0, 1.0, "large", -1.0), (80.0, 15.0, 10.0, 1.0, "large", 1.0), (80.0, 15.0, 8.0, -1.0, "large", -1.0), (80.0, 15.0, 8.0, -1.0, "large", 1.0), (80.0, 15.0, 8.0, 1.0, "large", -1.0), (80.0, 15.0, 8.0, 1.0, "large", 1.0), (80.0, 18.0, 10.0, -1.0, "large", -1.0), (80.0, 18.0, 10.0, -1.0, "large", 1.0), (80.0, 18.0, 10.0, 1.0, "large", -1.0), (80.0, 18.0, 10.0, 1.0, "large", 1.0), (80.0, 18.0, 8.0, -1.0, "large", -1.0), (80.0, 18.0, 8.0, -1.0, "large", 1.0), (80.0, 18.0, 8.0, 1.0, "large", -1.0), (80.0, 18.0, 8.0, 1.0, "large", 1.0), (100.0, 15.0, 10.0, -1.0, "large", -1.0), (100.0, 15.0, 10.0, -1.0, "large", 1.0), (100.0, 15.0, 10.0, 1.0, "large", -1.0), (100.0, 15.0, 10.0, 1.0, "large", 1.0), (100.0, 15.0, 8.0, -1.0, "large", -1.0), (100.0, 15.0, 8.0, -1.0, "large", 1.0), (100.0, 15.0, 8.0, 1.0, "large", -1.0), (100.0, 15.0, 8.0, 1.0, "large", 1.0), (100.0, 18.0, 10.0, -1.0, "large", -1.0), (100.0, 18.0, 10.0, -1.0, "large", 1.0), (100.0, 18.0, 10.0, 1.0, "large", -1.0), (100.0, 18.0, 10.0, 1.0, "large", 1.0), (100.0, 18.0, 8.0, -1.0, "large", -1.0), (100.0, 18.0, 8.0, -1.0, "large", 1.0), (100.0, 18.0, 8.0, 1.0, "large", -1.0), (100.0, 18.0, 8.0, 1.0, "large", 1.0)]
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.92s
+== height Sat Dec  5 05:51:22 PST 2026
+exit 101
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... FAILED
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... FAILED
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes has been running for over 60 seconds
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... ok
+thread 'the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick' (19819062) panicked at crates/model/tests/lever_fillet.rs:206:5:
+thread 'the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it' (19820054) panicked at crates/model/tests/lever_fillet.rs:113:5:
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.81s
+== outward Sat Dec  5 05:52:49 PST 2026
+exit 0
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... ok
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... ok
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.91s
+== trivertex Sat Dec  5 05:53:50 PST 2026
+exit 101
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... FAILED
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... FAILED
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... ok
+thread 'the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick' (19945040) panicked at crates/model/tests/lever_fillet.rs:206:5:
+thread 'the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it' (19945174) panicked at crates/model/tests/lever_fillet.rs:140:9:
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.87s
+done Sat Dec  5 05:54:24 PST 2026

@@ -1,0 +1,32 @@
+
+running 2 tests
+test review_r::a_holes_own_missed_point_says_how_to_fix_the_sketch ... ok
+test review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position ... FAILED
+
+failures:
+
+---- review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position stdout ----
+
+thread 'review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position' (31499205) panicked at crates/model/tests/hole_copies/review_r.rs:137:9:
+assertion `left == right` failed
+  left: [(0, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane"), (1, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+ right: [(0, Some(3), "lands off the part and removes nothing: move the sketch point onto the part"), (1, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+1 repeated Hole cells
+
+thread 'review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position' (31499205) panicked at crates/model/tests/hole_copies.rs:1853:9:
+1 of 1 cells failed:
+three sketch points, one off the part, Linear 14 x 2: assertion `left == right` failed
+  left: [(0, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane"), (1, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+ right: [(0, Some(3), "lands off the part and removes nothing: move the sketch point onto the part"), (1, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane")]
+
+
+failures:
+    review_r::a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.57s
+
+real 1.13
+user 0.74
+sys 0.03
+exit 101

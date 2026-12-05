@@ -1,0 +1,52 @@
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open       | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+after escape                | status: Circular Pattern 1: 6 of 12 holes cut. At the copy turned 0°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 60°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 120°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 180°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 240°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). At the copy turned 300°, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Row 5 pressed again         | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-escape.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-escape pid 52871 exited 0
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open       | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+Fillet open                 | status: Wait for the selected body to rebuild, then try the command again | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=blue']
+after tool                  | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Row 5 pressed again         | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-tool.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-tool pid 52993 exited 0
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open       | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+after Top (view)            | status: Top view | tree: ['Circular Pattern 1 (6 of 12 cut)=blue']
+after Measure               | status: Pick the first point to measure | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=blue']
+after menu                  | status: Pick the first point to measure | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=blue']
+Row 5 pressed again         | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-menu.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-menu pid 53124 exited 0
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Hole 3 | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open       | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+Delete asked                | status: Removed Circular Pattern 1. Row 5 is the part's last feature now. Shift+Delete removes the whole part | tree: []
+   buttons ['Delete']
+m-delete pid 53284 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/merge2.py", line 56, in <lambda>
+    wrap((lambda a: face_and_row() if a=='face' else visit(a)), a)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/merge2.py", line 32, in visit
+    w.press('Cancel')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/mw.py", line 37, in press
+    r = self.rc('ui', 'act', f'q=role=button name="{s}"', 'press', 'wait=1'); assert 'handled:' in r, (s, r); return r
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/mw.py", line 24, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui', 'act', 'q=role=button name="Cancel"', 'press', 'wait=1'), '{"err":"no such node (ui find lists matches)"}\n', '')
+Hole 3 selected             | status: Selected Hole 3 | tree: ['Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+   hover None
+m-face-row pid 53397 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/merge2.py", line 56, in <lambda>
+    wrap((lambda a: face_and_row() if a=='face' else visit(a)), a)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/merge2.py", line 47, in face_and_row
+    print('   hover',hit,flush=True); assert hit
+AssertionError

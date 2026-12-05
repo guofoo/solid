@@ -1,0 +1,36 @@
+Hole 3 selected             | status: Selected Hole 3 | tree: ['Hole 3=blue']
++ face (shift-click)        | status: Selected 2 objects: Hole 3, Block | tree: ['Block=blue', 'Hole 3=blue']
+Linear Pattern open         | status: Row 5 repeats this feature. Insert before its seed or after Row 5 | tree: ['Block=blue', 'Hole 3=blue']
+   fields []
+after Escape                | status: Nothing selected | tree: []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2main/m-face-row-row-first.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   last item {'name': 'Row 5', 'pattern': {'source': 4, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 20.0, 'count': 2}}
+m-face-row-row-first pid 11195 exited 0
+Row 5 selected              | status: Selected Row 5. makes nothing: its copy, Hole copy 2, lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed)=blue']
++ face (shift-click)        | status: Selected 2 objects: Row 5, Block | tree: ['Block=blue', 'Row 5 (failed)=blue']
+Linear Pattern open         | status: Linear Pattern 1: The copies remove no additional material. Change the axis or spacing to move the copies | tree: ['Linear Pattern 1 (failed)=blue']
+   fields ['Linear Pattern 1', 'X', '13', '3', '0', '0']
+after Escape                | status: Nothing selected | tree: []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2main/m-face-row-row-first-row5.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Linear Pattern 1')]
+   last item {'name': 'Linear Pattern 1', 'pattern': {'source': 5, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 13.0, 'count': 3}}
+m-face-row-row-first-row5 pid 11451 exited 0
+Circular Pattern open       | status: Circular Pattern 1: The copies remove no additional material. Move the pattern centre to separate the copies | tree: ['Circular Pattern 1 (failed)=blue']
+after Escape                | status: Nothing selected | tree: []
+Row 5 selected              | status: Selected Row 5. makes nothing: its copy, Hole copy 2, lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed)=blue']
+Circular Pattern open again | status: Circular Pattern 1 repeats this feature. Insert before its seed or after Circular Pattern 1 | tree: ['Row 5 (failed)=blue']
+Delete                      | status: Nothing is deleted yet: answer Delete 2 or Cancel above | tree: ['Row 5 (failed)=blue', 'Circular Pattern 1 (failed)=amber']
+   buttons ['Delete', 'Cancel'] ['#4f static_text "m-delete-cancel.solid * - Solid [remote]" offscreen', '#e7 static_text "Delete Row 5 and what is built on it: Circular Pattern 1?" 11,131 1180x19', '#1cc static_text "Nothing is deleted yet: answer Delete 2 or Cancel above" 11,789 342x22', '#18a static_text "makes nothing: its copy, Hole copy 2, lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts)" 1083,630 217x71']
+Cancel                      | status: Delete cancelled. Nothing was deleted | tree: ['Row 5 (failed)=blue']
+Escape                      | status: Nothing selected | tree: []
+Row 5 selected              | status: Selected Row 5. makes nothing: its copy, Hole copy 2, lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed)=blue']
+Delete on Row 5             | status: Nothing is deleted yet: answer Delete 2 or Cancel above | tree: ['Row 5 (failed)=blue', 'Circular Pattern 1 (failed)=amber']
+   buttons ['Delete', 'Cancel']
+Cancel                      | status: Delete cancelled. Nothing was deleted | tree: ['Row 5 (failed)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2main/m-delete-cancel.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-delete-cancel pid 11622 exited 0
+Circular Pattern open, settled| status: Circular Pattern 1: The copies remove no additional material. Move the pattern centre to separate the copies. Row 5 and Circular Pattern 1 failed. Showing Row 5 | tree: ['Circular Pattern 1 (failed)=blue']
+Fillet pressed              | status: Building Fillet | tree: ['Circular Pattern 1 (failed)=blue']
+Escape                      | status: Nothing selected | tree: []
+Escape again                | status: Nothing selected | tree: []
+m-tool-settled pid 11939 exited 0

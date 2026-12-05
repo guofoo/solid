@@ -1,0 +1,50 @@
+
+running 1 test
+test the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat ... FAILED
+
+failures:
+
+---- the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat stdout ----
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38364.65708264741 vs 38364.65808264711
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38364.65708264741 vs 38364.65808264711
+seat Simple 0.0003: None 38364.65258264742 vs 38364.65258264711
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38278.26328467527 vs 38278.264284673394
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38278.26328467527 vs 38278.264284673394
+seat Counterbore 0.0003: None 38278.25578467527 vs 38278.2557846734
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38318.84218978402 vs 38318.84318978226
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1312:21:
+38318.84218978402 vs 38318.84318978226
+seat Countersink 0.0003: None 38318.83581633293 vs 38318.835814782266
+9 repeated Hole cells
+
+thread 'the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat' (31499273) panicked at crates/model/tests/hole_copies.rs:1853:9:
+6 of 9 cells failed:
+seat volume Simple 0.000001: 38364.65708264741 vs 38364.65808264711
+seat volume Simple 0.0001: 38364.65708264741 vs 38364.65808264711
+seat volume Counterbore 0.000001: 38278.26328467527 vs 38278.264284673394
+seat volume Counterbore 0.0001: 38278.26328467527 vs 38278.264284673394
+seat volume Countersink 0.000001: 38318.84218978402 vs 38318.84318978226
+seat volume Countersink 0.0001: 38318.84218978402 vs 38318.84318978226
+
+
+failures:
+    the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 26 filtered out; finished in 5.40s
+
+real 5.97
+user 4.79
+sys 0.03
+exit 101

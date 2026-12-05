@@ -2117,7 +2117,32 @@ pub fn sector_classify_curve_on(
             res.problem = ClassifyProblem::None;
             return Ok(res);
         } else if cont == PointContainment::Outside {
-            res.inside = false;
+            // Not upstream (kernel1, fault 5): outside a loop is outside the face only
+            // when the loop bounds the face from outside; outside a hole's loop is in the
+            // face. The loop's winding says nothing of a point outside it, so the face
+            // decides, with all its loops (a point on its boundary steps on).
+            let mut pc = PointClassification::new(curve_zone_tol_3d);
+            ignored(point_classify(
+                k,
+                b,
+                f,
+                step_uv,
+                &mut pc,
+                PointClassifyOptions {
+                    src_zone_tol_3d: curve_zone_tol_3d,
+                    do_boundary_intersections: false,
+                    use_uv_classification: true,
+                    ..PointClassifyOptions::default()
+                },
+            ))?;
+            match pc.point_class() {
+                PointClassType::Face => res.inside = true,
+                PointClassType::Unknown => res.inside = false,
+                _ => {
+                    step_off_dist *= 2.0;
+                    continue;
+                }
+            }
             res.possible_problem = false;
             res.problem = ClassifyProblem::None;
             return Ok(res);

@@ -1,0 +1,162 @@
+three-deep-open pid 29044 exited 0
+REOPEN three-deep hand 63396.814 window 63396.814 ['Row 5 (8 of 8 cut)'] same bytes True | Selected Row 5. 8 of 8 holes cut
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep.step')] 0 Exported 1 body, 4828 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-deep-from-step.stl
+ 
+IMPORT Imported 1 body from three-deep-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'three-deep']
+ROW three-deep Selected three-deep
+V three-deep 63396.814 ['#180 static_text "80 x 20 x 40 mm, volume 63396.814 mm3" 1083,208 217x38']
+three-deep-imported pid 29639 exited 0
+STEPVOL three-deep 63396.814 | Selected three-deep
+three-deep-read pid 29826 exited 0
+through-stepped-open pid 29989 exited 0
+REOPEN through-stepped hand 71497.345 window 71497.345 ['Row 5 (2 of 3 cut)'] same bytes True | Selected Row 5. 2 of 3 holes cut. Copy 3 begins inside the part, under the top of Step along its axis, where a drill cannot begin: it is left out
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped.step')] 0 Exported 1 body, 1240 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/through-stepped-from-step.stl
+ 
+IMPORT Imported 1 body from through-stepped-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'through-stepped']
+ROW through-stepped Selected through-stepped
+V through-stepped 71497.345 ['#180 static_text "80 x 30 x 40 mm, volume 71497.345 mm3" 1083,208 217x38']
+through-stepped-imported pid 30248 exited 0
+STEPVOL through-stepped 71497.345 | Selected through-stepped
+through-stepped-read pid 30367 exited 0
+round-face-circular4-open pid 30466 exited 0
+REOPEN round-face-circular4 hand 27564.698 window 27564.7 ['Row 3 (2 of 4 cut)'] same bytes True | Selected Row 3. 2 of 4 holes cut. The copy turned 180° lands where Hole 1 has already cut, and removes nothing more (under 0.0005 mm3, measured with the drill that cuts). The copy turned 270° lands where the copy turned 90° has already cut, and removes nothing more (under 0.0005 mm3, measured with the drill that cuts)
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4.step')] 0 Exported 1 body, 4832 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/round-face-circular4-from-step.stl
+ 
+IMPORT Imported 1 body from round-face-circular4-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'round-face-circular4']
+ROW round-face-circular4 Selected round-face-circular4
+V round-face-circular4 27564.7 ['#180 static_text "30 x 40 x 30 mm, volume 27564.7 mm3" 1083,208 217x38']
+round-face-circular4-imported pid 32706 exited 0
+STEPVOL round-face-circular4 27564.7 | Selected round-face-circular4
+round-face-circular4-read pid 33014 exited 0
+three-points-one-off-open pid 33213 exited 0
+REOPEN three-points-one-off hand 22994.69 window 22994.69 ['Linear Pattern 1 (4 of 6 cut)'] same bytes True | Selected Linear Pattern 1. 4 of 6 holes cut. At copy 1, the hole at point 3 lands off the part and removes nothing: move the sketch point onto the part. At copy 2, the hole at point 3 lands off the part and removes nothing: check the pattern's spacing, count or plane
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off.step')] 0 Exported 1 body, 2436 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/three-points-one-off-from-step.stl
+ 
+IMPORT Imported 1 body from three-points-one-off-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'three-points-one-off']
+ROW three-points-one-off Selected three-points-one-off
+V three-points-one-off 22994.69 ['#180 static_text "40 x 20 x 30 mm, volume 22994.69 mm3" 1083,208 217x38']
+three-points-one-off-imported pid 33342 exited 0
+STEPVOL three-points-one-off 22994.69 | Selected three-points-one-off
+three-points-one-off-read pid 33467 exited 0
+cbore-overlap-5-open pid 33561 exited 0
+REOPEN cbore-overlap-5 hand 17768.487 window 17768.487 ['Row 3 (2 of 2 cut)'] same bytes True | Selected Row 3. 2 of 2 holes cut
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5.step')] 0 Exported 1 body, 1908 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/cbore-overlap-5-from-step.stl
+ 
+IMPORT Imported 1 body from cbore-overlap-5-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'cbore-overlap-5']
+ROW cbore-overlap-5 Selected cbore-overlap-5
+V cbore-overlap-5 17768.487 ['#180 static_text "60 x 10 x 30 mm, volume 17768.487 mm3" 1083,208 217x38']
+cbore-overlap-5-imported pid 33822 exited 0
+STEPVOL cbore-overlap-5 17768.487 | Selected cbore-overlap-5
+cbore-overlap-5-read pid 33944 exited 0
+seat-over-fillet-open pid 34075 exited 0
+REOPEN seat-over-fillet hand 17813.252 window 17813.252 ['Row 4 (failed, 1 of 2 cut)'] same bytes True | Row 4 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet.step, without Row 4 (failed)
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet.step')] 0 Exported 1 body, 1482 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/seat-over-fillet-from-step.stl
+ 
+IMPORT Imported 1 body from seat-over-fillet-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'seat-over-fillet']
+ROW seat-over-fillet Selected seat-over-fillet
+V seat-over-fillet 17813.252 ['#180 static_text "60 x 10 x 30 mm, volume 17813.252 mm3" 1083,208 217x38']
+seat-over-fillet-imported pid 34318 exited 0
+STEPVOL seat-over-fillet 17813.252 | Selected seat-over-fillet
+seat-over-fillet-read pid 34477 exited 0
+multi-3-14-open pid 34582 exited 0
+REOPEN multi-3-14 hand 22743.363 window 22743.363 ['Linear Pattern 1 (5 of 6 cut)'] same bytes True | Selected Linear Pattern 1. 5 of 6 holes cut. At copy 3, the hole at point 2 lands off the part and removes nothing: check the pattern's spacing, count or plane
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14.step')] 0 Exported 1 body, 3042 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/multi-3-14-from-step.stl
+ 
+IMPORT Imported 1 body from multi-3-14-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'multi-3-14']
+ROW multi-3-14 Selected multi-3-14
+V multi-3-14 22743.363 ['#180 static_text "40 x 20 x 30 mm, volume 22743.363 mm3" 1083,208 217x38']
+multi-3-14-imported pid 35141 exited 0
+STEPVOL multi-3-14 22743.363 | Selected multi-3-14
+multi-3-14-read pid 35315 exited 0
+partial-author-open pid 35548 exited 0
+REOPEN partial-author hand None window 22277.788 ['Fillet 1'] same bytes True | Selected Fillet 1
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author.step')] 0 Exported 1 body, 2264 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/partial-author-from-step.stl
+ 
+IMPORT Imported 1 body from partial-author-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'partial-author']
+ROW partial-author Selected partial-author
+V partial-author 22277.788 ['#180 static_text "40 x 20 x 30 mm, volume 22277.788 mm3" 1083,208 217x38']
+partial-author-imported pid 35989 exited 0
+STEPVOL partial-author 22277.788 | Selected partial-author
+partial-author-read pid 36119 exited 0
+roundseat-cbore-circ4-open pid 36253 exited 0
+REOPEN roundseat-cbore-circ4 hand None window 27698.2 ['Row 3 (4 of 4 cut)'] same bytes True | Selected Row 3. 4 of 4 holes cut
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4.step')] 0 Exported 1 body, 7454 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-circ4-from-step.stl
+ 
+IMPORT Imported 1 body from roundseat-cbore-circ4-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'roundseat-cbore-circ4']
+ROW roundseat-cbore-circ4 Selected roundseat-cbore-circ4
+V roundseat-cbore-circ4 27698.2 ['#180 static_text "30 x 40 x 30 mm, volume 27698.2 mm3" 1083,208 217x38']
+roundseat-cbore-circ4-imported pid 37306 exited 0
+STEPVOL roundseat-cbore-circ4 27698.2 | Selected roundseat-cbore-circ4
+roundseat-cbore-circ4-read pid 37836 exited 0
+roundseat-cbore-liny-open pid 38307 exited 0
+REOPEN roundseat-cbore-liny hand None window 27986.27 ['Row 3 (2 of 2 cut)'] same bytes True | Selected Row 3. 2 of 2 holes cut
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny.step')] 0 Exported 1 body, 4674 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-cbore-liny-from-step.stl
+ 
+IMPORT Imported 1 body from roundseat-cbore-liny-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'roundseat-cbore-liny']
+ROW roundseat-cbore-liny Selected roundseat-cbore-liny
+V roundseat-cbore-liny 27986.27 ['#180 static_text "30 x 40 x 30 mm, volume 27986.27 mm3" 1083,208 217x38']
+roundseat-cbore-liny-imported pid 38947 exited 0
+STEPVOL roundseat-cbore-liny 27986.27 | Selected roundseat-cbore-liny
+roundseat-cbore-liny-read pid 39239 exited 0
+roundseat-csink-circ4-open pid 39505 exited 0
+REOPEN roundseat-csink-circ4 hand None window 27861 ['Row 3 (4 of 4 cut)'] same bytes True | Selected Row 3. 4 of 4 holes cut
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4.step')] 0 Exported 1 body, 8574 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/roundseat-csink-circ4-from-step.stl
+ 
+IMPORT Imported 1 body from roundseat-csink-circ4-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'roundseat-csink-circ4']
+ROW roundseat-csink-circ4 Selected roundseat-csink-circ4
+V roundseat-csink-circ4 27861 ['#180 static_text "30 x 40 x 30 mm, volume 27861 mm3" 1083,208 217x38']
+roundseat-csink-circ4-imported pid 40639 exited 0
+STEPVOL roundseat-csink-circ4 27861 | Selected roundseat-csink-circ4
+roundseat-csink-circ4-read pid 41028 exited 0
+PART close-r5-1e-4-lin hand 8992146.0184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 1 of 2 MATCH cpu 0:00.37 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+close-r5-1e-4-lin pid 41381 exited 0
+close-r5-1e-4-lin-open pid 41437 exited 0
+REOPEN close-r5-1e-4-lin hand None window 8992146.02 ['Row 3 (1 of 2 cut)'] same bytes True | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin.step')] 0 Exported 1 body, 714 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-lin-from-step.stl
+ 
+IMPORT Imported 1 body from close-r5-1e-4-lin-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'close-r5-1e-4-lin']
+ROW close-r5-1e-4-lin Selected close-r5-1e-4-lin
+V close-r5-1e-4-lin 8992146.02 ['#180 static_text "300 x 100 x 300 mm, volume 8992146.02 mm3" 1083,208 217x38']
+close-r5-1e-4-lin-imported pid 41562 exited 0
+STEPVOL close-r5-1e-4-lin 8992146.02 | Selected close-r5-1e-4-lin
+close-r5-1e-4-lin-read pid 41658 exited 0
+PART close-r5-1e-4-circ hand 8992146.0184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 1 of 2 MATCH cpu 0:00.36 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+close-r5-1e-4-circ pid 41754 exited 0
+close-r5-1e-4-circ-open pid 41809 exited 0
+REOPEN close-r5-1e-4-circ hand None window 8992146.02 ['Row 3 (1 of 2 cut)'] same bytes True | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out
+CLI ['--export-step', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ.step'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ.solid')] 0 Exported 1 body to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ.step
+ 
+CLI ['--export-stl', PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ-from-step.stl'), PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ.step')] 0 Exported 1 body, 714 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2-6/close-r5-1e-4-circ-from-step.stl
+ 
+IMPORT Imported 1 body from close-r5-1e-4-circ-imported.step ['Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'close-r5-1e-4-circ']
+ROW close-r5-1e-4-circ Selected close-r5-1e-4-circ
+V close-r5-1e-4-circ 8992146.02 ['#180 static_text "300 x 100 x 300 mm, volume 8992146.02 mm3" 1083,208 217x38']
+close-r5-1e-4-circ-imported pid 41848 exited 0
+STEPVOL close-r5-1e-4-circ 8992146.02 | Selected close-r5-1e-4-circ
+close-r5-1e-4-circ-read pid 41906 exited 0

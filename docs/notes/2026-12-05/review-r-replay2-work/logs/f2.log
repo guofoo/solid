@@ -1,0 +1,23 @@
+PART f2-0.001deg-r5 hand 8992146.0184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 1 of 2; chord 0.000087266 MATCH cpu 0:00.37 | Selected Row 3. 1 of 2 holes cut. The copy turned 0.001° is 0.000087266 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2/f2-0.001deg-r5.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+f2-0.001deg-r5 pid 8471 exited 0
+PART f2-0.0004deg-r5 hand 8992146.0184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 1 of 2; chord 0.000034907 MATCH cpu 0:00.37 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000034907 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2/f2-0.0004deg-r5.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+f2-0.0004deg-r5 pid 8565 exited 0
+PART f2-0.0005deg-r5 hand 8992146.0184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 1 of 2; chord 0.000043633 MATCH cpu 0:00.36 | Selected Row 3. 1 of 2 holes cut. The copy turned 0.001° is 0.000043633 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2/f2-0.0005deg-r5.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+f2-0.0005deg-r5 pid 8649 exited 0
+f2-720-3 pid 8723 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/part4.py", line 64, in run
+    with opened(p,tag) as w:
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/contextlib.py", line 117, in __enter__
+    return next(self.gen)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/probes/mw.py", line 97, in opened
+    if 'Could not open' in w.ui(): raise RuntimeError('did not open: '+str([l for l in w.ui().splitlines() if 'Could not' in l]))
+RuntimeError: did not open: ['  #1cc static_text "Could not open /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2/f2-720-3.solid. This Solid document is damaged: item 3 has an invalid pattern angle (must be greater than 0 and at most 360 degrees)." 11,789 1309x22']
+PART f2-full-1e-4 hand 8984292.0367 window 8992146.02 row ['Row 3 (failed, 1 of 2 cut)'] expect 2 of 2 (180 apart) CHECK cpu 0:00.35 | Row 3 failed. 1 of 2 holes cut. The copy turned 180° lands off the part and removes nothing: check the pattern's spacing, count or plane. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2/f2-full-1e-4.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+f2-full-1e-4 pid 8750 exited 0

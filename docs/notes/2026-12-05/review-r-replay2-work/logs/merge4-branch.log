@@ -1,0 +1,34 @@
+Hole 3 selected             | status: Selected Hole 3 | tree: ['Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
++ face (shift-click)        | status: Selected 2 objects: Hole 3, Block | tree: ['Block=blue', 'Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+Linear Pattern open         | status: Row 5 repeats this feature. Insert before its seed or after Row 5 | tree: ['Block=blue', 'Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+   fields []
+after Escape                | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-face-row-row-first.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   last item {'name': 'Row 5', 'pattern': {'source': 4, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 20.0, 'count': 2}}
+m-face-row-row-first pid 60580 exited 0
+face clicked                | status: Selected the top of Block | tree: ['Block=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
++ Hole 3 (shift)            | status: Selected 2 objects: Block, Hole 3 | tree: ['Block=blue', 'Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+Linear Pattern open         | status: Row 5 repeats this feature. Insert before its seed or after Row 5 | tree: ['Block=blue', 'Hole 3=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+   fields []
+after Escape                | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-face-row-face-first.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   last item {'name': 'Row 5', 'pattern': {'source': 4, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 20.0, 'count': 2}}
+m-face-row-face-first pid 61050 exited 0
+Circular Pattern open       | status: Building Circular Pattern | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+after Escape                | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Circular Pattern open again | status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree: ['Circular Pattern 1=blue']
+Delete                      | status: Removed Circular Pattern 1. Row 5 is the part's last feature now. Shift+Delete removes the whole part | tree: []
+   buttons ['Delete'] ['#4f static_text "m-delete-cancel.solid * - Solid [remote]" offscreen', '#1cc static_text "Removed Circular Pattern 1. Row 5 is the part\'s last feature now. Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, me']
+Escape                      | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Delete on Row 5             | status: Removed Row 5. Hole 3 is the part's last feature now | tree: []
+   buttons ['Delete']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-delete-cancel.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3']
+m-delete-cancel pid 61491 exited 0
+Circular Pattern open, settled| status: Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part. Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) Row 5: 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=blue']
+Fillet pressed              | status: Building Fillet | tree: ['Row 5 (failed, 1 of 2 cut)=blue', 'Circular Pattern 1 (6 of 12 cut)=blue']
+Escape                      | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+Escape again                | status: Nothing selected | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
+m-tool-settled pid 62430 exited 0
