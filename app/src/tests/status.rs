@@ -43,7 +43,15 @@ pub(crate) fn check_stops(parts: &[impl AsRef<str>], text: &str) {
     assert!(remaining.is_empty(), "unexpected text after the last message in {text:?}");
 }
 
+thread_local! { static RECEIPTS: Cell<usize> = const { Cell::new(0) }; }
+
+/// How many settled statuses this thread has checked against their receipt.
+pub(crate) fn receipts_checked() -> usize {
+    RECEIPTS.with(Cell::get)
+}
+
 pub(crate) fn receipt(answer: &str, settled: &str) {
+    RECEIPTS.with(|n| n.set(n.get() + 1));
     assert!(settled == answer || settled.strip_prefix(answer).is_some_and(|rest|
         rest.starts_with(". ") || (answer.ends_with(['.', '!', '?']) && rest.starts_with(' '))),
         "settled status lost the command receipt {answer:?}: {settled:?}");

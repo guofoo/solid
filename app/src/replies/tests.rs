@@ -145,3 +145,29 @@ fn a_notice_follows_the_receipt_of_save_undo_and_redo() {
     }
     assert!(wrong.is_empty(), "{} of 3 receipts lost:\n{}", wrong.len(), wrong.join("\n"));
 }
+
+/// The settled-receipt invariant runs for every document and at every notice, a file
+/// operation in progress included (review R's fourth read, finding 2: it was skipped while one
+/// was pending). A notice that reports while Save writes is checked against Save's receipt.
+#[test]
+fn the_receipt_invariant_runs_while_a_save_is_in_progress() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (doc, row) = row_over_a_pocket();
+    app.s.doc = doc;
+    let place = crate::tests::temp_place::TempPlace::new("receipt-while-saving");
+    app.displayed_revision = app.s.doc.revision();
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    app.start_file(&mut cx, place.join("row.solid"), crate::FileOperation::Save, move |_| {
+        held.recv().map_err(|e| e.to_string())?;
+        Err("The test stopped this save.".into())
+    });
+    assert!(app.s.file.is_some());
+    let before = crate::tests::status::receipts_checked();
+    let result = solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.tagged_solid_of(row).unwrap());
+    let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
+    app.publish_build_notices(&mut cx, vec![row], failed, Vec::new(), false);
+    assert_eq!(crate::tests::status::receipts_checked(), before + 1, "the notice during Save was not checked");
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+    release.send(()).unwrap();
+    tests::wait_for_file(&mut cx, &mut app);
+}

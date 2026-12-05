@@ -444,7 +444,7 @@ impl App {
         mut failures: Vec<String>, revolved: Vec<String>, independent: bool) {
         #[cfg(test)]
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
-            self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()) && self.s.file.is_none())
+            self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()))
             .map(|e| e.receipt().to_owned());
         let consequence = independent || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
