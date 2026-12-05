@@ -19,8 +19,10 @@
 //! Whether the cut removes anything is measured, not guessed: a copy that begins on a face of
 //! the part cuts (its drill enters material at once); one that begins off its face is cut
 //! from the stock on the exact kernel, and its volume compared (`removes`); an Up to Next copy
-//! cuts when a void to stop in is found after material. What is left out says which it is: in
-//! an opening of the part (its wall named), off the part, or with no void to stop in.
+//! cuts when a void to stop in is found after material. A copy whose cut lies inside the cut of
+//! the seed or of an earlier copy of the row removes nothing more, and is left out and not
+//! counted (`inside_cut`). What is left out says which it is, in words chosen in one place from
+//! what was measured (`words`, from a `Landing`).
 use crate::display::{cross, dot, sub, unit};
 use crate::{Mesh, Solid, P3};
 
