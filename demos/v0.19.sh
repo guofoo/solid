@@ -377,6 +377,7 @@ with opened(plate, 'slanted') as w:
     w.enter(path_field, '-40,-25; 40,19; 40,30; -40,30; -40,-25')
     w.expect('Updated outline')
     w.press('Finish Sketch')
+    w.expect('button "Linear Pattern 1 (4 of 4 cut)"')
     w.press('Linear Pattern 1 (4 of 4 cut)')
     check_row(44, 'row-after')
     w.press('Save')

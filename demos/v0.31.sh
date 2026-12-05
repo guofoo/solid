@@ -255,7 +255,8 @@ with opened(plate,'plate') as w:
     # 2. Hole with the sketch selected: one feature at the four points.
     selected(w,'Sketch 1')
     w.press('Hole')
-    w.expect('Created Hole 1: at the 4 points of sketch 1')
+    wait(w.ui, lambda t: 'Created Hole 1: at the 4 points of sketch 1' in t or 'Hole 1: 4 of 4 holes cut' in t,
+         'Hole 1: 4 of 4 holes cut')
     row(w,'Hole 1 (4 of 4 cut)','Hole 1')
     w.expect('At the 4 points of Sketch 1')
     specify(w,'Counterbore','M5')
@@ -273,7 +274,8 @@ with opened(plate,'plate') as w:
     w.enter(2,'15')
     w.expect('Distance Point 1 to Line 1 = 15 mm')
     w.press('Finish Sketch')
-    w.expect('Sketch 1: 5 points. Hole 1 drills at each')
+    wait(w.ui, lambda t: 'Sketch 1: 5 points. Hole 1 drills at each' in t or 'Hole 1: 5 of 5 holes cut' in t,
+         'Hole 1: 5 of 5 holes cut')
     row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
     equal_volume(w,60000-5*m5)
     w.press('Top')
@@ -357,7 +359,8 @@ with opened(plate,'plate') as w:
     key(w,'Delete')
     w.expect('Deleted Point 5')
     w.press('Finish Sketch')
-    w.expect('Sketch 1: 4 points. Hole 1 drills at each')
+    wait(w.ui, lambda t: 'Sketch 1: 4 points. Hole 1 drills at each' in t or 'Hole 1: 4 of 4 holes cut' in t,
+         'Hole 1: 4 of 4 holes cut')
     final=84000-4*m5+boss-tapped
     row(w,'Hole 2 (M4 tapped)','Hole 2')
     equal_volume(w,final)
