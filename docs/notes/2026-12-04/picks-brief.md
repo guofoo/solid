@@ -120,8 +120,8 @@ If stage 2 cannot be finished, stage 1 is handed back alone with what stopped st
 - The reviews of this family, with their probes: docs/notes/2026-12-04/
   (`review-m-merged-whole.md`, `review-m-visit5-before-merge.md`,
   `review-m-visit5-second-round.md`, `review-m-probes/`), and the hand-backs of the two
-  engineers before you: docs/notes/2026-12-03/reports/fixh3-handback.md ,
-  fixh4-handback.md , docs/notes/2026-12-04/visit5-handback.md .
+  engineers before you: docs/notes/2026-12-03/reports/fixh3-handback.md (it holds the
+  round `fixh4` too) and docs/notes/2026-12-04/visit5-handback.md .
 
 ## Rules that are not negotiable
 
