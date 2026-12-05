@@ -20,6 +20,7 @@ pub(super) enum Target {
     SectionPlane,
     CopyDirection,
     MirrorPlane,
+    CircularAxis,
     RevolveAxis,
     Alternatives,
     ViewBody(ItemId),
@@ -39,6 +40,7 @@ impl State {
             Target::SectionPlane => self.view_section().is_some(),
             Target::CopyDirection => self.editor.as_ref().and_then(|e| e.pending_copy) == Some(sketch_copies::CopyTool::Row),
             Target::MirrorPlane => self.mirror_waiting(),
+            Target::CircularAxis => self.circular_waiting(),
             Target::RevolveAxis => self.revolve_waiting(),
             Target::Row(id, heading) => self.inputs().rows() == [id] && self.inputs().heading_ids().contains(&id) == heading,
             Target::Part(hit) => self.inputs().parts().iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
@@ -50,7 +52,7 @@ impl State {
         let mut entries = Vec::new();
         match target {
             Target::ViewBody(id) => entries = self.context_entries(Target::Row(id,false)),
-            Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
+            Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::CircularAxis | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
             Target::Space => {
                 entries.push(Entry("Fit", Run(Command::Fit)));
                 for (name, view) in [
@@ -376,7 +378,7 @@ impl App {
             Target::Part(hit) => {
                 self.command(cx, Command::Part(Some(hit), false));
             }
-            Target::Space | Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
+            Target::Space | Target::Choice(..) | Target::SectionPlane | Target::CopyDirection | Target::CircularAxis | Target::MirrorPlane | Target::RevolveAxis | Target::Alternatives => {}
         }
         if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
             return true;
@@ -386,6 +388,7 @@ impl App {
             Operation::Other => unreachable!(),
             Operation::Choose => {
                 match target {
+                    Target::CircularAxis => { if let Some(axis) = patterns::read_axis(&entry.0) { self.circular_chosen(cx, axis); } }
                     Target::Choice(id,key) => self.choose_field_value(cx,id,key,entry.0),
                     Target::SectionPlane => self.choose_section_plane(cx,&entry.0),
                     Target::CopyDirection => self.choose_copy_direction(cx,&entry.0),

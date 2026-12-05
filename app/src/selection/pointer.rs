@@ -5,6 +5,10 @@ impl App {
     /// meets. `part_follows`: the same click hit a face or an edge too, which comes next as a
     /// part pick. One function, so that a test clicks the view by the window's own route.
     pub(crate) fn view_pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, part_follows: bool) {
+        if self.s.circular_waiting() {
+            if !part_follows { self.status(cx, &self.s.circular_prompt().unwrap()); }
+            return;
+        }
         if id.is_none() && !part_follows && self.s.visit.is_some() { self.end_visit(cx); }
         if self.s.edge_hole.is_some() { return; }
         if self.s.section_face_pending() {

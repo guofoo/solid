@@ -184,6 +184,7 @@ with opened(flange,'flange') as w:
     specify(w,'Counterbore','M8')
     volume(w,stock-m8,'one M8 counterbore')
     w.press('Circular Pattern')
+    w.press('Y axis')
     selected(w,'Circular Pattern 1')
     volume(w,stock-6*m8,'six counterbores on the bolt circle')
     w.frame('bolt-circle')

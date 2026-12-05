@@ -1,4 +1,5 @@
 use super::*;
+use super::super::pattern_axes::recognise;
 use crate::display::{cross, dot, sub, unit};
 use brep::curve::curve::{Curve, CurveKind};
 use brep::geom::axis2_placement::Axis2Placement;
@@ -6,12 +7,7 @@ use brep::kernel::Kernel;
 use brep::math::{Point3, Vec3};
 use brep::nurbs::b_spline_curve::BSplineCurve;
 use brep::nurbs::b_spline_surface::BSplineSurface;
-use brep::surface::{
-    cone::Cone,
-    sphere::Sphere,
-    surface::{Surface, SurfaceKind},
-    torus::Torus,
-};
+use brep::surface::surface::{Surface, SurfaceKind};
 use brep::topology::{Brep, FaceId};
 use makepad_csg_brep as brep;
 
@@ -29,25 +25,6 @@ fn scale(a: P3, s: f64) -> P3 {
 }
 fn minus(a: P3) -> P3 {
     scale(a, -1.)
-}
-
-fn recognise(k: &Kernel, net: &BSplineSurface) -> Option<Surface> {
-    Cone::is_nurb_surface_cone(k, net, 1.)
-        .ok()
-        .flatten()
-        .map(Surface::from)
-        .or_else(|| {
-            Sphere::is_nurb_surface_sphere(k, net, 1.)
-                .ok()
-                .flatten()
-                .map(Surface::from)
-        })
-        .or_else(|| {
-            Torus::is_nurb_surface_torus(k, net, 1.)
-                .ok()
-                .flatten()
-                .map(Surface::from)
-        })
 }
 
 fn pole_count(degree: usize, multiplicities: &[usize], knots: &[f64]) -> Result<usize> {

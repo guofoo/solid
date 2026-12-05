@@ -451,6 +451,12 @@ check and one more hour of the reviewer.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
 
+**Circular Pattern asks for its axis**
+
+- Select the seed and press Circular Pattern. Click a round face or rim for its axis, click a straight edge to turn about its line, or choose X, Y or Z through the origin. Escape keeps the original selection. An axis selected with the seed, or the cylindrical support of a radial Hole, supplies its axis immediately.
+- Picking the seed’s own axis keeps the selection and asks for another axis. The axis question keeps the part under the pointer.
+- Properties names the face, rim or straight edge. Choose a world axis or Use Pick to change it in one undo step.
+
 **The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)
 
 - The exact kernel now makes a scale of one size on every axis with a sign in it as what it

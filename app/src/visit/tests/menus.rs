@@ -7,11 +7,17 @@ pub(super) use self::fixture::{setup, From};
 mod walk;
 use walk::{intersections, walk, Choice};
 
+pub(super) fn questions() -> impl Iterator<Item = Tool> {
+    TOOLS.into_iter().filter(|&tool| stages(tool).contains(&Stage::FirstPick)
+        && stages(tool).contains(&Stage::Question))
+}
+
 #[test]
 fn every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool() {
     let mut failures = Vec::new();
     let mut cells = 0;
-    for from in TOOLS.map(From::Tool).into_iter().chain([From::End]) {
+    let questions = questions().map(From::Question);
+    for from in TOOLS.map(From::Tool).into_iter().chain(questions).chain([From::End]) {
         let (mut cx, mut menu, targets) = setup(from, false);
         let hits = intersections(&menu);
         let alternatives = menu.other_list(&mut cx, &hits);

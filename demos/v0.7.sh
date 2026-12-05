@@ -31,7 +31,7 @@
 #     One hole: pi * 4^2 * 10 = 502.655. Four: 40000 - 2010.619 = 37989.381.
 #     Count 5 (a hole at X 40 too): 40000 - 2513.274 = 37486.726.
 #   Flange: a cylinder of radius 40, 10 high: pi * 1600 * 10 = 50265.482. The cutter: radius 3, 20
-#     high, at X 28. Circular Pattern starts with 6 about Y through the origin over 360 degrees:
+#     high, at X 28. choose Y for 6 about Y through the origin over 360 degrees:
 #     copies at 0, 60, ... 300 degrees on a circle of 28; X from -31 to 31 (62), Z from
 #     -(28 sin 60 + 3) to 28 sin 60 + 3 (54.497). One hole: pi * 9 * 10 = 282.743; six: 1696.460;
 #     the flange: 48569.022.
@@ -530,6 +530,7 @@ CHECK="5 a flange with six bolt holes"
 add Cylinder 40 10 0 5 0
 add Cylinder 3 20 28 5 0
 press "Circular Pattern"
+press "Y axis"
 expect_status "Circular Pattern 1: 6 of Cylinder 3 about Y through the world origin, over 360 degrees"
 expect "the object list" "$BRACKET, $PLATE, Part 3, >Cylinder 2, Part 4, >Cylinder 3, >Circular Pattern 1" tree
 expect "the pattern's fields (name, axis, centre X Y Z, angle, count)" "Circular Pattern 1|Y|0|0|0|360|6" fields 0 6

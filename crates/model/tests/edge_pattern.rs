@@ -116,9 +116,9 @@ fn a_removed_edge_is_named_in_the_failure_and_a_curved_edge_cannot_direct_a_row(
     let rim = mesh.edge_at([15., 20., 0.]).unwrap();
     let error = mesh.straight_edge_name(rim as usize).unwrap_err();
     assert_eq!(error, format!("{} is not a straight edge.", name(&mesh, [15., 20., 0.]).description));
-    for kind in [RepeatReferenceKind::LinearDirection, RepeatReferenceKind::CircularAxis] {
-        assert_eq!(kind.candidate(Some(&mesh), solid_engine::MeshPart::Edge(rim)), Err(error.clone()), "{kind:?}");
-    }
+    let rim = solid_engine::MeshPart::Edge(rim);
+    assert_eq!(RepeatReferenceKind::LinearDirection.candidate(Some(&mesh), rim), Err(error));
+    assert_eq!(RepeatReferenceKind::CircularAxis.candidate(Some(&mesh), rim), Ok(()));
 }
 
 #[test]
@@ -197,6 +197,9 @@ fn a_named_edge_turns_through_vertical_without_reversing_a_row_or_partial_turn()
         let original = engine.build(&doc.tagged_solid_of(seed).unwrap()).unwrap();
         let row = if circular { doc.pattern_about_pick(seed,90.,2,name(&original, [0.005,10.,2.])) }
             else { doc.pattern_on_edge(seed,30.,2,straight(&original, [0.005,10.,2.])) }.unwrap();
+        let saved = doc.to_json();
+        doc = Document::from_json(&saved).unwrap();
+        assert_eq!(doc.to_json(), saved);
         let mut before = None;
         for x in [0.01,0.,-0.01] {
             if x != 0.01 { assert!(doc.sketch_set(sketch,curve,profile(x))); }
@@ -212,11 +215,10 @@ fn a_named_edge_turns_through_vertical_without_reversing_a_row_or_partial_turn()
 }
 
 /// Review H, finding 5, and its neighbours: on a box, a cylinder (its rims), a D-shaped
-/// extrusion (two arcs, open edges) and a cylinder cut on a slant (a slanted rim), an edge is a
-/// direction or an axis at the click exactly when the engine knows it straight, and the
-/// refusal names the edge.
+/// extrusion (two arcs, open edges) and a cylinder cut on a slant (a slanted rim), the engine checks a row's straight direction and
+/// a ring's circular rim independently.
 #[test]
-fn only_a_straight_edge_is_taken_as_a_direction_or_axis_at_the_click() {
+fn linear_directions_take_straight_edges_and_circular_axes_also_take_round_edges() {
     let mut doc = Document::new();
     let block = doc.add(ShapeKind::Box);
     let cylinder = doc.add(ShapeKind::Cylinder);
@@ -243,11 +245,13 @@ fn only_a_straight_edge_is_taken_as_a_direction_or_axis_at_the_click() {
             let straight = mesh.straight_edge(edge).is_some();
             for kind in [RepeatReferenceKind::LinearDirection, RepeatReferenceKind::CircularAxis] {
                 let answer = kind.candidate(Some(&mesh), part);
-                assert_eq!(answer.is_ok(), straight, "{body:?} edge {edge}: {answer:?}");
+                let linear = kind == RepeatReferenceKind::LinearDirection;
+                let takes = straight || !linear && mesh.round_edge(edge).is_some();
+                assert_eq!(answer.is_ok(), takes, "{body:?} edge {edge}: {answer:?}");
                 if let Err(reason) = answer {
                     let middle = mesh.edge_info[edge].middle;
                     let what = mesh.edge_name_at(edge, middle).map_or("That edge".into(), |n| n.description);
-                    assert_eq!(reason, format!("{what} is not a straight edge."));
+                    assert_eq!(reason, if linear { format!("{what} is not a straight edge.") } else { "Click a round face, a round edge or a straight edge for the pattern axis".into() });
                 }
             }
             // An edge without a unique name cannot be stored as a direction either.
