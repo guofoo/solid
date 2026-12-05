@@ -80,3 +80,68 @@ fn a_feature_reply_waits_for_the_focused_property_to_be_committed() {
     assert!(app.waiting_for_field.is_none());
     assert!(app.s.mirror_waiting());
 }
+
+/// The review's part with its row: Row 5 cuts 1 of its 2 holes (the other lands in the
+/// pocket), at a spacing of 20 typed over 21, so that Undo and Redo have a step.
+fn row_over_a_pocket() -> (solid_model::Document, ItemId) {
+    use solid_model::{Axis, CombineMode, PatternKind, Shape, ShapeKind};
+    let mut doc = solid_model::Document::default();
+    let block = doc.add(ShapeKind::Box);
+    doc.set_shape(block, Shape::Box { width: 80., height: 20., depth: 40. });
+    doc.set_position(block, [0., 10., 0.]);
+    let tool = doc.add(ShapeKind::Box);
+    doc.rename(tool, "Pocket tool");
+    doc.set_shape(tool, Shape::Box { width: 10., height: 8., depth: 10. });
+    doc.set_position(tool, [0., 16., 0.]);
+    let pocket = doc.combine(CombineMode::Cut, &[block, tool]).unwrap();
+    let hole = doc.hole(pocket, 4., Some(5.), solid_engine::FacePick { point: [-20., 20., 0.], normal: [0., 1., 0.] }).unwrap();
+    let row = doc.pattern(hole, PatternKind::Linear { axis: Axis::X, spacing: 21., count: 2 }).unwrap();
+    doc.rename(row, "Row 5");
+    assert!(doc.set_pattern(row, PatternKind::Linear { axis: Axis::X, spacing: 20., count: 2 }));
+    (doc, row)
+}
+
+/// What a build's notice may do to the status that stands (review R's fourth read, finding
+/// 3): a receipt that is not a row's (Save, Undo, Redo) is followed by the notice of a build
+/// that reports after it, never replaced by it, even when the display has already drawn the
+/// revision (the window's "Saved ..." was replaced by "Row 5: 1 of 2 holes cut ...").
+#[test]
+fn a_notice_follows_the_receipt_of_save_undo_and_redo() {
+    let mut wrong = Vec::new();
+    for receipt in ["Save", "Undo", "Redo"] {
+        let test = std::panic::catch_unwind(|| {
+            let (mut cx, mut app) = widget_tree_without_a_window();
+            let (doc, row) = row_over_a_pocket();
+            app.s.doc = doc;
+            let place = crate::tests::temp_place::TempPlace::new("notice-after-receipt");
+            app.displayed_revision = app.s.doc.revision();
+            match receipt {
+                "Save" => {
+                    app.save_to(&mut cx, place.join("row.solid"));
+                    tests::wait_for_file(&mut cx, &mut app);
+                }
+                "Undo" => app.undo(&mut cx),
+                _ => {
+                    app.undo(&mut cx);
+                    app.redo(&mut cx);
+                }
+            }
+            let stands = app.ui.label(&cx, ids!(status)).text();
+            assert!(stands.starts_with(match receipt { "Save" => "Saved ", other => other }), "{stands}");
+            // The display has drawn this revision; its row's measure reports afterwards.
+            app.displayed_revision = app.s.doc.revision();
+            let result = solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.tagged_solid_of(row).unwrap());
+            let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
+            let notice = format!("Row 5: {}", app.s.copies_cut(row).unwrap().1);
+            assert!(notice.starts_with("Row 5: 1 of 2 holes cut"), "{notice}");
+            app.publish_build_notices(&mut cx, vec![row], failed, Vec::new(), false);
+            let shown = app.ui.label(&cx, ids!(status)).text();
+            assert_eq!(shown, refresh::join_status(&[stands, notice]));
+        });
+        if let Err(e) = test {
+            let why = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+            wrong.push(format!("{receipt}: {why}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{} of 3 receipts lost:\n{}", wrong.len(), wrong.join("\n"));
+}

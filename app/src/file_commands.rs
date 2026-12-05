@@ -232,7 +232,11 @@ impl App {
         match started {
             Ok(receive) => {
                 self.s.file = Some(PendingFile { operation, path, receive });
-                self.status(cx, operation.message());
+                if operation == FileOperation::Save {
+                    self.receipt(cx, operation.message());
+                } else {
+                    self.status(cx, operation.message());
+                }
             }
             Err(e) => {
                 if operation == FileOperation::Save { self.close_prompt = None; }
@@ -292,7 +296,7 @@ impl App {
                 let mut message = format!("Saved {}", path.display());
                 if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
                 self.note_missing_lease(&mut message);
-                self.status(cx, &message);
+                self.receipt(cx, &message);
                 self.refresh_panels(cx);
                 self.finish_close_save(cx);
                 return;

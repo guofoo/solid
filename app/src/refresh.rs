@@ -83,6 +83,15 @@ impl App {
         self.show_status(cx, &message);
     }
 
+    /// A receipt that is not a row's (Save's, Undo's, Redo's) stands for its revision as a
+    /// row's does, whether or not the display has already drawn that revision.
+    pub(crate) fn receipt(&mut self, cx: &mut Cx, text: &str) {
+        self.publish_answer(cx, text, true);
+    }
+
+    /// The one rule for what a build's notice may do to the status that stands: it follows
+    /// the receipt that stands for this revision (a row's, or Save's, Undo's or Redo's,
+    /// [`App::receipt`]) and never takes its place. With no receipt standing, it is the status.
     pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
         let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
             Some(edit) => {
