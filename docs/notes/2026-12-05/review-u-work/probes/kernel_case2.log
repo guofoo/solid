@@ -1,0 +1,13 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/maincopy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.28s
+     Running tests/kernel_case.rs (../target-main/release/build/solid-model/3a756e03392747cd/out/kernel_case-3a756e03392747cd)
+
+running 1 test
+KERNEL r=17.03: BUILT exact=true volume=33953.035045
+KERNEL r=17.06: BUILT exact=true volume=34016.246311
+KERNEL r=17.09: BUILT exact=true volume=34079.534299
+test kernel_case ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.98s
+
+exit 0

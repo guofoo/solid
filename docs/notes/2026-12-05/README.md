@@ -319,3 +319,109 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Waiting for a place, in order: `trim2`'s replay (Codex; prompt ready); the
   architect's merged-tree check of `kernel1`; `edges2`, `delete4`, the viewport's
   guard.
+
+## State at 07:34: `picks` merged; `trim2` and `holes6` held by their replays and back with their engineers; `measure` shelved; `kernel1`'s second round accepted
+
+- **`picks` merged at 07:34** (`bb7fa6e8`), after reviewer Q's replay came back Clean
+  at 05:15 (`review-q-replay.md`; three low findings of words, R1 and R2 now in the
+  changelog's known problems, all three for the words piece). The merged-tree check
+  ran from 05:20 to 07:34 under a load of 35 to 50: every target built; 2,061 tests
+  passed, 0 failed, 8 ignored (the app's, the model's, the engine's); 34 of 34
+  demos; 39 of 39 volumes as recorded.
+- **`kernel1`'s second round** handed back at 05:26, head `072e72d9`
+  (`kernel1-handback-2.md`): the kernel's commit `ea8f9d83` read by the architect
+  under N-085 and **accepted**; fault 5 closed at what it reached, no third round
+  (**N-111**). Its merge and merged-tree check are the architect's next.
+- **`fillet2`** handed back at 05:20, head `0c2cf9c6` (`fillet2-handback.md`): the
+  words are true and the picks follow a change of size; the fillet itself still fails
+  at boss radius 18, in the kernel (`calculate_corner_edges`). In review U since 05:29
+  (Claude `a0890269eb4a6412d`, worktree `reviewA`, `review-u-brief.md`). The
+  kernel's part becomes `kernel2` after it merges.
+- **`trim2`'s replay: "Hold merge"** (the Codex reviewer, 05:26 to 06:52;
+  `review-t-replay.md`, evidence in `review-t-replay-work/`). Ruling A is met (537
+  files and 54 of the reviewer's own open as on `main`, to the byte). Three faults of
+  the second round's own making: a Tangent at a point stays in name across a 4 mm gap
+  after one of its Point on relations is deleted; a later Trim deletes a Tangent whose
+  contact survives; a line that lies along a line that goes is given its Horizontal.
+  **Third round started at 06:56** with the same Claude engineer
+  (`a535df2f9f5780dd8`, `.worktrees/fixhist`) from `trim2-round3-brief.md` (rulings F
+  to K; **N-112**). Its hand-back comes by a message to the main session. A replay that
+  is not clean sends Trim to a fresh engineer (N-103).
+- **`holes6`'s replay** (reviewer R, 05:35 to 07:05; `review-r-replay.md`, evidence in
+  `review-r-replay-work/`): no loss of work, no part or number wrong that `main` has
+  right; R0 gone; 52 of 52 close-bore cells right where `main` has six wrong and said
+  as exact. Held by three sentences that are not true (F1 to F3), one sentence without
+  its ending (F4) and a test that checks less (F5). **Back with its Codex engineer at
+  07:07** (session `01a24525-42ef-7441-9e49-3397d7c7863f`, `.worktrees/v017`,
+  `holes6-followup-2.md`), together with the merge of `main` now that it holds
+  `picks`. Reviewer R (Claude `af6e217dc32e0a596`, worktree `tester`) then reads what
+  changed.
+- **`measure` is shelved** (**N-114**; `measure-shelved.md`, `review-w-replay.md`): the
+  replay (05:53 to 07:28) says "Shelve" on N-110's condition (fewer digits where
+  `main` is right; two masses at a rounding tie). The branch stays at `a3951c3a`,
+  unmerged. What `main` has wrong on its own, and where each goes, is in the note.
+- **Two faults of the tests themselves, from the replays**, both on `main`:
+  `exact_profiles` takes a first answer that times out on a busy machine, and a demo
+  fails when `quit` returns 2 after a clean exit. One brief, `finalexact-brief.md`
+  (**N-113**), with the viewport guard's ten minutes; waiting for a place.
+- Places at 07:34, four of five: Codex `holes6`'s follow-up (07:07); Claude review U
+  (05:29), `trim2`'s third round (06:56); the architect's merged-tree check (the next
+  is `kernel1`'s).
+- Waiting for a place, in order: `cpaxis` (Codex; `cpaxis-brief.md`), `edges2`
+  (Codex), `finalexact` (Codex), `delete4` (Claude), `kernel2` (after `fillet2`
+  merges), the words piece (brief not written), the engine's followers of `kernel1`.
+- Free worktrees: `v015` (`picks`, merged), `v018`, `v019` (`measure`, shelved).
+  `reviewB` is kept for the replay of `trim2`'s third round, `tester` for reviewer R.
+
+## State at 08:58: `kernel1` merged; `holes6` back a third time; `fillet2` held by review U; `cpaxis` handed back and in review; `kernel2` started
+
+- **`kernel1` merged at 08:59** (`bcf42d04`). The merged-tree check, 07:38 to 08:58:
+  the kernel's own tests 2,589 passed (the same names as before the repair, run from a
+  copy of the merged tree's `vendor/csg_brep`); every target built; the facade's, the
+  engine's, the model's and the app's tests 2,088 passed, 0 failed, 12 ignored
+  (`kernel_close_faces` 2 passed and 1 ignored, `kernel_faults` 2 passed and 3
+  ignored); 34 of 34 demos; 39 of 39 volumes as recorded. The changelog conflicted
+  with `picks`: both pieces kept, one list of known problems.
+- **`holes6`**: handed back at 07:56 (`holes6-handback-3.md`, head `d809f865`: F1 to
+  F5 answered, `main` with `picks` merged in). Reviewer R's read of what changed
+  (`review-r-replay2.md`, 07:57 to 08:47): F1 to F5 repaired, every length the body's,
+  the merge keeps both sides, no loss of work, no wrong part or number; **held by two
+  older faults found on the window**: Circular Pattern pressed just after a failed
+  Hole row is selected makes nothing 2 times of 3 (`main` 3 of 3 made) and does not
+  say so; and the settled status says the row's left-out copy twice. **Back with its
+  Codex engineer at 08:48** (`holes6-followup-3.md`): the cause first; a command's
+  outcome does not depend on when it is pressed; a status says a thing once. This
+  costs no wall time: the architect's one merged-tree check was busy until 08:58.
+- **`fillet2`: review U says "Not clean"** (`review-u-fillet2.md`, evidence in
+  `review-u-work/`; 05:29 to 07:38): no loss of work, no wrong volume; a refusal still
+  gives a length measured on the display's triangles one step from the designer's
+  case (the same on `main`), and a lever saved by the branch opens on `main`'s build
+  with two picks "gone". The second round is briefed (`fillet2-round2-brief.md`: a
+  figure in a refusal is the exact body's or is not given; a file this build saves is
+  read by the last build as its own; a pick follows through every order of the edits)
+  and **waits for a place** (Codex session `01a24600-d61c-78e2-8433-91aa5a1d7a6a`,
+  `.worktrees/audit`).
+- **`kernel2` started at 07:40** (the kernel engineer of `kernel1`, Claude
+  `a4a3576ad5b68df63`, `.worktrees/v016`, branch `kernel2` cut from `072e72d9`;
+  `kernel2-brief.md`): the lever's fillet, which fails in the kernel at a boss radius
+  of 17.125 and above (17.09 builds; the reviewer's smallest case is in the scratch
+  folder under `reviewU/kernel/`, copies in `review-u-work/kernel/`). Two commits by
+  08:18 (the correction owed to `kernel_close_faces.rs`; the facade's sentence).
+- **`cpaxis` handed back "Yes" at 08:55** (`cpaxis-handback.md`, head `e26b9aa9`): the
+  bushing waits for its axis and builds 42229.916 against 42229.9156 by hand; 180
+  cells, 112 fail with the default about Y put back. **An error of the brief's**: it
+  refused a straight edge as an axis, which `main` takes; corrected in the second
+  round. **In review X since 08:57** (reviewer Q, Claude `a0c86893042737f2e`,
+  `.worktrees/reviewA`, `review-x-brief.md`).
+- **`trim2`'s third round**: commits for F to K by 07:25, `main` merged in at 08:27,
+  its final runs going. Its hand-back comes by a message to the main session; the
+  Codex reviewer then replays (`.worktrees/reviewB`).
+- Places at 08:58, four of five: Codex `holes6` (08:48); Claude `trim2` (06:56),
+  `kernel2` (07:40), review X (08:57). The architect's merged-tree check is free:
+  nothing is ready to merge.
+- Waiting for a place, in order: `fillet2`'s second round (Codex), `edges2` (Codex),
+  `finalexact` (Codex), `delete4` (Claude), the words piece (not briefed), the
+  engine's followers of `kernel1` (not briefed: `holes6`'s constant and the steers in
+  `crates/engine/src/exact/recipe.rs`, after `holes6` has merged).
+- Put to the next by-hand session, not ruled: a Linear Pattern still chooses its
+  direction without asking (three copies along Y on the designer's bushing).

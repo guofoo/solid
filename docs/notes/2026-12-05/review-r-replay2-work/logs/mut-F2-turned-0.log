@@ -1,0 +1,83 @@
+
+running 55 tests
+test patterns::tests::a_file_with_a_feature_mode_pattern_of_an_ordinary_body_builds_a_named_failure ... ok
+test patterns::tests::a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arrive ... ok
+test patterns::tests::a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once ... ok
+test patterns::tests::a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch ... ok
+test patterns::tests::a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts ... ok
+test patterns::tests::a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face ... ok
+test patterns::tests::a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geometry ... ok
+test patterns::tests::both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed ... ok
+test patterns::tests::a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing ... ok
+test patterns::tests::a_centered_rectangular_box_still_rotates_about_y_and_gets_the_on_axis_notice ... ok
+test patterns::tests::a_repeat_on_a_part_already_in_two_pieces_warns_only_of_a_piece_it_adds ... ok
+test patterns::tests::building_a_clean_row_cannot_change_the_bytes_that_save_will_write ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number ... FAILED
+test patterns::tests::converted_angles_and_fractional_lengths_use_the_field_precision_in_status ... ok
+test patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number ... FAILED
+test patterns::tests::each_command_requires_exactly_one_root_body_and_blocks_sketch_mode ... ok
+test patterns::tests::a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen ... ok
+test patterns::tests::copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel ... ok
+test patterns::tests::each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_finishing ... ok
+test patterns::tests::every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference ... ok
+test patterns::tests::a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch ... ok
+test patterns::tests::failed_creation_returns_the_engine_error_without_changing_history_or_selection ... ok
+test patterns::tests::a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies ... ok
+test patterns::tests::a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body ... ok
+test patterns::tests::a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated ... ok
+test patterns::tests::older_jobs_or_jobs_for_a_changed_document_or_selection_cannot_create_a_feature ... ok
+test patterns::tests::mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body ... ok
+test patterns::tests::circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed ... ok
+test patterns::tests::refusal_at_the_feature_build_stage_leaves_no_pattern_after_a_successful_source_build ... ok
+test patterns::tests::removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row ... ok
+test patterns::tests::reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure ... ok
+test patterns::tests::repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_pattern ... ok
+test patterns::tests::the_axis_and_plane_names_round_trip_in_either_case ... ok
+test patterns::tests::picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback ... ok
+test patterns::tests::mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so ... ok
+test patterns::tests::the_first_published_pattern_can_name_a_copy_before_another_build_arrives ... ok
+test patterns::tests::the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body ... ok
+test patterns::tests::coincident_circular_feature_copies_explain_why_they_add_no_bores ... ok
+test patterns::tests::a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body ... ok
+test patterns::tests::a_row_of_revolve_cuts_says_how_many_grooves_cut ... ok
+test patterns::tests::a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plane ... ok
+test patterns::tests::a_circular_hole_notice_follows_the_resolved_bores_in_both_directions ... ok
+test patterns::tests::each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_placement ... ok
+test patterns::tests::mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_side ... ok
+test patterns::tests::a_second_press_while_a_mirror_is_built_waits_and_does_not_cancel_it ... ok
+test patterns::tests::mirror_without_a_plane_waits_without_changing_the_document ... ok
+test patterns::tests::the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_controls ... ok
+test patterns::tests::all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes ... ok
+test patterns::tests::every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals ... ok
+test patterns::tests::a_hole_with_a_fillet_after_it_is_repeated_where_it_stands_and_the_fillet_stays ... ok
+test patterns::tests::the_demo_cuts_four_then_five_holes_and_six_bolt_holes_and_mirrors_half_an_l ... ok
+test patterns::tests::the_status_counts_copies_of_the_row_not_holes ... ok
+test patterns::tests::a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face ... ok
+test patterns::tests::patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths ... ok
+test patterns::tests::a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_keeps_the_last_good_body ... ok
+
+failures:
+
+---- patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number stdout ----
+
+thread 'patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number' (31501048) panicked at app/src/patterns/tests.rs:49:5:
+assertion `left == right` failed
+  left: Some(("1 of 2 cut", "1 of 2 holes cut. The copy turned 360° is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out"))
+ right: Some(("1 of 2 cut", "1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number stdout ----
+
+thread 'patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number' (31501053) panicked at app/src/patterns/tests.rs:49:5:
+assertion `left == right` failed
+  left: Some(("1 of 2 cut", "1 of 2 holes cut. The copy turned 0° is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out"))
+ right: Some(("1 of 2 cut", "1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out"))
+
+
+failures:
+    patterns::tests::circular_copy_whose_written_angle_is_a_full_turn_has_a_number
+    patterns::tests::circular_copy_whose_written_angle_is_zero_has_a_number
+
+test result: FAILED. 53 passed; 2 failed; 0 ignored; 0 measured; 849 filtered out; finished in 19.83s
+
+exit 101

@@ -1,0 +1,8 @@
+Row 5 selected              | status: Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: ['Row 5 (failed, 1 of 2 cut)=blue']
++ face (shift-click)        | status: Selected 2 objects: Row 5, Block | tree: ['Block=blue', 'Row 5 (failed, 1 of 2 cut)=blue']
+Linear Pattern open         | status: Linear Pattern 1: Row 5 repeated 2 times. Tick Whole body to copy the part | tree: ['Linear Pattern 1=blue']
+   fields ['Linear Pattern 1', 'X', '13', '3', '0', '0']
+after Escape                | status: Linear Pattern 1: 5 of 6 holes cut. At copy 1, the hole at point 2 of its seed row lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree: []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-face-row-row-first-row5.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Linear Pattern 1')]
+   last item {'name': 'Linear Pattern 1', 'pattern': {'source': 5, 'whole_body': False, 'type': 'linear', 'axis': 'x', 'spacing': 13.0, 'count': 3}}
+m-face-row-row-first-row5 pid 66430 exited 0

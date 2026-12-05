@@ -1,0 +1,6 @@
+PART s3d-nested-close hand 8996230.0488 window 8996230.05 row ['Row 4'] expect 3 or 4 bores: one copy 1e-4 from another MATCH cpu 0:01.22 | Selected Row 4 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3-main/s3d-nested-close.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3'), (4, 'Row 4')]
+s3d-nested-close pid 8300 exited 0
+PART s3d-two-holes-close hand 8998743.3229 window 8998743.36 row ['Hole 2 (failed)'] expect two Holes, not a row CHECK cpu 0:00.47 | Hole 2 failed. The hole axis no longer meets the body. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3-main/s3d-two-holes-close.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Hole 2')]
+s3d-two-holes-close pid 9231 exited 0

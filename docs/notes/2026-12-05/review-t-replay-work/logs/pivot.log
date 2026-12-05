@@ -1,0 +1,59 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: function `state` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:9:4
+  |
+9 | fn state(d:&Document,s:u64)->String{let g=d.sketch_geometry(s).unwrap();let t=d.sketch_state(s).unwrap();format!("DOF {} red {:?} poi...
+  |    ^^^^^
+
+warning: function `save` is never used
+  --> crates/model/tests/replay_edges_helpers.inc:10:4
+   |
+10 | fn save(d:&mut Document,name:&str){d.save(&out().join(format!("{name}.solid"))).unwrap();}
+   |    ^^^^
+
+warning: `solid-model` (test "replay_pivot") generated 7 warnings (run `cargo fix --test "replay_pivot" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.92s
+     Running tests/replay_pivot.rs (target/release/build/solid-model/2a31bfb2e3d5468e/out/replay_pivot-2a31bfb2e3d5468e)
+
+running 1 test
+PIVOT before fix=Ok(3) drag=Ok(()) start=[10.0, 0.0] tip=[17.0, 4.0]
+PIVOT after fix=Ok(3) drag=Ok(()) start=[10.0, 0.0] tip=[17.0, 0.0]
+PIVOT after-unconfined fix=Ok(3) drag=Ok(()) start=[10.0, 0.0] tip=[17.0, 4.0]
+test pivot ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

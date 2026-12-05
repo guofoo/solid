@@ -367,9 +367,9 @@ hint() {
     rc ui find role=static_text | awk '/,789 / && !/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9][0-9]*,789 .*$/, ""); print; exit }'
 }
 
-# The properties panel's note about the picked parts ("Picked: 1 edge, 10 mm in all").
-picked_note() {
-    rc ui find q='role=static_text text~=Picked' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+# The properties panel's note about the picked parts ("Selected: 1 edge, 10 mm in all").
+selected_note() {
+    rc ui find q='role=static_text text~=Selected:' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 # The hint, up to the first comma ("Flat face of Cut 1"): areas of meshed faces are not round.
@@ -476,7 +476,7 @@ step "1 open a version 3 file: the bracket, Extrude 1 of Sketch 1, 80 x 10 x 40 
 CHECK="2 fillet"
 pick -438.17 -26.15 "Edge of Extrude 1"
 expect "the hint" "Edge of Extrude 1, 10 mm. Fillet rounds it, Chamfer bevels it" hint
-expect "the picked note" "Picked: 1 edge, 10 mm in all" picked_note
+expect "the selection note" "Selected: 1 edge, 10 mm in all" selected_note
 frame edge-picked
 press Fillet
 expect_status "Created Fillet 1"

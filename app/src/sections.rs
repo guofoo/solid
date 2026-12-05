@@ -13,16 +13,9 @@ pub(super) enum Sections {
 pub(super) struct Pending {
     pub(super) command: Sections,
     revision: u64,
-    selected: Vec<ItemId>,
+    pick_intent: u64,
 }
 
-impl State {
-    /// A visit ended while its section feature was on the worker: it goes on (`visit.rs`).
-    pub(crate) fn rebase_pending_sections(&mut self) {
-        let selection = self.inputs().rows().to_vec();
-        if let Some(pending) = &mut self.pending_sections { pending.selected = selection; }
-    }
-}
 
 struct SectionJob {
     request: u64,
@@ -58,7 +51,7 @@ impl SectionJob {
 impl Pending {
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
-            && self.selected == s.inputs().rows()
+            && self.pick_intent == s.pick_intent
             && s.editor.is_none()
             && s.drag.is_none()
     }
@@ -85,9 +78,6 @@ impl State {
 
     fn section_job_with_thickness(&mut self, command: Sections, rib_thickness: f64) -> Result<SectionJob, String> {
         self.pending_sections = None;
-        if self.editor.is_some() {
-            return Err("Finish the sketch first".into());
-        }
         match command {
             Sections::Sweep if self.inputs().rows().len() != 2 => return Err("Sweep needs a profile sketch and a path sketch: Shift-click them in the list".into()),
             Sections::Loft if self.inputs().rows().len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
@@ -101,7 +91,7 @@ impl State {
         self.pending_sections = Some(Pending {
             command,
             revision: self.doc.revision(),
-            selected: self.inputs().rows().to_vec(),
+            pick_intent: self.pick_intent,
         });
         self.section_request += 1;
         Ok(SectionJob { request: self.section_request, candidates })
@@ -150,8 +140,7 @@ impl State {
             Ok(id) => id,
             Err(reason) => return Some(reason),
         };
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_finished_feature(id);
         self.added.push(id);
         self.accept_body(id, Ok(mesh));
         Some(format!("{}: {}", self.doc.item(id)?.name, description(&self.doc, &kind)))
@@ -163,3 +152,5 @@ mod tests;
 
 #[cfg(test)]
 mod draft_tests;
+
+mod editor;

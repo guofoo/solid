@@ -1,0 +1,5 @@
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/tester/crates/engine)
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/tester/crates/model)
+   Compiling solid v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/tester/app)
+    Finished `release` profile [optimized + debuginfo] target(s) in 46.12s
+exit 0

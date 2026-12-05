@@ -1,0 +1,37 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "shape": {"type": "box", "width": 300.0, "height": 100.0, "depth": 300.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Hole 1",
+      "hole": {"source": 1, "diameter": 10.0, "depth": null, "at": {"point": [0.0, 50.0, 0.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Row 3",
+      "pattern": {"source": 2, "whole_body": false, "type": "circular", "axis": "y", "center": [-100.0, 0.0, 0.0], "angle": 5.729577951308471e-5, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 //! What the window knows about the document and the work in flight: `State` and its small types.
 
 use super::*;
+#[path = "selection.rs"]
+pub(crate) mod selection;
 use solid_engine::rotation;
 
 /// A built body: the engine's mesh, and the same triangles in the view's form.
@@ -152,14 +154,14 @@ pub(crate) struct State {
     pub(crate) open_document: Option<Arc<disk::OpenDocument>>,
     pub(crate) lease_warning_shown: bool,
     pub(crate) open_elsewhere: Option<(PathBuf, Elsewhere)>,
-    pub(crate) chosen: selection::Selection,
+    chosen: selection::Selection,
     pub(crate) lit_feature: Option<ItemId>,
     pub(crate) last_combination_notices: HashMap<ItemId, (u64, String)>,
     pub(crate) delete_hint_shown: bool,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pub(crate) pick_intent: u64,
     // Body-only Select hits (for example a section cap) have no feature name for Delete.
-    pub(crate) unmapped_view_rows: std::collections::HashSet<ItemId>,
+
     pub(crate) editor: Option<Editor>,
     pub(crate) feature_pick: Option<commands::picking::FeaturePick>,
     /// The open tool's visit: what was selected when it opened (`visit.rs`).
@@ -184,7 +186,7 @@ pub(crate) struct State {
     pub(crate) rollback_sketches: Vec<ItemId>,
     pub(crate) extrusion_worker: Option<TaskWorker<features::ExtrusionReply>>,
     pub(crate) revolve_worker: Option<TaskWorker<features::RevolveReply>>,
-    pub(crate) pending_revolve: Option<(u64, ItemId)>,
+    pub(crate) pending_revolve: Option<(u64, u64)>,
     /// Revolve waits for its axis (N-088), and the axis chosen for it.
     pub(crate) revolve_ask: Option<revolve_axis::RevolveAsk>,
     pub(crate) revolve_chosen: Option<(u64, ItemId, solid_model::RevolveAxis)>,
@@ -235,11 +237,17 @@ pub(crate) struct State {
 }
 
 impl State {
+    #[cfg(test)]
+    pub(crate) fn with_document(doc: Document) -> Self { Self { doc, ..Self::default() } }
+
     pub(crate) fn selected_repair(&self) -> Option<ItemId> {
-        if let Some(edit) = self.edge_edit.as_ref().filter(|e| self.inputs().rows() == [e.id]) { return Some(edit.id); }
+        let (id, false) = self.properties_row()? else { return None };
+        self.repairable(id)
+    }
+
+    pub(crate) fn repairable(&self, id: ItemId) -> Option<ItemId> {
+        if self.edge_edit.as_ref().is_some_and(|e| e.id == id) { return Some(id); }
         if self.rollback.is_some() { return None; }
-        let [id] = self.inputs().rows()[..] else { return None };
-        if self.inputs().heading_ids().contains(&id) { return None; }
         let item = self.doc.item(id)?;
         if self.repair_view == Some(id) && (self.repairs_on_stock(id) || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
@@ -360,7 +368,7 @@ impl State {
         self.panel_text = Default::default();
         self.fit_when_shown = false;
         self.lit_feature = None;
-        self.inputs_mut().heading_ids_mut().clear();
+        self.clear_selection_topology();
         self.repair_view = None;
         self.rollback = None;
         self.rollback_sketches.clear();
@@ -371,9 +379,6 @@ impl State {
         self.sketch_pick_target = None;
         self.edge_hole=None;
         self.bodies.clear();
-        self.inputs_mut().parts_mut().clear();
-        self.inputs_mut().subpart_owners_mut().clear();
-        self.unmapped_view_rows.clear();
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
@@ -451,21 +456,11 @@ impl State {
     }
 
     pub(crate) fn feature_pick_message(&self, message: String) -> String {
-        let message = self.held_words(message);
         if let Some(pick) = self.feature_pick {
             format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(self))
         } else {
             message
         }
-    }
-
-    pub(crate) fn select_all(&mut self) {
-        self.lit_feature = None;
-        self.inputs_mut().heading_ids_mut().clear();
-        self.pick_intent += 1;
-        self.inputs_mut().subpart_owners_mut().clear();
-        self.unmapped_view_rows.clear();
-        self.set_input_rows(self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect());
     }
 
     pub(crate) fn file_refusal(&self, command: Command) -> Option<&'static str> {
@@ -541,7 +536,7 @@ impl Default for State {
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
             pick_intent: 0,
-            unmapped_view_rows: Default::default(),
+
             editor: None,
             feature_pick: None,
             show_marks: true,

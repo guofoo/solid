@@ -154,7 +154,7 @@ impl App {
             }
             drawing.ready = None;
         }
-        let mut panel = false;
+        let mut panel = None;
         self.sketch_presentation
             .inspecting
             .retain(|&(_, id), slot| {
@@ -162,11 +162,11 @@ impl App {
                 match ready.try_recv() {
                     Err(TryRecvError::Empty) => true,
                     Ok(Ok(())) => {
-                    panel |= self.s.editor.is_none() && self.s.inputs().rows() == [id];
+                        if self.s.editor.is_none() && self.s.properties_row() == Some((id, false)) { panel = Some(id); }
                         false
                     }
                     _ => {
-                    panel |= self.s.editor.is_none() && self.s.inputs().rows() == [id];
+                        if self.s.editor.is_none() && self.s.properties_row() == Some((id, false)) { panel = Some(id); }
                         *slot = None;
                         true
                     }
@@ -175,8 +175,7 @@ impl App {
         if redraw {
             self.refresh_sketches(cx);
         }
-        if panel {
-            let id = self.s.inputs().rows()[0];
+        if let Some(id) = panel {
             let text = if self.s.doc.cached_sketch_state(id).is_some() {
                 self.s.sketch_panel(id).state
             } else {

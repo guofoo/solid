@@ -60,7 +60,7 @@ mod deferred_input;
 mod refresh;
 mod replies;
 mod picks;
-mod selection;
+use state::selection;
 mod visit;
 mod file_commands;
 mod commands;
@@ -152,6 +152,8 @@ pub struct App {
     sketch_selection: Vec<ItemId>,
     #[rust]
     edit_status: Option<EditStatus>,
+    #[rust] visit_notice: Option<String>,
+    #[rust] in_input: bool,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -190,7 +192,7 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        self.actions_or_resume_input(cx, actions);
+        self.input_scope(cx, |app, cx| app.actions_or_resume_input(cx, actions));
     }
 }
 
@@ -214,7 +216,7 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if self.hold_window_event(cx, event) { return; }
-        self.dispatch_window_event(cx, event);
+        self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
@@ -227,14 +229,7 @@ impl App {
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
         let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
-        // Escape on Revolve's list of axes ends its visit, not only the list (review I3, finding 2).
-        if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.s.feature_pick.is_none()
-            && self.s.revolve_waiting() && self.s.visit.is_some() {
-            self.dismiss_tree_menu(cx, event);
-            self.end_visit(cx);
-            self.status(cx, "Cancelled. Nothing was changed");
-            return;
-        }
+        if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.cancel_question(cx, event) { return; }
         if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
         if let Event::MouseDown(m)=event {
             if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
@@ -278,6 +273,7 @@ impl App {
                 }
                 return;
             }
+            if matches!(key.key_code, KeyCode::ReturnKey | KeyCode::NumpadEnter) && !cx.key_focus_takes_text() && self.repair_return(cx) { return; }
             if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
                 return;
             }
@@ -294,20 +290,10 @@ impl App {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
-                if !self.end_visit(cx) { self.cancel_mirror_pick(cx); }
-                self.status(cx, "Mirror cancelled");
+                self.end_visit(cx);
                 return;
             }
-            // Escape while a tool asks its question (Revolve's axis) or waits for a repair's
-            // face (Use Pick, Replace Reference): the visit ends (review I3, findings 2 and 10).
-            if key.key_code == KeyCode::Escape && self.s.feature_pick.is_none()
-                && (self.s.revolve_waiting() || self.s.sketch_pick_target.is_some()) && self.end_visit(cx) {
-                self.status(cx, "Cancelled. Nothing was changed");
-                return;
-            }
-            if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
-                self.edge_reply=None;self.s.inputs_mut().parts_mut().clear();self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
-            }
+            if key.key_code == KeyCode::Escape && self.s.edge_hole.is_some() && self.end_visit(cx) { return; }
             if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
                 self.refresh_panels(cx);
                 self.status(cx, "Hole position edit cancelled");
@@ -343,7 +329,7 @@ impl App {
                     s.pending_sections = None;
                     s.pending_extrusion = None;
                     s.pending_revolve = None;
-                    self.command(cx, Command::Pick(None, false));
+                    if !self.end_visit(cx) { self.document_changed(cx); }
                     self.status(cx, &format!("{name} cancelled"));
                     return;
                 }

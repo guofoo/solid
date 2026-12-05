@@ -1,0 +1,5 @@
+1 rows 299 categories {'route': 299, 'figure': 14, 'placement': 1} assertions {'route': 299, 'figure': 20, 'placement': 1} tests frusta_nearly_cylinders,my_rows_at_the_origin_and_a_million_out_0,my_rows_at_the_origin_and_a_million_out_1,review_ws_documents_1,review_ws_documents_0 done True
+2 rows 5 categories {'route': 5, 'figure': 5} assertions {'route': 5, 'figure': 5} tests my_rows_at_the_origin_and_a_million_out_0,my_rows_at_the_origin_and_a_million_out_1 done True
+3 rows 11 categories {'route': 11} assertions {'route': 11} tests review_ws_documents_1,review_ws_documents_0 done True
+5 rows 7 categories {'placement': 6, 'route': 1} assertions {'placement': 6, 'route': 1} tests my_rows_at_the_origin_and_a_million_out_0,my_rows_at_the_origin_and_a_million_out_1 done True
+4 rows 6 categories {'route': 6} assertions {'route': 6} tests review_ws_documents_1,review_ws_documents_0 done True

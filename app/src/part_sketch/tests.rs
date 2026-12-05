@@ -553,7 +553,7 @@ fn dimension_click_pairs_parallel_support_edges_and_keeps_a_live_reference_gap()
     assert!(matches!(dimension, Constraint::DistanceToLine(_, _, 80.)));
     assert!(features::sketch(&s.doc, sketch).unwrap().is_reference_dimension(dimension));
     assert!(s.doc.sketch_set_dimension(sketch, id, 100.).is_err());
-    let mut s = State { doc: Document::from_json(&s.doc.to_json()).unwrap(), ..State::default() };
+    let mut s = State::with_document(Document::from_json(&s.doc.to_json()).unwrap());
     resize(&mut s, 95.);
     let built = engine.build(&s.doc.sketch_plane_query(sketch).unwrap()).unwrap();
     assert!(built.sketch_error.is_none(), "{:?}", built.sketch_error);

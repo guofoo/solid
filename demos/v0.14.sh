@@ -65,7 +65,7 @@ class Window:
         self.click_on_top(dimensions,point)
         wanted='face' if tool=='Hole' else 'edge'
         tree=self.ui()
-        assert f'Picked: 1 {wanted}' in tree,(body,point,[s for s in tree.splitlines() if 'Picked' in s or ',789' in s])
+        assert f'Selected: 1 {wanted}' in tree,(body,point,[s for s in tree.splitlines() if 'Picked' in s or ',789' in s])
         self.press(tool)
         self.select(tool+' 1')
     def click_on_top(self,dimensions,point,sketch=False):

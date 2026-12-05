@@ -1,0 +1,12 @@
+PART s2b-crosshole-under-ring hand 0 window about 27700 row ['Row 5'] expect 2 of 4 (90 and 270 over the cross hole) CHECK cpu 0:01.13 | Selected Row 5 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay-main/s2b-crosshole-under-ring.solid [(1, 'Shaft'), (2, 'Cross'), (3, 'Shaft cut'), (4, 'Hole 3'), (5, 'Row 5')]
+s2b-crosshole-under-ring pid 69937 exited 0
+PART s2b-ball-offset-axis hand 13588.2505 window about failed row ['Row 3 (failed)'] expect ruling: left out CHECK cpu 0:00.52 | Row 3 could not be built: makes nothing: none of its 3 copies cuts: the first, Hole copy 2, begins inside the part, under the wall of Ball along its axis, where a drill cannot begin: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay-main/s2b-ball-offset-axis.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2b-ball-offset-axis pid 70168 exited 0
+PART s2b-lin-along-at-45 hand 27986.2671 window about 27990 row ['Row 3'] expect 2 of 2 CHECK cpu 0:00.42 | Selected Row 3 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay-main/s2b-lin-along-at-45.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2b-lin-along-at-45 pid 70241 exited 0
+PART s2b-circ8 hand 27122.0667 window about 27100 row ['Row 3'] expect 8 of 8 if the rings do not meet CHECK cpu 0:14.85 | Selected Row 3 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay-main/s2b-circ8.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2b-circ8 pid 70308 exited 0

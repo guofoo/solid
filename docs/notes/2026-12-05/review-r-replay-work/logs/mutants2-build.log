@@ -1,0 +1,13 @@
+P1-plane-only-seat model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+P2-close-limit-removed model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+M1-moved-copy-from-surface model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+M3-plane-tolerance-by-largest-coordinate model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+M5-count-of-owned-drill-entries model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+M6-untagged-nested-recipe model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+M6-untagged-nested-recipe app build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid/e863cae13b500630/out/solid-e863cae13b500630']
+R1-twice-said app build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid/e863cae13b500630/out/solid-e863cae13b500630']
+R4-copy-named-by-slot model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+R4-copy-named-by-slot app build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid/e863cae13b500630/out/solid-e863cae13b500630']
+R5-pattern-words-for-own-point model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+R5-pattern-words-for-own-point app build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid/e863cae13b500630/out/solid-e863cae13b500630']
+restored:  

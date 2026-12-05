@@ -1,0 +1,5 @@
+#1cc static_text "Click a drawing curve to trim. Click the next piece to trim." 11,789 349x22
+#131 static_text "Under-constrained: 17 degrees of freedom. The outline is open at 12 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,554 217x19
+{"ok":1}
+quit confirmed for 51234

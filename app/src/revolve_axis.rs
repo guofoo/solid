@@ -37,22 +37,6 @@ impl State {
         }
     }
 
-    pub(super) fn picked_revolve_axis(&self, sketch: ItemId, pick: dimensions::Pick) -> Option<RevolveAxis> {
-        match pick {
-            dimensions::Pick::Datum(SketchDatum::VerticalAxis) => Some(RevolveAxis::Vertical),
-            dimensions::Pick::Datum(SketchDatum::HorizontalAxis) => Some(RevolveAxis::Horizontal),
-            dimensions::Pick::Curve(id) => {
-                let s = features::sketch(&self.doc, sketch)?;
-                match s.datum_axis(id) {
-                    Some(SketchDatum::VerticalAxis) => Some(RevolveAxis::Vertical),
-                    Some(_) => Some(RevolveAxis::Horizontal),
-                    None => self.doc.revolve_centrelines(sketch).contains(&id).then_some(RevolveAxis::Line(id)),
-                }
-            }
-            _ => None,
-        }
-    }
-
     /// The choices offered when Revolve asks, and the sentence that asks. An axis the whole
     /// profile stays on one side of comes before one it crosses.
     #[cfg(test)]
@@ -87,12 +71,13 @@ impl State {
     pub(super) fn ask_revolve_axis(&mut self, sketch: ItemId, feature: features::Feature) -> String {
         let command = if feature == features::Feature::RevolveCut { "Revolve Cut" } else { "Revolve" };
         let (choices, text) = self.turn_question(sketch, command);
+        self.begin_visit(false);
         self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, input_rows: self.inputs().rows().to_vec(), show: true });
         text
     }
 
     pub(crate) fn revolve_waiting(&self) -> bool {
-        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.inputs().rows() == ask.input_rows && self.editor.is_none())
+        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.inputs().rows() == ask.input_rows && self.editor.as_ref().is_none_or(|e| e.id == ask.sketch))
     }
 
     /// The person chose the axis Revolve waited for: build about it.
@@ -101,7 +86,6 @@ impl State {
         let Some(ask) = self.revolve_ask.take().filter(|_| waiting) else {
             return "Press Revolve again to choose its axis".into();
         };
-        self.set_input_rows(ask.input_rows.clone());
         self.revolve_chosen = Some((self.doc.revision(), ask.sketch, axis));
         if let Err(reason) = self.doc.check_revolve_axis(ask.sketch, axis) {
             let name = self.doc.revolve_axis_name(ask.sketch, axis);
@@ -135,3 +119,5 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+mod editor;

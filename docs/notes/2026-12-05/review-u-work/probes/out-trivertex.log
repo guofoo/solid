@@ -1,0 +1,32 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.56s
+     Running tests/lever_fillet.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/target-copy/release/build/solid-model/210a1c4e82dfd20f/out/lever_fillet-210a1c4e82dfd20f)
+
+running 4 tests
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... FAILED
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... FAILED
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... ok
+
+failures:
+
+---- the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick stdout ----
+
+thread 'the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick' (19945040) panicked at crates/model/tests/lever_fillet.rs:206:5:
+A 3 mm fillet does not fit. The distance to the next edge across the face is 0.002 mm.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it stdout ----
+
+thread 'the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it' (19945174) panicked at crates/model/tests/lever_fillet.rs:140:9:
+A 3 mm fillet does not fit. The distance to the next edge across the face is 0.002 mm.
+
+
+failures:
+    the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick
+    the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.87s
+
+error: test failed, to rerun pass `-p solid-model --test lever_fillet`

@@ -1,0 +1,13 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.91s
+     Running tests/lever_fillet.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/target-copy/release/build/solid-model/210a1c4e82dfd20f/out/lever_fillet-210a1c4e82dfd20f)
+
+running 4 tests
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... ok
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... ok
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.91s
+
