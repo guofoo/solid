@@ -40,3 +40,28 @@ Stages 2–3, both requested fault injections and the changelog remain pending. 
   (stage 2) shows the lit row in Properties, and the demo of v0.23 then cannot reach End
   until the field asks for its own face (stage 3). The engineer showed it on the hidden
   window and stopped. Stages 2 and 3 are one stage.
+
+## Stage 1 reviewed before its merge (a Claude reviewer, 22:50 to 23:13; `review-p-picks-stage1.md`)
+
+**Clean**: moves only. 34 of 34 demos through `tools/gate/demos.sh` (the command-line
+exports and crash checks the engineer's wrapper had stopped); the app's tests, 880
+passed, 0 failed, 4 ignored, the visit's 1,398 cells and the five STEP command-line
+tests among them. Every hunk that was more than a rename read by hand and found to give
+the same value in the same order under the same conditions; `State::inputs()` returns
+the selection with or without a visit open, so every caller reads what it read before.
+Review M's 27 side probes on this commit and on `main`'s binary: the same. The five
+losses that have held a tag: held, the same as on `main`. The guard fails for each of
+the four reads put back.
+
+**For the next stage, from the review** (to the engineer with its next message):
+- The four questions (the status's words, the lit rows, the row Properties shows,
+  Delete's targets) also read through `inputs()`, and 227 writes outside the module,
+  "select what a command made" among them, go through `inputs_mut()` and
+  `set_input_rows`. If the next stage only gives `inputs()` a branch for an open visit,
+  Delete acts on the tool's picks and nothing in the diff shows it. The four questions
+  must read the selection itself, by a name that cannot be the tool's picks.
+- The guard's real gaps: the accessors `rows_mut()` and `parts_mut()`, a new accessor
+  written inside `selection.rs`, and `chosen` being `pub(crate)` and readable past
+  `inputs()`.
+
+Stage 1 merges after the tag of v0.34.1.

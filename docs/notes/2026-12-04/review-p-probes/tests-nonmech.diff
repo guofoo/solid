@@ -1,0 +1,206 @@
+===== b/app/src/commands/tests.rs
+@@ -194,15 +194,15 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
+             .map(|&i| f64::from(m.positions[i as usize][k]) / 3.)
+             .sum()
+     });
+-    a.selection = vec![base];
+-    a.picks = vec![PickedPart {
++    a.set_input_rows(vec![base]);
++    a.set_input_parts(vec![PickedPart {
+         body: base,
+         part: solid_viewport::Part::Face(f),
+         point: p,
+         normal: n,
+-    }];
++    }]);
+     a.sketch_on_face().unwrap();
+-    let id = a.selection[0];
++    let id = a.inputs().rows()[0];
+     let it = a.doc.item(id).unwrap();
+     let plane = features::sketch_plane(
+         placement_matrix(it.position, it.rotation),
+
+===== b/app/src/dimensions/tests.rs
+@@ -421,19 +421,19 @@ fn the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_comman
+ fn switching_to_move_or_rotate_drops_picked_faces_and_edges() {
+     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+     let body = app.s.doc.add(ShapeKind::Box);
+-    app.s.selection = vec![body];
++    app.s.set_input_rows(vec![body]);
+     app.document_changed(&mut cx);
+     for tool in [Tool::Move, Tool::Rotate] {
+-        app.s.picks = [solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
++        app.s.set_input_parts([solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
+             .map(|part| PickedPart {
+                 body,
+                 part,
+                 point: [0.; 3],
+                 normal: [0., 1., 0.],
+             })
+-            .to_vec();
++            .to_vec());
+         app.set_tool(&mut cx, tool);
+-        assert!(app.s.picks.is_empty());
++        assert!(app.s.inputs().parts().is_empty());
+     }
+ }
+ 
+
+===== b/app/src/dimensions/tests.rs
+@@ -1308,16 +1308,16 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
+     let (mut s, id) = rectangle();
+     s.finish_sketch();
+     let body = s.doc.add(ShapeKind::Box);
+-    s.selection = vec![body, id];
++    s.set_input_rows(vec![body, id]);
+     let revision = s.doc.revision();
+     s.pending_extrusion = Some(crate::features::PendingExtrusion {
+-        revision, selection: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
++        revision, input_rows: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
+         rollback: None, omitted: Default::default(),
+     });
+     let result = Err(solid_engine::BuildError::new("Invalid cut"));
+     let message = s.finish_extrusion(crate::features::ExtrusionReply { revision, result }).unwrap();
+     assert!(message.contains("Invalid cut"));
+-    assert_eq!(s.selection, [body, id]);
++    assert_eq!(s.inputs().rows(), [body, id]);
+     assert_eq!(s.doc.revision(), revision);
+ }
+ 
+
+===== b/app/src/dimensions/tests.rs
+@@ -1446,11 +1446,11 @@ fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
+     s.finish_sketch();
+     assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
+     assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+-    let sketch = s.selection[0];
+-    s.selection = vec![s.doc.add(ShapeKind::Box)];
++    let sketch = s.inputs().rows()[0];
++    *s.inputs_mut().rows_mut() = vec![s.doc.add(ShapeKind::Box)];
+     assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
+     assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+-    s.selection = vec![sketch];
++    s.set_input_rows(vec![sketch]);
+     s.edit_sketch();
+     let before = s.doc.to_json();
+     let note = press(&mut s, Command::Parallel, &[C(1), C(3)]);
+
+===== b/app/src/finish/tests.rs
+@@ -1022,7 +1022,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
+     let hole=create(&mut s,Finish::Hole);
+     let mirror=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
+     s.doc.set_suppressed(hole,true);
+-    s.selection=vec![hole]; s.picks.clear();
++    s.set_input_rows(vec![hole]); s.inputs_mut().parts_mut().clear();
+     app.s=s;
+     app.command(&mut cx,Command::UsePick);
+     let recipe=app.s.root_builds.submitted.as_ref().and_then(|batch|batch.iter().find(|(id,_)|*id==hole)).expect("the repair view must request the nested input").1.clone();
+
+===== b/app/src/history/tests.rs
+@@ -84,11 +84,11 @@ fn changing_parts_removing_the_anchor_or_opening_a_file_ends_rollback() {
+     let b = s.doc.add(ShapeKind::Box);
+     let h = hole(&mut s, b);
+     for end in 0..4 {
+-        s.selection = vec![h];
++        s.set_input_rows(vec![h]);
+         s.roll_back();
+         assert_eq!(s.rollback_body(), Some(b));
+         match end {
+-            0 => s.selection = vec![c],
++            0 => s.set_input_rows(vec![c]),
+             1 => {
+                 assert!(s.doc.undo());
+             }
+
+===== b/app/src/measurement/tests.rs
+@@ -302,7 +302,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
+     ] {
+         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+         let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
+-        app.s.selection = match command {
++        *app.s.inputs_mut().rows_mut() = match command {
+             Command::Sketch(SketchCommand::Feature(feature)) => {
+                 let sketch = app.s.doc.add_sketch(Plane::Xy);
+                 app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
+
+===== b/app/src/sections/tests.rs
+@@ -39,15 +39,15 @@ fn sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_t
+         let profile = circle(&mut s, Plane::Yz, 2.);
+         let path = s.doc.add_sketch(Plane::Xy);
+         lines(&mut s, path, [0.; 2], &[[20., 0.]]);
+-        s.selection = if reverse {
++        s.set_input_rows(if reverse {
+             vec![path, profile]
+         } else {
+             vec![profile, path]
+-        };
++        });
+         let before = s.doc.items().to_vec();
+         let msg = run(&mut s, Sections::Sweep);
+         assert_eq!(msg, "Sweep 1: Sketch 1 along Sketch 2");
+-        let body = s.selection[0];
++        let body = s.inputs().rows()[0];
+         assert_eq!(s.doc.item(body).unwrap().kind, Kind::Sweep { profile, path });
+         assert!(s.doc.undo());
+         assert_eq!(s.doc.items(), before);
+
+===== b/app/src/tests/selection_fields.rs
+@@ -0,0 +1,20 @@
++//! A command reads its operands through State::inputs. Check tests as well as the window.
++use std::path::{Path, PathBuf};
++
++pub(super) fn check(root: &Path, files: &[PathBuf]) {
++    for file in files.iter().filter(|f| f.starts_with(root.join("app/src"))) {
++        let path = file.strip_prefix(root).unwrap();
++        if path == Path::new("app/src/selection.rs") { continue; }
++        let code = super::code_alone(&std::fs::read_to_string(file).unwrap());
++        for (offset, _) in code.match_indices('.') {
++            let rest = code[offset + 1..].trim_start();
++            let field = rest.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap_or("");
++            // TextInput::selection() and the engine's NodeTag::picks are separate APIs.
++            if rest[field.len()..].trim_start().starts_with('(') { continue; }
++            if field == "picks" && code[..offset].ends_with("tag")
++                && matches!(path.to_str(), Some("app/src/finish.rs" | "app/src/finish/tests.rs")) { continue; }
++            assert!(!matches!(field, "selection" | "picks" | "headings" | "part_owners"),
++                "{}:{} reads .{field} outside selection.rs", path.display(), code[..offset].lines().count());
++        }
++    }
++}
+
+===== b/app/src/tests/sources.rs
+@@ -1,10 +1,9 @@
+-//! What the source guards read, and how they read it: one walk of the repository for all three
+-//! (`seam`, `clocks`, `temp_places`), comments taken out before matching, and a statement's
+-//! lines joined.
++//! Source guards share one repository walk, comment handling and statement boundaries.
+ 
+ use std::path::{Path, PathBuf};
+ 
+-/// The repository's root.
++#[path = "selection_fields.rs"] mod selection_fields;
++
+ pub(super) fn root() -> &'static Path {
+     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+ }
+
+===== b/app/src/tests/sources.rs
+@@ -159,6 +158,7 @@ fn comments_go_and_strings_stay() {
+ #[test]
+ fn the_walk_reads_every_folder_of_tests() {
+     let files = rust_files();
++    selection_fields::check(root(), &files);
+     for folder in ["app/src", "app/tests", "crates/model/tests", "crates/engine/tests", "tools/remote"] {
+         assert!(files.iter().any(|f| f.starts_with(root().join(folder))), "{folder} was not read");
+     }
+
+===== b/app/src/visit/tests.rs
+@@ -174,7 +174,7 @@ fn end(cx: &mut Cx, app: &mut App, end: End) {
+ /// selection the tool opened with. None are held with no tool open.
+ fn held(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
+     let Some(visit) = &app.s.visit else { return Vec::new() };
+-    let before = app.s.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
++    let before = app.s.lit_by(&visit.before.value);
+     let first_made = visit.first_made;
+     let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+     // A row the visit made is its result, selected, not a pick.
+
