@@ -254,3 +254,29 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   findings to the `holes6` engineer; the replays of `picks` and `trim2`); the
   architect's check of the merged tree for `kernel1` at `1a534f7c`; `measure`'s
   second round; then `edges2`, `delete4`, the viewport's guard.
+
+## State at 03:51: review R holds `holes6` on one regression; its findings sent back
+
+- **Review R of `holes6` (Claude, 02:55 to 03:48): not clean, held by R0**
+  (`review-r-holes6.md`, probes and 119 parts in `review-r-work/`). A counterbore or
+  countersink seeded on a ROUND face loses every copy on the branch, with false words
+  ("over a lower face or an opening"), where `main` builds them all (a shaft with four
+  counterbores: by hand 27698.200, `main` "about 27700", the branch one of four cut).
+  Otherwise right against hand figures: the six replays of review N, 39 of 43 parts to
+  the side, six STEP round trips, seven reopen-and-save checks, 34 of 34 demos, no
+  loss of work. R1 to R5 are words and the test record (the table stops at its first
+  failing sub-table; two demos check fewer words).
+- **The rulings** (`holes6-followup-1.md`): a copy's seat is judged against the seed's
+  own seat, not against a plane (built where the copy meets the part as the seed does;
+  left out, in words that are true, where it does not); a copy closer to another drill
+  of its row than the kernel keeps apart is left out and said, the rest built exact,
+  one named constant; the table reports every failing cell and takes in the two faults
+  that escaped it; the demos check the words that are said.
+- **Sent to the same Codex engineer at 03:51** (session
+  `01a24525-42ef-7441-9e49-3397d7c7863f`, gpt-6.2-astra, worktree `v017`). After it:
+  the same reviewer replays (Claude `af6e217dc32e0a596`, worktree `tester`), then
+  review N's probes on the final head.
+- Five of five: Codex `picks` (since 02:46), `fillet2` (since 03:38), `holes6`
+  (since 03:51); Claude `kernel1` on fault 5 (since 03:20), `trim2` (since 01:31).
+  Waiting for a place: `kernel1`'s merged-tree check at `1a534f7c`; `measure`'s
+  second round (brief written, not sent).

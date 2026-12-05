@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Stock",
+      "shape": {"type": "box", "width": 48.0, "height": 22.0, "depth": 40.0},
+      "position": [0.0, 7.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

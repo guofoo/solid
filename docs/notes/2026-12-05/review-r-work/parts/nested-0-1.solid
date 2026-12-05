@@ -1,0 +1,48 @@
+{
+  "format": "solid-document",
+  "version": 13,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Hole 1",
+      "hole": {"source": 1, "diameter": 6.0, "depth": null, "at": {"point": [-10.0, 20.0, 0.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 2, "whole_body": false, "type": "linear", "axis": "x", "spacing": 12.0, "count": 4},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Fillet 1",
+      "pick_names": [{"faces":[{"item":1,"role":"left"},{"item":1,"role":"top"}],"description":"Plate edge (left / top)","curve_labels":[null,null]}],
+      "fillet": {"source": 3, "radius": 2.0, "edges": [[-20.0, 20.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
