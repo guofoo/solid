@@ -1344,45 +1344,57 @@ fn overlapping_large_seats_retain_their_own_exposed_material() {
 #[test]
 fn three_large_seats_retain_the_measured_drills() {
     use solid_model::{Axis, PatternKind};
-    let shape = solid_engine::HoleShape::Countersink { diameter: 200., angle: 90. };
+    use solid_engine::HoleShape;
     let sep = 0.000001;
     let mut failures = Vec::new();
-    for circular in [false, true] {
-        let mut doc = Document::new();
-        let plate = add_box(&mut doc, [400., 1000., 400.], [0.; 3]);
-        let orbit = sep / 3_f64.sqrt();
-        let seed = doc
-            .hole(plate, 100., None, solid_engine::FacePick { point: [orbit, 500., 0.], normal: [0., 1., 0.] })
-            .unwrap();
-        doc.set_hole_spec(seed, solid_model::HoleSpec { shape, tapped: false, size: None }, 100., None);
-        let pattern = if circular {
-            PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }
-        } else {
-            linear(sep, 3)
-        };
-        let row = doc.pattern(seed, pattern).unwrap();
-        let m = match result(&mut MeshEngine::new(), &doc, row) {
-            Ok(m) => m,
-            Err(err) => {
-                failures.push(format!("circular={circular}: {err}"));
+    // Additional material in the recess above the shaft, and the projected
+    // area swept by one station shift. The higher-order term at this spacing
+    // is below 1e-8 mm³, including the area of the circular pattern’s triangle.
+    for (shape, head_volume, projected_area) in [
+        (
+            HoleShape::Countersink { diameter: 200., angle: 90. },
+            50. * PI * ((10000. + 5000. + 2500.) / 3. - 2500.),
+            102500.,
+        ),
+        (HoleShape::Counterbore { diameter: 200., depth: 50. }, 50. * PI * (10000. - 2500.), 105000.),
+    ] {
+        for circular in [false, true] {
+            let mut doc = Document::new();
+            let plate = add_box(&mut doc, [400., 1000., 400.], [0.; 3]);
+            let orbit = sep / 3_f64.sqrt();
+            let seed = doc
+                .hole(plate, 100., None, solid_engine::FacePick { point: [orbit, 500., 0.], normal: [0., 1., 0.] })
+                .unwrap();
+            doc.set_hole_spec(seed, solid_model::HoleSpec { shape, tapped: false, size: None }, 100., None);
+            let pattern = if circular {
+                PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }
+            } else {
+                linear(sep, 3)
+            };
+            let row = doc.pattern(seed, pattern).unwrap();
+            let m = match result(&mut MeshEngine::new(), &doc, row) {
+                Ok(m) => m,
+                Err(err) => {
+                    failures.push(format!("{shape:?}, circular={circular}: {err}"));
+                    continue;
+                }
+            };
+            let added = if circular { 1.5 } else { 2. };
+            let hand = 160000000.
+                - 2500000. * PI
+                - head_volume
+                - added * sep * projected_area;
+            println!("three {shape:?}, circular={circular}: {} vs {hand} {:?}", m.volume, m.approximation_reason());
+            if count(&m, row) != (3, 3) || !m.exact {
+                failures.push(format!(
+                    "{shape:?}, circular={circular}: count {:?}, {:?}",
+                    count(&m, row),
+                    m.approximation_reason()
+                ));
                 continue;
             }
-        };
-        let added = if circular { 1.5 } else { 2. };
-        let hand = 160000000.
-            - 2500000. * PI
-            - 50. * PI * ((10000. + 5000. + 2500.) / 3. - 2500.)
-            - added * sep * 102500.;
-        println!("three cone {circular}: {} vs {hand} {:?}", m.volume, m.approximation_reason());
-        if count(&m, row) != (3, 3) || !m.exact {
-            failures.push(format!(
-                "circular={circular}: count {:?}, {:?}",
-                count(&m, row),
-                m.approximation_reason()
-            ));
-            continue;
+            assert_step_volume(&doc, row, hand, 0.0005);
         }
-        assert_step_volume(&doc, row, hand, 0.0005);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

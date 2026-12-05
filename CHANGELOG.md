@@ -467,7 +467,9 @@ check and one more hour of the reviewer.
 
 - At 0.000001 mm spacing, a row of three 100 mm through holes with 200 mm
   countersinks can fail to build the narrow exposed portion of the middle
-  countersink. Two such countersinks at 0.00001 mm spacing leave
+  countersink. With 200 mm counterbores 50 mm deep, the same straight row
+  returns an approximate body of 150,972,101.602 mm³ for 150,967,920.911 mm³
+  by hand. Two such countersinks at 0.00001 mm spacing leave
   151,622,418.565 mm³ on STEP reread. The native volume integral displays
   151,622,418.7 mm³.
 
