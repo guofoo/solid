@@ -338,7 +338,7 @@ pub struct Mesh {
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
     /// Pattern owner and whether its resolved edge is a rim (otherwise a straight line).
-    pub edge_pattern_axes: Vec<(u64, bool)>,
+    pub(crate) edge_pattern_axes: Vec<(u64, bool)>,
     pub(crate) referenced_revolves: Vec<(u64, bool)>,
     pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,

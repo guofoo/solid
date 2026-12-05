@@ -467,6 +467,22 @@ pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a m
     }).then_some(crate::RoundGeometry { center, axis, diameter: 2. * radius })
 }
 
+impl PickName {
+    /// A circular pattern's reference turns about a surface/rim axis, or about the
+    /// line itself. Prefer the edge resolved while building this feature, since
+    /// the seed may be buried under later operations in the displayed result.
+    pub fn round_pattern_axis(&self, owner: u64, result: Option<&Mesh>, seed: Option<&Mesh>) -> Option<bool> {
+        if self.faces.len() == 1 { return Some(true); }
+        result.and_then(|mesh| mesh.edge_pattern_axes.iter()
+            .find(|(id, _)| *id == owner).map(|(_, round)| *round))
+            .or_else(|| {
+                let mesh = seed?;
+                let edge = mesh.named_edge_index(self).ok()?;
+                Some(mesh.round_edge(edge).is_some())
+            })
+    }
+}
+
 impl crate::Mesh {
     /// The actual line supplied by a selectable face, rim or straight edge, in mesh coordinates.
     pub fn pattern_axis(&self, part: MeshPart) -> Option<(P3, P3)> {

@@ -566,10 +566,7 @@ pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'sta
             let mesh = |id| state.history.row(id).and_then(|row| row.mesh.as_deref())
                 .or_else(|| state.bodies.get(&id).filter(|b| b.current).map(|b| b.mesh.as_ref()));
             let root = combine::root_of(doc, item.id).and_then(|root| mesh(root.id));
-            let round = name.faces.len() == 1 || root.and_then(|m| m.edge_pattern_axes.iter()
-                .find(|(owner, _)| *owner == item.id).map(|(_, rim)| *rim))
-                .or_else(|| mesh(source).and_then(|m| Some(m.round_edge(m.named_edge_index(name).ok()?).is_some())))
-                .unwrap_or(false);
+            let round = name.round_pattern_axis(item.id, root, mesh(source)).unwrap_or(false);
             fields[0].1 = format!("{} {}", if round { "the axis of" } else { "about" }, doc.pick_description(name));
         }
     }
