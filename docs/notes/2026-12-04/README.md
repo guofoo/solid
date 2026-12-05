@@ -77,3 +77,38 @@ together); this folder holds what begins today.
   minutes.
 - `visit5` handed back (the repair of M1; `visit5-handback.md`) and is being reviewed on
   its branch by the reviewer who found M1.
+
+## State at 22:22: every repair is on `main`, the release check passed, the last review and the ninth by-hand session are running
+
+- **`visit5` merged at 20:37** (`a28de280`) after its second review came back clean
+  (`review-m-visit5-second-round.md`): the three findings repaired; the one case its
+  engineer said could not be held (a face picked with no tool open) judged a known
+  problem and not a loss of work: Delete asks, and Properties edits only the row it
+  shows. **`hole3` merged at 21:11** (`d9c38650`) after its sixth review came back clean
+  (`review-m-hole3-second-round.md`): copies taken in order, each measured against the
+  body after the ones before it. Decisions N-104 (the repeater's rule) and N-105 (what is
+  on the screen is what Delete acts on; the review of the merged whole is a condition of
+  every tag; every demo on every merged tree).
+- **The release check** (`run/gate5.sh v0.34.1` on `78c3a2f7`, alone, 21:11 to 22:20;
+  `release-check-v0.34.1.txt`): 34 of 34 demo scripts; 2,176 tests passed, 0 failed, 8
+  ignored; `demos/v0.34.sh` four more times, passed; the solver comparison, 716 passed;
+  39 volumes as recorded; nothing left running. `main` since that commit differs only in
+  notes, `AGENTS.md` and `docs/DECISIONS.md`.
+- **The owner on Codex, at about 22:00**: "the file is the further notice, follow it"
+  (`prompt.txt`: more new Codex workers and fewer Opus as each completes, about half and
+  half). Decision N-106; `AGENTS.md` changed. The architect had asked before acting on a
+  file found on disk.
+- **A slip, twice**: `git add -A` swept the owner's `prompt.txt` into a commit at 20:37
+  and again at 22:00. Untracked again both times (`78c3a2f7`, `c4d5af49`), and now named
+  in `.git/info/exclude`. The file was never changed. Its one line is in the local
+  history; history is not rewritten; nothing is pushed.
+- **Running, two of five, one of each kind**: review N, a Codex reviewer
+  (`gpt-6.2-astra`, high; session `01a244dc-d4bd-72d1-981d-ccad015a3349`;
+  `.worktrees/reviewB`; brief `review-n-brief.md`) on the final tree: where the last two
+  merges meet, the losses that have held a tag, three tables one step past, three new
+  parts. Its verdict decides the tag. The ninth by-hand session, a Claude designer
+  (`by-hand-9-brief.md`; the build in `.worktrees/tester` at `c4d5af49`), on the same
+  tree; a loss of work found there holds the tag too.
+- **Written and waiting for a clean review**: `picks-brief.md`, the first structural
+  change (N-103, update 1): a tool owns its picks, the selection is only what the person
+  selected; three stages, each of which could merge alone.
