@@ -777,6 +777,9 @@ impl Document {
         let changed = self.change(id, |item| {
             item.kind = Kind::Sketch(sketch);
             for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}
+            // A sketch left with no named pick keeps none: the file reads "[null]" as none, and
+            // must open as the bytes it was saved as (delete4: the plate's lost circles deleted).
+            if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
         });
         if changed {
             if let Some(motion) = motion { self.record_sketch_motion(motion); }

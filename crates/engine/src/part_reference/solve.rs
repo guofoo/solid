@@ -326,10 +326,8 @@ impl ReferenceSketch {
                 _ if replacing.is_some_and(|current| current != *curve) => continue,
                 (first, _) => {
                     let why = if first.is_some() { "has split" } else { "is gone" };
-                    return Err(BuildError::new(format!(
-                        "{} {why}. Edit the sketch to replace or release the reference.",
-                        name.description
-                    )));
+                    // The repair is the model's to name, by where the sketch is (delete4).
+                    return Err(BuildError::lost_curve(format!("{} {why}.", name.description)));
                 }
             };
             if let Some(shape) = edge.curve {

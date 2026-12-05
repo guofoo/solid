@@ -85,9 +85,10 @@ fn the_first_feature_of_a_part_takes_the_whole_part_as_shift_delete_does() {
     let plan = plan(&doc, &[block]);
     assert_eq!(plan.rows.len(), 5);
     assert_eq!(plan.alone_label(), None, "the Cut cannot stand without its stock");
+    // The bar says why "only" is not offered (delete4, ruling 1).
     assert_eq!(
         plan.question(),
-        "Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Chamfer 1? Box 2 goes with them. That is all of Part 1, as Shift+Delete"
+        "Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Chamfer 1? Box 2 goes with them. That is all of Part 1, as Shift+Delete. Box 1 cannot go alone: Cut 1 is built on it"
     );
     doc.delete_planned(&plan).unwrap();
     assert_eq!(doc.roots().iter().map(|r| r.id).collect::<Vec<_>>(), [other]);

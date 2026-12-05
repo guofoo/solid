@@ -134,6 +134,10 @@ impl State {
             ))
         };
         self.history.parts.insert(root, history);
+        // A row's input built as a part of its own, to show it or to repair the row, says nothing:
+        // its failures are the part's, already said, and the selected row says why it failed
+        // (delete4, ruling 3: selecting Hole 1 said why Rib 1 failed).
+        if self.doc.parent_of(root).is_some() { return None; }
         if waits {
             // The count is the tree's, in every part, now (review I3, finding 11); a later
             // answer that changes it changes the status too (`wait_summary_now`).
@@ -271,3 +275,5 @@ impl State {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod failed_marks;

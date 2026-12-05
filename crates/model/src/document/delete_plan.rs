@@ -20,7 +20,7 @@
 //! | "(fixed)" sketch's stock (40) | the body is gone (re-pointed likewise); it then goes too | yes |
 //! | Projection of a part's edge into a sketch on a plane (41) | the body is gone (re-pointed likewise); the edge's name is a lasting name as above | yes |
 //! | Dimension to a round edge (39) | through the converted edge's lasting name, as above | yes |
-//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or any row under the Hole but the maker goes (its stock chain and every Boolean's tool branch), since that may make the end it is measured from | yes, with a sentence that it is measured from an end |
+//! | Hole on a round face (38) and its end datum (42) | the face's maker goes (its name), or a row that makes the end it is measured from goes: the rows the end face's name names on the current build (`measured_end_rows`), or, where the build has not said, any row under the Hole but the maker (its stock chain and every Boolean's tool branch) | yes, with a sentence naming the end it is measured from and the row that makes it |
 //! | Point tied to a curve | never between rows: inside one sketch | not a reference between rows |
 //! | A point picked without a lasting name | cannot be told; the row stays and a rebuild says if it fails | no: cannot be known |
 //!
@@ -28,6 +28,11 @@
 //! left. What stays keeps its place in the world: a body whose parent goes takes the pose it had.
 use super::{CombineMode, Document, ItemId, Kind};
 use std::collections::HashSet;
+
+/// What the current build says each Hole on a round face is measured from: the rows that make
+/// the end, by Hole ([`Document::measured_end_rows`]). A Hole not in it is taken as measured from
+/// an end any row under it may make.
+pub type MeasuredEnds = std::collections::HashMap<ItemId, Vec<ItemId>>;
 
 /// One way a row stands on another (the table at the head of this file).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -73,6 +78,8 @@ pub struct DeletePlan {
     question: String,
     /// The selected rows alone can go, with what is built on them left to fail with its reason.
     alone: Option<String>,
+    /// What the current build said each Hole on a round face is measured from, when asked.
+    ends: MeasuredEnds,
     revision: u64,
 }
 
@@ -109,6 +116,13 @@ fn named_items(name: &solid_engine::PickName) -> Vec<(Reference, ItemId)> {
     out
 }
 
+/// Why the selected rows cannot go alone, from Delete's refusal: "Linear Pattern 1 repeats it"
+/// of "Hole 3 was not deleted: Linear Pattern 1 repeats it. Delete Linear Pattern 1 first".
+fn alone_refusal(refusal: &str) -> String {
+    let why: Vec<_> = refusal.split(". ").filter_map(|s| s.split_once(" was not deleted: ").map(|(_, why)| why)).collect();
+    if why.is_empty() { refusal.trim_end_matches('.').to_owned() } else { why.join(", and ") }
+}
+
 fn list(names: &[String]) -> String {
     match names {
         [] => String::new(),
@@ -119,7 +133,68 @@ fn list(names: &[String]) -> String {
 
 impl Document {
     /// Every reference this row holds to another row, by kind (the table at the head of this file).
+    /// A Hole on a round face is taken as measured from an end any row under it may make: what
+    /// the current build says is [`Document::references_measured`].
     pub fn references_of(&self, id: ItemId) -> Vec<(Reference, ItemId)> {
+        self.references_measured(id, &MeasuredEnds::new())
+    }
+
+    /// The rows under a Hole on a round face that may make the end it is measured from: its
+    /// stock chain and every Boolean's tool branch (a nested Cut can make the end; v0.34.1,
+    /// review I third pass, finding 4), but the face's maker and what it is made from.
+    fn below_round_hole(&self, item: &super::Item) -> Option<(Option<ItemId>, Vec<ItemId>)> {
+        let Kind::Hole { radial: Some(_), source, .. } = item.kind else { return None };
+        let maker = item.pick_names.first().and_then(Option::as_ref).and_then(|n| n.faces.first()).map(|f| f.item);
+        let mut below = vec![source];
+        let mut rows = Vec::new();
+        while let Some(row) = below.pop() {
+            if Some(row) == maker { continue; }
+            rows.push(row);
+            below.extend(self.inputs_of(row).into_iter().map(|i| i.id));
+        }
+        Some((maker, rows))
+    }
+
+    /// The rows that make the end a Hole on a round face is measured from, read on `mesh`, a body
+    /// of the current build its face is on (delete4, ruling 1): the rows the end face's lasting
+    /// name names, each one under the Hole. `None` where the body does not say: the end is not a
+    /// face of its own there, or a row the body names there is not under the Hole (a later row
+    /// shaped that end on the final body).
+    pub fn measured_end_rows(&self, hole: ItemId, mesh: &solid_engine::Mesh) -> Option<Vec<ItemId>> {
+        let item = self.item(hole)?;
+        let (maker, below) = self.below_round_hole(item)?;
+        let location = self.cylinder_hole(hole)?;
+        let end = mesh.cylinder_end_name(self.cylinder_hole_name(hole)?, location.upper)?;
+        let mut rows = Vec::new();
+        for (_, row) in named_items(end) {
+            if Some(row) == maker { continue; }
+            if !below.contains(&row) { return None; }
+            if !rows.contains(&row) { rows.push(row); }
+        }
+        // A Fillet or a Chamfer on the edge between the Hole's face and that end makes the end
+        // where it meets the face, though its round face is named for a face it rounds: the
+        // bushing's foot Fillet, on "Line 5 / Line 6", makes the foot end of the face along Line 6.
+        let face = self.cylinder_hole_name(hole)?.faces.first()?;
+        let same = |a: &solid_engine::SurfaceName, b: &solid_engine::SurfaceName| (a.item, &a.role, a.curve) == (b.item, &b.role, b.curve);
+        let ends_at = |edge: &solid_engine::PickName| match edge.faces.as_slice() {
+            [x, y] => end.faces.iter().any(|e| (same(x, face) && same(y, e)) || (same(y, face) && same(x, e))),
+            _ => false,
+        };
+        for &row in &below {
+            let Some(finish) = self.item(row) else { continue };
+            if matches!(finish.kind, Kind::Fillet { .. } | Kind::Chamfer { .. })
+                && finish.pick_names.iter().flatten().any(ends_at) && !rows.contains(&row) {
+                rows.push(row);
+            }
+        }
+        Some(rows)
+    }
+
+    /// Every reference this row holds to another row, with what the current build says each
+    /// Hole on a round face is measured from (`ends`, from [`Document::measured_end_rows`]): the
+    /// rows that make that end. A Hole the build has not answered for is taken as measured from
+    /// an end any row under it may make.
+    pub fn references_measured(&self, id: ItemId, ends: &MeasuredEnds) -> Vec<(Reference, ItemId)> {
         let Some(item) = self.item(id) else { return vec![] };
         let mut out = Vec::new();
         let stock = item.stock_input();
@@ -132,19 +207,9 @@ impl Document {
         // What it stands on besides its inputs: the same list the history waits on.
         out.extend(item.supports());
         for name in item.pick_names.iter().flatten() { out.extend(named_items(name)); }
-        // A Hole on a round face is measured from an end of the face: any feature between the
-        // face's maker and the Hole may make that end.
-        if let Kind::Hole { radial: Some(_), source, .. } = item.kind {
-            let maker = item.pick_names.first().and_then(Option::as_ref).and_then(|n| n.faces.first()).map(|f| f.item);
-            // Every row under the Hole but the face's maker and what it is made from: the stock
-            // chain, and a Boolean's tool branch too, where a nested Cut can make the end
-            // (v0.34.1, review I third pass, finding 4).
-            let mut below = vec![source];
-            while let Some(row) = below.pop() {
-                if Some(row) == maker { continue; }
-                out.push((Reference::CylinderEnd, row));
-                below.extend(self.inputs_of(row).into_iter().map(|i| i.id));
-            }
+        if let Some((_, below)) = self.below_round_hole(item) {
+            let rows = ends.get(&id).cloned().unwrap_or(below);
+            out.extend(rows.into_iter().map(|row| (Reference::CylinderEnd, row)));
         }
         out
     }
@@ -211,6 +276,14 @@ impl Document {
 
     /// Plan every route, preserving the selected rows even when Shift expands them to whole parts.
     pub fn plan_deletion(&self, ids: &[ItemId], headings: &HashSet<ItemId>, whole_parts: bool) -> Result<DeletePlan, String> {
+        self.plan_deletion_measured(ids, headings, whole_parts, &MeasuredEnds::new())
+    }
+
+    /// The plan, with what the current build says each Hole on a round face is measured from
+    /// (`ends`): a Hole whose end stays is not asked about, and one whose end goes is named
+    /// with the row that makes it.
+    pub fn plan_deletion_measured(&self, ids: &[ItemId], headings: &HashSet<ItemId>, whole_parts: bool, ends: &MeasuredEnds)
+        -> Result<DeletePlan, String> {
         let mut gone: HashSet<ItemId> = HashSet::new();
         let mut found: HashSet<ItemId> = HashSet::new();
         let mut measured: HashSet<ItemId> = HashSet::new();
@@ -265,7 +338,7 @@ impl Document {
                     }
                     None
                 });
-                let built_on = self.references_of(item.id).into_iter().any(|(kind, other)| {
+                let built_on = self.references_measured(item.id, ends).into_iter().any(|(kind, other)| {
                     if kept.contains(&(kind, other)) && !lost.contains(&(kind, other)) { return false; }
                     if kind == Reference::CylinderEnd && gone.contains(&other) { measured.insert(item.id); }
                     if kind.needs_body() { whole(&gone, other) } else { gone.contains(&other) }
@@ -323,10 +396,17 @@ impl Document {
             if !with.is_empty() { words.push(format!("{} {} with them", names(&with), if with.len() == 1 { "goes" } else { "go" })); }
             words
         };
-        let ends: Vec<_> = built_on.iter().copied().filter(|id| measured.contains(id)).collect();
-        if !ends.is_empty() {
-            sentences.push(format!("{} {} measured from an end of a round face that what goes may make",
-                names(&ends), if ends.len() == 1 { "is" } else { "are" }));
+        // A Hole on a round face named for its end: the row that makes that end, as the current
+        // build says; where it has not said, that any row under it may (delete4, ruling 1).
+        for &hole in built_on.iter().filter(|id| measured.contains(id)) {
+            sentences.push(match ends.get(&hole) {
+                Some(rows) => {
+                    let makers: Vec<_> = rows.iter().copied().filter(|r| gone.contains(r)).collect();
+                    format!("{} is measured from the end of its round face that {} {}", label(hole), names(&makers),
+                        if makers.len() == 1 { "makes" } else { "make" })
+                }
+                None => format!("{} is measured from an end of a round face that what goes may make", label(hole)),
+            });
         }
         // The first feature of a part: everything in it is built on it.
         // Said only when it is: every row of the part goes.
@@ -359,6 +439,18 @@ impl Document {
                 });
             }
         }
+        // "Only" is offered wherever it can be taken (delete4, ruling 1): what stood on the
+        // selected rows stays, and fails with its reason or is re-pointed. It is withheld only
+        // where the document could not hold the rows left without the selected ones (a repeat
+        // without its seed, a feature without its sketch, a sketch on a plane that goes): a file
+        // could not be saved that way, and the bar says why.
+        let mut alone = None;
+        if !whole_parts && !built_on.is_empty() {
+            match self.build_snapshot().delete_rows(ids, headings) {
+                Ok(_) => alone = Some(format!("Delete {} only", list(&asked))),
+                Err(refusal) => sentences.push(format!("{} cannot go alone: {}", list(&asked), alone_refusal(&refusal))),
+            }
+        }
         // The question, then what it means, one sentence each: "Delete Cut 1 ...: Chamfer 1? Extrude 1
         // and Sketch 3 go with them".
         let question = match sentences.split_first() {
@@ -366,28 +458,8 @@ impl Document {
             Some((ask, rest)) => format!("{ask} {}", rest.join(". ")),
             None => unreachable!(),
         };
-        // Only a row whose dependents name its faces can go alone: they stay and fail. A feature on
-        // its body, a repeat of it or a sketch on its plane cannot stand without it.
-        // A Hole measured from an end that may go would be measured from another and move, so it is
-        // not left behind.
-        // And only where what is left behind has a repair that works (v0.34.1): a sketch or a
-        // plane (Replace or Release Reference, Use Pick), or a Fillet, Chamfer, Shell or Hole
-        // (Use Pick on its input). What stands on those fails with them and builds again after.
-        let mut snapshot = self.build_snapshot();
-        let left_behind = snapshot.delete_rows(ids, headings).is_ok().then(|| {
-            let kept: HashSet<_> = snapshot.items.iter().map(|i| i.id).collect();
-            let gone_alone: HashSet<_> = self.items.iter().map(|i| i.id).filter(|id| !kept.contains(id)).collect();
-            built_on.iter().copied().filter(|&b| kept.contains(&b)
-                && self.references_of(b).iter().any(|(_, other)| gone_alone.contains(other)))
-                .collect::<Vec<_>>()
-        });
-        let repairable = |id: ItemId| self.item(id).is_some_and(|i| matches!(i.kind,
-            Kind::Sketch(_) | Kind::Plane(_) | Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. }));
-        let alone = (!whole_parts && !built_on.is_empty() && ends.is_empty()
-            && left_behind.is_some_and(|direct| direct.into_iter().all(repairable)))
-            .then(|| format!("Delete {} only", list(&asked)));
         Ok(DeletePlan {
-            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), whole_parts, question, alone, revision: self.revision,
+            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), whole_parts, question, alone, ends: ends.clone(), revision: self.revision,
         })
     }
 
@@ -395,7 +467,7 @@ impl Document {
     /// step that one Undo brings back. Anything else that comes later stays and is rebuilt.
     /// Returns the surviving stock to select and what was done.
     pub fn delete_planned(&mut self, plan: &DeletePlan) -> Result<(Vec<ItemId>, String), String> {
-        let current = self.plan_deletion(&plan.selected, &plan.headings, plan.whole_parts)?;
+        let current = self.plan_deletion_measured(&plan.selected, &plan.headings, plan.whole_parts, &plan.ends)?;
         if current != *plan {
             return Err("The document changed while Delete asked. Nothing was deleted; press Delete again".into());
         }
@@ -493,7 +565,22 @@ impl Document {
         if removed != gone {
             return Err("Delete would remove something it did not name. Nothing was deleted".into());
         }
-        let names: Vec<_> = plan.rows.iter().map(|&id| self.item(id).unwrap().name.clone()).collect();
+        // A part that goes whole is named with its top row: "Part 2 (Loft 1)" (delete4, ruling 4).
+        let whole_part = |root: ItemId| {
+            let mut tree = vec![root];
+            while let Some(row) = tree.pop() {
+                if !gone.contains(&row) { return false; }
+                tree.extend(self.inputs_of(row).into_iter().map(|i| i.id));
+            }
+            true
+        };
+        let names: Vec<_> = plan.rows.iter().map(|&id| {
+            let item = self.item(id).unwrap();
+            match self.part_name(id).filter(|part| item.is_body() && self.parent_of(id).is_none() && *part != item.name && whole_part(id)) {
+                Some(part) => format!("{part} ({})", item.name),
+                None => item.name.clone(),
+            }
+        }).collect();
         let asked: Vec<_> = plan.selected.iter().filter_map(|&id| {
             let item = self.item(id)?;
             Some(if plan.headings.contains(&id) { self.part_name(id).unwrap_or_else(|| item.name.clone()) } else { item.name.clone() })

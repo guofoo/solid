@@ -214,6 +214,16 @@ impl Mesh {
         }))
     }
 
+    /// The lasting name of the face that ends the named round face at the end a Hole on it is
+    /// measured from (`upper`: the positive axial end), on this body. `None` where that end is not
+    /// one named face of its own (an exact limit, a name shared by pieces) or the face is not
+    /// round here: then nobody can say which row makes it.
+    pub fn cylinder_end_name(&self, face: &PickName, upper: bool) -> Option<&PickName> {
+        let i = self.named_face_index(face).ok()?;
+        let frame = self.cylinder_frames.get(i)?.as_ref()?;
+        self.face_name(frame.ends[usize::from(upper)]?)
+    }
+
     pub fn cylinder_hole_guide(
         &self,
         face: &PickName,

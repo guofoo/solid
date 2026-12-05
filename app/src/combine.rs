@@ -293,9 +293,19 @@ impl State {
         self.failure_note(id).map(FailureNote::into_error)
     }
 
+    /// The one record of whether the current build fails a row (delete4, ruling 3): the part's
+    /// history where it has built the row, else the row's own build. The tree's mark and the
+    /// words a selected row shows both read it.
+    pub(super) fn current_failure(&self, id: ItemId) -> Option<&BuildError> {
+        match self.history.row(id) {
+            Some(row) => row.failure.as_ref(),
+            None => self.failures.get(&id),
+        }
+    }
+
     fn failure_note(&self, id: ItemId) -> Option<FailureNote<'_>> {
-        if let Some(row) = self.history.row(id) { return row.failure.as_ref().map(FailureNote::Reported); }
-        let own = self.failures.get(&id)?;
+        if self.history.row(id).is_some() { return self.current_failure(id).map(FailureNote::Reported); }
+        let own = self.current_failure(id)?;
         if self.checking_input_history(id) { return Some(FailureNote::CheckingHistory); }
         let item = self.doc.item(id)?;
         if self.input_being_built(id) {
@@ -667,7 +677,14 @@ impl State {
         let mut invalidated = Vec::new();
         let job = self.root_builds.prepare(bodies, |id| {
             if let Some(history) = self.history.parts.remove(&id) {
-                for id in history.rows.keys() { self.failures.remove(id); }
+                // A row this history held is failed as long as a history still current fails
+                // it: the part's own, when this one was a repair input's (delete4, ruling 3).
+                for &id in history.rows.keys() {
+                    match self.history.row(id).and_then(|r| r.failure.clone()) {
+                        Some(reason) => { self.failures.insert(id, reason); }
+                        None => { self.failures.remove(&id); }
+                    }
+                }
                 // A just-validated wrapper may have used this recovered body. Its full history
                 // must establish its own omissions before its geometry can be exported.
                 if let Some(new_root) = root_of(&self.doc, id).filter(|r| r.id != id) {
@@ -1328,7 +1345,8 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     let original = s.doc.items().to_vec();
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
-    assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
+    // The receipt says what went, not the row it stood on (delete4, ruling 4).
+    assert!(message.starts_with("Removed Chamfer 1") && !message.contains("Fillet 1"), "{message}");
     assert!(s.inputs().rows().is_empty());
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());

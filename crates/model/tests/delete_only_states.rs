@@ -75,8 +75,9 @@ fn the_plate_after_delete_six_and_after_delete_union_only_has_a_body_and_no_row_
     let mut only = Document::from_json(PLATE).unwrap();
     only.delete_rows(&[union], &HashSet::new()).unwrap();
     let (after_only, states) = checked(&only, "Delete Union 1 only");
-    assert!(state(&states, "Sketch 4").contains("is gone. Edit the sketch to replace or release the reference"), "{states:?}");
-    assert!(state(&states, "Hole 1").contains("its sketch Sketch 4 failed. Select Sketch 4, press Edit Sketch, click the lost curve and press Release Reference"), "{states:?}");
+    assert!(state(&states, "Sketch 4").ends_with("is gone."), "{states:?}");
+    // Sketch 4 is on a plane: Delete of the lost curve is the repair there (delete4, ruling 2).
+    assert!(state(&states, "Hole 1").contains("its sketch Sketch 4 failed. Select Sketch 4, press Edit Sketch, click the lost curve, then press Delete to remove it"), "{states:?}");
     assert!(state(&states, "Chamfer 1").starts_with("failed:"));
     for name in ["Extrude 1", "Cut 1", "Extrude 3", "Sketch 5", "Fillet 1"] { assert_eq!(state(&states, name), "built", "{name}"); }
     assert!((after_only - after_all).abs() < 1e-6, "{after_only} {after_all}");

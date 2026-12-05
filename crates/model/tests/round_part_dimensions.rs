@@ -114,7 +114,8 @@ fn the_far_rim_is_named_and_losing_it_keeps_the_sketch_where_it_was() {
     assert!(doc.set_suppressed(first, true));
     let lost = query(&doc, sketch, &mut engine);
     let reason = &lost.sketch_error.as_ref().unwrap().message;
-    assert!(reason.contains("the rim of Hole 1 is gone") && reason.contains("replace or release"), "{reason}");
+    // The repair is named by the model, from where the sketch is (delete4, ruling 2).
+    assert!(reason.contains("the rim of Hole 1 is gone") && lost.sketch_error.as_ref().unwrap().is_lost_curve(), "{reason}");
     assert_eq!(doc.sketch_geometry(sketch).unwrap(), authored);
     let data = doc.to_json();
     assert_eq!(Document::from_json(&data).unwrap().to_json(), data);

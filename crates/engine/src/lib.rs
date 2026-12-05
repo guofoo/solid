@@ -421,6 +421,7 @@ enum BuildErrorKind {
     General,
     InvalidFeature(FeatureRefusal),
     MissingPick,
+    LostCurve,
     Cancelled,
     Refused(approximation::Approximation),
 }
@@ -454,6 +455,21 @@ impl BuildError {
 
     pub fn feature_refusal(&self) -> Option<FeatureRefusal> {
         match self.kind { BuildErrorKind::InvalidFeature(cause) => Some(cause), _ => None }
+    }
+
+    /// A sketch's curve brought in from a part's edge, whose edge is gone or has split. What
+    /// repairs it depends on where the sketch is; the model says (`lost_curve_order`).
+    pub fn lost_curve(message: impl Into<String>) -> Self {
+        Self { kind: BuildErrorKind::LostCurve, ..Self::new(message) }
+    }
+
+    /// "Sketch 4: ...": the error of a sketch's evaluation, named for the sketch, of the same kind.
+    pub(crate) fn in_sketch(self, sketch: &str) -> Self {
+        Self { message: format!("{sketch}: {}", self.message), feature: None, kind: self.kind }
+    }
+
+    pub fn is_lost_curve(&self) -> bool {
+        matches!(self.kind, BuildErrorKind::LostCurve)
     }
 
     pub fn is_missing_pick(&self) -> bool {

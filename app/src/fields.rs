@@ -404,6 +404,10 @@ pub(crate) struct EditStatus {
     pub(crate) revision: u64,
     pub(crate) answer: String,
     pub(crate) consequence: Option<String>,
+    /// Delete's receipt: what went and what it took. It stays until the person does something
+    /// else; a notice about another row that was already said is not said over it (delete4,
+    /// ruling 4).
+    pub(crate) receipt: bool,
 }
 
 impl EditStatus {

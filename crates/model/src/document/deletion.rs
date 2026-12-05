@@ -131,12 +131,17 @@ impl Document {
                     tree.extend(work.inputs_of(row).into_iter().map(|i| i.id));
                 }
                 under.sort();
+                // A part's first and only feature takes its part with it: the receipt names the
+                // part too (delete4, ruling 4): "Deleted Part 2 (Loft 1 with Sketch 3 and Sketch 4)".
+                let part = (item.is_body() && work.parent_of(id).is_none()).then(|| self.part_name(id)).flatten()
+                    .filter(|part| *part != name);
                 work.remove(&[id]);
-                objects.push(match under.as_slice() {
+                let rows = match under.as_slice() {
                     [] => name,
                     [one] => format!("{name} with {one}"),
                     [rest @ .., last] => format!("{name} with {} and {last}", rest.join(", ")),
-                });
+                };
+                objects.push(match part { Some(part) => format!("{part} ({rows})"), None => rows });
                 continue;
             }
             let erase_tools = matches!(
@@ -148,12 +153,10 @@ impl Document {
             );
             let inputs = work.inputs_of(id);
             let base = inputs[0].id;
-            let base_name = inputs[0].name.clone();
             let tools: Vec<_> = inputs[1..].iter().map(|i| (i.id, i.name.clone())).collect();
             // Additional inputs of an Intersect become independent roots, even if
             // the Intersect itself was placed inside another feature.
             let rib = matches!(item.kind, Kind::Rib { .. } | Kind::Hole { sketch: Some(_), .. });
-            let sketch_hole = matches!(item.kind, Kind::Hole { .. });
             if !erase_tools && !rib && !tools.is_empty() {
                 let mut placement = (item.position, item.rotation);
                 let mut parent = work.parent_of(id);
@@ -185,23 +188,19 @@ impl Document {
                 }
                 work.remove(&tools.iter().map(|t| t.0).collect::<Vec<_>>());
                 let names = under.join(", ");
+                // What went and what it took, and nothing else (delete4, ruling 4): the row it was
+                // built on was never at risk and is not named.
                 messages.push(format!(
-                    "Removed {name} with its tool{} {names}. {base_name} stays",
+                    "Removed {name} with its tool{} {names}",
                     if tools.len() == 1 { "" } else { "s" }
                 ));
             } else if !tools.is_empty() {
                 survivors.extend(tools.iter().map(|t| t.0));
-                messages.push(if rib && sketch_hole { format!("Removed {name}. {base_name} and {} stay", tools[0].1) }
-                    else if rib { format!("Removed {name}. {base_name} and its Rib sketch stay") }
+                // A Rib's or a Hole's own sketch was at risk and stays, loose where it is.
+                messages.push(if rib { format!("Removed {name}. Its sketch {} stays", tools[0].1) }
                     else { format!("Removed {name}. Its inputs stay as separate bodies") });
             } else {
-                let root = work.parent_of(base);
-                let after = if root.is_none() {
-                    format!("{base_name} is the part's last feature now")
-                } else {
-                    format!("{base_name} stays in the part")
-                };
-                messages.push(format!("Removed {name}. {after}"));
+                messages.push(format!("Removed {name}"));
             }
         }
         let feature = !messages.is_empty();

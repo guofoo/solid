@@ -151,3 +151,42 @@ fn the_question_marks_every_feature_for_a_selected_heading_and_cancel_keeps_the_
     app.s.doc.save(&path).unwrap();
     assert_eq!(std::fs::read_to_string(path).unwrap(), before);
 }
+
+/// The ninth by-hand session's bushing, in the window (delete4): the foot Fillet goes without the
+/// grease Hole, which is measured from the free end, as the part the window built says; the
+/// receipt stays on the status when the part is built again, and no notice about another row
+/// that was said before takes its place ("Cut 1: The cut removes no material").
+#[test]
+fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_again() {
+    const BUSHING: &str = include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid");
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.s.doc = solid_model::Document::from_json(BUSHING).unwrap();
+    app.s.worker = Some(crate::replies::display_worker());
+    let built = |app: &mut App, cx: &mut Cx, what: &str| {
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        loop {
+            app.take_built(cx);
+            let root = app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+            if app.s.root_builds.pending.is_empty() && app.s.bodies.get(&root).is_some_and(|b| b.current && b.mesh.exact) {
+                return app.s.bodies[&root].mesh.volume;
+            }
+            assert!(std::time::Instant::now() < until, "{what}: waiting for the exact part");
+            std::thread::yield_now();
+        }
+    };
+    app.document_changed(&mut cx);
+    assert!((built(&mut app, &mut cx, "the bushing") - 49074.2005).abs() < 0.01);
+    let id = |app: &App, name: &str| app.s.doc.items().iter().find(|i| i.name == name).map(|i| i.id);
+    let (fillet, hole) = (id(&app, "Fillet 1").unwrap(), id(&app, "Hole 2").unwrap());
+    assert_eq!(app.s.measured_ends().get(&hole), Some(&vec![]), "Hole 2 is measured from the end Revolve 1 makes");
+    app.command(&mut cx, Command::Pick(Some(fillet), false));
+    app.command(&mut cx, Command::Delete);
+    assert!(!app.ui.view(&cx, ids!(delete_prompt)).visible(), "{}", app.ui.label(&cx, ids!(delete_question)).text());
+    let receipt = app.ui.label(&cx, ids!(status)).text();
+    assert!(receipt.starts_with("Removed Fillet 1") && !receipt.contains("Hole 2"), "{receipt}");
+    let volume = built(&mut app, &mut cx, "the Fillet deleted");
+    assert!((volume - 48974.71).abs() < 0.01, "{volume}");
+    assert!(id(&app, "Hole 2").is_some() && id(&app, "Fillet 1").is_none());
+    let settled = app.ui.label(&cx, ids!(status)).text();
+    assert!(settled.starts_with("Removed Fillet 1") && !settled.contains("Cut 1"), "{settled}");
+}

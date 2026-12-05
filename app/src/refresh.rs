@@ -28,8 +28,20 @@ impl App {
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         self.edit_status = (keep && (self.s.doc.can_undo() || self.s.doc.can_redo()))
-            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
+            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None, receipt: false });
         self.show_status(cx, &text);
+    }
+
+    /// Delete's receipt on the status (delete4, ruling 4): see [`EditStatus::receipt`].
+    pub(crate) fn receipt_status(&mut self, cx: &mut Cx, text: &str) {
+        self.status(cx, text);
+        let revision = self.s.doc.revision();
+        if let Some(edit) = self.edit_status.as_mut().filter(|e| e.revision == revision) { edit.receipt = true; }
+    }
+
+    /// Whether the status holds the receipt of the current revision's Delete.
+    pub(crate) fn showing_receipt(&self) -> bool {
+        self.edit_status.as_ref().is_some_and(|e| e.receipt && e.revision == self.s.doc.revision())
     }
 
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
@@ -297,8 +309,10 @@ impl App {
         self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
+        // Release and Replace Reference are there wherever the words for a lost curve name them
+        // (`lost_curve_repairs`, delete4 ruling 2), and where a sketch brings in a part's edges.
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e| e.on_picked_face
-            || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
+            || s.doc.lost_curve_repairs(e.id).contains(&solid_model::CurveRepair::Release) || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
         let single = s.properties_row().and_then(|(id, _)| s.doc.item(id)).cloned();
         let panel = single.as_ref().map(|item| {

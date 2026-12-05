@@ -210,7 +210,9 @@ fn a_hole_measured_from_an_end_that_may_go_is_named_and_not_left_to_move() {
     deleted(&mut d, &[cut], "radial-end", |d, plan| {
         assert_eq!(plan.built_on, [hole], "{}", plan.question());
         assert!(plan.question().contains("Hole 1 is measured from an end of a round face that what goes may make"), "{}", plan.question());
-        assert_eq!(plan.alone_label(), None, "a Hole left behind would be measured from another end");
+        // "Only" is offered wherever it can be taken (delete4, ruling 1): the Hole left behind is
+        // measured from the end that is there then, and the bar has said which end it measures.
+        assert_eq!(plan.alone_label(), Some("Delete Cut 1 only"));
         assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [cylinder]);
     });
     // Its maker goes: the Hole goes with the face.

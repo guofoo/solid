@@ -399,7 +399,7 @@ impl App {
             Command::Delete | Command::DeletePart => {
                 let message = if matches!(command, Command::DeletePart) { self.s.delete_whole_parts() } else { self.s.delete_selection() };
                 self.sync_delete_question(cx);
-                self.status(cx, &message);
+                self.receipt_status(cx, &message);
                 self.document_changed(cx);
             }
             _ => unreachable!("not a edit_command"),

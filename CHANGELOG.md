@@ -508,6 +508,39 @@ designer's lever)
   3 mm annulus of radius 18 as 2.999 and one of radius 100 as 2.993 and told a 3 mm fillet it
   did not fit (`vendor/csg_brep_model/tests/face_width.rs`, 42 cells).
 
+**Delete: it takes only what stands on the row, says only what is so, and a failed row stays marked** (delete4)
+
+- **A Hole on a round face is asked about only when what goes makes the end it is measured
+  from.** The bushing's foot Fillet, and its groove, now go without the grease Hole, which is
+  measured from the free end: the Fillet alone goes at once and the part reads 48974.71 mm3,
+  as with the Fillet suppressed; the groove goes with its own tool and nothing else. Where the
+  end is made by what goes, the bar names it: "Hole 2 is measured from the end of its round
+  face that Fillet 1 makes". The end is read on the part as the window last built it; a
+  Fillet or Chamfer on the edge between the Hole's face and that end counts as making it.
+- **"Delete ... only" is offered wherever it can be taken**: what stood on the row stays, and
+  fails with its reason or is measured again. It is withheld only where the file could not
+  hold what is left (a repeat without its seed, a feature without its sketch), and the bar
+  then says why: "Box 1 cannot go alone: Cut 1 is built on it".
+- **A lost curve's repair is named as it is where you are.** A sketch on a plane says "click the
+  lost curve, then press Delete to remove it"; a sketch on a face also names Release Reference
+  and Replace Reference, which its toolbar has. The Hole whose sketch failed, the sketch's own
+  row and Edit Sketch all build their words from the same list of repairs.
+- **A failed row stays marked as long as it fails**: "Rib 1 (failed)" no longer loses its mark
+  when the Hole after it was selected and a sketch was edited and finished with nothing
+  changed; the mark and the words a selected row shows read one record. Selecting "Hole 1
+  (failed)" says why Hole 1 failed, and stays so: the Rib's failure is not said over it.
+- **A receipt says what went and what it took**: "Removed Cut 1 with its tool Extrude 2,
+  Sketch 2", without "Hole 2 stays"; "Removed Mirror 1"; "Deleted 3 rows: Part 2 (Loft 1),
+  Sketch 3 and Sketch 4", naming the part a Loft took with it. It stays on the status: a
+  notice about another row that was already said ("Cut 1: The cut removes no material") is
+  not said over it.
+- Deleting a sketch's last lost curve leaves a file that opens as the bytes it was saved as.
+- Held by the designer's bushing, plate, block and Loft as documents
+  (`crates/model/tests/delete_designer_parts.rs`), by the table of every route, whose cells
+  after "only" now check that the file saves and opens and that a failed row names only a
+  repair its sketch offers, and by a table of the five ways the window builds a part again
+  with nothing changed, for each kind of failed row (`app/src/history/failed_marks.rs`).
+
 **Known problems**
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
@@ -557,9 +590,19 @@ designer's lever)
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
-  reproduced: the designer's part (`sheave-built.solid`) is not among the session's parts.
+  reproduced and was not tried on the designer's own part, which is among the eighth
+  session's parts (`docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid`).
   Nothing in Measure was changed.
 - The question on closing with unsaved changes does not name the document yet.
+- Delete pressed on a part whose exact body is not drawn yet asks about every Hole on a round
+  face under the row, with "measured from an end of a round face that what goes may make":
+  which end it is measured from is read on the built part. "Only" then keeps the Hole, measured
+  from the end that is there.
+- A Hole whose sketch failed still adds "Press Use Pick, then click the new flat face" to its
+  reason; Use Pick is in its panel, but it moves the Hole to another face, it does not repair
+  the sketch. Finish Sketch on a sketch whose curve is lost says "Sketch 4: 2 points. Hole 1
+  drills at each" while the sketch still fails. Undo's status can still be replaced by a
+  notice about another row ("Cut 1: The cut removes no material").
 - Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
   before it clears the first (over a smaller hole on a hub, its words quote why), and an Up to
   Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:

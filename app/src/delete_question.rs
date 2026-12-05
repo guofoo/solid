@@ -62,7 +62,7 @@ impl App {
             DeleteAnswer::All => self.s.delete_planned(&plan),
             DeleteAnswer::Alone => self.s.delete_alone(&plan),
         };
-        self.status(cx, &message);
+        self.receipt_status(cx, &message);
         self.document_changed(cx);
     }
 }

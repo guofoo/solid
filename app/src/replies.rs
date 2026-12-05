@@ -227,6 +227,9 @@ impl App {
             self.build_status(cx, failures.join(" "));
         } else if !revolve_notices.is_empty() {
             self.build_status(cx, revolve_notices.join(". "));
+        } else if !failures.is_empty() && self.showing_receipt() {
+            // A new notice comes after Delete's receipt, never in its place (delete4, ruling 4).
+            self.build_status(cx, failures.join(" "));
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
             self.show_status(cx, &failures.join(" "));
         }
@@ -429,11 +432,15 @@ impl App {
 
     /// A combination's notice for each checked body, once per revision and text.
     fn report_combination_notices(&mut self, checked: Vec<ItemId>, failures: &mut Vec<String>) {
+        let receipt = self.showing_receipt();
         for id in checked {
             let notice = self.s.change_notice(id);
             if let Some(note) = notice {
                 let revision = self.s.doc.revision();
-                if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)
+                // After Delete, a row's notice that was already said is not said again: the
+                // receipt says what went (delete4, ruling 4: "Cut 1: The cut removes no material"
+                // took the place of "Deleted 2 rows").
+                if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| (*rev != revision && !receipt) || *text != note)
                     && (self.s.doc.can_undo() || self.s.doc.can_redo()) {
                     failures.push(format!("{}: {note}", self.s.doc.item(id).unwrap().name));
                 }
