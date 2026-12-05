@@ -1,0 +1,12 @@
+#1cc static_text "Pick: click an outline to edit it" 11,789 183x22
+#131 static_text "Fully constrained" 1083,174 224x22
+#180 static_text "1 closed outline, area 2514.416 mm2" 1083,544 217x38
+#1cc static_text "Distance 1 = 100 mm. Sketch 1 is fully constrained. Point 3 moved 20 mm to make room for Distance 1. Fix it to hold it." 11,789 719x22
+#131 static_text "Fully constrained" 1083,174 224x22
+#180 static_text "1 closed outline, area 3013.634 mm2" 1083,610 217x38
+#1cc static_text "Diameter 1 = 36 mm. Sketch 1 is fully constrained" 11,789 306x22
+#131 static_text "Fully constrained" 1083,174 224x22
+#180 static_text "1 closed outline, area 3474.982 mm2" 1083,610 217x38
+  #180 static_text "128 x 10 x 36 mm, volume 34749.824 mm3" 1083,414 217x38
+{"ok":1}
+

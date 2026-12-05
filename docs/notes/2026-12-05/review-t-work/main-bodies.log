@@ -1,0 +1,100 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.93s
+     Running tests/review_volumes.rs (target/release/build/solid-model/574ef12e7d792e4d/out/review_volumes-574ef12e7d792e4d)
+
+running 1 test
+FINAL [(88, 14)] VERROR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone. Edit the sketch to replace or release the reference.
+FINAL [(87, 5)] V 2.33000000000000000e4 true None
+test all_visible_volumes has been running for over 60 seconds
+FINAL [(86, 14)] V 5.39268744565438828e4 true None
+FINAL [(85, 14)] V 5.39268744565438828e4 true None
+FINAL [(84, 14)] V 5.39268744565438828e4 true None
+FINAL [(83, 14)] VERROR A 3 mm fillet does not fit. The distance to the next edge across the face is 0.004 mm.
+FINAL [(82, 13)] V 4.90742003938814596e4 true None
+FINAL [(81, 13)] V 4.16776351751774928e4 true None
+FINAL [(80, 14)] V 5.44800302774152005e4 true None
+FINAL [(77, 14)] VERROR Rib is open at its first end: the line does not reach the part.
+FINAL [(76, 14)] VERROR Rib is open at its first end: the line does not reach the part.
+FINAL [(75, 14)] VERROR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone. Edit the sketch to replace or release the reference.
+FINAL [(74, 2)] V 2.82743338823171616e4 true None
+FINAL [(74, 1), (87, 1)] V 2.40000000000000000e4 true None
+FINAL [(78, 14)] V 3.97616733096366152e4 true None
+FINAL [(72, 14)] VERROR A 3 mm fillet does not fit. The distance to the next edge across the face is 0.002 mm.
+FINAL [(70, 14)] VERROR A 3 mm fillet does not fit. The distance to the next edge across the face is 0.002 mm.
+FINAL [(69, 14)] VERROR A 3 mm fillet does not fit. The distance to the next edge across the face is 0.004 mm.
+FINAL [(66, 12)] V 4.23496010748105837e4 true None
+FINAL [(73, 14)] V 5.44800302774152005e4 true None
+FINAL [(79, 14)] V 5.35863127291716446e4 true None
+FINAL [(65, 13)] V 4.90742003938814596e4 true None
+[brep] the faces' names: topology::face::p2: upstream status 1001; the entities are listed without them
+FINAL [(64, 8)] V 4.27525902967481525e4 true None
+FINAL [(63, 13)] V 4.90742003938814596e4 true None
+FINAL [(61, 13)] V 9.61159205545580626e4 true None
+FINAL [(62, 13)] V 4.16776351751774928e4 true None
+FINAL [(60, 14)] V 6.28138881704852392e4 true None
+FINAL [(59, 14)] V 6.28138881704852392e4 true None
+FINAL [(58, 14)] V 5.44800302774152005e4 true None
+FINAL [(56, 14)] V 7.67273412283778744e4 true None
+FINAL [(57, 13)] V 4.16776351751774928e4 true None
+FINAL [(55, 14)] V 5.39268744565438828e4 true None
+FINAL [(54, 14)] V 7.67273412283778744e4 true None
+FINAL [(51, 13)] V 8.48230016471981827e1 true None
+FINAL [(51, 11)] V 4.03917697423810969e4 true None
+FINAL [(53, 14)] V 7.67273412283778744e4 true None
+FINAL [(50, 14)] V 6.25175306205154557e4 true None
+FINAL [(48, 14)] VERROR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone. Edit the sketch to replace or release the reference.
+FINAL [(52, 14)] V 5.39268744565438828e4 true None
+FINAL [(46, 14)] VERROR Sketch 4: Extrude 2 (removed) edge (Circle 1 / top) is gone. Edit the sketch to replace or release the reference.
+FINAL [(49, 14)] V 6.25175306205154557e4 true None
+FINAL [(47, 14)] V 3.97616733096366152e4 true None
+FINAL [(45, 14)] V 3.97616733096366152e4 true None
+FINAL [(43, 12)] V 5.11277538956122298e4 true None
+FINAL [(42, 12)] V 5.11277538956122298e4 true None
+FINAL [(41, 12)] V 4.24125240301145168e4 true None
+FINAL [(44, 18)] V 1.98012477977171147e4 true None
+FINAL [(40, 12)] V 4.23496010748105837e4 true None
+FINAL [(37, 2)] V 1.25663706143673153e4 true None
+FINAL [(39, 12)] V 4.23496010748105837e4 true None
+FINAL [(38, 13)] V 9.61159205545580626e4 true None
+FINAL [(35, 6), (68, 6)] V 9.71856820072440860e3 false Some("a loft between a round and a straight-sided section uses triangles")
+FINAL [(35, 3), (68, 3)] V 2.86760966904037377e3 false Some("this sweep needs a straight path for an exact build")
+FINAL [(35, 8), (68, 8)] V 5.24789456770907691e3 true None
+FINAL [(36, 5)] V 3.90011503236707140e4 true None
+FINAL [(34, 10)] V 7.78513934677628713e4 true None
+FINAL [(33, 13)] V 1.16586567629225785e5 true None
+FINAL [(30, 15)] V 2.22167666318215750e5 true None
+FINAL [(32, 15)] V 2.15555397888400825e5 true None
+FINAL [(31, 15)] V 1.91555397845814150e5 true None
+FINAL [(29, 15)] V 2.15555397888400825e5 true None
+FINAL [(25, 2), (26, 2)] V 2.55647102188532735e4 true None
+FINAL [(28, 15)] V 2.48503238908028288e5 true None
+FINAL [(23, 5)] V 6.00000000000000000e4 true None
+FINAL [(22, 8)] V 6.12653767883707333e4 true None
+FINAL [(21, 17)] V 7.79737742940729368e4 true None
+FINAL [(24, 15)] V 2.55840376008088060e5 true None
+FINAL [(27, 13)] V 2.20362654827613369e4 true None
+FINAL [(18, 14)] V 9.09366812058646028e4 true None
+FINAL [(17, 7)] V 9.90742038243037678e4 true None
+FINAL [(16, 13)] V 9.61159205545580626e4 true None
+FINAL [(15, 3)] VERROR Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick.
+FINAL [(14, 17)] V 1.63441273437858967e5 true None
+FINAL [(13, 3)] V 2.39811504440787539e4 true None
+FINAL [(12, 6)] V 4.79874336293861415e4 true None
+FINAL [(11, 2)] V 2.38036504591486664e4 true None
+FINAL [(10, 2)] V 2.36492134294916141e4 true None
+FINAL [(9, 13)] V 2.20362654827613369e4 true None
+FINAL [(8, 14)] V 5.07749775781698409e4 true None
+FINAL [(7, 14)] V 9.09366812058646028e4 true None
+FINAL [(6, 2)] V 2.38036504591514895e4 true None
+FINAL [(5, 13)] V 2.19542345468000749e4 true None
+FINAL [(4, 15)] V 6.17559214581349588e4 true None
+FINAL [(3, 15)] V 6.17559214581349588e4 true None
+FINAL [(2, 15)] VERROR makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+FINAL [(1, 16)] V 8.58779423356490443e4 true None
+FINAL [(0, 11)] V 9.42003984947598074e4 true None
+FINAL [(19, 14)] V 5.07749775781698409e4 true None
+FINAL [(20, 14)] V 9.09366812058646028e4 true None
+test all_visible_volumes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1250.59s
+

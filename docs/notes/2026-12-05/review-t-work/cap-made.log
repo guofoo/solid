@@ -1,0 +1,9 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.24s
+     Running tests/review_ui_active.rs (target/release/build/solid-model/586aa2dd849fe8e2/out/review_ui_active-586aa2dd849fe8e2)
+
+running 1 test
+test save_cap_with_trim_targets ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

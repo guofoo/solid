@@ -1,0 +1,24 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.45s
+     Running tests/review_support.rs (target/release/build/solid-model/f373e6f2d25664b0/out/review_support-f373e6f2d25664b0)
+
+running 1 test
+BEFORE tie 1 Some("Point on: Point 4, Arc 1") points [(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0])]
+RECEIPT Trimmed the curve. Removed 0 dimensions and 1 relation
+AFTER tie None, points [(1, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0]), (7, [7.0710678118654755, 7.071067811865475])]
+test distant_point_on_the_extended_circle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/review_three_pieces.rs (target/release/build/solid-model/f840da39c8c66ca0/out/review_three_pieces-f840da39c8c66ca0)
+
+running 1 test
+FIRST Trimmed the curve. Removed 1 dimension and 0 relations
+FIRST geometry [(1, Arc { center: 1, start: 7, end: 6, clockwise: false }), (2, Line { a: 6, b: 7 }), (3, Line { a: 4, b: 5 }), (4, Line { a: 2, b: 7 }), (5, Line { a: 6, b: 3 })]
+SECOND Trimmed the curve. Removed 0 dimensions and 1 relation
+angle before drag 0
+angle after moving one outside end up 4 mm 35.6850259685139
+test two_surviving_overhangs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

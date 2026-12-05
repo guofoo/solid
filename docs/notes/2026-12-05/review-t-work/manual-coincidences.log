@@ -1,0 +1,15 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.43s
+     Running tests/review_close_saved.rs (target/release/build/solid-model/3e6ed6c1266e50d7/out/review_close_saved-3e6ed6c1266e50d7)
+
+running 1 test
+Coincident 7 10 Ok(23) remaining distance 0.0000000017045758111904687 freedom 0 redundant [19]
+Coincident 9 11 Ok(24) remaining distance 0.0000000017080389093209676 freedom 0 redundant [19, 21]
+extrude after manual coincidences None
+Coincident 9 11 Ok(23) remaining distance 0.0000000017061017018988968 freedom 0 redundant [21]
+Coincident 7 10 Ok(24) remaining distance 0.0000000017061295854140693 freedom 0 redundant [19, 21]
+extrude after manual coincidences None
+test add_the_two_missing_coincidences_by_hand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,159 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/review_side.rs:1:40
+  |
+1 | use solid_model::{Document,Kind,ItemId,DrawRelation,SketchDatum,SketchRowDirection,LooseCurve,SketchPoint::At};
+  |                                        ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_side") generated 1 warning (run `cargo fix --test "review_side" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.41s
+     Running tests/review_side.rs (target/release/build/solid-model/12a1407d975e7ae0/out/review_side-12a1407d975e7ae0)
+
+running 9 tests
+test copies_and_sources ... CASE mirror-source Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER mirror-source state=Some((8, [])) curves=[(1, Arc { center: 1, start: 7, end: 8, clockwise: true }), (2, Line { a: 2, b: 3 }), (3, Circle { center: 4, radius: 4.0 }), (4, Line { a: 8, b: 7 }), (5, Line { a: 5, b: 7 }), (6, Line { a: 8, b: 6 })] relations=[(1, Radius(1, 4.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3))] points=[(1, [15.0, 0.0]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [18.2, -4.2]), (6, [18.2, 4.2]), (7, [18.2, -2.400000000000001]), (8, [18.2, 2.400000000000001])]
+REOPEN mirror-source: Ok((true, [], Some((8, []))))
+COPY mirror-source editable false -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Arc { center: 1, start: 7, end: 8, clockwise: true }), (2, Line { a: 2, b: 3 }), (3, Circle { center: 4, radius: 9.999999999995175 }), (4, Line { a: 8, b: 7 }), (5, Line { a: 5, b: 7 }), (6, Line { a: 8, b: 6 })] relations=[(1, Radius(1, 10.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3))] points=[(1, [14.999999999977721, 9.05948417695488e-20]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [18.2, -4.2]), (6, [18.2, 4.2]), (7, [23.000000000023118, -5.999999999950194]), (8, [23.000000000023118, 5.9999999999501945])]
+CASE mirror-copy Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER mirror-copy state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Line { a: 2, b: 3 }), (3, Arc { center: 4, start: 7, end: 8, clockwise: true }), (4, Line { a: 8, b: 7 }), (5, Line { a: 5, b: 7 }), (6, Line { a: 8, b: 6 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3))] points=[(1, [15.0, 0.0]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [-11.8, -4.2]), (6, [-11.8, 4.2]), (7, [-11.8, -2.400000000000001]), (8, [-11.8, 2.400000000000001])]
+REOPEN mirror-copy: Ok((true, [], Some((8, []))))
+COPY mirror-copy editable false -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 5.000000000000003 }), (2, Line { a: 2, b: 3 }), (3, Arc { center: 4, start: 7, end: 8, clockwise: true }), (4, Line { a: 8, b: 7 }), (5, Line { a: 5, b: 7 }), (6, Line { a: 8, b: 6 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3))] points=[(1, [15.483594974271359, 9.367036828194635e-17]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.483594974271353, 9.367034777492156e-17]), (5, [-11.8, -4.2]), (6, [-11.8, 4.2]), (7, [-11.316405025728644, -2.763064952686548]), (8, [-11.316405025728644, 2.763064952686548])]
+CASE row-source Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER row-source state=Some((8, [])) curves=[(1, Arc { center: 1, start: 6, end: 7, clockwise: true }), (2, Circle { center: 2, radius: 4.0 }), (3, Circle { center: 3, radius: 4.0 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 4, b: 6 }), (6, Line { a: 7, b: 5 })] relations=[(1, Radius(1, 4.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3))] points=[(1, [15.0, 0.0]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [18.2, -4.2]), (5, [18.2, 4.2]), (6, [18.2, -2.400000000000001]), (7, [18.2, 2.400000000000001])]
+REOPEN row-source: Ok((true, [], Some((8, []))))
+COPY row-source editable true -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Arc { center: 1, start: 6, end: 7, clockwise: true }), (2, Circle { center: 2, radius: 10.0 }), (3, Circle { center: 3, radius: 10.0 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 4, b: 6 }), (6, Line { a: 7, b: 5 })] relations=[(1, Radius(1, 10.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3))] points=[(1, [14.999999999999998, -2.4220499516564083e-23]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [18.2, -4.2]), (5, [18.2, 4.2]), (6, [22.999999999999996, -6.000000000000001]), (7, [22.999999999999996, 6.0])]
+CASE row-copy Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER row-copy state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Arc { center: 2, start: 6, end: 7, clockwise: true }), (3, Circle { center: 3, radius: 4.0 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 4, b: 6 }), (6, Line { a: 7, b: 5 })] relations=[(1, Diameter(1, 8.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3))] points=[(1, [15.0, 0.0]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [38.2, -4.2]), (5, [38.2, 4.2]), (6, [38.2, -2.3999999999999964]), (7, [38.2, 2.3999999999999964])]
+REOPEN row-copy: Ok((true, [], Some((8, []))))
+COPY row-copy editable true -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 5.0 }), (2, Arc { center: 2, start: 6, end: 7, clockwise: true }), (3, Circle { center: 3, radius: 5.0 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 4, b: 6 }), (6, Line { a: 7, b: 5 })] relations=[(1, Diameter(1, 10.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3))] points=[(1, [14.999999999999998, 1.9090108501225082e-25]), (2, [35.0, 8.26175820696525e-24]), (3, [55.0, 0.0]), (4, [38.2, -4.2]), (5, [38.2, 4.2]), (6, [39.00000000000001, -2.999999999999995]), (7, [39.0, 2.9999999999999956])]
+CASE ring-source Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER ring-source state=Some((8, [])) curves=[(1, Arc { center: 1, start: 8, end: 9, clockwise: true }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Circle { center: 4, radius: 4.0 }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 4.0 }), (7, Line { a: 9, b: 8 }), (8, Line { a: 6, b: 8 }), (9, Line { a: 9, b: 7 })] relations=[(1, Radius(1, 4.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6))] points=[(1, [15.0, 0.0]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [18.2, -4.2]), (7, [18.2, 4.2]), (8, [18.2, -2.400000000000001]), (9, [18.2, 2.400000000000001])]
+REOPEN ring-source: Ok((true, [], Some((8, []))))
+COPY ring-source editable true -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Arc { center: 1, start: 8, end: 9, clockwise: true }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Circle { center: 4, radius: 9.999999999999995 }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 9.999999999999995 }), (7, Line { a: 9, b: 8 }), (8, Line { a: 6, b: 8 }), (9, Line { a: 9, b: 7 })] relations=[(1, Radius(1, 10.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6))] points=[(1, [14.999999999999996, 2.841096735856693e-16]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [18.2, -4.2]), (7, [18.2, 4.2]), (8, [23.0, -5.999999999999988]), (9, [23.0, 5.9999999999999885])]
+CASE ring-copy Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER ring-copy state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 4, start: 8, end: 9, clockwise: true }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 4.0 }), (7, Line { a: 9, b: 8 }), (8, Line { a: 6, b: 8 }), (9, Line { a: 9, b: 7 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6))] points=[(1, [15.0, 0.0]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [-4.299999999999997, 8.79038105676658]), (7, [-4.299999999999997, 17.19038105676658]), (8, [-4.299999999999997, 10.59038105676658]), (9, [-4.299999999999997, 15.39038105676658])]
+REOPEN ring-copy: Ok((true, [], Some((8, []))))
+COPY ring-copy editable true -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 4.999999999999998 }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 4, start: 8, end: 9, clockwise: true }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 4.999999999999998 }), (7, Line { a: 9, b: 8 }), (8, Line { a: 6, b: 8 }), (9, Line { a: 9, b: 7 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6))] points=[(1, [15.0, 2.1864125830669905e-15]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.500000000000001, 12.990381056766582]), (5, [-7.500000000000007, -12.990381056766577]), (6, [-4.299999999999997, 8.79038105676658]), (7, [-4.299999999999997, 17.19038105676658]), (8, [-3.5000000000000018, 9.990381056766587]), (9, [-3.4999999999999987, 15.990381056766573])]
+CASE offset-source Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER offset-source state=Some((8, [])) curves=[(1, Arc { center: 1, start: 4, end: 5, clockwise: true }), (2, Circle { center: 1, radius: 7.0 }), (3, Line { a: 5, b: 4 }), (4, Line { a: 2, b: 4 }), (5, Line { a: 5, b: 3 })] relations=[(1, Radius(1, 4.0)), (2, OffsetRadius(1, 2, 3.0))] points=[(1, [15.0, 0.0]), (2, [18.2, -4.2]), (3, [18.2, 4.2]), (4, [18.2, -2.400000000000001]), (5, [18.2, 2.400000000000001])]
+REOPEN offset-source: Ok((true, [], Some((8, []))))
+COPY offset-source editable false -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Arc { center: 1, start: 4, end: 5, clockwise: true }), (2, Circle { center: 1, radius: 12.999999999999996 }), (3, Line { a: 5, b: 4 }), (4, Line { a: 2, b: 4 }), (5, Line { a: 5, b: 3 })] relations=[(1, Radius(1, 10.0)), (2, OffsetRadius(1, 2, 3.0))] points=[(1, [10.130152171967264, 3.38011383873206e-17]), (2, [18.2, -4.2]), (3, [18.2, 4.2]), (4, [19.50477174204911, -3.4808774636390925]), (5, [19.50477174204911, 3.4808774636390925])]
+CASE offset-copy Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER offset-copy state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Arc { center: 1, start: 4, end: 5, clockwise: true }), (3, Line { a: 5, b: 4 }), (4, Line { a: 2, b: 4 }), (5, Line { a: 5, b: 3 })] relations=[(1, Diameter(1, 8.0)), (2, OffsetRadius(1, 2, 3.0))] points=[(1, [15.0, 0.0]), (2, [20.6, -7.3500000000000005]), (3, [20.6, 7.3500000000000005]), (4, [20.6, -4.1999999999999975]), (5, [20.6, 4.1999999999999975])]
+REOPEN offset-copy: Ok((true, [], Some((8, []))))
+COPY offset-copy editable false -> false, resized Ok(()), state=Some((8, [])) curves=[(1, Circle { center: 1, radius: 5.000000000000002 }), (2, Arc { center: 1, start: 4, end: 5, clockwise: true }), (3, Line { a: 5, b: 4 }), (4, Line { a: 2, b: 4 }), (5, Line { a: 5, b: 3 })] relations=[(1, Diameter(1, 10.0)), (2, OffsetRadius(1, 2, 3.0))] points=[(1, [13.791182187756945, 7.509971689786668e-16]), (2, [20.6, -7.3500000000000005]), (3, [20.6, 7.3500000000000005]), (4, [20.6, -4.1999999999999975]), (5, [20.6, 4.1999999999999975])]
+ok
+test dimensions ... ADD Length(1, 20.0) Ok(1)
+ADD Distance(3, 1, 8.0) Ok(2)
+ADD Distance(3, 2, 21.540659228538015) Ok(3)
+ADD Midpoint(4, 1) Ok(4)
+CASE four-dimensions Ok("Trimmed the curve. Removed 2 dimensions and 1 relation")
+AFTER four-dimensions state=Some((11, [])) curves=[(1, Line { a: 7, b: 2 }), (2, Line { a: 7, b: 6 }), (3, Line { a: 5, b: 7 })] relations=[(3, Distance(3, 2, 21.540659228538015))] points=[(2, [20.0, 0.0]), (3, [0.0, 8.0]), (4, [10.0, 0.0]), (5, [4.0, -4.0]), (6, [4.0, 5.0]), (7, [4.0, 0.0])]
+REOPEN four-dimensions: Ok((true, [], Some((11, []))))
+CASE diameter Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER diameter state=Some((8, [])) curves=[(1, Arc { center: 1, start: 4, end: 5, clockwise: true }), (2, Line { a: 5, b: 4 }), (3, Line { a: 2, b: 4 }), (4, Line { a: 5, b: 3 })] relations=[(1, Radius(1, 10.0))] points=[(1, [0.0, 0.0]), (2, [6.0, -20.0]), (3, [6.0, 20.0]), (4, [6.0, -8.0]), (5, [6.0, 8.0])]
+REOPEN diameter: Ok((true, [], Some((8, []))))
+ok
+test extended_line_and_guides ... CASE disjoint-extended-target Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER disjoint-extended-target state=Some((7, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[(1, PointOn(3, 1))] points=[(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [20.0, 0.0]), (4, [20.0, 8.0])]
+REOPEN disjoint-extended-target: Ok((true, [], Some((7, []))))
+CASE disjoint-extended-cutter Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER disjoint-extended-cutter state=Some((7, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[(1, PointOn(3, 1))] points=[(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [20.0, 0.0]), (4, [20.0, 8.0])]
+REOPEN disjoint-extended-cutter: Ok((true, [], Some((7, []))))
+CASE trim-centreline Err("Pick a drawing curve to trim.")
+AFTER trim-centreline state=Some((8, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[] points=[(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, -10.0]), (4, [0.0, 10.0])]
+REOPEN trim-centreline: Ok((true, [], Some((8, []))))
+CASE cut-by-centreline Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER cut-by-centreline state=Some((8, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[] points=[(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, -10.0]), (4, [0.0, 10.0])]
+REOPEN cut-by-centreline: Ok((true, [], Some((8, []))))
+ok
+test later_loss_of_straightness ... CASE split-oblique Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER split-oblique state=Some((16, [])) curves=[(1, Line { a: 8, b: 2 }), (2, Line { a: 3, b: 7 }), (3, Line { a: 5, b: 8 }), (4, Line { a: 7, b: 4 }), (5, Line { a: 8, b: 6 }), (6, Line { a: 1, b: 7 })] relations=[] points=[(1, [0.0, 0.0]), (2, [40.0, 20.0]), (3, [10.0, -10.0]), (4, [10.0, 20.0]), (5, [20.0, -10.0]), (6, [20.0, 30.0]), (7, [10.0, 5.0]), (8, [20.0, 10.0])]
+REOPEN split-oblique: Ok((true, [], Some((16, []))))
+CASE remove-identity-line Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER remove-identity-line state=Some((18, [])) curves=[(2, Line { a: 3, b: 7 }), (3, Line { a: 5, b: 8 }), (4, Line { a: 7, b: 4 }), (5, Line { a: 8, b: 6 }), (6, Line { a: 1, b: 7 }), (7, Line { a: 2, b: 10 })] relations=[] points=[(1, [0.0, 0.0]), (2, [40.0, 20.0]), (3, [10.0, -10.0]), (4, [10.0, 20.0]), (5, [20.0, -10.0]), (6, [20.0, 30.0]), (7, [10.0, 5.0]), (8, [20.0, 10.0]), (10, [40.0, 30.0])]
+REOPEN remove-identity-line: Ok((true, [], Some((18, []))))
+forward cutter names 2 3
+ok
+test lost_cutter_length ... CASE untouched-cutter-length Ok("Trimmed the curve. Removed 1 dimension and 0 relations")
+AFTER untouched-cutter-length state=Some((8, [])) curves=[(1, Line { a: 5, b: 2 }), (2, Line { a: 5, b: 4 }), (3, Line { a: 3, b: 5 })] relations=[] points=[(2, [20.0, 0.0]), (3, [5.0, -4.0]), (4, [5.0, 6.0]), (5, [5.0, 0.0])]
+REOPEN untouched-cutter-length: Ok((true, [], Some((8, []))))
+ok
+test manual_and_drag ... DRAG 1 Ok(()) delta=[0.0, 0.0]
+DRAG 2 Ok(()) delta=[0.0, 0.0]
+DRAG 3 Ok(()) delta=[0.0, 0.0]
+DRAG 4 Ok(()) delta=[0.0, 0.0]
+DRAG 5 Ok(()) delta=[0.0, 0.0]
+DRAG 6 Ok(()) delta=[0.0, 0.0]
+DRAG 7 Ok(()) delta=[0.0, 0.0]
+DRAG 8 Ok(()) delta=[0.0, 0.0]
+DRAG 9 Ok(()) delta=[0.0, 0.0]
+MANUAL Tangent(4, 1) Err("The relation is redundant. The sketch already holds it.")
+MANUAL PointOn(6, 1) Err("The relation is redundant. The sketch already holds it.")
+MANUAL Coincident(6, 6) Err("The relation is redundant. The sketch already holds it.")
+minus tangent state=Some((1, [])) curves=[(1, Arc { center: 1, start: 6, end: 8, clockwise: false }), (2, Arc { center: 3, start: 9, end: 7, clockwise: false }), (3, Line { a: 4, b: 5 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 8, b: 9 })] relations=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 30.0)), (4, Diameter(2, 20.0)), (5, Fix(4)), (6, Fix(5)), (7, PointOn(3, 3)), (13, Tangent(4, 2)), (14, Tangent(5, 1)), (15, Tangent(5, 2)), (16, Distance(1, 3, 80.0))] points=[(1, [9.867116973878926e-13, -7.627948913579695e-21]), (2, [0.0, 0.0]), (3, [80.00000000000428, 4.068441723573311e-16]), (4, [-1.0, 0.0]), (5, [1.0, 0.0]), (6, [0.9374999999989336, 14.970674458760827]), (7, [80.62500000000489, 9.980449639175001]), (8, [0.9374999999989343, -14.970674458760827]), (9, [80.62500000000489, -9.980449639175001])]
+manual restore Ok(17)
+restored state=Some((0, [])) curves=[(1, Arc { center: 1, start: 6, end: 8, clockwise: false }), (2, Arc { center: 3, start: 9, end: 7, clockwise: false }), (3, Line { a: 4, b: 5 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 8, b: 9 })] relations=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 30.0)), (4, Diameter(2, 20.0)), (5, Fix(4)), (6, Fix(5)), (7, PointOn(3, 3)), (13, Tangent(4, 2)), (14, Tangent(5, 1)), (15, Tangent(5, 2)), (16, Distance(1, 3, 80.0)), (17, Tangent(4, 1))] points=[(1, [9.867116973878926e-13, -7.627948913579695e-21]), (2, [0.0, 0.0]), (3, [80.00000000000428, 4.068441723573311e-16]), (4, [-1.0, 0.0]), (5, [1.0, 0.0]), (6, [0.9374999999989336, 14.970674458760827]), (7, [80.62500000000489, 9.980449639175001]), (8, [0.9374999999989343, -14.970674458760827]), (9, [80.62500000000489, -9.980449639175001])]
+ok
+test meetings ... CASE arc-innerfalse-relatedfalse Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER arc-innerfalse-relatedfalse state=Some((10, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[] points=[(1, [6.123233995736766e-16, -10.0]), (2, [6.123233995736766e-16, 10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [13.705904774487395, 4.8296291314453415]), (5, [13.705904774487397, -4.8296291314453415]), (6, [15.0, -8.881784197001252e-16])]
+REOPEN arc-innerfalse-relatedfalse: Ok((true, [], Some((10, []))))
+CASE arc-innerfalse-relatedtrue Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER arc-innerfalse-relatedtrue state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, Tangent(1, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (2, [6.123233995736766e-16, 10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [13.705904774487395, 4.8296291314453415]), (5, [13.705904774487397, -4.8296291314453415]), (6, [15.0, -8.881784197001252e-16])]
+REOPEN arc-innerfalse-relatedtrue: Ok((true, [], Some((9, []))))
+CASE arc-innertrue-relatedfalse Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER arc-innertrue-relatedfalse state=Some((10, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[] points=[(1, [6.123233995736766e-16, -10.0]), (2, [6.123233995736766e-16, 10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [7.113091308703497, -4.531538935183249]), (5, [7.113091308703497, 4.531538935183249]), (6, [5.000000000000002, 0.0])]
+REOPEN arc-innertrue-relatedfalse: Ok((true, [], Some((10, []))))
+CASE arc-innertrue-relatedtrue Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER arc-innertrue-relatedtrue state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, Tangent(1, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (2, [6.123233995736766e-16, 10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [7.113091308703497, -4.531538935183249]), (5, [7.113091308703497, 4.531538935183249]), (6, [5.000000000000002, 0.0])]
+REOPEN arc-innertrue-relatedtrue: Ok((true, [], Some((9, []))))
+CASE line-tangent-arc-end-true Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER line-tangent-arc-end-true state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })] relations=[] points=[(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 10.0]), (5, [10.0, 10.0])]
+REOPEN line-tangent-arc-end-true: Ok((true, [], Some((9, []))))
+CASE line-tangent-arc-end-false Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER line-tangent-arc-end-false state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })] relations=[] points=[(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 10.0]), (5, [10.0, 10.0])]
+REOPEN line-tangent-arc-end-false: Ok((true, [], Some((9, []))))
+CASE exactly-on-junction Err("Click inside a piece, away from the crossing.")
+AFTER exactly-on-junction state=Some((12, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 })] relations=[] points=[(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, -5.0]), (4, [0.0, 5.0]), (5, [-5.0, -5.0]), (6, [5.0, 5.0])]
+REOPEN exactly-on-junction: Ok((true, [], Some((12, []))))
+CASE three-at-junction Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER three-at-junction state=Some((12, [])) curves=[(1, Line { a: 1, b: 7 }), (2, Line { a: 3, b: 7 }), (3, Line { a: 5, b: 7 }), (4, Line { a: 7, b: 4 }), (5, Line { a: 7, b: 6 })] relations=[] points=[(1, [-10.0, 0.0]), (3, [0.0, -5.0]), (4, [0.0, 5.0]), (5, [-5.0, -5.0]), (6, [5.0, 5.0]), (7, [0.0, 0.0])]
+REOPEN three-at-junction: Ok((true, [], Some((12, []))))
+CASE single-touch Err("Trim needs two crossings on a circle or a crossing on a line or arc.")
+AFTER single-touch state=Some((7, [])) curves=[(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 2, b: 3 })] relations=[] points=[(1, [0.0, 0.0]), (2, [-20.0, 10.0]), (3, [20.0, 10.0])]
+REOPEN single-touch: Ok((true, [], Some((7, []))))
+ok
+test rectangle_fillet_and_slot ... FILLET 5 state=Some((4, [])) curves=[(1, Line { a: 1, b: 6 }), (2, Line { a: 7, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Arc { center: 5, start: 6, end: 7, clockwise: false })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Tangent(1, 5)), (6, Tangent(5, 2)), (7, Radius(5, 3.0)), (8, FilletCorner(2, 1, 6)), (9, FilletCorner(2, 2, 7))] points=[(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0])]
+CASE fillet-adjacent Ok("Trimmed the curve. Removed 0 dimensions and 2 relations")
+AFTER fillet-adjacent state=Some((12, [])) curves=[(1, Line { a: 1, b: 10 }), (2, Line { a: 7, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Arc { center: 5, start: 6, end: 7, clockwise: false }), (6, Line { a: 8, b: 10 }), (7, Line { a: 10, b: 9 })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (6, Tangent(5, 2)), (7, Radius(5, 3.0)), (9, FilletCorner(2, 2, 7))] points=[(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0]), (8, [7.0, -15.0]), (9, [7.0, -5.0]), (10, [7.0, -10.0])]
+REOPEN fillet-adjacent: Ok((true, [], Some((12, []))))
+square equal: Ok(5)
+CASE rectangle-equal Ok("Trimmed the curve. Removed 0 dimensions and 1 relation")
+AFTER rectangle-equal state=Some((10, [])) curves=[(1, Line { a: 7, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 7 }), (6, Line { a: 7, b: 6 })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4))] points=[(1, [-15.0, -20.0]), (2, [15.0, -20.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [0.0, -25.0]), (6, [0.0, -15.0]), (7, [0.0, -20.0])]
+REOPEN rectangle-equal: Ok((true, [], Some((10, []))))
+CASE slot-arc Ok("Trimmed the curve. Removed 0 dimensions and 1 relation")
+AFTER slot-arc state=Some((12, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Arc { center: 5, start: 2, end: 9, clockwise: false }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 6, start: 4, end: 1, clockwise: false }), (5, Line { a: 7, b: 9 }), (6, Line { a: 9, b: 8 })] relations=[(1, Tangent(1, 2)), (3, Tangent(3, 4)), (4, Tangent(4, 1)), (5, Parallel(1, 3))] points=[(1, [-10.0, -4.0]), (2, [10.0, -4.0]), (3, [10.0, 4.0]), (4, [-10.0, 4.0]), (5, [10.0, 0.0]), (6, [-10.0, 0.0]), (7, [5.0, 0.0]), (8, [20.0, 0.0]), (9, [14.0, 0.0])]
+REOPEN slot-arc: Ok((true, [], Some((12, []))))
+ok
+test round_loses_dimension_later ... CASE split-sized-round Ok("Trimmed the curve. Removed 0 dimensions and 0 relations")
+AFTER split-sized-round state=Some((14, [])) curves=[(1, Arc { center: 3, start: 9, end: 2, clockwise: false }), (2, Line { a: 4, b: 8 }), (3, Line { a: 6, b: 9 }), (4, Line { a: 8, b: 5 }), (5, Line { a: 9, b: 7 }), (6, Arc { center: 3, start: 1, end: 8, clockwise: false })] relations=[(1, Radius(1, 10.0)), (2, Equal(1, 6))] points=[(1, [10.0, 0.0]), (2, [-10.0, 1.2246467991473533e-15]), (3, [1.7763568394002505e-15, 0.0]), (4, [6.0, 2.0]), (5, [6.0, 13.0]), (6, [-4.0, 2.0]), (7, [-4.0, 13.0]), (8, [6.0, 7.999999999999999]), (9, [-4.0, 9.165151389911676])]
+REOPEN split-sized-round: Ok((true, [], Some((14, []))))
+CASE remove-identity-round Ok("Trimmed the curve. Removed 1 dimension and 1 relation")
+AFTER remove-identity-round state=Some((15, [])) curves=[(2, Line { a: 4, b: 8 }), (3, Line { a: 6, b: 9 }), (4, Line { a: 8, b: 5 }), (5, Line { a: 9, b: 7 }), (6, Arc { center: 3, start: 1, end: 8, clockwise: false })] relations=[] points=[(1, [10.0, 0.0]), (3, [1.7763568394002505e-15, 0.0]), (4, [6.0, 2.0]), (5, [6.0, 13.0]), (6, [-4.0, 2.0]), (7, [-4.0, 13.0]), (8, [6.0, 7.999999999999999]), (9, [-4.0, 9.165151389911676])]
+REOPEN remove-identity-round: Ok((true, [], Some((15, []))))
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/review_support.rs (target/release/build/solid-model/f373e6f2d25664b0/out/review_support-f373e6f2d25664b0)
+
+running 1 test
+test distant_point_on_the_extended_circle ... BEFORE tie 1 Some("Point on: Point 4, Arc 1") points [(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0])]
+RECEIPT Trimmed the curve. Removed 0 dimensions and 1 relation
+AFTER tie None, points [(1, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0]), (7, [7.0710678118654755, 7.071067811865475])]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,90 @@
+file	sketches	points	dof/redundancy	changed points	max point delta mm	save	visible roots and final displayed volumes (mm³), main | trim2	status
+crates/model/tests/fixtures/bracket-slots.solid	2	26	same	0	0	same	11: V 9.42003984947598074e4 true None | V 9.42003984947598074e4 true None	same
+crates/model/tests/fixtures/by-hand-5/cap.solid	5	23	same	0	0	same	16: V 8.58779423356490443e4 true None | V 8.58779423356490443e4 true None	same
+crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	4	82	same	0	0	same	15: V 5.07749775781698409e4 true None omitted [15] | V 5.07749775781698409e4 true None omitted [15]	same
+crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	4	82	same	0	0	same	15: V 6.17559214581349588e4 true None | V 6.17559214581349588e4 true None	same
+crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	5	83	same	0	0	same	15: V 6.17559214581349588e4 true None | V 6.17559214581349588e4 true None	same
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	4	22	same	0	0	same	13: V 2.19542345468000749e4 true None | V 2.19542345468000749e4 true None	same
+crates/model/tests/fixtures/coincident-label.solid	0	0	same	0	0	same	2: V 2.38036504591514895e4 true None | V 2.38036504591514895e4 true None	same
+crates/model/tests/fixtures/cover-6x4.solid	4	86	same	0	0	same	14: V 9.09366812058646028e4 true None | V 9.09366812058646028e4 true None	same
+crates/model/tests/fixtures/cover-v1.solid	4	82	same	0	0	same	14: V 5.07749775781698409e4 true None | V 5.07749775781698409e4 true None	same
+crates/model/tests/fixtures/knob2.solid	4	13	same	0	0	same	13: V 2.20362654827613369e4 true None | V 2.20362654827613369e4 true None	same
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	0	0	same	0	0	same	2: V 2.36492134294916141e4 true None | V 2.36492134294916141e4 true None	same
+crates/model/tests/fixtures/mirror-touch.solid	0	0	same	0	0	same	2: V 2.38036504591486664e4 true None | V 2.38036504591486664e4 true None	same
+crates/model/tests/fixtures/nested-save-window.solid	0	0	same	0	0	same	6: V 4.79874336293861415e4 true None | V 4.79874336293861415e4 true None	same
+crates/model/tests/fixtures/pattern-checkpoint.solid	0	0	same	0	0	same	3: V 2.39811504440787539e4 true None | V 2.39811504440787539e4 true None	same
+crates/model/tests/fixtures/recheck-border.solid	3	9	same	0	0	same	17: V 1.63441273437858967e5 true None | V 1.63441273437858967e5 true None	same
+crates/model/tests/fixtures/review-missing-line.solid	1	4	same	0	0	same	3: V 2.40000000000000000e4 true None omitted [3] | V 2.40000000000000000e4 true None omitted [3]	same
+tools/gate/parts/bracket-session8.solid	4	27	same	0	0	same	13: V 9.61159205545580626e4 true None | V 9.61159205545580626e4 true None	same
+tools/gate/parts/bracket.solid	4	40	same	0	0	same	7: V 9.90742038243037678e4 true None | V 9.90742038243037678e4 true None	same
+tools/gate/parts/cover-6x4.solid	4	86	same	0	0	same	14: V 9.09366812058646028e4 true None | V 9.09366812058646028e4 true None	same
+tools/gate/parts/cover-v1.solid	4	82	same	0	0	same	14: V 5.07749775781698409e4 true None | V 5.07749775781698409e4 true None	same
+tools/gate/parts/cover.solid	4	86	same	0	0	same	14: V 9.09366812058646028e4 true None | V 9.09366812058646028e4 true None	same
+tools/gate/parts/enclosure.solid	5	57	same	0	0	same	17: V 7.79737742940729368e4 true None | V 7.79737742940729368e4 true None	same
+tools/gate/parts/f1.solid	2	8	same	0	0	same	8: V 6.12653767883707333e4 true None | V 6.12653767883707333e4 true None	same
+tools/gate/parts/f9.solid	2	10	same	0	0	same	5: V 6.00000000000000000e4 true None | V 6.00000000000000000e4 true None	same
+tools/gate/parts/flange.solid	4	7	same	0	0	same	15: V 2.55840376008088060e5 true None | V 2.55840376008088060e5 true None	same
+tools/gate/parts/knob-revolve-approx.solid	1	8	same	0	0	same	2: V 2.55647102188532735e4 true None | V 2.55647102188532735e4 true None	same
+tools/gate/parts/knob.solid	1	8	same	0	0	same	2: V 2.55647102188532735e4 true None | V 2.55647102188532735e4 true None	same
+tools/gate/parts/knob2.solid	4	13	same	0	0	same	13: V 2.20362654827613369e4 true None | V 2.20362654827613369e4 true None	same
+tools/gate/parts/pb2.solid	4	31	same	0	0	same	15: V 2.48503238908028288e5 true None | V 2.48503238908028288e5 true None	same
+tools/gate/parts/pillow-160-approx.solid	4	31	same	0	0	same	15: V 2.15555397888400825e5 true None | V 2.15555397888400825e5 true None	same
+tools/gate/parts/pillow-h60-approx.solid	4	31	same	0	0	same	15: V 2.22167666318215750e5 true None | V 2.22167666318215750e5 true None	same
+tools/gate/parts/pillow-v1.solid	4	31	same	0	0	same	15: V 1.91555397845814150e5 true None | V 1.91555397845814150e5 true None	same
+tools/gate/parts/pillow.solid	4	31	same	0	0	same	15: V 2.15555397888400825e5 true None | V 2.15555397888400825e5 true None	same
+samples/bracket.solid	2	13	same	0	0	same	13: V 1.16586567629225785e5 true None | V 1.16586567629225785e5 true None	same
+samples/flange.solid	0	0	same	0	0	same	10: V 7.78513934677628713e4 true None | V 7.78513934677628713e4 true None	same
+samples/handle-and-funnel.solid	5	12	same	0	0	same	3: V 2.86760966904037377e3 false Some("this sweep needs a straight path for an exact build") | V 2.86760966904037377e3 false Some("this sweep needs a straight path for an exact build"); 6: V 9.71856820072440860e3 false Some("a loft between a round and a straight-sided section uses triangles") | V 9.71856820072440860e3 false Some("a loft between a round and a straight-sided section uses triangles"); 8: V 5.24789456770907691e3 true None | V 5.24789456770907691e3 true None	same
+samples/plate.solid	2	22	same	0	0	same	5: V 3.90011503236707140e4 true None | V 3.90011503236707140e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid	1	6	same	0	0	same	2: V 1.25663706143673153e4 true None | V 1.25663706143673153e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	4	27	same	0	0	same	13: V 9.61159205545580626e4 true None | V 9.61159205545580626e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid	3	21	same	0	0	same	12: V 4.23496010748105837e4 true None | V 4.23496010748105837e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid	3	21	same	0	0	same	12: V 4.23496010748105837e4 true None | V 4.23496010748105837e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid	3	21	same	0	0	same	12: V 4.24125240301145168e4 true None | V 4.24125240301145168e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	3	21	same	0	0	same	12: V 5.11277538956122298e4 true None | V 5.11277538956122298e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	3	21	same	0	0	same	12: V 5.11277538956122298e4 true None | V 5.11277538956122298e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/fins.solid	6	65	same	0	0	same	18: V 1.98012477977171147e4 true None | V 1.98012477977171147e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	5	30	same	0	0	same	14: V 3.97616733096366152e4 true None | V 3.97616733096366152e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	4	22	same	0	0	same	14: V 5.66399999999290594e4 true None omitted [7, 9, 14] | V 5.66399999999290594e4 true None omitted [7, 9, 14]	same
+docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	5	30	same	0	0	same	14: V 3.97616733096366152e4 true None | V 3.97616733096366152e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	4	22	same	0	0	same	14: V 5.66399999999290594e4 true None omitted [7, 9, 14] | V 5.66399999999290594e4 true None omitted [7, 9, 14]	same
+docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	5	30	same	0	0	same	14: V 6.25175306205154557e4 true None | V 6.25175306205154557e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/plate.solid	5	30	same	0	0	same	14: V 6.25175306205154557e4 true None | V 6.25175306205154557e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/probe.solid	5	14	same	0	0	same	11: V 4.03917697423810969e4 true None | V 4.03917697423810969e4 true None; 13: V 8.48230016471981827e1 true None | V 8.48230016471981827e1 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid	4	44	same	0	0	same	14: V 5.39268744565438828e4 true None | V 5.39268744565438828e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid	4	44	same	0	0	same	14: V 7.67273412283778744e4 true None | V 7.67273412283778744e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid	4	44	same	0	0	same	14: V 7.67273412283778744e4 true None | V 7.67273412283778744e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid	5	56	same	0	0	same	14: V 5.39268744565438828e4 true None | V 5.39268744565438828e4 true None	same
+docs/notes/2026-12-03/by-hand-8/parts/sheave.solid	4	44	same	0	0	same	14: V 7.67273412283778744e4 true None | V 7.67273412283778744e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bg.solid	3	24	same	0	0	same	13: V 4.16776351751774928e4 true None | V 4.16776351751774928e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/block-built.solid	2	10	same	0	0	same	14: V 5.44800302774152005e4 true None | V 5.44800302774152005e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid	2	10	same	0	0	same	14: V 6.28138881704852392e4 true None | V 6.28138881704852392e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/block.solid	2	10	same	0	0	same	14: V 6.28138881704852392e4 true None | V 6.28138881704852392e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	4	27	same	0	0	same	13: V 9.61159205545580626e4 true None | V 9.61159205545580626e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	3	24	same	0	0	same	13: V 4.16776351751774928e4 true None | V 4.16776351751774928e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	3	24	same	0	0	same	13: V 4.90742003938814596e4 true None | V 4.90742003938814596e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	2	20	same	0	0	same	8: V 4.27525902967481525e4 true None | V 4.27525902967481525e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	3	24	same	0	0	same	13: V 4.90742003938814596e4 true None | V 4.90742003938814596e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/clamp.solid	3	21	same	0	0	same	12: V 4.23496010748105837e4 true None | V 4.23496010748105837e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/cross.solid	1	5	same	0	0	same	none	same
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid	5	12	same	0	0	same	3: V 2.86760966904037377e3 false Some("this sweep needs a straight path for an exact build") | V 2.86760966904037377e3 false Some("this sweep needs a straight path for an exact build"); 6: V 9.71856820072440860e3 false Some("a loft between a round and a straight-sided section uses triangles") | V 9.71856820072440860e3 false Some("a loft between a round and a straight-sided section uses triangles"); 8: V 5.24789456770907691e3 true None | V 5.24789456770907691e3 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	4	26	same	0	0	same	14: V 2.41314198937443616e4 true None omitted [14] | V 2.41314198937443616e4 true None omitted [14]	same
+docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	4	26	same	0	0	same	14: V 3.16618413188125342e4 true None omitted [14] | V 3.16618413188125342e4 true None omitted [14]	same
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid	1	11	same	7	0.000509634148689	DIFF	none	DIFF
+docs/notes/2026-12-04/by-hand-9/parts/lever.solid	4	26	same	0	0	same	14: V 3.16618413188125342e4 true None omitted [14] | V 3.16618413188125342e4 true None omitted [14]	same
+docs/notes/2026-12-04/by-hand-9/parts/lp.solid	2	10	same	0	0	same	14: V 5.44800302774152005e4 true None | V 5.44800302774152005e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/names.solid	0	0	same	0	0	same	1: V 2.40000000000000000e4 true None | V 2.40000000000000000e4 true None; 2: V 2.82743338823171616e4 true None | V 2.82743338823171616e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	4	22	same	0	0	same	14: V 3.52799999999763895e4 true None omitted [7, 9, 14] | V 3.52799999999763895e4 true None omitted [7, 9, 14]	same
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	4	20	same	0	0	same	14: V 3.49407079934125504e4 true None omitted [7, 14] | V 3.49407079934125504e4 true None omitted [7, 14]	same
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid	4	20	same	0	0	same	14: V 3.49407079934125504e4 true None omitted [7, 14] | V 3.49407079934125504e4 true None omitted [7, 14]	same
+docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	5	30	same	0	0	same	14: V 3.97616733096366152e4 true None | V 3.97616733096366152e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/rb.solid	2	10	same	0	0	same	14: V 5.35863127291716446e4 true None | V 5.35863127291716446e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	2	10	same	0	0	same	14: V 5.44800302774152005e4 true None | V 5.44800302774152005e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	3	24	same	0	0	same	13: V 4.16776351751774928e4 true None | V 4.16776351751774928e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	3	24	same	0	0	same	13: V 4.90742003938814596e4 true None | V 4.90742003938814596e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	4	26	same	0	0	same	14: V 2.41314198937443616e4 true None omitted [14] | V 2.41314198937443616e4 true None omitted [14]	same
+docs/notes/2026-12-04/by-hand-9/parts/sh3.solid	5	48	same	0	0	same	14: V 5.39268744565438828e4 true None | V 5.39268744565438828e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid	4	44	same	0	0	same	14: V 5.39268744565438828e4 true None | V 5.39268744565438828e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/sheave.solid	4	44	same	0	0	same	14: V 5.39268744565438828e4 true None | V 5.39268744565438828e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/two.solid	1	6	same	0	0	same	1: V 2.40000000000000000e4 true None | V 2.40000000000000000e4 true None; 5: V 2.33000000000000000e4 true None | V 2.33000000000000000e4 true None	same
+docs/notes/2026-12-04/by-hand-9/parts/up.solid	4	22	same	0	0	same	14: V 3.52799999999763895e4 true None omitted [7, 9, 14] | V 3.52799999999763895e4 true None omitted [7, 9, 14]	same

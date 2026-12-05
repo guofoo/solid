@@ -1,0 +1,9 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.31s
+     Running tests/review_corpus.rs (target/release/build/solid-model/103f7f9d72aaf356/out/review_corpus-103f7f9d72aaf356)
+
+running 1 test
+COMPARED 0 tangent-extruded.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+

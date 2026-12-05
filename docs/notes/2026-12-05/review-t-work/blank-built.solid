@@ -1,0 +1,26 @@
+{
+  "format": "solid-document",
+  "version": 35,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "datums": [2, 3, null], "next_ids": [10, 6, 17], "points": [{"id": 1, "at": [1.6386526758714517e-11, -7.146010345790232e-21]}, {"id": 2, "at": [0.0, 0.0]}, {"id": 3, "at": [100.00000000001857, 4.911711246142522e-21]}, {"id": 4, "at": [-1.0, 0.0]}, {"id": 5, "at": [1.0, 0.0]}, {"id": 6, "at": [1.439999999504875, 17.942307544027603]}, {"id": 7, "at": [100.80000000002322, 9.967948635526325]}, {"id": 8, "at": [1.439999999504875, -17.942307544027603]}, {"id": 9, "at": [100.80000000002322, -9.967948635526325]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 1, "start": 6, "end": 8, "clockwise": false}, {"id": 2, "number": 2, "type": "arc", "center": 3, "start": 9, "end": 7, "clockwise": false}, {"id": 3, "number": 1, "type": "line", "a": 4, "b": 5, "construction": true, "guide": true}, {"id": 4, "number": 2, "type": "line", "a": 7, "b": 6}, {"id": 5, "number": 3, "type": "line", "a": 8, "b": 9}], "constraints": [{"id": 1, "type": "fix", "point": 2}, {"id": 2, "type": "coincident", "a": 1, "b": 2}, {"id": 3, "number": 1, "type": "diameter", "curve": 1, "value": 36.0}, {"id": 4, "number": 2, "type": "diameter", "curve": 2, "value": 20.0}, {"id": 5, "type": "fix", "point": 4}, {"id": 6, "type": "fix", "point": 5}, {"id": 7, "type": "point_on", "point": 3, "curve": 3}, {"id": 12, "type": "tangent", "a": 4, "b": 1}, {"id": 13, "type": "tangent", "a": 4, "b": 2}, {"id": 14, "type": "tangent", "a": 5, "b": 1}, {"id": 15, "type": "tangent", "a": 5, "b": 2}, {"id": 16, "number": 1, "type": "distance", "a": 1, "b": 3, "value": 100.0}], "outlines": [{"id": 3, "curves": [1, 5, 2, 4]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
