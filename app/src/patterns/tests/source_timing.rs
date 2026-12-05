@@ -37,53 +37,58 @@ fn press(tool: PatternTool, cut: Cut, when: Press, file: &std::path::Path) -> (S
     s.set_input_rows(vec![row]);
     let original = s.doc.to_json();
     let job = s.next_job().unwrap();
-    let doc = s.doc.build_snapshot();
-    let (release, hold) = channel();
-    let (raw, first) = channel();
-    let (settled, last) = channel();
-    std::thread::scope(|scope| {
-        scope.spawn(move || {
-            let mut engine = MeshEngine::new();
-            if hold.recv_timeout(crate::worker_failures::GATE_WAIT).is_err() { return; }
-            raw.send(evaluate(&mut engine, job)).unwrap();
-            if hold.recv_timeout(crate::worker_failures::GATE_WAIT).is_err() { return; }
-            settled.send(doc.build_history(row, &mut engine, &|| false).unwrap()).unwrap();
-        });
-        if when != Press::Pending {
-            release.send(()).unwrap();
-            let answer = first.recv_timeout(crate::worker_failures::GATE_WAIT).expect("first row answer");
-            for (id, result) in answer.bodies { s.accept_body(id, result); }
+    let (wake, signalled) = channel();
+    let worker = solid_engine::DisplayWorker::new(move || { let _ = wake.send(()); });
+    worker.set_dragging(true);
+    worker.submit(job);
+    let answer = || loop {
+        if let Some(answer) = worker.poll() { break answer; }
+        signalled.recv_timeout(crate::worker_failures::GATE_WAIT).expect("display worker answer");
+    };
+    // The refiner waits for the preview to be consumed and the hold to be released.
+    if when != Press::Pending {
+        let (preview, is_final) = answer();
+        assert!(!is_final);
+        for (id, result) in preview.bodies { s.accept_body(id, result); }
+    }
+    if when == Press::Final {
+        worker.set_dragging(false);
+        loop {
+            let (built, is_final) = answer();
+            for (id, result) in built.bodies {
+                if is_final { s.root_builds.finish(id); }
+                s.accept_body(id, result);
+            }
+            if is_final { break; }
         }
-        if when == Press::Final {
-            release.send(()).unwrap();
-            let history = last.recv_timeout(crate::worker_failures::GATE_WAIT).expect("final row history");
-            let view = history.rows[&row].mesh.as_ref().map(|m| Arc::new(crate::view_mesh(m)));
-            s.install_history(crate::history::EvaluatedPart { revision: s.root_builds.revision,
-                document: s.doc.revision(), root: row, history, view });
+        s.request_failed_previews().unwrap();
+        if s.failures.contains_key(&row) {
+            let history = s.history.receive.as_ref().unwrap()
+                .recv_timeout(crate::worker_failures::GATE_WAIT).expect("settled feature history");
+            s.install_history(history);
         }
-        let started = s.start_pattern_on(tool, (tool == PatternTool::Mirror).then_some(Plane3::Yz));
-        let status = finish_pattern(&mut s, started);
-        s.doc.save(file).unwrap();
-        let saved = Document::open(file).unwrap();
-        let made = saved.parent_of(row).is_some_and(|id| saved.roots()[0].id == id
-            && saved.item(id).unwrap().name.starts_with(tool.label()));
-        let correct = if matches!(cut, Cut::None) {
-            saved.to_json() == original && status.starts_with(&format!("{} was not made: Row 5 cuts no hole.", tool.label()))
-                && status.ends_with("The mirrored copy lands off the part and removes nothing: check the pattern's spacing, count or plane")
-        } else {
-            let count = match (tool, cut) {
-                (PatternTool::Linear, _) => "5 of 6",
-                (PatternTool::Circular, Cut::All) => "12 of 12",
-                (PatternTool::Circular, _) => "6 of 12",
-                (PatternTool::Mirror, Cut::All) => "4 of 4",
-                (PatternTool::Mirror, _) => "2 of 4",
-            };
-            made && status.starts_with(&format!("{} 1: Row 5 repeated", tool.label()))
-                && status.contains(&format!("{count} holes cut"))
+    }
+    let started = s.start_pattern_on(tool, (tool == PatternTool::Mirror).then_some(Plane3::Yz));
+    let status = finish_pattern(&mut s, started);
+    s.doc.save(file).unwrap();
+    let saved = Document::open(file).unwrap();
+    let made = saved.parent_of(row).is_some_and(|id| saved.roots()[0].id == id
+        && saved.item(id).unwrap().name.starts_with(tool.label()));
+    let correct = if matches!(cut, Cut::None) {
+        saved.to_json() == original && status.starts_with(&format!("{} was not made: Row 5 cuts no hole.", tool.label()))
+            && status.ends_with("The mirrored copy lands off the part and removes nothing: check the pattern's spacing, count or plane")
+    } else {
+        let count = match (tool, cut) {
+            (PatternTool::Linear, _) => "5 of 6",
+            (PatternTool::Circular, Cut::All) => "12 of 12",
+            (PatternTool::Circular, _) => "6 of 12",
+            (PatternTool::Mirror, Cut::All) => "4 of 4",
+            (PatternTool::Mirror, _) => "2 of 4",
         };
-        drop(release);
-        (saved.to_json(), status, correct)
-    })
+        made && status.starts_with(&format!("{} 1: Row 5 repeated", tool.label()))
+            && status.contains(&format!("{count} holes cut"))
+    };
+    (saved.to_json(), status, correct)
 }
 
 #[test]
