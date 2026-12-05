@@ -502,6 +502,9 @@ check and one more hour of the reviewer.
 - Unedited version-41 files from the first fillet review retain their original bytes.
   The old reader can report two lost edges on those files. For these review files,
   let the exact build finish before editing so the saved edit includes the version-44 names.
+- Reopening a finishing feature with an older end-qualified pick can add a migration
+  observer to its plain modeling recipe. A version-27 patterned cut retains its saved
+  bytes and pick, but its recipe compares unequal after reopening.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
