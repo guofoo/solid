@@ -405,9 +405,17 @@ impl Document {
                 let root = self.top_of(id);
                 if !roots.contains(&root) { roots.push(root); }
             }
+            let kind = |id| match self.item(id) {
+                Some(item) if item.is_body() => ("part", "parts"),
+                Some(item) if item.reference_plane().is_some() => ("plane", "planes"),
+                Some(item) if matches!(item.kind, Kind::Sketch(_)) => ("sketch", "sketches"),
+                _ => ("row", "rows"),
+            };
+            let noun = roots.first().map(|&id| kind(id)).filter(|k| roots.iter().all(|&id| kind(id) == *k))
+                .unwrap_or(("row", "rows"));
             let removed = self.remove_parts(&roots);
             let count = removed.len();
-            return Ok((Vec::new(), format!("Deleted {count} part{}: {}", if count == 1 { "" } else { "s" }, removed.join(", "))));
+            return Ok((Vec::new(), format!("Deleted {count} {}: {}", if count == 1 { noun.0 } else { noun.1 }, removed.join(", "))));
         }
         let gone: HashSet<_> = plan.rows.iter().copied().collect();
         let whole = |doc: &Document, mut id: ItemId| loop {

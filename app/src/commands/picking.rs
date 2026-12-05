@@ -168,7 +168,7 @@ impl App {
             self.s.set_tool_rows(Vec::new());
             self.s.clear_tool_topology();
         }
-        if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
+        if let Some(visit) = &mut self.s.visit { visit.set_tool(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
@@ -385,11 +385,9 @@ impl App {
 
     /// Escape, Cancel or the command pressed again: the visit ends (`visit.rs`).
     fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
-        let Some(tool) = self.s.feature_pick.map(|pick| pick.tool) else { return false; };
-        self.end_visit(cx);
+        if self.s.feature_pick.is_none() || !self.end_visit(cx) { return false; }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &tool.cancellation());
-        self.document_changed(cx);
+
         true
     }
 

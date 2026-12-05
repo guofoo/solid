@@ -4,21 +4,14 @@ use super::*;
 
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
-    let name = path
-        .as_ref()
-        .and_then(|p| p.file_name())
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "Untitled".into());
+    let name = path.as_ref().and_then(|p| p.file_name())
+        .map(|n| n.to_string_lossy()).unwrap_or("Untitled".into());
     format!("{name}{} - Solid", if modified { " *" } else { "" })
 }
 
 impl App {
     pub(crate) fn status(&mut self, cx: &mut Cx, text: &str) {
-        let revision = self.s.doc.revision();
-        self.hole_creation_notice = None;
-        self.edit_status = (revision != self.displayed_revision && (self.s.doc.can_undo() || self.s.doc.can_redo()))
-            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
-        self.show_status(cx, text);
+        self.publish_answer(cx, text, self.displayed_revision != self.s.doc.revision());
     }
 
     /// The window's answer to what was typed in a field (`FieldExit::finish_displayed`, the one
@@ -27,11 +20,16 @@ impl App {
     /// failure) is added to it, not put in its place (by-hand 8: "abc" was answered with the
     /// Hole's earlier failure).
     pub(crate) fn field_answer(&mut self, cx: &mut Cx, text: &str) {
+        self.publish_answer(cx, text, true);
+    }
+
+    fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
+        let text = self.with_visit_notice(text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
-        self.edit_status = (self.s.doc.can_undo() || self.s.doc.can_redo())
+        self.edit_status = (keep && (self.s.doc.can_undo() || self.s.doc.can_redo()))
             .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
-        self.show_status(cx, text);
+        self.show_status(cx, &text);
     }
 
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
@@ -403,7 +401,7 @@ impl App {
                 self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
             }
             self.ui.button(cx, ids!(use_pick)).set_text(cx,
-                if radial.is_some() || item.is_fixed_face_sketch() { "Replace Reference" } else { "Use Pick" });
+                self.s.repair_button(item.id).unwrap_or("Use Pick"));
             self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
@@ -615,8 +613,10 @@ impl App {
         let state = readout.state_text();
         sizes.set_text(cx, readout.numbers.as_deref().unwrap_or(&state));
         sizes.set_visible(cx, readout.numbers.is_some() || matches!(readout.state, combine::MeasureState::Ready));
-        self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
-            .and_then(solid_model::HistoryRow::reason).unwrap_or(&state));
+        let failure = self.s.props_item.and_then(|id| {
+            self.s.history.row(id)?.reason().map(|reason| self.s.failure_with_repair(id, reason))
+        });
+        self.ui.label(cx, ids!(build_state)).set_text(cx, failure.as_deref().unwrap_or(&state));
         let rebuild = self.ui.widget(cx, ids!(rebuild));
         let target = self.s.panel_rebuild_target();
         rebuild.set_action_data(target);

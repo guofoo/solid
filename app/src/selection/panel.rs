@@ -23,14 +23,14 @@ impl App {
         } else if rows.is_empty() {
             "Nothing selected. Add a shape from the toolbar, or click one to select it.".into()
         } else {
-            format!("{} objects selected", rows.len())
+            s.selection_status()
         };
+        let note = s.operand_panel_note(&note);
         self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
         self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.inputs().subpart_owners().is_empty());
-        let hint = s.picked_hint().filter(|_| s.part_picking());
         self.ui.label(cx, ids!(hint)).set_text(
             cx,
-            hint.as_deref().unwrap_or("Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm"),
+            s.picked_hint().filter(|_| s.part_picking()).as_deref().unwrap_or("Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm"),
         );
     }
 }

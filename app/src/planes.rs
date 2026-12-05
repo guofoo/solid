@@ -48,7 +48,7 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> 
     };
     if index == 0 {
         let PlaneSupport::Base(_) = plane.support else {
-            return "Pick replacement faces and press Use Pick".into();
+            return crate::commands::plane_repair_order(plane);
         };
         let base = match text.trim().to_ascii_lowercase().as_str() {
             "front" => Plane::Xy,
@@ -242,8 +242,7 @@ impl App {
 
     /// Cancel Plane pressed.
     pub(crate) fn cancel_plane(&mut self, cx: &mut Cx) {
-        if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
-        self.status(cx, "Plane cancelled");
+        self.end_visit(cx);
     }
 
     /// Escape leaves the wait; Return makes the plane on the one face Shift-picked so far.
@@ -252,9 +251,7 @@ impl App {
         if key == KeyCode::Escape {
             // The visit ends: what Plane picked goes, and the selection is as it was before
             // (review I3, finding 1).
-            if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
-            self.status(cx, "Plane cancelled");
-            self.document_changed(cx);
+            self.end_visit(cx);
         } else if self.s.inputs().parts().is_empty() {
             self.status(cx, CHOOSE_PLANE);
         } else {
@@ -296,20 +293,8 @@ impl App {
 
     pub(super) fn start_plane(&mut self, cx: &mut Cx, replace: Option<ItemId>) {
         if self.s.inputs().parts().is_empty() {
-            if let Some(id) = replace {
-                self.begin_visit(true);
-                self.s.sketch_pick_target = Some(id);
-                if !self.s.nested_plane_supports(id).is_empty() {
-                    self.s.repair_view = Some(id);
-                    self.document_changed(cx);
-                }
-                self.status(
-                    cx,
-                    "Pick the replacement flat face or faces, then press Use Pick",
-                );
-            } else if self.cancel_plane_pick(cx) {
-                // The command pressed again leaves it.
-                self.status(cx, "Plane cancelled");
+            if self.s.plane_waiting() {
+                self.end_visit(cx);
             } else {
                 // With nothing picked, Plane asks for its reference and waits (N-087, N-090):
                 // a visit, whose picks are not the next command's.

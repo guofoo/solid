@@ -106,7 +106,7 @@ impl Widget for ObjectList {
                     let Some(row) = self.rows.get(item_id) else {
                         continue;
                     };
-                    let template = if row.selected { id!(ItemSelected) } else if row.picked { id!(ItemPicked) } else if !row.heading && self.removing.contains(&row.id) { id!(ItemRemoving) } else { id!(Item) };
+                    let template = rows::row_template(row, &self.removing);
                     let item = list.item(cx, item_id, template);
                     if let Some(mut row_view) = item.borrow_mut::<View>() {
                         row_view.layout.padding.left = row_indent(row.depth, self.deepest);

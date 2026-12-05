@@ -19,7 +19,7 @@ impl App {
         if text.trim().eq_ignore_ascii_case("Up to Face") && self.s.doc.extrusion_settings(owner).is_some() {
             self.end_panel_input(cx, key, exit);
             self.end_visit(cx);
-            self.s.visit_for_row(owner, false).end_face = Some(owner);
+            self.s.visit_for_row(owner, false).pick_end_face(owner);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.document_changed(cx);
             self.field_answer(cx, "Click the flat face to extrude up to");
@@ -34,7 +34,7 @@ impl App {
         let picked = self.s.take_tool_part(Some(hit), false);
         let face = (self.s.inputs().parts() == [hit]).then(|| self.s.extrusion_end_face(id)).flatten();
         let message = edit_end(&mut self.s.doc, id, "Up to Face", face);
-        self.end_visit(cx);
+        self.complete_visit(cx);
         self.status(cx, &format!("{picked}. {message}"));
     }
 }

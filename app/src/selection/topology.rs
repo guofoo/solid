@@ -47,7 +47,7 @@ impl State {
             let fixed = self.repair_view.is_some_and(|id| self.inputs().rows() == [id] && self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()));
             if fixed && !hit.is_some_and(|h| matches!(h.part, Part::Face(_))) {
                 self.set_tool_parts(Vec::new());
-                return "Pick a named flat face, then press Replace Reference".into();
+                return "Click the new named flat face".into();
             }
             if let Some(p) = &mut pick {
                 let sketch = self.sketch_pick_target.filter(|&id| self.inputs().rows() == [id] && matches!(p.hit.part, Part::Face(_))
@@ -71,7 +71,7 @@ impl State {
             PartOutcome::Updating => UPDATING_PICK.into(),
             PartOutcome::Picked => self.gesture_status(),
             PartOutcome::Removed(words) => {
-                let removed = format!("Removed {words} from the picks");
+                let removed = format!("Removed {words} from the {}", if self.visit.is_some() { "picks" } else { "selection" });
                 if self.inputs().rows().is_empty() { removed } else { format!("{removed}. {}", self.picked_status()) }
             }
         }

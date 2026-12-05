@@ -312,13 +312,11 @@ impl State {
     }
 
     /// Escape, Cancel or another command: the feature stays as it was.
-    pub(crate) fn end_edge_edit(&mut self) -> Option<String> {
-        let edges = self.edited_edges();
-        self.edge_edit.take()?;
+    pub(crate) fn end_edge_edit(&mut self) {
+        if self.edge_edit.take().is_none() { return; }
         self.repair_view = None;
         self.clear_tool_topology();
         self.pick_intent += 1;
-        Some(edges.map(|e| e.kept()).unwrap_or_default())
     }
 }
 
@@ -326,7 +324,8 @@ impl App {
     pub(super) fn edge_edit_command(&mut self, cx: &mut Cx, command: Command) {
         let message = match command {
             Command::EditEdges => { self.s.visit_for_properties(false); self.s.start_edge_edit() }
-            Command::CancelEdges => self.s.end_edge_edit().unwrap_or_else(|| "Nothing is being changed".into()),
+            Command::CancelEdges if self.end_visit(cx) => return,
+            Command::CancelEdges => "Nothing is being changed".into(),
             Command::FinishEdges => self.finish_edges(),
             Command::TakeAwayLostEdge => self.s.take_away_lost_edge(),
             _ => unreachable!("not an edge command"),

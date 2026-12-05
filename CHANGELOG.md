@@ -446,9 +446,10 @@ check and one more hour of the reviewer.
 **Tool picks and selection**
 
 - Blue marks the rows you selected. Amber marks what the open tool has picked. Leaving a tool keeps your selection, and Delete acts on the blue rows. Selecting several rows lists their names in the status.
-- Click a face to see the feature that made it in Properties. To set an extrusion’s End to Up to Face, select its row, choose Up to Face, then click the flat face. To replace a reference, press Use Pick before picking the replacement.
+- Click a face to see the feature that made it in Properties. To set an extrusion’s End to Up to Face, select its row, choose Up to Face, then click the flat face. To repair a reference, select its row, press Use Pick (or Replace Reference), then click the new face. Fillet, Chamfer, Shell and midway planes can take several references. Press Return or Use Pick to finish those sets.
+- After Delete, nothing is selected. Undo and Redo name the selection they restored.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
-- A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+- Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
 
 **Known problems**
 

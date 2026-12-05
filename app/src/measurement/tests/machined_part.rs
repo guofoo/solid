@@ -215,7 +215,7 @@ fn shell_counterbores_and_mirrored_holes_show_the_bounded_distances_angles_and_s
     s.pick_part(Some(pick(wide)), false);
     assert_eq!(
         s.picked_note().unwrap(),
-        format!("Picked: 1 edge, {} mm in all", show_number(std::f64::consts::PI * 8.))
+        format!("Selected: 1 edge, {} mm in all", show_number(std::f64::consts::PI * 8.))
     );
     s.pick_part(Some(pick(seat)), true);
     assert!(s

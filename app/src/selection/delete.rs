@@ -22,8 +22,8 @@ impl State {
         }
         match self.doc.delete_unasked(&plan.selected, headings) {
             Err(reason) => reason,
-            Ok((selection, mut message, feature)) => {
-                self.select_result(selection);
+            Ok((_, mut message, feature)) => {
+                self.select_result(Vec::new());
                 if feature && !self.delete_hint_shown {
                     self.delete_hint_shown = true;
                     message.push_str(". Shift+Delete removes the whole part");
@@ -37,8 +37,8 @@ impl State {
     pub(crate) fn delete_planned(&mut self, plan: &solid_model::DeletePlan) -> String {
         match self.doc.delete_planned(plan) {
             Err(reason) => reason,
-            Ok((selection, message)) => {
-                self.select_result(selection);
+            Ok((_, message)) => {
+                self.select_result(Vec::new());
                 if self.rollback.is_some_and(|id| self.doc.item(id).is_none()) { self.rollback = None; }
                 message
             }
@@ -55,8 +55,8 @@ impl State {
         if current != *plan { return "The selection changed. Press Delete again".into(); }
         match self.doc.delete_rows(&plan.selected, &self.chosen.headings) {
             Err(reason) => reason,
-            Ok((selection, message, _)) => {
-                self.select_result(selection);
+            Ok((_, message, _)) => {
+                self.select_result(Vec::new());
                 message
             }
         }

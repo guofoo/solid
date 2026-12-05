@@ -1,4 +1,6 @@
 use super::*;
+#[path = "marking.rs"] mod marking;
+pub(super) use marking::row_template;
 
 impl ObjectListRef {
     pub fn set_rows(&self, cx: &mut Cx, rows: Vec<ObjectRow>) {
@@ -34,17 +36,6 @@ impl ObjectListRef {
         }
         inner.selected.extend_from_slice(ids);
         inner.view.redraw(cx);
-    }
-
-    /// The rows the tree draws lit, as it draws them.
-    #[cfg(test)]
-    pub fn lit_rows(&self) -> Vec<ObjectRow> {
-        self.borrow().map(|inner| inner.rows.iter().filter(|row| row.selected).cloned().collect()).unwrap_or_default()
-    }
-
-    #[cfg(test)]
-    pub fn picked_rows(&self) -> Vec<(u64, bool)> {
-        self.borrow().map(|inner| inner.rows.iter().filter(|r| r.picked).map(|r| (r.id,r.heading)).collect()).unwrap_or_default()
     }
 
     pub fn name_double_clicked(&self, id: u64) -> bool {

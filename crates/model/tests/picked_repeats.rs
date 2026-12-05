@@ -404,5 +404,5 @@ fn a_cut_that_exchanges_the_original_box_for_its_duplicate_loses_the_original_pi
     let other = after.face_at([60.,0.,0.], [1.,0.,0.]).unwrap() as usize;
     assert_eq!(after.face_owner(other), Some(copy));
     let message = after.named_face_index(pick).unwrap_err().message;
-    assert!(message.contains("gone") && message.contains("Pick"), "{message}");
+    assert!(message.contains("gone") && message.contains("saved pick needs a replacement"), "{message}");
 }

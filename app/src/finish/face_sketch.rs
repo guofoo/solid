@@ -115,7 +115,8 @@ impl App {
         });
         match result {
             Ok(()) => {
-                self.status(cx, "Finding the sketch face");
+                let words = if sketch.is_some() { format!("{}. Finding the sketch face", self.s.picked_status()) } else { "Finding the sketch face".into() };
+                self.status(cx, &words);
                 self.take_face_sketch(cx);
             }
             Err(reason) => self.status(cx, &reason),
@@ -407,7 +408,7 @@ mod tests {
         (stock, other, sk)
     }
 
-    /// Select the sketch, press Use Pick (Replace Reference), click the top of `body`, press it again.
+    /// Select the sketch, press Use Pick (Replace Reference), click the top of `body`.
     fn use_pick_on_top(cx: &mut Cx, app: &mut App, sk: ItemId, body: ItemId) -> (Arc<Mesh>, usize, FacePick) {
         let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
         let i = mesh.face_at([0.,10.,0.],[0.,1.,0.]).unwrap() as usize;
@@ -416,9 +417,7 @@ mod tests {
         app.s.choose_tool(Tool::Move);
         app.command(cx,Command::UsePick);
         app.s.accept_body(body,Ok(mesh.clone()));
-        app.s.pick_part(Some(PickedPart {body, part:Part::Face(i as u32), point:pick.point, normal:pick.normal}),false);
-        app.s.set_input_rows(vec![sk]);
-        app.command(cx,Command::UsePick);
+        app.command(cx, Command::Part(Some(PickedPart {body, part:Part::Face(i as u32), point:pick.point, normal:pick.normal}), false));
         (mesh, i, pick)
     }
 
@@ -433,9 +432,9 @@ mod tests {
             let words = "Extrude 1 is a boss of Box 1, in Part 1. Pick a flat face of Box 1.";
             let (mesh, i, pick) = use_pick_on_top(&mut cx, &mut app, sk, other);
             // Attached or "(fixed)", Replace Reference shows only the stock below the boss:
-            // Part 2 cannot be clicked, and the second press asks again for a face.
+            // A hit on Part 2 is refused before any attachment is submitted.
             assert!(!app.s.scene_bodies().iter().any(|b| b.id == other), "fixed {fixed}");
-            assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Pick a"), "fixed {fixed}");
+            assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Click the new"), "fixed {fixed}");
             assert!(app.pending_face_sketch.is_none());
             // The face found by the worker is refused again where the sketch is attached.
             assert_eq!(app.s.apply_face_sketch(other, Some(sk), Prepared::new(&mesh,i,pick)).unwrap_err(), words);

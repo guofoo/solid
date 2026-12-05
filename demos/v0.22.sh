@@ -122,7 +122,7 @@ def document(label,items,version=3):
 def sketch_on(w,face='Top'):
     w.press('Select'); w.press(face); w.key('KeyF')
     w.point(0,0,height=5)
-    w.expect('Picked: 1 face'); w.press('Sketch on Face')
+    w.expect('Selected: 1 face'); w.press('Sketch on Face')
     w.expect('button "Finish Sketch"'); w.expect('Pick a support edge or face'); w.press('Pick')
 
 plate=document('converted-boss',[box(1,'Plate',80,10,60)])
@@ -171,7 +171,7 @@ for as_hole in [False,True]:
         w.volume('Bracket',stock(80,60))
         w.press('Select'); w.press('Front'); w.key('KeyF')
         def wall(x,y,**opts): return w.point(x,-y,size=(80,60,30),height=-9,**opts)
-        wall(20,15); w.expect('Picked: 1 face')
+        wall(20,15); w.expect('Selected: 1 face')
         if as_hole:
             w.press('Hole'); w.expect('Created Hole 1')
             w.field(1,7)
@@ -200,8 +200,8 @@ for as_hole in [False,True]:
         w.press('Front'); w.key('KeyF')
         # At the new rim a part pick must be an edge. A point at the old rim is now on the wall.
         def grown(x,y): return w.point(x,-y,size=(120,90,30),height=-9)
-        grown(43.5,30); w.expect('Picked: 1 edge')
-        grown(23.5,15); w.expect('Picked: 1 face')
+        grown(43.5,30); w.expect('Selected: 1 edge')
+        grown(23.5,15); w.expect('Selected: 1 face')
         w.frame('wall-'+('hole' if as_hole else 'cut'))
         data=w.save()
         if as_hole:
@@ -222,7 +222,7 @@ with opened(flange) as w:
     w.volume('Join',math.pi*(25000+12500))
     w.press('Top'); w.key('KeyF')
     w.point(0,0,size=(100,30,100),height=15)
-    w.expect('Picked: 1 face'); w.press('Hole'); w.expect('Created Hole 1')
+    w.expect('Selected: 1 face'); w.press('Hole'); w.expect('Created Hole 1')
     w.field(1,40)
     w.volume('Hole 1',math.pi*(37500-12000))
     w.press('Join'); w.press('Delete')
@@ -232,7 +232,6 @@ with opened(flange) as w:
     w.press('Top'); w.key('KeyF')
     w.press('Use Pick')
     w.point(27,13,size=(100,10,100),height=5)
-    w.expect('Picked: 1 face'); w.press('Use Pick')
     w.expect('Updated Hole 1'); w.expect('Kept the hole centre on the new face')
     w.frame('repaired-bore')
     w.volume('Hole 1',math.pi*21000)
@@ -269,7 +268,7 @@ snapped=document('part-snaps',[plate,seed,spare],4)
 with opened(snapped) as w:
     w.volume('Datum hole',10*(2400-(25+6.25)*math.pi))
     w.press('Top');w.key('KeyF');w.point(-10,6,height=5)
-    w.expect('Picked: 1 face');w.press('Sketch on Face')
+    w.expect('Selected: 1 face');w.press('Sketch on Face')
     w.expect('Pick a support edge or face');w.key('KeyF')
     w.press('Circle');w.point(10,0,height=5);w.field(0,14)
     w.expect('Snapped to the part')
@@ -339,7 +338,7 @@ fixed=document('mesh-only-stock',[box(1,'Stock',60,10,40)])
 with opened(fixed,SOLID_ENGINE='mesh') as w:
     w.press('Stock');w.expect('about ')
     w.press('Select');w.press('Top');w.key('KeyF');w.point(0,0,height=5)
-    w.expect('Picked: 1 face');w.press('Sketch on Face');w.expect('button "Finish Sketch"')
+    w.expect('Selected: 1 face');w.press('Sketch on Face');w.expect('button "Finish Sketch"')
     w.expect('its body is built from triangles');w.expect('Use Replace Reference')
     w.expect('Parallel to Top, 5 mm from it');w.expect('button "Sketch 1 (fixed)"')
     w.frame('fixed-face');w.press('Convert');w.expect('Part references need an exact support body.')
@@ -352,8 +351,8 @@ with opened(fixed,SOLID_ENGINE='mesh') as w:
 with opened(fixed) as w:
     w.volume('Stock',24000);w.press('Top');w.key('KeyF');w.press('Select')
     w.press('Sketch 1 (fixed)');w.expect('Parallel to Top, 5 mm from it')
-    w.press('Replace Reference');w.expect('Pick a named flat face')
-    w.point(8,9,height=5);w.expect('Picked: 1 face');w.press('Replace Reference')
+    w.press('Replace Reference');w.expect('Click the new named flat face')
+    w.point(8,9,height=5)
     w.expect('Updated Sketch 1');w.expect('button "Sketch 1"')
     assert next(i['sketch'] for i in w.save()['items'] if 'sketch' in i)['support']['body']==1
 print('ok  a triangle-only body saves a fixed sketch without references; Replace Reference attaches it after reopen',flush=True)

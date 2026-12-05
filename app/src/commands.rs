@@ -2,6 +2,8 @@
 
 use super::*;
 pub(crate) mod picking;
+mod repair;
+pub(crate) use repair::plane_repair_order;
 
 pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> Option<Command> {
     if field_focused { return None; }
@@ -113,6 +115,10 @@ impl App {
     }
 
     pub(crate) fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.input_scope(cx, |app, cx| app.dispatch_command(cx, command))
+    }
+
+    fn dispatch_command(&mut self, cx: &mut Cx, command: Command) -> bool {
         if self.input_is_held() && matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             return self.view_command(cx, command);
         }
@@ -283,7 +289,7 @@ impl App {
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
                     if let Some(plane) = self.s.selected_plane() { self.start_plane_sketch(cx, plane); }
-                    else { self.start_face_sketch(cx,None); }
+                    else { self.start_face_sketch(cx,None); self.refresh_selection_panels(cx); }
                     return true;
                 } else if let Some(message) = (tool == Finish::Hole).then(|| self.s.hole_at_selected_sketch()).flatten() {
                     // A selected sketch gives the Hole its positions (v0.31).
@@ -372,64 +378,7 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
-            Command::UsePick => {
-                if self.s.visit.is_none() { self.s.visit_for_properties(true); }
-                if let Some(plane) = self.s.selected_plane() {
-                    self.start_plane(cx, Some(plane)); return true;
-                }
-                if let [id]=self.s.inputs().rows()[..] {
-                    if features::sketch(&self.s.doc,id).is_some() {
-                        self.s.sketch_pick_target = self.s.inputs().parts().is_empty().then_some(id);
-                        if self.s.sketch_pick_target.is_some() {
-                            // The wait for the repair's face is a visit: its pick is not the
-                            // next command's (review I3, finding 10).
-                            self.begin_visit(true);
-                            self.s.choose_tool(Tool::Select);
-                            if self.s.repairs_on_stock(id) {
-                                self.s.repair_view = Some(id);
-                            }
-                            self.document_changed(cx);
-                            let prompt = if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
-                                "Pick a named flat face, then press Replace Reference"
-                            } else { "Pick a flat face, then press Use Pick" };
-                            self.status(cx,prompt);
-                        }
-                        else { self.start_face_sketch(cx,Some(id)); }
-                        return true;
-                    }
-                }
-                if let Some(id) = self.s.selected_repair().filter(|_| self.s.inputs().parts().is_empty()) {
-                    self.begin_visit(true);
-                    self.s.sketch_pick_target = Some(id);
-                    self.s.repair_view = Some(id);
-                    self.s.tool = Tool::Select;
-                    self.document_changed(cx);
-                    self.status(cx, "Pick the replacement on this input, then press Use Pick");
-                    return true;
-                }
-                self.s.sketch_pick_target = None;
-                if let Some(id) = self.s.selected_repair().filter(|&id| self.s.doc.cylinder_hole(id).is_some()) {
-                    let message = self.s.replace_cylinder_hole(id);
-                    self.status(cx, &message);
-                    self.document_changed(cx);
-                    return true;
-                }
-                self.s.pending_pattern = None;
-                let result = match self.s.repick_job() {
-                    Ok(job) => {
-                        match ensure_build_worker(&mut self.s.modifier_worker) {
-                            Ok(()) => {
-                                finish::submit_finish(self.s.modifier_worker.as_ref().unwrap(), job);
-                                "Checking replacement pick".into()
-                            }
-                            Err(reason) => { self.s.pending_modifier = None; reason }
-                        }
-                    }
-                    Err(reason) => reason,
-                };
-                self.status(cx,&result);
-                self.document_changed(cx);
-            }
+            Command::UsePick => self.use_pick(cx),
             Command::RollBack | Command::RollForward => {
                 let text = if matches!(command, Command::RollBack) { self.s.roll_back() } else { self.s.roll_forward() };
                 self.status(cx, &text);
@@ -489,6 +438,9 @@ impl App {
                 let message = self.s.edge_edit_click(hit);
                 self.status(cx, &message);
                 self.document_changed(cx);
+            }
+            Command::Part(Some(hit), additive) if self.s.repairing() && self.s.sketch_pick_target.is_some() => {
+                self.repair_click(cx, self.s.sketch_pick_target.unwrap(), hit, additive);
             }
             Command::Part(hit, additive) => {
                 let message = if self.s.visit.is_some() { self.s.take_tool_part(hit, additive) } else { self.s.select_part(hit, additive) };

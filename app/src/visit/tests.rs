@@ -202,18 +202,8 @@ fn replaces(exit: Exit) -> bool {
     matches!(exit, Exit::Open | Exit::OpenAnyway | Exit::New)
 }
 
-/// The other document: two boxes, a sphere and a cylinder, with ids 1 to 4, the ids the first
-/// document's rows have too.
-fn other_file(folder: &crate::tests::temp_place::TempPlace) -> std::path::PathBuf {
-    let mut d = Document::new();
-    for kind in [ShapeKind::Box, ShapeKind::Sphere, ShapeKind::Cylinder, ShapeKind::Box] {
-        let id = d.add(kind);
-        d.set_position(id, [id as f64 * 50., 0., 0.]);
-    }
-    let path = folder.join("other.solid");
-    d.save(&path).unwrap();
-    path
-}
+mod other_file;
+use other_file::other_file;
 
 /// A row the person selected before the visit, with which the tool still opens.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -598,3 +588,7 @@ fn replacing_the_document_drops_the_visit_even_when_row_ids_coincide() {
 mod boolean_delete;
 mod menus;
 mod question_escape;
+mod field_returns;
+mod receipts;
+mod repairs;
+mod history_delete;

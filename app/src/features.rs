@@ -195,10 +195,7 @@ impl State {
         if let [id]=self.inputs().rows()[..] {
             if self.doc.sketch_has_support(id) && sketch(&self.doc,id).is_some_and(|s| s.part_curves.is_empty()) {
                 if let Some(reason)=self.failure_text(id) {
-                    if let Some(plane) = self.doc.item(id).and_then(|i| i.plane_link).and_then(|link| self.doc.item(link.plane)) {
-                        return format!("{reason} Select {} and press Use Pick.", plane.name);
-                    }
-                    return format!("{reason} Pick a flat face and press Use Pick.");
+                    return reason;
                 }
             }
         }

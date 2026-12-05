@@ -149,7 +149,7 @@ fn escape_cancel_or_another_command_keeps_the_feature_as_it_was() {
             assert_eq!(app.s.doc.items(), before.as_slice(), "way {way}");
             assert!(app.s.inputs().parts().iter().all(|p| p.body != b || !matches!(p.part, Part::Edge(_))), "way {way}: the lit edges are not the next command's picks");
         }
-        if way < 2 { assert_eq!(status(&app, &cx), "Fillet 1 kept its edges"); }
+        if way < 2 { assert_eq!(status(&app, &cx), "Fillet 1 kept its edges. Edges cancelled"); }
         if way == 2 {
             // Plane opened on its own, and a click is Plane's, not an edge for the Fillet.
             app.command(&mut cx, Command::Part(Some(right), false));

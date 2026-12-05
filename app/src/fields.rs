@@ -326,7 +326,7 @@ impl FieldExit {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
                 let Some(face) = face else {
-                    return Some("Pick a flat face on the input and press Use Pick to place the hole".into());
+                    return Some("Press Use Pick, then click the new flat face on the input to place the hole".into());
                 };
                 let value = match read_value(text.trim(), Quantity::Length) {
                     Ok(value) => value,

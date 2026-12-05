@@ -18,16 +18,15 @@ pub(crate) struct EdgeReply {
 
 impl App {
     pub(crate) fn toggle_edge_hole(&mut self, cx: &mut Cx) {
-        if self.s.edge_hole.is_none() { self.end_visit(cx); }
+        let closing = self.s.edge_hole.is_some();
+        self.end_visit(cx);
+        if closing { return; }
         let Some((id, false)) = self.s.properties_row() else { return };
         if self.s.doc.hole_sketch(id).is_some() {
             self.status(cx, "This Hole drills at the points of its sketch. Press Edit points to dimension them");
             return;
         }
-        let message = if self.s.edge_hole.take().is_some() {
-            self.edge_reply = None;
-            "Edge picks cancelled".into()
-        } else if self.s.doc.hole_edge_distances(id).is_some() {
+        let message = if self.s.doc.hole_edge_distances(id).is_some() {
             let item = self.s.doc.item(id).unwrap();
             let solid_model::Kind::Hole { at, .. } = item.kind else {
                 return;

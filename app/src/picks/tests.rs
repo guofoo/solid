@@ -119,6 +119,6 @@ fn undo_and_redo_name_creation_edit_and_deletion() {
         (Command::Undo, "Undo creation of Box 1"), (Command::Redo, "Redo creation of Box 1"),
         (Command::Redo, "Redo edit to Box 1"), (Command::Redo, "Redo deletion of Box 1")] {
         app.command(&mut cx, cmd);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), note);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{note}. {}", app.s.selection_status()));
     }
 }

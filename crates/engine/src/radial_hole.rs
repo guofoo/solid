@@ -229,7 +229,7 @@ impl Mesh {
 
 impl RadialHole {
     pub(crate) fn resolve(self, mesh: &Mesh) -> Result<Solid, BuildError> {
-        let help = "Pick another cylindrical face on the input and press Replace Reference.";
+        let help = "Press Replace Reference, then click the new cylindrical face.";
         let i = mesh.face_index(&self.face, &self.label, help)?;
         let frame = mesh
             .cylinder_frames

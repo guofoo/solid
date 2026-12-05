@@ -152,6 +152,8 @@ pub struct App {
     sketch_selection: Vec<ItemId>,
     #[rust]
     edit_status: Option<EditStatus>,
+    #[rust] visit_notice: Option<String>,
+    #[rust] in_input: bool,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -190,7 +192,7 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        self.actions_or_resume_input(cx, actions);
+        self.input_scope(cx, |app, cx| app.actions_or_resume_input(cx, actions));
     }
 }
 
@@ -214,7 +216,7 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if self.hold_window_event(cx, event) { return; }
-        self.dispatch_window_event(cx, event);
+        self.input_scope(cx, |app, cx| app.dispatch_window_event(cx, event));
         // Escape, Cancel, a refusal, a worker's reply: whichever ended the tool, the visit
         // ends here when nothing of it is left (`visit.rs`).
         self.settle_visit(cx);
@@ -271,6 +273,7 @@ impl App {
                 }
                 return;
             }
+            if matches!(key.key_code, KeyCode::ReturnKey | KeyCode::NumpadEnter) && !cx.key_focus_takes_text() && self.repair_return(cx) { return; }
             if matches!(key.key_code, KeyCode::Escape | KeyCode::ReturnKey | KeyCode::NumpadEnter) && self.plane_pick_key(cx, key.key_code) {
                 return;
             }
@@ -287,13 +290,10 @@ impl App {
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
-                if !self.end_visit(cx) { self.cancel_mirror_pick(cx); }
-                self.status(cx, "Mirror cancelled");
+                self.end_visit(cx);
                 return;
             }
-            if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
-                self.edge_reply=None;self.s.set_tool_parts(Vec::new());self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
-            }
+            if key.key_code == KeyCode::Escape && self.s.edge_hole.is_some() && self.end_visit(cx) { return; }
             if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
                 self.refresh_panels(cx);
                 self.status(cx, "Hole position edit cancelled");

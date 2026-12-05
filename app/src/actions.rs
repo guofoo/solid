@@ -570,7 +570,7 @@ impl App {
             if let Some(id) = self.s.props_item {
                 self.s.hole_draft = None;
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
-                    || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
+                    || "Press Use Pick, then click the new flat face on the input to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
                 self.status(cx, &message);
                 self.document_changed(cx);
             }

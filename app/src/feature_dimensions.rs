@@ -132,13 +132,12 @@ impl Inspector {
 impl App {
     pub(super) fn inspect_feature(&mut self, cx: &mut Cx, id: ItemId) {
         let inspector = Inspector::new(&self.s, id);
-        if inspector.dimensions.is_empty() {
-            return;
-        }
+        if inspector.dimensions.is_empty() { return; }
         self.inspector = Some(inspector);
         self.ui.solid_viewport(cx, ids!(viewport)).set_label_picking(true);
         self.refresh_measure_overlay(cx);
-        self.status(cx, "Click a dimension to edit it. Escape closes the dimensions");
+        let name = &self.s.doc.item(id).unwrap().name;
+        self.status(cx, &format!("{name}: click a dimension to edit it. Escape closes the dimensions"));
     }
 
     pub(super) fn refresh_driving_dimensions(&mut self) {

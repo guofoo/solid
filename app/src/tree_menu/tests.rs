@@ -108,16 +108,4 @@ fn ctrl_b_rebuilds_the_selected_rows_part_or_every_part() {
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
 }
 
-impl App {
-    pub(crate) fn menu_labels(&self, target: Target) -> Vec<&'static str> {
-        self.s.context_entries(target).into_iter().map(|e| e.0).collect()
-    }
-
-    pub(crate) fn choose_menu_entry(&mut self, cx: &mut Cx, target: Target, label: &str) {
-        self.open_tree_menu(cx, dvec2(12., 12.), target);
-        let menu = self.ui.widget(cx, ids!(tree_menu));
-        let index = menu.borrow::<TreeMenu>().unwrap().entries.iter().position(|entry| entry.0 == label).unwrap();
-        let actions = cx.capture_actions(|cx| cx.widget_action(menu.widget_uid(), MenuAction::Chosen(index)));
-        self.handle_actions(cx, &actions);
-    }
-}
+mod gestures;

@@ -133,9 +133,9 @@ pointed=26000-rounded-.5*8*(5/6-math.pi/4)-bore
 with opened(plate) as w:
     w.volume('Extrude 1',24000)
     w.press('Select'); w.press('Top'); w.key('KeyF')
-    w.point(0,20,height=5); w.expect('Picked: 1 edge'); w.press('Fillet')
+    w.point(0,20,height=5); w.expect('Selected: 1 edge'); w.press('Fillet')
     w.volume('Fillet 1',24000-rounded)
-    w.press('Top'); w.key('KeyF'); w.point(0,0,height=5); w.expect('Picked: 1 face'); w.press('Hole')
+    w.press('Top'); w.key('KeyF'); w.point(0,0,height=5); w.expect('Selected: 1 face'); w.press('Hole')
     w.volume('Hole 1',24000-rounded-bore)
     names=[i['pick_names'] for i in w.save()['items'] if 'pick_names' in i]
     w.edit(); w.point(30,0); w.expect('Selected Line 2')
@@ -185,7 +185,7 @@ print('ok   second island keeps original picks, branch, undo and redo, exact vol
 with opened(repair) as w:
     w.volume('Extrude 1',24000)
     w.press('Select'); w.press('Right'); w.key('KeyF')
-    w.point(0,0); w.expect('Picked: 1 face'); w.press('Hole')
+    w.point(0,0); w.expect('Selected: 1 face'); w.press('Hole')
     through_side=24000-60*math.pi*2.5**2
     w.volume('Hole 1',through_side)
     old=w.save()['items'][-1]['pick_names'][0]
@@ -193,7 +193,7 @@ with opened(repair) as w:
     w.edit(); w.point(30,0); w.expect('Selected Line 2'); w.key('Delete'); w.expect('The outline is open at 2 points')
     w.press('Line'); w.point(30,20); w.point(30,-20); w.expect('Closed outline'); w.finish()
     w.press('Hole 1 (failed)'); w.expect(old['description']+' is gone')
-    w.press('Right'); w.key('KeyF'); w.press('Use Pick'); w.point(0,0); w.expect('Picked: 1 face'); w.press('Use Pick')
+    w.press('Right'); w.key('KeyF'); w.press('Use Pick'); w.point(0,0)
     w.volume('Hole 1',through_side)
     new=w.save()['items'][-1]['pick_names'][0]
     assert new['faces']!=old['faces'] and 'Line 5' in new['description']

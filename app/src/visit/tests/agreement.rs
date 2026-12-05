@@ -17,7 +17,7 @@ pub(super) fn agree(cx: &Cx, app: &App) -> Result<(), String> {
         return Err(format!("status {status}, selection {selection_words}"));
     }
     let named = match lit.as_slice() {
-        [] => selection_words == "Nothing selected" || selection_words.starts_with("For this pick, select the feature"),
+        [] => selection_words == "Nothing selected" || selection_words.ends_with("The feature could not be identified"),
         [row] => {
             let name = expected.as_deref().unwrap();
             let hits = app.s.selected_value();

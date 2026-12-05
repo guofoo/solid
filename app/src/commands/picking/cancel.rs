@@ -1,7 +1,7 @@
 use super::*;
 
 impl FeaturePicker {
-    pub(super) fn cancellation(self) -> String {
+    pub(crate) fn cancellation(self) -> String {
         let name = match self {
             Self::Finish(tool) => format!("{tool:?}"),
             Self::Sections(tool) => format!("{tool:?}"),

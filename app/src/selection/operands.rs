@@ -1,14 +1,13 @@
 use super::*;
 
-#[derive(Clone)]
-pub(crate) struct Visit {
-    pub(super) operands: Selection,
-    pub(crate) end_face: Option<ItemId>,
-    pub(crate) repair: bool,
-    pub(crate) tool: Option<crate::commands::picking::FeaturePicker>,
-}
-
 impl Visit {
+    pub(crate) fn tool(&self) -> Option<crate::commands::picking::FeaturePicker> { self.tool }
+    pub(crate) fn set_tool(&mut self, tool: crate::commands::picking::FeaturePicker) { self.tool = Some(tool); }
+    pub(crate) fn repairing(&self) -> bool { self.repair }
+    pub(crate) fn mark_repair(&mut self) { self.repair = true; }
+    pub(crate) fn end_face(&self) -> Option<ItemId> { self.end_face }
+    pub(crate) fn pick_end_face(&mut self, row: ItemId) { self.end_face = Some(row); }
+
     pub(crate) fn new(operands: Selection, repair: bool) -> Self { Self { operands, end_face: None, repair, tool: None } }
 
     pub(crate) fn start_on_row(&mut self, row: ItemId) {

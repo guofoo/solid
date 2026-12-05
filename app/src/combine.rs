@@ -289,10 +289,6 @@ impl State {
         false
     }
 
-    pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
-        self.build_failure(id).map(|error| error.message)
-    }
-
     pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
         self.failure_note(id).map(FailureNote::into_error)
     }
@@ -583,13 +579,13 @@ impl State {
         let note = self.failure_note(id)?;
         if let FailureNote::Reported(error) = note {
             if !error.names_feature(&item.name) {
-                return Some(format!("{} could not be built: {error}", item.name));
+                return Some(self.failure_with_repair(id, &format!("{} could not be built: {error}", item.name)));
             }
         }
         // A row that waits for a failure the status has already counted is counted again,
         // not named on its own (review I3, finding 11).
         let waiting = matches!(note, FailureNote::Waiting { .. });
-        let message = note.into_error().message;
+        let message = self.failure_with_repair(id, &note.into_error().message);
         if waiting && self.wait_summary.is_some() {
             if let Some(summary) = self.wait_summary_now() { return Some(summary); }
         }
@@ -678,7 +674,6 @@ impl State {
                     if let Some(built) = self.bodies.get_mut(&new_root.id) { built.current = false; }
                 }
             }
-            invalidated.push(id);
             let keep_preview = (self.doc.parent_of(id).is_none() || rolled_stock == Some(id))
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
@@ -687,6 +682,7 @@ impl State {
                 }
             } else {
                 self.bodies.remove(&id);
+                invalidated.push(id);
             }
             // Removing a repair input from the scene does not invalidate its evaluation in the tree.
             if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
@@ -1333,7 +1329,7 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
     assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
-    assert_eq!(s.inputs().rows(), [base]);
+    assert!(s.inputs().rows().is_empty());
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), original);
@@ -1435,7 +1431,8 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let msg=s.delete_selection();
     assert!(msg.contains("Removed Mirror 1"));
     assert!(!msg.contains("Shift+Delete"));
-    assert_eq!(s.doc.roots()[0].id,h);
+    assert_eq!((s.doc.roots()[0].id, s.delete_selection()), (h, "Select something to delete".into()));
+    s.select_row(Some(h), false, false);
     s.delete_selection();
     assert_eq!(s.doc.roots()[0].id,b);
 }

@@ -164,7 +164,7 @@ impl State {
                 parts.push(format!("{n} {noun}{suffix}, {qualifier}{} {unit} in all", crate::show_within(total, error)));
             }
         }
-        (!parts.is_empty()).then(|| format!("Picked: {}", parts.join(". ")))
+        (!parts.is_empty()).then(|| self.operand_count(&parts.join(". ")))
     }
 }
 
@@ -366,11 +366,14 @@ mod tests {
         s.pick_part(Some(edge(b, 0)), true);
         s.doc.set_shape(b, Shape::Box { width: 10., height: 8., depth: 6. });
         s.next_job();
-        assert_eq!(s.inputs().parts(), [edge(a, 0)]);
+        assert_eq!(s.inputs().parts(), [edge(a, 0), edge(b, 0)]);
+        let rebuilt = MeshEngine::new().build(&s.doc.solid_of(b).unwrap());
+        s.accept_body(b, rebuilt);
+        assert!(s.inputs().parts().contains(&edge(a, 0)));
         s.doc.undo();
         s.next_job();
         s.set_visible(a, false);
-        assert!(s.inputs().parts().is_empty());
+        assert!(s.inputs().parts().iter().all(|hit| hit.body == b));
     }
 
     #[test]
@@ -384,12 +387,12 @@ mod tests {
         s.pick_part(Some(a), false);
         assert_eq!(s.picked_hint().unwrap(), "Edge of Box 1, 40 mm. Fillet rounds it, Chamfer bevels it");
         s.pick_part(Some(edge(b, edges.next().unwrap().0 as u32)), true);
-        assert_eq!(s.picked_note().unwrap(), "Picked: 2 edges, 80 mm in all");
+        assert_eq!(s.picked_note().unwrap(), "Selected: 2 edges, 80 mm in all");
         let (i, face) = mesh.face_info.iter().enumerate().find(|(_, f)| f.area == 1200.).unwrap();
         let hit = PickedPart { body: b, part: Part::Face(i as u32), point: face.middle, normal: face.normal.unwrap() };
         s.pick_part(Some(hit), false);
         assert_eq!(s.picked_hint().unwrap(), "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face");
-        assert_eq!(s.picked_note().unwrap(), "Picked: 1 face, 1200 mm2 in all");
+        assert_eq!(s.picked_note().unwrap(), "Selected: 1 face, 1200 mm2 in all");
     }
 }
 
@@ -441,7 +444,7 @@ mod replacements {
             // The faces merge. The two tangent edges remain distinct members.
             let count = if faces { 1 } else { 2 };
             assert_eq!(s.inputs().parts().len(), count);
-            assert!(s.picked_note().unwrap().starts_with(&format!("Picked: {count} ")));
+            assert!(s.picked_note().unwrap().starts_with(&format!("Selected: {count} ")));
             s.pick_part(Some(s.inputs().parts()[0]), true);
             assert_eq!(s.inputs().parts().len(), count - 1);
         }
@@ -632,145 +635,7 @@ fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the
 }
 
 #[cfg(test)]
-mod delete_picks {
-    use super::*;
-    use solid_engine::Engine;
-
-    fn boss() -> (State, ItemId, ItemId, ItemId) {
-        let mut s = State::default();
-        let plate = s.doc.add(ShapeKind::Box);
-        let tool = s.doc.add(ShapeKind::Cylinder);
-        s.doc.set_position(plate, [0.; 3]);
-        s.doc.set_position(tool, [0., 10., 0.]);
-        let union = s.doc.combine(CombineMode::Union, &[plate, tool]).unwrap();
-        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(union).unwrap()).unwrap();
-        assert!(mesh.exact);
-        s.accept_body(union, Ok(mesh));
-        (s, plate, tool, union)
-    }
-
-    fn face(s: &State, body: ItemId, owner: ItemId) -> PickedPart {
-        let mesh = &s.bodies[&body].mesh;
-        let index = (0..mesh.face_info.len()).find(|&i|
-            mesh.face_name(i).is_some_and(|n| n.faces[0].item == owner)).unwrap();
-        PickedPart { body, part: Part::Face(index as u32), point: mesh.face_info[index].middle,
-            normal: mesh.face_info[index].normal.unwrap_or([0.; 3]) }
-    }
-
-    #[test]
-    fn selecting_a_ribs_row_lights_the_rib_and_not_the_base() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../tools/gate/parts/f1.solid");
-        let mut s = State::default();
-        s.doc = solid_model::Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();
-        let rib = s.doc.items().iter().find(|i| i.name == "Rib 1").unwrap().id;
-        let root = combine::root_of(&s.doc, rib).unwrap().id;
-        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
-        assert!(mesh.exact);
-        s.accept_body(root, Ok(mesh.clone()));
-        s.set_input_rows(vec![rib]);
-        s.lit_feature = Some(rib);
-        let lit: Vec<_> = s.highlighted_parts().into_iter().map(|(_, part)| {
-            let Part::Face(i) = part else { panic!("{part:?}") };
-            mesh.face_description(i as usize).unwrap().to_owned()
-        }).collect();
-        assert_eq!(lit, ["the side of Rib 1 along Line 1", "the start of Rib 1", "the end of Rib 1"]);
-    }
-
-    #[test]
-    fn stock_and_added_faces_light_their_rows_in_both_directions_without_becoming_command_picks() {
-        let (mut s,plate,tool,union)=boss();
-        let stock=face(&s,union,plate);
-        let added=face(&s,union,tool);
-        s.pick_part(Some(added),false);
-        s.pick_part(Some(stock),true);
-        let lit: Vec<_>=s.tree_rows().into_iter().filter(|r|r.selected).map(|r|r.id).collect();
-        assert_eq!(lit,[plate,union]);
-        s.set_input_parts(Vec::new());
-        for (row,expected,excluded) in [(plate,stock,added),(tool,added,stock),(union,added,stock)] {
-            s.set_input_rows(vec![row]);
-            s.lit_feature=Some(row);
-            let highlight=s.highlighted_parts();
-            assert!(highlight.contains(&(union,expected.part)));
-            assert!(!highlight.contains(&(union,excluded.part)));
-            assert!(s.inputs().parts().is_empty());
-        }
-    }
-
-    #[test]
-    fn deleting_a_picked_plate_face_keeps_the_boss_and_deleting_the_boss_face_removes_the_union() {
-        let (mut s, plate, tool, union) = boss();
-        s.pick_part(Some(face(&s, union, plate)), false);
-        let revision = s.doc.revision();
-        assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
-        assert!(s.delete_question.take().unwrap().question().starts_with("Delete Box 1 and what is built on it: Union 1?"));
-        assert_eq!(revision, s.doc.revision());
-        s.pick_part(Some(face(&s, union, tool)), false);
-        assert!(s.delete_selection().contains("Delete 2"));
-        let plan = s.delete_question.take().unwrap();
-        assert!(plan.question().contains("Union 1 together with Cylinder 1"));
-        s.delete_planned(&plan);
-        assert_eq!(s.doc.roots()[0].id, plate);
-    }
-
-    #[test]
-    fn named_picks_select_both_features_and_unresolved_picks_leave_the_document_untouched() {
-        let (mut s, plate, tool, union) = boss();
-        s.pick_part(Some(face(&s, union, plate)), false);
-        s.pick_part(Some(face(&s, union, tool)), true);
-        let rev = s.doc.revision();
-        assert_eq!(s.tree_selection(), [(plate, false), (union, false)]);
-        assert!(s.delete_targets(false).is_ok_and(|plan| plan.selected == [plate, union]));
-        let hit = s.inputs().parts()[0];
-        s.bodies.get_mut(&union).unwrap().current = false;
-        s.pick_part(Some(hit), false);
-        assert!(s.delete_selection().contains("select the feature in the tree"));
-        let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(union).unwrap()).unwrap();
-        s.accept_body(union, Ok(mesh));
-        s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
-        assert!(s.delete_selection().contains("select the feature in the tree"));
-        let unnamed = MeshEngine::new().build(&s.doc.solid_of(union).unwrap()).unwrap();
-        assert!(unnamed.exact && unnamed.face_name(0).is_none());
-        s.accept_body(union, Ok(unnamed));
-        s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
-        assert!(s.delete_selection().contains("select the feature in the tree"));
-        assert_eq!(rev, s.doc.revision());
-        assert_eq!(s.inputs().rows(), [union]);
-    }
-    #[test]
-    fn the_rim_and_wall_of_a_named_hole_delete_one_hole_and_a_plain_mesh_box_still_deletes() {
-        let mut s = State::default();
-        let stock = s.doc.add(ShapeKind::Box);
-        let hole = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
-            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
-        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
-        let rim = (0..mesh.edge_info.len()).find(|&i| mesh.edge_name(i)
-            .is_some_and(|n| n.faces.iter().any(|f| f.item == stock) && n.faces.iter().any(|f| f.item == hole))).unwrap();
-        s.accept_body(hole, Ok(mesh));
-        let wall = face(&s, hole, hole);
-        s.pick_part(Some(PickedPart {part: Part::Edge(rim as u32), ..wall}), false);
-        s.pick_part(Some(wall), true);
-        assert!(s.delete_selection().contains("Removed Hole 1"));
-        assert_eq!(s.doc.roots()[0].id, stock);
-        s.accept_body(stock, MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()));
-        s.pick_part(Some(PickedPart {body: stock, part: Part::Face(0), ..wall}), false);
-        assert_eq!(s.delete_selection(), "Deleted Box 1");
-    }
-
-    #[test]
-    fn deleting_a_blend_under_a_hole_keeps_the_hole_on_the_original_stock() {
-        let mut s = State::default();
-        let stock = s.doc.add(ShapeKind::Box);
-        let blend = s.doc.fillet(stock, 1., vec![]).unwrap();
-        let hole = s.doc.hole(blend, 3., None, solid_engine::FacePick {
-            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
-        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
-        s.accept_body(hole, Ok(mesh));
-        s.pick_part(Some(face(&s, hole, blend)), false);
-        assert!(s.delete_selection().starts_with("Removed Fillet 1"));
-        assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
-    }
-
-}
+#[path = "parts/tests/delete_picks.rs"] mod delete_picks;
 
 #[cfg(test)]
 #[test]
@@ -825,7 +690,7 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
         let remaining = s.inputs().parts()[0];
         let Part::Face(index) = remaining.part else { unreachable!() };
         assert_eq!(s.pick_part(Some(hit), true),
-            format!("Removed {name} from the picks. Selected the face of Union 1 ({})", mesh.face_description(index as usize).unwrap()));
+            format!("Removed {name} from the selection. Selected the face of Union 1 ({})", mesh.face_description(index as usize).unwrap()));
         assert_eq!(s.pick_part(None, false), "Nothing selected");
         s.set_input_parts(Vec::new());
         s.clear_measurement();

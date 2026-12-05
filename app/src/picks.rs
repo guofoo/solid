@@ -3,8 +3,6 @@
 use super::*;
 
 impl App {
-    // Commands.
-
     pub(crate) fn add(&mut self, cx: &mut Cx, kind: ShapeKind) {
         let bodies = &self.s.bodies;
         let failures = &self.s.failures;
@@ -78,6 +76,7 @@ impl App {
         let prompt = self.sketch_pick_prompt().or_else(|| self.s.editor.as_ref()
             .filter(|e| e.drawing.tool == SketchTool::Trim)
             .map(|_| "Click a piece to trim."));
+        let message = if changed { format!("{message}. {}", self.s.selection_status()) } else { message };
         let message = prompt.map_or(message.clone(), |prompt| format!("{message}. {prompt}"));
         self.status(cx, &message);
     }

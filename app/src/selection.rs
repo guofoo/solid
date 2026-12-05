@@ -16,7 +16,15 @@ pub(crate) struct Selection {
     surfaces: std::collections::HashMap<(ItemId, Part), Surface>,
 }
 
-const UNRESOLVED: &str = "For this pick, select the feature in the tree before deleting";
+#[derive(Clone)]
+pub(crate) struct Visit {
+    operands: Selection,
+    end_face: Option<ItemId>,
+    repair: bool,
+    tool: Option<crate::commands::picking::FeaturePicker>,
+}
+
+const UNRESOLVED: &str = "The feature could not be identified";
 
 impl Selection {
     fn tree_rows(&self, doc: &Document) -> Result<Vec<(ItemId,bool)>, &'static str> {
@@ -40,24 +48,6 @@ impl Selection {
             if doc.item(row.0).is_some() && !rows.contains(&row) { rows.push(row); }
         }
         Ok(rows)
-    }
-
-    fn words(&self, doc: &Document, prefix: &str) -> String {
-        let rows = match self.tree_rows(doc) { Ok(rows) => rows, Err(reason) => return reason.into() };
-        let title = |&(id, heading): &(ItemId, bool)| if heading { doc.part_name(id) } else { doc.item(id).map(|i| i.name.clone()) };
-        match rows.as_slice() {
-            [] => "Nothing selected".into(),
-            [row] => {
-                let name = title(row).unwrap_or_default();
-                if let Some(hit) = self.picks.last() {
-                    if let Some(surface) = self.surfaces.get(&(hit.body, hit.part)) {
-                        return format!("{prefix} {}", surface.label(row.0, &name, hit.part));
-                    }
-                }
-                format!("{prefix} {name}")
-            }
-            _ => format!("{prefix} {} objects: {}", rows.len(), rows.iter().filter_map(title).collect::<Vec<_>>().join(", ")),
-        }
     }
 
     pub(crate) fn pick_row(&mut self, id: Option<ItemId>, additive: bool, heading: bool) {
@@ -136,7 +126,7 @@ impl State {
     }
 
     pub(crate) fn delete_targets(&self, whole: bool) -> Result<solid_model::DeletePlan, String> {
-        let rows = self.chosen.tree_rows(&self.doc)?;
+        let rows = self.chosen.tree_rows(&self.doc).map_err(|reason| format!("{reason}; select the feature in the tree to delete it"))?;
         if rows.is_empty() { return Err("Select something to delete".into()); }
         let headings = rows.iter().filter_map(|&(id, heading)| heading.then_some(id)).collect();
         let mut seen = HashSet::new();
@@ -144,22 +134,13 @@ impl State {
         self.doc.plan_deletion(&ids, &headings, whole)
     }
 
-    pub(crate) fn selection_status(&self) -> String { self.chosen.words(&self.doc, "Selected") }
-
-    pub(crate) fn picked_status(&self) -> String {
-        let Some(visit) = &self.visit else { return self.selection_status() };
-        let value = &visit.operands;
-        if let Some(Operand::Part(body, part)) = value.order.last() {
-            if let Some(surface) = value.surfaces.get(&(*body, *part)) { return format!("Picked: {}", surface.words); }
-        }
-        if value.order.len() > 1 { format!("Picked: {} objects", value.order.len()) } else { value.words(&self.doc, "Picked:") }
-    }
-
     pub(crate) fn gesture_status(&self) -> String {
         let value = self.inputs();
         let words = self.picked_status();
         let id = value.picks.last().map(|p| p.body).or_else(|| match value.rows() { [id] => Some(*id), _ => None });
-        let Some(id) = id.filter(|id| !value.headings.contains(id)) else { return words };
+        let id = if self.visit.is_none() { self.properties_row().and_then(|(id, heading)| (!heading).then_some(id)) }
+            else { id.filter(|id| !value.headings.contains(id)) };
+        let Some(id) = id else { return words };
         if let Some(note) = self.failure_text(id) {
             return format!("{words}. {note}");
         }
@@ -225,6 +206,7 @@ impl State {
     }
 }
 
+#[path = "selection/words.rs"] mod words;
 #[path = "selection/delete.rs"]
 mod delete;
 #[path = "selection/panel.rs"]
@@ -236,7 +218,7 @@ mod topology;
 
 #[path = "selection/operands.rs"]
 mod operands;
-pub(crate) use operands::Visit;
+
 
 #[path = "selection/order.rs"]
 mod order;

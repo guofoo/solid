@@ -317,8 +317,7 @@ impl App {
             }
         }
         if self.ui.button(cx, ids!(cancel_mirror)).clicked(actions) {
-            if !self.end_visit(cx) { self.cancel_mirror_pick(cx); }
-            self.status(cx, "Mirror cancelled");
+            self.end_visit(cx);
             return true;
         }
         false

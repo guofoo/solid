@@ -1,5 +1,6 @@
 //! A command's ordered operands live for the duration of its visit.
 use crate::*;
+mod notice;
 pub(crate) use crate::selection::Visit;
 
 impl State {
@@ -8,7 +9,7 @@ impl State {
             self.visit = Some(Visit::new(self.inputs().clone(), repair));
         }
         let visit = self.visit.as_mut().unwrap();
-        visit.repair |= repair;
+        if repair { visit.mark_repair(); }
         visit
     }
 
@@ -35,10 +36,10 @@ impl State {
         if !self.waiting_for_picks() { self.visit = None; }
     }
 
-    pub(crate) fn repairing(&self) -> bool { self.visit.as_ref().is_some_and(|v| v.repair) }
+    pub(crate) fn repairing(&self) -> bool { self.visit.as_ref().is_some_and(|v| v.repairing()) }
 
     pub(crate) fn end_face_target(&self) -> Option<ItemId> {
-        self.visit.as_ref()?.end_face
+        self.visit.as_ref()?.end_face()
     }
 }
 
@@ -53,28 +54,21 @@ impl App {
     }
 
     pub(crate) fn cancel_question(&mut self, cx: &mut Cx, event: &Event) -> bool {
-        if self.s.feature_pick.is_some() || self.s.visit.is_none() { return false; }
-        let message = if let Some(ask) = self.s.revolve_ask.as_ref() {
-            if ask.feature == Feature::RevolveCut { "Revolve Cut cancelled" } else { "Revolve cancelled" }
-        } else if self.s.end_face_target().is_some() { "Up to Face cancelled" }
-        else if self.s.mirror_waiting() { "Mirror cancelled" }
-        else if self.s.sketch_pick_target.is_some() { "Reference pick cancelled" }
-        else { return false };
+        if self.s.feature_pick.is_some() || !(self.s.revolve_waiting() || self.s.end_face_target().is_some()
+            || self.s.mirror_waiting() || self.s.sketch_pick_target.is_some()) { return false; }
         self.dismiss_tree_menu(cx, event);
-        self.end_visit(cx);
-        self.status(cx, message);
-        true
+        self.end_visit(cx)
     }
 
-    pub(crate) fn end_visit(&mut self, cx: &mut Cx) -> bool {
-        let Some(repair) = self.s.visit.as_ref().map(|visit| visit.repair) else { return false };
+    pub(crate) fn complete_visit(&mut self, cx: &mut Cx) {
+        let repair = self.s.repairing();
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
         self.cancel_mirror_pick(cx);
         self.s.revolve_ask = None;
         self.s.edge_hole = None;
         self.edge_reply = None;
-        if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
+        self.s.end_edge_edit();
         if repair {
             self.s.sketch_pick_target = None;
             self.s.repair_view = None;
@@ -83,14 +77,13 @@ impl App {
         if self.s.pending_feature_name().is_none() { self.s.pick_intent += 1; }
         self.refresh_scene_selection(cx);
         self.document_changed(cx);
-        true
     }
 
     /// The one way the window's document is swapped for another (New, Open, Open Anyway, a
     /// recent file, recovery, Import as a new document): the open visit ends without putting
     /// anything back, and everything that names rows of the old document by id goes with it.
     pub(crate) fn replace_document(&mut self, cx: &mut Cx, doc: Document) {
-        self.s.visit = None;
+        self.end_visit(cx);
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
         self.cancel_mirror_pick(cx);
@@ -119,7 +112,7 @@ impl App {
 
     /// After every event and command: a visit none of whose state is left has ended.
     pub(crate) fn settle_visit(&mut self, cx: &mut Cx) {
-        if self.s.visit.is_some() && !self.visit_live() { self.end_visit(cx); }
+        if self.s.visit.is_some() && !self.visit_live() { self.complete_visit(cx); }
     }
 
     /// Whether `command` belongs to the open visit (a pick for it, a way of looking, the tool's
@@ -137,13 +130,13 @@ impl App {
             // before the tool.
             Command::Pick(Some(_), _) | Command::PickHeading(..) => tool.is_some(),
             Command::Part(None, _) | Command::Pick(None, _) => false,
-            Command::Part(Some(_), _) => visit.end_face.is_some() || tool.is_some() || self.s.edge_edit.is_some() || visit.repair,
+            Command::Part(Some(_), _) => visit.end_face().is_some() || tool.is_some() || self.s.edge_edit.is_some() || visit.repairing(),
             Command::EditEdges | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge => self.s.edge_edit.is_some(),
-            Command::UsePick => visit.repair,
+            Command::UsePick => visit.repairing(),
             Command::Plane => self.s.plane_waiting() || tool.is_none() && self.s.feature_pick.is_none() && self.pending_plane.is_some(),
             other => {
                 let pressed = crate::commands::picking::FeaturePicker::from_command(other);
-                pressed.is_some() && (pressed == tool || pressed == visit.tool)
+                pressed.is_some() && (pressed == tool || pressed == visit.tool())
             }
         }
     }

@@ -27,25 +27,8 @@ pub(super) enum Target {
     Part(PickedPart),
 }
 
-#[derive(Clone, Copy, Debug)]
-enum Operation {
-    Run(Command),
-    OnRow(ItemId, Command),
-    Rename,
-    Choose,
-    /// A reference plane, or a standard plane when there is none, ends Mirror's wait.
-    MirrorOn(Option<ItemId>, solid_model::Plane3),
-    /// The part's build given up for time is started again (N-088).
-    Rebuild(ItemId),
-    /// The axis Revolve waits for (N-088).
-    RevolveAbout(solid_model::RevolveAxis),
-    Other,
-    PickOther(PickedPart),
-    Measure(PickedPart),
-}
-
-#[derive(Clone, Copy, Debug)]
-struct Entry(&'static str, Operation);
+mod operation;
+use operation::{Entry, Operation};
 
 impl State {
     pub(super) fn menu_target_selected(&self, target: Target) -> bool {
@@ -346,6 +329,14 @@ impl App {
     }
 
     pub(super) fn take_menu_command(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        self.take_menu_choice(cx, actions, |app, cx, at| {
+            app.ui.solid_viewport(cx, ids!(viewport)).parts_under_pointer(at).into_iter()
+                .map(|h| PickedPart { body: h.body, part: h.part, point: h.point, normal: h.normal }).collect()
+        })
+    }
+
+    fn take_menu_choice(&mut self, cx: &mut Cx, actions: &Actions,
+        intersections: impl FnOnce(&Self, &Cx, Vec2d) -> Vec<PickedPart>) -> bool {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         let Some(MenuAction::Chosen(i)) = actions.find_widget_action(widget.widget_uid()).map(|a| a.cast()) else {
             return false;
@@ -365,7 +356,6 @@ impl App {
             }
             return false;
         };
-        if matches!(target, Target::Row(..) | Target::ViewBody(_) | Target::Part(_)) { self.end_visit(cx); }
         if self.s.doc.revision() != revision
             || meshes.iter().any(|(id,mesh)| !self.s.bodies.get(id).is_some_and(|b| Arc::ptr_eq(&b.mesh,mesh)))
         {
@@ -374,24 +364,10 @@ impl App {
             return true;
         }
         self.ui.redraw(cx);
+        if entry.1.leaves_visit() { self.end_visit(cx); }
         if let Operation::Other = entry.1 {
-            let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-            let hits = viewport.parts_under_pointer(at);
-            let entries: Vec<_> = hits.into_iter().filter_map(|h| {
-                let hit = PickedPart {body:h.body,part:h.part,point:h.point,normal:h.normal};
-                let body = self.s.bodies.get(&hit.body)?;
-                if viewport.drawn_mesh(hit.body).is_some_and(|drawn| !Arc::ptr_eq(&drawn, &body.view)) { return None; }
-                let (mut label,_) = self.s.part_caption(&hit).ok()?;
-                let mesh = &body.mesh;
-                let name = match hit.part {
-                    Part::Face(i) => mesh.face_description(i as usize),
-                    Part::Edge(i) => mesh.edge_description(i as usize),
-                };
-                if let Some(name) = name { label.push_str(&format!(" ({name})")); }
-                Some((label, Operation::PickOther(hit)))
-            }).enumerate().map(|(i,(label,op))|(format!("{}. {label}",i+1),op)).collect();
-            if entries.is_empty() { self.status(cx,"No faces or edges under the pointer"); }
-            else { self.show_popup(cx,at,Target::Alternatives,entries,None); }
+            let hits = intersections(self, cx, at);
+            self.show_other(cx, at, hits);
             return true;
         }
         match target {
