@@ -1,0 +1,151 @@
+--- HEAD/crates/engine/src/exact/measure.rs
++++ diag/crates/engine/src/exact/measure.rs
+@@ -236,7 +236,8 @@
+             return Ok(c.foot(x));
+         }
+         let mut uv = guess;
+-        for _ in 0..50 {
++        let mut steps=0; let mut why="iteration limit";
++        for _ in 0..50 {steps+=1;
+             let (s, su, sv) = self.eval(k, uv)?;
+             let r = sub(x, s);
+             let (a, b, c) = (dot(su, su), dot(su, sv), dot(sv, sv));
+@@ -244,7 +245,7 @@
+             let (a, c) = (a + damp, c + damp);
+             let (g1, g2) = (dot(su, r), dot(sv, r));
+             let det = a * c - b * b;
+-            if !(det > 0.) {
++            if !(det > 0.) {why="singular";
+                 break;
+             }
+             let (du, dv) = ((c * g1 - b * g2) / det, (a * g2 - b * g1) / det);
+@@ -252,13 +253,14 @@
+             uv = self.within([uv[0] + du, uv[1] + dv]);
+             let (du, dv) = (uv[0] - before[0], uv[1] - before[1]);
+             if (du * du * a + dv * dv * c).sqrt() <= 1e-15 * (1. + norm(x)) {
+-                break;
++                why="small increment"; break;
+             }
+         }
+         let (s, su, sv) = self.eval(k, uv)?;
+         let n = cross(su, sv);
+         let l = norm(n);
+         let n = if l > 0. { mul(n, 1. / l) } else { [0.; 3] };
++        if std::env::var_os("W_BAD_FOOT").is_some() && norm(sub(x,s))>1.0 {static N:std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0);if N.fetch_add(1,std::sync::atomic::Ordering::Relaxed)<80{eprintln!("BADFOOT steps={steps} reason={why} guess={guess:?} uv={uv:?} x={x:?} surface={s:?} miss={:.15e} normal={:.15e}",norm(sub(x,s)),dot(sub(x,s),n));}}
+         Ok((uv, dot(sub(x, s), n), n))
+     }
+ 
+@@ -337,12 +339,15 @@
+                 guesses[i] = uv;
+                 miss = miss.max(d.abs());
+             }
+-            return Ok((c, c1, 0., miss));
++            if std::env::var_os("W_SADDLE_NODES").is_some() {eprintln!("NODE fixed {:?} {:.17e} {:?} {:?} {:?}",e.faces,t,c,c,c1);}
++        return Ok((c, c1, 0., miss));
+         }
+         let mut x = c;
++        let mut steps=0u32;
+         let mut normals = [[0.; 3]; 2];
+         let mut distances = [0.; 2];
+         for _ in 0..30 {
++            steps+=1;
+             for (i, &f) in e.faces.iter().enumerate() {
+                 let (uv, d, n) = self.faces[f].foot(self.k, x, guesses[i])?;
+                 guesses[i] = uv;
+@@ -356,6 +361,7 @@
+             let delta = solve3([normals[0], normals[1], c1], [-distances[0], -distances[1], -dot(sub(x, c), c1)])
+                 .ok_or("an edge's two surfaces meet tangent")?;
+             x = add(x, delta);
++            if steps==30 && std::env::var_os("W_TOPO").is_some() && norm(delta)>1e-15*(1.+norm(x)) {static CNT:std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0); if CNT.fetch_add(1,std::sync::atomic::Ordering::Relaxed)<12{eprintln!("EXHAUSTED finite=true last_delta={:.15e} criterion={:.15e}",norm(delta),1e-15*(1.+norm(x)));}}
+             if norm(delta) <= 1e-15 * (1. + norm(x)) {
+                 break;
+             }
+@@ -367,12 +373,17 @@
+             normals[i] = n;
+             miss = miss.max(d.abs());
+         }
++        if steps==30 && std::env::var_os("W_TOPO").is_some(){
++            static EXAMPLES:std::sync::atomic::AtomicUsize=std::sync::atomic::AtomicUsize::new(0);
++            if EXAMPLES.fetch_add(1,std::sync::atomic::Ordering::Relaxed)<12 {eprintln!("NEWTON_LIMIT faces={:?} point={x:?} start={c:?} miss={miss:.8e}",e.faces);}
++        }
+         if norm(sub(x, c)) > 1e-3 * self.size {
+             return Err(format!("an edge's point moved {:.2e} mm onto its surfaces", norm(sub(x, c))));
+         }
+         let Some(rate) = solve3([normals[0], normals[1], c1], [0., 0., dot(c1, c1) - dot(sub(x, c), c2)]) else {
+             return self.on_edge(&EdgeGeom { curve: e.curve, faces: e.faces.clone(), span: e.span, breaks: Vec::new(), as_is: true }, t, guesses);
+         };
++        if std::env::var_os("W_SADDLE_NODES").is_some() {eprintln!("NODE moved {:?} {:.17e} {:?} {:?} {:?}",e.faces,t,c,x,c1);}
+         Ok((x, rate, norm(sub(x, c)), miss))
+     }
+ 
+@@ -401,6 +412,7 @@
+ /// The body's volume, area and centre by its exact surfaces and the true curves where they
+ /// meet; `Err` with why when the body cannot be walked at all.
+ pub fn measure(k: &Kernel, b: &mut Brep) -> R<Measured> {
++    if std::env::var_os("W_FAIL_WALK").is_some(){return Err("review-only: unable to walk body".to_string());}
+     let ids = brep::p1::faces(b, None).msg()?;
+     // The kernel makes a face's missing trim curves when it integrates it; so do we, first.
+     for &f in &ids {
+@@ -422,6 +434,7 @@
+         let surface = face.surface.as_ref().ok_or("a face without a surface")?;
+         let same = makepad_csg_brep_model::tess::material_use(b, f).map_err(|e| e.to_string())?.1;
+         let (face_geom, why) = describe(k, surface, face.uv_domain.min(), face.uv_domain.max(), same)?;
++        let why = if index==0 && std::env::var_os("W_UNKNOWN").is_some(){Some("review-only: unknown first face".to_string())}else{why};
+         if let Some(why) = why {
+             out.unknown.push((index, why));
+         }
+@@ -496,6 +509,7 @@
+     }
+     let origin = std::array::from_fn(|i| (lo[i] + hi[i]) / 2.);
+     let size = norm(sub(hi, lo)).max(1e-9);
++    if std::env::var_os("W_FACE").is_some() {eprintln!("ORIGIN {origin:?} size={size}");}
+     let mut body = Body { k, faces, loops, edges: HashMap::new(), origin, size };
+ 
+     // Each vertex onto every surface that meets there.
+@@ -574,6 +588,7 @@
+             *geom.breaks.last_mut().unwrap() = z;
+             geom.breaks.retain(|t| *t >= a.min(z) && *t <= a.max(z));
+         }
++        if std::env::var_os("W_TOPO").is_some() {eprintln!("EDGE {e:?} faces={fs:?} seam={seam} tangent={tangent} canonical={exact_kind} spans={:?}->{:?} knots={}",[t0,t1],geom.span,geom.breaks.len());}
+         body.edges.insert(*e, geom);
+     }
+ 
+@@ -602,6 +617,7 @@
+                 for i in 1..5 {
+                     s.0[i] *= sign * outward;
+                 }
++                if std::env::var_os("W_FACE").is_some() {eprintln!("FACEROW {f} cone={:?} outward={outward} sign={sign} high={:?} low={:?} contribution={:?} moved={} residual={}",body.faces[f].cone,high.0,low.0,s.0,out.moved,out.residual);}
+                 out.face_areas.push(s.0[0]);
+                 total = total.plus(s, 1.);
+                 spread = spread.plus(high.abs_diff(low), 1.);
+@@ -624,6 +640,7 @@
+     out.volume_error = spread.0[1] + 1e-13 * rounding + miss;
+     out.area_error = spread.0[0] + 1e-14 * area + out.residual * body.size * 4.;
+     let moment = spread.0[2].max(spread.0[3]).max(spread.0[4]) + 1e-13 * rounding * body.size + miss * body.size;
++    if std::env::var_os("W_FLOOR").is_some() { eprintln!("COMPONENTS v={volume:.15} spread={:.15e} rounding={:.15e} residual_area={miss:.15e} mspread={:?}",spread.0[1],1e-13*rounding,spread.0); }
+     out.centre_error = if volume.abs() > 0. { (moment + out.volume_error * body.size) / volume.abs() } else { f64::INFINITY };
+     Ok(out)
+ }
+@@ -721,6 +738,7 @@
+         let face = &self.faces[f];
+         let (mut high, mut low, mut size) = (Sums::default(), Sums::default(), 0.);
+         let tolerance = 1e-13 * self.size.powi(3);
++        let (mut stopped,mut cap,mut all_abs,mut floor_abs,mut floor_signed)=(0usize,0usize,0.0f64,0.0f64,0.0f64);
+         for uses in &self.loops[f] {
+             let mut last: Option<[f64; 2]> = None;
+             let mut first: Option<[f64; 2]> = None;
+@@ -803,12 +821,14 @@
+                         stack.push((y, depth + 1, differ));
+                         continue;
+                     }
++                    let dv=h.0[1]-l.0[1]; all_abs+=dv.abs(); if differ>tolerance { if depth>=12{cap+=1;}else{stopped+=1;} floor_abs+=dv.abs(); floor_signed+=dv; }
+                     high = high.plus(h, 1.);
+                     low = low.plus(l, 1.);
+                     size += s;
+                 }
+             }
+         }
++        if std::env::var_os("W_FLOOR").is_some(){ eprintln!("LEAVES face={f} stopped={stopped} depth12={cap} all_abs={all_abs:.15e} floor_abs={floor_abs:.15e} floor_signed={floor_signed:.15e} face_signed={:.15e}",high.0[1]-low.0[1]); }
+         let sign = if face.along == 1 { -1. } else { 1. };
+         Ok((Sums(high.0.map(|v| v * sign)), Sums(low.0.map(|v| v * sign)), size))
+     }

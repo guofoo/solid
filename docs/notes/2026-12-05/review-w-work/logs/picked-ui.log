@@ -1,0 +1,8 @@
+PICK head #1d3 static_text "Curved face of Feature 2, 0 mm2. Hole can drill on a cylinder. Shell and Sketch on Face need flat faces" 692,789 617x22 #135 static_text "Picked: 1 face, 0 mm2 in all" 1083,174 227x19
+ball-trim-pole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7150 mm3" 1083,254 217x38 | #185 static_text "about 1900 mm2, centre (0, -0.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 0 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final ball-trim-pole 0:25.43
+quit/pgrep 70138 0
+PICK main #1d3 static_text "Curved face of Feature 2, 1782.1 mm2. Hole can drill on a cylinder. Shell and Sketch on Face need flat faces" 656,789 653x22 #135 static_text "Picked: 1 face, 1782.1 mm2 in all" 1083,174 227x19
+ball-trim-pole Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 24 x 24 x 24 mm, about 7150 mm3" 1083,254 217x38 | #185 static_text "about 1900 mm2, centre (0, -0.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "24 x 24 x 24 mm, volume 7147.2 mm3" 1083,254 217x38 | #185 static_text "area 1899.4 mm2, centre (0, -0.13, 0)" 1083,322 217x38']
+CPU at final ball-trim-pole 0:34.08
+quit/pgrep 75436 0

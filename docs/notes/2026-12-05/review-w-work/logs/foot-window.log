@@ -1,0 +1,3 @@
+sphere-plane-x3 Feature 4 ['#228 static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 15 x 24 x 24 mm, about 4950 mm3" 1083,254 217x38 | #185 static_text "about 1550 mm2, centre (-2.9, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "15 x 24 x 24 mm, volume 0 mm3" 1083,254 217x19 | #185 static_text "area 1000 mm2, centre (0, 0, 0)" 1083,322 217x19']
+CPU at final sphere-plane-x3 0:23.02
+quit/pgrep 99173 0

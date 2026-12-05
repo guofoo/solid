@@ -1,0 +1,6 @@
+concentric Feature 3 (failed) ['#204 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "30 x 200 x 30 mm, volume 164292.037 mm3" 1083,574 217x38 | #185 static_text "area 31926.106 mm2, centre (0, 0, 0)" 1083,642 217x38']
+CPU at final concentric 0:00.75
+quit/pgrep 36028 0
+opposed-1e-5 Feature 3 (failed) ['#204 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #21c static_text "checking exact geometry: the exact body is still being built" 69,357 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,600 217x38']
+CPU at final opposed-1e-5 0:00.54
+quit/pgrep 36140 0

@@ -168,3 +168,115 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
 - Running beside it: `holes6` (Codex, since 23:40), review W of `measure` (Codex,
   since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude,
   since 01:31).
+
+## State at 02:55: `holes6` handed back and in review; five of five places, two Codex and three Claude
+
+- **`holes6` handed back at 02:53** (`holes6-handback.md`, logs in `holes6-logs/`),
+  head `1307bfba`: "No", for one case (three bores 0.000001 mm apart fail or go
+  approximate), which is the kernel's resolution and has its ruling (such a copy is
+  not built and is said). The six findings of review N are reported repaired with
+  their figures; one function, `HoleRow::place_drill`; a table of 3,639 cells in 863 s
+  of CPU; 51 files; six demos' expectations changed; demos 31 of 34 at first, then 34.
+- **Review R** (a Claude reviewer; `.worktrees/tester` detached at `1307bfba`;
+  `review-r-brief.md`; scratch `reviewR`), since 02:55. The engineer gets its findings
+  and the ruling for the residual as one round; then the review N session
+  (`01a244dc-d4bd-72d1-981d-ccad015a3349`) replays its own probes on the final head.
+- Running beside it: `picks`' fourth message (Codex, since 02:46), review W of
+  `measure` (Codex, since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second
+  round (Claude, since 01:31).
+- Waiting: the viewport guard, `fillet2`, `edges2` (Codex); `delete4` (Claude).
+
+## Where the version stands at 02:55 (for whoever picks this up)
+
+The tag of `v0.34.1` waits for five branches, each of which has been through its first
+review or is in it, and none is merged yet (only `viewsplit` and `picks`' first stage
+are on `main` since midnight):
+
+| Branch | What it is | Where it stands |
+| --- | --- | --- |
+| `picks` | a tool owns its picks; N8, N7 | reviewed: no loss of work; back with its engineer for Select Other and Use Pick's words |
+| `holes6` | repeated Holes: N6, N2, N9, N3, N1, N4 | handed back; in review R |
+| `measure` | the engine's own measure of an exact body; N3's digit | handed back twice; in review W |
+| `trim2` | Trim at a tangent and what it keeps | held by review T; second round with its engineer |
+| `kernel1` | the kernel's own faults, in the kernel (N-109) | in work; the architect reads it |
+
+After they merge: a release check alone on the merged tree, a review of the whole by a
+Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
+
+## State at 03:20: `kernel1`'s first commit reviewed by the architect and accepted; the engineer on to fault 5
+
+- **`kernel1` handed back at 03:16** (`kernel1-handback.md`): fault 1 (a body placed
+  by a scale with a sign in it was made of fitted B-splines) repaired in the kernel,
+  commit `54dde74b`, 50 lines; faults 2 to 5 diagnosed. **The architect's review of
+  that commit (N-085)** is in the same file: read whole and right by hand; no body the
+  app builds takes the new path; the kernel's 131 tests before and after and the 39
+  bodies of the volumes table the same. Accepted. **Not merged yet**: it merges with the
+  architect's check of the merged tree when a place is free for it (the branch is at
+  `1a534f7c`, `main` merged).
+- **The reading of the diagnosis**: fault 1 was the one plain bug, and latent; faults 2
+  and 3 are the kernel at its stated tolerance of 1e-5 mm (my brief's 1e-6 for "a wrong
+  part in a file" was too strict), and what they cost is the volume, which the
+  engine's measure corrects; fault 5 is real and live (a cut within 1.5e-4 mm of an
+  existing face is dropped without a word).
+- **`kernel1`, second message** (the same Claude engineer, the same branch), since
+  03:20: fault 5 to its line, repaired by the tolerance itself if every body still
+  builds as recorded, and otherwise refused in words; an estimate for fault 3.
+- Running beside it: `picks`' fourth message (Codex, since 02:46), review W of
+  `measure` (Codex, since 02:18), `trim2`'s second round (Claude, since 01:31),
+  review R of `holes6` (Claude, since 02:55). Five of five, two Codex and three Claude.
+
+## State at 03:41: review W holds `measure`; decision N-110; `fillet2` started
+
+- **Review W of `measure` (Codex, 02:18 to 03:33): Hold** (`review-w-measure.md`, with
+  208 documents, references and logs in `review-w-work/`). A ball with a drill through
+  it reads "volume 0 mm3, Mass 0 g" on the branch (the architect looked at the picture:
+  `review-w-work/ball-trim-pole.png`) and 7147.2 on `main`; a frustum's centre 100 mm
+  outside it; crossed bores 1e-5 off axis lose a hundredth `main` has right; 22 of 184
+  raw bounds and 11 written ones miss. Nothing lost: five save and reopen checks the
+  same. Its findings 5 to 7 are the kernel's fault 5 (on `main` too), 8 a sentence on
+  `main`, 9 the facets' estimator.
+- **Decision N-110** and `measure-round2-brief.md`: the new measure only refines the
+  kernel's figure (checked by the divergence theorem, and inside the kernel's interval,
+  or the window writes exactly what `main` writes); the review's documents become the
+  table; one more round, then shelved if a digit is wrong that `main` has right; and
+  neither `measure` nor `kernel1`'s second round holds the tag of v0.34.1.
+  **Not yet sent**: the measure's engineer (Claude `a8c16ad8c87e119dc`, worktree
+  `v019`) waits for a place.
+- **`fillet2` started at 03:38** (Codex, gpt-6.2-astra, worktree `audit`, branch
+  `fillet2` from `main`; the brief is `fillet2-brief.md`): the lever's fillet that
+  fails after a change of size, a fault on `main`.
+- **`trim2`'s second round is still running**: the "completed" of 03:3x was the
+  engineer waiting on its own tests; the branch is at `2551aba9` or later.
+- Five of five: Codex `picks` (fourth message, since 02:46) and `fillet2`; Claude
+  review R of `holes6` (since 02:55), `kernel1` on fault 5 (since 03:20), `trim2`
+  (since 01:31).
+- **Waiting for a place, in this order**: what a hand-back needs next (review R's
+  findings to the `holes6` engineer; the replays of `picks` and `trim2`); the
+  architect's check of the merged tree for `kernel1` at `1a534f7c`; `measure`'s
+  second round; then `edges2`, `delete4`, the viewport's guard.
+
+## State at 03:51: review R holds `holes6` on one regression; its findings sent back
+
+- **Review R of `holes6` (Claude, 02:55 to 03:48): not clean, held by R0**
+  (`review-r-holes6.md`, probes and 119 parts in `review-r-work/`). A counterbore or
+  countersink seeded on a ROUND face loses every copy on the branch, with false words
+  ("over a lower face or an opening"), where `main` builds them all (a shaft with four
+  counterbores: by hand 27698.200, `main` "about 27700", the branch one of four cut).
+  Otherwise right against hand figures: the six replays of review N, 39 of 43 parts to
+  the side, six STEP round trips, seven reopen-and-save checks, 34 of 34 demos, no
+  loss of work. R1 to R5 are words and the test record (the table stops at its first
+  failing sub-table; two demos check fewer words).
+- **The rulings** (`holes6-followup-1.md`): a copy's seat is judged against the seed's
+  own seat, not against a plane (built where the copy meets the part as the seed does;
+  left out, in words that are true, where it does not); a copy closer to another drill
+  of its row than the kernel keeps apart is left out and said, the rest built exact,
+  one named constant; the table reports every failing cell and takes in the two faults
+  that escaped it; the demos check the words that are said.
+- **Sent to the same Codex engineer at 03:51** (session
+  `01a24525-42ef-7441-9e49-3397d7c7863f`, gpt-6.2-astra, worktree `v017`). After it:
+  the same reviewer replays (Claude `af6e217dc32e0a596`, worktree `tester`), then
+  review N's probes on the final head.
+- Five of five: Codex `picks` (since 02:46), `fillet2` (since 03:38), `holes6`
+  (since 03:51); Claude `kernel1` on fault 5 (since 03:20), `trim2` (since 01:31).
+  Waiting for a place: `kernel1`'s merged-tree check at `1a534f7c`; `measure`'s
+  second round (brief written, not sent).

@@ -1,0 +1,4 @@
+    Blocking waiting for file lock on package cache
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/diag/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/diag/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.22s
