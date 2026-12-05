@@ -135,6 +135,32 @@ impl super::Exact {
                     }
                     continue;
                 }
+                if let makepad_csg_brep::curve::curve::CurveKind::Ellipse(e) = curve.kind() {
+                    // The complete projected ellipse encloses this trimmed arc's range.
+                    // Concentric circular arcs have constant radius and no isolated extremum.
+                    let frame = e.position();
+                    let distance = radial(frame.origin().to_array());
+                    let minor = e.x_radius().min(e.y_radius()) * dot(frame.z_axis().to_array(), ring.axis).abs();
+                    let major = e.x_radius().max(e.y_radius());
+                    if (distance - major).max(minor - distance) >= ring.mouth || distance + major <= ring.shaft {
+                        continue;
+                    }
+                }
+                // Projection is linear. Every projected point of the trim is
+                // inside the componentwise bounds of its eight projected box corners.
+                let bounds = curve.calculate_tight_bounding_box(k, &edge.interval)?;
+                let corners = bounds.corners().map(|p| ring.radial(p.to_array()));
+                let mut min2 = 0.;
+                let mut max2 = 0.;
+                for i in 0..3 {
+                    let lo = corners.iter().map(|p| p[i]).fold(f64::INFINITY, f64::min);
+                    let hi = corners.iter().map(|p| p[i]).fold(f64::NEG_INFINITY, f64::max);
+                    min2 += lo.max(-hi).max(0.).powi(2);
+                    max2 += lo.abs().max(hi.abs()).powi(2);
+                }
+                if min2 >= ring.mouth.powi(2) || max2 <= ring.shaft.powi(2) {
+                    continue;
+                }
                 let mut low = f64::INFINITY;
                 let mut high = 0.0_f64;
                 let mut include = |t| -> Result<(), BrepError> {
