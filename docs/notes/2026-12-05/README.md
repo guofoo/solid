@@ -302,3 +302,20 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   hands back (Claude reviewer `a0c86893042737f2e`, worktree `reviewA`); the
   architect's merged-tree check of `kernel1` at `1a534f7c`; `edges2`, `delete4`, the
   viewport's guard.
+
+## State at 04:19: `picks` handed back; a test on `main` broken by the notes and repaired; `picks` in replay
+
+- **`picks` handed back at 04:16** (`picks-handback-3.md`), head `440c47eb`: F1 to F6
+  and the three routes repaired, 5,552 table cells, 34 of 34 demos, the app's 903
+  tests. It said "No" for one failing model test, **which was the architect's doing**:
+  nine of review R's files saved at 03:51 under `.solid` are not documents, and
+  `every_tracked_part_round_trips` walks every tracked `.solid`. Renamed on `main`
+  at 04:18, the test run there and passing. `main`'s model tests failed from 03:51
+  to 04:18 for that only.
+- **`picks`' replay started at 04:19**: reviewer Q (Claude `a0c86893042737f2e`, worktree
+  `reviewA` at `440c47eb`), from `review-q-replay-brief.md`.
+- Five of five: Codex `fillet2` (03:38), `holes6` (03:50); Claude `kernel1` on fault 5
+  (03:20; waiting on its own tests at 04:10), `measure` (03:52), `picks`' replay (04:19).
+- Waiting for a place, in order: `trim2`'s replay (Codex; prompt ready); the
+  architect's merged-tree check of `kernel1`; `edges2`, `delete4`, the viewport's
+  guard.
