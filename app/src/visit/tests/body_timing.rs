@@ -462,7 +462,7 @@ fn cell(
             assert_eq!(saved.inputs_of(id)[0].id, row, "{shown}");
             assert!(
                 shown.starts_with(&format!("{name}: ")) && shown.contains("holes cut"),
-                "{shown}"
+                "{shown} (build result: {:?})", app.s.failures.get(&id)
             );
         } else {
             assert!(
@@ -526,7 +526,8 @@ fn source_cells(source: Source) -> (usize, Vec<String>) {
                         first.get_or_insert_with(|| (result.bytes.clone(), result.receipt.clone()));
                     assert_eq!(
                         result.bytes, expected.0,
-                        "saved document changed with timing"
+                        "saved document changed with timing: {:?} versus {:?}",
+                        result.receipt, expected.1
                     );
                     assert_eq!(
                         result.receipt, expected.1,

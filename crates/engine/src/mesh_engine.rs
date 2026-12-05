@@ -477,7 +477,19 @@ impl Engine for MeshEngine {
         }
         let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
-            let mesh=self.build_named(solid,None,FIRST_ALLOWANCE,stop)?;
+            let mut answer = self.build_named(solid, None, self.first_allowance, stop);
+            // The display refines an unfinished measurement. Its command worker
+            // owes the same final answer before deciding a Hole row or its use.
+            let unfinished = match &answer {
+                Ok(mesh) => mesh.exact_given_up().is_some(),
+                Err(error) => error.gave_up_for_time(),
+            };
+            if self.preview_first && unfinished && !stop()
+                && solid.any_node(|s| matches!(s, Solid::Hole { .. } | Solid::Holes { .. }
+                    | Solid::SketchHoles(_) | Solid::RadialHole(_))) {
+                answer = self.build_named(solid, None, LAST_ALLOWANCE, stop);
+            }
+            let mesh = answer?;
             trace(&mesh,started);
             return Ok(mesh);
         }
@@ -969,6 +981,24 @@ fn positive(what: &str, value: f64) -> Result<(), BuildError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_command_waits_for_the_measurement_after_the_first_allowance_is_used() {
+        let hole = Solid::Hole {
+            solid: Box::new(Solid::Box { size: [20.; 3] }),
+            at: crate::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] },
+            shape: Default::default(), diameter: 3., depth: Some(4.),
+        };
+        let row = crate::Repeat {
+            operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
+            position: [0.; 3], rotation: [0.; 3], whole_body: false,
+        }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
+        let mut engine = MeshEngine::for_command();
+        engine.first_allowance = Duration::ZERO;
+        let answer = engine.build(&row).unwrap();
+        let count = answer.hole_counts.iter().find(|c| c.owner == 7).unwrap();
+        assert_eq!((count.cut, count.of), (1, 2));
+    }
 
     #[test]
     fn elapsed_time_and_cpu_exhaustion_give_distinct_final_answers() {
