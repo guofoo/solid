@@ -1,0 +1,33 @@
+PROFILE profile-step-0-absolute stock ('48000.048', True, "Copies failed. Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat. Showing Hole 2") seed ('47924.6', True, 'Selected Hole 2') pattern ('47924.6', True, "Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat.") ['Copies (failed)']
+profile-step-0-absolute pid 83645 exited 0
+PROFILE STL profile-step-0-absolute 0 Exported 1 body, without Copies (failed), mesh fallback for Copies (these surfaces may be coarser than 0.05 mm), 318 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/profile-step-0-absolute.stl
+ 
+PROFILE RAY profile-step-0-absolute -10.0 [0.0, 14.0]
+PROFILE RAY profile-step-0-absolute 10.0 [0.0, 20.000200271606445]
+PROFILE RAY profile-step-0-absolute 20.0 [0.0, 20.0]
+PROFILE profile-step-0-local stock ('48000.048', True, "Copies failed. Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat. Showing Hole 2") seed ('47924.6', True, 'Selected Hole 2') pattern ('47924.6', True, "Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat.") ['Copies (failed)']
+profile-step-0-local pid 83838 exited 0
+PROFILE STL profile-step-0-local 0 Exported 1 body, without Copies (failed), mesh fallback for Copies (these surfaces may be coarser than 0.05 mm), 318 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/profile-step-0-local.stl
+ 
+PROFILE RAY profile-step-0-local -10.0 [0.0, 14.0]
+PROFILE RAY profile-step-0-local 10.0 [0.0, 20.000200271606445]
+PROFILE RAY profile-step-0-local 20.0 [0.0, 20.0]
+PROFILE profile-step-0-root stock ('48000.048', True, "Copies failed. Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat. Showing Hole 2") seed ('47924.6', True, 'Selected Hole 2') pattern ('47924.6', True, "Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat.") ['Copies (failed)']
+profile-step-0-root pid 84035 exited 0
+PROFILE STL profile-step-0-root 0 Exported 1 body, without Copies (failed), mesh fallback for Copies (these surfaces may be coarser than 0.05 mm), 318 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/profile-step-0-root.stl
+ 
+PROFILE RAY profile-step-0-root -10.0 [0.0, 14.0]
+PROFILE RAY profile-step-0-root 10.0 [0.0, 20.000200271606445]
+PROFILE RAY profile-step-0-root 20.0 [0.0, 20.0]
+PROFILE profile-step-1000000-absolute stock ('48000.048', True, 'Selected Stock') seed ('47924.6', True, 'Selected Hole 2') pattern ('47849.3', True, 'Selected Copies') ['Copies']
+profile-step-1000000-absolute pid 84229 exited 0
+PROFILE STL profile-step-1000000-absolute 1  The model is too far from the origin for STL. Move it closer to the origin and export again.
+
+PROFILE profile-step-1000000-local stock ('48000.048', True, 'Selected Stock') seed ('47924.6', True, 'Selected Hole 2') pattern ('47849.3', True, 'Selected Copies') ['Copies']
+profile-step-1000000-local pid 84398 exited 0
+PROFILE STL profile-step-1000000-local 1  The model is too far from the origin for STL. Move it closer to the origin and export again.
+
+PROFILE profile-step-1000000-root stock ('48000.048', True, "Copies failed. Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat. Showing Hole 2") seed ('47924.6', True, 'Selected Hole 2') pattern ('47924.6', True, "Hole copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin. Move the seed hole, change the pattern, or delete the repeat.") ['Copies (failed)']
+profile-step-1000000-root pid 84596 exited 0
+PROFILE STL profile-step-1000000-root 1  The model is too far from the origin for STL. Move it closer to the origin and export again.
+

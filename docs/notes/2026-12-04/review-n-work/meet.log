@@ -1,0 +1,225 @@
+TOOL hole-normal Click a flat or cylindrical face to drill there, or pick a sketch with points
+FACE Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points
+BUILT Hole 2 Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points
+ROW Click a flat or cylindrical face to drill there, or pick a sketch with points
+FOUR hole-normal {'status': 'Click a flat or cylindrical face to drill there, or pick a sketch with points', 'lit': ['Hole 2'], 'properties': ['Hole 2']}
+DELETE Removed Hole 2. Hole 1 is the part's last feature now. Shift+Delete removes the whole part []
+SAVED hole-normal ['Plate', 'Hole 1']
+hole-normal pid 66423 exited 0
+TOOL hole-rolled Click a flat or cylindrical face to drill there, or pick a sketch with points
+FACE Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points
+BUILT Hole 2 Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points
+ROW Click a flat or cylindrical face to drill there, or pick a sketch with points
+FOUR hole-rolled {'status': 'Click a flat or cylindrical face to drill there, or pick a sketch with points', 'lit': ['Hole 2', 'Hole 1 (rolled back)'], 'properties': ['Hole 2']}
+DELETE Removed Hole 2. Plate stays in the part. Shift+Delete removes the whole part []
+SAVED hole-rolled ['Hole 1', 'Plate']
+hole-rolled pid 66580 exited 0
+REFUSED A hole on this round face is drilled from a point on a plane over it: press Plane for a plane over the face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch, then Hole. Click a flat or cylindrical face to drill there, or pick a sketch with points
+FOUR hole-refused {'status': 'Hole tool closed. Click a part or sketch to select it.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED hole-refused ['Ball']
+hole-refused pid 66626 exited 0
+OPEN LinearPattern-row-escape Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-row-escape Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-row-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-row-escape ['Plate', 'Hole 1']
+LinearPattern-row-escape pid 66678 exited 0
+OPEN LinearPattern-row-command Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-row-command Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-row-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-row-command ['Plate', 'Hole 1']
+LinearPattern-row-command pid 66767 exited 0
+OPEN LinearPattern-row-row Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-row-row Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-row-row {'status': 'Picked: 2 objects. Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['Plate', 'Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-row-row ['Plate', 'Hole 1']
+LinearPattern-row-row pid 66836 exited 0
+OPEN LinearPattern-row-empty Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-row-empty Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-row-empty {'status': 'Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-row-empty ['Plate', 'Hole 1']
+LinearPattern-row-empty pid 66879 exited 0
+OPEN LinearPattern-row-undo Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-row-undo Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-row-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-row-undo ['Plate', 'Hole 1']
+LinearPattern-row-undo pid 66929 exited 0
+OPEN LinearPattern-view-escape Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-view-escape Picked: the top of Plate. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-view-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-view-escape ['Plate', 'Hole 1']
+LinearPattern-view-escape pid 66967 exited 0
+OPEN LinearPattern-view-command Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-view-command Picked: the top of Plate. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-view-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-view-command ['Plate', 'Hole 1']
+LinearPattern-view-command pid 67011 exited 0
+OPEN LinearPattern-view-row Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-view-row Picked: the top of Plate. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-view-row {'status': 'Picked: 2 objects. Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['Plate'], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-view-row ['Plate', 'Hole 1']
+LinearPattern-view-row pid 67064 exited 0
+OPEN LinearPattern-view-empty Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-view-empty Picked: the top of Plate. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-view-empty {'status': 'Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['Plate'], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-view-empty ['Plate', 'Hole 1']
+LinearPattern-view-empty pid 67126 exited 0
+OPEN LinearPattern-view-undo Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.
+SEED LinearPattern-view-undo Picked: the top of Plate. Pick a direction edge, or press Return or Apply to use the default direction.
+FOUR LinearPattern-view-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED LinearPattern-view-undo ['Plate', 'Hole 1']
+LinearPattern-view-undo pid 67184 exited 0
+OPEN CircularPattern-row-escape Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-row-escape Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-row-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-row-escape ['Plate', 'Hole 1']
+CircularPattern-row-escape pid 67238 exited 0
+OPEN CircularPattern-row-command Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-row-command Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-row-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-row-command ['Plate', 'Hole 1']
+CircularPattern-row-command pid 67292 exited 0
+OPEN CircularPattern-row-row Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-row-row Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-row-row {'status': 'Picked: 2 objects. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.', 'lit': ['Plate', 'Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-row-row ['Plate', 'Hole 1']
+CircularPattern-row-row pid 67346 exited 0
+OPEN CircularPattern-row-empty Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-row-empty Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-row-empty {'status': 'Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.', 'lit': ['Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-row-empty ['Plate', 'Hole 1']
+CircularPattern-row-empty pid 67408 exited 0
+OPEN CircularPattern-row-undo Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-row-undo Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-row-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-row-undo ['Plate', 'Hole 1']
+CircularPattern-row-undo pid 67464 exited 0
+OPEN CircularPattern-view-escape Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-view-escape Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-view-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-view-escape ['Plate', 'Hole 1']
+CircularPattern-view-escape pid 67520 exited 0
+OPEN CircularPattern-view-command Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-view-command Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-view-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-view-command ['Plate', 'Hole 1']
+CircularPattern-view-command pid 67577 exited 0
+OPEN CircularPattern-view-row Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-view-row Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-view-row {'status': 'Picked: 2 objects. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.', 'lit': ['Plate', 'Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-view-row ['Plate', 'Hole 1']
+CircularPattern-view-row pid 67642 exited 0
+OPEN CircularPattern-view-empty Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-view-empty Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-view-empty {'status': 'Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.', 'lit': ['Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-view-empty ['Plate', 'Hole 1']
+CircularPattern-view-empty pid 67699 exited 0
+OPEN CircularPattern-view-undo Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.
+SEED CircularPattern-view-undo Picked: Hole 1. Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.
+FOUR CircularPattern-view-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED CircularPattern-view-undo ['Plate', 'Hole 1']
+CircularPattern-view-undo pid 67776 exited 0
+OPEN Mirror-row-escape Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-row-escape Picked: Hole 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-row-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-row-escape ['Plate', 'Hole 1']
+Mirror-row-escape pid 67885 exited 0
+OPEN Mirror-row-command Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-row-command Picked: Hole 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-row-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-row-command ['Plate', 'Hole 1']
+Mirror-row-command pid 67936 exited 0
+OPEN Mirror-row-row Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-row-row Picked: Hole 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-row-row {'status': 'Picked: 2 objects. Pick a reference plane or flat face to mirror across. Press Return or Apply.', 'lit': ['Plate', 'Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-row-row ['Plate', 'Hole 1']
+Mirror-row-row pid 67987 exited 0
+OPEN Mirror-row-empty Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-row-empty Picked: Hole 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-row-empty {'status': 'Pick a reference plane or flat face to mirror across. Press Return or Apply.', 'lit': ['Hole 1'], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-row-empty ['Plate', 'Hole 1']
+Mirror-row-empty pid 68051 exited 0
+OPEN Mirror-row-undo Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-row-undo Picked: Hole 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-row-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-row-undo ['Plate', 'Hole 1']
+Mirror-row-undo pid 68108 exited 0
+OPEN Mirror-view-escape Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-view-escape Picked: the top of Plate. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-view-escape {'status': 'Feature command cancelled', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-view-escape ['Plate', 'Hole 1']
+Mirror-view-escape pid 68164 exited 0
+OPEN Mirror-view-command Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-view-command Picked: the top of Plate. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-view-command {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-view-command ['Plate', 'Hole 1']
+Mirror-view-command pid 68237 exited 0
+OPEN Mirror-view-row Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-view-row Picked: the top of Plate. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-view-row {'status': 'Picked: 2 objects. Pick a reference plane or flat face to mirror across. Press Return or Apply.', 'lit': ['Plate'], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-view-row ['Plate', 'Hole 1']
+Mirror-view-row pid 68299 exited 0
+OPEN Mirror-view-empty Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-view-empty Picked: the top of Plate. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-view-empty {'status': 'Pick a reference plane or flat face to mirror across. Press Return or Apply.', 'lit': ['Plate'], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-view-empty ['Plate', 'Hole 1']
+Mirror-view-empty pid 68353 exited 0
+OPEN Mirror-view-undo Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.
+SEED Mirror-view-undo Picked: the top of Plate. Pick a reference plane or flat face to mirror across. Press Return or Apply.
+FOUR Mirror-view-undo {'status': 'Nothing to undo', 'lit': [], 'properties': []}
+DELETE Select something to delete []
+SAVED Mirror-view-undo ['Plate', 'Hole 1']
+Mirror-view-undo pid 68408 exited 0
+ROWS ['Shaded', 'Wireframe', 'Box', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Edit Sketch', 'Rib', 'Extrude', 'Extrude Cut', 'Revolve', 'Revolve Cut', 'Sweep', 'Loft', 'Fillet', 'Chamfer', 'Shell', 'Hole', 'Linear Pattern', 'Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'Part 1', 'Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)']
+PARTIAL Linear Pattern 1 (3 of 4 cut) 22303.54 ['#1cc static_text "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 11,789 814x22', '#135 static_text "3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 1083,174 227x39']
+FOUR partial-delete {'status': "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane", 'lit': ['Linear Pattern 1 (3 of 4 cut)'], 'properties': []}
+DELETE Removed Linear Pattern 1. Hole 1 is the part's last feature now. Shift+Delete removes the whole part []
+SAVED partial-delete ['Plate', 'Hole 1']
+partial-delete pid 68465 exited 0
+ROWS ['Wireframe', 'Box', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'Sketch Front', 'Sketch Top', 'Sketch Right', 'Sketch on Face', 'Edit Sketch', 'Rib', 'Extrude', 'Extrude Cut', 'Revolve', 'Revolve Cut', 'Sweep', 'Loft', 'Fillet', 'Chamfer', 'Shell', 'Hole', 'Linear Pattern', 'Circular Pattern', 'Mirror', 'Union', 'Cut', 'Intersect', 'Plane', 'Roll Back', 'Part 1', 'Plate', 'Hole 1', 'Linear Pattern 1 (failed)', 'Fillet 1']
+partial-edges pid 68572 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 56, in partial
+    w.settled();print('ROWS',w.buttons()[-35:]);print('PARTIAL',w.pressp('Linear Pattern 1'),w.exact(),w.texts('cut','copies'))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 82, in exact
+    return self.until(desc, ok)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 31, in until
+    v = fn()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 79, in ok
+    t = self.ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 26, in ui
+    def ui(self): return self.rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 24, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui',), '', 'solid-remote: 68572: no running makepad-remote endpoint `68572`\n')

@@ -1,0 +1,56 @@
+ROW First Selected First
+BEFORE context-normal-delete {'status': 'Selected First', 'lit': ['First'], 'properties': ['First']}
+MENU Second 1 147 277 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-normal-delete {'status': 'Deleted Second', 'lit': [], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-normal-delete.solid [(1, 'First'), (3, 'Third')]
+context-normal-delete pid 85346 exited 0
+ROW First Selected First
+BEFORE context-normal-escape {'status': 'Selected First', 'lit': ['First'], 'properties': ['First']}
+MENU Second 1 147 277 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-normal-escape {'status': 'Deleted First', 'lit': [], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-normal-escape.solid [(2, 'Second'), (3, 'Third')]
+context-normal-escape pid 85484 exited 0
+ROW First Selected First
+BEFORE context-Plane-delete {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': ['First'], 'properties': []}
+MENU Second 1 147 317 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-Plane-delete {'status': 'Deleted Second', 'lit': [], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-Plane-delete.solid [(1, 'First'), (3, 'Third')]
+context-Plane-delete pid 85648 exited 0
+ROW First Selected First
+BEFORE context-Plane-escape {'status': 'Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.', 'lit': ['First'], 'properties': []}
+MENU Second 1 147 317 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-Plane-escape {'status': 'Deleted First', 'lit': [], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-Plane-escape.solid [(2, 'Second'), (3, 'Third')]
+context-Plane-escape pid 85792 exited 0
+ROW First Picked: First. Pick a direction edge, or press Return or Apply to use the default direction.
+BEFORE context-LinearPattern-delete {'status': 'Picked: First. Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['First'], 'properties': []}
+MENU Second 1 147 277 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-LinearPattern-delete {'status': 'Picked: 2 objects. Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['First', 'Second'], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-LinearPattern-delete.solid [(1, 'First'), (2, 'Second'), (3, 'Third')]
+context-LinearPattern-delete pid 85910 exited 0
+ROW First Picked: First. Pick a direction edge, or press Return or Apply to use the default direction.
+BEFORE context-LinearPattern-escape {'status': 'Picked: First. Pick a direction edge, or press Return or Apply to use the default direction.', 'lit': ['First'], 'properties': []}
+MENU Second 1 147 277 ['Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-LinearPattern-escape {'status': 'Select something to delete', 'lit': [], 'properties': []} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-LinearPattern-escape.solid [(1, 'First'), (2, 'Second'), (3, 'Third')]
+context-LinearPattern-escape pid 86035 exited 0
+ROW Fillet 1 Selected Fillet 1
+BEFORE context-Edges-delete {'status': 'Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'lit': ['Fillet 1'], 'properties': []}
+MENU Hole 1 1 147 247 ['Suppress', 'Roll Back', 'Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-Edges-delete {'status': 'Nothing is deleted yet: answer Delete 2 or Cancel above', 'lit': ['Hole 1', 'Linear Pattern 1 (3 of 4 cut)'], 'properties': []} ['Delete 2']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-Edges-delete.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1'), (4, 'Fillet 1')]
+context-Edges-delete pid 86156 exited 0
+ROW Fillet 1 Selected Fillet 1
+BEFORE context-Edges-escape {'status': 'Fillet 1: 2 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was', 'lit': ['Fillet 1'], 'properties': []}
+MENU Hole 1 1 147 247 ['Suppress', 'Roll Back', 'Delete', 'Rename', 'Hide', 'Rebuild']
+AFTER context-Edges-escape {'status': "Removed Fillet 1. Linear Pattern 1 is the part's last feature now. Shift+Delete removes the whole part", 'lit': ['Linear Pattern 1 (3 of 4 cut)'], 'properties': ['Linear Pattern 1']} []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-Edges-escape.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1')]
+context-Edges-escape pid 86673 exited 0
+ROW Hole 1 Selected Hole 1
+MENU Fillet 1 1 147 307 ['Edit Edges', 'Suppress', 'Roll Back', 'Delete', 'Rename', 'Hide', 'Rebuild']
+TOOL Fillet 1: 2 edges. Checking its edges on the exact body; click when the part is drawn exactly
+ROW Hole 1 Selected Hole 1
+SELECT {'status': 'Selected Hole 1', 'lit': ['Hole 1'], 'properties': ['Hole 1']}
+DELETE Nothing is deleted yet: answer Delete 2 or Cancel above ['Delete 2']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/context-start-edges.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1'), (4, 'Fillet 1')]
+context-start-edges pid 87144 exited 0
