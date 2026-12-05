@@ -317,6 +317,9 @@ impl ReferenceSketch {
     ) -> Result<(HashMap<u32, P2>, HashMap<CurveId, (ProjectedCurve, &'a str)>), BuildError> {
         let mut pinned: HashMap<u32, P2> = HashMap::new();
         let mut projections = HashMap::new();
+        // Each held curve's points (and a circle's radius) as read from its source, and whether
+        // that radius moved by more than the tolerance.
+        let mut readings: Vec<(CurveId, Vec<u32>, Option<f64>, bool)> = Vec::new();
         for (curve, first, name) in &self.curves {
             let source = self.sources.iter().find(|r| r.0 == *curve).map(|r| r.1);
             let mut matches = edges.iter().filter(|e| e.source == source)
@@ -370,12 +373,11 @@ impl ReferenceSketch {
                 (Curve::Line { a, b }, Some(ProjectedCurve::Line { a: p, b: q })) => {
                     pin(a, p)?;
                     pin(b, q)?;
+                    readings.push((*curve, vec![a, b], None, false));
                 }
                 (Curve::Circle { center, radius: stored }, Some(ProjectedCurve::Circle { center: p, radius })) => {
                     pin(center, p)?;
-                    if replacing == Some(*curve) || (radius - stored).abs() > crate::SMALLEST_LENGTH {
-                        *model = Curve::Circle { center, radius };
-                    }
+                    readings.push((*curve, vec![center], Some(radius), (radius - stored).abs() > crate::SMALLEST_LENGTH));
                 }
                 (
                     Curve::Arc {
@@ -391,6 +393,7 @@ impl ReferenceSketch {
                     pin(center, p)?;
                     pin(start, a)?;
                     pin(end, b)?;
+                    readings.push((*curve, vec![center, start, end], None, false));
                     *model = Curve::Arc {
                         center,
                         start,
@@ -406,11 +409,39 @@ impl ReferenceSketch {
                 }
             }
         }
-        for (id, p) in &mut g.points {
-            if let Some(q) = pinned.get(id) {
-                if replacing.is_some() || (p[0] - q[0]).hypot(p[1] - q[1]) > crate::SMALLEST_LENGTH {
-                    *p = *q;
+        // A reference is refreshed whole or not at all (N-119): when any of a held curve's numbers
+        // moved by more than the tolerance, it takes every number of this one reading of its
+        // source, and so does each held curve that shares a point with it.
+        let moved = |g: &SketchGeometry, id: u32| {
+            g.points.iter().find(|r| r.0 == id).is_some_and(|r| {
+                pinned.get(&id).is_some_and(|q| (r.1[0] - q[0]).hypot(r.1[1] - q[1]) > crate::SMALLEST_LENGTH)
+            })
+        };
+        let mut refresh: Vec<bool> = readings.iter().map(|(_, points, _, radius_moved)| {
+            replacing.is_some() || *radius_moved || points.iter().any(|&p| moved(g, p))
+        }).collect();
+        loop {
+            let taken: HashSet<u32> = readings.iter().zip(&refresh).filter(|r| *r.1).flat_map(|r| r.0 .1.iter().copied()).collect();
+            let mut grew = false;
+            for (reading, refreshed) in readings.iter().zip(&mut refresh) {
+                if !*refreshed && reading.1.iter().any(|p| taken.contains(p)) {
+                    *refreshed = true;
+                    grew = true;
                 }
+            }
+            if !grew { break; }
+        }
+        let taken: HashSet<u32> = readings.iter().zip(&refresh).filter(|r| *r.1).flat_map(|r| r.0 .1.iter().copied()).collect();
+        for (id, p) in &mut g.points {
+            if let (true, Some(q)) = (taken.contains(id), pinned.get(id)) {
+                *p = *q;
+            }
+        }
+        for ((curve, _, radius, _), _) in readings.iter().zip(&refresh).filter(|r| *r.1) {
+            if let (Some(radius), Some((_, Curve::Circle { radius: stored, .. }))) =
+                (radius, g.curves.iter_mut().find(|(id, _)| id == curve))
+            {
+                *stored = *radius;
             }
         }
         Ok((pinned, projections))
@@ -483,6 +514,38 @@ mod measurements {
         assert_eq!(&carried.points[2..7], &[(3, [-15., 16.]), (4, [15., 16.]), (5, [15., 36.]), (6, [-15., 36.]), (7, [0., 36.])]);
         let area = |pose| crate::sketch_mesh(&recipe.profile(pose).unwrap(), crate::Plane::Xy).unwrap().area;
         assert!((area(&g) - area(&carried)).abs() < 1e-9);
+    }
+
+    /// N-119: a held arc whose ends moved and whose centre moved by less than the tolerance takes
+    /// all three from the one reading of its source; it used to keep its old centre, leaving its
+    /// two radii unequal. The boss tied to that centre (and to no fixed point) follows it exactly.
+    #[test]
+    fn a_held_arc_is_refreshed_whole_or_not_at_all() {
+        let g = SketchGeometry {
+            origin: None,
+            points: vec![(1, [0., 0.]), (2, [10., 0.]), (3, [0., 10.]), (4, [0., 0.])],
+            curves: vec![(1, Curve::Arc { center: 1, start: 2, end: 3, clockwise: false }),
+                         (2, Curve::Circle { center: 4, radius: 5. })],
+            constraints: vec![(1, Constraint::Coincident(4, 1)), (2, Constraint::Diameter(2, 10.))],
+        };
+        let name = PickName::new(vec![crate::SurfaceName {
+            item: 1, role: "side".into(), curve: Some(1), parents: vec![],
+        }], "the web's end".into());
+        let recipe = ReferenceSketch { geometry: g.clone(), origin: None, curves: vec![(1, Some(2), name.clone())],
+            sources: vec![], outlines: vec![vec![2]], dimensions: vec![], axis: None, path: None };
+        let edge = |center: P2, r: f64| {
+            let (start, end) = ([center[0] + r, center[1]], [center[0], center[1] + r]);
+            ProjectedEdge { name: name.clone(), curve: Some(ProjectedCurve::Arc { center, start, end, clockwise: false }),
+                source: None, seen_edge_on: false, boundary: true, unique: true, depth: [0.; 2], faces: [0; 2],
+                corner_faces: Default::default(), trace: std::sync::Arc::new([start, end]) }
+        };
+        let near = [3e-8, -2e-8];
+        let moved = recipe.evaluate(&[edge(near, 12.)]).unwrap();
+        let at = |id| moved.points.iter().find(|r| r.0 == id).unwrap().1;
+        assert_eq!([at(1), at(2), at(3)], [near, [near[0] + 12., near[1]], [near[0], near[1] + 12.]]);
+        assert_eq!(at(4), near, "the boss sits on the held centre's own numbers");
+        // A reading within the tolerance everywhere changes nothing.
+        assert_eq!(recipe.evaluate(&[edge(near, 10.)]).unwrap().points, g.points);
     }
 
     #[test]
