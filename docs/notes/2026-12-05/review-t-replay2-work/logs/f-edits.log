@@ -1,0 +1,83 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: function `state` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:9:4
+  |
+9 | fn state(d:&Document,s:u64)->String{let g=d.sketch_geometry(s).unwrap();let t=d.sketch_state(s).unwrap();format!("DOF {} red {:?} poi...
+  |    ^^^^^
+
+warning: `solid-model` (test "review_f") generated 6 warnings (run `cargo fix --test "review_f" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.66s
+     Running tests/review_f.rs (target/release/build/solid-model/4c4bbd6663f47bc6/out/review_f-4c4bbd6663f47bc6)
+
+running 4 tests
+test copies ... COPY mirror=false created=Ok([3, 4])
+METRIC copies initial gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, TranslationX(1, 5, 42.0)), (7, TranslationY(1, 5, 0.0)), (8, TranslationX(3, 6, 42.0)), (9, TranslationY(3, 6, 0.0)), (10, TranslationX(4, 7, 42.0)), (11, TranslationY(4, 7, 0.0)), (12, Equal(1, 3))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+RESIZE Ok(())
+METRIC copies resized gap=1.0749801049314556e-10 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 12.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, TranslationX(1, 5, 42.0)), (7, TranslationY(1, 5, 0.0)), (8, TranslationX(3, 6, 42.0)), (9, TranslationY(3, 6, 0.0)), (10, TranslationX(4, 7, 42.0)), (11, TranslationY(4, 7, 0.0)), (12, Equal(1, 3))] contact=[2.7721439235256957, 5.3212045693197645] tip=[21.602108866166773, -4.488486491391528]
+COPY mirror=true created=Err("A picked curve would coincide with its copy.")
+METRIC copies initial gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, Fix(5)), (7, Fix(6))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+RESIZE Ok(())
+METRIC copies resized gap=1.0749801049314556e-10 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 12.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, Fix(5)), (7, Fix(6))] contact=[2.772143924533296, 5.321204568794844] tip=[21.602108861236168, -4.488486493356127]
+ok
+test drag_and_zero ... DRAG requested [6.0, 4.0] Ok(())
+METRIC drag gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3))] contact=[8.320502943378438, 5.547001962252291] tip=[8.366765683575913, 5.477607851956078]
+DRAG requested [17.0, -5.0] Ok(())
+METRIC drag gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3))] contact=[9.593655015712706, -2.8216632399155017] tip=[9.90817281005558, -1.7523027391497255]
+zero setup 5 Ok(6) Ok(7)
+set zero Ok(())
+METRIC typed zero gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, PointOn(5, 1)), (7, Distance(3, 5, 0.0))] contact=[8.0, 6.0] tip=[18.7933615628039, -8.391148750405199]
+remove Point on true ["Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds Point 3 on Circle 1 now. The curves stay tangent"]
+METRIC zero after gap=0e0 dof=3 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1)), (6, PointOn(5, 1)), (7, Distance(3, 5, 0.0))] contact=[8.0, 6.0] tip=[18.7933615628039, -8.391148750405199]
+ok
+test merge_with_coincident ... COINCIDENT Ok(6)
+OTHER HOLD Err("The relation is redundant. The sketch already holds it.")
+REMOVED true ["Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds Point 3 on Circle 1 now. The curves stay tangent"]
+METRIC coincident gap=0e0 dof=3 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1)), (6, Coincident(5, 3))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+ok
+test persistence_and_feature ... body 2
+removed=true note=["Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds Point 3 on Circle 1 now. The curves stay tangent"]
+METRIC after built gap=0e0 dof=3 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+undo true bytes=true
+METRIC undo gap=0e0 dof=2 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+redo true bytes=true
+METRIC redo gap=0e0 dof=3 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1))] contact=[6.0, 8.0] tip=[22.0, -4.0]
+reopen bytes=true resize=Ok(()) body=true
+METRIC reopen after resize gap=-6.673861463468711e-11 dof=3 redundant=[] constraints=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 12.0)), (5, Tangent(2, 1))] contact=[3.6474282696911144, 4.8991669698870846] tip=[21.997413065102, -4.005408981870261]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+

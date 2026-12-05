@@ -1,0 +1,23 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized + debuginfo] target(s) in 57.87s
+     Running tests/reviewer_corpus.rs (target/release/build/solid-model/406cfe3dbac261eb/out/reviewer_corpus-406cfe3dbac261eb)
+
+running 1 test
+COMPARED 0 additional-angle-true-before.solid
+COMPARED 1 additional-angle-triangle-before.solid
+COMPARED 2 additional-weld-input.solid
+COMPARED 3 additional-both-collinear-true.solid
+COMPARED 4 additional-both-parallel-true.solid
+COMPARED 5 additional-h-round-true.solid
+COMPARED 6 additional-h-round-false.solid
+COMPARED 7 additional-angle-body-before.solid
+COMPARED 8 additional-line-main-plain-input.solid
+COMPARED 9 additional-f-extruded-converted.solid
+COMPARED 10 additional-f-zero-after.solid
+COMPARED 11 additional-ring-copy-after.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.35s
+

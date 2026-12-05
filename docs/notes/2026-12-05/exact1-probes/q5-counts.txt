@@ -1,0 +1,16 @@
+all: 1865 equalities, 321 stored as two different numbers
+Coincident.x: 85, two numbers 17
+Coincident.y: 85, two numbers 14
+Diameter(arc): 7, two numbers 0
+Diameter(circle): 58, two numbers 7
+Equal.length: 24, two numbers 3
+Equal.radius: 217, two numbers 10
+Horizontal.y: 388, two numbers 38
+Length(axis-aligned): 166, two numbers 5 (and 32 fillet-corner lengths left out)
+Length(slanted): 34, two numbers 22
+Radius(arc): 55, two numbers 23
+Radius(circle): 2, two numbers 0
+TranslationX: 216, two numbers 69
+TranslationY: 216, two numbers 69
+Vertical.x: 309, two numbers 44
+VerticalPoints.x: 3, two numbers 0

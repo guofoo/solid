@@ -1,0 +1,3 @@
+#1cc static_text "Removed Point on: Point 3, Circle 1. Sketch 1 has 3 degrees of freedom left. Point 3 can still move. Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds Point 3 on Circle 1 now. The curves stay tangent" 11,789 1272x22
+#128 static_text "Under-constrained: 3 degrees of freedom. The outline is open at 2 points" 1083,208 224x60
+#180 static_text "1 closed outline, area 314.159 mm2" 1083,416 217x19

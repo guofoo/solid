@@ -1,0 +1,11 @@
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r15.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.03.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.06.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.09.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.125.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.25.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.375.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.5.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r17.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/../reviewU/kernel/boss-r18.solid
+/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid

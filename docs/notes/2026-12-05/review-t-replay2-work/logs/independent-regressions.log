@@ -1,0 +1,56 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.10s
+     Running tests/review_merge_regressions.rs (target/release/build/solid-model/b73cb91043fb8f74/out/review_merge_regressions-b73cb91043fb8f74)
+
+running 5 tests
+test replacing_one_hold_cannot_save_a_false_tangent ... FAILED
+test shared_point_renumbering_keeps_the_named_tangent ... FAILED
+test trimming_outside_the_triangle_preserves_its_base ... FAILED
+test whole_trim_keeps_independent_survivors_as_free_as_delete ... FAILED
+test zero_distance_and_coincident_report_the_same_freedom ... FAILED
+
+failures:
+
+---- replacing_one_hold_cannot_save_a_false_tangent stdout ----
+
+thread 'replacing_one_hold_cannot_save_a_false_tangent' (37153937) panicked at crates/model/tests/review_merge_regressions.rs:23:5:
+assertion `left == right` failed: reopening an explicit Save changed the relation or the sketch
+  left: "{\n  \"format\": \"solid-document\",\n  \"version\": 23,\n  \"units\": \"mm\",\n  \"next_id\": 3,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Box 1\",\n      \"shape\": {\"type\": \"box\", \"width\": 2.0, \"height\": 10.0, \"depth\": 60.0},\n      \"position\": [0.0, 5.0, 0.0],\n      \"rotation\": [0.0, 0.0, 0.0],\n      \"color\": [138, 160, 186],\n      \"visible\": true\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Sketch 1\",\n      \"pick_names\": [{\"faces\":[{\"item\":1,\"role\":\"top\"}],\"description\":\"the top of Box 1\",\"curve_labels\":[null]},{\"faces\":[{\"item\":1,\"role\":\"right\"},{\"item\":1,\"role\":\"top\"}],\"description\":\"Box 1 edge (right / top)\",\"curve_labels\":[null,null]},{\"faces\":[{\"item\":1,\"role\":\"left\"},{\"item\":1,\"role\":\"top\"}],\"description\":\"Box 1 edge (left / top)\",\"curve_labels\":[null,null]}],\n      \"sketch\": {\"plane\": \"xz\", \"part_curves\":[[1,1],[3,5]], \"support\":{\"body\":1,\"origin\":[0.0, 5.0, 0.0],\"u\":[1.0, 0.0, 0.0],\"normal\":[0.0, 1.0, 0.0],\"separate\":false}, \"next_ids\": [7, 4, 5], \"points\": [{\"id\": 1, \"at\": [1.0, 30.0]}, {\"id\": 2, \"at\": [1.0, -30.0]}, {\"id\": 3, \"at\": [-2.0000000000879963, 2.035373337059534]}, {\"id\": 4, \"at\": [-1.000000000008098, -0.7930537877216302]}, {\"id\": 5, \"at\": [-1.0, -30.0]}, {\"id\": 6, \"at\": [-1.0, 30.0]}], \"curves\": [{\"id\": 1, \"number\": 1, \"type\": \"line\", \"a\": 1, \"b\": 2, \"construction\": true}, {\"id\": 2, \"number\": 1, \"type\": \"circle\", \"center\": 3, \"radius\": 3.0000000000502127}, {\"id\": 3, \"number\": 2, \"type\": \"line\", \"a\": 5, \"b\": 6, \"construction\": true}], \"constraints\": [{\"id\": 1, \"type\": \"point_on\", \"point\": 4, \"curve\": 3}, {\"id\": 2, \"type\": \"point_on\", \"point\": 4, \"curve\": 2}, {\"id\": 3, \"type\": \"tangent\", \"a\": 1, \"b\": 2}, {\"id\": 4, \"number\": 1, \"type\": \"diameter\", \"curve\": 2, \"value\": 6.0}], \"outlines\": [{\"id\": 1, \"curves\": [2]}]},\n      \"position\": [0.0, 10.0, 0.0],\n      \"rotation\": [0.0, -0.0, 0.0],\n      \"color\": [204, 176, 136],\n      \"visible\": true\n    }\n  ]\n}\n"
+ right: "{\n  \"format\": \"solid-document\",\n  \"version\": 43,\n  \"units\": \"mm\",\n  \"next_id\": 3,\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Box 1\",\n      \"shape\": {\"type\": \"box\", \"width\": 2.0, \"height\": 10.0, \"depth\": 60.0},\n      \"position\": [0.0, 5.0, 0.0],\n      \"rotation\": [0.0, 0.0, 0.0],\n      \"color\": [138, 160, 186],\n      \"visible\": true\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Sketch 1\",\n      \"pick_names\": [{\"faces\":[{\"item\":1,\"role\":\"top\"}],\"description\":\"the top of Box 1\",\"curve_labels\":[null]},{\"faces\":[{\"item\":1,\"role\":\"right\"},{\"item\":1,\"role\":\"top\"}],\"description\":\"Box 1 edge (right / top)\",\"curve_labels\":[null,null]},{\"faces\":[{\"item\":1,\"role\":\"left\"},{\"item\":1,\"role\":\"top\"}],\"description\":\"Box 1 edge (left / top)\",\"curve_labels\":[null,null]}],\n      \"sketch\": {\"plane\": \"xz\", \"part_curves\":[[1,1],[3,5]], \"support\":{\"body\":1,\"origin\":[0.0, 5.0, 0.0],\"u\":[1.0, 0.0, 0.0],\"normal\":[0.0, 1.0, 0.0],\"separate\":false}, \"next_ids\": [7, 4, 5], \"points\": [{\"id\": 1, \"at\": [1.0, 30.0]}, {\"id\": 2, \"at\": [1.0, -30.0]}, {\"id\": 3, \"at\": [-4.0, -2.7755853558430255e-26]}, {\"id\": 4, \"at\": [-1.0, -2.775585356679949e-26]}, {\"id\": 5, \"at\": [-1.0, -30.0]}, {\"id\": 6, \"at\": [-1.0, 30.0]}], \"curves\": [{\"id\": 1, \"number\": 1, \"type\": \"line\", \"a\": 1, \"b\": 2, \"construction\": true}, {\"id\": 2, \"number\": 1, \"type\": \"circle\", \"center\": 3, \"radius\": 3.0}, {\"id\": 3, \"number\": 2, \"type\": \"line\", \"a\": 5, \"b\": 6, \"construction\": true}], \"constraints\": [{\"id\": 1, \"type\": \"point_on\", \"point\": 4, \"curve\": 3}, {\"id\": 2, \"type\": \"point_on\", \"point\": 4, \"curve\": 2}, {\"id\": 3, \"type\": \"tangent_at\", \"a\": 1, \"b\": 2, \"point\": 4}, {\"id\": 4, \"number\": 1, \"type\": \"diameter\", \"curve\": 2, \"value\": 6.0}], \"outlines\": [{\"id\": 1, \"curves\": [2]}]},\n      \"position\": [0.0, 10.0, 0.0],\n      \"rotation\": [0.0, -0.0, 0.0],\n      \"color\": [204, 176, 136],\n      \"visible\": true\n    }\n  ]\n}\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- shared_point_renumbering_keeps_the_named_tangent stdout ----
+
+thread 'shared_point_renumbering_keeps_the_named_tangent' (37153940) panicked at crates/model/tests/review_merge_regressions.rs:53:5:
+[(1, PointOn(2, 2)), (2, Tangent(3, 2))]
+
+---- trimming_outside_the_triangle_preserves_its_base stdout ----
+
+thread 'trimming_outside_the_triangle_preserves_its_base' (37153941) panicked at crates/model/tests/review_merge_regressions.rs:34:5:
+triangle's unclicked base is 90.43643960435341 mm
+
+---- whole_trim_keeps_independent_survivors_as_free_as_delete stdout ----
+
+thread 'whole_trim_keeps_independent_survivors_as_free_as_delete' (37153942) panicked at crates/model/tests/review_merge_regressions.rs:43:5:
+assertion `left == right` failed
+  left: 6
+ right: 8
+
+---- zero_distance_and_coincident_report_the_same_freedom stdout ----
+
+thread 'zero_distance_and_coincident_report_the_same_freedom' (37153943) panicked at crates/model/tests/review_merge_regressions.rs:63:5:
+assertion `left == right` failed
+  left: 3
+ right: 2
+
+
+failures:
+    replacing_one_hold_cannot_save_a_false_tangent
+    shared_point_renumbering_keeps_the_named_tangent
+    trimming_outside_the_triangle_preserves_its_base
+    whole_trim_keeps_independent_survivors_as_free_as_delete
+    zero_distance_and_coincident_report_the_same_freedom
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `-p solid-model --test review_merge_regressions`

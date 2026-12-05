@@ -1,0 +1,5 @@
+#1cc static_text "Pick: click an outline to edit it" 11,789 183x22
+#128 static_text "Under-constrained: 3 degrees of freedom. The outline is open at 2 points" 1083,208 224x60
+#180 static_text "1 closed outline, area 314.159 mm2" 1083,472 217x19
+{"ok":1}
+quit confirmed for 96622

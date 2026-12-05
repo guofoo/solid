@@ -1,0 +1,110 @@
+== copy/docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid
+  Sketch 1 point 1: stored (1.638682406389087e-11, -5.631011340439422e-20) closed (0.0, 0.0) diff (1.639e-11, -5.631e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000001857, 1.4712565247113171e-19) closed (100.0, 0.0) diff (1.857e-11, 1.471e-19)
+  Sketch 1 point 6: stored (1.4399999995032773, 17.942307544021745) closed (1.44, 17.94230754390304) diff (-4.967e-10, 1.187e-10)
+  Sketch 1 point 7: stored (100.80000000002264, 9.967948635526618) closed (100.8, 9.96794863550169) diff (2.264e-11, 2.493e-11)
+  Sketch 1 point 8: stored (100.80000000002264, -9.967948635526616) closed (100.8, -9.96794863550169) diff (2.264e-11, -2.493e-11)
+  Sketch 1 point 9: stored (1.4399999995032773, -17.942307544021745) closed (1.44, -17.94230754390304) diff (-4.967e-10, -1.187e-10)
+  Sketch 1 worst coordinate off its closed form: 4.967e-10
+  Sketch 2 boss centre [-1.815413791517173e-11, 2.4150240834908132e-11] (closed form (0, 0)); radius 18.0
+== ../reviewU/kernel/boss-r15.solid
+  Sketch 1 point 1: stored (3.064297263366656e-11, 3.690376408798526e-12) closed (0.0, 0.0) diff (3.064e-11, 3.690e-12)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000002171, -2.334442324095308e-16) closed (100.0, 0.0) diff (2.171e-11, -2.334e-16)
+  Sketch 1 point 6: stored (0.7500000000047826, 14.98123826659169) closed (0.75, 14.981238266578634) diff (4.783e-12, 1.306e-11)
+  Sketch 1 point 7: stored (100.50000000001069, 9.987492177726024) closed (100.5, 9.987492177719089) diff (1.069e-11, 6.935e-12)
+  Sketch 1 point 8: stored (100.50000000001019, -9.987492177726049) closed (100.5, -9.987492177719089) diff (1.019e-11, -6.960e-12)
+  Sketch 1 point 9: stored (0.7500000000040459, -14.981238266586807) closed (0.75, -14.981238266578634) diff (4.046e-12, -8.173e-12)
+  Sketch 1 worst coordinate off its closed form: 3.064e-11
+  Sketch 2 boss centre [0.0, 0.0] (closed form (0, 0)); radius 15.0
+== ../reviewU/kernel/boss-r17.03.solid
+  Sketch 1 point 1: stored (3.4006685288519344e-12, -1.888246543305424e-21) closed (0.0, 0.0) diff (3.401e-12, -1.888e-21)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.0000000000039, -5.070948027195081e-20) closed (100.0, 0.0) diff (3.900e-12, -5.071e-20)
+  Sketch 1 point 6: stored (1.1972089999798687, 16.98786598165508) closed (1.197209, 16.987865981644635) diff (-2.013e-11, 1.045e-11)
+  Sketch 1 point 7: stored (100.70300000000479, 9.975258944008404) closed (100.703, 9.975258944007418) diff (4.790e-12, 9.854e-13)
+  Sketch 1 point 8: stored (100.70300000000479, -9.975258944008404) closed (100.703, -9.975258944007418) diff (4.790e-12, -9.854e-13)
+  Sketch 1 point 9: stored (1.197208999979869, -16.98786598165508) closed (1.197209, -16.987865981644635) diff (-2.013e-11, -1.045e-11)
+  Sketch 1 worst coordinate off its closed form: 2.013e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.03
+== ../reviewU/kernel/boss-r17.06.solid
+  Sketch 1 point 1: stored (3.608066919373468e-12, 9.440819126220843e-21) closed (0.0, 0.0) diff (3.608e-12, 9.441e-21)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000412, -8.242027623478368e-20) closed (100.0, 0.0) diff (4.120e-12, -8.242e-20)
+  Sketch 1 point 6: stored (1.2044359999771128, 17.01743029726548) closed (1.204436, 17.017430297254165) diff (-2.289e-11, 1.131e-11)
+  Sketch 1 point 7: stored (100.70600000000508, 9.975047067559249) closed (100.706, 9.975047067558128) diff (5.080e-12, 1.121e-12)
+  Sketch 1 point 8: stored (100.70600000000508, -9.975047067559249) closed (100.706, -9.975047067558128) diff (5.080e-12, -1.121e-12)
+  Sketch 1 point 9: stored (1.204435999977114, -17.017430297265484) closed (1.204436, -17.017430297254165) diff (-2.289e-11, -1.132e-11)
+  Sketch 1 worst coordinate off its closed form: 2.289e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.06
+== ../reviewU/kernel/boss-r17.09.solid
+  Sketch 1 point 1: stored (3.8247879645766534e-12, 6.264445574017217e-21) closed (0.0, 0.0) diff (3.825e-12, 6.264e-21)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000436, -5.563285927786643e-20) closed (100.0, 0.0) diff (4.360e-12, -5.563e-20)
+  Sketch 1 point 6: stored (1.2116809999740554, 17.046991791945494) closed (1.211681, 17.046991791933234) diff (-2.594e-11, 1.226e-11)
+  Sketch 1 point 7: stored (100.70900000000537, 9.974834284339034) closed (100.709, 9.97483428433776) diff (5.370e-12, 1.274e-12)
+  Sketch 1 point 8: stored (100.70900000000537, -9.974834284339034) closed (100.709, -9.97483428433776) diff (5.370e-12, -1.274e-12)
+  Sketch 1 point 9: stored (1.2116809999740554, -17.046991791945494) closed (1.211681, -17.046991791933234) diff (-2.594e-11, -1.226e-11)
+  Sketch 1 worst coordinate off its closed form: 2.594e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.09
+== ../reviewU/kernel/boss-r17.125.solid
+  Sketch 1 point 1: stored (4.089778811970516e-12, -1.417022427849278e-20) closed (0.0, 0.0) diff (4.090e-12, -1.417e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000466, 3.632778726985885e-19) closed (100.0, 0.0) diff (4.660e-12, 3.633e-19)
+  Sketch 1 point 6: stored (1.2201562499700684, 17.081476626042775) closed (1.22015625, 17.081476626029318) diff (-2.993e-11, 1.346e-11)
+  Sketch 1 point 7: stored (100.71250000000575, 9.974584891113484) closed (100.7125, 9.974584891112011) diff (5.750e-12, 1.473e-12)
+  Sketch 1 point 8: stored (100.71250000000575, -9.974584891113484) closed (100.7125, -9.974584891112011) diff (5.750e-12, -1.473e-12)
+  Sketch 1 point 9: stored (1.2201562499700687, -17.081476626042775) closed (1.22015625, -17.081476626029318) diff (-2.993e-11, -1.346e-11)
+  Sketch 1 worst coordinate off its closed form: 2.993e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.125
+== ../reviewU/kernel/boss-r17.25.solid
+  Sketch 1 point 1: stored (5.149606916831761e-12, -2.909917997384982e-20) closed (0.0, 0.0) diff (5.150e-12, -2.910e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000587, 3.859889435968444e-19) closed (100.0, 0.0) diff (5.870e-12, 3.860e-19)
+  Sketch 1 point 6: stored (1.2506249999514212, 17.20460511345779) closed (1.250625, 17.204605113439104) diff (-4.858e-11, 1.868e-11)
+  Sketch 1 point 7: stored (100.72500000000721, 9.973684123735218) closed (100.725, 9.973684123732815) diff (7.210e-12, 2.403e-12)
+  Sketch 1 point 8: stored (100.72500000000721, -9.973684123735218) closed (100.725, -9.973684123732815) diff (7.210e-12, -2.403e-12)
+  Sketch 1 point 9: stored (1.2506249999514212, -17.20460511345779) closed (1.250625, -17.204605113439104) diff (-4.858e-11, -1.868e-11)
+  Sketch 1 worst coordinate off its closed form: 4.858e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.25
+== ../reviewU/kernel/boss-r17.375.solid
+  Sketch 1 point 1: stored (6.402770784876975e-12, 8.911423534186905e-21) closed (0.0, 0.0) diff (6.403e-12, 8.911e-21)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000729, -6.145621079023974e-20) closed (100.0, 0.0) diff (7.290e-12, -6.146e-20)
+  Sketch 1 point 6: stored (1.2814062499238892, 17.32768371777819) closed (1.28140625, 17.32768371775238) diff (-7.611e-11, 2.581e-11)
+  Sketch 1 point 7: stored (100.73750000000895, 9.97276760734328) closed (100.7375, 9.972767607339499) diff (8.950e-12, 3.781e-12)
+  Sketch 1 point 8: stored (100.73750000000895, -9.972767607343279) closed (100.7375, -9.972767607339499) diff (8.950e-12, -3.780e-12)
+  Sketch 1 point 9: stored (1.2814062499238892, -17.32768371777819) closed (1.28140625, -17.32768371775238) diff (-7.611e-11, -2.581e-11)
+  Sketch 1 worst coordinate off its closed form: 7.611e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.375
+== ../reviewU/kernel/boss-r17.5.solid
+  Sketch 1 point 1: stored (7.871440571764299e-12, 1.5052412401780583e-20) closed (0.0, 0.0) diff (7.871e-12, 1.505e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000895, -8.538489155017373e-20) closed (100.0, 0.0) diff (8.950e-12, -8.538e-20)
+  Sketch 1 point 6: stored (1.3124999998842124, 17.45071184081719) closed (1.3125, 17.45071184078174) diff (-1.158e-10, 3.545e-11)
+  Sketch 1 point 7: stored (100.75000000001098, 9.971835337595335) closed (100.75, 9.971835337589566) diff (1.098e-11, 5.770e-12)
+  Sketch 1 point 8: stored (100.75000000001098, -9.971835337595333) closed (100.75, -9.971835337589566) diff (1.098e-11, -5.768e-12)
+  Sketch 1 point 9: stored (1.3124999998842128, -17.45071184081719) closed (1.3125, -17.45071184078174) diff (-1.158e-10, -3.545e-11)
+  Sketch 1 worst coordinate off its closed form: 1.158e-10
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.5
+== ../reviewU/kernel/boss-r17.solid
+  Sketch 1 point 1: stored (3.202321952533102e-12, -1.0570334252662002e-20) closed (0.0, 0.0) diff (3.202e-12, -1.057e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000000365, -4.7268408923730213e-20) closed (100.0, 0.0) diff (3.650e-12, -4.727e-20)
+  Sketch 1 point 6: stored (1.1899999999823452, 16.958298853373435) closed (1.19, 16.9582988533638) diff (-1.765e-11, 9.634e-12)
+  Sketch 1 point 7: stored (100.70000000000451, 9.975469913744273) closed (100.7, 9.975469913743412) diff (4.510e-12, 8.608e-13)
+  Sketch 1 point 8: stored (100.70000000000451, -9.975469913744273) closed (100.7, -9.975469913743412) diff (4.510e-12, -8.608e-13)
+  Sketch 1 point 9: stored (1.1899999999823452, -16.958298853373435) closed (1.19, -16.9582988533638) diff (-1.765e-11, -9.634e-12)
+  Sketch 1 worst coordinate off its closed form: 1.765e-11
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 17.0
+== ../reviewU/kernel/boss-r18.solid
+  Sketch 1 point 1: stored (1.638682406389087e-11, -5.631011340439422e-20) closed (0.0, 0.0) diff (1.639e-11, -5.631e-20)
+  Sketch 1 point 2: stored (0.0, 0.0) closed (0.0, 0.0) diff (0.000e+00, 0.000e+00)
+  Sketch 1 point 3: stored (100.00000000001857, 1.4712565247113171e-19) closed (100.0, 0.0) diff (1.857e-11, 1.471e-19)
+  Sketch 1 point 6: stored (1.4399999995032773, 17.942307544021745) closed (1.44, 17.94230754390304) diff (-4.967e-10, 1.187e-10)
+  Sketch 1 point 7: stored (100.80000000002264, 9.967948635526618) closed (100.8, 9.96794863550169) diff (2.264e-11, 2.493e-11)
+  Sketch 1 point 8: stored (100.80000000002264, -9.967948635526616) closed (100.8, -9.96794863550169) diff (2.264e-11, -2.493e-11)
+  Sketch 1 point 9: stored (1.4399999995032773, -17.942307544021745) closed (1.44, -17.94230754390304) diff (-4.967e-10, -1.187e-10)
+  Sketch 1 worst coordinate off its closed form: 4.967e-10
+  Sketch 2 boss centre [-1.815413791517173e-11, 4.0151168848034935e-11] (closed form (0, 0)); radius 18.0

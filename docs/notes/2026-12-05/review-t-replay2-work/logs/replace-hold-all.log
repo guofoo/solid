@@ -1,0 +1,47 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: `solid-model` (test "review_replace_hold") generated 3 warnings (run `cargo fix --test "review_replace_hold" -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.99s
+     Running tests/review_replace_hold.rs (target/release/build/solid-model/4808ad00636d7324/out/review_replace_hold-4808ad00636d7324)
+
+running 1 test
+START w=2 Ok([1, 2, 3, 4])
+RESULT w=2 Ok("Box 1 edge (left / top)") notes=[] DOF 1 red [] points [(1, [1.0, 30.0]), (2, [1.0, -30.0]), (3, [-4.0, -2.7755853558430255e-26]), (4, [-1.0, -2.775585356679949e-26]), (5, [-1.0, -30.0]), (6, [-1.0, 30.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 3.0 }), (3, Line { a: 5, b: 6 })] relations [(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+SAVE w=2 Ok(()) existing_unchanged=false
+GAP w=2 p=[-1.0, -2.775585356679949e-26] p_to_original=2 centre=[-4.0, -2.7755853558430255e-26] radius=3 support_gap=2 saved=[(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+REOPEN w=2 ["Sketch 1: Tangent: Line 1, Circle 1 no longer names Point 4: nothing holds Point 4 on Line 1 now. The curves stay tangent", "Sketch 1 was adjusted to meet its dimensions. It moved by at most 2.85355 mm"] DOF 1 red [] points [(1, [1.0, 30.0]), (2, [1.0, -30.0]), (3, [-2.0000000000879963, 2.035373337059534]), (4, [-1.000000000008098, -0.7930537877216302]), (5, [-1.0, -30.0]), (6, [-1.0, 30.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 3.0000000000502127 }), (3, Line { a: 5, b: 6 })] relations [(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, Tangent(1, 2)), (4, Diameter(2, 6.0))]
+START w=8 Ok([1, 2, 3, 4])
+RESULT w=8 Ok("Box 1 edge (left / top)") notes=[] DOF 1 red [] points [(1, [4.0, 30.0]), (2, [4.0, -30.0]), (3, [-1.0000000000000002, -1.110234125902608e-25]), (4, [-4.0, -1.1102341262373765e-25]), (5, [-4.0, -30.0]), (6, [-4.0, 30.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 3.0 }), (3, Line { a: 5, b: 6 })] relations [(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+SAVE w=8 Err("Could not save \"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/replace-8-save-existing.solid\". This Solid document is damaged: item 2 Refused: the constraints cannot all hold. Conflicts with Point on: Point 4, Line 2, Point on: Point 4, Circle 1, Tangent: Line 1, Circle 1, Diameter 1 = 6 mm..") existing_unchanged=true
+GAP w=8 p=[-4.0, -1.1102341262373765e-25] p_to_original=8 centre=[-1.0000000000000002, -1.110234125902608e-25] radius=3 support_gap=2 saved=[(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+REOPEN ERROR 8 This Solid document is damaged: item 2 Refused: the constraints cannot all hold. Conflicts with Point on: Point 4, Line 2, Point on: Point 4, Circle 1, Tangent: Line 1, Circle 1, Diameter 1 = 6 mm..
+START w=80 Ok([1, 2, 3, 4])
+RESULT w=80 Ok("Box 1 edge (left / top)") notes=[] DOF 1 red [] points [(1, [40.0, 30.0]), (2, [40.0, -30.0]), (3, [-37.0, 1.159817968818014e-22]), (4, [-40.0, 1.1598179691677345e-22]), (5, [-40.0, -30.0]), (6, [-40.0, 30.0])] curves [(1, Line { a: 1, b: 2 }), (2, Circle { center: 3, radius: 3.0000000000000004 }), (3, Line { a: 5, b: 6 })] relations [(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+SAVE w=80 Err("Could not save \"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/replace-80-save-existing.solid\". This Solid document is damaged: item 2 Refused: the constraints cannot all hold. Conflicts with Point on: Point 4, Line 2, Point on: Point 4, Circle 1, Tangent: Line 1, Circle 1, Diameter 1 = 6 mm..") existing_unchanged=true
+GAP w=80 p=[-40.0, 1.1598179691677345e-22] p_to_original=80 centre=[-37.0, 1.159817968818014e-22] radius=3.0000000000000004 support_gap=74 saved=[(1, PointOn(4, 3)), (2, PointOn(4, 2)), (3, TangentAt(1, 2, 4)), (4, Diameter(2, 6.0))]
+REOPEN ERROR 80 This Solid document is damaged: item 2 Refused: the constraints cannot all hold. Conflicts with Point on: Point 4, Line 2, Point on: Point 4, Circle 1, Tangent: Line 1, Circle 1, Diameter 1 = 6 mm..
+test replace_selected_point_on ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

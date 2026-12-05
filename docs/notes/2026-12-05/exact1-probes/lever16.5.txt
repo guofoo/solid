@@ -1,0 +1,115 @@
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/exact1_lever.rs (../target/release/build/solid-model/dc56e146300c490c/out/exact1_lever-dc56e146300c490c)
+
+running 1 test
+SKETCH 1 Sketch 1
+  point 1 9.990778875622124e-13 -2.9470377273732993e-21
+  point 2 0.0 0.0
+  point 3 100.00000000000114 -5.416378650997225e-20
+  point 4 -1.0 0.0
+  point 5 1.0 0.0
+  point 6 1.0724999999991833 16.465106855106562
+  point 7 100.65000000000143 9.978852639457138
+  point 8 100.65000000000143 -9.978852639457138
+  point 9 1.0724999999991833 -16.465106855106562
+  curve 1 Arc { center: 1, start: 6, end: 9, clockwise: false }
+  curve 2 Arc { center: 3, start: 8, end: 7, clockwise: false }
+  curve 3 Line { a: 4, b: 5 }
+  curve 4 Line { a: 7, b: 6 }
+  curve 6 Line { a: 9, b: 8 }
+SKETCH 3 Sketch 2
+  point 1 -3.630828970813127e-11 7.496225862269057e-11
+  point 2 0.9375000003932847 14.970674458901117
+  point 3 0.9374999997046286 -14.97067445879432
+  point 4 -1.815413791517173e-11 4.0151168848034935e-11
+  point 5 0.0 0.0
+  curve 1 Arc { center: 1, start: 2, end: 3, clockwise: false }
+  curve 2 Circle { center: 4, radius: 16.5 }
+SKETCH 6 Sketch 3
+  point 1 80.00000000002413 -1.7462280510471828e-9
+  point 2 80.62500000025638 9.980449637407387
+  point 3 80.62499999980868 -9.980449640927878
+  point 4 80.00000000002413 -1.7462280510471828e-9
+  curve 1 Arc { center: 1, start: 2, end: 3, clockwise: true }
+  curve 2 Circle { center: 4, radius: 10.0 }
+SKETCH 11 Sketch 4
+  point 1 28.0 -3.0
+  point 2 52.0 -3.0
+  point 3 52.0 3.0
+  point 4 28.0 3.0
+  point 5 52.0 0.0
+  point 6 28.0 0.0
+  point 7 -1.0 0.0
+  point 8 1.0 0.0
+  curve 1 Line { a: 1, b: 2 }
+  curve 2 Arc { center: 5, start: 2, end: 3, clockwise: false }
+  curve 3 Line { a: 3, b: 4 }
+  curve 4 Arc { center: 6, start: 4, end: 1, clockwise: false }
+  curve 5 Line { a: 7, b: 8 }
+UNION SOLID Tagged { tag: NodeTag { item: 5, label: "Union 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Boolean { mode: Union, a: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")], loops: [[(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")]], outline_ids: [6], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [1.0724999999991833, 16.465106855106562], segments: [Arc { through: [-16.50000000000122, 2.020664271555677e-15], to: [1.0724999999991833, -16.465106855106562] }, Line { to: [100.65000000000143, -9.978852639457138] }, Arc { through: [110.0000000000012, -5.416378650997225e-20], to: [100.65000000000143, 9.978852639457138] }] }] }, plane: Xz, height: 8.0, both: true }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, tools: [Placed { solid: Tagged { tag: NodeTag { item: 4, label: "Extrude 2", display_up: Some([0, 1000000000, 0]), curves: [(2, "Circle 1")], loops: [[(2, "Circle 1")]], outline_ids: [7], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: OnPlane(OnPlane { revision: 6, frame: Fixed(SketchFrame { plane: Xz, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }), stocks: [ProjectionStock { owner: 2, source: SketchSource { revision: 6, body: 2, omitted: None, recipe: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")], loops: [[(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")]], outline_ids: [6], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [1.0724999999991833, 16.465106855106562], segments: [Arc { through: [-16.50000000000122, 2.020664271555677e-15], to: [1.0724999999991833, -16.465106855106562] }, Line { to: [100.65000000000143, -9.978852639457138] }, Arc { through: [110.0000000000012, -5.416378650997225e-20], to: [100.65000000000143, 9.978852639457138] }] }] }, plane: Xz, height: 8.0, both: true }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } } }, placement: ([0.0, 0.0, 0.0], [0.0, -0.0, 0.0]) }], usage: Place(Extrude { profile: Profile { outlines: [Circle { center: [-1.815413791517173e-11, 4.0151168848034935e-11], radius: 16.5 }] }, plane: Xz, height: 16.0, both: true }), sketch: "Sketch 2", references: Some(ReferenceSketch { geometry: SketchGeometry { points: [(1, [-3.630828970813127e-11, 7.496225862269057e-11]), (2, [0.9375000003932847, 14.970674458901117]), (3, [0.9374999997046286, -14.97067445879432]), (4, [-1.815413791517173e-11, 4.0151168848034935e-11]), (5, [0.0, 0.0])], curves: [(1, Arc { center: 1, start: 2, end: 3, clockwise: false }), (2, Circle { center: 4, radius: 16.5 })], constraints: [(1, Fix(5)), (2, Coincident(4, 5)), (3, Coincident(4, 1)), (4, Diameter(2, 33.0))] }, origin: Some(5), curves: [(1, Some(2), PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 6", curve: None, parents: [] }] }], description: "Extrude 1 edge (Arc 1 / top)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 2, role: "side", curve: Some(6), parents: [] }]], piece_beside: None, curve_labels: [Some("Arc 1"), None], location: None })], sources: [(1, 2)], outlines: [[2]], dimensions: [(4, "Diameter 1 = 33 mm")], axis: None, path: None }) }) }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }] } }
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048950 area 9579.437469746
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048797 area 9579.437469647
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048796 area 9579.437469645
+R 16.5 union window: Ok((true, 32765.021048847295))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.967657259 area 9531.164206182
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.967656987 area 9531.164206059
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.967656986 area 9531.164206056
+R 16.5 fillet window: Ok((true, 32847.96765712713))
+SKETCH 1 Sketch 1
+  point 1 1.638682406389087e-11 -5.631011340439422e-20
+  point 2 0.0 0.0
+  point 3 100.00000000001857 1.4712565247113171e-19
+  point 4 -1.0 0.0
+  point 5 1.0 0.0
+  point 6 1.4399999995032773 17.942307544021745
+  point 7 100.80000000002264 9.967948635526618
+  point 8 100.80000000002264 -9.967948635526616
+  point 9 1.4399999995032773 -17.942307544021745
+  curve 1 Arc { center: 1, start: 6, end: 9, clockwise: false }
+  curve 2 Arc { center: 3, start: 8, end: 7, clockwise: false }
+  curve 3 Line { a: 4, b: 5 }
+  curve 4 Line { a: 7, b: 6 }
+  curve 6 Line { a: 9, b: 8 }
+SKETCH 3 Sketch 2
+  point 1 -3.630828970813127e-11 7.496225862269057e-11
+  point 2 0.9375000003932847 14.970674458901117
+  point 3 0.9374999997046286 -14.97067445879432
+  point 4 -1.815413791517173e-11 4.0151168848034935e-11
+  point 5 0.0 0.0
+  curve 1 Arc { center: 1, start: 2, end: 3, clockwise: false }
+  curve 2 Circle { center: 4, radius: 18.0 }
+SKETCH 6 Sketch 3
+  point 1 80.00000000002413 -1.7462280510471828e-9
+  point 2 80.62500000025638 9.980449637407387
+  point 3 80.62499999980868 -9.980449640927878
+  point 4 80.00000000002413 -1.7462280510471828e-9
+  curve 1 Arc { center: 1, start: 2, end: 3, clockwise: true }
+  curve 2 Circle { center: 4, radius: 10.0 }
+SKETCH 11 Sketch 4
+  point 1 28.0 -3.0
+  point 2 52.0 -3.0
+  point 3 52.0 3.0
+  point 4 28.0 3.0
+  point 5 52.0 0.0
+  point 6 28.0 0.0
+  point 7 -1.0 0.0
+  point 8 1.0 0.0
+  curve 1 Line { a: 1, b: 2 }
+  curve 2 Arc { center: 5, start: 2, end: 3, clockwise: false }
+  curve 3 Line { a: 3, b: 4 }
+  curve 4 Arc { center: 6, start: 4, end: 1, clockwise: false }
+  curve 5 Line { a: 7, b: 8 }
+UNION SOLID Tagged { tag: NodeTag { item: 5, label: "Union 1", display_up: Some([0, 1000000000, 0]), curves: [], loops: [], outline_ids: [], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Boolean { mode: Union, a: Placed { solid: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")], loops: [[(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")]], outline_ids: [6], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [1.4399999995032773, 17.942307544021745], segments: [Arc { through: [-18.00000000006089, 2.204307928361295e-15], to: [1.4399999995032773, -17.942307544021745] }, Line { to: [100.80000000002264, -9.967948635526616] }, Arc { through: [110.00000000004374, 1.4712565247113171e-19], to: [100.80000000002264, 9.967948635526618] }] }] }, plane: Xz, height: 8.0, both: true }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }, tools: [Placed { solid: Tagged { tag: NodeTag { item: 4, label: "Extrude 2", display_up: Some([0, 1000000000, 0]), curves: [(2, "Circle 1")], loops: [[(2, "Circle 1")]], outline_ids: [7], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: OnPlane(OnPlane { revision: 12, frame: Fixed(SketchFrame { plane: Xz, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }), stocks: [ProjectionStock { owner: 2, source: SketchSource { revision: 12, body: 2, omitted: None, recipe: Tagged { tag: NodeTag { item: 2, label: "Extrude 1", display_up: Some([0, 1000000000, 0]), curves: [(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")], loops: [[(1, "Arc 1"), (6, "Line 4"), (2, "Arc 2"), (4, "Line 2")]], outline_ids: [6], loft_sections: [], picks: [], capture: false, legacy: None, hits: None, prior_hole: None, copy_axes: [], hole_instances: [], repeat_tool: false }, solid: Placed { solid: Extrude { profile: Profile { outlines: [Path { start: [1.4399999995032773, 17.942307544021745], segments: [Arc { through: [-18.00000000006089, 2.204307928361295e-15], to: [1.4399999995032773, -17.942307544021745] }, Line { to: [100.80000000002264, -9.967948635526616] }, Arc { through: [110.00000000004374, 1.4712565247113171e-19], to: [100.80000000002264, 9.967948635526618] }] }] }, plane: Xz, height: 8.0, both: true }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] } } }, placement: ([0.0, 0.0, 0.0], [0.0, -0.0, 0.0]) }], usage: Place(Extrude { profile: Profile { outlines: [Circle { center: [-1.815413791517173e-11, 4.0151168848034935e-11], radius: 18.0 }] }, plane: Xz, height: 16.0, both: true }), sketch: "Sketch 2", references: Some(ReferenceSketch { geometry: SketchGeometry { points: [(1, [-3.630828970813127e-11, 7.496225862269057e-11]), (2, [0.9375000003932847, 14.970674458901117]), (3, [0.9374999997046286, -14.97067445879432]), (4, [-1.815413791517173e-11, 4.0151168848034935e-11]), (5, [0.0, 0.0])], curves: [(1, Arc { center: 1, start: 2, end: 3, clockwise: false }), (2, Circle { center: 4, radius: 18.0 })], constraints: [(1, Fix(5)), (2, Coincident(4, 5)), (3, Coincident(4, 1)), (4, Diameter(2, 36.0))] }, origin: Some(5), curves: [(1, Some(2), PickName { faces: [SurfaceName { item: 2, role: "side", curve: Some(1), parents: [] }, SurfaceName { item: 2, role: "top", curve: None, parents: [SurfaceName { item: 2, role: "outline 6", curve: None, parents: [] }] }], description: "Extrude 1 edge (Arc 1 / top)", removed_owners: {}, ends: [[SurfaceName { item: 2, role: "side", curve: Some(4), parents: [] }], [SurfaceName { item: 2, role: "side", curve: Some(6), parents: [] }]], piece_beside: None, curve_labels: [Some("Arc 1"), None], location: None })], sources: [(1, 2)], outlines: [[2]], dimensions: [(4, "Diameter 1 = 36 mm")], axis: None, path: None }) }) }, position: [0.0, 0.0, 0.0], rotation: [0.0, 0.0, 0.0] }] } }
+R 18 union integrate accuracy 1e-9: volume 35942.867601828 area 10163.583035546
+R 18 union integrate accuracy 1e-11: volume 35942.867601636 area 10163.583035448
+R 18 union integrate accuracy 1e-12: volume 35942.867601634 area 10163.583035446
+R 18 union window: Ok((true, 35942.86760174311))
+R 18 fillet integrate accuracy 1e-9: volume 36032.752616676 area 10110.773361165
+R 18 fillet integrate accuracy 1e-11: volume 36032.752616371 area 10110.773361040
+R 18 fillet integrate accuracy 1e-12: volume 36032.752616367 area 10110.773361036
+R 18 fillet window: Ok((true, 36032.75261655874))
+test lever_16_5 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.53s
+

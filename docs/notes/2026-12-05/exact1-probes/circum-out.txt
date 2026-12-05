@@ -1,0 +1,110 @@
+== /Users/edwardtan/git/solid-new/.worktrees/v015/docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid
+  Sketch 1 arc 1: stored centre (3.064297263366656e-11, 3.690376408798526e-12); |start-c| 15.000000000165459 |end-c| 15.000000000023197 (ends differ -1.423e-10)
+      kernel circle through (start, through, end): centre (-3.6305831135544225e-11, 7.496002645469031e-11), moved 9.778e-11 from the stored centre
+  Sketch 1 arc 2: stored centre (80.00000000002393, -1.7459434151049927e-09); |start-c| 9.999999999998886 |end-c| 9.99999999999833 (ends differ -5.560e-13)
+      kernel circle through (start, through, end): centre (80.00000000002423, -1.7462228498270263e-09), moved 4.088e-13 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (0.0, 0.0) radius 15.0
+  Sketch 3 arc 1 (construction): stored centre (80.00000000002413, -1.7462280510471828e-09); |start-c| 9.999999999998593 |end-c| 9.999999999998591 (ends differ -1.776e-15)
+      kernel circle through (start, through, end): centre (80.00000000002413, -1.7462272907191225e-09), moved 7.603e-16 from the stored centre
+  Sketch 3 circle 2: centre (80.00000000002413, -1.7462280510471828e-09) radius 10.0
+  Sketch 4 arc 2: stored centre (52.0, 0.0); |start-c| 3.0 |end-c| 3.0 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (52.0, 0.0), moved 0.000e+00 from the stored centre
+  Sketch 4 arc 4: stored centre (28.0, 0.0); |start-c| 3.0 |end-c| 3.0 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (28.0, 0.0), moved 0.000e+00 from the stored centre
+== /Users/edwardtan/git/solid-new/.worktrees/v015/docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid
+  Sketch 1 arc 1: stored centre (1.638682406389087e-11, -5.631011340439422e-20); |start-c| 18.000000000077275 |end-c| 18.000000000077275 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (1.6383916698442152e-11, 0.0), moved 2.907e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000001857, 1.4712565247113171e-19); |start-c| 10.000000000025171 |end-c| 10.000000000025173 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (100.00000000001857, 8.881784197001252e-16), moved 8.880e-16 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 18.000000000006764 |end-c| 18.000000000156216 (ends differ 1.495e-10)
+      kernel circle through (start, through, end): centre (3.2881652871564136e-11, -9.65515621031729e-16), moved 1.020e-10 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 2.4150240834908132e-11) radius 18.0
+  Sketch 3 arc 1 (construction): stored centre (80.00000000002413, -1.7462280510471828e-09); |start-c| 9.999999999998593 |end-c| 9.999999999998591 (ends differ -1.776e-15)
+      kernel circle through (start, through, end): centre (80.00000000002413, -1.7462272907191225e-09), moved 7.603e-16 from the stored centre
+  Sketch 3 circle 2: centre (80.00000000002413, -1.7462280510471828e-09) radius 10.0
+  Sketch 4 arc 2: stored centre (52.0, 0.0); |start-c| 3.0 |end-c| 3.0 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (52.0, 0.0), moved 0.000e+00 from the stored centre
+  Sketch 4 arc 4: stored centre (28.0, 0.0); |start-c| 3.0 |end-c| 3.0 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (28.0, 0.0), moved 0.000e+00 from the stored centre
+== ../reviewU/kernel/boss-r15.solid
+  Sketch 1 arc 1: stored centre (3.064297263366656e-11, 3.690376408798526e-12); |start-c| 15.000000000008063 |end-c| 15.000000000010518 (ends differ 2.455e-12)
+      kernel circle through (start, through, end): centre (3.181071601267143e-11, 2.4600441422421873e-12), moved 1.696e-12 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000002171, -2.334442324095308e-16); |start-c| 10.000000000006375 |end-c| 10.000000000006374 (ends differ -1.776e-15)
+      kernel circle through (start, through, end): centre (100.00000000002171, 1.5572326257973162e-17), moved 2.490e-16 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (0.0, 0.0) radius 15.0
+== ../reviewU/kernel/boss-r17.03.solid
+  Sketch 1 arc 1: stored centre (3.4006685288519344e-12, -1.888246543305424e-21); |start-c| 17.03000000000877 |end-c| 17.03000000000877 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (3.397067569798004e-12, -7.824225823877381e-18), moved 3.601e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.0000000000039, -5.070948027195081e-20); |start-c| 10.000000000001046 |end-c| 10.000000000001046 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.0000000000039, 0.0), moved 5.071e-20 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.03
+== ../reviewU/kernel/boss-r17.06.solid
+  Sketch 1 arc 1: stored centre (3.608066919373468e-12, 9.440819126220843e-21); |start-c| 17.060000000009417 |end-c| 17.06000000000942 (ends differ 3.553e-15)
+      kernel circle through (start, through, end): centre (3.6105317076011393e-12, -1.8156457495206252e-15), moved 3.061e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000412, -8.242027623478368e-20); |start-c| 10.000000000001185 |end-c| 10.000000000001185 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.00000000000412, 0.0), moved 8.242e-20 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.06
+== ../reviewU/kernel/boss-r17.09.solid
+  Sketch 1 arc 1: stored centre (3.8247879645766534e-12, 6.264445574017217e-21); |start-c| 17.090000000010118 |end-c| 17.090000000010118 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (3.828361977884689e-12, 0.0), moved 3.574e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000436, -5.563285927786643e-20); |start-c| 10.000000000001341 |end-c| 10.000000000001341 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.00000000000436, 0.0), moved 5.563e-20 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.09
+== ../reviewU/kernel/boss-r17.125.solid
+  Sketch 1 arc 1: stored centre (4.089778811970516e-12, -1.417022427849278e-20); |start-c| 17.125000000011 |end-c| 17.125000000011 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (4.088973303841312e-12, -7.930494488323085e-18), moved 8.055e-16 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000466, 3.632778726985885e-19); |start-c| 10.000000000001547 |end-c| 10.000000000001547 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.00000000000466, 0.0), moved 3.633e-19 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.125
+== ../reviewU/kernel/boss-r17.25.solid
+  Sketch 1 arc 1: stored centre (5.149606916831761e-12, -2.909917997384982e-20); |start-c| 17.25000000001474 |end-c| 17.25000000001474 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (5.149684924689621e-12, 0.0), moved 7.801e-17 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000587, 3.859889435968444e-19); |start-c| 10.000000000002496 |end-c| 10.000000000002496 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.00000000000587, 0.0), moved 3.860e-19 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.25
+== ../reviewU/kernel/boss-r17.375.solid
+  Sketch 1 arc 1: stored centre (6.402770784876975e-12, 8.911423534186905e-21); |start-c| 17.375000000019654 |end-c| 17.375000000019654 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (6.402151463671421e-12, 0.0), moved 6.193e-16 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000729, -6.145621079023974e-20); |start-c| 10.000000000003892 |end-c| 10.000000000003894 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (100.00000000000729, 8.881784197001252e-16), moved 8.882e-16 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.375
+== ../reviewU/kernel/boss-r17.5.solid
+  Sketch 1 arc 1: stored centre (7.871440571764299e-12, 1.5052412401780583e-20); |start-c| 17.500000000026073 |end-c| 17.500000000026073 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (7.874101626027301e-12, -1.6700381428279768e-17), moved 2.661e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000895, -8.538489155017373e-20); |start-c| 10.000000000005906 |end-c| 10.000000000005908 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (100.00000000000895, 8.881784197001252e-16), moved 8.883e-16 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.5
+== ../reviewU/kernel/boss-r17.solid
+  Sketch 1 arc 1: stored centre (3.202321952533102e-12, -1.0570334252662002e-20); |start-c| 17.00000000000815 |end-c| 17.00000000000815 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (3.2018230189701703e-12, 0.0), moved 4.989e-16 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000000365, -4.7268408923730213e-20); |start-c| 10.000000000000918 |end-c| 10.000000000000918 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (100.00000000000365, 0.0), moved 4.727e-20 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 17.0
+== ../reviewU/kernel/boss-r18.solid
+  Sketch 1 arc 1: stored centre (1.638682406389087e-11, -5.631011340439422e-20); |start-c| 18.000000000077275 |end-c| 18.000000000077275 (ends differ 0.000e+00)
+      kernel circle through (start, through, end): centre (1.6383916698442152e-11, 0.0), moved 2.907e-15 from the stored centre
+  Sketch 1 arc 2: stored centre (100.00000000001857, 1.4712565247113171e-19); |start-c| 10.000000000025171 |end-c| 10.000000000025173 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (100.00000000001857, 8.881784197001252e-16), moved 8.880e-16 from the stored centre
+  Sketch 2 arc 1 (construction): stored centre (-3.630828970813127e-11, 7.496225862269057e-11); |start-c| 15.000000000098508 |end-c| 15.00000000009851 (ends differ 1.776e-15)
+      kernel circle through (start, through, end): centre (-3.6306440125388724e-11, 7.496083467951805e-11), moved 2.334e-15 from the stored centre
+  Sketch 2 circle 2: centre (-1.815413791517173e-11, 4.0151168848034935e-11) radius 18.0
