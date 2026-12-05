@@ -658,6 +658,7 @@ impl State {
             }
             Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
             Kind::Pattern { .. } => format!("Copy {}", slot + 1),
+            Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
             Kind::Mirror { .. } => "The mirrored copy".into(),
             Kind::Hole { sketch: Some(sketch), .. } => {
                 let point = match self.doc.item(sketch).map(|i| &i.kind) {

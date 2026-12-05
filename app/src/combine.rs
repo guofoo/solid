@@ -1093,6 +1093,22 @@ mod tests {
     }
 
     #[test]
+    fn a_mirror_keeps_its_seed_row_and_its_moved_row_distinct_in_the_status() {
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../docs/notes/2026-12-04/review-n-work/multi-ui.solid")).unwrap();
+        let mirror = state.doc.mirror_with_mode(4, solid_model::Plane3::Yz, 0., true, false).unwrap();
+        let recipe = state.doc.tagged_solid_of(mirror).unwrap();
+        let result = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT);
+        state.accept_measure(mirror, result);
+        let (_, words) = state.copies_cut(mirror).unwrap();
+        for position in ["the seed position", "the mirrored copy"] {
+            let hole = format!("At {position}, the hole at point 6 of its seed row (sketch point 2)");
+            assert_eq!(words.matches(&hole).count(), 1, "{words}");
+        }
+    }
+
+    #[test]
     fn n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build() {
         use solid_engine::Engine;
         let mut state = State::default();
