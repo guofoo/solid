@@ -784,3 +784,92 @@ Probes:
 - The whole table, and the app's other Delete tests.
 
 Ended (date): Fri Dec 4 04:49 PST 2026.
+
+---
+
+# Review K, part 2: hole3 at 128c7107 (started Fri Dec 4 05:19:47 PST 2026)
+
+**Can hole3 merge: no.** Two things hold it.
+
+**1. The designer's own case still carries the words the designer called false.**
+- On the hidden window, the sheave with a Circular Pattern of 4 of Hole 3 builds 53,772.33 mm3 with the row "Circular Pattern 1 (3 of 4 cut)". The count and the volume are right.
+- The panel reads: "3 of 4 copies cut. The copy turned 270° lands in the wall of Hole 2, and from there Up to Next finds no void to stop in: it removes nothing".
+- That copy is Hole 2's twin. Taken to its place, it begins in Hole 2's own void and would stop where Hole 2 stops. "Finds no void to stop in" is the phrase finding 6 called false, and here it is false again. "It removes nothing" is true.
+- The first review recorded "lands in the wall of Hole 2 and removes nothing". The clause came back in a later round (`bindings.rs` ~1134, the NO_VOID branch for a copy in the air).
+
+**2. A pattern whose copies coincide drills fewer holes than its row implies, and says nothing.**
+- A plate 100×10×60, a Hole Ø4 Through All, a Linear Grid of 3 along X by 2 along Y (12 up): 6 copies, 3 bores (59,623.009 = 60,000 − 3 bores). Nothing is left out.
+- The window's tree reads "Linear Pattern 1" with no count, and the panel says nothing.
+- The changed expectation `review_h_edge_grids` ("Y") asserts exactly this: 3 bores, none left out.
+- A Linear of 2 along Y is the same case, but there the window does say "The copies remove no additional material", which is true.
+- The ruling counts a copy as cut when it alone would remove something from the stock, so a copy that redrills another copy's bore is counted. By your test ("a pattern that drills fewer … holes than it says") I take this as a wrong part. It may instead be a matter for the rule: say which.
+
+Probes:
+- `probes-k/zzk_h3.rs` (my parts), `zzk_h3_sheave.rs`, `zzk_h3_coincide.rs`.
+- `h3_mutate.py` (faults put back).
+- `h3_sheave_window.py`, `h3_coincide_window.py`.
+- `zzk_d6_rows.rs` reused on main (scratch copy `main3`, its own target) and on the branch.
+- The worktree ends clean.
+
+## The designer's and the reviews' cases
+- **The sheave on the window:** above. The two copies that cut (0° and 270° of the pattern, at 90° and 0° on the hub) remove 154.5445 = 2 × 77.272, the same as Hole 3's own 77.27.
+- **The three reviews' cases:** their own tables hold them, as cells of `hole_copies` (pocket, smaller hole, step, turned plate). All 6 tests pass. I did not rebuild each review's probe; **not run**.
+
+## The seed's face as a geometric test (my parts; hand figures by box and cylinder volumes)
+| Case | Built | Hand | Count and words |
+| --- | --- | --- | --- |
+| Two pads at one height; copy over the gap (4 lower, Blind 6 from the seed's level) and over the second pad | 46,224.0708 | 46,224.0708 | 3 of 3. The second pad is drilled as the seed's face, which I think the designer wants |
+| Copies off the base and over another part's coplanar top | fails | — | "makes nothing: none of its 2 copies cuts: the first, Hole copy 2, lands off the part": true; another part's face is not taken |
+| A boss in the way (copy under it) | 43,849.2036 | 43,849.2036 | 1 left out: "begins inside the part, under the top of Box 2 along its axis, where a drill cannot begin": true |
+| Seed on a pocket floor; copy under the top; copy on a second pocket's coplanar floor | 77,289.2036 | 77,289.2036 | the copy under the top left out (true); the coplanar floor drilled |
+| A counterbored M6 (seat 11 × 6.8) patterned across a slot 8 wide | 76,546.4729 | 76,546.4729 | copy over the slot left out NoSeat: "with no face at the seed's level for its counterbore … to seat on" |
+| Blind 6 mirrored to the plate's underside (a feature mirror) | 39,874.3363 | 39,874.3363 | 2 of 2 |
+| Up to Next over a cross bore, Linear 3 | 76,901.9797 | 76,901.9723 (numeric integral) | 3 of 3 |
+| Steps 0.0005 / 0.001 / 0.002 / 0.5 lower, plate not turned | 39,848.2098 / 39,847.2161 / 39,845.2287 / 38,855.4867 | identical | each drilled from the seed's level, 6 − d deep; no step is taken for the seed's face |
+
+- **On the counterbore:** the seat's ring does land partly on the top face (8 < 11), so "no face at the seed's level" is not quite true. The ruling's first line says every copy with something to remove is built, and this one has something to remove. It is said, though.
+- **Not run:**
+  - A seed on a face very slightly not planar (drafted or lofted), and on a chamfer.
+  - Steps on a turned plate, where `LEAN_CLEARANCE` (0.001 mm) acts.
+  - A flanged hub with holes over its fillet.
+  - A tapped (rather than plain) Hole mirrored.
+
+## Faults put back by my hand (the `hole_copies` tests)
+| Fault | Result |
+| --- | --- |
+| A copy in a void fails the whole row | caught: 3 tests, 8/39 and 48/324 cells |
+| A copy that would cut is left out (every copy off its face) | caught: 14/39 and 102/324 |
+| A copy with nothing to cut counted as cut | caught: 8/39 and 48/324 |
+| A step taken for the seed's face (plane within 1 mm) | caught: 15/324 |
+| The seed's face taken for a step (never the seed's face) | caught: 78/288 (the turned plate) |
+
+All five are caught.
+
+## The changed expectations
+- **`demos/v0.11.sh`:** a copy off the plate now builds "4 of 5 cut", where it used to fail. The volume is one bore less than five. The ruling's change, and true.
+- **`review_h_grid.rs`:** the 5 copies off the plate are left out and said, and 15 are built. True.
+- **`review_h_edge_grids` "Y":** hides finding 2 above. It used to fail; now 6 copies make 3 bores, with nothing said.
+- **`holes_from_planes` / `patterns` ("a_hole_copy_over_its_seeds_face_is_on_that_face"):** a copy 20 above its seed "drills the seed's hole again". The part has one hole for a row of 2. On the window that case does say "The copies remove no additional material".
+- **`sketch_holes`:** a point past the side whose drill's rim takes the side is now drilled. That is N-083's second rule; the volume is the segment by hand.
+
+## Every saved part
+- 122 files (the 78 of `delete6`, plus 44 more under `fixtures/by-hand-5/`, 12-02 `by-hand-*` and the gate's parts), each row built exact.
+- **909 rows the same** in state and volume on main and on the branch.
+- **3 differ, all the cover's Mirror 3** (`cover-fresh.solid` and `cover-fresh-hole-timeout.solid`): failing on both. Main says "Hole copy 5 does not land on the part"; the branch says "makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3 …)". The repair's words.
+- One extra-list row had not been written by the branch run when I stopped reading.
+- No saved part builds differently.
+
+## Time
+- `hole_copies` (6 tests): 105.8 s wall, 258 s CPU, with two other test runs beside it.
+- The whole model suite with the tables in: **not run**.
+
+## Not run
+- The three reviews' probes rebuilt individually.
+- Steps on a turned plate.
+- A drafted or lofted seed face, and a chamfer.
+- A flanged hub with holes over its fillet.
+- A tapped Hole mirrored.
+- A lone Hole placed where the sheave's copy lands, to see what Up to Next says for a single row.
+- The whole model suite's time; `volumes.sh`; the demos.
+
+Ended (date): Fri Dec 4 05:46 PST 2026.

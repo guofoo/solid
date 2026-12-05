@@ -275,3 +275,19 @@ when a name found no face, the piece it names is told from the rest of its face 
 borders of the face's own name, and exactly one whole face of that name exists. Narrow;
 but it changes how a lasting name is read, so the review was given to the reviewer who
 read the names this morning, with every saved part to be compared against `main`.
+
+**`delete6` reviewed before its merge** (review K, 04:33 to 04:49): clean. The fallback in
+how a name is read answers only when a piece's borders all carry its own name and the
+face is whole and alone; pieces bordered by a slot or a groove never reach it; a Hole on
+a Fillet's own round face still reads "is gone" when the Fillet goes. Every saved part
+(78 files, 588 rows) has the same state and volume on `main` and on the branch. Fault 1
+by hand: 6,220.3535 after the Fillet is deleted, equal to its own figure and to the part
+built without it; the same bytes after Undo. Put back: the fallback removed fails 4
+cells, a Hole moved 0.001 mm fails 15, fault 2 fails 2. Not run: a groove then a fillet,
+the divided-face slot cases, Mirror and pattern copies, another part's face of the same
+name.
+
+**Merged by the architect on 2026-12-04 at 05:24** (no conflict). On the merged tree:
+every target compiled; the model's, the engine's and the app's tests, 2,025 passed, 0
+failed; `tools/gate/volumes.sh`, 39 bodies, all as recorded; demos v0.34, v0.14 and v0.15
+passed.
