@@ -162,8 +162,8 @@ held, say which and why in a hand-back of "No"; do not approximate it silently.
 - Changelog: add a piece under the existing heading `## v0.34.1: repairs only` at the
   top of CHANGELOG.md, before its one list of known problems (a bold line naming the
   piece, then bullets saying what a user can now rely on, with figures; what is left
-  goes in that one list). Three demos or tests whose expectation changes are listed in
-  the hand-back with their old and new words. Add no other document.
+  goes in that one list). Every demo or test whose expectation changes is listed in
+  the hand-back with its old and new words. Add no other document.
 - Before the hand-back: `git merge main`, then build every target
   (`cargo test --release --offline --no-run`).
 - Honest reporting: a failure is reported as a failure, a skipped check as skipped.
