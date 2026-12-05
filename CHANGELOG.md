@@ -2,6 +2,43 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.2: the structure under the repairs (in work, not tagged)
+
+**Trim cuts wherever two curves meet, and keeps what is still true** (trim2, from by-hand
+session 9's first finding)
+
+- Trim now cuts where a line touches a circle or an arc at a tangent point, where two rounds
+  touch, where another curve's end lies on the curve, and where two ends meet, as well as
+  at a crossing. A Tangent relation or a point on a curve counts as a meeting even when the
+  solved pose puts the curves a hair apart. The designer's lever (two bosses, two lines
+  tangent to both) is now two clicks of Trim on the circles' inner pieces: one closed
+  outline of 2514.416 mm2, fully constrained.
+- Trim keeps every relation and dimension that is still true of the pieces: Tangent stays
+  (an arc cut from a circle is still tangent to the line), a diameter stays a diameter, a
+  Horizontal or Vertical line's pieces stay so, pieces of one line stay on one line and
+  pieces of one circle on one circle. The lever, a slot and a belt round two unequal
+  circles keep all four Tangents through a change of a boss's size and of the distance,
+  with their areas as worked by hand.
+- Each new end is tied where it was cut (the cutting curve's end, a point it is split at,
+  or a point on it), and nothing redundant is added: the count of what still moves stays
+  true after every trim.
+- The receipt names what it trimmed and what went, each by its name and why: "Trimmed
+  Circle 1 between Line 3 and Line 2. Removed Point on: Point 6, Circle 1 (Point 6 is now an
+  end of the piece it lay on, which holds it there); ...". A circle met at one place only is
+  not cut, and the refusal names what it meets.
+- A line or a round tied to a tangent round at a shared point is now solved in the
+  well-conditioned form at that point (the solver's tangent at a point, or the touch point
+  on the line of centres), so an end tied there lands on the touch point to the last digit.
+
+**Known problems**
+
+- Trimming a curve still splits a line or an arc it crosses at the crossing (as before);
+  SolidWorks leaves the other curve whole. A whole circle crossed once is left whole, with
+  the new end a point on it.
+- When the piece a trim kept as the original curve is later removed whole, a non-horizontal,
+  non-vertical line's other pieces lose the tie that kept them on one line.
+- The Trim prompt in the status bar still says "click a piece between crossings".
+
 ## v0.34.1: repairs only (2026-12-03; in work, not tagged)
 
 The repairs for what the eighth by-hand session and the third pass of the review found in

@@ -325,7 +325,7 @@ fn trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines() {
     )
     .unwrap();
     let result = d.sketch_trim(s, base, [10., 0.]).unwrap();
-    assert!(result.contains("1 dimension and 0 relations"), "{result}");
+    assert_eq!(result, "Trimmed Line 1 between Line 2 and Line 3. Removed Length 1 = 30 mm (the length of Line 1, which was cut).");
     let (a, b) = entity(&d, s, base).ends().unwrap();
     point_near(xy(&d, s, a), [20., 0.]);
     point_near(xy(&d, s, b), [30., 0.]);
@@ -334,7 +334,9 @@ fn trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines() {
     let c = circle(&mut d, s, [0., 0.], 10.);
     line(&mut d, s, [-20., 10.], [20., 10.]);
     let before = d.to_json();
-    assert!(d.sketch_trim(s, c, [5., 8.]).is_err());
+    // A touch is a meeting now (trim2), but a circle met at one place only has no piece to cut.
+    let why = d.sketch_trim(s, c, [5., 8.]).unwrap_err();
+    assert!(why.contains("at one place only"), "{why}");
     assert_eq!(before, d.to_json());
 }
 
@@ -452,11 +454,13 @@ fn split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest() {
         .unwrap();
     line(&mut d, s, [8., -12.], [8., 12.]);
     let msg = d.sketch_trim(s, c, [10., 0.]).unwrap();
-    assert!(msg.contains("0 dimensions and 1 relation"), "{msg}");
+    // Only the point on the piece cut away goes, by its name and why (trim2).
+    assert!(msg.ends_with(&format!("Removed Point on: Point {lost}, Circle 1 (Point {lost} lay on the piece of Circle 1 that was cut away).")), "{msg}");
     let g = d.sketch_geometry(s).unwrap();
     assert!(g.constraints.contains(&(relations[0], ArcContact(kept, c))));
     assert!(!g.constraints.iter().any(|(k, _)| *k == relations[1]));
-    assert!(g.constraints.contains(&(relations[2], Radius(c, 10.))));
+    // A diameter stays a diameter on the arc (trim2; it was turned into a radius).
+    assert!(g.constraints.contains(&(relations[2], Diameter(c, 20.))));
     roundtrip(&d);
 }
 
