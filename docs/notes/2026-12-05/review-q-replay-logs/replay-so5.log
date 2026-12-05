@@ -1,0 +1,192 @@
+SO5 so5-fillet-0-0
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-fillet-0-0 pid 13262 exited 0
+SO5 so5-fillet-0-1
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-fillet-0-1 pid 14109 exited 0
+SO5 so5-fillet-1-0
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-fillet-1-0 pid 14937 exited 0
+SO5 so5-fillet-1-1
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-fillet-1-1 pid 15718 exited 0
+SO5 so5-chamfer-0-0
+   before: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-chamfer-0-0 pid 16579 exited 0
+SO5 so5-chamfer-0-1
+   before: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-chamfer-0-1 pid 17586 exited 0
+SO5 so5-chamfer-1-0
+   before: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-chamfer-1-0 pid 18558 exited 0
+SO5 so5-chamfer-1-1
+   before: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to bevel, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+so5-chamfer-1-1 pid 19474 exited 0
+SO5 so5-shell-0-0
+   before: status='Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Created Shell 1' lit=['Shell 1'] props=['Shell 1'] colours={'Shell 1': 'blue'}
+   made: [('Shell 1', ['the top of Box 2'], {'shell': {'source': 3, 'thickness': 2.0, 'open': {'point': [-4.765463956224792, 10.0, -6.775419816963975e-08], 'normal': [0.0, 1.0, 0.0]}}})]
+so5-shell-0-0 pid 20304 exited 0
+SO5 so5-shell-0-1
+   before: status='Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Created Shell 1' lit=['Shell 1'] props=['Shell 1'] colours={'Shell 1': 'blue'}
+   made: [('Shell 1', ['the bottom of Box 2'], {'shell': {'source': 3, 'thickness': 2.0, 'open': {'point': [-4.765463956224792, -10.000000000000028, -6.775419816963975e-08], 'normal': [0.0, -1.0, 0.0]}}})]
+so5-shell-0-1 pid 21163 exited 0
+SO5 so5-shell-1-0
+   before: status='Picked: the top of Box 1. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='Pick shell openings on one part. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-shell-1-0 pid 22144 exited 0
+SO5 so5-shell-1-1
+   before: status='Picked: the top of Box 1. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='Pick shell openings on one part. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-shell-1-1 pid 23422 exited 0
+SO5 so5-hole-0-0
+   before: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   Return: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   made: [('Hole 1', ['the top of Box 2'], {'hole': {'source': 3, 'diameter': 5.0, 'depth': None, 'at': {'point': [-5.0, 10.0, 0.0], 'normal': [0.0, 1.0, 0.0]}}})]
+so5-hole-0-0 pid 24626 exited 0
+SO5 so5-hole-0-1
+   before: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   Return: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   made: [('Hole 1', ['the bottom of Box 2'], {'hole': {'source': 3, 'diameter': 5.0, 'depth': None, 'at': {'point': [-5.0, -10.000000000000028, 0.0], 'normal': [0.0, -1.0, 0.0]}}})]
+so5-hole-0-1 pid 25705 exited 0
+SO5 so5-hole-1-0
+   before: status='Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 2'] props=['Hole 2'] colours={'Hole 2': 'blue'}
+   Return: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 2'] props=['Hole 2'] colours={'Hole 2': 'blue'}
+   made: [('Hole 1', ['the top of Box 1'], {'hole': {'source': 2, 'diameter': 5.0, 'depth': None, 'at': {'point': [6.0, 20.0, 0.0], 'normal': [0.0, 1.0, 0.0]}}}), ('Hole 2', ['the top of Box 2'], {'hole': {'source': 3, 'diameter': 5.0, 'depth': None, 'at': {'point': [-5.0, 10.0, 0.0], 'normal': [0.0, 1.0, 0.0]}}})]
+so5-hole-1-0 pid 26726 exited 0
+SO5 so5-hole-1-1
+   before: status='Created Hole 1. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Created Hole 2. Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 2'] props=['Hole 2'] colours={'Hole 2': 'blue'}
+   Return: status='Click a flat or cylindrical face to drill there, or pick a sketch with points' lit=['Hole 2'] props=['Hole 2'] colours={'Hole 2': 'blue'}
+   made: [('Hole 1', ['the top of Box 1'], {'hole': {'source': 2, 'diameter': 5.0, 'depth': None, 'at': {'point': [6.0, 20.0, 0.0], 'normal': [0.0, 1.0, 0.0]}}}), ('Hole 2', ['the bottom of Box 2'], {'hole': {'source': 3, 'diameter': 5.0, 'depth': None, 'at': {'point': [-5.0, -10.000000000000028, 0.0], 'normal': [0.0, -1.0, 0.0]}}})]
+so5-hole-1-1 pid 27965 exited 0
+SO5 so5-plane-0-0
+   before: status='Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   Return: status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   made: [('Plane 1', ['the top of Box 2'], {'plane': {'offset': 0.0, 'faces': [{'body': 3, 'base': 'xz', 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0]}]}})]
+so5-plane-0-0 pid 29124 exited 0
+SO5 so5-plane-0-1
+   before: status='Plane: click a flat face, Shift-click two parallel faces for a plane midway between them, or choose Front, Top or Right plane. Escape cancels.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Created Plane 1 from the bottom of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   Return: status='Created Plane 1 from the bottom of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   made: [('Plane 1', ['the bottom of Box 2'], {'plane': {'offset': 0.0, 'faces': [{'body': 3, 'base': 'xz', 'origin': [0.0, -10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, -1.0, 0.0]}]}})]
+so5-plane-0-1 pid 30083 exited 0
+SO5 so5-plane-1-0
+   before: status='Picked: the top of Box 1. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   Return: status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   made: [('Plane 1', ['the top of Box 2'], {'plane': {'offset': 0.0, 'faces': [{'body': 3, 'base': 'xz', 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0]}]}})]
+so5-plane-1-0 pid 31069 exited 0
+SO5 so5-plane-1-1
+   before: status='Picked: the top of Box 1. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Created Plane 1 from the bottom of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   Return: status='Created Plane 1 from the bottom of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   made: [('Plane 1', ['the bottom of Box 2'], {'plane': {'offset': 0.0, 'faces': [{'body': 3, 'base': 'xz', 'origin': [0.0, -10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, -1.0, 0.0]}]}})]
+so5-plane-1-1 pid 32158 exited 0
+SO5 so5-mirror-0-0
+   before: status='Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Mirror 1: Box 2 across the picked face, keeping the original' lit=['Mirror 1'] props=['Mirror 1'] colours={'Mirror 1': 'blue'}
+   made: [('Mirror 1', ['the top of Box 2'], {'mirror': {'source': 3, 'plane': 'face', 'offset': 0.0, 'keep': True}})]
+so5-mirror-0-0 pid 33203 exited 0
+SO5 so5-mirror-0-1
+   before: status='Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Mirror 1: Box 2 across the picked face, keeping the original' lit=['Mirror 1'] props=['Mirror 1'] colours={'Mirror 1': 'blue'}
+   made: [('Mirror 1', ['the bottom of Box 2'], {'mirror': {'source': 3, 'plane': 'face', 'offset': 0.0, 'keep': True}})]
+so5-mirror-0-1 pid 34184 exited 0
+SO5 so5-mirror-1-0
+   before: status='Picked: the top of Box 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='For Mirror, select a part of its own. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-mirror-1-0 pid 35115 exited 0
+SO5 so5-mirror-1-1
+   before: status='Picked: the top of Box 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='For Mirror, select a part of its own. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-mirror-1-1 pid 36058 exited 0
+SO5 so5-linear-0-0
+   before: status='Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   made: [('Linear Pattern 1', [], {'pattern': {'source': 3, 'type': 'linear', 'axis': 'x', 'spacing': 30.0, 'count': 3}})]
+so5-linear-0-0 pid 36540 exited 0
+SO5 so5-linear-0-1
+   before: status='Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   made: [('Linear Pattern 1', [], {'pattern': {'source': 3, 'type': 'linear', 'axis': 'x', 'spacing': 30.0, 'count': 3}})]
+so5-linear-0-1 pid 37033 exited 0
+SO5 so5-linear-1-0
+   before: status='Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Picked: the top of Box 2. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='For Linear Pattern, select a part of its own. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-linear-1-0 pid 37566 exited 0
+SO5 so5-linear-1-1
+   before: status='Picked: Box 1. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber'}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Picked: the bottom of Box 2. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='For Linear Pattern, select a part of its own. Pick a direction edge, or press Return or Apply to use the default direction.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+so5-linear-1-1 pid 38215 exited 0
+SO5 so5-measure-0-0
+   before: status='Pick the first point to measure' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status='Pick the second point to measure' lit=[] props=[] colours={}
+   Return: status='Pick the second point to measure' lit=[] props=[] colours={}
+   made: []
+so5-measure-0-0 pid 38971 exited 0
+SO5 so5-measure-0-1
+   before: status='Pick the first point to measure' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status='Pick the second point to measure' lit=[] props=[] colours={}
+   Return: status='Pick the second point to measure' lit=[] props=[] colours={}
+   made: []
+so5-measure-0-1 pid 39975 exited 0
+SO5 so5-measure-1-0
+   before: status='Pick the second point to measure' lit=[] props=[] colours={}
+   chose '1. Flat face of Box 2, 400 mm2 (the top of Box 2)': status="the top of Box 1 to the top of Box 2: 17 mm; 0 mm to the second face's plane; 0 mm to the first face's plane. Face angle 0°. Planes parallel, 0 mm apart" lit=[] props=[] colours={}
+   Return: status="the top of Box 1 to the top of Box 2: 17 mm; 0 mm to the second face's plane; 0 mm to the first face's plane. Face angle 0°. Planes parallel, 0 mm apart" lit=[] props=[] colours={}
+   made: []
+so5-measure-1-0 pid 40588 exited 0
+SO5 so5-measure-1-1
+   before: status='Pick the second point to measure' lit=[] props=[] colours={}
+   chose '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)': status="the top of Box 1 to the bottom of Box 2: 26.249 mm; 20 mm to the second face's plane; 20 mm to the first face's plane. Face angle 180°. Planes parallel, 20 mm apart" lit=[] props=[] colours={}
+   Return: status="the top of Box 1 to the bottom of Box 2: 26.249 mm; 20 mm to the second face's plane; 20 mm to the first face's plane. Face angle 180°. Planes parallel, 20 mm apart" lit=[] props=[] colours={}
+   made: []
+so5-measure-1-1 pid 41182 exited 0
