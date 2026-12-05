@@ -1,0 +1,48 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: `solid-model` (test "review_older_pieces") generated 4 warnings (run `cargo fix --test "review_older_pieces" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.08s
+     Running tests/review_older_pieces.rs (target/release/build/solid-model/1ce10054a45e69c3/out/review_older_pieces-1ce10054a45e69c3)
+
+running 2 tests
+BASE ANGULAR REL Ok(5)
+BOTH parallel before Ok(7) DOF 12 red [] points [(1, [-12.0, 0.0]), (2, [12.0, 0.0]), (3, [-2.0, -4.0]), (4, [-2.0, 4.0]), (5, [2.0, -4.0]), (6, [2.0, 4.0]), (7, [-2.0, 0.0]), (8, [2.0, 0.0])] curves [(1, Line { a: 1, b: 7 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 8, b: 2 })] relations [(1, Horizontal(1)), (2, PointOn(7, 2)), (3, PointOn(8, 3)), (7, Parallel(1, 4))]
+FIRST DRAG Ok(()) to [-1.0, 1.0] actually [-1.0000000000000029, 1.0000000000000029]
+BOTH parallel after Ok("Trimmed Line 1 between its end and Line 2. Removed Horizontal: Line 1 (Line 1 went whole: it met nothing between its ends); Point on: Point 7, Line 2 (it named the piece the trim removed); Parallel: Line 1, Line 4 (Line 1 went whole: it met nothing between its ends).") DOF 11 red [] points [(2, [12.0, 0.0]), (3, [-2.0, -4.0]), (4, [-2.0, 4.0]), (5, [2.0, -4.0]), (6, [2.0, 4.0]), (8, [2.0, 0.0])] curves [(2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 8, b: 2 })] relations [(3, PointOn(8, 3))]
+CUT Ok("Trimmed Line 1 between Line 3 and its end. Removed Point on: Point 8, Line 3 (it named the piece the trim removed); Point on: Point 1, Line 1 (Line 1 went whole, and Line 4 holds what was true of both); Point on: Point 7, Line 1 (Line 1 went whole, and Line 4 holds what was true of both).") DOF 14 red [] points [(1, [-1.0000000000000029, 1.0000000000000029]), (3, [11.135650720061996, -10.143852146750751]), (4, [11.011031240061342, 19.85939546889068]), (5, [20.438048417856756, -10.007983844755113]), (6, [20.66459677032485, 29.992152572126127]), (7, [11.067097078028123, 6.361046580844349]), (9, [55.81202733090408, 25.778735844357158]), (10, [69.18797266910661, 31.721264155619366])] curves [(2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 1, b: 7 }), (5, Line { a: 9, b: 10 })] relations [(1, PointOn(7, 2)), (5, Parallel(4, 5))]
+BOTH collinear before Ok(7) DOF 11 red [] points [(1, [-12.0, 0.0]), (2, [12.0, 0.0]), (3, [-2.0, -4.0]), (4, [-2.0, 4.0]), (5, [2.0, -4.0]), (6, [2.0, 4.0]), (7, [-2.0, 0.0]), (8, [2.0, 0.0])] curves [(1, Line { a: 1, b: 7 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 8, b: 2 })] relations [(1, Horizontal(1)), (2, PointOn(7, 2)), (3, PointOn(8, 3)), (5, PointOn(8, 1)), (7, Parallel(1, 4))]
+FAR before Ok(6) Ok(()) => [-2.0000000000000453, 3.00000000000001]
+FAR after Ok(6) Ok(()) => [-2.0000000000363096, 2.999999999990672]
+BOTH collinear after Ok("Trimmed Line 1 between its end and Line 2. Removed Point on: Point 7, Line 2 (it named the piece the trim removed); Point on: Point 8, Line 1 (Line 1 went whole, and Line 4 holds what was true of both); Parallel: Line 1, Line 4 (Line 1 went whole, and Line 4 holds what was true of both).") DOF 10 red [] points [(2, [12.0, 0.0]), (3, [-2.0, -4.0]), (4, [-2.0, 4.0]), (5, [2.0, -4.0]), (6, [2.0, 4.0]), (8, [2.0, 0.0])] curves [(2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 8, b: 2 })] relations [(1, Horizontal(4)), (3, PointOn(8, 3))]
+test older ... ok
+test write_both_halves ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

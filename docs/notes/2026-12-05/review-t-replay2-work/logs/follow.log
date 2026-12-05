@@ -1,0 +1,63 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `simple` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:4:4
+  |
+4 | fn simple()->(Document,u64){let mut d=Document::new();let s=d.add_sketch(Plane::Xy);(d,s)}
+  |    ^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+
+warning: `solid-model` (test "review_follow") generated 5 warnings (run `cargo fix --test "review_follow" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.89s
+     Running tests/review_follow.rs (target/release/build/solid-model/21f96acd47962957/out/review_follow-21f96acd47962957)
+
+running 4 tests
+test mirror_away ... MIRROR Ok([4, 5]) DOF 6 red [] points [(1, [0.0, 0.0]), (2, [0.0, 0.0]), (3, [6.0, 8.0]), (4, [22.0, -4.0]), (5, [30.0, -20.0]), (6, [30.0, 20.0]), (7, [60.0, 0.0]), (8, [54.0, 8.0]), (9, [38.0, -4.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Circle { center: 7, radius: 10.0 }), (5, Line { a: 8, b: 9 })] relations [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3)), (6, Symmetric(1, 7, 3)), (7, Symmetric(3, 8, 3)), (8, Symmetric(4, 9, 3)), (9, Equal(1, 4))]
+SIZE Ok(())
+ok
+test old_cut_and_reverse ... OLD 2 Line { a: 13, b: 3 }
+OLD 6 Line { a: 2, b: 12 }
+MOVE Err("The drag could not reach a constrained position.")
+AFTER OLD Ok("Trimmed Line 1 between Line 4 and its end. Removed Point on: Point 13, Line 4 (it named the piece the trim removed); Point on: Point 2, Line 1 (Line 1 went whole, and Line 5 holds what was true of both); Point on: Point 12, Line 1 (Line 1 went whole, and Line 5 holds what was true of both).") DOF 17 red [4] points [(1, [0.0, 0.0]), (2, [-11.0, 10.0]), (4, [-20.0, -10.0]), (5, [20.0, -10.0]), (6, [0.0, -10.0]), (7, [0.0, 10.0]), (8, [2.0, 6.0]), (9, [2.0, 14.0]), (10, [8.0, 6.0]), (11, [8.0, 14.0]), (12, [2.0, 10.0])] curves [(1, Arc { center: 1, start: 7, end: 6, clockwise: false }), (3, Line { a: 4, b: 5 }), (4, Line { a: 8, b: 9 }), (5, Line { a: 10, b: 11 }), (6, Line { a: 2, b: 12 })] relations [(1, Tangent(1, 6)), (2, TangentAt(1, 3, 6)), (3, PointOn(6, 3)), (4, PointOn(7, 6)), (5, PointOn(12, 4))]
+DRAG OLD Ok(()) [-12.000000000822816, 7.0000000038398165] [2.0, 10.0]
+DRAG OLD Ok(()) [-11.999999999904254, 6.999999999553174] [2.0, 10.0]
+ANGULAR COUNTERFACTUAL Err("The driving dimension is redundant.") state_changed=false
+ok
+test three_new ... THREE id=2 at=[20.0, 10.0] answer=Ok("Trimmed Line 1 between Line 4 and its end. Removed Point on: Point 13, Line 4 (it named the piece the trim removed); Point on: Point 2, Line 1 (Line 1 went whole, and Line 5 holds what was true of both); Point on: Point 12, Line 1 (Line 1 went whole, and Line 5 holds what was true of both).") [(1, TangentAt(1, 6, 7)), (2, TangentAt(1, 3, 6)), (3, PointOn(6, 3)), (4, PointOn(7, 6)), (5, PointOn(12, 4))]
+THREE id=6 at=[-5.0, 10.0] answer=Ok("Trimmed Line 5 between its end and Arc 1. Removed Point on: Point 7, Line 5 (Point 7 is now an end of the piece it lay on, which holds it there).") [(1, Tangent(1, 6)), (2, TangentAt(1, 3, 6)), (3, PointOn(6, 3)), (5, PointOn(12, 4))]
+THREE id=6 at=[1.0, 10.0] answer=Ok("Trimmed Line 5 between Arc 1 and Line 3. Removed Tangent: Arc 1, Line 5 (Line 5 went whole: it met nothing between its ends); Point on: Point 12, Line 3 (it named the piece the trim removed).") [(2, TangentAt(1, 3, 6)), (3, PointOn(6, 3))]
+ok
+test zero_vs_coincident ... ZERO f-zero-before DOF 3 red [] points [(1, [1.6445652890710594e-16, 1.2888834490247698e-16]), (2, [0.0, 0.0]), (3, [8.0, 6.0]), (4, [18.7933615628039, -8.391148750405199]), (5, [8.0, 6.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 3, b: 4 })] relations [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1)), (6, PointOn(5, 1)), (7, Distance(3, 5, 0.0))] ["Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds Point 3 on Circle 1 now. The curves stay tangent"]
+ZERO DRAG f-zero-before fix=Ok(8) moved=Err("The drag could not reach a constrained position.") DOF 2 red [] points [(1, [1.6445652890710594e-16, 1.2888834490247698e-16]), (2, [0.0, 0.0]), (3, [8.0, 6.0]), (4, [18.7933615628039, -8.391148750405199]), (5, [8.0, 6.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 3, b: 4 })] relations [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, Tangent(2, 1)), (6, PointOn(5, 1)), (7, Distance(3, 5, 0.0)), (8, Fix(3))]
+ZERO f-zero-control DOF 2 red [] points [(1, [1.6445652890710594e-16, 1.2888834490247698e-16]), (2, [0.0, 0.0]), (3, [8.0, 6.0]), (4, [18.7933615628039, -8.391148750405199]), (5, [8.0, 6.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 3, b: 4 })] relations [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, TangentAt(2, 1, 3)), (6, PointOn(5, 1)), (7, Coincident(3, 5))] []
+ZERO DRAG f-zero-control fix=Ok(8) moved=Ok(()) DOF 1 red [] points [(1, [2.275919832210078e-16, -2.642660612598366e-16]), (2, [0.0, 0.0]), (3, [8.0, 6.0]), (4, [13.639999999988273, -1.5199999999843632]), (5, [8.0, 6.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 3, b: 4 })] relations [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (5, TangentAt(2, 1, 3)), (6, PointOn(5, 1)), (7, Coincident(3, 5)), (8, Fix(3))]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

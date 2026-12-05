@@ -1,0 +1,93 @@
+## tracked corpus: 82 files, 285 sketches
+largest residual per sketch, by decade: exact 0: 189; <1e-16: 3; [1e-16,1e-15): 3; [1e-15,1e-14): 19; [1e-14,1e-13): 22; [1e-13,1e-12): 6; [1e-12,1e-11): 8; [1e-11,1e-10): 10; [1e-10,1e-9): 10; [1e-9,1e-8): 8; [1e-8,1e-7): 4; [1e-7,1e-6): 3
+by kind of relation (rows, largest residual):
+  DistanceToLine: 317 rows, largest 1.98e-07
+  Diameter: 65 rows, largest 1.00e-08
+  Tangent: 276 rows, largest 6.49e-09
+  PointOn: 97 rows, largest 6.49e-09
+  Vertical: 309 rows, largest 2.00e-09
+  Length: 232 rows, largest 4.00e-10
+  Radius: 92 rows, largest 2.47e-10
+  Angle: 29 rows, largest 2.43e-10
+  implicit(arc end on circle): 558 rows, largest 1.49e-10
+  ArcContact: 16 rows, largest 1.42e-10
+  Coincident: 85 rows, largest 8.33e-11
+  Horizontal: 388 rows, largest 5.50e-11
+  TranslationX: 216 rows, largest 3.33e-11
+  Distance: 26 rows, largest 6.71e-12
+  Parallel: 62 rows, largest 2.53e-13
+  Equal: 241 rows, largest 2.40e-13
+  TranslationY: 216 rows, largest 1.63e-13
+  DiameterToLine: 62 rows, largest 7.11e-14
+  FilletCorner: 128 rows, largest 1.42e-14
+  Midpoint: 53 rows, largest 1.44e-15
+  Fix: 491 rows, largest 0.00e+00
+  Symmetric: 18 rows, largest 0.00e+00
+  Fix(held part point): 317 rows, largest 0.00e+00
+  OffsetRadius: 32 rows, largest 0.00e+00
+  VerticalPoints: 3 rows, largest 0.00e+00
+  DistanceToRound: 8 rows, largest 0.00e+00
+worst sketches:
+  1.98e-07 DistanceToLine tools/gate/parts/pillow-h60-approx.solid item 1 Sketch 1
+  1.39e-07 DistanceToLine tools/gate/parts/pillow-160-approx.solid item 1 Sketch 1
+  1.39e-07 DistanceToLine tools/gate/parts/pillow.solid item 1 Sketch 1
+  1.64e-08 DistanceToLine crates/model/tests/fixtures/cover-6x4.solid item 6 Sketch 3
+  1.64e-08 DistanceToLine tools/gate/parts/cover-6x4.solid item 6 Sketch 3
+  1.64e-08 DistanceToLine tools/gate/parts/cover.solid item 6 Sketch 3
+  1.00e-08 Diameter tools/gate/parts/flange.solid item 3 Sketch 2
+  6.49e-09 Tangent docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid item 1 Sketch 1
+  5.00e-09 Diameter crates/model/tests/fixtures/by-hand-5/cap.solid item 3 Sketch 2
+  3.00e-09 Tangent docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid item 1 Sketch 1
+  3.00e-09 Tangent docs/notes/2026-12-04/by-hand-9/parts/lever.solid item 1 Sketch 1
+  2.00e-09 Vertical tools/gate/parts/knob-revolve-approx.solid item 1 Sketch 1
+equalities (relation: rows, stored as two different numbers, largest gap):
+  Coincident.x: 89, two numbers 20, largest gap 3.63e-11
+  Coincident.y: 89, two numbers 17, largest gap 7.50e-11
+  Diameter(arc): 8, two numbers 0, largest gap 0.00e+00
+  Diameter(circle): 60, two numbers 7, largest gap 1.00e-08
+  Equal.length: 24, two numbers 3, largest gap 2.40e-13
+  Equal.radius: 217, two numbers 10, largest gap 7.11e-15
+  Horizontal.y: 390, two numbers 38, largest gap 5.50e-11
+  Length(axis-aligned): 198, two numbers 37, largest gap 1.60e+01
+  Length(slanted): 34, two numbers 22, largest gap 4.00e-10
+  Radius(arc): 57, two numbers 25, largest gap 2.47e-10
+  Radius(circle): 2, two numbers 0, largest gap 0.00e+00
+  TranslationX: 216, two numbers 69, largest gap 3.33e-11
+  TranslationY: 216, two numbers 69, largest gap 1.63e-13
+  Vertical.x: 309, two numbers 44, largest gap 2.00e-09
+  VerticalPoints.x: 3, two numbers 0, largest gap 0.00e+00
+  all: 1912 equalities, 361 stored as two different numbers
+
+## reviewer U's ten lever files: 10 files, 20 sketches
+largest residual per sketch, by decade: [1e-11,1e-10): 10; [1e-10,1e-9): 9; [1e-9,1e-8): 1
+by kind of relation (rows, largest residual):
+  Tangent: 40 rows, largest 3.00e-09
+  Coincident: 30 rows, largest 8.33e-11
+  Radius: 20 rows, largest 7.73e-11
+  Distance: 10 rows, largest 8.92e-12
+  implicit(arc end on circle): 60 rows, largest 2.46e-12
+  ArcContact: 40 rows, largest 2.46e-12
+  PointOn: 10 rows, largest 2.33e-16
+  Fix: 40 rows, largest 0.00e+00
+  Diameter: 10 rows, largest 0.00e+00
+  Fix(held part point): 30 rows, largest 0.00e+00
+worst sketches:
+  3.00e-09 Tangent exact1/../reviewU/kernel/boss-r18.solid item 1 Sketch 1
+  7.53e-10 Tangent exact1/../reviewU/kernel/boss-r17.5.solid item 1 Sketch 1
+  5.09e-10 Tangent exact1/../reviewU/kernel/boss-r17.375.solid item 1 Sketch 1
+  3.36e-10 Tangent exact1/../reviewU/kernel/boss-r17.25.solid item 1 Sketch 1
+  2.17e-10 Tangent exact1/../reviewU/kernel/boss-r17.125.solid item 1 Sketch 1
+  1.91e-10 Tangent exact1/../reviewU/kernel/boss-r17.09.solid item 1 Sketch 1
+  1.85e-10 Tangent exact1/../reviewU/kernel/boss-r15.solid item 1 Sketch 1
+  1.71e-10 Tangent exact1/../reviewU/kernel/boss-r17.06.solid item 1 Sketch 1
+  1.52e-10 Tangent exact1/../reviewU/kernel/boss-r17.03.solid item 1 Sketch 1
+  1.36e-10 Tangent exact1/../reviewU/kernel/boss-r17.solid item 1 Sketch 1
+  8.33e-11 Coincident exact1/../reviewU/kernel/boss-r15.solid item 3 Sketch 2
+  4.41e-11 Coincident exact1/../reviewU/kernel/boss-r17.03.solid item 3 Sketch 2
+equalities (relation: rows, stored as two different numbers, largest gap):
+  Coincident.x: 30, two numbers 29, largest gap 3.63e-11
+  Coincident.y: 30, two numbers 29, largest gap 7.50e-11
+  Diameter(circle): 10, two numbers 0, largest gap 0.00e+00
+  Radius(arc): 20, two numbers 20, largest gap 7.73e-11
+  all: 90 equalities, 78 stored as two different numbers
+

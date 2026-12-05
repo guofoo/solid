@@ -1,0 +1,146 @@
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   --> crates/model/src/document/sketch/loops.rs:443:11
+    |
+443 |     match c {
+    |           ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+    |
+note: `solid_engine::Constraint` defined here
+   --> crates/engine/src/sketch/solver.rs:14:1
+    |
+ 14 | pub enum Constraint {
+    | ^^^^^^^^^^^^^^^^^^^
+ 15 |     ReviewerOnly(u32),
+    |     ------------ not covered
+    = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+    |
+459 ~         },
+460 +         solid_engine::Constraint::ReviewerOnly(_) => todo!()
+    |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+  --> crates/model/src/document/sketch/trim/relations.rs:41:11
+   |
+41 |     match c {
+   |           ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   |
+note: `solid_engine::Constraint` defined here
+  --> crates/engine/src/sketch/solver.rs:14:1
+   |
+14 | pub enum Constraint {
+   | ^^^^^^^^^^^^^^^^^^^
+15 |     ReviewerOnly(u32),
+   |     ------------ not covered
+   = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+69 ~         OffsetRadius(a, b, v) => OffsetRadius(r(a), r(b), v),
+70 ~         solid_engine::Constraint::ReviewerOnly(_) => todo!(),
+   |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   --> crates/model/src/document/sketch/trim/relations.rs:138:18
+    |
+138 |         Ok(match c {
+    |                  ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+    |
+note: `solid_engine::Constraint` defined here
+   --> crates/engine/src/sketch/solver.rs:14:1
+    |
+ 14 | pub enum Constraint {
+    | ^^^^^^^^^^^^^^^^^^^
+ 15 |     ReviewerOnly(u32),
+    |     ------------ not covered
+    = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+    |
+235 ~             Angle(..) => of_support(),
+236 ~             solid_engine::Constraint::ReviewerOnly(_) => todo!(),
+    |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+  --> crates/model/src/document/sketch/holds.rs:39:27
+   |
+39 |                     match c {
+   |                           ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   |
+note: `solid_engine::Constraint` defined here
+  --> crates/engine/src/sketch/solver.rs:14:1
+   |
+14 | pub enum Constraint {
+   | ^^^^^^^^^^^^^^^^^^^
+15 |     ReviewerOnly(u32),
+   |     ------------ not covered
+   = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+   |
+45 ~                         | OffsetRadius(..) => false,
+46 ~                         solid_engine::Constraint::ReviewerOnly(_) => todo!(),
+   |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   --> crates/model/src/document/sketch.rs:412:15
+    |
+412 |         match relation {
+    |               ^^^^^^^^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+    |
+note: `solid_engine::Constraint` defined here
+   --> crates/engine/src/sketch/solver.rs:14:1
+    |
+ 14 | pub enum Constraint {
+    | ^^^^^^^^^^^^^^^^^^^
+ 15 |     ReviewerOnly(u32),
+    |     ------------ not covered
+    = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+    |
+439 ~             },
+440 +             solid_engine::Constraint::ReviewerOnly(_) => todo!()
+    |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   --> crates/model/src/document/sketch.rs:554:27
+    |
+554 |         let label = match c {
+    |                           ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+    |
+note: `solid_engine::Constraint` defined here
+   --> crates/engine/src/sketch/solver.rs:14:1
+    |
+ 14 | pub enum Constraint {
+    | ^^^^^^^^^^^^^^^^^^^
+ 15 |     ReviewerOnly(u32),
+    |     ------------ not covered
+    = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+    |
+585 ~             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
+586 ~             solid_engine::Constraint::ReviewerOnly(_) => todo!(),
+    |
+
+
+error[E0004]: non-exhaustive patterns: `solid_engine::Constraint::ReviewerOnly(_)` not covered
+   --> crates/model/src/file/sketch.rs:233:19
+    |
+233 |     let _ = match c {
+    |                   ^ pattern `solid_engine::Constraint::ReviewerOnly(_)` not covered
+    |
+note: `solid_engine::Constraint` defined here
+   --> crates/engine/src/sketch/solver.rs:14:1
+    |
+ 14 | pub enum Constraint {
+    | ^^^^^^^^^^^^^^^^^^^
+ 15 |     ReviewerOnly(u32),
+    |     ------------ not covered
+    = note: the matched value is of type `solid_engine::Constraint`
+help: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown
+    |
+280 ~         Angle(a, b, v) => write!(out, r#""type": "angle", "a": {a}, "b": {b}, "value": {v:?}"#),
+281 ~         solid_engine::Constraint::ReviewerOnly(_) => todo!(),
+    |
+

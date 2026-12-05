@@ -1,0 +1,5 @@
+#1cc static_text "Diameter 1 = 12 mm. Sketch 1 has 3 degrees of freedom left. Point 3 can still move" 11,789 504x22
+#128 static_text "Under-constrained: 3 degrees of freedom. The outline is open at 2 points" 1083,208 224x60
+#180 static_text "1 closed outline, area 113.097 mm2" 1083,482 217x19
+{"ok":1}
+quit confirmed for 83072

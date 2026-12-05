@@ -1,0 +1,10 @@
+AFTER EXIT
+#1cc static_text "Circle: click the centre" 11,789 140x22
+#128 static_text "Under-constrained: 8 degrees of freedom. The outline is open at 8 points" 1083,208 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,556 217x19
+NEXT CLICK
+#1cc static_text "Circle diameter 0 mm" 11,789 136x22
+#128 static_text "Under-constrained: 8 degrees of freedom. The outline is open at 8 points" 1083,208 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,556 217x19
+{"ok":1}
+quit confirmed for 54733

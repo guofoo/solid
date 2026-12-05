@@ -100,6 +100,7 @@ use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
 use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::{BlendNeighbour, OrientType};
+use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::nurbs::crv_fit::p1::ParamMethod;
 use crate::query::brep::BrepFaceServices;
 use crate::surface::plane::Plane;
@@ -928,6 +929,106 @@ pub fn create_uv_curve(
 
 // ---- vertex calculators -----------------------------------------------------------------
 
+/// Not upstream (kernel2, the designer's lever): an edge where a fillet meets the extended
+/// surface of a side face ([`FilletBrep::calc_rail_int_extended_edgeuse`]) runs across the
+/// fillet from the rail at its known vertex to the opposite rail, and its other vertex is
+/// where it reaches that rail. When the side face is tangent to the face the opposite rail
+/// runs on (an open chain ending where the face beside it narrows to nothing between two
+/// tangent edges: a boss flush with the round end of a web), the side surface touches the
+/// fillet there, and the intersection may come back as one curve that runs on through the
+/// touching point and back down to the first rail (upstream then takes that far end as the
+/// vertex, off the side edge's line, and the corner fails); whether it does depends on how
+/// the intersector's march passes the touching point. Stop the curve (and its UV curves)
+/// at the first point, from the known vertex, where it reaches the opposite rail, the
+/// opposite bound of the fillet surface's domain across it, within `tol`; a curve that
+/// already ends there, or whose start is on no bound of the domain, is left as it is.
+#[allow(clippy::too_many_arguments)]
+fn stop_at_opposite_rail(
+    k: &Kernel,
+    fillet_surface: &Surface,
+    curve: &mut Curve,
+    uv_curve1: &mut Option<Curve>,
+    uv_curve2: &mut Option<Curve>,
+    start: Point3,
+    tol: f64,
+) -> Result<()> {
+    const SAMPLES: usize = 64;
+    let Some(uv) = uv_curve1.as_ref() else { return Ok(()) };
+    let ivl = curve.natural_interval();
+    let (t0, t1) = (ivl.min(), ivl.max());
+    let (ts, tf) = if start.distance(curve.evaluate_point(k, t0)?) <= start.distance(curve.evaluate_point(k, t1)?) {
+        (t0, t1)
+    } else {
+        (t1, t0)
+    };
+    let domain = fillet_surface.natural_uv_domain_with_nurb(k)?;
+    let (lo, hi) = ([domain.min.x, domain.min.y], [domain.max.x, domain.max.y]);
+    let uv_at = |t: f64| -> Result<[f64; 2]> {
+        let p = uv.evaluate_point(k, t)?;
+        Ok([p.x, p.y])
+    };
+    let on = |x: f64, bound: f64, i: usize| (x - bound).abs() <= 1e-7 * (hi[i] - lo[i]);
+    let (s, f) = (uv_at(ts)?, uv_at(tf)?);
+    // the direction across the fillet: the one whose bound the start lies on
+    let mut across = None;
+    for i in 0..2 {
+        let opposite = if on(s[i], lo[i], i) {
+            hi[i]
+        } else if on(s[i], hi[i], i) {
+            lo[i]
+        } else {
+            continue;
+        };
+        if across.is_some() {
+            return Ok(());
+        }
+        across = Some((i, opposite));
+    }
+    let Some((i, opposite)) = across else { return Ok(()) };
+    if on(f[i], opposite, i) {
+        return Ok(());
+    }
+    let gap = |t: f64| -> Result<f64> { Ok((uv_at(t)?[i] - opposite).abs()) };
+    let at = |j: usize| ts + (tf - ts) * j as f64 / SAMPLES as f64;
+    let gaps = (0..=SAMPLES).map(|j| gap(at(j))).collect::<Result<Vec<f64>>>()?;
+    for j in 1..SAMPLES {
+        let (Some(&before), Some(&here), Some(&after)) = (gaps.get(j - 1), gaps.get(j), gaps.get(j + 1)) else {
+            continue;
+        };
+        if here > before || here > after {
+            continue;
+        }
+        // the nearest approach in the two steps about this sample (golden section)
+        let (mut a, mut b) = (at(j - 1), at(j + 1));
+        for _ in 0..80 {
+            let (m1, m2) = (a + (b - a) * 0.381_966_011_250_105_1, b - (b - a) * 0.381_966_011_250_105_1);
+            if gap(m1)? <= gap(m2)? {
+                b = m2;
+            } else {
+                a = m1;
+            }
+        }
+        let t = 0.5 * (a + b);
+        let mut q = uv_at(t)?;
+        if let Some(c) = q.get_mut(i) {
+            *c = opposite;
+        }
+        let rail_point = fillet_surface.evaluate_point(k, Point2::new(q[0], q[1]))?;
+        let miss = curve.evaluate_point(k, t)?.distance(rail_point);
+        if miss > tol {
+            continue;
+        }
+        let mut keep = Extent1d::from_min_max(ts.min(t), ts.max(t));
+        curve.trim(k, &mut keep, TrimMode::Notify)?;
+        for c in [uv_curve1.as_mut(), uv_curve2.as_mut()].into_iter().flatten() {
+            let mut keep = Extent1d::from_min_max(ts.min(t), ts.max(t));
+            c.trim(k, &mut keep, TrimMode::Notify)?;
+        }
+        return Ok(());
+    }
+    Ok(())
+}
+
 /// Which end of the 3D intersection curve `curve` the reference point is nearer to, and
 /// the end points (`EvaluatePoint` at the natural interval's ends).
 fn curve_ends(k: &Kernel, curve: &Curve) -> Result<(Extent1d, Point3, Point3)> {
@@ -1491,7 +1592,7 @@ impl FilletBrep {
             false,
             None,
         );
-        let (mut new_3d_curve, uv_curve1, uv_curve2) = match result {
+        let (mut new_3d_curve, mut uv_curve1, mut uv_curve2) = match result {
             Ok(SrfSrfCurves {
                 curve_3d: Some(c),
                 uv_curve1,
@@ -1506,6 +1607,13 @@ impl FilletBrep {
                 return Err(SolidError::sm_err(OP_EXT));
             }
         };
+
+        // Not upstream (kernel2): the edge crosses the fillet from the rail at the other
+        // vertex to the opposite rail, and ends there.
+        if !b3x2_mixed_corner_case {
+            let start = self.vertex_point(other_fv.ok_or_else(|| SolidError::null_pointer(OP_EXT))?)?;
+            stop_at_opposite_rail(k, fillet_surface, &mut new_3d_curve, &mut uv_curve1, &mut uv_curve2, start, approx_tol)?;
+        }
 
         // get surface/surface xSectCurve->endPoints
         let (mut ivl, pnt1, pnt2) = curve_ends(k, &new_3d_curve)?;

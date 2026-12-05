@@ -1,0 +1,686 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling solid-engine v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewB/crates/engine)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2m 40s
+     Running unittests src/lib.rs (target/release/build/solid-engine/3595cf6b9d1b65b6/out/solid_engine-3595cf6b9d1b65b6)
+
+running 132 tests
+test approximation::tests::an_unclassified_backend_error_does_not_take_its_kind_from_its_words ... ok
+test digits::tests::a_step_is_the_smallest_power_of_ten_at_least_twice_the_error_and_no_finer_than_a_thousandth ... ok
+test combination::tests::exact_combination_uses_the_accuracy_of_the_volume_integral ... ok
+test exact::acceptance::tests::a_finish_cannot_consume_or_add_more_volume_than_its_selected_length_allows ... ok
+test extrusion_end::first_wall::band::tests::a_chord_is_along_a_straight_trim_only_between_its_ends_and_on_its_line ... ok
+test edge_set::same_edge::two_names_are_one_edge_by_their_faces_and_ends ... ok
+test exact::acceptance::tests::a_partial_turn_is_checked_against_the_drawn_section ... ok
+test display_worker::a_display_worker_that_cannot_start_finalizes_each_requested_body_with_an_error ... ok
+test extrusion_end::first_wall::band::tests::a_trim_band_can_obscure_only_its_own_branch_unless_it_reaches_the_silhouette ... ok
+test measurement::tests::an_axis_over_a_trimmed_opening_measures_to_its_boundary ... ok
+test display_worker::retry_tests::a_refused_outline_keeps_its_error_at_the_last_allowance ... ok
+test measurement::tests::finite_edges_end_but_axes_extend_beyond_their_picks ... ok
+test measurement::tests::intersecting_and_disjoint_triangles_report_points_on_both_patches ... ok
+test measurement::tests::parallel_rim_axes_keep_the_guide_on_the_part_but_a_real_tilt_remains_skew ... ok
+test extrusion_end::first_wall::band::tests::a_curved_face_can_be_reached_to_the_side_of_a_chord_and_before_its_depth ... ok
+test measurement::trim::tests::lines_and_segments_find_the_nearest_point_on_the_true_disk_and_its_rim ... ok
+test extrusion_end::sphere::tests::both_hemispheres_use_the_nearest_and_farthest_points_of_the_drawn_profile ... ok
+test measurement::trim::tests::rotating_oblique_axis_has_its_nearest_point_on_the_true_rim ... ok
+test mesh_boolean::tests::each_mode_bounds_its_result_by_its_inputs ... ok
+test mesh_boolean::tests::the_wrong_volume_of_two_touching_holes_is_outside_what_a_cut_allows ... ok
+test extrusion_end::cylinder::tests::a_tilted_bore_measures_its_height_on_the_tool_instead_of_its_bounding_box ... ok
+test measurement::trim::tests::skew_disks_measure_between_rims_or_to_the_face_interior ... ok
+test exact::acceptance::tests::a_missing_reversed_or_repeated_facet_cannot_pass_as_an_exact_body ... ok
+test approximation::tests::a_shared_preview_keeps_its_own_reason_when_another_attempt_times_out ... ok
+test mesh_engine::tests::an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation ... ok
+test edge_set::tests::a_body_that_is_not_exact_answers_no_named_edge ... ok
+test mesh_engine::tests::elapsed_time_and_cpu_exhaustion_give_distinct_final_answers ... ok
+test names::tests::a_linear_repeat_preserves_the_rotation_of_each_entry_in_the_original_row ... ok
+test repeat::a_straight_trim_has_the_same_absolute_chord_tolerance_at_every_length ... ok
+test part_reference::solve::measurements::both_sizes_of_a_support_rim_and_the_radius_of_an_arc_are_read_only ... ok
+test rotation::tests::a_quarter_turn_about_a_world_axis_reads_as_ninety_degrees ... ok
+test rotation::tests::a_world_turn_of_a_turned_item_moves_its_own_axes_as_expected ... ok
+test rotation::tests::turning_about_an_axis_matches_the_engines_own_rotation_about_it ... ok
+test rotation::tests::the_angles_read_back_from_a_rotation_give_the_same_rotation ... ok
+test sections::tests::a_square_meets_a_circle_straight_right_of_both_middles_and_its_corners_half_way_between_quarters ... ok
+test part_reference::solve::measurements::a_relocated_support_corner_carries_a_nearly_singular_profile_as_one_piece ... ok
+test sections::tests::corresponding_edges_turn_at_most_ten_degrees_per_band ... ok
+test sketch::fill::tests::repeated_turns_and_collinear_or_crossed_boundaries_are_ineligible ... ok
+test sections::tests::the_same_outline_drawn_from_another_corner_or_moved_matches_point_for_point ... ok
+test sketch::fill::tests::crossing_outside_a_plate_or_changing_loop_sizes_forces_new_triangles ... ok
+test sketch::fill::tests::translating_a_hole_preserves_fill_and_never_covers_the_bore ... ok
+test sketch::footprint::tests::a_shared_boundary_counts_only_on_its_material_side ... ok
+test sketch::solver::cartesian::tests::a_long_dimension_off_origin_uses_the_same_rounded_length_derivative ... ok
+test sketch::solver::cartesian::tests::a_part_given_and_a_temporary_hold_must_force_both_ends_before_an_edit_is_refused ... ok
+test sketch::footprint::tests::a_cell_in_a_hole_or_only_tangent_to_the_tool_has_no_swept_area ... ok
+test sketch::solver::cartesian::tests::editing_at_a_converted_edge_keeps_both_of_its_given_endpoints ... ok
+test sketch::solver::cartesian::tests::inclined_lengths_and_redundant_rows_keep_the_general_solver ... ok
+test sketch::solver::round_sizes::tests::a_contact_on_an_equal_circle_or_another_moving_component_keeps_the_general_solve ... ok
+test sketch::solver::round_sizes::tests::equal_radii_use_full_sketch_damping_and_leave_unrelated_points_still ... ok
+test sketch::solver::round_sizes::tests::exact_round_inspection_agrees_with_qr_for_free_and_duplicate_radii ... ok
+test sketch_holes::tests::a_hole_from_a_plane_drills_from_the_side_of_the_part_the_plane_is_on ... ok
+test mesh_boolean::tests::whatever_makepads_boolean_gives_for_one_tool_of_two_touching_shells_is_right_or_refused ... ok
+test sketch::solver::cartesian::tests::fixed_and_floating_staircases_in_both_directions_match_the_native_step ... ok
+test sketch_holes::tests::a_replaced_build_stops_scanning_the_points_at_the_next_one ... ok
+test tests::a_mesh_with_no_enclosed_volume_uses_its_bounds_middle ... ok
+test tests::a_mirror_refuses_a_nonfinite_offset ... ok
+test tests::a_panic_in_the_kernel_becomes_an_error ... ok
+test extrusion_end::first_wall::tests::a_spherical_entry_is_ordered_where_the_profile_reaches_it ... ok
+test legacy_picks::tests::an_old_point_in_an_edge_interior_can_gain_a_name_but_a_shared_vertex_cannot ... ok
+test tests::a_box_stl_has_twelve_outward_facets ... ok
+test mesh_engine::tests::a_retired_exact_worker_keeps_a_verified_named_preview ... ok
+test tests::a_cut_that_removes_the_whole_base_is_empty ... ok
+test tests::an_error_leaves_the_engine_working ... ok
+test mesh_engine::tests::a_retry_waits_for_the_retired_workers_cpu_slot_then_returns_exact ... ok
+test extrusion_end::cap::tests::the_exact_cut_cannot_leave_a_floor_inside_the_tool_at_its_proposed_stop ... ok
+test tests::box_shades_flat_with_its_bounds ... ok
+test approximation::tests::a_ball_that_exceeds_the_triangle_budget_explains_its_approximation ... ok
+test tests::a_shallow_tray_needs_room_for_only_one_floor ... ok
+test tests::crossing_circles_are_refused_even_between_tessellation_vertices ... ok
+test tests::box_volume_is_exact ... ok
+test tests::a_part_already_in_two_pieces_is_reported_apart_only_for_a_piece_the_tools_add ... ok
+test bindings::replacement_tests::a_removed_hub_projects_its_axis_onto_the_disc_and_an_outside_entry_uses_the_click ... ok
+test tests::disjoint_bodies_have_nothing_to_intersect ... ok
+test tests::exporting_no_bodies_writes_an_empty_stl ... ok
+test tests::combination_notices_distinguish_a_cavity_a_gap_a_touch_and_a_redundant_tool ... ok
+test tests::intersecting_profiles_refuse_extrude_and_revolve ... ok
+test measurement::trim::parallel_disk_faces_measure_to_their_true_circular_boundaries ... ok
+test tests::invalid_input_is_an_error ... ok
+test bindings::replacement_tests::a_legacy_face_offset_remembers_the_built_axis_when_its_old_face_is_removed ... ok
+test tests::keeping_a_mirror_fuses_touching_or_overlapping_halves ... ok
+test tests::meshes_nobody_asks_for_are_dropped ... ok
+test tests::placement_matrix_agrees_with_placed ... ok
+test tests::a_rebuilt_blind_hole_starts_at_the_nearest_entry_surface ... ok
+test tests::stl_does_not_export_a_placement_that_flattens_a_body_to_two_sheets ... ok
+test extrusion_end::first_wall::tests::a_bore_near_the_silhouette_has_a_gap_only_while_the_whole_drill_fits ... ok
+test tests::stl_edge_contact_keeps_a_local_gap_in_the_source_comparison ... ok
+test tests::stl_edge_contact_preserves_two_shells_already_sharing_an_edge ... ok
+test tests::stl_edge_contact_checks_separate_bodies_in_the_same_file ... ok
+test tests::stl_edge_contact_refuses_the_reviewers_gap_only_at_the_distant_placement ... ok
+test tests::stl_edge_contact_reports_a_feature_too_fine_if_centring_cannot_restore_the_gap ... ok
+test tests::stl_gap_from_a_face_to_a_tilted_edge_in_one_body ... ok
+test tests::stl_long_inset_faces_do_not_hide_a_gap_on_an_independent_axis ... ok
+test display_worker::retry_tests::a_build_past_its_first_allowance_says_so_once_and_ends_exact ... ok
+test tests::stl_gap_to_an_inset_face_is_preserved_or_refused ... ok
+test tests::stl_oblique_inset_faces_distinguish_contact_from_clearance ... ok
+test tests::stl_places_vertices_and_computes_normals_after_placement ... ok
+test tests::an_identical_solid_is_the_same_mesh ... ok
+test tests::stl_rejects_a_squashed_rotated_body_even_when_all_facets_survive ... ok
+test tests::stl_rounding_can_drop_a_sliver_from_a_closed_surface ... ok
+test tests::stl_rounding_measures_the_body_without_a_zero_area_facet ... ok
+test tests::stl_rejects_internal_placement_when_two_extent_errors_cancel_in_the_volume ... ok
+test tests::stl_rotational_roundoff_does_not_hide_a_real_gap ... ok
+test tests::stl_refuses_even_partial_precision_loss_before_writing_the_header ... ok
+test tests::stl_rounding_names_an_open_fine_feature_before_writing ... ok
+test tests::stl_rounding_refuses_a_centred_shell_that_loses_its_wall_volume ... ok
+test tests::curved_volumes_are_within_one_percent ... ok
+test tests::stl_skips_degenerate_triangles_and_counts_only_written_facets ... ok
+test tests::stl_rounding_names_oversized_and_distant_bodies_separately ... ok
+test worker::a_panicking_command_wakes_the_caller_with_a_failure ... ok
+test worker::an_engine_thread_that_cannot_start_reports_a_failure_without_panicking ... ok
+test tests::the_kernels_own_normals_are_used_when_it_has_them ... ok
+test tests::box_minus_cylinder_volume ... ok
+test worker::tests::dropping_the_worker_stops_its_thread ... ok
+test worker::tests::submitting_bodies_discards_an_unpolled_result ... ok
+test tests::edges_are_the_sharp_ones ... ok
+test worker::tests::builds_in_the_background_and_wakes ... ok
+test worker::tests::superseded_batch_skips_its_remaining_bodies ... ok
+test tests::each_mirror_plane_builds_outward_solids_that_can_be_cut ... ok
+test mesh_engine::tests::a_drag_rebuilds_only_what_moved_and_old_steps_are_forgotten ... ok
+test worker::tests::latest_job_wins ... ok
+test tests::unions_keep_apart_copies_and_fuse_touching_and_overlapping_copies ... ok
+test tests::round_faces_shade_smooth ... ok
+test tests::stl_touching_boxes_survive_equivalent_quarter_turns ... ok
+test display_worker::a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview ... ok
+test tests::shell_opens_only_the_picked_island_and_caches_each_opening ... ok
+test tests::a_slanted_revolve_builds_both_externally_tangent_circles ... ok
+test tests::extreme_sizes_build_or_fail_cleanly ... ok
+test tests::triangles_wind_counter_clockwise_and_normals_point_out ... ok
+test tests::a_worker_waiting_for_cpu_reports_the_wall_watchdog_and_recovers ... ok
+test tests::meshes_are_well_formed ... ok
+test tests::a_cold_union_build_reports_the_cost_of_fifty_copies_and_larger_patterns ... ok
+test extrusion_end::cap::a_through_nick_in_a_sphere_fails_the_result_check_even_without_a_floor_at_the_stop ... ok
+
+test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.49s
+
+     Running tests/attached_plane.rs (target/release/build/solid-engine/4d9a7966ea6a786a/out/attached_plane-4d9a7966ea6a786a)
+
+running 5 tests
+test an_attached_grid_follows_all_six_faces_without_sliding_as_the_stock_grows ... ok
+test sketches_picked_after_a_split_keep_their_boundary_and_follow_the_whole_face_after_a_join ... ok
+test three_piece_planes_rejoin_and_return_to_the_same_borders ... ok
+test coplanar_pieces_carry_a_sketch_across_the_gap_and_a_consumed_cap_refuses_it ... ok
+test the_inner_wall_of_an_open_shell_keeps_its_support_when_the_plate_widens ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/boolean_bounds.rs (target/release/build/solid-engine/6901e3b77d225bfe/out/boolean_bounds-6901e3b77d225bfe)
+
+running 1 test
+test a_near_tangent_intersection_cannot_certify_a_whole_operand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/by_hand.rs (target/release/build/solid-engine/33ff3a0bb866aae7/out/by_hand-33ff3a0bb866aae7)
+
+running 3 tests
+test the_triangle_boss_round_leaves_one_plate_face_and_the_entire_front_edge ... ok
+test the_boss_vertical_round_and_the_plate_front_bevel_finish_exactly ... ok
+test a_plate_edge_can_be_bevelled_after_a_cut ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/copy_names.rs (target/release/build/solid-engine/f414ad17d1d6aba7/out/copy_names-f414ad17d1d6aba7)
+
+running 4 tests
+test each_feature_refuses_a_reference_when_only_the_other_instance_survives ... ok
+test all_coincident_copies_share_the_original_wall_but_no_single_survivor_can_answer_for_it ... ok
+test cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane ... ok
+test a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+
+     Running tests/crossing_bores.rs (target/release/build/solid-engine/f81470b04ac88747/out/crossing_bores-f81470b04ac88747)
+
+running 2 tests
+test flat_stock_keeps_its_three_decimals ... ok
+test bores_crossing_square_are_within_their_bound ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.47s
+
+     Running tests/digits.rs (target/release/build/solid-engine/6a8fdd760bd1d52a/out/digits-6a8fdd760bd1d52a)
+
+running 1 test
+test exact_volumes_and_areas_are_true_to_the_digits_their_bounds_allow has been running for over 60 seconds
+test exact_volumes_and_areas_are_true_to_the_digits_their_bounds_allow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 133.10s
+
+     Running tests/dimensions.rs (target/release/build/solid-engine/585aad9527bbadb2/out/dimensions-585aad9527bbadb2)
+
+running 32 tests
+test drawn_arcs_hit_their_shared_vertices_and_circles_close_exactly ... ok
+test a_distant_point_cannot_certify_an_unsatisfied_local_length ... ok
+test a_point_on_a_circle_and_two_tangent_equal_rounds_follow_a_radius_edit ... ok
+test antipodal_distance_constrains_real_circular_motion ... ok
+test committing_geometry_solves_the_whole_edit_or_keeps_every_seed_on_conflict ... ok
+test dragging_the_end_of_a_loose_curve_cannot_commit_geometry_that_fails_to_reopen ... ok
+test a_short_level_or_upright_line_meets_the_angular_tolerance_even_in_a_large_sketch ... ok
+test a_refused_repeat_names_the_dimension_it_repeats_and_not_itself ... ok
+test a_shared_corner_angle_uses_outgoing_rays_for_every_line_direction ... ok
+test a_small_length_edit_next_to_a_distant_point_reaches_the_requested_size ... ok
+test a_conflicting_width_names_both_dimensions_and_leaves_the_input_alone ... ok
+test committing_a_solution_by_id_tolerates_a_reordered_view_of_the_same_geometry ... ok
+test a_zero_point_distance_holds_both_coordinates_together ... ok
+test changing_the_width_of_the_fixed_rectangle_moves_its_right_side ... ok
+test an_arc_solution_can_be_reconstructed_from_its_points_without_a_second_edit ... ok
+test a_fix_that_still_removes_one_direction_is_not_redundant ... ok
+test equal_length_and_perpendicular_follow_a_directed_angle_in_degrees ... ok
+test finite_coordinates_whose_extent_overflows_cannot_report_a_converged_length ... ok
+test free_radii_distinguish_fixed_centres_from_fixed_rounds ... ok
+test invalid_references_kinds_and_dimensions_identify_the_bad_constraint ... ok
+test only_ordered_closed_curves_form_a_profile_and_loose_curves_still_draw ... ok
+test point_on_an_arc_is_on_its_circle_as_point_on_a_line_is_on_the_line_extended ... ok
+test rounded_geometry_solved_again_preserves_every_coordinate_and_fixed_anchors ... ok
+test removing_height_allows_only_the_top_to_follow_the_drag ... ok
+test solving_a_solution_again_preserves_its_pose_and_reports_redundant_dimensions ... ok
+test tangent_extremum_of_a_distance_to_a_line_still_constrains_motion ... ok
+test the_angle_tool_measures_an_interior_corner_or_a_directed_turn_between_separate_lines ... ok
+test the_hole_stays_fifteen_from_both_sides_and_the_fillet_meets_both_tangencies ... ok
+test a_semicircle_closed_by_its_diameter_extrudes_with_two_distinct_endpoints ... ok
+test two_hundred_lines_share_their_joints_and_keep_one_hundred_degrees_of_freedom ... ok
+test a_slot_in_either_direction_has_the_same_area_as_its_through_point_extrusion ... ok
+test separate_endpoints_joined_by_editable_coincidences_solve_the_same_chain ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/edge_members.rs (target/release/build/solid-engine/acea00ef05cedb95/out/edge_members-acea00ef05cedb95)
+
+running 2 tests
+test a_straight_edge_tangent_to_a_corner_round_measures_and_directs_patterns_by_itself ... ok
+test picking_either_straight_member_finishes_the_same_tangent_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/enclosure.rs (target/release/build/solid-engine/dfa512d54764f7e9/out/enclosure-dfa512d54764f7e9)
+
+running 11 tests
+test an_extruded_cavity_cannot_return_after_its_floor_fills_the_body ... ok
+test two_and_three_open_faces_leave_the_expected_walls_in_both_engines ... ok
+test rounded_sketch_makes_an_exact_open_enclosure ... ok
+test a_reversed_blind_notch_reports_no_cut_on_a_rounded_enclosure ... ok
+test vertical_fillets_make_the_same_exact_enclosure ... ok
+test the_floor_walls_and_rim_keep_their_generators_after_a_resize ... ok
+test opening_both_caps_of_a_filleted_box_or_a_revolved_cup_removes_both_floors ... ok
+test a_drilled_block_a_boss_and_a_revolved_cup_are_exact ... ok
+test shrinking_a_round_to_a_sharp_corner_cannot_create_a_negative_radius ... ok
+test complete_enclosure_keeps_its_exact_volume_after_every_feature ... ok
+test a_fillet_shell_and_a_boss_root_report_the_faces_they_can_identify ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.33s
+
+     Running tests/exact.rs (target/release/build/solid-engine/982a23502901737c/out/exact-982a23502901737c)
+
+running 36 tests
+test a_tiny_cylinder_drawn_as_a_sketch_has_the_same_resolution_limit_as_a_primitive ... ok
+test a_superseded_rounding_returns_control_and_the_next_body_builds ... ok
+test a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude ... ok
+test a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces ... ok
+test a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim ... ok
+test a_shell_cavity_cannot_reopen_above_its_collapse_thickness ... ok
+test a_hole_crossing_the_plate_edge_removes_only_the_material_inside_the_plate ... ok
+test four_sketch_lines_loft_like_the_same_literal_rectangle ... ok
+test a_circle_crossing_either_way_fills_and_extrudes_the_same_notch ... ok
+test lofting_two_similar_rectangles_encloses_a_pyramidal_frustum ... ok
+test an_unsupported_input_rebuilds_the_whole_combination_on_the_mesh_backend ... ok
+test extruding_nested_outlines_subtracts_the_hole_and_puts_its_island_back ... ok
+test rounding_two_separate_cubes_into_contact_cannot_certify_an_exact_surface ... ok
+test failed_intersections_still_evict_their_cached_inputs ... ok
+test an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final ... ok
+test sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section ... ok
+test the_stored_top_front_pick_still_finishes_the_same_edge_after_widening_the_box ... ok
+test a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face ... ok
+test planar_trimmed_faces_keep_outward_normals_in_every_frame ... ok
+test widening_a_box_changes_the_origin_key_but_preserves_each_primitive_face_role ... ok
+test an_intersection_whose_exact_triangles_lose_a_cylinder_uses_the_whole_preview ... ok
+test sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency ... ok
+test a_display_job_publishes_its_preview_before_refining_after_quiet ... ok
+test opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview ... ok
+test exact_history_depth_and_pattern_count_include_their_last_supported_value ... ok
+test intersecting_drilling_reflecting_and_repeating_keep_their_measures_and_frames ... ok
+test the_environment_switch_returns_the_original_faceted_cylinder ... ok
+test a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_reports_a_preview_error ... ok
+test hole_tools_fit_beside_the_base_contour_up_to_the_exact_limit ... ok
+test a_copy_inside_a_closed_cavity_is_loose_and_a_copy_enclosing_stock_is_attached ... ok
+test cylinder_picks_belong_to_two_rims_two_caps_and_one_wall ... ok
+test the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces ... ok
+test drafting_a_circle_gives_the_frustum_between_the_two_exact_radii ... ok
+test a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals ... ok
+test an_annular_turn_preserves_its_cylinders_and_sector_volume_or_explains_the_preview ... ok
+test a_tapered_shells_display_encloses_its_measured_material has been running for over 60 seconds
+test a_tapered_shells_display_encloses_its_measured_material ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 97.03s
+
+     Running tests/exact_limits.rs (target/release/build/solid-engine/e0fb58e62839fd8c/out/exact_limits-e0fb58e62839fd8c)
+
+running 2 tests
+test the_wall_of_each_hole_in_a_single_extrusion_names_its_sketch_circle ... ok
+test ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.63s
+
+     Running tests/exact_time.rs (target/release/build/solid-engine/bb97daf16c55c802/out/exact_time-bb97daf16c55c802)
+
+running 1 test
+test plates_of_holes_and_pockets_are_exact_and_integrate_each_body_a_bounded_number_of_times ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.11s
+
+     Running tests/facet_digits.rs (target/release/build/solid-engine/efb4b2f54e4d59bb/out/facet_digits-efb4b2f54e4d59bb)
+
+running 3 tests
+test two_balls_built_from_triangles_are_written_to_the_ten_not_the_hundred ... ok
+test every_round_face_built_from_triangles_is_held_to_its_closed_form ... ok
+test an_approximate_revolve_is_written_to_the_digits_its_facets_bear_out ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/facet_table.rs (target/release/build/solid-engine/23037a80a6c3067e/out/facet_table-23037a80a6c3067e)
+
+running 2 tests
+test every_body_of_triangles_is_written_to_digits_its_bound_holds ... ok
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds has been running for over 60 seconds
+test every_hollow_body_of_triangles_is_written_to_digits_its_bound_holds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 184.47s
+
+     Running tests/finish.rs (target/release/build/solid-engine/d65e22d47f64ad32/out/finish-d65e22d47f64ad32)
+
+running 42 tests
+test a_surface_names_the_copies_it_lies_in_and_leaves_the_original_plain ... ok
+test an_inside_step_cannot_open_the_outer_wall ... ok
+test a_tall_post_does_not_make_a_lower_ledge_an_outermost_shell_face ... ok
+test a_bevel_in_an_inside_corner_ends_flush_with_the_end_faces ... ok
+test an_inside_corner_adds_the_volume_of_the_requested_round ... ok
+test a_box_has_a_single_flat_pick_for_each_wall_its_bottom_its_floor_and_its_rim ... ok
+test a_round_wider_than_a_cylindrical_body_cannot_wrap_around_its_rim ... ok
+test a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases ... ok
+test face_sketches_align_their_grid_to_the_body_and_keep_vertical_up ... ok
+test finish_builds_observe_the_workers_stop_check ... ok
+test a_shell_requires_material_at_the_pick_and_can_open_a_slanted_face ... ok
+test every_inside_box_edge_follows_the_intersection_of_its_two_planes ... ok
+test impossible_rounds_and_invalid_parameters_are_refused_promptly ... ok
+test face_and_edge_tables_describe_the_triangles_and_segments ... ok
+test placements_round_trip_and_compose_including_at_gimbal_lock ... ok
+test rounding_a_top_edge_leaves_two_flat_faces_and_the_round_between_them ... ok
+test one_box_edge_loses_the_volume_of_a_quarter_round_or_a_bevel ... ok
+test a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers ... ok
+test finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick ... ok
+test a_shell_leaves_walls_and_opens_the_picked_side ... ok
+test shell_opens_the_picked_corner_touching_post ... ok
+test drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines ... ok
+test a_shell_around_a_blind_square_pocket_keeps_the_recessed_floor_and_the_walls_under_it ... ok
+test the_worker_checks_for_supersession_at_each_drill_entry ... ok
+test superseded_graph_construction_stops_inside_a_cached_boolean ... ok
+test blind_hole_leaves_the_upstream_plate_intact ... ok
+test rounding_all_box_edges_keeps_all_six_flat_faces ... ok
+test shelling_an_l_and_its_square_through_cut_leaves_whole_planar_faces ... ok
+test each_inside_wall_of_a_shallow_sided_polygon_is_a_flat_pick ... ok
+test a_shelled_cylinder_has_a_round_bore_and_one_flat_floor ... ok
+test oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor ... ok
+test a_blind_or_through_hole_follows_each_face_normal ... ok
+test a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick ... ok
+test every_retained_edge_of_a_box_shell_picks_only_its_own_corner ... ok
+test tessellated_curves_stay_one_face_each ... ok
+test both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_row ... ok
+test a_boss_root_fillet_or_chamfer_must_fit_above_the_bottom_of_the_plate ... ok
+test rounds_that_consume_a_whole_face_are_refused_at_the_limit ... ok
+test each_edge_midpoint_selects_just_its_own_chain ... ok
+test an_empty_pick_list_finishes_every_edge ... ok
+test the_rounds_of_a_finished_box_meet_without_edges_for_a_later_chamfer ... ok
+test very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.13s
+
+     Running tests/fitted_edges.rs (target/release/build/solid-engine/174316fc3a424d9c/out/fitted_edges-174316fc3a424d9c)
+
+running 1 test
+test a_cylinder_drilled_across_misses_its_closed_form_by_the_axis_of_the_drill_and_within_its_bound ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+
+     Running tests/flange_hole.rs (target/release/build/solid-engine/cf6ee5aad6770cd6/out/flange_hole-cf6ee5aad6770cd6)
+
+running 1 test
+test a_hole_on_the_disc_accepts_each_edit_on_the_ring_and_refuses_the_hub_and_air ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/hole_coordinates.rs (target/release/build/solid-engine/4485347c25a6f5c0/out/hole_coordinates-4485347c25a6f5c0)
+
+running 1 test
+test growing_a_wall_and_turning_its_owner_preserve_the_two_numbers_in_the_holes_frame ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/hole_profiles.rs (target/release/build/solid-engine/808eb59e3064b71e/out/hole_profiles-808eb59e3064b71e)
+
+running 6 tests
+test a_recess_cannot_invert_its_radii_or_extend_past_the_pilot ... ok
+test radial_drills_on_a_cylinder_always_identify_the_curved_entry ... ok
+test a_counterbore_rim_chamfer_survives_a_metric_size_change ... ok
+test blind_and_through_remove_the_shaft_plus_only_the_recess_and_name_each_surface ... ok
+test repeated_recesses_keep_their_surface_role_and_their_copy ... ok
+test mirrors_and_bolt_circles_copy_the_whole_drill_profile ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.65s
+
+     Running tests/loft_names.rs (target/release/build/solid-engine/8b8527fe7b539da6/out/loft_names-8b8527fe7b539da6)
+
+running 4 tests
+test loft_caps_have_section_names_on_each_plane_and_the_sides_remain_point_picks ... ok
+test rotating_both_loft_sections_turns_the_bore_with_the_cap ... ok
+test equal_and_tapered_lofts_keep_the_same_section_cap ... ok
+test a_loft_section_moving_below_its_partner_carries_its_bore ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/mass_properties.rs (target/release/build/solid-engine/79754bfecc49e61c/out/mass_properties-79754bfecc49e61c)
+
+running 6 tests
+test a_cylinder_has_the_area_of_its_facets_and_its_centre_at_half_height ... ok
+test a_box_far_from_the_origin_has_its_exact_area_and_centre ... ok
+test an_l_shaped_extrusion_has_the_weighted_centre_of_its_two_rectangles ... ok
+test a_mirrored_pair_has_its_centre_on_the_offset_mirror_plane ... ok
+test a_box_shelled_open_at_the_top_has_its_centre_below_the_middle ... ok
+test a_blind_hole_moves_the_centre_away_by_the_removed_volumes_moment ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mirrored_parts.rs (target/release/build/solid-engine/0fd62ee79e386431/out/mirrored_parts-0fd62ee79e386431)
+
+running 1 test
+test a_mirrored_part_holds_its_closed_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.24s
+
+     Running tests/names.rs (target/release/build/solid-engine/7ce43c1cadda7e14/out/names-7ce43c1cadda7e14)
+
+running 22 tests
+test a_tagged_plate_still_refuses_a_shell_beyond_the_cavity_limit ... ok
+test a_picked_face_reports_its_generating_item_and_a_preview_has_no_owner ... ok
+test a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name ... ok
+test either_piece_of_a_split_face_can_be_picked_again_and_saved_individually ... ok
+test a_saved_piece_border_still_resolves_when_an_adjacent_plane_acquires_a_name ... ok
+test a_saved_edge_of_an_added_wing_still_names_its_end_after_the_caps_are_joined ... ok
+test two_identical_boxes_placed_in_a_combination_keep_their_own_right_faces ... ok
+test the_named_short_top_edge_moves_with_the_end_of_a_lengthened_plate ... ok
+test a_piece_that_a_widened_slot_removes_whole_is_gone_not_split ... ok
+test the_open_face_of_a_named_shell_turns_with_its_box ... ok
+test a_hole_on_a_face_split_by_a_cut_asks_for_a_new_pick ... ok
+test finishing_surfaces_name_the_blend_its_rails_and_the_blind_hole_floor ... ok
+test turning_the_plate_in_its_plane_turns_an_off_centre_hole_with_it ... ok
+test a_centred_hole_moves_with_its_face_in_the_plane_and_along_the_normal ... ok
+test a_mesh_finish_on_a_union_still_remembers_an_exact_input_edge ... ok
+test the_two_lengths_of_a_notched_plate_edge_are_distinguished_by_their_end_faces ... ok
+test a_blind_hole_follows_its_named_top_and_its_resized_rim_keeps_its_chamfer ... ok
+test drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish ... ok
+test each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows ... ok
+test each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command ... ok
+test editing_a_finish_size_reuses_its_resolved_edge_but_a_changed_input_waits ... ok
+test placing_a_tagged_round_body_keeps_its_exact_surface_and_owner ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.50s
+
+     Running tests/owner_identity.rs (target/release/build/solid-engine/f9f4fe06b653492c/out/owner_identity-f9f4fe06b653492c)
+
+running 2 tests
+test resizing_an_identical_sibling_preserves_both_distinct_owners ... ok
+test a_named_oblique_hole_uses_evaluation_precision_at_every_placement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/part_references.rs (target/release/build/solid-engine/06d81151140deebb/out/part_references-06d81151140deebb)
+
+running 4 tests
+test a_nearby_parallel_edge_on_the_other_face_places_a_hole_and_is_told_apart ... ok
+test a_round_corner_converts_as_an_arc_and_an_oblique_rim_is_refused_as_an_ellipse ... ok
+test three_named_shell_openings_rebuild_as_openings_and_two_hole_distances_remain_hole_parameters ... ok
+test a_flat_support_offers_four_distinct_named_boundary_lines_or_one_round_rim ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/plane_frames.rs (target/release/build/solid-engine/0295d2b0494f6443/out/plane_frames-0295d2b0494f6443)
+
+running 1 test
+test every_kind_of_solid_on_every_base_plane_holds_its_closed_form_and_reads_back ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.19s
+
+     Running tests/rib.rs (target/release/build/solid-engine/74a22cd898f60542/out/rib-74a22cd898f60542)
+
+running 20 tests
+test a_centred_rib_on_an_end_face_joins_across_the_inside_half_its_thickness ... ok
+test bent_chain_adds_its_polygon_and_an_open_end_names_the_problem ... ok
+test the_sloped_face_of_a_drafted_wall_trims_a_gusset ... ok
+test gusset_closes_at_both_faces_again_after_the_bracket_changes ... ok
+test a_rib_across_a_chamfer_subtracts_the_bevel_from_the_triangle ... ok
+test a_hole_on_the_top_of_the_base_under_an_approximate_rib_takes_the_edge_beside_the_fillet ... ok
+test both_rib_ends_can_land_on_the_round_itself ... ok
+test both_ends_on_one_flat_wall_enclose_a_rib_in_either_drawing_direction ... ok
+test a_notch_under_a_filleted_gusset_between_the_two_end_planes_is_still_refused ... ok
+test a_bent_approximate_rib_keeps_references_on_the_original_plate ... ok
+test a_rib_contacts_both_walls_between_the_middle_and_ends_of_its_thickness ... ok
+test flipping_a_line_in_a_rectangular_aperture_fills_the_other_pocket ... ok
+test over_a_fillet_a_short_line_reaches_the_wall_as_over_a_sharp_corner_and_the_open_side_is_refused ... ok
+test a_drilled_bracket_still_has_exact_planar_rib_contacts ... ok
+test a_gusset_meets_the_cylinder_across_its_full_width ... ok
+test a_round_notch_grazing_the_contact_corner_cannot_hide_between_chords ... ok
+test a_gusset_over_the_fillet_of_a_thin_sheet_bracket_stays_inside_its_walls ... ok
+test a_curved_contact_keeps_its_fallback_reason_through_step_omission ... ok
+test a_gusset_fills_only_the_air_above_the_inside_fillet ... ok
+test a_gusset_conforms_to_a_drafted_circular_extrusion ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/shell_offset.rs (target/release/build/solid-engine/75bb784e51c1c4a8/out/shell_offset-75bb784e51c1c4a8)
+
+running 6 tests
+test a_drafted_rectangle_names_its_triangle_fallback ... ok
+test a_wall_equal_to_the_vertical_fillet_radius_leaves_a_sharp_inside_corner ... ok
+test a_blind_pocket_floor_closer_than_the_wall_cannot_be_certified ... ok
+test a_picked_small_cap_never_seals_the_cavity ... ok
+test the_same_frustum_as_a_primitive_has_the_same_offset_volume ... ok
+test steep_draft_keeps_its_normal_offset ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.40s
+
+     Running tests/shell_round.rs (target/release/build/solid-engine/460be4e97336b57e/out/shell_round-460be4e97336b57e)
+
+running 5 tests
+test a_horn_or_vanished_cavity_cannot_report_positive_exact_air ... ok
+test round_shell_keeps_outer_and_inner_face_owners_after_placement ... ok
+test closed_ball_shell_is_exact_and_exchangeable ... ok
+test closed_torus_shell_is_exact_and_exchangeable ... ok
+test a_pointed_cone_ends_its_cavity_at_the_displaced_apex has been running for over 60 seconds
+test a_pointed_cone_ends_its_cavity_at_the_displaced_apex ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 90.79s
+
+     Running tests/sketch.rs (target/release/build/solid-engine/10e6bc89ab7a4138/out/sketch-10e6bc89ab7a4138)
+
+running 31 tests
+test each_plane_has_the_documented_right_handed_unit_frame ... ok
+test finite_outlines_beyond_display_range_do_not_put_infinities_in_the_view ... ok
+test a_rectangle_still_has_a_drawable_edge_while_its_second_dimension_is_zero ... ok
+test an_unfinished_or_crossing_path_keeps_its_lines_without_a_fill ... ok
+test a_loft_cannot_drop_one_lobe_of_a_self_touching_section ... ok
+test a_boundary_that_enters_and_leaves_only_at_vertices_still_overlaps ... ok
+test a_hole_touching_the_edge_explains_the_zero_thickness_wall ... ok
+test a_degenerate_contour_beside_a_rectangle_cannot_silently_disappear_from_a_solid ... ok
+test invalid_profiles_and_feature_parameters_explain_the_problem ... ok
+test right_plane_lines_and_fill_cover_the_extrusion_base ... ok
+test a_distance_to_the_centre_of_a_round_support_is_already_fixed_by_the_rim ... ok
+test the_warning_for_a_shared_stretch_depends_on_which_side_contains_material ... ok
+test a_corner_touching_its_own_side_divides_the_path_into_two_triangles ... ok
+test an_outline_touching_itself_at_a_point_extrudes_both_lobes ... ok
+test sketch_refusals_start_with_a_capital_letter ... ok
+test two_holes_touching_inside_one_plate_explain_the_zero_thickness_between_them ... ok
+test a_rectangle_corner_touching_another_rectangles_side_extrudes_beside_it ... ok
+test two_rectangles_sharing_a_whole_side_explain_the_shared_side ... ok
+test a_circle_touching_the_outside_of_a_plate_extrudes_beside_it ... ok
+test two_obliquely_tangent_circles_keep_the_contact_between_regular_facet_vertices ... ok
+test a_path_with_two_round_lobes_keeps_their_curved_area_at_the_shared_point ... ok
+test two_circles_touching_side_by_side_extrude_as_two_regions ... ok
+test makepad_leaves_the_shared_wall_in_place_and_the_touching_hole_mesh_open ... ok
+test right_plane_extrusion_rises_towards_positive_x ... ok
+test an_arc_bulges_toward_its_through_point ... ok
+test an_axis_must_be_finite_distinct_and_outside_every_outline_including_arc_extrema ... ok
+test right_plane_revolve_starts_at_negative_z_and_turns_towards_negative_x ... ok
+test nested_outlines_take_a_hole_out_of_both_the_fill_and_the_solid ... ok
+test a_full_and_a_quarter_turn_revolve_about_each_planes_v_axis ... ok
+test rectangles_circles_and_paths_extrude_in_each_planes_frame ... ok
+test a_directed_slanted_axis_turns_a_ring_in_place_on_each_plane ... ok
+
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests/sketch_more.rs (target/release/build/solid-engine/99726fc34e507d49/out/sketch_more-99726fc34e507d49)
+
+running 2 tests
+test an_offset_radius_has_no_extra_freedom_and_rejects_a_different_centre ... ok
+test retained_arc_contacts_check_both_sides_of_the_angular_seam ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/slit_chamfers.rs (target/release/build/solid-engine/fd6934a046c6b410/out/slit_chamfers-fd6934a046c6b410)
+
+running 1 test
+test a_chamfer_on_a_rim_cut_by_a_slit_is_within_its_bound_of_the_closed_form ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s
+
+     Running tests/step.rs (target/release/build/solid-engine/67bb0eafacf036cc/out/step-67bb0eafacf036cc)
+
+running 7 tests
+test world_vertices_and_deliberately_broken_step_files ... ok
+test a_named_product_and_two_solids_of_one_name_read_back_by_name ... ok
+test a_gusset_over_an_inside_fillet_reads_back_at_the_volume_of_the_formula ... ok
+test booleans_patterns_and_disjoint_material_regions ... ok
+test curved_extrusions_partial_revolutions_sweeps_and_lofts ... ok
+test trims_poles_rounds_blind_and_through_holes_and_cavities ... ok
+test placed_analytic_primitives_keep_their_bounds_and_measures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.39s
+
+     Running tests/step_import.rs (target/release/build/solid-engine/fda909b043da4109/out/step_import-fda909b043da4109)
+
+running 25 tests
+test an_exponential_map_is_named_and_leaves_the_independent_part ... ok
+test a_presentation_representation_and_a_layer_cannot_hide_a_named_sheet ... ok
+test a_related_shape_uses_its_rigid_placement_and_a_bad_mapping_spares_an_independent_solid ... ok
+test a_broken_mapped_item_does_not_remove_its_valid_siblings ... ok
+test failures_identify_the_solid_and_face_and_keep_a_valid_sibling ... ok
+test curved_supports_accept_rational_and_polynomial_edge_curves_in_both_senses ... ok
+test an_excursion_between_samples_cannot_disappear_from_an_edge_description ... ok
+test sheets_and_free_surfaces_are_named_alongside_the_solid ... ok
+test rigid_placement_is_relative_to_mapping_origin_and_each_representation_uses_its_own_units ... ok
+test hand_authored_schemas_escaped_name_and_units ... ok
+test alternatively_named_products_and_unicode_encodings_survive_reopening ... ok
+test omitted_placement_axes_use_the_step_projected_defaults ... ok
+test hand_authored_rectangular_polynomial_and_rational_surfaces_have_the_same_triangular_trim ... ok
+test an_extruded_ellipse_keeps_its_elliptical_boundaries ... ok
+test preferred_planar_spline_and_circle_pcurves_match_their_three_dimensional_edges ... ok
+test implicit_spline_knots_describe_the_same_analytic_trimmed_body ... ok
+test a_void_must_be_strictly_inside_its_material_shell ... ok
+test linear_and_revolution_surfaces_share_the_bounded_cylinder_and_its_bore_axis ... ok
+test a_native_generator_and_the_same_import_take_the_same_modeling_tools ... ok
+test disconnected_faces_inside_one_shell_and_wrong_periodic_seams_are_refused ... ok
+test complex_solid_components_get_their_inherited_shell_and_name ... ok
+test edge_breaking_recesses_round_trip_with_the_clipped_hole_volume ... ok
+test a_preferred_pcurve_must_match_the_spatial_edge_in_position_and_sense ... ok
+test hand_authored_seam_and_cone_vertex_loop_have_their_file_mass ... ok
+test the_conical_rim_and_apex_are_an_unordered_set ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.23s
+
+     Running tests/sweep_loft_draft.rs (target/release/build/solid-engine/84cbef2c2d715ddb/out/sweep_loft_draft-84cbef2c2d715ddb)
+
+running 4 tests
+test cancellation_interrupts_section_preparation_before_a_later_invalid_input ... ok
+test rotating_and_moving_both_inputs_together_rigidly_moves_the_whole_sweep_or_loft ... ok
+test a_square_to_circle_loft_is_the_untwisted_ruled_surface_and_shades_smoothly ... ok
+test an_outward_draft_flares_while_a_sweep_preserves_a_profiles_hole ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+
+     Running tests/touching_tools.rs (target/release/build/solid-engine/0458dd0407ea074d/out/touching_tools-0458dd0407ea074d)
+
+running 10 tests
+test two_squares_that_share_a_corner_cut_both_and_two_that_share_a_side_are_refused ... ok
+test two_holes_touching_at_the_edge_of_the_plate_each_take_a_half ... ok
+test two_touching_holes_cut_the_volume_of_two_holes ... ok
+test a_boss_of_two_touching_circles_adds_both ... ok
+test a_hole_touching_a_slot_cuts_both ... ok
+test a_tool_trimmed_to_a_face_still_goes_in_by_pieces ... ok
+test a_split_boss_is_one_copy_for_the_loose_piece_notice ... ok
+test a_pattern_of_touching_cylinders_joins_them ... ok
+test holes_of_one_feature_spaced_at_their_diameter_take_two_holes ... ok
+test three_touching_holes_in_a_row_and_a_row_spaced_at_its_diameter ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/turned_extrusions.rs (target/release/build/solid-engine/55b05db7410f423e/out/turned_extrusions-55b05db7410f423e)
+
+running 3 tests
+test a_bore_cut_downward_through_a_block_holds_its_closed_form ... ok
+test an_extrusion_downward_holds_its_closed_form_on_every_plane ... ok
+test an_l_on_the_right_plane_less_a_slot_or_holes_holds_its_closed_form_and_reads_back ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.82s
+
+   Doc-tests solid_engine
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
