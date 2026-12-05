@@ -19,6 +19,30 @@ fn bore_section(r: f64, spacing: f64, circular: bool, kept: u32) -> f64 {
     }
 }
 
+/// Volume through the 90° countersink, whose radius grows one mm per mm of depth.
+/// In each slice, a collinear row adds one crescent per accepted interval.
+/// Three equilateral disks add 3/2 crescents and the triangle of their centres.
+fn countersink_volume(inner: f64, outer: f64, spacing: f64, circular: bool, kept: u32) -> f64 {
+    let cone = PI * (outer.powi(3) - inner.powi(3)) / 3.;
+    if kept == 1 {
+        return cone;
+    }
+    // The second accepted linear copy at the intermediate spacing is two steps away.
+    let half = if kept == 2 { spacing } else { spacing / 2. };
+    // Integral of the crescent area 2 r² asin(half/r) + 2 half sqrt(r² - half²).
+    let primitive = |r: f64| {
+        let chord = (r * r - half * half).sqrt();
+        (2. * r.powi(3) * (half / r).asin() + 4. * half * r * chord
+            - 2. * half.powi(3) * ((r + chord) / inner).ln()) / 3.
+    };
+    let crescent = primitive(outer) - primitive(inner);
+    if circular {
+        cone + 1.5 * crescent + 3_f64.sqrt() * half * half * (outer - inner)
+    } else {
+        cone + f64::from(kept - 1) * crescent
+    }
+}
+
 pub(super) fn close_bores(table: &mut Table) {
     use solid_engine::HoleShape;
     use solid_model::{Axis, PatternKind};
@@ -36,33 +60,44 @@ pub(super) fn close_bores(table: &mut Table) {
         ] {
             for circular in [false, true] {
                 table.cell(format!("close {spacing} {shape:?} circular={circular}"), || {
-                    let mut d=Document::new();
-                    let plate=add_box(&mut d,[400.,1000.,400.],[0.;3]);
-                    let orbit=spacing/3_f64.sqrt();
-                    let hole=d.hole(plate,100.,None,solid_engine::FacePick{point:[orbit,500.,0.],normal:[0.,1.,0.]}).unwrap();
-                    d.set_hole_spec(hole,solid_model::HoleSpec{shape,tapped:false,size:None},100.,None);
-                    let pattern=if circular { PatternKind::Circular{axis:Axis::Y,center:[0.;3],angle:360.,count:3} } else {linear(spacing,3)};
-                    let row=d.pattern(hole,pattern).unwrap();
-                    let m=result(&mut MeshEngine::new(),&d,row).unwrap();
-                    let kept=if spacing>=0.00015 {3} else if !circular && 2.*spacing>=0.00015 {2} else {1};
-                    assert_eq!(count(&m,row),(kept,3));
-                    assert_eq!(m.left_out.len(),(3-kept) as usize);
-                    for omitted in &m.left_out {
-                        let distance=if circular {spacing} else {f64::from(omitted.slot)*spacing};
-                        assert_eq!(omitted.reason,format!("is {distance:.9} mm from copy 1, closer than two bores can be told apart: it is left out"));
-                    }
-                    let area=|r| bore_section(r,spacing,circular,kept);
-                    let head=match shape {
-                        HoleShape::Straight=>50.*area(50.),
-                        HoleShape::Counterbore{..}=>50.*area(100.),
-                        _=>(0..=100).map(|i| area(50.+f64::from(i)/2.) * if i==0 || i==100 {1.} else if i%2==0 {2.} else {4.}).sum::<f64>()/6.,
+                    let mut doc = Document::new();
+                    let plate = add_box(&mut doc, [400., 1000., 400.], [0.; 3]);
+                    let orbit = spacing / 3_f64.sqrt();
+                    let pick = solid_engine::FacePick { point: [orbit, 500., 0.], normal: [0., 1., 0.] };
+                    let hole = doc.hole(plate, 100., None, pick).unwrap();
+                    doc.set_hole_spec(hole, solid_model::HoleSpec { shape, tapped: false, size: None }, 100., None);
+                    let pattern = if circular {
+                        PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }
+                    } else {
+                        linear(spacing, 3)
                     };
-                    let hand=160000000.-950.*area(50.)-head;
-                    assert!(m.exact,"{:?}",m.approximation_reason());
-                    let measured=m.shown_volume(0.);
+                    let row = doc.pattern(hole, pattern).unwrap();
+                    let body = result(&mut MeshEngine::new(), &doc, row).unwrap();
+                    let kept = if spacing >= 0.00015 {
+                        3
+                    } else if !circular && 2. * spacing >= 0.00015 {
+                        2
+                    } else {
+                        1
+                    };
+                    assert_eq!(count(&body, row), (kept, 3));
+                    assert_eq!(body.left_out.len(), (3 - kept) as usize);
+                    for omitted in &body.left_out {
+                        let distance = if circular { spacing } else { f64::from(omitted.slot) * spacing };
+                        assert_eq!(omitted.reason, format!("is {distance:.9} mm from copy 1, closer than two bores can be told apart: it is left out"));
+                    }
+                    let area = |r| bore_section(r, spacing, circular, kept);
+                    let head = match shape {
+                        HoleShape::Straight => 50. * area(50.),
+                        HoleShape::Counterbore { .. } => 50. * area(100.),
+                        _ => countersink_volume(50., 100., spacing, circular, kept),
+                    };
+                    let hand = 160000000. - 950. * area(50.) - head;
+                    assert!(body.exact, "{:?}", body.approximation_reason());
+                    let measured = body.shown_volume(0.);
                     println!("close {spacing} {shape:?} circular={circular} {kept}/3 {measured:?} vs {hand}");
-                    assert!((measured.value-hand).abs()<=measured.error.max(0.0005),"{measured:?} vs {hand}");
-                    assert_step_volume(&d,row,hand,0.0005);
+                    assert!((measured.value - hand).abs() <= measured.error.max(0.0005), "{measured:?} vs {hand}");
+                    assert_step_volume(&doc, row, hand, 0.0005);
                 });
             }
         }
