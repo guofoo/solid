@@ -312,7 +312,9 @@ impl App {
         let shown = match s.selection.as_slice() { [id] => Some(*id), _ => None };
         // A row the open tool holds as its pick is not shown as selected (review M, V2).
         let held = s.held_rows();
-        let shown = shown.filter(|id| !held.iter().any(|row| row.0 == *id));
+        // Nor is a body row standing only for a face the tool holds (Plane's face).
+        let lit = s.tree_selection();
+        let shown = shown.filter(|id| !held.iter().any(|row| row.0 == *id) && (held.is_empty() || lit.iter().any(|row| row.0 == *id)));
         let single = if let Some(id) = shown.filter(|_| s.pending_feature_name().is_none() && !s.feature_form_open()) {
             s.doc.item(id).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
