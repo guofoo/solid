@@ -125,8 +125,8 @@ say which and why in a hand-back of "No"; do not approximate it silently.
 - The machine is shared by five workers. Run the model's sketch tests and the tests of
   what you touch, the solver comparison if you touch the solver
   (`SOLID_SKETCH_COMPARE=1 cargo test --release --offline -p solid-model`), and
-  `tools/gate/demos.sh` on the demos that trim or draw (v0.14, v0.19, v0.22, v0.33 and
-  any other your `grep -l Trim demos/` finds); the architect runs everything once on the
+  `tools/gate/demos.sh` on the demos that trim (v0.15, v0.23, v0.25 and v0.33, by
+  `grep -il trim demos/*.sh demos/lib/*.py`); the architect runs everything once on the
   merged tree.
 - Changelog: add a piece under the heading `## v0.34.2` at the top of CHANGELOG.md (a
   bold line naming the piece, then bullets saying what a user can now do; known problems
