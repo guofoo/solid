@@ -1076,6 +1076,23 @@ mod tests {
     }
 
     #[test]
+    fn the_selected_mirror_numbers_every_omitted_drill_in_its_seed_row() {
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid")).unwrap();
+        let root = state.doc.roots().last().unwrap().id;
+        let recipe = state.doc.tagged_solid_of(root).unwrap();
+        let error = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT).unwrap_err();
+        state.failures.insert(root, error);
+        let (caption, words) = state.copies_cut(root).unwrap();
+        assert_eq!(caption, "4 of 8 cut");
+        for point in 1..=4 {
+            let drill = format!("At the mirrored copy, the hole at point {point} of its seed row");
+            assert_eq!(words.matches(&drill).count(), 1, "{words}");
+        }
+    }
+
+    #[test]
     fn n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build() {
         use solid_engine::Engine;
         let mut state = State::default();

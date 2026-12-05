@@ -628,16 +628,8 @@ impl State {
                 _ => c.reason.clone(),
             };
             let copy = self.copy_words(item, c.slot);
-            if !c.seed_positions.is_empty() {
-                let mut where_from = c.seed_positions.iter().rev().filter_map(|&(owner,slot)| {
-                    let row = self.doc.item(owner)?;
-                    Some(format!("{} of {}", self.copy_words(row,slot).trim_end_matches(',').to_lowercase(),row.name))
-                }).collect::<Vec<_>>();
-                if let Some(point) = c.point { where_from.push(format!("point {point}")); }
-                return format!("At {}, the hole from {} {reason}",copy.trim_end_matches(',').to_lowercase(),where_from.join(", "));
-            }
-            match c.point {
-                Some(point) => format!("At {}, the hole at point {point} {reason}", copy.trim_end_matches(',').to_lowercase()),
+            match c.point_description() {
+                Some(drill) => format!("At {}, {drill} {reason}", copy.trim_end_matches(',').to_lowercase()),
                 None => format!("{copy} {reason}"),
             }
         }).collect();

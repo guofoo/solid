@@ -1517,8 +1517,12 @@ fn land(
     let mut round_seeds = Vec::new();
     let mut next_supports = Vec::new();
     let prior_ends = std::mem::take(ends);
+    let mut slot_start = 0;
     for (i, (&at, hits)) in axes.iter().zip(&lines).enumerate() {
         crate::mesh_engine::check_cancelled(stop)?;
+        if slot(i) != slot(slot_start) {
+            slot_start = i;
+        }
         let support = layout.supports.get(i).copied().unwrap_or(common);
         let seed_reach = prior_ends
             .get(i)
@@ -1618,6 +1622,7 @@ fn land(
                         .copied()
                         .filter(|(id, _)| *id != hole && *id != owner)
                         .collect(),
+                    seed_ordinal: i - slot_start + 1,
                     hole,
                     kind,
                     proof,
@@ -1670,15 +1675,8 @@ fn land(
             format!("none of the {copies} holes at its new positions cuts: the first")
         };
         let miss = left.iter().find(|c| c.slot == slot(first)).unwrap();
-        let location = match miss.point {
-            Some(point) => format!("at copy {}, the hole at point {point}", miss.slot + 1),
-            None if !miss.seed_positions.is_empty() => {
-                let point = (0..first).rev().take_while(|&i| slot(i) == slot(first)).count() + 1;
-                format!(
-                    "at copy {}, the hole at point {point} of its seed row",
-                    miss.slot + 1
-                )
-            }
+        let location = match miss.point_description() {
+            Some(drill) => format!("at copy {}, {drill}", miss.slot + 1),
             None => format!("Hole copy {}", miss.slot + 1),
         };
         return Err(failed(
