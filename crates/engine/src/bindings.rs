@@ -1346,6 +1346,14 @@ impl HoleRow<'_> {
             ) {
                 return Ok(!cuts_material);
             }
+            // The stock as it stands when this drill is drilled, every earlier drill near it
+            // cut together, measured on its section. A Boolean of the stock less those drills
+            // can leave the kernel without a body (a drill tangent to a pocket's wall), and the
+            // triangles then answer "nothing" for a drill that cuts (review R's fourth read).
+            let prior = near.iter().map(|d| d.extent).collect::<Vec<_>>();
+            if let Some(volume) = holes::section::removed_volume(self.mesh, &prior, this, self.radius, self.recess, stop) {
+                return Ok(volume < crate::combination::COUNTED_MM3);
+            }
             let earlier = near.iter().flat_map(|d| d.tools.iter().cloned()).collect::<Vec<_>>();
             let prior = Solid::Boolean {
                 mode: crate::BoolMode::Difference,

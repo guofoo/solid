@@ -24,6 +24,8 @@ use std::{f64::consts::PI, sync::Arc, time::Duration};
 
 #[path = "hole_copies/review_r.rs"]
 mod review_r;
+#[path = "hole_copies/two_cuts.rs"]
+mod two_cuts;
 
 const CPU: Duration = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 const R: f64 = 22.5;

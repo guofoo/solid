@@ -3,6 +3,8 @@
 use crate::display::{cross, dot, sub, unit};
 use crate::{Mesh, Solid, P3};
 
+pub(crate) mod section;
+
 /// Transient evaluation data. A later repeater moves every nominal entry, including
 /// those omitted from this build. Both geometry backends consume the accepted drills.
 #[derive(Clone, Debug, Default, PartialEq)]
