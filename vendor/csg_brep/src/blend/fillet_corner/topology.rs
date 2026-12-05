@@ -261,6 +261,68 @@ fn check_tangential_edgeuse_at_vertex(
     })())
 }
 
+/// Not upstream (kernel2): for side edge use `side` at `vertex`, whether it leaves the
+/// vertex away from the band along the filleted edge (`filleted`'s edge) on the face the two
+/// edges share: its direction from the vertex against the filleted edge's binormal into that
+/// face. The rail, which runs in that band, then meets the side edge's extension, as it does
+/// at a side edge of the filleted edge's convexity. None where the edges share no face, an
+/// edge is closed or without a curve, or the direction is too nearly along the filleted
+/// edge to tell.
+fn side_edge_leaves_band(
+    k: &Kernel,
+    target: &mut Brep,
+    filleted: EdgeuseId,
+    side: EdgeuseId,
+    vertex: VertexId,
+) -> Result<Option<bool>> {
+    let side_edge = edge_of(target, side)?;
+    let filleted_edge = edge_of(target, filleted)?;
+    if edge::is_closed(target, side_edge)? || edge::is_closed(target, filleted_edge)? {
+        return Ok(None);
+    }
+    let side_faces = [eu1::face(target, side)?, eu1::face(target, radial(target, side)?)?];
+    // a seam (one face on both sides) is no side edge between two faces
+    if side_faces[0] == side_faces[1] {
+        return Ok(None);
+    }
+    let filleted_uses = [filleted, radial(target, filleted)?];
+    let mut on_face = None;
+    for eu in filleted_uses {
+        if let Some(f) = eu1::face(target, eu)? {
+            if side_faces.contains(&Some(f)) {
+                on_face = Some(eu);
+            }
+        }
+    }
+    let Some(on_face) = on_face else { return Ok(None) };
+    let at = target.vertex(vertex)?.point;
+    // the end of an edge at the vertex, and a point a hundredth of the edge from it
+    let end_near = |target: &Brep, e: EdgeId| -> Result<Option<(f64, Point3)>> {
+        let Some(curve) = edge::curve(target, e)? else { return Ok(None) };
+        let ivl = edge::interval(target, e)?;
+        let (lo, hi) = (curve.evaluate_point(k, ivl.min())?, curve.evaluate_point(k, ivl.max())?);
+        let (end, inside) = if lo.distance_squared(at) <= hi.distance_squared(at) {
+            (ivl.min(), ivl.evaluate(0.01))
+        } else {
+            (ivl.max(), ivl.evaluate(0.99))
+        };
+        Ok(Some((end, curve.evaluate_point(k, inside)?)))
+    };
+    let Some((end, _)) = end_near(target, filleted_edge)? else { return Ok(None) };
+    let Some((_, step)) = end_near(target, side_edge)? else { return Ok(None) };
+    let binormal = eu3::evaluate_binormal(k, target, on_face, end, false, &eu3::BinormalOptions::default())?.binormal;
+    let away = step - at;
+    let (b, a) = (binormal.length(), away.length());
+    if b == 0.0 || a == 0.0 {
+        return Ok(None);
+    }
+    let cos = binormal.dot(away) / (b * a);
+    if cos.abs() < 1e-3 {
+        return Ok(None);
+    }
+    Ok(Some(cos < 0.0))
+}
+
 /// `same_convexity_edges_round_vertex` (the fork's source fork@d5ebcb3): whether
 /// `edge2`, anywhere round the vertex, has the convexity of `first`'s edge.
 fn same_convexity_edges_round_vertex(
@@ -379,6 +441,39 @@ impl FilletCorner {
             same_convexity_edges(k, target, filleted, side1, vertex)?,
         ];
         let mut same = same;
+        // Not upstream (kernel2, the designer's lever): at a vertex of three edges where the
+        // filleted edge runs on tangent into the other side edge (the face they share
+        // narrows to nothing there), a side edge whose two faces meet tangentially there has
+        // no convexity to compare (the radial-sector test reads the sign of a dot product
+        // that is zero but for rounding, so the corner's topology flipped with the size of
+        // the part). Where it leaves the vertex away from the band along the filleted edge on
+        // the face they share, the rail in that band never crosses it and meets its extension:
+        // it is taken as of the filleted edge's convexity. (An edge leaving into the band keeps
+        // upstream's answer: a fillet's tangent edge where a round ends on a face.)
+        if !closed_side && total == 3 {
+            let tol_deg = crate::math::rad_to_deg(self.tangency_tol_radians);
+            let filleted_edge = edge_of(target, filleted)?;
+            for kk in 0..2 {
+                let side = *need(sides.get(kk), "side index")?;
+                let other_edge = edge_of(target, *need(sides.get(1 - kk), "side index")?)?;
+                let narrows = test_g1_continuity(
+                    k,
+                    target,
+                    Some(vertex),
+                    Some(filleted_edge),
+                    Some(other_edge),
+                    tol_deg,
+                )?
+                .0;
+                if narrows
+                    && !*need(same.get(kk), "convexity index")?
+                    && check_tangential_edgeuse_at_vertex(k, target, side, vertex, tol_deg)?
+                    && side_edge_leaves_band(k, target, filleted, side, vertex)? == Some(true)
+                {
+                    *need(same.get_mut(kk), "convexity index")? = true;
+                }
+            }
+        }
         // A side edge whose faces meet tangentially at the vertex (a flat top running
         // smoothly onto a round) is no edge of the corner: the corner's side edge is
         // the one reached past it round the vertex (source fork@d5ebcb3, WR-457).

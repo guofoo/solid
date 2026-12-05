@@ -8,15 +8,21 @@
 //! by the side face, whose plane is tangent to the boss there.
 //!
 //! Before the repair, the fillet failed ("cannot close a corner", Corner Edge Computation Failure)
-//! from a boss radius of about 17.5 here: the intersection of the fillet with the side face's
-//! plane, which touches the fillet where it meets the boss, came back as one curve running on
-//! through that point and back down to the web, and its far end was taken as the corner's vertex
+//! in two ways. Where the boss's axis lies a hair (4e-11 mm, as a sketch solver leaves it) from the
+//! end's centre, the side edge at the junction's end (side face | boss) has its faces tangent
+//! there, and the radial-sector test of its convexity read the sign of a dot product that is zero
+//! but for rounding (`blend::fillet_corner::topology`, `make_nx1_corner_topology`): for some sizes
+//! neither rail was extended and the rail on the boss never reached the side edge. And from a boss
+//! radius of about 17.5 here, the intersection of the fillet with the side face's plane, which
+//! touches the fillet where it meets the boss, came back as one curve running on through that point
+//! and back down to the web, and its far end was taken as the corner's vertex
 //! (`blend::fillet_geom::p4`, `calc_rail_int_extended_edgeuse`).
 //!
 //! Generated from lists: the large end's (and the boss's) radius, the small end's radius, the
-//! distance between the centres, the step and the fillet's radius, the junction on top or
-//! underneath, and one half of it picked or both. Every cell is a body that builds to the volume
-//! worked here independently, or a refusal in the words the list expects.
+//! distance between the centres, the step and the fillet's radius, the boss's axis on the end's
+//! centre or a hair off it, the junction on top or underneath, and one half of it picked or both.
+//! Every cell is a body that builds to the volume worked here independently, or a refusal in the
+//! words the list expects.
 use makepad_csg_brep::kernel::Kernel;
 use makepad_csg_brep::topology::brep::validation::{check_brep, CheckLevel};
 use makepad_csg_brep_model::ops::{self, Body, BoolMode};
@@ -40,8 +46,11 @@ const SMALL: [Option<f64>; 3] = [Some(5.), Some(10.), None];
 const DISTANCE: [f64; 3] = [60., 100., 200.];
 /// The step the boss stands above the web, and the fillet radii for it (1, 2, 3 and the step).
 const STEPS: [(f64, &[f64]); 2] = [(3., &[1., 2., 3.]), (4., &[1., 2., 3., 4.])];
-/// Where the boss's axis lies from the large end's centre: on it.
-const OFFSET: [[f64; 2]; 1] = [[0., 0.]];
+/// Where the boss's axis lies from the large end's centre, along the web and across it: on it,
+/// or 4e-11 mm towards the small end, as a sketch solver leaves a circle drawn on the end's
+/// edge (the designer's document: 8e-11 mm). The web's sides then cut into the boss by 4e-11
+/// times the sine of their slope.
+const OFFSET: [[f64; 2]; 2] = [[0., 0.], [4e-11, 0.]];
 
 #[derive(Clone, Copy, Debug)]
 struct Cell {
@@ -170,6 +179,10 @@ fn expected_refusal(c: &Cell) -> Option<&'static str> {
 const CHECK_FINDINGS: &[(f64, f64, f64, f64, f64, f64, bool)] = &[
     (20., 20., 100., 3., 3., 0., false),
     (30., 30., 200., 4., 4., 0., true),
+    (17.09, 5., 60., 3., 3., 4e-11, false),
+    (17.09, 5., 60., 4., 3., 4e-11, false),
+    (20., 20., 100., 3., 3., 4e-11, true),
+    (20., 20., 200., 3., 3., 4e-11, true),
 ];
 
 /// The lines of the kernel's check a cell of [`CHECK_FINDINGS`] may give.
@@ -264,6 +277,28 @@ fn wrong_cells(table: Vec<Cell>) -> Vec<String> {
 #[test]
 fn a_fillet_ending_where_the_face_beside_it_narrows_to_nothing_builds() {
     let table = cells();
+    let n = table.len();
+    let wrong = wrong_cells(table);
+    assert!(wrong.is_empty(), "{} of {n} cells are not as the list says:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+/// The boss's axis a few hundredths of a nanometre further off, both halves picked: 1e-10 mm
+/// towards the small end or away from it, or 6e-11 across the web. Where the web's side then
+/// cuts into the boss or stands off it by 4e-11 mm or more, some cells are refused ("Corner Edge
+/// Computation Failure": the side's plane meets the boss along two lines a few hundredths of a
+/// micrometre apart, or misses it, and the corner's edge down the side is not found; boss 30 on
+/// ends 5 and 10, 60 apart, 1e-10 towards the small end), or build with a cusp in a curve. A
+/// known problem (kernel2): not repaired.
+const HAIR: [[f64; 2]; 3] = [[1e-10, 0.], [-1e-10, 0.], [0., 6e-11]];
+
+#[test]
+#[ignore = "known problem (kernel2): a boss 4e-11 mm or more proud of the web's side, or off it"]
+fn a_fillet_ending_where_the_side_is_a_hair_off_the_boss_builds() {
+    let table: Vec<Cell> = cells()
+        .into_iter()
+        .filter(|c| c.both && c.offset == [0., 0.])
+        .flat_map(|c| HAIR.map(|offset| Cell { offset, ..c }))
+        .collect();
     let n = table.len();
     let wrong = wrong_cells(table);
     assert!(wrong.is_empty(), "{} of {n} cells are not as the list says:\n{}", wrong.len(), wrong.join("\n"));
