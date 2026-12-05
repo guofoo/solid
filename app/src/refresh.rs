@@ -306,15 +306,10 @@ impl App {
             || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
-        // Properties shows the one selected row, and for a face or an edge picked on it the row
-        // the tree lights for the pick: the feature that made it, not its body. A pick on another
-        // row (a repair's replacement face) leaves the selected row shown.
-        let lit = s.tree_selection();
-        let shown = match s.selection.as_slice() {
-            [id] if !s.picks.is_empty() && s.picks.iter().all(|p| p.body == *id) && lit.len() == 1 => Some(lit[0].0),
-            [id] => Some(*id),
-            _ => None,
-        };
+        // Properties shows the one selected row. A face picked on it stays a reference for that
+        // row's fields (Up to Face), so the row shown is the selected one, not the face's feature
+        // the tree lights: the two differ while a face is picked (a known problem, v0.34.1).
+        let shown = match s.selection.as_slice() { [id] => Some(*id), _ => None };
         // A row the open tool holds as its pick is not shown as selected (review M, V2).
         let held = s.held_rows();
         let shown = shown.filter(|id| !held.iter().any(|row| row.0 == *id));

@@ -86,11 +86,12 @@ impl State {
     }
 
     /// The rows the tree lights that the open tool holds as its picks: lit now, not lit for the
-    /// selection the tool opened with.
+    /// selection the tool opened with, and not made by the visit (a Hole the Hole tool drilled is
+    /// its result, selected, not a pick).
     pub(crate) fn held_rows(&self) -> Vec<(ItemId, bool)> {
         let Some(visit) = &self.visit else { return Vec::new() };
         let before = self.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
-        self.tree_selection().into_iter().filter(|row| !before.contains(row)).collect()
+        self.tree_selection().into_iter().filter(|row| !before.contains(row) && row.0 < visit.first_made).collect()
     }
 
     /// A message about what a click selected, said while a tool is open: the tool holds it as its

@@ -175,8 +175,10 @@ fn end(cx: &mut Cx, app: &mut App, end: End) {
 fn held(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
     let Some(visit) = &app.s.visit else { return Vec::new() };
     let before = app.s.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+    let first_made = visit.first_made;
     let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
-    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !before.contains(row)).collect()
+    // A row the visit made is its result, selected, not a pick.
+    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !before.contains(row) && row.0 < first_made).collect()
 }
 
 /// What the screen shows selected, less what a tool holds: what Delete must act on.
@@ -214,10 +216,16 @@ fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
             _ => {}
         }
     }
-    // Properties shows the one row selected, never a pick a tool holds.
+    // Properties shows the one row selected, never a pick a tool holds. A face or an edge the
+    // person picked with no tool open lights the feature that made it, while Properties shows the
+    // selected row the face may be a reference for (Up to Face): that, and only that, is let pass.
     if let Some(shown_name) = &props {
         let selected: Vec<_> = lit.iter().filter(|row| shown.contains(&(row.id, row.heading))).map(|row| &row.name).collect();
-        if selected != [shown_name] { return disagree("Properties shows a row the tree does not light as the one selected"); }
+        let face_of_selected = picks && held.is_empty() && match app.s.selection.as_slice() {
+            [id] => app.s.doc.item(*id).is_some_and(|item| &item.name == shown_name) && app.s.picks.iter().all(|p| p.body == *id),
+            _ => false,
+        };
+        if selected != [shown_name] && !face_of_selected { return disagree("Properties shows a row the tree does not light as the one selected"); }
     }
     let mut want: Vec<_> = shown.iter().map(|&(id, _)| id).collect();
     want.sort();

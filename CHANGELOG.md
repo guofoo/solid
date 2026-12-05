@@ -288,8 +288,8 @@ check and one more hour of the reviewer.
   or says why it cannot.
 - Fillet or Chamfer pressed with a face selected starts with nothing selected and asks for
   edges; Delete then removes nothing (before, the tree lit the part's last feature and
-  Delete asked to remove the whole part: V3). Properties shows the row the tree lights: for
-  a picked face, the feature that made it.
+  Delete asked to remove the whole part: V3). Properties never shows a row an open tool
+  holds as its pick.
 
 **A typed value belongs to the field as it was when typed**
 
@@ -315,6 +315,11 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
+- **A face picked with no tool open: the tree lights the feature that made it, and Delete
+  removes that feature, while Properties shows the selected row** ("Selected the front of
+  Enclosure stock": Enclosure stock lit, Properties the Extrude whose Up to Face it is). The
+  face is both the person's selection and a reference for the row in Properties; holding
+  one answer for both needs picks kept apart from the selection.
 - The selection and a tool's picks are still one set (the change that keeps them apart comes
   after this version). Which rows a tool holds is worked out from what the tree lit when it
   opened; the visit's table checks it at every step of its 1,398 cells, not elsewhere.
