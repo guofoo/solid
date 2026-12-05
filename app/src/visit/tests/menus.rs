@@ -11,7 +11,9 @@ use walk::{intersections, walk, Choice};
 fn every_row_and_face_menu_command_runs_on_its_menu_target_after_leaving_each_tool() {
     let mut failures = Vec::new();
     let mut cells = 0;
-    for from in TOOLS.map(From::Tool).into_iter().chain([From::End]) {
+    let questions = TOOLS.into_iter().filter(|&t| stages(t).contains(&Stage::FirstPick)
+        && stages(t).contains(&Stage::Question)).map(From::Question);
+    for from in TOOLS.map(From::Tool).into_iter().chain(questions).chain([From::End]) {
         let (mut cx, mut menu, targets) = setup(from, false);
         let hits = intersections(&menu);
         let alternatives = menu.other_list(&mut cx, &hits);

@@ -451,6 +451,11 @@ check and one more hour of the reviewer.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
 
+**Circular Pattern asks for its axis**
+
+- Select the seed and press Circular Pattern. Click a round face or rim, or choose X, Y or Z through the origin. Escape keeps the original selection. A round reference selected with the seed, or the cylindrical support of a radial Hole, supplies its axis immediately.
+- Properties names the axis. Choose a world axis or Use Pick to change it in one undo step.
+
 **Known problems**
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on

@@ -242,6 +242,14 @@ script_mod! {
                         section_flip := CheckBox{text: "Flip"}
                         section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
                     }
+                    circular_choice := Bar{visible: false
+                        circular_prompt := Label{width: Fill text: ""}
+                        choose_circular_axis := ButtonOutline{text: "Axis ▾" a11y_name: "Choose pattern axis"}
+                        axis_x := Button{text: "X axis"}
+                        axis_y := Button{text: "Y axis"}
+                        axis_z := Button{text: "Z axis"}
+                        cancel_circular := Button{text: "Cancel Circular Pattern"}
+                    }
                     mirror_choice := Bar{visible: false
                         Label{text: "Mirror plane"}
                         choose_mirror_plane := ButtonOutline{text: "Plane ▾" a11y_name: "Choose mirror plane"}

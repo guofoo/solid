@@ -64,8 +64,8 @@ fn stages(tool: Tool) -> &'static [Stage] {
         Tool::HoleEdges => &[Nothing, FirstPick, Refused, Building],
         Tool::Fillet => &[Nothing, FirstPick, Refused, Building, WorkerRefused],
         Tool::Chamfer | Tool::Shell | Tool::Hole => &[Nothing, FirstPick, Refused],
-        Tool::Mirror => &[Nothing, FirstPick, Question],
-        Tool::Linear | Tool::Circular | Tool::Rib | Tool::Cut | Tool::Sweep | Tool::Loft | Tool::UsePick | Tool::Edges => &[Nothing, FirstPick],
+        Tool::Mirror | Tool::Circular => &[Nothing, FirstPick, Question],
+        Tool::Linear | Tool::Rib | Tool::Cut | Tool::Sweep | Tool::Loft | Tool::UsePick | Tool::Edges => &[Nothing, FirstPick],
         Tool::Revolve => &[Nothing, Refused, Question],
         Tool::RevolveCut => &[Nothing, Refused, Question, Building, WorkerRefused],
         Tool::Plane => &[Nothing, Refused, Question],
@@ -133,14 +133,14 @@ fn pressed(f: &Fixture, tool: Tool, press: Press) -> Option<Pressed> {
 /// for a face, Plane's wait for a face and Mirror's wait for its plane take only the view's clicks;
 /// a question that lists its answers (Revolve's axis), or a tool the worker refused, takes none.
 fn takes(tool: Tool, stage: Stage, press: Press) -> bool {
-    if press == Press::ViewEmpty { return false; }
+    if press == Press::ViewEmpty { return tool == Tool::Circular && stage == Stage::Question; }
     let feature_tool = !matches!(tool, Tool::Plane | Tool::UsePick | Tool::Edges | Tool::HoleEdges);
     let waits_for_picks = matches!(stage, Stage::Nothing | Stage::FirstPick | Stage::Refused);
     let view = matches!(press, Press::ViewEmpty | Press::ViewOtherBody);
     match tool {
         _ if feature_tool && waits_for_picks => true,
         Tool::Plane | Tool::UsePick | Tool::Edges | Tool::HoleEdges => view,
-        Tool::Mirror => view && stage == Stage::Question,
+        Tool::Mirror | Tool::Circular => view && stage == Stage::Question,
         _ => false,
     }
 }
@@ -379,10 +379,10 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
         (Stage::Refused, Tool::Fillet | Tool::Chamfer | Tool::Shell | Tool::Hole) => { app.command(cx, Command::Part(Some(bore(f)), false)); }
         (Stage::Refused, Tool::Plane) => app.accept_pointer_part(cx, bore(f), false),
         (Stage::Refused, Tool::Revolve | Tool::RevolveCut) => { app.command(cx, Command::Pick(Some(f.points), false)); }
-        (Stage::Question, Tool::Mirror) => {
+        (Stage::Question, Tool::Mirror | Tool::Circular) => {
             app.command(cx, Command::Pick(Some(f.body), false));
             assert!(app.feature_pick_key(cx, KeyCode::ReturnKey));
-            assert!(app.s.mirror_waiting() || app.s.pending_pattern.is_some(), "Mirror must ask or build: {}", app.ui.label(cx, ids!(status)).text());
+            assert!(app.s.pattern_waiting() || tool == Tool::Mirror && app.s.pending_pattern.is_some(), "{tool:?} must ask or build: {}", app.ui.label(cx, ids!(status)).text());
             drain(cx, app);
         }
         (Stage::Question, Tool::Revolve | Tool::RevolveCut) => {
@@ -440,7 +440,7 @@ fn leave(cx: &mut Cx, app: &mut App, tool: Tool, exit: Exit) {
         Exit::Cancel => {
             if tool == Tool::Edges { app.command(cx, Command::CancelEdges); }
             else if app.s.plane_waiting() { app.cancel_plane(cx); }
-            else if app.s.mirror_waiting() { app.cancel_mirror_pick(cx); }
+            else if app.s.pattern_waiting() { app.end_visit(cx); }
             else if app.s.feature_pick.is_some() { app.feature_pick_key(cx, KeyCode::Escape); }
             else { key(cx, app, KeyCode::Escape, false); }
             app.settle_visit(cx);

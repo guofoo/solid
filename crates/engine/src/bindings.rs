@@ -768,9 +768,14 @@ impl Bindings {
                             (round.center, round.axis)
                         } else {
                             let i = mesh.build_edge_index(name, "Pattern", axis_help)?;
-                            let direction = mesh.straight_edges.get(i).copied().flatten()
-                                .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
-                            (mesh.edge_info[i].middle, direction)
+                            if let Some(rim) = mesh.round_edge(i) {
+                                (rim.center, rim.axis)
+                            } else {
+                                // Older documents can turn about a named straight edge.
+                                let direction = mesh.straight_edges.get(i).copied().flatten()
+                                    .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
+                                (mesh.edge_info[i].middle, direction)
+                            }
                         };
                         let degrees = angle / f64::from(if *angle == 360. { *count } else { count - 1 });
                         Pattern { step: crate::PatternStep::About { center: place(center), axis: turn(axis), degrees }, count: *count }

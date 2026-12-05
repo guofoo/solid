@@ -254,7 +254,7 @@ with opened(row,'axis-row') as w:
     w.expect('Selected: 1 face')
     w.press('Circular Pattern')
     w.expect('button "Circular Pattern 1"')
-    w.field(1,'Picked axis')
+    w.field(1,'the axis of the wall of Cylinder 1')
     assert 'check_box "Whole body" off' in w.ui(), w.ui()
     equal_volume(w,volume)
     def prove_bores(w,x,label):
@@ -289,7 +289,7 @@ with opened(row,'row-reopen') as w:
     w.enter(1,'Y')
     w.field(1,'Y')
     w.press('Undo')
-    w.field(1,'Picked axis')
+    w.field(1,'the axis of the wall of Cylinder 1')
     equal_volume(w,volume)
 print('ok   Hole repeats as a feature, six bores follow the moved boss axis and reopen',flush=True)
 

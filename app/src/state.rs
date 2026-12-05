@@ -192,7 +192,7 @@ pub(crate) struct State {
     pub(crate) revolve_chosen: Option<(u64, ItemId, solid_model::RevolveAxis)>,
     pub(crate) pending_extrusion: Option<features::PendingExtrusion>,
     pub(crate) pending_pattern: Option<patterns::Pending>,
-    pub(crate) mirror_pick: Option<patterns::MirrorPick>,
+    pub(crate) pattern_pick: Option<patterns::PatternPick>,
     /// Delete asks before it removes what is built on the selection (N-091).
     pub(crate) delete_question: Option<solid_model::DeletePlan>,
     /// Edges pressed on a Fillet or a Chamfer (N-091).
@@ -249,6 +249,10 @@ impl State {
         if self.edge_edit.as_ref().is_some_and(|e| e.id == id) { return Some(id); }
         if self.rollback.is_some() { return None; }
         let item = self.doc.item(id)?;
+        // A healthy circular pattern shows its seed only during an explicit axis edit.
+        if self.sketch_pick_target == Some(id) && self.repairing() && matches!(item.kind, solid_model::Kind::Pattern { .. }) {
+            return Some(id);
+        }
         if self.repair_view == Some(id) && (self.repairs_on_stock(id) || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
@@ -277,6 +281,7 @@ impl State {
             return self.doc.sketch_stock(id).map(|(stock, _)| stock).filter(|&stock| self.doc.parent_of(stock).is_some());
         }
         if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
+        if let solid_model::Kind::Pattern { source, .. } = self.doc.item(id)?.kind { return Some(source); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
@@ -564,7 +569,7 @@ impl Default for State {
             revolve_chosen: None,
             pending_extrusion: None,
             pending_pattern: None,
-            mirror_pick: None,
+            pattern_pick: None,
             delete_question: None,
             edge_edit: None,
             plane_pick: None,

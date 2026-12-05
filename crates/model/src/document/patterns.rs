@@ -493,6 +493,20 @@ impl Document {
         })
     }
 
+    /// Replace a circular pattern's direction and its lasting reference in one undo step.
+    pub fn set_pattern_axis_pick(&mut self, id: ItemId, name: PickName) -> bool {
+        let Some(Item { kind: Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. }
+            | PatternKind::CircularPick { angle, count }, .. }, .. }) = self.item(id) else { return false };
+        if !(1..=2).contains(&name.faces.len()) { return false; }
+        let picked = PatternKind::CircularPick { angle: *angle, count: *count };
+        self.change(id, |item| {
+            if let Kind::Pattern { pattern, .. } = &mut item.kind {
+                *pattern = picked;
+                item.pick_names = vec![Some(name)];
+            }
+        })
+    }
+
     /// Edits the pattern parameters, preserving the source. One undo step.
     pub fn set_pattern(&mut self, id: ItemId, pattern: PatternKind) -> bool {
         if pattern.uses_pick() && !self.item(id).is_some_and(|item|

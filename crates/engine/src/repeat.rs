@@ -35,7 +35,11 @@ impl RepeatReferenceKind {
     /// that is not exact does not know which of its edges are straight, so its open edges wait
     /// for `resolve`; a closed edge is never straight. Mirror planes are `mirror_face_candidate`.
     pub fn candidate(self, mesh: Option<&Mesh>, part: MeshPart) -> Result<(), String> {
-        let (Self::LinearDirection | Self::CircularAxis, MeshPart::Edge(edge), Some(mesh)) = (self, part, mesh) else {
+        if self == Self::CircularAxis {
+            return mesh.filter(|m| m.exact).ok_or("Wait for the exact part before picking its axis")?
+                .round_reference(part).map(|_| ()).ok_or_else(|| "Click a round face or a round edge for the pattern axis".into());
+        }
+        let (Self::LinearDirection, MeshPart::Edge(edge), Some(mesh)) = (self, part, mesh) else {
             return Ok(());
         };
         let edge = edge as usize;
@@ -96,9 +100,7 @@ impl RepeatReferenceKind {
         match (self, part) {
             (Self::MirrorPlane, _) if mesh.flat_face_normal(part).is_some() =>
                 Ok(RepeatReference::AcrossFace(name)),
-            (Self::CircularAxis, MeshPart::Edge(i)) if mesh.straight_edge(i as usize).is_some() =>
-                Ok(RepeatReference::AboutAxis(name)),
-            (Self::CircularAxis, MeshPart::Face(i)) if mesh.round_face(i as usize).is_some() =>
+            (Self::CircularAxis, _) if mesh.round_reference(part).is_some() =>
                 Ok(RepeatReference::AboutAxis(name)),
             (Self::LinearDirection, MeshPart::Edge(i)) if mesh.straight_edge(i as usize).is_some() => {
                 // The named recipe checks straightness again on its evaluated input.
@@ -111,7 +113,7 @@ impl RepeatReferenceKind {
                 Ok(RepeatReference::AlongEdge { edge: StraightEdge(name), spacing })
             }
             (Self::MirrorPlane, _) => Err(BuildError::new("Pick a flat face to set the mirror plane.")),
-            (Self::CircularAxis, _) => Err(BuildError::new("Pick a straight edge or a cylindrical face for the pattern axis.")),
+            (Self::CircularAxis, _) => Err(BuildError::new("Click a round face or a round edge for the pattern axis.")),
             (Self::LinearDirection, MeshPart::Edge(_)) =>
                 Err(BuildError::new(format!("{} is not a straight edge. Pick a straight edge for the pattern direction.", name.description))),
             (Self::LinearDirection, _) => Err(BuildError::new("Pick a straight edge for the pattern direction.")),
@@ -435,6 +437,21 @@ pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a m
 }
 
 impl crate::Mesh {
+    fn round_reference(&self, part: MeshPart) -> Option<crate::RoundGeometry> {
+        match part {
+            MeshPart::Edge(i) => self.round_edge(i as usize),
+            MeshPart::Face(i) => self.round_face(i as usize),
+        }
+    }
+
+    pub fn round_axis_name(&self, hit: MeshHit) -> Result<PickName, String> {
+        RepeatReferenceKind::CircularAxis.candidate(Some(self), hit.part)?;
+        match hit.part {
+            MeshPart::Edge(i) => self.edge_name_at(i as usize, hit.point),
+            MeshPart::Face(i) => self.face_name(i as usize).cloned(),
+        }.ok_or_else(|| "Pick a round face or a round edge with a unique name".into())
+    }
+
     pub fn straight_edge(&self, edge: usize) -> Option<[P3; 2]> {
         self.straight_segments.get(edge).copied().flatten()
     }
