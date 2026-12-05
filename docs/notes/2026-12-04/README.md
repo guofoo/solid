@@ -59,3 +59,21 @@ together); this folder holds what begins today.
   width 56); with the bore alone at 24 it reads 38310.3.
 - Running, three of five: the full check of `main` (since 17:24), `hole3`'s fresh
   engineer, `visit5`.
+
+## State at 18:36: the full check of `main` found one demo that the digits' rule changed
+
+- `run/gate5.sh v0.34.1-pre` on `2d48dd98` (17:24 onward, the machine shared with two
+  agents and the owner's other session): 33 of 34 demo scripts passed; **`demos/v0.6.sh`
+  failed**: its cylinder built from triangles is expected to show "565 mm3" and now reads
+  "about 565.5 mm3" (true 565.487), since the facets' bound merged at 03:32 keeps an
+  evenly cut body's estimate to the tenth. Neither that branch's engineer nor its
+  reviewer had run every demo (they ran v0.20 and v0.34; the architect's merge check
+  v0.20, v0.21 and v0.34). The expectation was changed with its reason, the demo run
+  once on `main`: it passes (`demos/v0.6.sh`, committed). The whole suite: 2,163 passed,
+  0 failed, 8 ignored. `demos/v0.34.sh` twice more: passed.
+- **What this says about the practice**: "engineers run the demos of what they touched"
+  (N-103) missed a demo that an engineer did not know it touched. From now the
+  architect's check of a merged tree runs every demo, not a chosen few; it is twelve
+  minutes.
+- `visit5` handed back (the repair of M1; `visit5-handback.md`) and is being reviewed on
+  its branch by the reviewer who found M1.
