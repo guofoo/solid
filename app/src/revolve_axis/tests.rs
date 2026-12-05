@@ -9,7 +9,7 @@ use std::f64::consts::PI;
 fn knob(s: &mut State) -> ItemId {
     let id = s.doc.add_sketch(Plane::Xy);
     s.doc.sketch_add(id, Outline::Rect { center: [7.5, 0.], size: [15., 20.] }).unwrap();
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     id
 }
 
@@ -46,7 +46,7 @@ fn with_no_centreline_revolve_asks_and_offers_the_axis_the_profile_does_not_cros
     assert!(s.revolve_waiting());
     assert_eq!(s.choose_revolve_axis(RevolveAxis::Vertical), "Building revolve");
     assert_eq!(build(&mut s), "Created Revolve 1 about Vertical axis");
-    let f = s.selection[0];
+    let f = s.inputs().rows()[0];
     assert_eq!(s.doc.item(f).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: None });
     let exact = PI * 15f64.powi(2) * 20.;
     assert!((volume(&s, f) / exact - 1.).abs() < 0.003, "{}", volume(&s, f));
@@ -59,13 +59,13 @@ fn the_horizontal_axis_is_added_to_the_sketch_with_the_revolve_in_one_undo_step(
     let id = s.doc.add_sketch(Plane::Xy);
     // Spans the vertical axis, above the horizontal one: only Horizontal axis can turn it.
     s.doc.sketch_add(id, Outline::Rect { center: [0., 5.], size: [20., 10.] }).unwrap();
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     let status = s.make_feature(Feature::Revolve);
     assert!(status.ends_with("The profile crosses the Vertical axis, so Horizontal axis is first"), "{status}");
     assert_eq!(s.revolve_ask.as_ref().unwrap().choices[0].1, RevolveAxis::Horizontal);
     assert_eq!(s.choose_revolve_axis(RevolveAxis::Horizontal), "Building revolve");
     assert_eq!(build(&mut s), "Created Revolve 1 about Horizontal axis");
-    let f = s.selection[0];
+    let f = s.inputs().rows()[0];
     assert_eq!(s.doc.revolve_axis(f), Some(RevolveAxis::Horizontal));
     let exact = PI * 10f64.powi(2) * 20.;
     assert!((volume(&s, f) / exact - 1.).abs() < 0.003, "{}", volume(&s, f));
@@ -86,14 +86,14 @@ fn several_centrelines_are_offered_by_name_and_one_is_taken_without_asking() {
     let id = s.doc.add_sketch(Plane::Xy);
     s.doc.sketch_add(id, Outline::Rect { center: [15., 5.], size: [10., 10.] }).unwrap();
     let first = s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([2., 0.]), b: At([2., 1.]) }).unwrap();
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     // One centreline: the axis, as before, with no question.
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert!(s.revolve_ask.is_none());
     assert_eq!(build(&mut s), "Created Revolve 1");
-    assert_eq!(s.doc.item(s.selection[0]).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: Some(first) });
+    assert_eq!(s.doc.item(s.inputs().rows()[0]).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: Some(first) });
     assert!(s.doc.undo());
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     let second = s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([4., 0.]), b: At([4., 1.]) }).unwrap();
     let status = s.make_feature(Feature::Revolve);
     assert!(status.starts_with("Revolve needs an axis: Sketch 1 has 2 centrelines. Choose one from the list"), "{status}");
@@ -101,7 +101,7 @@ fn several_centrelines_are_offered_by_name_and_one_is_taken_without_asking() {
     assert_eq!(names, ["Line 5", "Line 6", "Vertical axis", "Horizontal axis"]);
     assert_eq!(s.choose_revolve_axis(RevolveAxis::Line(second)), "Building revolve");
     assert_eq!(build(&mut s), "Created Revolve 1 about Line 6");
-    let f = s.selection[0];
+    let f = s.inputs().rows()[0];
     assert_eq!(s.doc.item(f).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: Some(second) });
     let exact = PI * (16f64.powi(2) - 6f64.powi(2)) * 10.;
     assert!((volume(&s, f) / exact - 1.).abs() < 0.003, "{}", volume(&s, f));
@@ -119,7 +119,7 @@ fn a_line_picked_last_in_the_sketch_is_the_axis_and_a_stale_choice_is_refused() 
     let lines = s.doc.revolve_centrelines(id);
     s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([-5., 0.]), b: At([-5., 1.]) }).unwrap();
     // Two centrelines, so Revolve would ask; the one picked last in the sketch is the answer.
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     s.enter_editor(id, SketchTool::Pick, Vec::new());
     let editor = s.editor.as_mut().unwrap();
     editor.picked = vec![dimensions::Pick::Curve(lines[0])];
@@ -127,10 +127,10 @@ fn a_line_picked_last_in_the_sketch_is_the_axis_and_a_stale_choice_is_refused() 
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert!(s.editor.is_none(), "the sketch is finished first");
     assert_eq!(build(&mut s), "Created Revolve 1 about Line 5");
-    assert_eq!(s.doc.revolve_axis(s.selection[0]), Some(RevolveAxis::Line(lines[0])));
+    assert_eq!(s.doc.revolve_axis(s.inputs().rows()[0]), Some(RevolveAxis::Line(lines[0])));
     // The sketch's own axis picked in the sketch is an answer too; an outline's edge is not.
     assert!(s.doc.undo());
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     s.enter_editor(id, SketchTool::Pick, Vec::new());
     let edge = crate::features::sketch(&s.doc, id).unwrap().outlines[0].1[0];
     s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(edge)];
@@ -172,7 +172,7 @@ fn revolve_first_waits_for_one_closed_sketch_then_asks_the_same_axis_question() 
     let body = app.s.doc.add(solid_model::ShapeKind::Box);
     let open = app.s.doc.add_sketch(Plane::Xy);
     let profile = knob(&mut app.s);
-    app.s.selection.clear();
+    app.s.inputs_mut().rows_mut().clear();
     let before = app.s.doc.revision();
     let revolve = Command::Sketch(SketchCommand::Feature(Feature::Revolve));
     app.command(&mut cx, revolve);
@@ -180,7 +180,7 @@ fn revolve_first_waits_for_one_closed_sketch_then_asks_the_same_axis_question() 
     assert!(!app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
     for id in [body, open] {
         app.command(&mut cx, Command::Pick(Some(id), false));
-        assert!(app.s.selection.is_empty());
+        assert!(app.s.inputs().rows().is_empty());
         assert_eq!(app.s.doc.revision(), before);
     }
     app.command(&mut cx, revolve);

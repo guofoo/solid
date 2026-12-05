@@ -196,7 +196,7 @@ fn finish_sketch_keeps_complete_path_segments_and_explains_an_open_outline() {
     for tool in [SketchTool::Path, SketchTool::Line] {
         let mut s = crate::State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         let d = &mut s.editor.as_mut().unwrap().drawing;
         d.choose(tool);
         for p in [[0., 0.], [10., 0.], [10., 5.]] { d.click(p, 0.1); }
@@ -242,7 +242,7 @@ fn save_in_a_sketch_keeps_complete_paths_and_guards_an_unfinished_outline() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         app.command(&mut cx, Command::Sketch(SketchCommand::New(solid_engine::Plane::Xy)));
         app.command(&mut cx, Command::Sketch(SketchCommand::Tool(tool)));
-        let id = app.s.selection[0];
+        let id = app.s.inputs().rows()[0];
         let click = |app: &mut crate::App, cx: &mut Cx, point| {
             let effect = app.s.editor.as_mut().unwrap().drawing.click(point, 0.1);
             app.drawing_effect(cx, effect);

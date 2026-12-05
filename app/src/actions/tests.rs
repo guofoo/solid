@@ -6,12 +6,12 @@ use crate::tests::widget_tree_without_a_window;
 fn part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after_finish() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let body = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![body];
+    app.s.set_input_rows(vec![body]);
     app.document_changed(&mut cx);
     assert!(app.ui.view(&cx, ids!(placement_fields)).visible());
     let shown = app.s.shown_fields.clone();
     app.s.new_sketch(solid_engine::Plane::Xy);
-    app.s.selection = vec![body];
+    app.s.set_input_rows(vec![body]);
     app.refresh_selection_panels(&mut cx);
     assert!(!app.ui.view(&cx, ids!(placement_fields)).visible());
     assert!(!app.ui.view(&cx, ids!(param0_row)).visible());
@@ -24,7 +24,7 @@ fn part_size_and_placement_ignore_field_actions_during_a_sketch_and_return_after
     }
     assert_eq!(app.s.doc.item(body), Some(&before));
     app.s.finish_sketch();
-    app.s.selection = vec![body];
+    app.s.set_input_rows(vec![body]);
     app.document_changed(&mut cx);
     assert!(app.ui.view(&cx, ids!(placement_fields)).visible());
     assert!(app.ui.view(&cx, ids!(param0_row)).visible());
@@ -65,7 +65,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
     assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
     assert!(!app.ui.widget(&cx, ids!(feature_bar)).visible());
     assert!(app.ui.widget(&cx, ids!(sketch_bar)).visible());
-    let a = app.s.selection[0];
+    let a = app.s.inputs().rows()[0];
     assert!(!app.s.tree_rows()[0].visibility_box);
     press(&mut cx, &mut app, ids!(add_box));
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
@@ -96,7 +96,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
     assert!(app.ui.widget(&cx, ids!(feature_bar)).visible());
     assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
     press(&mut cx, &mut app, ids!(extrude));
-    let f = app.s.selection[0];
+    let f = app.s.inputs().rows()[0];
     assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
     assert!(app.ui.widget(&cx, ids!(both_sides)).visible());
     app.s.accept_body(f, solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.solid_of(f).unwrap()));
@@ -123,7 +123,7 @@ fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch
     assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
     app.command(&mut cx, Command::Pick(Some(f), false));
     assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
-    assert_eq!(app.s.selection, [f]);
+    assert_eq!(app.s.inputs().rows(), [f]);
 }
 
 #[test]
@@ -155,7 +155,7 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
     };
     hit(&mut cx, &mut app, 0, false);
     hit(&mut cx, &mut app, 1, true);
-    assert_eq!(app.s.picks.len(), 2);
+    assert_eq!(app.s.inputs().parts().len(), 2);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected edge of Box 1");
     assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
     assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
@@ -171,7 +171,7 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
         app.take_built(&mut cx);
         std::thread::yield_now();
     }
-    let f = app.s.selection[0];
+    let f = app.s.inputs().rows()[0];
     assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Radius");
     assert!(app.ui.widget(&cx, ids!(suppressed)).visible());
     assert!(app.ui.label(&cx, ids!(measure)).text().contains("mm3"));
@@ -180,7 +180,7 @@ fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
     app.handle_actions(&mut cx, &actions);
     assert!(app.s.doc.item(f).unwrap().suppressed);
     press(&mut cx, &mut app, ids!(remove_feature));
-    assert_eq!(app.s.selection, [body]);
+    assert_eq!(app.s.inputs().rows(), [body]);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Fillet 1 removed. Box 1 is back");
     assert!(!app.ui.widget(&cx, ids!(remove_feature)).visible());
     press(&mut cx, &mut app, ids!(sketch_top));

@@ -175,7 +175,7 @@ fn a_point_placed_in_a_large_sketch_is_solved_on_the_sketch_worker() {
         crate::dimension_edit::DRAW_HERE.set(here);
         let (mut cx, mut app) = widget_tree_without_a_window();
         app.s.doc = five_hundred_lines();
-        app.s.selection = vec![1];
+        app.s.set_input_rows(vec![1]);
         assert!(app.command(&mut cx, crate::Command::Sketch(crate::features::SketchCommand::Edit)));
         press(&mut cx, &mut app, ids!(sketch_point));
         let revision = app.s.doc.revision();

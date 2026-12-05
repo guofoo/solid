@@ -5,7 +5,7 @@ use solid_viewport::view::{LabelLook, SceneLabel, SceneSketch, SketchLook};
 
 impl State {
     fn round_hole_pick(&self) -> Option<Result<(ItemId, CylinderHolePick), String>> {
-        let [pick] = self.picks.as_slice() else {
+        let [pick] = self.inputs().parts() else {
             return None;
         };
         let shown = self.bodies.get(&pick.body)?;
@@ -37,8 +37,8 @@ impl State {
             return Some("The Hole could not be inserted here".into());
         };
         self.hole_inputs.insert(stock, input);
-        self.selection = vec![id];
-        self.picks.clear();
+        self.set_input_rows(vec![id]);
+        self.inputs_mut().parts_mut().clear();
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
@@ -58,7 +58,7 @@ impl State {
         if !self.doc.replace_cylinder_hole(id, anchor) {
             return "The Hole could not use that reference".into();
         }
-        self.picks.clear();
+        self.inputs_mut().parts_mut().clear();
         self.repair_view = None;
         format!("The Hole now uses {name}")
     }
@@ -71,10 +71,10 @@ impl State {
     }
 
     pub(crate) fn cylinder_hole_overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
-        let [id] = self.selection[..] else {
+        let [id] = self.inputs().rows()[..] else {
             return None;
         };
-        if self.headings.contains(&id)
+        if self.inputs().heading_ids().contains(&id)
             || self.repair_view.is_some()
             || self.doc.item(id)?.suppressed
             || self.failures.contains_key(&id)

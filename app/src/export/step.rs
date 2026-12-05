@@ -393,7 +393,7 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
     assert_eq!(state.body_mass(item), Some(format!("Mass {grams} g")));
     let failed = state.doc.item(hole).unwrap();
     assert_eq!(state.body_mass(failed).as_deref(), Some("Mass 24 g"));
-    state.selection = vec![root];
+    state.set_input_rows(vec![root]);
     state.roll_back();
     assert!(state.body_mass(state.doc.item(root).unwrap()).is_none());
 }

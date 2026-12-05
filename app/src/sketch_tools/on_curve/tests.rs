@@ -67,7 +67,7 @@ fn revolve_volume(app: &App, revolve: ItemId) -> f64 {
 fn revolve(app: &mut App, axis: Option<solid_model::RevolveAxis>) -> ItemId {
     app.s.finish_sketch();
     let sketch = app.s.doc.items().iter().find(|i| matches!(i.kind, Kind::Sketch(_))).unwrap().id;
-    app.s.selection = vec![sketch];
+    app.s.set_input_rows(vec![sketch]);
     let first = app.s.make_feature(Feature::Revolve);
     if let Some(axis) = axis {
         assert_eq!(app.s.choose_revolve_axis(axis), "Building revolve", "{first}");
@@ -75,7 +75,7 @@ fn revolve(app: &mut App, axis: Option<solid_model::RevolveAxis>) -> ItemId {
     let job = app.s.revolve_job().unwrap();
     let reply = job.build(&mut MeshEngine::new(), &|| false);
     app.s.finish_revolve(reply).unwrap();
-    app.s.selection[0]
+    app.s.inputs().rows()[0]
 }
 
 /// The designer's steps with the profile's bottom corners `a` and `b` on the centreline

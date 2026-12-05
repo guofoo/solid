@@ -74,7 +74,7 @@ fn the_first_click_prompts_for_the_second_the_second_measures_and_the_third_rest
 fn leaving_measure_or_clearing_it_drops_both_picks_and_preserves_document_and_selection() {
     let mut state = State::default();
     let id = state.doc.add(ShapeKind::Box);
-    state.selection = vec![id];
+    state.set_input_rows(vec![id]);
     let revision = state.doc.revision();
     state.choose_tool(Tool::Measure);
     state.measurement.pick(point([0.; 3]));
@@ -87,7 +87,7 @@ fn leaving_measure_or_clearing_it_drops_both_picks_and_preserves_document_and_se
     assert!(matches!(state.measurement, Measurement::One(_)));
     state.choose_tool(Tool::Move);
     assert!(matches!(state.measurement, Measurement::Empty));
-    assert_eq!(state.selection, [id]);
+    assert_eq!(state.inputs().rows(), [id]);
     assert_eq!(state.doc.revision(), revision);
     assert!(state.doc.undo());
     assert!(!state.doc.can_undo());
@@ -248,7 +248,7 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
         );
     });
     app.handle_actions(&mut cx, &actions);
-    assert!(app.s.selection.is_empty());
+    assert!(app.s.inputs().rows().is_empty());
     assert_eq!(
         app.ui.widget(&cx, ids!(status)).text(),
         "Face of Box 1 to Point on Box 1: 0 mm"
@@ -302,7 +302,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
     ] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
-        app.s.selection = match command {
+        *app.s.inputs_mut().rows_mut() = match command {
             Command::Sketch(SketchCommand::Feature(feature)) => {
                 let sketch = app.s.doc.add_sketch(Plane::Xy);
                 app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
@@ -353,14 +353,14 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         assert!(app.s.view_section().is_some());
         assert!(matches!(app.s.measurement, Measurement::Empty));
         if matches!(command, Command::Pattern(_)) {
-            let body = &app.s.bodies[&app.s.selection[0]].mesh;
+            let body = &app.s.bodies[&app.s.inputs().rows()[0]].mesh;
             let expected = if body.exact { "area 15600 mm2, centre (50, 0, 0)" }
                 else { "about 15600 mm2, centre (50, 0, 0) (approximate)" };
             assert_eq!(app.ui.label(&cx, ids!(mass_note)).text(), expected);
         }
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), completion, "{command:?}");
         // A measurement picked on the committed revision survives later display refreshes.
-        let body = app.s.selection[0];
+        let body = app.s.inputs().rows()[0];
         for point in [[0.; 3], [3., 4., 0.]] {
             app.measure_click(&mut cx, Hit { body, part: None, point });
         }
@@ -510,7 +510,7 @@ fn a_point_and_its_face_on_rolled_back_stock_use_the_position_of_the_body_shown(
     let round = s.doc.fillet(stock, 1., vec![]).unwrap();
     s.doc.set_position(round, [40., 30., 0.]);
     s.doc.set_rotation(round, [0., 0., 90.]);
-    s.selection = vec![round];
+    s.set_input_rows(vec![round]);
     s.roll_back();
     let mesh = MeshEngine::new()
         .build(&s.doc.solid_of(stock).unwrap())

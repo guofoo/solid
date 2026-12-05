@@ -42,7 +42,7 @@ fn near(actual: f64, expected: f64, tolerance: f64) {
 fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_after_an_edit() {
     let mut s = State::default();
     s.new_sketch(Plane::Xz);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     assert_eq!(
         draw(
             &mut s,
@@ -55,16 +55,16 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
     assert_eq!(s.measure(s.doc.item(id).unwrap()), "1 closed outline, area 1600 mm2");
     s.finish_sketch();
     s.make_feature(Feature::Extrude);
-    let base = s.selection[0];
+    let base = s.inputs().rows()[0];
     assert_eq!(s.doc.volume_of(base), Some(16000.));
     s.new_sketch(Plane::Xz);
-    let hole = s.selection[0];
+    let hole = s.inputs().rows()[0];
     assert_eq!(draw(&mut s, SketchTool::Circle, &[[10., 10.]], Some("8")), "Added closed outline");
     assert_eq!(s.measure(s.doc.item(hole).unwrap()), "1 closed outline, area 50.265 mm2");
     s.finish_sketch();
-    s.selection = vec![base, hole];
+    s.set_input_rows(vec![base, hole]);
     s.build_cut_for_test();
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     near(mesh_volume(&s, cut), 16000. - 160. * PI, 1.);
     let o = features::sketch(&s.doc, id).unwrap().outlines[0].0;
     assert_eq!(path_text(&s.doc.sketch_outline(id, o).unwrap()), "0,0; 60,0; 60,20; 20,20; 20,40; 0,40");
@@ -79,7 +79,7 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
 fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() {
     let mut s = State::default();
     s.new_sketch(Plane::Xz);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     assert_eq!(
         draw(&mut s, SketchTool::Rectangle, &[[0., 0.], [60., 40.]], None),
         "Outline added: 2 horizontal, 2 vertical, 1 coincident with the origin"
@@ -106,7 +106,7 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     }
     s.finish_sketch();
     s.make_feature(Feature::Extrude);
-    let body = s.selection[0];
+    let body = s.inputs().rows()[0];
     let check = |s: &State, gross: f64| {
         let area = gross - 25. * PI;
         assert_eq!(
@@ -117,7 +117,7 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
         near(mesh_volume(s, body), area * 10., 3.);
     };
     check(&s, 2400.);
-    s.selection = vec![id];
+    s.set_input_rows(vec![id]);
     s.edit_sketch();
     crate::apply_field(&mut s.doc, id, crate::Field::Dimension(width), "80");
     assert_eq!(dof(&s), 0);
@@ -148,7 +148,7 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
 fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_into_a_ring() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     draw(&mut s, SketchTool::Line, &[[0., 0.], [60., 0.], [60., 40.], [0., 40.], [0., 0.]], None);
     s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
     for p in [[60., 0.], [0., 40.]] {
@@ -168,8 +168,8 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     near(solid_engine::sketch_mesh(&profile, Plane::Xy).unwrap().area, area, 1e-5);
     s.finish_sketch();
     s.make_feature(Feature::Extrude);
-    near(s.doc.volume_of(s.selection[0]).unwrap(), area * 10., 1e-4);
-    near(mesh_volume(&s, s.selection[0]), area * 10., 3.);
+    near(s.doc.volume_of(s.inputs().rows()[0]).unwrap(), area * 10., 1e-4);
+    near(mesh_volume(&s, s.inputs().rows()[0]), area * 10., 3.);
 
     s.new_sketch(Plane::Xy);
     draw(&mut s, SketchTool::Line, &[[12., 0.], [22., 0.], [22., 10.], [12., 10.], [12., 0.]], None);
@@ -180,7 +180,7 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     let msg = s.finish_revolve(reply).unwrap();
     assert!(msg.starts_with("Created"), "{msg}");
     let ring_volume = PI * (20. * 20. - 10. * 10.) * 10.;
-    near(mesh_volume(&s, s.selection[0]), ring_volume, 0.002 * ring_volume);
+    near(mesh_volume(&s, s.inputs().rows()[0]), ring_volume, 0.002 * ring_volume);
 }
 
 #[test]
@@ -188,7 +188,7 @@ fn a_centre_and_any_corner_give_the_same_rectangle_as_typed_sizes() {
     for corner in [[-15.,-13.],[25.,17.],[-15.,17.],[25.,-13.]] {
         let mut s=State::default();
         s.new_sketch(Plane::Xy);
-        let id=s.selection[0];
+        let id=s.inputs().rows()[0];
         assert_eq!(draw(&mut s,SketchTool::CentreRectangle,&[[5.,2.],corner],None),"Added Centre Rectangle");
         let sk=features::sketch(&s.doc,id).unwrap();
         assert_eq!(s.doc.sketch_outline(id,sk.outlines[0].0),Some(Outline::Rect{center:[5.,2.],size:[40.,30.]}));

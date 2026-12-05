@@ -231,7 +231,7 @@ impl State {
     /// A visit ended while its pattern was on the worker: the pattern goes on, for the
     /// selection the visit put back (`visit.rs`).
     pub(crate) fn rebase_pending_pattern(&mut self) {
-        let selection = self.selection.clone();
+        let selection = self.inputs().rows().to_vec();
         if let Some(pending) = &mut self.pending_pattern { pending.selected = selection; }
     }
 }
@@ -249,7 +249,7 @@ impl Pending {
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && self.pick_intent == s.pick_intent
-            && s.selection == self.selected
+            && s.inputs().rows() == self.selected
             && s.editor.is_none()
             && s.drag.is_none()
     }
@@ -337,7 +337,7 @@ impl App {
     pub(super) fn mirror_reference(&mut self, cx: &mut Cx, id: ItemId) -> bool {
         let Some(pending) = self.s.mirror_pick.filter(|_| self.s.mirror_waiting()) else { return false; };
         if !self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()) { return false; }
-        self.s.selection = vec![pending.row, id];
+        self.s.set_input_rows(vec![pending.row, id]);
         self.mirror_chosen(cx, None);
         true
     }
@@ -351,12 +351,12 @@ impl App {
             self.status(cx, reason);
             return;
         }
-        self.s.picks.retain(|pick| Some(*pick) == pending.selector);
+        self.s.inputs_mut().parts_mut().retain(|pick| Some(*pick) == pending.selector);
         if pending.selector == Some(hit) {
             self.status(cx, "Pick a different flat face to set the mirror plane");
             return;
         }
-        self.s.picks.push(hit);
+        self.s.inputs_mut().parts_mut().push(hit);
         self.mirror_chosen(cx, None);
     }
 
@@ -490,7 +490,7 @@ impl State {
         self.mirror_pick = None;
         let need = || format!("For {}, select a part of its own", tool.label());
         if matches!(tool, PatternTool::Mirror) {
-            if let [a,b] = self.selection[..] {
+            if let [a,b] = self.inputs().rows()[..] {
                 let is_plane = |id| self.doc.item(id).and_then(Item::reference_plane).is_some();
                 let (body, plane) = if is_plane(a) { (b,a) } else { (a,b) };
                 if is_plane(plane) {
@@ -520,7 +520,7 @@ impl State {
             PatternTool::Mirror => 2,
         }, |s| s.count);
         self.doc.check_copy_count(body, count, true)?;
-        let mut candidates = self.picks.iter().filter(|pick| pick.body == shown
+        let mut candidates = self.inputs().parts().iter().filter(|pick| pick.body == shown
             && Some(**pick) != selector && tool.reference_kind().takes(pick.mesh_hit().part));
         if let Some(&hit) = candidates.next().filter(|_| mirror_plane.is_none()) {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
@@ -531,7 +531,7 @@ impl State {
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed });
             return Ok(self.stage_pattern(body, stage, source, start));
         }
-        if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
+        if self.inputs().subpart_owners().contains(&body) && !self.inputs().parts().iter().any(|p| p.body == body) {
             return Err("The picked part is no longer available. Pick again or select the body.".into());
         }
         if radial.is_some() && tool != PatternTool::Mirror {
@@ -574,7 +574,7 @@ impl State {
 
     fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid, start: Option<PatternStart>) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, pick_intent: self.pick_intent, selected: self.selection.clone() });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, pick_intent: self.pick_intent, selected: self.inputs().rows().to_vec() });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -757,8 +757,8 @@ impl State {
                 }) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
-                self.selection = vec![id];
-                self.picks.clear();
+                self.set_input_rows(vec![id]);
+                self.inputs_mut().parts_mut().clear();
                 if wait_for_display {
                     return Some(Progress::Status(format!("Created {}. Its exact body is still being built",
                         self.doc.item(id)?.name)));

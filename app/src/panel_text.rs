@@ -193,7 +193,7 @@ impl App {
         };
         // A selection click may already have left this item before Makepad
         // delivers its blur. In that case commit to the rendered owner.
-        if self.s.selection != [owner] {
+        if self.s.inputs().rows() != [owner] {
             return false;
         }
         self.s.shown_fields.iter().any(|(key, field, _)| {

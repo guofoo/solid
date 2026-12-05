@@ -105,7 +105,7 @@ mod tests {
             app.s.accept_body(stock, MeshEngine::new().build(&recipe));
             let (command, (release, woke)) = match index {
                 0 => {
-                    app.s.selection = vec![stock];
+                    app.s.set_input_rows(vec![stock]);
                     (Command::Finish(Finish::Fillet), blocked_worker(&mut app.s.modifier_worker))
                 }
                 1 | 2 => {
@@ -121,12 +121,12 @@ mod tests {
                         )
                         .unwrap();
                     if index == 1 {
-                        app.s.selection = vec![stock, sketch];
+                        app.s.set_input_rows(vec![stock, sketch]);
                         (Command::Sketch(SketchCommand::Feature(Feature::Cut)), blocked_worker(&mut app.s.extrusion_worker))
                     } else {
                         // One centreline: Revolve takes it without asking (N-088).
                         app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap();
-                        app.s.selection = vec![sketch];
+                        app.s.set_input_rows(vec![sketch]);
                         (Command::Sketch(SketchCommand::Feature(Feature::Revolve)), blocked_worker(&mut app.s.revolve_worker))
                     }
                 }
@@ -149,7 +149,7 @@ mod tests {
                             .unwrap();
                         sketch
                     });
-                    app.s.selection = sections.to_vec();
+                    app.s.set_input_rows(sections.to_vec());
                     (Command::Sketch(SketchCommand::Sections(sections::Sections::Loft)), blocked_worker(&mut app.s.section_worker))
                 }
             };

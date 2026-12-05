@@ -22,7 +22,7 @@ fn draft_follows_depth_precedes_both_sides_and_defaults_to_zero_in_the_propertie
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let (s, id) = boss();
     app.s = s;
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.document_changed(&mut cx);
     assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Depth");
     assert_eq!(app.ui.label(&cx, ids!(param1_label)).text(), "Draft");

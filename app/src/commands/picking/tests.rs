@@ -18,10 +18,10 @@ fn command_first_forms_open_for_each_supported_feature_and_escape_keeps_the_docu
         assert!(app.s.pending_feature_name().is_none());
         app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "14");
         app.command(&mut cx, Command::Pick(Some(body), false));
-        assert_eq!(app.s.selection, [body]);
+        assert_eq!(app.s.inputs().rows(), [body]);
         assert_eq!(app.s.doc.to_json(), before);
         assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
-        assert!(app.s.selection.is_empty());
+        assert!(app.s.inputs().rows().is_empty());
         assert!(!app.ui.widget(&cx, ids!(feature_pick_panel)).visible());
         assert_eq!(app.s.doc.to_json(), before);
     }
@@ -41,14 +41,14 @@ fn command_first_fillet_collects_edges_without_shift_and_uses_the_radius_in_its_
             body, part: Part::Edge(index), point: mesh.edge_info[index as usize].middle, normal: [0.; 3],
         }), false));
     }
-    assert_eq!(app.s.picks.len(), 2);
+    assert_eq!(app.s.inputs().parts().len(), 2);
     assert_eq!(app.s.doc.revision(), before);
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     assert!(app.s.feature_pick.is_none());
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Fillet");
     let message = app.s.modifier_reply(reply).unwrap();
     assert!(message.contains("Created Fillet"), "{message}");
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Fillet { radius: 3., ref edges, .. } if edges.len() == 2));
 }
 
@@ -62,7 +62,7 @@ fn command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth() {
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
     app.command(&mut cx, Command::Pick(Some(body), false));
     app.command(&mut cx, Command::Pick(Some(sketch), false));
-    assert_eq!(app.s.selection, [body, sketch]);
+    assert_eq!(app.s.inputs().rows(), [body, sketch]);
     app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "6");
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     assert!(app.s.feature_pick.is_none());
@@ -72,7 +72,7 @@ fn command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth() {
     let reply = next_reply(app.s.extrusion_worker.as_ref().unwrap(), "the command-first Extrude Cut");
     let message = app.s.finish_extrusion(reply).unwrap();
     assert!(message.contains("Blind at 6 mm"), "{message}");
-    assert_eq!(app.s.doc.extrusion_settings(app.s.selection[0]).unwrap().height.abs(), 6.);
+    assert_eq!(app.s.doc.extrusion_settings(app.s.inputs().rows()[0]).unwrap().height.abs(), 6.);
 }
 
 fn next_reply<R: Send + 'static>(worker: &TaskWorker<R>, purpose: &str) -> R {
@@ -103,7 +103,7 @@ fn command_first_shell_uses_its_thickness_after_picking_two_openings() {
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Shell");
     let result = app.s.modifier_reply(reply).unwrap();
     assert!(result.contains("Created Shell"), "{result}");
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Shell { thickness: 3., ref open, .. } if open.len() == 2));
 }
 
@@ -124,7 +124,7 @@ fn command_first_circular_pattern_uses_the_typed_sweep_and_count() {
         if result.is_some() { break; }
     }
     assert!(result.unwrap().contains("4 of Box 1 about Y"));
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Pattern { pattern: solid_model::PatternKind::Circular { count: 4, angle: 120., .. }, .. }));
 }
 
@@ -151,7 +151,7 @@ fn command_first_rib_takes_the_open_sketch_and_uses_the_entered_thickness() {
     let reply = next_reply(app.s.section_worker.as_ref().unwrap(), "the command-first Rib");
     let result = app.s.finish_section(reply).unwrap();
     assert!(result.contains("Rib 1"), "{result}");
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Rib { source, sketch, thickness: 7., .. } if source == stock && sketch == path));
 }
 
@@ -167,14 +167,14 @@ fn command_first_mirror_replaces_the_seed_face_with_the_next_flat_face() {
         app.command(&mut cx, Command::Part(Some(PickedPart {
             body, part: Part::Face(index as u32), point: mesh.face_info[index].middle, normal,
         }), false));
-        assert_eq!(app.s.selection, [body]);
-        assert!(matches!(app.s.picks.as_slice(), [picked] if picked.normal == normal));
+        assert_eq!(app.s.inputs().rows(), [body]);
+        assert!(matches!(app.s.inputs().parts(), [picked] if picked.normal == normal));
     }
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Mirror");
     let result = app.s.modifier_reply(reply).unwrap();
     assert!(result.contains("across the picked face"), "{result}");
-    let mirror = app.s.doc.item(app.s.selection[0]).unwrap();
+    let mirror = app.s.doc.item(app.s.inputs().rows()[0]).unwrap();
     assert!(matches!(mirror.kind, Kind::Mirror { source, .. } if source == body));
     assert!(mirror.pick_names.first().and_then(Option::as_ref).is_some());
 }
@@ -203,7 +203,7 @@ fn a_second_press_leaves_a_staged_feature_and_cannot_cancel_its_build() {
             assert!(app.s.modifier_reply(reply).unwrap().contains("Created Fillet"));
         } else {
             assert!(app.s.pending_modifier.is_none());
-            assert!(app.s.selection.is_empty());
+            assert!(app.s.inputs().rows().is_empty());
         }
     }
 }
@@ -238,7 +238,7 @@ fn hole_first_drills_at_the_flat_face_click_and_a_second_press_during_build_wait
     let reply = next_reply(app.s.modifier_worker.as_ref().unwrap(), "the command-first Hole");
     let result = app.s.modifier_reply(reply).unwrap();
     assert!(result.contains("Created Hole"), "{result}");
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Hole { at, sketch: None, .. } if at.point == point));
     app.command(&mut cx, command);
     assert!(!app.s.hole_picking());
@@ -264,7 +264,7 @@ fn hole_first_accepts_a_point_sketch_row_and_remains_ready_after_an_empty_sketch
     let before = app.s.doc.to_json();
     app.pick_row(&mut cx, sketch, false, false);
     assert!(app.s.hole_picking());
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Hole { source, sketch: Some(input), .. } if source == body && input == sketch));
     assert!(app.ui.label(&cx, ids!(status)).text().contains("at the 2 points of sketch 1"));
     assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
@@ -286,7 +286,7 @@ fn hole_first_asks_which_part_to_drill_when_a_point_sketch_has_two_candidates() 
     assert_eq!(app.s.doc.to_json(), before);
     assert!(app.ui.label(&cx, ids!(status)).text().contains("Shift-click the part's row"));
     app.pick_tree_row(&mut cx, target, true, true, false);
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         Kind::Hole { source, sketch: Some(input), .. } if source == target && input == sketch));
 }
 
@@ -304,7 +304,7 @@ fn fillet_or_chamfer_pressed_after_a_face_pick_shows_only_the_tools_panel() {
         app.command(&mut cx, Command::Part(Some(PickedPart {
             body: hole, part: Part::Face(face as u32), point: mesh.face_info[face].middle, normal: [0., 1., 0.],
         }), false));
-        assert_eq!(app.s.selection, [hole]);
+        assert_eq!(app.s.inputs().rows(), [hole]);
         assert!(app.ui.view(&cx, ids!(props)).visible());
         // From the press on, the panel is the tool's alone.
         assert!(app.command(&mut cx, command));
@@ -363,7 +363,7 @@ fn open_with_a_refused_pick(cx: &mut Cx, app: &mut App, f: &Fixture, command: Co
         Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.body), false)); }
         _ => { app.command(cx, Command::Part(None, false)); }
     }
-    assert!(app.s.selection.is_empty() && app.s.picks.is_empty(), "{command:?}: a refused pick selected {:?}", app.s.selection);
+    assert!(app.s.inputs().rows().is_empty() && app.s.inputs().parts().is_empty(), "{command:?}: a refused pick selected {:?}", app.s.inputs().rows());
     assert_eq!(app.s.doc.to_json(), before, "{command:?}");
     assert!(nothing_staged(app), "{command:?}");
     assert!(app.s.feature_pick.is_some() || app.s.plane_waiting(), "{command:?} closed on a refused pick");
@@ -388,9 +388,9 @@ fn open_with_one_pick(cx: &mut Cx, app: &mut App, f: &Fixture, command: Command)
         Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.sketch), false)); }
         _ => { app.command(cx, Command::Pick(Some(f.body), false)); }
     }
-    let held = !app.s.selection.is_empty() || !app.s.picks.is_empty();
+    let held = !app.s.inputs().rows().is_empty() || !app.s.inputs().parts().is_empty();
     let revolve = matches!(command, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-    assert!(held != revolve, "{command:?} should hold one pick: {:?} {:?}", app.s.selection, app.s.picks.len());
+    assert!(held != revolve, "{command:?} should hold one pick: {:?} {:?}", app.s.inputs().rows(), app.s.inputs().parts().len());
     assert!(app.s.feature_pick.is_some() || app.s.plane_waiting(), "{command:?} left its tool on the pick");
 }
 
@@ -416,7 +416,7 @@ fn a_command_pressed_in_another_tool_starts_with_nothing_picked_for_every_pair()
             let pair = format!("{first:?} then {next:?}");
             assert_eq!(app.s.doc.to_json(), before, "{pair} built something");
             assert!(nothing_staged(&app), "{pair} started a build");
-            assert!(app.s.picks.is_empty() && app.s.selection.is_empty(), "{pair} kept {:?}", app.s.selection);
+            assert!(app.s.inputs().parts().is_empty() && app.s.inputs().rows().is_empty(), "{pair} kept {:?}", app.s.inputs().rows());
             let status = app.ui.label(&cx, ids!(status)).text();
             match next {
                 Command::Plane => {
@@ -490,13 +490,13 @@ fn only_what_the_tool_made_in_this_visit_stays_selected_when_it_is_left() {
     let f = two_parts_and_a_point_sketch(&mut app);
     let first_made = app.s.doc.next_item_id();
     app.command(&mut cx, Command::Finish(Finish::Hole));
-    app.s.selection = vec![f.body];
+    app.s.set_input_rows(vec![f.body]);
     assert!(app.s.made_since(first_made).is_empty(), "the Hole that was there before is not the tool's");
     let made = app.s.doc.hole(f.body, 3., None, solid_engine::FacePick { point: [5., 10., 5.], normal: [0., 1., 0.] }).unwrap();
-    app.s.selection = vec![made];
+    app.s.set_input_rows(vec![made]);
     assert_eq!(app.s.made_since(first_made), [made]);
     assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
-    assert_eq!(app.s.selection, [made]);
+    assert_eq!(app.s.inputs().rows(), [made]);
 }
 
 /// Review I2, finding 1: a refused first pick, then Delete; or Escape, then Delete: nothing goes,
@@ -516,7 +516,7 @@ fn a_refused_pick_then_delete_deletes_nothing_in_every_tool() {
             }
             app.command(&mut cx, Command::Delete);
             assert_eq!(app.s.doc.to_json(), before, "{tool:?}, escape first {escape_first}: Delete removed something");
-            assert!(app.s.selection.is_empty() && app.s.feature_pick.is_none() && !app.s.plane_waiting(), "{tool:?}");
+            assert!(app.s.inputs().rows().is_empty() && app.s.feature_pick.is_none() && !app.s.plane_waiting(), "{tool:?}");
         }
     }
 }
@@ -530,7 +530,7 @@ fn a_feature_tool_left_for_a_sketch_drops_its_picks() {
     open_with_one_pick(&mut cx, &mut app, &f, Command::Finish(Finish::Shell));
     let items = app.s.doc.items().len();
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Xy))));
-    assert!(app.s.feature_pick.is_none() && app.s.picks.is_empty());
+    assert!(app.s.feature_pick.is_none() && app.s.inputs().parts().is_empty());
     let editor = app.s.editor.as_ref().expect("the sketch opens").id;
     assert_eq!(app.s.doc.items().len(), items + 1);
     assert!(features::sketch(&app.s.doc, editor).is_some());
@@ -561,25 +561,25 @@ fn a_round_rim_is_refused_at_the_click_and_the_tool_keeps_its_picks() {
     for tool in [PatternTool::Linear, PatternTool::Circular] {
         app.command(&mut cx, Command::Pattern(tool));
         // A row, then the rim: the rim is refused at once, by name, and the row stays picked.
-        app.s.selection = vec![hole];
+        app.s.set_input_rows(vec![hole]);
         app.command(&mut cx, Command::Part(Some(rim), false));
         let status = app.ui.label(&cx, ids!(status)).text();
         let picker = FeaturePicker::Pattern(tool);
         assert_eq!(status, format!("{rim_name} is not a straight edge. {}", picker.next_pick(&app.s)), "{tool:?}");
         assert!(app.s.feature_pick.is_some_and(|p| p.tool == picker), "{tool:?}: the tool closed");
-        assert_eq!(app.s.selection, [hole]);
-        assert!(app.s.picks.is_empty());
+        assert_eq!(app.s.inputs().rows(), [hole]);
+        assert!(app.s.inputs().parts().is_empty());
         // A straight edge is taken.
         app.command(&mut cx, Command::Part(Some(straight), false));
-        assert_eq!(app.s.picks.len(), 1, "{tool:?}");
+        assert_eq!(app.s.inputs().parts().len(), 1, "{tool:?}");
         assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
         assert_eq!(app.s.doc.to_json(), before);
     }
     // Select first: the Hole, the rim Shift-clicked, Linear Pattern pressed: refused at the press
     // with the rim's name, and nothing is built.
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.command(&mut cx, Command::Part(Some(rim), true));
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     assert_eq!(app.s.start_pattern(PatternTool::Linear), format!("{rim_name} is not a straight edge."));
     assert!(app.s.pending_pattern.is_none());
     assert_eq!(app.s.doc.to_json(), before);
@@ -597,7 +597,7 @@ fn the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so() {
     let fillet = FeaturePicker::Finish(Finish::Fillet);
     app.command(&mut cx, Command::Finish(Finish::Fillet));
     for _ in 0..2 { app.command(&mut cx, Command::Part(Some(edge), false)); }
-    assert!(app.s.picks.is_empty() && app.s.selection.is_empty(), "{:?}", app.s.selection);
+    assert!(app.s.inputs().parts().is_empty() && app.s.inputs().rows().is_empty(), "{:?}", app.s.inputs().rows());
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Removed {words} from the picks. {}", fillet.next_pick(&app.s)));
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), fillet.next_pick(&app.s));
@@ -610,8 +610,8 @@ fn the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so() {
     app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
     app.command(&mut cx, Command::Pick(Some(f.sketch), false));
     for _ in 0..2 { app.command(&mut cx, Command::Part(Some(face), false)); }
-    assert_eq!(app.s.selection, [f.sketch]);
-    assert!(app.s.picks.is_empty());
+    assert_eq!(app.s.inputs().rows(), [f.sketch]);
+    assert!(app.s.inputs().parts().is_empty());
     assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Removed "));
     assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
 
@@ -619,8 +619,8 @@ fn the_same_part_clicked_twice_in_a_tool_leaves_the_picks_and_says_so() {
     // Shift-clicked on it is Shift-clicked off.
     app.command(&mut cx, Command::Pick(Some(f.body), false));
     for _ in 0..2 { app.command(&mut cx, Command::Part(Some(edge), true)); }
-    assert_eq!(app.s.selection, [f.body]);
-    assert!(app.s.picks.is_empty());
+    assert_eq!(app.s.inputs().rows(), [f.body]);
+    assert!(app.s.inputs().parts().is_empty());
 }
 
 /// The neighbour of finding 1 on the window: a command-first Mirror whose Return found no plane
@@ -648,5 +648,5 @@ fn leaving_a_command_first_mirrors_wait_for_a_plane_drops_its_picks() {
     app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
     assert!(app.s.mirror_waiting());
     app.cancel_mirror_pick(&mut cx);
-    assert_eq!(app.s.selection, [f.body]);
+    assert_eq!(app.s.inputs().rows(), [f.body]);
 }

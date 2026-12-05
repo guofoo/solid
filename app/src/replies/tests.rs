@@ -21,12 +21,12 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
         .is_none());
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.s.selection == [sketch] {
+    while app.s.inputs().rows() == [sketch] {
         assert!(std::time::Instant::now() < deadline, "the Revolve was not built");
         app.take_built(&mut cx);
         std::thread::yield_now();
     }
-    let feature = app.s.selection[0];
+    let feature = app.s.inputs().rows()[0];
     assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Angle");
     assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "360");
     let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
@@ -40,7 +40,7 @@ fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
 fn mirror_reply_preserves_the_source_name_being_typed() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.document_changed(&mut cx);
     let name = app.ui.text_input(&mut cx, ids!(name));
     name.set_key_focus(&mut cx);
@@ -56,7 +56,7 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
     assert_eq!(app.s.doc.item(id).unwrap().name, "Base plate");
-    assert_eq!(app.s.doc.parent_of(id), Some(app.s.selection[0]), "Mirror must still complete");
+    assert_eq!(app.s.doc.parent_of(id), Some(app.s.inputs().rows()[0]), "Mirror must still complete");
 }
 
 #[test]

@@ -1,10 +1,9 @@
-//! What the source guards read, and how they read it: one walk of the repository for all three
-//! (`seam`, `clocks`, `temp_places`), comments taken out before matching, and a statement's
-//! lines joined.
+//! Source guards share one repository walk, comment handling and statement boundaries.
 
 use std::path::{Path, PathBuf};
 
-/// The repository's root.
+#[path = "selection_fields.rs"] mod selection_fields;
+
 pub(super) fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
 }
@@ -159,6 +158,7 @@ fn comments_go_and_strings_stay() {
 #[test]
 fn the_walk_reads_every_folder_of_tests() {
     let files = rust_files();
+    selection_fields::check(root(), &files);
     for folder in ["app/src", "app/tests", "crates/model/tests", "crates/engine/tests", "tools/remote"] {
         assert!(files.iter().any(|f| f.starts_with(root().join(folder))), "{folder} was not read");
     }

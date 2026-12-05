@@ -16,7 +16,7 @@ fn box_scene() -> (State, ItemId, Arc<Mesh>) {
     let mut s = State::default();
     s.tool = Tool::Select;
     let b = s.doc.add(ShapeKind::Box);
-    s.selection = vec![b];
+    s.set_input_rows(vec![b]);
     let mesh = rebuild(&mut s, b);
     (s, b, mesh)
 }
@@ -47,7 +47,7 @@ fn create(s: &mut State, tool: Finish) -> ItemId {
     let reply = evaluate(job);
     assert!(reply.bodies[0].1.is_ok(), "{:?}", reply.bodies[0].1.as_ref().err());
     assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
-    s.selection[0]
+    s.inputs().rows()[0]
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
     assert_eq!(s.doc.revision(), rev);
     for tool in [Finish::Shell, Finish::Hole, Finish::SketchOnFace] {
         for n in 0..4 {
-            s.picks.clear();
+            s.inputs_mut().parts_mut().clear();
             match n {
                 1 => {
                     s.pick_part(Some(edge(b, 0)), false);
@@ -167,15 +167,15 @@ fn a_refused_modifier_returns_the_engine_reason_and_preserves_picks_history_and_
         if matches!(tool, Finish::Hole | Finish::Shell) {
             pick_face(&mut s, b, top(&mesh), [0., 0.5, 0.]);
         }
-        let picks = s.picks.clone();
+        let picks = s.inputs().parts().to_vec();
         let rev = s.doc.revision();
         let job = s.modifier_job(tool).unwrap();
         let reply = evaluate(job);
         let reason = reply.bodies[0].1.as_ref().expect_err("feature consumes the source").message.clone();
         assert_eq!(s.finish_modifier(reply.into()), Some(reason));
         assert_eq!(s.doc.revision(), rev);
-        assert_eq!(s.picks, picks);
-        assert_eq!(s.selection, [b]);
+        assert_eq!(s.inputs().parts(), picks);
+        assert_eq!(s.inputs().rows(), [b]);
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), original);
     }
@@ -192,7 +192,7 @@ fn a_command_check_given_up_for_time_still_makes_its_row_with_the_shown_names() 
         let reply = Built { revision: job.revision, bodies: vec![(b, Err(solid_engine::BuildError::out_of_time()))] };
         let message = s.finish_modifier(reply.into()).unwrap();
         assert!(message.starts_with("Created ") && message.ends_with("still being built"), "{message}");
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         assert_ne!(id, b);
         assert_eq!(s.doc.inputs_of(id)[0].id, b);
         assert!(!s.bodies.contains_key(&id), "the display worker builds the new row");
@@ -216,7 +216,7 @@ fn a_timed_out_fillet_keeps_the_entered_radius_and_the_picked_edge_name() {
         bodies: vec![(body, Err(solid_engine::BuildError::out_of_time()))],
     };
     assert_eq!(s.finish_modifier(reply.into()).as_deref(), Some("Created Fillet 1. Its exact body is still being built"));
-    let item = s.doc.item(s.selection[0]).unwrap();
+    let item = s.doc.item(s.inputs().rows()[0]).unwrap();
     assert!(matches!(item.kind, Kind::Fillet { radius: 3., .. }));
     assert_eq!(item.pick_names, [Some(name)]);
     assert!(s.doc.undo());
@@ -231,7 +231,7 @@ fn a_worker_reply_cannot_finish_an_older_command_or_a_different_pick() {
     assert!(s.finish_modifier(evaluate(first).into()).is_none());
     s.pick_part(Some(edge(b, 0)), false);
     assert!(s.finish_modifier(evaluate(second).into()).is_none());
-    assert_eq!(s.selection, [b]);
+    assert_eq!(s.inputs().rows(), [b]);
     assert_eq!(s.doc.items().len(), 1);
 }
 
@@ -284,7 +284,7 @@ fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_worl
         s.sketch_on_face().unwrap();
         let editor = s.editor.as_ref().unwrap();
         let id = editor.id;
-        assert_eq!(s.selection, [id]);
+        assert_eq!(s.inputs().rows(), [id]);
         assert!(s.doc.parent_of(id).is_none());
         let matrix = s.doc.world_matrix(id);
         let frame = features::sketch_plane(matrix, features::sketch(&s.doc, id).unwrap().plane);
@@ -320,9 +320,9 @@ fn extrude_cut_points_toward_the_body_from_its_top_or_from_the_ground() {
         let (mut s, b, _) = box_scene();
         let id = s.doc.add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3]).unwrap();
         s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
-        s.selection = vec![b, id];
+        s.set_input_rows(vec![b, id]);
         s.build_cut_for_test();
-        let cut = s.selection[0];
+        let cut = s.inputs().rows()[0];
         assert_eq!(s.doc.inputs_of(cut)[1].kind, Kind::Extrude { sketch: id, height: h, both: false, draft: 0. });
         let mesh = rebuild(&mut s, cut);
         assert!((mesh.volume - (24000. - 90. * std::f64::consts::PI)).abs() < 1.);
@@ -335,11 +335,11 @@ fn extruding_a_sketch_with_one_body_adds_material_as_one_undo_step_in_either_ord
         let (mut s, b, _) = box_scene();
         let id = s.doc.add_sketch_placed(Plane::Xz, [0., 20., 0.], [0.; 3]).unwrap();
         s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [4., 6.] }).unwrap();
-        s.selection = if reversed { vec![b, id] } else { vec![id, b] };
+        s.set_input_rows(if reversed { vec![b, id] } else { vec![id, b] });
         let before = s.doc.items().to_vec();
         s.build_extrusion_for_test(Feature::Extrude);
-        assert_eq!(s.selection.len(), 1);
-        let tool = s.selection[0];
+        assert_eq!(s.inputs().rows().len(), 1);
+        let tool = s.inputs().rows()[0];
         assert!(matches!(s.doc.item(tool).unwrap().kind, Kind::Extrude { sketch, .. } if sketch == id));
         let union = s.doc.parent_of(tool).unwrap();
         assert!(matches!(s.doc.item(union).unwrap().kind, Kind::Combine { mode: CombineMode::Union, .. }));
@@ -400,7 +400,7 @@ fn modifier_parameters_suppression_and_removal_edit_the_selected_feature_in_sing
         s.doc.undo();
         assert_eq!(s.doc.items(), old);
         assert_eq!(s.remove_feature(), format!("{tool:?} 1 removed. Box 1 is back"));
-        assert_eq!(s.selection, [b]);
+        assert_eq!(s.inputs().rows(), [b]);
         assert_eq!(s.doc.roots().len(), 1);
         s.doc.undo();
         assert_eq!(s.doc.items(), old);
@@ -446,14 +446,14 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.tool = Tool::Select;
     let profile = s.doc.add_sketch(Plane::Xz);
     s.doc.sketch_add(profile, sketch_tools::parse_path("0,0; 80,0; 80,20; 20,20; 20,40; 0,40").unwrap()).unwrap();
-    s.selection = vec![profile];
+    s.set_input_rows(vec![profile]);
     s.make_feature(Feature::Extrude);
-    let plate = s.selection[0];
+    let plate = s.inputs().rows()[0];
     let circle = s.doc.add_sketch(Plane::Xz);
     s.doc.sketch_add(circle, solid_engine::Outline::Circle { center: [10., 10.], radius: 4. }).unwrap();
-    s.selection = vec![plate, circle];
+    s.set_input_rows(vec![plate, circle]);
     s.build_cut_for_test();
-    let bracket = s.selection[0];
+    let bracket = s.inputs().rows()[0];
     let mesh = rebuild(&mut s, bracket);
     let bracket_volume = (80. * 20. + 20. * 20. - PI * 16.) * 10.;
     let close = |actual: f64, want: f64| assert!((actual - want).abs() < 2., "{actual} mm3, expected {want} mm3");
@@ -468,7 +468,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     close(mesh.volume, rounded(5.));
     pick_face(&mut s, fillet, top(&mesh), [40., 10., -10.]);
     s.sketch_on_face().unwrap();
-    let pocket = s.selection[0];
+    let pocket = s.inputs().rows()[0];
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
     let hint = s.finish_sketch();
     assert!(hint.contains("Extrude adds to the support body") && hint.contains("Separate body"), "{hint}");
@@ -480,9 +480,9 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     let separate = s.finish_sketch();
     assert!(separate.ends_with(crate::features::separate_body_note(true)) && !separate.contains("adds to the support"), "{separate}");
     assert!(s.doc.set_separate_body(pocket, false));
-    s.selection = vec![pocket, fillet];
+    s.set_input_rows(vec![pocket, fillet]);
     s.build_cut_for_test();
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     let extrude = s.doc.inputs_of(cut)[1].id;
     assert_eq!(apply_field(&mut s.doc, extrude, Field::Size(0), "4"), "Depth 4 mm");
     let mesh = rebuild(&mut s, cut);
@@ -528,7 +528,7 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
         tag.set_face_hit(None);
         tag.picks=mesh.captured.clone();
         s.finish_modifier(reply.into()).unwrap();
-        let saved=s.doc.tagged_solid_of(s.selection[0]).unwrap();
+        let saved=s.doc.tagged_solid_of(s.inputs().rows()[0]).unwrap();
         assert_eq!(saved, preview);
         assert_eq!(MeshEngine::new().build(&saved).unwrap().volume,mesh.volume);
     }
@@ -606,7 +606,7 @@ fn a_command_on_a_preview_saves_the_exact_edge_in_its_single_undo_step() {
     let mut worker = MeshEngine::for_command();
     let mesh = worker.build(&job.bodies[0].1).unwrap();
     s.finish_modifier(Built {revision:job.revision,bodies:vec![(body,Ok(mesh))]}.into()).unwrap();
-    let id=s.selection[0];
+    let id=s.inputs().rows()[0];
     assert!(s.doc.item(id).unwrap().pick_names.first().is_some_and(Option::is_some));
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(),before);
@@ -697,7 +697,7 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
     assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.s.selection == [first] {
+    while app.s.inputs().rows() == [first] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
     }
@@ -774,7 +774,7 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     let id = app.s.doc.add(ShapeKind::Box);
     let at = FacePick { point: [-8., 10., -3.], normal: [0., 1., 0.] };
     let hole = app.s.doc.hole(id, 3., None, at).unwrap();
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.document_changed(&mut cx);
     let before = hole_position::FACE_BUILDS.with(|n| n.get());
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -1022,7 +1022,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     let hole=create(&mut s,Finish::Hole);
     let mirror=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
     s.doc.set_suppressed(hole,true);
-    s.selection=vec![hole]; s.picks.clear();
+    s.set_input_rows(vec![hole]); s.inputs_mut().parts_mut().clear();
     app.s=s;
     app.command(&mut cx,Command::UsePick);
     let recipe=app.s.root_builds.submitted.as_ref().and_then(|batch|batch.iter().find(|(id,_)|*id==hole)).expect("the repair view must request the nested input").1.clone();
@@ -1105,7 +1105,7 @@ fn finishing_a_reopened_sketch_on_the_bracket_scans_no_body_triangles_on_the_ui_
     let mesh = rebuild(&mut s, root);
     let sketch = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., 10., 0.], [0.; 3]).unwrap();
     s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [32., 5.], size: [4., 4.] }).unwrap();
-    s.selection = vec![sketch];
+    s.set_input_rows(vec![sketch]);
     let mut times = Vec::new();
     HINT_FACE_SCANS.with(|count| count.set(0));
     for _ in 0..21 {
@@ -1127,7 +1127,7 @@ fn the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_prese
         let (mut s, _, _) = box_scene();
         let id = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., height, 0.], [0.; 3]).unwrap();
         s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [2.; 2] }).unwrap();
-        s.selection = vec![id];
+        s.set_input_rows(vec![id]);
         s.edit_sketch();
         app.s = s;
         app.sketch_command(&mut cx, SketchCommand::Finish);
@@ -1183,7 +1183,7 @@ fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
     // The already-rendered field is committed by the reply, which retries the original command.
     app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.s.selection == [plate] {
+    while app.s.inputs().rows() == [plate] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
         std::thread::yield_now();
@@ -1217,9 +1217,9 @@ fn selecting_a_hole_on_the_bracket_never_scans_its_cached_input_on_the_ui_thread
         let mut times = Vec::new();
         let mut publish = Vec::new();
         for _ in 0..31 {
-            app.s.selection.clear();
+            app.s.inputs_mut().rows_mut().clear();
             app.refresh_panels(&mut cx);
-            app.s.selection = vec![selected];
+            app.s.set_input_rows(vec![selected]);
             let start = Instant::now();
             app.refresh_panels(&mut cx);
             times.push(start.elapsed().as_nanos());
@@ -1255,13 +1255,13 @@ fn hole_panel_replies_follow_the_selected_hole_its_input_and_its_revision() {
     assert_eq!(drain_hole_worker(&cx, &app), initial + 1, "duplicate pending scan");
 
     // The reply has arrived, but the user has selected the box before it is published.
-    app.s.selection = vec![body];
+    app.s.set_input_rows(vec![body]);
     app.refresh_panels(&mut cx);
     app.take_built(&mut cx);
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "30");
     assert!(!app.ui.widget(&cx, ids!(centre_hole)).visible());
 
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.refresh_panels(&mut cx);
     drain_hole_worker(&cx, &app);
     app.s.doc.set_hole_pick(hole, FacePick { point: [6., 10., 1.], normal: [0., 1., 0.] });
@@ -1362,7 +1362,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     let mut engine=MeshEngine::new();
     let err=engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err();
     s.accept_measure(h,Err(err));
-    s.selection=vec![parent];
+    s.set_input_rows(vec![parent]);
     app.s=s;
     app.pick(&mut cx,Some(h),false);
     let input=app.s.root_builds.submitted.as_ref().unwrap().iter().find(|(id,_)|*id==b)
@@ -1372,7 +1372,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[b]);
     pick_face(&mut app.s,b,top(&mesh),[1.,10.,0.]);
     app.s.retain_visible_selection();
-    assert_eq!(app.s.selection,[h]);
+    assert_eq!(app.s.inputs().rows(),[h]);
     assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
     let work=app.s.repick_job().unwrap();
     assert_eq!(app.s.finish_modifier(evaluate(work).into()).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
@@ -1422,7 +1422,7 @@ fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_r
     s.doc.set_pick_names(hole,vec![Some(lost)]);
     let mut engine=MeshEngine::new();
     s.accept_measure(hole,Err(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err()));
-    s.selection=vec![hole];
+    s.set_input_rows(vec![hole]);
     s.retain_visible_selection();
     let input=engine.build(&s.doc.tagged_solid_of(base).unwrap()).unwrap();
     s.accept_body(base,Ok(input.clone()));
@@ -1517,7 +1517,7 @@ fn selecting_a_buried_repair_keeps_the_picture_until_its_own_input_can_be_picked
     let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
     let click = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick { id: Some(root), additive: false }));
     app.handle_actions(&mut cx, &click);
-    assert_eq!(app.s.selection, [hole], "the previous picture cannot supply the repair pick");
+    assert_eq!(app.s.inputs().rows(), [hole], "the previous picture cannot supply the repair pick");
     app.s.accept_body(base, Ok(engine.build(&app.s.doc.tagged_solid_of(base).unwrap()).unwrap()));
     publish(&app.s, &mut shown);
     assert_eq!(shown, [base]);
@@ -1542,7 +1542,7 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     let face = |p: FacePick| input.face_at(p.point, p.normal).unwrap() as usize;
     let left = at(-20.);
     let right = at(20.);
-    s.selection = vec![cut];
+    s.set_input_rows(vec![cut]);
     pick_face(&mut s, cut, face(left), left.point);
     let hole = create(&mut s, Finish::Hole);
     s.doc.set_suppressed(hole, true);
@@ -1562,7 +1562,7 @@ fn all_four_finishing_commands_wrap_the_shown_stock_below_the_rollback_anchor() 
     for tool in MODIFIERS {
         let (mut s, base, mesh) = box_scene();
         let anchor = s.doc.chamfer(base, 0.5, vec![]).unwrap();
-        s.selection = vec![anchor];
+        s.set_input_rows(vec![anchor]);
         s.roll_back();
         if matches!(tool, Finish::Hole | Finish::Shell) {
             pick_face(&mut s, base, top(&mesh), [4., 10., 0.]);
@@ -1645,7 +1645,7 @@ fn one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_sepa
         let i=top(&mesh);
         pick_face(&mut s,b,i,mesh.face_info[i].middle);
         s.sketch_on_face().unwrap();
-        let sk=s.selection[0];
+        let sk=s.inputs().rows()[0];
         assert_eq!(s.doc.sketch_attachment(sk).map(|a|a.target),Some(b));
         s.doc.sketch_add(sk,solid_engine::Outline::Circle {center:[0.;2],radius:2.}).unwrap();
         s.finish_sketch();
@@ -1667,7 +1667,7 @@ fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_pl
     state.accept_body(stock,Ok(mesh.clone()));
     pick_face(&mut state,stock,face,mesh.face_info[face].middle);
     state.sketch_on_face().unwrap();
-    let sk=state.selection[0];
+    let sk=state.inputs().rows()[0];
     state.doc.sketch_add(sk,solid_engine::Outline::Circle{center:[0.;2],radius:2.});
     state.finish_sketch();
     state.doc.set_rotation(stock,[0.,0.,90.]);
@@ -1697,7 +1697,7 @@ fn typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo()
         let input = rebuild(&mut s, ring);
         let at = FacePick {point: [-8.,5.,0.], normal:[0.,1.,0.]};
         let hole = s.doc.hole(ring, 1., None, at).unwrap();
-        s.selection = vec![hole];
+        s.set_input_rows(vec![hole]);
         s.accept_measure(ring,Ok(input));
         app.s = s;
         app.refresh_panels(&mut cx);
@@ -1730,7 +1730,7 @@ fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the
     s.accept_body(stock, Ok(mesh.clone()));
     pick_face(&mut s, stock, face, mesh.face_info[face].middle);
     s.sketch_on_face().unwrap();
-    let sk = s.selection[0];
+    let sk = s.inputs().rows()[0];
     s.doc.sketch_add(sk, solid_engine::Outline::Rect { center: [0.; 2], size: [12., 8.] }).unwrap();
     s.finish_sketch();
     let (boss, _) = s.doc.extrude_on_body(solid_model::CombineMode::Union, stock, sk, 6.).unwrap();
@@ -1792,14 +1792,14 @@ fn a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview
     for x in [0., 2.] {
         s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [x, 0.], radius: 3. }).unwrap();
     }
-    s.selection = vec![stock, sketch];
+    s.set_input_rows(vec![stock, sketch]);
     let before = s.doc.to_json();
     let revision = s.doc.revision();
     let message = s.build_extrusion_for_test(Feature::Extrude);
     assert!(message.contains("overlap") || message.contains("cross"), "{message}");
     assert_eq!(s.doc.revision(), revision, "{message}");
     assert_eq!(s.doc.to_json(), before, "{message}");
-    assert_eq!(s.selection, [stock, sketch]);
+    assert_eq!(s.inputs().rows(), [stock, sketch]);
 }
 
 #[test]
@@ -1857,11 +1857,11 @@ fn a_sketch_on_the_underside_names_the_actual_face_and_a_free_sketch_keeps_its_g
     let stock=state.doc.add(ShapeKind::Cylinder);
     let mesh=MeshEngine::new().build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
     let bottom=mesh.face_info.iter().position(|f|f.normal == Some([0.,-1.,0.])).unwrap();
-    state.selection=vec![stock];
+    state.set_input_rows(vec![stock]);
     state.accept_body(stock,Ok(mesh.clone()));
     pick_face(&mut state,stock,bottom,mesh.face_info[bottom].middle);
     state.sketch_on_face().unwrap();
-    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the bottom of Cylinder 1");
+    assert_eq!(state.size_heading(state.doc.item(state.inputs().rows()[0]).unwrap()), "Sketch on the bottom of Cylinder 1");
     let free=state.doc.add_sketch(solid_engine::Plane::Xz);
     assert_eq!(state.size_heading(state.doc.item(free).unwrap()),"Top (XZ)");
 }
@@ -1881,11 +1881,11 @@ fn a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap() {
         (n.faces[0].role == "top" && mesh.face_info[i].normal?[1].abs() < 0.001).then_some(i)
     }).unwrap();
     assert_eq!(mesh.face_description(end),Some("the end of Box 1, copy 2 of Circular Pattern 1"), "the turned copy is named as the copy");
-    state.selection = vec![row];
+    state.set_input_rows(vec![row]);
     state.accept_body(row, Ok(mesh.clone()));
     pick_face(&mut state,row,end,mesh.face_info[end].middle);
     state.sketch_on_face().unwrap();
-    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the end of Box 1, copy 2 of Circular Pattern 1");
+    assert_eq!(state.size_heading(state.doc.item(state.inputs().rows()[0]).unwrap()), "Sketch on the end of Box 1, copy 2 of Circular Pattern 1");
 }
 
 #[test]
@@ -1896,7 +1896,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     let hole = app.s.doc.hole(stock, 4., None, FacePick {
         point: [0., 10., 0.], normal: [0., 1., 0.],
     }).unwrap();
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.s.props_item = Some(hole);
     app.s.accept_body(stock, Ok(mesh.clone()));
     app.toggle_edge_hole(&mut cx);
@@ -1923,7 +1923,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     app.take_built(&mut cx);
     assert!(app.ui.label(&cx, ids!(status)).text().contains("worker stopped"));
     assert!(app.s.edge_hole.as_ref().unwrap().first.is_none());
-    assert!(app.s.picks.is_empty());
+    assert!(app.s.inputs().parts().is_empty());
 
     app.pick_edge_hole(&mut cx, first);
     assert_eq!(app.s.edge_hole.as_ref().unwrap().first.as_ref().map(|f| f.0), Some(first));
@@ -2018,7 +2018,7 @@ fn hole_on_a_round_face_says_how_a_hole_is_drilled_there() {
     let mut s = State::default();
     s.tool = Tool::Select;
     let c = s.doc.add(ShapeKind::Cylinder);
-    s.selection = vec![c];
+    s.set_input_rows(vec![c]);
     let mesh = rebuild(&mut s, c);
     let round = mesh.face_info.iter().position(|f| f.normal.is_none()).unwrap();
     pick_face(&mut s, c, round, mesh.face_info[round].middle);
@@ -2029,7 +2029,7 @@ fn hole_on_a_round_face_says_how_a_hole_is_drilled_there() {
     }
     // A flat face of the same part still makes a Hole.
     let flat = mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap();
-    s.picks.clear();
+    s.inputs_mut().parts_mut().clear();
     pick_face(&mut s, c, flat, mesh.face_info[flat].middle);
     assert!(s.modifier_job(Finish::Hole).is_ok());
 }
@@ -2057,7 +2057,7 @@ fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
     s.hole_inputs.insert(1, mesh);
     s.shown_hole_face = s.hole_face(2);
     let face = s.shown_hole_face.as_ref().unwrap().0.face();
-    s.selection = vec![2];
+    s.set_input_rows(vec![2]);
     s.props_item = Some(2);
     let message = s.hole_points();
     assert!(message.contains("now drills at the points of"), "{message}");
@@ -2067,7 +2067,7 @@ fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
     let _ = face;
     assert!(s.doc.undo());
     s.shown_hole_face = None;
-    s.selection = vec![2];
+    s.set_input_rows(vec![2]);
     s.doc.set_pick_names(2, vec![None]);
     assert_eq!(s.hole_points(), "Wait until the hole's face is measured, then press Sketch points again");
 }
@@ -2086,7 +2086,7 @@ fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text(
         part: solid_engine::MeshPart::Face(face), point, normal,
     }).unwrap().unwrap();
     let hole = app.s.doc.hole_on_cylinder(cylinder, pick, 2.).unwrap();
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.document_changed(&mut cx);
     app.s.accept_measure(cylinder, Ok(stock));
     for text in ["9.999", "12+3"] {
@@ -2115,7 +2115,7 @@ fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
             part: solid_engine::MeshPart::Face(face), point, normal
         }).unwrap().unwrap();
         let h = app.s.doc.hole_on_cylinder(id, pick, 2.).unwrap();
-        app.s.selection = vec![h];
+        app.s.set_input_rows(vec![h]);
         app.document_changed(&mut cx);
         app.s.accept_measure(id, Ok(stock));
         app.s.doc.set_shape(id, size(60.));
@@ -2157,7 +2157,7 @@ fn typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return() {
         part: solid_engine::MeshPart::Face(face), point, normal,
     }).unwrap().unwrap();
     let hole = app.s.doc.hole_on_cylinder(cylinder,pick,2.).unwrap();
-    app.s.selection = vec![hole];
+    app.s.set_input_rows(vec![hole]);
     app.document_changed(&mut cx);
     let held = app.s.nested_worker.take().unwrap();
     for (key, text) in [(live_id!(param2),"15"),(live_id!(param3),"90")] {
@@ -2270,7 +2270,7 @@ fn a_new_fillet_answered_without_names_keeps_the_picked_name() {
     let reply = evaluate_without_names(s.modifier_job_sized(Finish::Fillet, 1.).unwrap());
     assert!(reply.bodies[0].1.as_ref().unwrap().captured_picks().iter().all(Option::is_none), "the answer carries no names");
     assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
-    let f = s.selection[0];
+    let f = s.inputs().rows()[0];
     assert_eq!(s.doc.item(f).unwrap().pick_names, [sent], "a new Fillet");
     resized_volume_is_the_hand_figure(&s.doc, body, f, "a new Fillet");
 }
@@ -2284,10 +2284,10 @@ fn a_repair_answered_without_names_keeps_the_picked_name() {
     pick_named_edge(&mut s, body, [0., 10., 15.]);
     let reply = evaluate(s.modifier_job_sized(Finish::Fillet, 1.).unwrap());
     assert!(s.finish_modifier(reply.into()).unwrap().contains("Created"));
-    let f = s.selection[0];
+    let f = s.inputs().rows()[0];
     s.doc.set_suppressed(f, true);
-    s.selection = vec![f];
-    s.picks.clear();
+    s.set_input_rows(vec![f]);
+    s.inputs_mut().parts_mut().clear();
     let input = MeshEngine::new().build(&s.doc.tagged_solid_of(f).unwrap()).unwrap();
     s.accept_body(f, Ok(input));
     s.retain_visible_selection();

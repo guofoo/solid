@@ -17,16 +17,7 @@
 
 use crate::*;
 
-/// The selection and picks as they were, to put back.
-#[derive(Clone, Default)]
-pub(crate) struct PickState {
-    /// The document the record was taken in: in any other, it restores nothing.
-    document: u64,
-    selection: Vec<ItemId>,
-    picks: Vec<PickedPart>,
-    part_owners: std::collections::HashSet<ItemId>,
-    headings: std::collections::HashSet<ItemId>,
-}
+pub(crate) use crate::selection::PickState;
 
 pub(crate) struct Visit {
     /// What was selected and picked when the tool opened.
@@ -41,31 +32,10 @@ pub(crate) struct Visit {
 }
 
 impl State {
-    /// What is selected and picked, to put back when a tool refuses a pick or a visit ends.
-    pub(crate) fn pick_state(&self) -> PickState {
-        PickState { document: self.doc.identity(), selection: self.selection.clone(), picks: self.picks.clone(),
-            part_owners: self.part_owners.clone(), headings: self.headings.clone() }
-    }
-
-    /// Puts back what was selected, without what has gone from the document meanwhile.
-    /// A record taken in another document puts back nothing: its ids name that document's rows
-    /// (review K, finding K1).
-    pub(crate) fn restore_pick_state(&mut self, before: PickState) {
-        let PickState { document, mut selection, mut picks, mut part_owners, mut headings } = before;
-        if document != self.doc.identity() {
-            (selection, picks, part_owners, headings) = Default::default();
-        }
-        selection.retain(|&id| self.doc.item(id).is_some());
-        picks.retain(|pick| self.doc.item(pick.body).is_some());
-        part_owners.retain(|&id| self.doc.item(id).is_some());
-        headings.retain(|&id| self.doc.item(id).is_some());
-        (self.selection, self.picks, self.part_owners, self.headings) = (selection, picks, part_owners, headings);
-    }
-
     /// The selected rows a visit that began at `first_made` made: a row made after the tool
     /// opened, never one that was there before, whatever its kind.
     pub(crate) fn made_since(&self, first_made: ItemId) -> Vec<ItemId> {
-        self.selection.iter().copied().filter(|&id| id >= first_made && self.doc.item(id).is_some()).collect()
+        self.inputs().rows().iter().copied().filter(|&id| id >= first_made && self.doc.item(id).is_some()).collect()
     }
 
     /// What is selected when the open visit ends, by any exit, decided on the screen as it is
@@ -76,13 +46,13 @@ impl State {
         let visit = self.visit.as_ref()?;
         let made = self.made_since(visit.first_made);
         if !made.is_empty() {
-            return Some(PickState { document: self.doc.identity(), selection: made, ..Default::default() });
+            return Some(PickState::with_rows(&self.doc, made));
         }
         let before = &visit.before;
         let now = self.tree_selection();
-        let shown = before.document == self.doc.identity()
-            && self.lit_by(&before.selection, &before.picks, &before.headings).iter().all(|row| now.contains(row));
-        Some(if shown { before.clone() } else { PickState { document: self.doc.identity(), ..Default::default() } })
+        let shown = before.belongs_to(&self.doc)
+            && self.lit_by(&before.value).iter().all(|row| now.contains(row));
+        Some(if shown { before.clone() } else { PickState::with_rows(&self.doc, Vec::new()) })
     }
 
     /// The rows the tree lights that the open tool holds as its picks: lit now, not lit for the
@@ -90,7 +60,7 @@ impl State {
     /// its result, selected, not a pick).
     pub(crate) fn held_rows(&self) -> Vec<(ItemId, bool)> {
         let Some(visit) = &self.visit else { return Vec::new() };
-        let before = self.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+        let before = self.lit_by(&visit.before.value);
         self.tree_selection().into_iter().filter(|row| !before.contains(row) && row.0 < visit.first_made).collect()
     }
 
@@ -110,19 +80,20 @@ impl State {
     pub(crate) fn delete_preview(&self, whole: bool) -> Vec<ItemId> {
         let repair = self.visit.as_ref().is_some_and(|visit| visit.repair);
         let after = self.after_visit().unwrap_or_else(|| self.pick_state());
-        let mut selection = after.selection;
+        let mut selection = after.value.rows().to_vec();
         selection.retain(|&id| self.doc.item(id).is_some());
         if selection.is_empty() { return Vec::new(); }
         let roots = || selection.iter().filter_map(|&id| crate::combine::root_of(&self.doc, id).map(|root| root.id)).collect::<Vec<_>>();
-        if whole || selection.iter().all(|id| after.headings.contains(id)) {
+        if whole || selection.iter().all(|id| after.value.heading_ids().contains(id)) {
             let mut roots = roots();
             roots.dedup();
             return roots;
         }
         let repair_view = if repair { None } else { self.repair_view };
-        self.delete_targets_of(&selection, &after.picks, &after.part_owners, repair_view).unwrap_or_default()
+        self.delete_targets_of(&selection, after.value.parts(), after.value.subpart_owners(), repair_view).unwrap_or_default()
     }
 }
+
 
 impl App {
     /// A tool opens: record what was selected. A visit already open goes on (a tool that hands
@@ -166,8 +137,8 @@ impl App {
             // when it comes, as a finished command's result is.
             self.s.rebase_pending_pattern();
             self.s.rebase_pending_sections();
-            let selection = self.s.selection.clone();
-            if let Some(pending) = &mut self.s.pending_extrusion { pending.selection = selection; }
+            let selection = self.s.inputs().rows().to_vec();
+            if let Some(pending) = &mut self.s.pending_extrusion { pending.input_rows = selection; }
         } else {
             self.s.pick_intent += 1;
         }
@@ -202,10 +173,10 @@ impl App {
         self.s.lit_feature = None;
         self.s.props_item = None;
         self.s.editor = None;
-        self.s.selection.clear();
-        self.s.picks.clear();
-        self.s.part_owners.clear();
-        self.s.headings.clear();
+        self.s.inputs_mut().rows_mut().clear();
+        self.s.inputs_mut().parts_mut().clear();
+        self.s.inputs_mut().subpart_owners_mut().clear();
+        self.s.inputs_mut().heading_ids_mut().clear();
         self.s.pick_intent += 1;
         self.s.doc = doc;
     }

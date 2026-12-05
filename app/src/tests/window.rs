@@ -45,7 +45,7 @@ fn a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_ou
 fn alt_return_closes_the_outline_at_the_free_coordinates() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.s.new_sketch(Plane::Xy);
-    let s = app.s.selection[0];
+    let s = app.s.inputs().rows()[0];
     let points = [[0.,0.], [10.,4.], [0.2,10.]];
     for p in points {
         app.s.editor.as_mut().unwrap().drawing.place(p, 0.1, sketch_tools::Placement { point: None, free: true });
@@ -64,7 +64,7 @@ fn alt_return_closes_the_outline_at_the_free_coordinates() {
 fn alt_return_in_the_size_field_completes_a_free_rectangle() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.s.new_sketch(Plane::Xy);
-    let id = app.s.selection[0];
+    let id = app.s.inputs().rows()[0];
     let drawing = &mut app.s.editor.as_mut().unwrap().drawing;
     drawing.choose(SketchTool::Rectangle);
     drawing.place([0., 0.], 0.1, Default::default());

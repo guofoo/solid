@@ -143,7 +143,7 @@ impl App {
 
     pub(super) fn refresh_driving_dimensions(&mut self) {
         let Some(i) = &self.inspector else { return };
-        if self.s.selection != [i.feature] || self.s.doc.item(i.feature).is_none() {
+        if self.s.inputs().rows() != [i.feature] || self.s.doc.item(i.feature).is_none() {
             self.inspector = None;
         } else if i.revision != self.s.doc.revision() {
             let mut next = Inspector::new(&self.s, i.feature);
