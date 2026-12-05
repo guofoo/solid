@@ -138,7 +138,11 @@ fn idle(app: &App) -> bool {
             .history
             .request
             .as_ref()
-            .is_none_or(|(_, _, roots)| roots.iter().all(|id| app.s.history.parts.contains_key(id)))
+            .is_none_or(|(revision, doc, roots)| {
+                *revision != app.s.root_builds.revision
+                    || *doc != app.s.doc.revision()
+                    || roots.iter().all(|id| app.s.history.parts.contains_key(id))
+            })
         && app.pending_face_sketch.is_none()
         && app.edge_reply.is_none()
         && app.pending_plane.is_none()
@@ -363,54 +367,45 @@ fn cell(
         app.revolve_axis_chosen(&mut cx, axis);
     }
     if matches!(tool, Tool::UsePick | Tool::HoleEdges | Tool::Edges) {
+        let input = |app: &App| match tool {
+            Tool::HoleEdges => app
+                .s
+                .edge_hole_input(row)
+                .filter(|m| m.has_reference_geometry()),
+            _ => app
+                .s
+                .bodies
+                .get(&row)
+                .filter(|b| b.current && (tool != Tool::Edges || b.mesh.exact))
+                .map(|b| b.mesh.clone()),
+        };
         until(
             &mut cx,
             &mut app,
-            "selectable input or its final error",
-            |app| {
-                app.s.history.row(row).is_some_and(|r| r.failure.is_some())
-                    || match tool {
-                        Tool::Edges => app
-                            .s
-                            .bodies
-                            .get(&row)
-                            .is_some_and(|b| b.current && b.mesh.exact),
-                        Tool::HoleEdges => app
-                            .s
-                            .edge_hole_input(row)
-                            .is_some_and(|m| m.has_reference_geometry()),
-                        _ => app.s.bodies.get(&row).is_some_and(|b| b.current),
-                    }
-            },
+            "selectable input or its final answer",
+            |app| input(app).is_some() || idle(app),
         );
-        assert!(
-            !app.s.history.row(row).is_some_and(|r| r.failure.is_some()),
-            "edit input failed: {}",
-            app.ui.label(&cx, ids!(status)).text()
-        );
-        if tool == Tool::UsePick {
-            let hit = side(&app.s.bodies[&row].mesh, row);
-            app.accept_pointer_part(&mut cx, hit, false);
-        } else if tool == Tool::Edges {
-            let point = [-40., 10., 20.];
-            let hit = PickedPart {
-                body: row,
-                point,
-                normal: [0.; 3],
-                part: Part::Edge(app.s.bodies[&row].mesh.edge_at(point).unwrap()),
-            };
-            app.accept_pointer_part(&mut cx, hit, false);
-            app.command(&mut cx, Command::FinishEdges);
-        } else {
-            let input = app.s.edge_hole_input(row).unwrap();
-            for point in [[40., 10., 20.], [40., 20., 0.]] {
-                let hit = PickedPart {
-                    body: row,
-                    point,
-                    normal: [0.; 3],
-                    part: Part::Edge(input.edge_at(point).unwrap()),
+        if let Some(mesh) = input(&app) {
+            if tool == Tool::UsePick {
+                app.accept_pointer_part(&mut cx, side(&mesh, row), false);
+            } else {
+                let points: &[[f64; 3]] = if tool == Tool::Edges {
+                    &[[-40., 10., 20.]]
+                } else {
+                    &[[40., 10., 20.], [40., 20., 0.]]
                 };
-                app.pick_edge_hole(&mut cx, hit);
+                for &point in points {
+                    let hit = PickedPart {
+                        body: row,
+                        point,
+                        normal: [0.; 3],
+                        part: Part::Edge(mesh.edge_at(point).unwrap()),
+                    };
+                    app.accept_pointer_part(&mut cx, hit, false);
+                }
+                if tool == Tool::Edges {
+                    app.command(&mut cx, Command::FinishEdges);
+                }
             }
         }
     }
@@ -425,15 +420,13 @@ fn cell(
         .roots()
         .into_iter()
         .find(|i| i.id > inputs.iter().copied().max().unwrap().max(row) && i.is_body());
-    let receipt = if let Some(why) = no_body(tool) {
+    if let Some(why) = no_body(tool) {
         assert_eq!(bytes, after, "{tool:?} {why}");
         assert!(shown.starts_with(why), "{shown}");
-        shown.split(". ").next().unwrap().to_owned()
     } else if cut == Cut::None && matches!(tool, Tool::Linear | Tool::Circular | Tool::Mirror) {
         assert_eq!(bytes, after);
         let refused = format!("was not made: {selected} cuts no hole.");
         assert!(shown.contains(&refused), "{shown}");
-        shown.clone()
     } else if matches!(tool, Tool::UsePick | Tool::Edges | Tool::HoleEdges) {
         let edited = inputs[0];
         assert_ne!(after, bytes, "{shown}");
@@ -450,8 +443,13 @@ fn cell(
                 "{shown}"
             ),
         }
-        assert!(!shown.starts_with(&format!("{selected}:")), "{shown}");
-        shown.split(". ").next().unwrap().to_owned()
+        let name = &saved.item(edited).unwrap().name;
+        let receipt = match tool {
+            Tool::Edges => format!("{name} now has 2 edges"),
+            Tool::HoleEdges => "Hole placed by its distances from two edges".to_owned(),
+            _ => format!("Updated {name}."),
+        };
+        assert!(shown.starts_with(&receipt), "{shown}");
     } else if after != bytes {
         let id = app
             .s
@@ -472,41 +470,27 @@ fn cell(
                 "{name}: {shown}"
             );
         }
-        app.edit_status.as_ref().map_or_else(
-            || shown.clone(),
-            |edit| {
-                crate::tests::status::receipt(&edit.answer, &shown);
-                edit.answer.clone()
-            },
-        )
     } else {
         if source == Source::Row && cut == Cut::Some && tool == Tool::Chamfer {
             panic!("Chamfer on the review part made nothing: {shown}");
         }
-        if tool == Tool::Chamfer {
-            assert!(shown.starts_with("A 1 mm chamfer does not fit."), "{shown}");
-        }
-        assert!(
-            !matches!(
-                tool,
-                Tool::Linear
-                    | Tool::Circular
-                    | Tool::Mirror
-                    | Tool::Hole
-                    | Tool::Cut
-                    | Tool::RevolveCut
-                    | Tool::Revolve
-            ),
-            "command made nothing: {shown}"
-        );
-        assert!(
-            !shown.is_empty()
-                && !shown.contains("could not be built:")
-                && !shown.starts_with("Selected "),
-            "{shown}"
-        );
-        shown.clone()
-    };
+        let reason = match tool {
+            Tool::Chamfer => "A 1 mm chamfer does not fit.",
+            Tool::Fillet => "A 2 mm fillet ",
+            Tool::Rib => "Rib is open at its ",
+            _ => panic!("{tool:?} command made nothing: {shown}"),
+        };
+        assert!(shown.starts_with(reason), "{tool:?}: {shown}");
+    }
+    // Other rows may finish in another batch. Their notices follow the complete
+    // command receipt and are subject to the same sentence and boundary checks.
+    let receipt = app.edit_status.as_ref().map_or_else(
+        || shown.clone(),
+        |edit| {
+            crate::tests::status::receipt(&edit.answer, &shown);
+            edit.answer.clone()
+        },
+    );
     Outcome {
         bytes: after,
         receipt,
