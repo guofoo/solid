@@ -356,7 +356,7 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64, Vec<String>), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -545,6 +545,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
         return Err("a distance to a rim needs a round support edge".into());
     }
     s.upgrade_row_directions()?;
+    // No released build writes a Tangent at a point that is not held on both curves; one read
+    // so is read as the plain Tangent of the two curves, and the opening says so.
+    let released = s.release_unheld_tangents();
     let movement = solve_stored(&mut s, version < 8)?;
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
@@ -559,7 +562,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
         for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
     }
-    Ok((Kind::Sketch(s), movement))
+    Ok((Kind::Sketch(s), movement, released))
 }
 
 pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<f64, String> {

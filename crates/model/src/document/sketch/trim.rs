@@ -280,8 +280,9 @@ impl Sketch {
             if !after.patterns.iter().any(|kept| kept.id() == pattern.id()) {
                 let (kind, word) = if ring { ("Sketch Ring", "ring") } else { ("Sketch Row", "row") };
                 ended.push(format!(
-                    "{kind} {} is no longer a {word} that can be edited: its curves keep their equal sizes and spacing.",
-                    counts[usize::from(ring)]
+                    "{kind} {} is no longer a {word} that can be edited: {}",
+                    counts[usize::from(ring)],
+                    self.ties_left(&prior, pattern)
                 ));
             }
         }
@@ -445,6 +446,59 @@ impl Sketch {
         });
     }
 
+    /// What is left of the ties among a pattern's curves, as the sketch now holds them: which
+    /// of its curves have every point still placed by its relations and guides, and which
+    /// do not (trim2, ruling J).
+    fn ties_left(&self, prior: &Sketch, pattern: &super::SketchPattern) -> String {
+        let live: Vec<Constraint> = pattern
+            .relations
+            .iter()
+            .filter_map(|k| self.constraints.iter().find(|(id, _)| id == k).map(|r| r.1))
+            .collect();
+        let guides: HashSet<CurveId> = pattern.guides.iter().copied().filter(|&g| self.curve(g).is_some()).collect();
+        let mut placed: HashSet<PointId> = HashSet::new();
+        for c in &live {
+            let (points, curves) = c.operands();
+            placed.extend(points);
+            for g in curves.into_iter().filter(|g| guides.contains(g)) {
+                placed.extend(loops::curve_points(self.curve(g).unwrap()));
+            }
+        }
+        for &g in &guides {
+            placed.extend(loops::curve_points(self.curve(g).unwrap()));
+        }
+        let members = pattern.seeds.curves.iter().chain(pattern.copies.iter().flat_map(|c| &c.curves));
+        let (mut held, mut loose, mut gone) = (Vec::new(), Vec::new(), Vec::new());
+        for &k in members {
+            match self.curve(k) {
+                None => gone.push(prior.curve_name(k).unwrap_or_else(|| format!("Curve {k}"))),
+                Some(c) => {
+                    // By the name the person knew it by before the cut.
+                    let name = prior.curve_name(k).unwrap_or_else(|| format!("Curve {k}"));
+                    if loops::curve_points(c).all(|p| placed.contains(&p)) { held.push(name) } else { loose.push(name) }
+                }
+            }
+        }
+        let list = |names: &[String]| match names {
+            [] => String::new(),
+            [one] => one.clone(),
+            [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        };
+        let mut said = match (held.is_empty(), loose.is_empty()) {
+            (true, true) => "none of its curves is left.".to_owned(),
+            (true, false) => format!("its ties no longer fully place {}.", list(&loose)),
+            (false, true) => format!("its ties still fully place {}.", list(&held)),
+            (false, false) => {
+                let verb = if loose.len() == 1 { "is" } else { "are" };
+                format!("its ties still fully place {}. {} {verb} no longer fully placed by them.", list(&held), list(&loose))
+            }
+        };
+        if !gone.is_empty() {
+            write!(said, " {} went.", list(&gone)).unwrap();
+        }
+        said
+    }
+
     fn replace_pieces(
         &mut self,
         id: CurveId,
@@ -458,7 +512,7 @@ impl Sketch {
         old_points.extend(loops::curve_points(old));
         self.arc_through.remove(&id);
         if intervals.is_empty() {
-            self.hand_on(id, old, &name, reasons);
+            self.hand_on(id, old, &name, reasons)?;
             let whole = HashSet::from([id]);
             for &(k, c) in &self.constraints {
                 if loops::uses_removed(c, &HashSet::new(), &whole) {
@@ -564,87 +618,6 @@ impl Sketch {
         Ok(std::iter::once(id).chain(pieces.iter().map(|p| p.0)).collect())
     }
 
-    /// A curve that goes whole and was one of the pieces of an earlier trim hands what is
-    /// still true of the whole curve (its size, its direction, a Tangent) to another piece
-    /// that survives, so that a later cut takes nothing from the piece left.
-    fn hand_on(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) {
-        use Constraint::*;
-        let round = !matches!(old, Curve::Line { .. });
-        let span = Span::new(self, old).ok();
-        let along = |p: PointId| {
-            let (Some(span), Ok(xy)) = (span, self.point(p)) else { return false };
-            matches!(span, Span::Line { .. }) && {
-                let t = span.parameter(xy);
-                norm(delta(span.at(t), xy)) <= TIE
-            }
-        };
-        // The surviving sibling: an arc Equal to this one about the same centre, or a line
-        // with an end on this one's line.
-        let heir = self.constraints.iter().find_map(|&(_, c)| match c {
-            Equal(a, b) if round && (a == id || b == id) => {
-                let other = if a == id { b } else { a };
-                let same_centre = self.curve(other).and_then(|o| o.center()) == old.center();
-                same_centre.then_some(other)
-            }
-            // A piece of this line: a line with an end tied onto it, lying along it.
-            PointOn(p, l) if !round && l == id => self
-                .curves
-                .iter()
-                .find(|(k, c)| {
-                    *k != id
-                        && c.ends().is_some_and(|(a, b)| {
-                            (a == p || b == p) && matches!(c, Curve::Line { .. }) && along(a) && along(b)
-                        })
-                })
-                .map(|(k, _)| *k),
-            _ => None,
-        });
-        let Some(heir) = heir else { return };
-        let heir_ends = self.curve(heir).and_then(Curve::ends);
-        let heir_name = self.curve_name(heir).unwrap_or_else(|| format!("Curve {heir}"));
-        let ours = |c: CurveId| if c == id { heir } else { c };
-        let mut kept = Vec::new();
-        for (k, c) in std::mem::take(&mut self.constraints) {
-            let moved = match c {
-                Equal(a, b) if (a == id && b == heir) || (b == id && a == heir) => None,
-                PointOn(p, l) if l == id && heir_ends.is_some_and(|(a, b)| a == p || b == p) => None,
-                Length(l, _) | Midpoint(_, l) if l == id => None,
-                Horizontal(l) | Vertical(l) | Diameter(l, _) | Radius(l, _) if l == id => Some(match c {
-                    Horizontal(_) => Horizontal(heir),
-                    Vertical(_) => Vertical(heir),
-                    Diameter(_, v) => Diameter(heir, v),
-                    _ => Radius(heir, c.dimension_value().unwrap()),
-                }),
-                PointOn(p, l) if l == id => Some(PointOn(p, heir)),
-                Parallel(a, b) if a == id || b == id => Some(Parallel(ours(a), ours(b))),
-                Perpendicular(a, b) if a == id || b == id => Some(Perpendicular(ours(a), ours(b))),
-                Tangent(a, b) if a == id || b == id => Some(Tangent(ours(a), ours(b))),
-                Equal(a, b) if round && (a == id || b == id) => Some(Equal(ours(a), ours(b))),
-                _ => Some(c),
-            };
-            match moved {
-                Some(c) => kept.push((k, c)),
-                None if matches!(c, Equal(..) | PointOn(..)) => {
-                    reasons.insert(k, format!("{name} went whole, and {heir_name} holds what was true of both"));
-                }
-                None => kept.push((k, c)),
-            }
-        }
-        // A dimension of a line's length or midpoint names the piece that went: leave it to go.
-        self.constraints = kept;
-        // A horizontal or vertical heir holds its direction already; one copy is enough.
-        let mut seen = HashSet::new();
-        self.constraints.retain(|&(k, c)| match c {
-            Horizontal(l) | Vertical(l) if l == heir => {
-                let fresh = seen.insert(std::mem::discriminant(&c));
-                if !fresh {
-                    reasons.insert(k, format!("{heir_name} holds it already"));
-                }
-                fresh
-            }
-            _ => true,
-        });
-    }
 }
 
 type Break = (f64, PointId);

@@ -12,6 +12,55 @@ use std::f64::consts::PI;
 mod trim_table;
 #[path = "trim_meetings/review_t.rs"]
 mod review_t;
+#[path = "trim_meetings/holds_table.rs"]
+mod holds_table;
+#[path = "trim_meetings/fates_table.rs"]
+mod fates_table;
+#[path = "trim_meetings/neighbours.rs"]
+mod neighbours;
+
+/// How many relations the invariant below has checked, over every Trim of every table.
+pub(crate) static MOVED_CHECKED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Trim, and hold ruling H's invariant on it: each relation the cut moved onto another curve
+/// that was there before is redundant when added to the sketch as it was before the cut, so
+/// Trim never makes a surviving curve less free than it was. Every Trim of these tables
+/// passes here.
+pub(crate) fn checked_trim(d: &mut Document, s: ItemId, k: u32, at: P2) -> Result<String, String> {
+    let before = d.to_json();
+    let old = geometry(d, s);
+    let answer = d.sketch_trim(s, k, at);
+    if answer.is_err() {
+        return answer;
+    }
+    let existed: Vec<u32> = old.curves.iter().map(|c| c.0).collect();
+    for (id, now) in geometry(d, s).constraints {
+        let Some(&(_, was)) = old.constraints.iter().find(|r| r.0 == id) else { continue };
+        let (mut a, mut b) = (was.operands().1, now.operands().1);
+        a.sort();
+        b.sort();
+        if a == b || !b.iter().all(|c| existed.contains(c)) {
+            continue;
+        }
+        // Onto curves that were there before: it must already have been true of them.
+        MOVED_CHECKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mut pre = Document::from_json(&before).unwrap();
+        let free = pre.sketch_state(s).unwrap().freedom;
+        let added = pre.sketch_constrain(s, now);
+        let state = pre.sketch_state(s).unwrap();
+        let redundant = match added {
+            Ok(id) => state.redundant.contains(&id) || state.freedom == free,
+            Err(_) => true,
+        };
+        if !redundant {
+            return Err(format!(
+                "invariant: Trim moved {was:?} to {now:?}, which was not already true before the cut: {} freedoms before, {} with it added",
+                free, state.freedom
+            ));
+        }
+    }
+    answer
+}
 
 pub(crate) fn part() -> (Document, ItemId) {
     let mut d = Document::new();
@@ -125,8 +174,8 @@ fn lever() -> Lever {
     assert_eq!(freedom(&d, s), 0);
     assert_eq!(outlines(&d, s).0, 2, "two circles before the trim");
     let mut receipts = Vec::new();
-    receipts.push(d.sketch_trim(s, big, [15., 0.]).unwrap());
-    receipts.push(d.sketch_trim(s, small, [70., 0.]).unwrap());
+    receipts.push(checked_trim(&mut d, s, big, [15., 0.]).unwrap());
+    receipts.push(checked_trim(&mut d, s, small, [70., 0.]).unwrap());
     Lever { d, s, big, small, big_size, distance, receipts }
 }
 
@@ -200,8 +249,8 @@ fn tangent_outline(r1: f64, r2: f64, dist: f64) -> (Document, ItemId, u32, u32, 
         d.sketch_constrain_many(s, &[Tangent(l, big), Tangent(l, small)]).unwrap();
     }
     let mut receipts = Vec::new();
-    receipts.push(d.sketch_trim(s, big, [r1, 0.]).unwrap());
-    receipts.push(d.sketch_trim(s, small, [dist - r2, 0.]).unwrap());
+    receipts.push(checked_trim(&mut d, s, big, [r1, 0.]).unwrap());
+    receipts.push(checked_trim(&mut d, s, small, [dist - r2, 0.]).unwrap());
     // The overhangs: past the big circle on the left, past the small one on the right.
     for side in [1., -1.] {
         for x in [-0.3 * dist, 1.3 * dist] {
@@ -219,7 +268,7 @@ fn tangent_outline(r1: f64, r2: f64, dist: f64) -> (Document, ItemId, u32, u32, 
                 })
                 .find(|(_, at)| at[1] * side > 0.)
                 .unwrap();
-            receipts.push(d.sketch_trim(s, id, at).unwrap());
+            receipts.push(checked_trim(&mut d, s, id, at).unwrap());
         }
     }
     (d, s, size, distance, receipts)

@@ -451,7 +451,9 @@ pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &Ha
             solid_engine::RoundDistanceFrom::Line(line) => curves.contains(&line),
         },
         Horizontal(c) | Vertical(c) | Length(c, _) | Diameter(c,_) | Radius(c, _) => curves.contains(&c),
-        TangentAt(a, b, p) => points.contains(&p) || curves.contains(&a) || curves.contains(&b),
+        // A Tangent at a point whose point goes stays a tangency of the two curves: the one
+        // place every edit passes turns it into the plain Tangent (holds.rs).
+        TangentAt(a, b, _) => curves.contains(&a) || curves.contains(&b),
         OffsetRadius(a,b,_) | Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {
             curves.contains(&a) || curves.contains(&b)
         }

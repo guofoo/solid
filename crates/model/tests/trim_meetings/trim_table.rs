@@ -200,7 +200,7 @@ fn check(clicked: Kind, sides: [Meeting; 2], cutter: Kind) -> Result<(), String>
     let curves_before: Vec<u32> = geometry(&d, s).curves.iter().map(|c| c.0).collect();
     let tangents_before = tangents(&d, s);
     let dof_before = freedom(&d, s);
-    let result = d.sketch_trim(s, id, click);
+    let result = checked_trim(&mut d, s, id, click);
     // Both sides at the curve's own ends: it meets nothing, and the refusal says so.
     if sides.iter().all(|&m| m == Meeting::OwnEnd) {
         return match result {
@@ -382,7 +382,7 @@ fn a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found(
         let right = g.curves.iter().map(|c| c.0).filter(|&k| k != clicked).last().unwrap();
         d.sketch_remove_curve(s, right).unwrap();
         let before = d.to_json();
-        let e = d.sketch_trim(s, clicked, click).unwrap_err();
+        let e = checked_trim(&mut d, s, clicked, click).unwrap_err();
         assert!(e.starts_with("Circle 1 meets ") && e.contains(" at one place only"), "{e}");
         assert_eq!(d.to_json(), before);
     }
@@ -403,7 +403,7 @@ fn a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left() {
             };
             let tangent = d.sketch_constrain(s, Tangent(other, id)).unwrap();
             let size = d.sketch_constrain(s, Diameter(id, 20.)).unwrap();
-            let receipt = d.sketch_trim(s, id, click).unwrap();
+            let receipt = checked_trim(&mut d, s, id, click).unwrap();
             let g = geometry(&d, s);
             assert!(g.constraints.iter().any(|&(k, _)| k == tangent), "{clicked:?} by {partner:?}: {receipt}");
             assert!(g.constraints.contains(&(size, Diameter(id, 20.))), "{receipt}");
