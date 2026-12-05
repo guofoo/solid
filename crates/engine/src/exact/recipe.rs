@@ -593,7 +593,7 @@ pub(super) fn lower(
             let blend = node(graph, op, &[source])?;
             let result = match worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop)) {
                 Err(error) if error.kind == makepad_csg_brep_model::guard::DiagnosticKind::Finish && !circular_roots.is_empty() => {
-                    let height = super::boss_fillet::selected_height(worker, input_steps, stop, &circular_roots)?;
+                    let height = super::boss_fillet::selected_height(worker, input_steps, stop, &input, &circular_roots)?;
                     return Err(super::boss_fillet::refusal(height, size, &error.message));
                 }
                 answer => answer?,

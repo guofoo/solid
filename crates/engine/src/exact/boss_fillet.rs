@@ -2,23 +2,35 @@
 use crate::display::{dot, sub};
 use crate::{BuildError, FeatureRefusal, approximation::Approximation};
 use makepad_csg_brep_model::engine::{DisplayProperties, Engine};
-use makepad_csg_graph::{BrepEntity, BrepStep};
+use makepad_csg_graph::{BrepEntity, BrepStep, TriMesh};
 use std::collections::HashSet;
 
-fn height(body: &DisplayProperties, root: &BrepEntity, closed: &HashSet<usize>) -> Option<f64> {
+fn height(
+    body: &DisplayProperties,
+    mesh: &TriMesh,
+    root: &BrepEntity,
+    closed: &HashSet<usize>,
+) -> Option<f64> {
     if root.convex || root.smooth || root.kind != "circle" {
         return None;
     }
-    let (&wall, &base) = root
+    let &wall = root
         .faces
         .iter()
-        .find(|id| body.cylinders.contains_key(id))
-        .zip(
-            root.faces
-                .iter()
-                .find(|id| !body.cylinders.contains_key(id)),
-        )?;
-    let (_, axis, _) = body.cylinders[&wall];
+        .find(|id| body.cylinders.contains_key(id))?;
+    let &base = root.faces.iter().find(|&&id| id != wall)?;
+    let (center, axis, _) = body.cylinders[&wall];
+    // A pocket floor has a concave rim too. Only an outward-facing cylinder
+    // is a boss. The face tag supplies the orientation, not the measured height.
+    let tri = mesh.tags.iter().position(|&tag| tag == wall)?;
+    let p = mesh.triangle_vertices(tri).0;
+    let n = mesh.triangle_normal(tri);
+    let from_axis = sub([p.x, p.y, p.z], center);
+    let axial = dot(from_axis, axis);
+    let radial = sub(from_axis, axis.map(|v| v * axial));
+    if dot(radial, [n.x, n.y, n.z]) <= 0. {
+        return None;
+    }
     let normal = |id| body.faces.iter().find(|face| face.id == id)?.normal;
     let up = normal(base)?;
     if dot(axis, up).abs() < 1. - 1e-10 {
@@ -44,6 +56,7 @@ pub(super) fn selected_height(
     worker: &Engine,
     steps: Vec<BrepStep>,
     stop: &dyn Fn() -> bool,
+    mesh: &TriMesh,
     picked: &[u32],
 ) -> Result<Option<f64>, BuildError> {
     let body = worker.display_properties(steps.clone(), stop)?;
@@ -64,17 +77,23 @@ pub(super) fn selected_height(
         .edges
         .iter()
         .filter(|e| picked.contains(&e.id))
-        .filter_map(|edge| height(&body, edge, &closed))
+        .filter_map(|edge| height(&body, mesh, edge, &closed))
         .min_by(f64::total_cmp))
 }
 
 pub(super) fn refusal(height: Option<f64>, radius: f64, detail: &str) -> BuildError {
     let mut message = String::new();
     if let Some(h) = height {
-        let number = format!("{h:.6}");
+        let too_short = h < radius - 64. * f64::EPSILON * radius.max(1.);
+        let rounded = (h * 1e6).round() / 1e6;
+        let number = if rounded == 0. || (too_short && rounded >= radius) {
+            h.to_string()
+        } else {
+            format!("{h:.6}")
+        };
         let mm = number.trim_end_matches('0').trim_end_matches('.');
         message = format!("The boss stands {mm} mm above the adjoining face. ");
-        if h < radius - 64. * f64::EPSILON * radius.max(1.) {
+        if too_short {
             message.push_str(&format!("A {radius} mm fillet needs {radius} mm."));
             return BuildError {
                 message,
