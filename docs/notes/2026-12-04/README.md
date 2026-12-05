@@ -4,7 +4,7 @@ The batch in work is v0.34.1 (repairs only; decisions N-099 to N-103). Its revie
 hand-backs and briefs are in `../2026-12-03/` (the batch began there and its files stay
 together); this folder holds what begins today.
 
-## State at 17:40: picked up after a restart of the machine
+## State at 17:26: picked up after a restart of the machine
 
 - The machine was restarted at about 14:40 (the last commit before it: 05:45). Every
   agent of the session and the session's scratch folder were lost; nothing else was:
@@ -18,7 +18,7 @@ together); this folder holds what begins today.
   `../2026-12-03/review-k-repairs-before-merge.md`, last section, holds it for untrue
   words on the designer's own case and for copies that land on each other counted as
   cut); `sketch8` (new capability, held by N-101).
-- **Started at 17:30, three of the five places**, all Claude (Opus 5.5, high effort):
+- **Started at 17:25, three of the five places**, all Claude (Opus 5.5, high effort):
   a fresh engineer on `hole3` (`../2026-12-03/rulings/hole5-brief.md`, `.worktrees/v017`);
   a full check of `main` as it stands (`run/gate5.sh v0.34.1-pre`, `.worktrees/gate`);
   a fresh reviewer's hour on the merged whole, decision N-100's condition for the tag
