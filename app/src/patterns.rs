@@ -593,7 +593,7 @@ impl State {
             if candidates.next().is_some() {
                 if tool == PatternTool::Circular {
                     let question = self.ask_pattern_reference(pick);
-                    return Err(format!("Pick one round face or one round or straight edge for the axis. {question}"));
+                    return Err(format!("Pick one round face or edge for the axis. {question}"));
                 }
                 return Err("Pick one part to set the plane or direction".into());
             }

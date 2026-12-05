@@ -430,7 +430,7 @@ fn two_references_ask_for_one_axis_and_the_next_click_finishes() {
     for hit in [wall, rim] { app.accept_pointer_part(&mut cx, hit, true); }
     let before = app.s.doc.to_json();
     app.command(&mut cx, Command::Pattern(PatternTool::Circular));
-    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Pick one round face or one round or straight edge for the axis"));
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Pick one round face or edge for the axis"));
     assert!(app.s.circular_waiting());
     assert_eq!(app.s.doc.to_json(), before);
     app.accept_pointer_part(&mut cx, rim, false);

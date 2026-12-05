@@ -454,7 +454,7 @@ check and one more hour of the reviewer.
 **Circular Pattern asks for its axis**
 
 - Select the seed and press Circular Pattern. Click a round face or rim for its axis, click a straight edge to turn about its line, or choose X, Y or Z through the origin. Escape keeps the original selection. An axis selected with the seed, or the cylindrical support of a radial Hole, supplies its axis immediately.
-- A Hole picked with its own axis stays selected while Circular Pattern asks for another axis. The axis question keeps the part under the pointer.
+- Picking the seed’s own axis keeps the selection and asks for another axis. The axis question keeps the part under the pointer.
 - Properties names the face, rim or straight edge. Choose a world axis or Use Pick to change it in one undo step.
 
 **The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)

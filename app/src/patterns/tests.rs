@@ -1143,6 +1143,13 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
         let stock = s.doc.add(if circular { ShapeKind::Cylinder } else { ShapeKind::Box });
         if circular { s.doc.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. }); }
         s.doc.set_position(stock, [0.; 3]);
+        // A whole cylinder is invariant about its rim. An eccentric bore makes
+        // the recovered body a real pattern seed: the rotated copies fill the bore.
+        let stock = if circular {
+            s.doc.hole(stock, 3., None, solid_engine::FacePick {
+                point: [8., 10., 0.], normal: [0., 1., 0.],
+            }).unwrap()
+        } else { stock };
         let finish = s.doc.fillet(stock, 2., vec![if circular { [20., 10., 0.] } else { [20., 0., 15.] }]).unwrap();
         let upper = s
             .doc
@@ -1206,6 +1213,10 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
         assert!(result.omitted.contains(&finish));
         assert!(result.rows[&wrap].reason().is_none());
         let volume = result.rows[&wrap].mesh.as_ref().unwrap().volume;
+        if circular {
+            let full_cylinder = std::f64::consts::PI * 20_f64.powi(2) * 20.;
+            assert!((volume - full_cylinder).abs() < 0.001, "{volume}");
+        }
         assert!(s.doc.set_suppressed(finish, true));
         assert!(
             (volume
