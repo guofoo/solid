@@ -820,10 +820,18 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             point: [if on_axis { 0. } else { 6. }, 10., 0.], normal: [0., 1., 0.],
         }).unwrap();
         s.selection = vec![seed];
-        let (_, message) = create(&mut s, PatternTool::Circular);
         if on_axis {
-            assert!(message.contains("copies coincide with Hole 1") && !message.contains("repeated 5"), "{message}");
+            // Every copy drills the seed's hole again, so none removes anything more and the
+            // pattern has made nothing (review K of hole3, finding 2): it says so, and the part
+            // keeps the Hole's body.
+            let mut engine = MeshEngine::new();
+            let job = s.pattern_job(PatternTool::Circular, None).unwrap();
+            let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
+            let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
+            assert!(message.contains("makes nothing: none of its 5 copies cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more")
+                && !message.contains("repeated 5"), "{message}");
         } else {
+            let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("repeated 5 times"), "{message}");
         }
     }
@@ -986,7 +994,9 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         let row = s.selection[0];
         let expected = 24000. - bores * std::f64::consts::PI * 2.5_f64.powi(2) * 10.;
         assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
-        assert_eq!(message.contains("All copies coincide"), bores == 1., "{message}");
+        // One bore: every copy drills the seed's hole again, and the pattern has made nothing
+        // (review K of hole3, finding 2); the part keeps the Hole's body.
+        assert_eq!(message.contains("lands where Hole 1 has already cut, and removes nothing more"), bores == 1., "{message}");
         assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
     }
 }
@@ -1086,8 +1096,10 @@ fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
                 base,
                 2.,
                 None,
+                // Off the Front plane, so that no tool's copy drills the Hole again (a copy that
+                // does removes nothing more, and the repeat would make nothing).
                 solid_engine::FacePick {
-                    point: [-5., 10., 0.],
+                    point: [-5., 10., 3.],
                     normal: [0., 1., 0.],
                 },
             )
