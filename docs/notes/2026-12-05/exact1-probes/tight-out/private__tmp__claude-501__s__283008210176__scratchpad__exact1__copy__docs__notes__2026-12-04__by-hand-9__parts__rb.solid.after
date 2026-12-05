@@ -1,0 +1,161 @@
+{
+  "format": "solid-document",
+  "version": 29,
+  "units": "mm",
+  "next_id": 16,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "datums": [6, null, null], "next_ids": [7, 6, 10], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [-30.0, -20.0]}, {"id": 3, "at": [30.0, -20.0]}, {"id": 4, "at": [30.0, 20.0]}, {"id": 5, "at": [-30.0, 20.0]}, {"id": 6, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 2, "b": 3}, {"id": 2, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 3, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 4, "number": 4, "type": "line", "a": 5, "b": 2}, {"id": 5, "number": 5, "type": "line", "a": 2, "b": 4, "construction": true, "guide": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "number": 1, "type": "length", "curve": 1, "value": 60.0}, {"id": 6, "number": 2, "type": "length", "curve": 2, "value": 40.0}, {"id": 7, "type": "midpoint", "point": 1, "curve": 5}, {"id": 8, "type": "fix", "point": 6}, {"id": 9, "type": "coincident", "a": 1, "b": 6}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 30.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":2}],"description":"the side of Extrude 1 along Line 2","curve_labels":["Line 2"],"centred":true}],
+      "hole": {"source": 2, "diameter": 12.0, "depth": null, "at": {"point": [30.0, 15.0, 0.0], "normal": [1.0, 0.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Hole 2",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":1}],"description":"the side of Extrude 1 along Line 1","curve_labels":["Line 1"],"centred":true}],
+      "hole": {"source": 3, "diameter": 12.0, "depth": null, "at": {"point": [0.0, 15.0, 20.0], "normal": [0.0, 0.0, 1.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Sketch 2",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "support":{"body":4,"origin":[0.0, 30.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [5, 5, 5], "points": [{"id": 1, "at": [-26.0, 6.0]}, {"id": 2, "at": [-6.0, 6.0]}, {"id": 3, "at": [-6.0, 18.0]}, {"id": 4, "at": [-26.0, 18.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2}, {"id": 2, "number": 2, "type": "line", "a": 2, "b": 3}, {"id": 3, "number": 3, "type": "line", "a": 3, "b": 4}, {"id": 4, "number": 4, "type": "line", "a": 4, "b": 1}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}], "outlines": [{"id": 2, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 30.000000000000014, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [168, 156, 200],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Extrude 2",
+      "extrude": {"sketch": 5, "height": -3.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [122, 176, 176],
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [4, 6], "negative_default": true},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Hole 3",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null],"anchor":[26.0, 30.0, -12.0]}],
+      "hole": {"source": 15, "diameter": 5.0, "depth": 10.0, "at": {"point": [26.0, 30.0, -12.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 9,
+      "name": "Linear Pattern 1",
+      "pattern": {"source": 8, "whole_body": false, "type": "linear", "axis": "x", "spacing": -14.0, "count": 4},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 10,
+      "name": "Hole 4",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null],"anchor":[-24.0, 30.0, 14.0]}],
+      "hole": {"source": 9, "diameter": 6.6, "depth": null, "at": {"point": [-24.0, 30.0, 14.0], "normal": [0.0, 1.0, 0.0]}, "size": "M6", "kind": "Counterbore", "bore_diameter": 11.0, "bore_depth": 6.5},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 11,
+      "name": "Hole 5",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null],"anchor":[-12.0, 30.0, 14.0]}],
+      "hole": {"source": 12, "diameter": 6.6, "depth": null, "at": {"point": [-12.0, 30.0, 14.0], "normal": [0.0, 1.0, 0.0]}, "size": "M6", "kind": "Counterbore", "bore_diameter": 11.0, "bore_depth": 6.5},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 12,
+      "name": "Mirror 1",
+      "mirror": {"source": 10, "whole_body": false, "plane": "yz", "offset": 0.0, "keep": true},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 13,
+      "name": "Mirror 2",
+      "mirror": {"source": 11, "whole_body": false, "plane": "yz", "offset": 0.0, "keep": true},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 14,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":2,"role":"side","curve":1},{"item":2,"role":"side","curve":2}],"description":"Extrude 1 edge (Line 1 / Line 2)","curve_labels":["Line 1","Line 2"]},{"faces":[{"item":2,"role":"side","curve":1},{"item":2,"role":"side","curve":4}],"description":"Extrude 1 edge (Line 1 / Line 4)","curve_labels":["Line 1","Line 4"]},{"faces":[{"item":2,"role":"side","curve":2},{"item":2,"role":"side","curve":3}],"description":"Extrude 1 edge (Line 2 / Line 3)","curve_labels":["Line 2","Line 3"]},{"faces":[{"item":2,"role":"side","curve":3},{"item":2,"role":"side","curve":4}],"description":"Extrude 1 edge (Line 3 / Line 4)","curve_labels":["Line 3","Line 4"]}],
+      "chamfer": {"source": 13, "size": 2.0, "edges": [[30.0, 15.0, 20.0], [-30.0, 15.0, 20.0], [30.0, 15.0, -20.0], [-30.0, 15.0, -20.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 15,
+      "name": "Hole 6",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null],"anchor":[7.0, 30.0, 17.0]}],
+      "hole": {"source": 7, "diameter": 7.0, "depth": null, "at": {"point": [7.0, 30.0, 17.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

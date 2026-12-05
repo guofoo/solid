@@ -1,0 +1,8 @@
+#1cc static_text "Removed Point on: Point 3, Circle 2. Sketch 1 has 1 degree of freedom left. Point 3 can still move. Tangent: Circle 1, Circle 2 no longer names Point 3: nothing holds Point 3 on Circle 2 now. The curves stay tangent" 11,789 1275x22
+#128 static_text "Under-constrained: 1 degree of freedom" 1083,208 224x41
+#180 static_text "2 closed outlines, area 392.699 mm2" 1083,481 217x38
+#1cc static_text "Refused: the constraints cannot all hold. Conflicts with Tangent: Circle 1, Circle 2, Diameter 1 = 20 mm, Diameter 2 = 6 mm, Fix: Point 1, Fix: Point 2. Sketch 1 has 1 degree of freedom left. Point 3 can still move" 11,789 1261x22
+#128 static_text "Under-constrained: 1 degree of freedom" 1083,208 224x41
+#180 static_text "2 closed outlines, area 392.699 mm2" 1083,547 217x38
+{"ok":1}
+quit confirmed for 46992

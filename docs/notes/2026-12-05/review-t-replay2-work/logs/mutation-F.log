@@ -1,0 +1,277 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/mut/crates/model)
+warning: unreachable statement
+  --> crates/model/src/document/sketch/holds.rs:65:9
+   |
+64 |           let mut said = Vec::new(); return said;
+   |                                      ----------- any code following this expression is unreachable
+65 | /         for i in 0..self.constraints.len() {
+66 | |             let (k, c) = self.constraints[i];
+67 | |             let Constraint::TangentAt(a, b, p) = c else { continue };
+68 | |             let Some(off) = self.tangent_at_unheld_on(a, b, p) else { continue };
+...  |
+76 | |             self.constraints[i].1 = Constraint::Tangent(a, b);
+77 | |         }
+   | |_________^ unreachable statement
+   |
+   = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> crates/model/src/document/sketch/holds.rs:64:13
+   |
+64 |         let mut said = Vec::new(); return said;
+   |             ----^^^^
+   |             |
+   |             help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 2 warnings (run `cargo fix --lib -p solid-model` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 06s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/2c30482fb60d473e/out/trim_meetings-2c30482fb60d473e)
+
+running 2 tests
+
+thread 'holds_table::a_file_with_an_unheld_tangent_at_a_point_opens_as_the_plain_tangent_with_a_note' (36393778) panicked at crates/model/tests/trim_meetings/holds_table.rs:358:5:
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test holds_table::a_file_with_an_unheld_tangent_at_a_point_opens_as_the_plain_tangent_with_a_note ... FAILED
+
+thread 'holds_table::no_edit_leaves_a_tangent_at_a_point_whose_point_is_not_held_on_both_curves' (36393779) panicked at crates/model/tests/trim_meetings/holds_table.rs:340:5:
+226 of 226 cells failed:
+Line+Circle held End/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/PointOn, TrimmedOffItsEnd, Diameter: Missing point 1. Conflicts with Tangent: Line 1, Circle 1 at Point 1.
+Line+Circle held End/PointOn, TrimmedOffItsEnd, FarEndDragged: Missing point 1. Conflicts with Tangent: Line 1, Circle 1 at Point 1.
+Line+Circle held End/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/Coincident, TrimmedOffItsEnd, Diameter: Missing point 1. Conflicts with Tangent: Line 1, Circle 1 at Point 1.
+Line+Circle held End/Coincident, TrimmedOffItsEnd, FarEndDragged: Missing point 1. Conflicts with Tangent: Line 1, Circle 1 at Point 1.
+Line+Circle held End/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held End/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/PointOn, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held PointOn/PointOn, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held PointOn/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/Coincident, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held PointOn/Coincident, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held PointOn/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held PointOn/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/PointOn, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Coincident/PointOn, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Coincident/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/Coincident, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Coincident/Coincident, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Coincident/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Coincident/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/PointOn, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Midpoint/PointOn, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Midpoint/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/Coincident, PointDeleted, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Midpoint/Coincident, PointDeleted, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Circle 1 at Point 4.
+Line+Circle held Midpoint/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Circle held Midpoint/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/End, TrimmedOffItsEnd, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/End, TrimmedOffItsEnd, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/PointOn, TrimmedOffItsEnd, Diameter: Missing point 1. Conflicts with Tangent: Line 1, Arc 1 at Point 1.
+Line+Arc held End/PointOn, TrimmedOffItsEnd, FarEndDragged: Missing point 1. Conflicts with Tangent: Line 1, Arc 1 at Point 1.
+Line+Arc held End/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, TrimmedOffItsEnd, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, TrimmedOffItsEnd, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held End/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/End, TrimmedOffItsEnd, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held PointOn/End, TrimmedOffItsEnd, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held PointOn/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/PointOn, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held PointOn/PointOn, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held PointOn/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/Coincident, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held PointOn/Coincident, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held PointOn/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held PointOn/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/End, TrimmedOffItsEnd, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held Coincident/End, TrimmedOffItsEnd, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held Coincident/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/PointOn, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Coincident/PointOn, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Coincident/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/Coincident, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Coincident/Coincident, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Coincident/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Coincident/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/End, TrimmedOffItsEnd, Diameter: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held Midpoint/End, TrimmedOffItsEnd, FarEndDragged: Missing point 4. Conflicts with Tangent: Line 1, Arc 1 at Point 4.
+Line+Arc held Midpoint/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/PointOn, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Midpoint/PointOn, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Midpoint/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/Coincident, PointDeleted, Diameter: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Midpoint/Coincident, PointDeleted, FarEndDragged: Missing point 6. Conflicts with Tangent: Line 1, Arc 1 at Point 6.
+Line+Arc held Midpoint/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Line+Arc held Midpoint/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/End, TrimmedOffItsEnd, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/End, TrimmedOffItsEnd, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/PointOn, TrimmedOffItsEnd, Diameter: Missing point 2. Conflicts with Tangent: Arc 1, Arc 2 at Point 2.
+Arc+Arc held End/PointOn, TrimmedOffItsEnd, FarEndDragged: Missing point 2. Conflicts with Tangent: Arc 1, Arc 2 at Point 2.
+Arc+Arc held End/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, TrimmedOffItsEnd, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, TrimmedOffItsEnd, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held End/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/End, TrimmedOffItsEnd, Diameter: Missing point 4. Conflicts with Tangent: Arc 1, Arc 2 at Point 4.
+Arc+Arc held PointOn/End, TrimmedOffItsEnd, FarEndDragged: Missing point 4. Conflicts with Tangent: Arc 1, Arc 2 at Point 4.
+Arc+Arc held PointOn/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/PointOn, PointDeleted, Diameter: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held PointOn/PointOn, PointDeleted, FarEndDragged: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held PointOn/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/Coincident, PointDeleted, Diameter: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held PointOn/Coincident, PointDeleted, FarEndDragged: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held PointOn/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held PointOn/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/End, TrimmedOffItsEnd, Diameter: Missing point 4. Conflicts with Tangent: Arc 1, Arc 2 at Point 4.
+Arc+Arc held Coincident/End, TrimmedOffItsEnd, FarEndDragged: Missing point 4. Conflicts with Tangent: Arc 1, Arc 2 at Point 4.
+Arc+Arc held Coincident/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/PointOn, PointDeleted, Diameter: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held Coincident/PointOn, PointDeleted, FarEndDragged: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held Coincident/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/Coincident, PointDeleted, Diameter: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held Coincident/Coincident, PointDeleted, FarEndDragged: Missing point 7. Conflicts with Tangent: Arc 1, Arc 2 at Point 7.
+Arc+Arc held Coincident/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Arc+Arc held Coincident/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/End, TrimmedOffItsEnd, Diameter: Missing point 2. Conflicts with Tangent: Circle 1, Arc 1 at Point 2.
+Circle+Arc held PointOn/End, TrimmedOffItsEnd, FarEndDragged: Missing point 2. Conflicts with Tangent: Circle 1, Arc 1 at Point 2.
+Circle+Arc held PointOn/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/PointOn, PointDeleted, Diameter: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held PointOn/PointOn, PointDeleted, FarEndDragged: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held PointOn/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/Coincident, PointDeleted, Diameter: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held PointOn/Coincident, PointDeleted, FarEndDragged: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held PointOn/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held PointOn/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/End, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/End, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/End, TrimmedOffItsEnd, Diameter: Missing point 2. Conflicts with Tangent: Circle 1, Arc 1 at Point 2.
+Circle+Arc held Coincident/End, TrimmedOffItsEnd, FarEndDragged: Missing point 2. Conflicts with Tangent: Circle 1, Arc 1 at Point 2.
+Circle+Arc held Coincident/End, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/End, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/PointOn, PointDeleted, Diameter: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held Coincident/PointOn, PointDeleted, FarEndDragged: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held Coincident/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/Coincident, PointDeleted, Diameter: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held Coincident/Coincident, PointDeleted, FarEndDragged: Missing point 5. Conflicts with Tangent: Circle 1, Arc 1 at Point 5.
+Circle+Arc held Coincident/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Arc held Coincident/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/PointOn, PointDeleted, Diameter: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held PointOn/PointOn, PointDeleted, FarEndDragged: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held PointOn/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/Coincident, PointDeleted, Diameter: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held PointOn/Coincident, PointDeleted, FarEndDragged: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held PointOn/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held PointOn/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/PointOn, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/PointOn, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/PointOn, PointDeleted, Diameter: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held Coincident/PointOn, PointDeleted, FarEndDragged: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held Coincident/PointOn, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/PointOn, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/Coincident, RelationDeleted, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/Coincident, RelationDeleted, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/Coincident, PointDeleted, Diameter: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held Coincident/Coincident, PointDeleted, FarEndDragged: Missing point 3. Conflicts with Tangent: Circle 1, Circle 2 at Point 3.
+Circle+Circle held Coincident/Coincident, UndoneAndRedone, Diameter: a Tangent at a point stays with its point no longer held on both curves
+Circle+Circle held Coincident/Coincident, UndoneAndRedone, FarEndDragged: a Tangent at a point stays with its point no longer held on both curves
+test holds_table::no_edit_leaves_a_tangent_at_a_point_whose_point_is_not_held_on_both_curves ... FAILED
+
+failures:
+
+failures:
+    holds_table::a_file_with_an_unheld_tangent_at_a_point_opens_as_the_plain_tangent_with_a_note
+    holds_table::no_edit_leaves_a_tangent_at_a_point_whose_point_is_not_held_on_both_curves
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`

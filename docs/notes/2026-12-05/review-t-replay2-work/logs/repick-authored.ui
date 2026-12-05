@@ -1,0 +1,11 @@
+#1cc static_text "Selected Point 4. Click the first of the two curves to make tangent at this point." 11,789 477x22
+#128 static_text "Under-constrained: 2 degrees of freedom" 1083,293 224x41
+#180 static_text "1 closed outline, area 28.274 mm2" 1083,580 217x19
+#1cc static_text "2 sketch items selected. Click the second curve to make them tangent at the point." 11,789 503x22
+#128 static_text "Under-constrained: 2 degrees of freedom" 1083,293 224x41
+#180 static_text "1 closed outline, area 28.274 mm2" 1083,536 217x19
+#1cc static_text "Tangent added. Sketch 1 has 1 degree of freedom left. Point 3 can still move. Click a line or a round curve for the Tangent relation, or first the point where they touch." 11,789 995x22
+#128 static_text "Under-constrained: 1 degree of freedom" 1083,312 224x41
+#180 static_text "1 closed outline, area 28.274 mm2" 1083,530 217x19
+{"ok":1}
+quit confirmed for 39685

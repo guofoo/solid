@@ -1,0 +1,8 @@
+AFTER EXIT
+#1cc static_text "Sketch 1 has no closed outline to extrude" 11,789 254x22
+#128 static_text "Under-constrained: 8 degrees of freedom. The outline is open at 8 points" 1083,208 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,408 217x19
+NEXT CLICK
+#1cc static_text "Nothing selected" 11,789 108x22
+{"ok":1}
+quit confirmed for 55488

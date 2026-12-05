@@ -1,0 +1,5 @@
+  R3: the 3 mm fillet does not fit: a face beside the selected edges is 2.999 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Make Topology)
+  R4: the 4 mm fillet does not fit: a face beside the selected edges is 2.999 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Make Topology)
+  R3: the 3 mm fillet does not fit: a face beside the selected edges is 2.993 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Make Topology)
+  R4: the 4 mm fillet does not fit: a face beside the selected edges is 2.993 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Make Topology)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s

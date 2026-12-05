@@ -1,0 +1,30 @@
+line-release-saved id 5 tangent support gap mm 6.673950281310681e-11 foot parameter -0.05602042644377251
+round-both-saved 3 round gap 0.0
+round-frozen-42-saved 3 round gap 0.0
+joint-window-saved id 2 tangent support gap mm 0.0 foot parameter 0.0
+f-copy-False id 5 tangent_at support gap mm 1.0749889867156526e-10 foot parameter -1.6007786485715272e-13
+f-mirror-offset id 5 tangent_at support gap mm 1.0749889867156526e-10 foot parameter -1.6001481703199804e-13
+lever-trimmed id 12 tangent support gap mm 0.0 foot parameter 1.0
+lever-trimmed id 13 tangent support gap mm 1.7763568394002505e-15 foot parameter 5.461426517999199e-17
+lever-trimmed id 14 tangent support gap mm 1.7763568394002505e-15 foot parameter -2.0062383127343994e-17
+lever-trimmed id 15 tangent support gap mm 1.7763568394002505e-15 foot parameter 0.9999999999999999
+reverse-angle-window-saved [(2, [-30.2182198021767, -3.837159746195029e-09], [60.218219802176705, 3.837159746195029e-09], 90.43643960435341), (3, [25.0, 10.0], [30.0, 18.660254037844386], 10.0)]
+angle-false-after [(2, [10.0, 0.0], [20.0, 0.0], 10.0), (3, [25.0, 10.0], [30.0, 18.660254037844386], 10.0)]
+point-centre-saved [(1, [-20.0, 0.0], [5.0, 0.0], 25.0), (3, [5.0, -8.0], [5.0, 8.0], 16.0)]
+weld-window-saved [(2, [0.0, 0.0], [-12.0, 0.0], 12.0), (3, [0.0, 0.0], [12.0, 6.0], 13.416407864998739)]
+exit-delete ('-immediate.solid', True) ('-next.solid', False)
+exit-escape ('-immediate.solid', True) ('-next.solid', True)
+exit-finish ('-immediate.solid', True) ('-next.solid', True)
+exit-menu ('-immediate.solid', True) ('-next.solid', False)
+exit-row ('-immediate.solid', True) ('-next.solid', False)
+exit-tool ('-immediate.solid', True) ('-next.solid', True)
+exit-undo ('-immediate.solid', True) ('-next.solid', False)
+exit2-delete-button ('-immediate.solid', True) ('-next.solid', False)
+exit2-menu ('-immediate.solid', True) ('-next.solid', False)
+exit2-other-row ('-immediate.solid', True) ('-next.solid', True)
+exit2-undo ('-immediate.solid', False) ('-next.solid', False)
+hand-unheld-input.solid hand-ns.solid identical 2097 2097 a6dbbdcfdf172bcf8a41a1c1745526d889af9dd8cd32b9e29e8f419ac10a8d99
+../replay/round-gap-saved.solid damaged.solid identical 1004 1004 35536da5e73907eb3854a5fbde97de9c161da7f2034817f55e7cc7f974b5a68e
+hand-unheld-input.solid hand-save-saved.solid different 2097 908 c2958b057fae7433b088dea3ba4c70f6cbf79586d6d842815624388f5fc96670
+537 raw files: same saves, unchanged matching inputs, matching changed-input records [537, 528, 9] bad []
+GUI no-edit actual saved bytes 66 of 66
