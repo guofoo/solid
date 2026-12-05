@@ -143,3 +143,28 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   `trim2`'s second round (Claude, since 01:31), review Q of `picks` (Claude, since
   01:45).
 - Waiting: the viewport guard, `fillet2`, `edges2` (Codex); `delete4` (Claude).
+
+## State at 02:46: review Q back; `picks` returned to its engineer; five of five places, three Codex and two Claude
+
+- **Review Q** (a Claude reviewer, 01:45 to 02:44; `review-q-picks.md`, scripts in
+  `review-q-probes/`): **no loss of work and no wrong part or number** in 94 walks to
+  Delete on the hidden window, the tagged losses, N8 by all its routes, N7 and the
+  Escape case; the four faults put back fail 98, 90, 54 and 313 cells; 890 app tests,
+  34 of 34 demos. Not merged: F1, Select Other from a face's menu ends an open tool
+  without a word (on `main` it fed the tool, which is how a hidden edge is reached);
+  F2, the order v0.34 taught for Use Pick fails safely with words about deleting. Four
+  smaller (F3 to F6), and three routes that are the same on `main` where Delete
+  removes what the status did not name (the survivor selected after a Delete; the
+  inputs selected after Undo of a Union; a double click).
+- **The rulings** (`picks-followup-4.md`): a menu's entries are ways of pointing or
+  commands, by one function; a visit that ends other than by Apply says so; a pick
+  that needs one thing is done at the click (Use Pick: the row, Use Pick, the face);
+  a message is said only where it is true; after a Delete nothing is selected; after
+  Undo the status names what is selected; the members private, so that the compiler is
+  the guard. F1 came of the architect's own ruling for N7, which did not say what is
+  not a command.
+- **`picks`, fourth message** (the same Codex session, resumed), since 02:46. The same
+  reviewer replays on the new head.
+- Running beside it: `holes6` (Codex, since 23:40), review W of `measure` (Codex,
+  since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude,
+  since 01:31).
