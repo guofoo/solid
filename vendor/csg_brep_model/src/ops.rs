@@ -537,35 +537,11 @@ fn blend_failure<O>(e: makepad_csg_brep::SolidError, info: &makepad_csg_brep::bl
     })
 }
 
-/// The narrowest face beside the picked edges, when it is narrower than `size`: the least
-/// distance from a picked edge, across one of its faces, to an edge of that face that touches
-/// no picked edge (a step 3 mm high beside a 4 mm fillet's edge: 3).
+/// The narrowest face beside the picked edges, when it is narrower than `size`
+/// ([`crate::query::face_width_beside`], on the exact curves, to well within 1e-9; narrower by
+/// more than 1e-6, so that a face as wide as the size is never said to be too narrow).
 fn narrowest_face_beside(k: &Kernel, b: &Body, edges: &[EdgeId], size: f64) -> Option<f64> {
-    use makepad_csg_brep::topology::edge;
-    const N: usize = 256;
-    let ends = |e: EdgeId| edge::vertices(b, e, None).map(|v| v.into_iter().flatten().collect::<Vec<_>>()).unwrap_or_default();
-    let picked_ends: Vec<VertexId> = edges.iter().flat_map(|&e| ends(e)).collect();
-    let all: Vec<EdgeId> = b.edges().ids().collect();
-    let mut narrowest: Option<f64> = None;
-    for &p in edges {
-        let Ok(Some(along)) = crate::query::sampled(k, b, p, N) else { continue };
-        for face in edge::faces(b, p, None).ok()? {
-            for &q in &all {
-                if edges.contains(&q) || ends(q).iter().any(|v| picked_ends.contains(v)) || !edge::faces(b, q, None).is_ok_and(|f| f.contains(&face)) {
-                    continue;
-                }
-                let Ok(Some(other)) = crate::query::sampled(k, b, q, N) else { continue };
-                for &x in &along {
-                    for w in other.windows(2) {
-                        let y = crate::query::on_segment(x, w[0], w[1]);
-                        let d = ((x[0] - y[0]).powi(2) + (x[1] - y[1]).powi(2) + (x[2] - y[2]).powi(2)).sqrt();
-                        narrowest = Some(narrowest.map_or(d, |n: f64| n.min(d)));
-                    }
-                }
-            }
-        }
-    }
-    narrowest.filter(|&d| d < size - 1e-6)
+    crate::query::face_width_beside(k, b, edges).ok().flatten().filter(|&d| d < size - 1e-6)
 }
 
 /// A corner the executive could not make or close, in words true of what was picked (kernel2):
@@ -594,7 +570,8 @@ fn corner_failure(k: &Kernel, b: &mut Body, edges: &[EdgeId], vertex: Option<Ver
     let narrow = narrowest_face_beside(k, b, edges, size);
     let why = match place {
         _ if narrow.is_some() => {
-            let wide = (narrow.unwrap_or(0.) * 1000.).round() / 1000.;
+            // the exact body's figure, to the nanometre (no "-0" and no trailing zeros)
+            let wide = (narrow.unwrap_or(0.) * 1e6).round() / 1e6 + 0.;
             format!("the {size} mm {what} does not fit: a face beside the selected edges is {wide} mm wide, narrower than that (a smaller size, or more material beside the edge)")
         }
         Some((at, _, true)) => format!("the {size} mm {what} cannot end at {at}, where the selected edge runs on smoothly into an edge that is not selected (select that edge too)"),
