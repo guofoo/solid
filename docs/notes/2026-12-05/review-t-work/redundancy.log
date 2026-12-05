@@ -1,0 +1,14 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.57s
+     Running tests/review_redundancy.rs (target/release/build/solid-model/3802a519aaa61cb6/out/review_redundancy-3802a519aaa61cb6)
+
+running 1 test
+diagnostics Some((0, []))
+change to 22 Err("Refused: the constraints cannot all hold. Conflicts with Diameter 1 = 22 mm, Fix: Point 2, Fix: Point 4.")
+diagnostics Some((0, []))
+restore original diameter by hand Err("The driving dimension is redundant.")
+diagnostics Some((0, []))
+test check_the_claim_against_readding_by_hand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

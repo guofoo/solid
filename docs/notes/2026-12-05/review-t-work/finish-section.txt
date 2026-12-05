@@ -1,0 +1,15 @@
+
+## Coverage and checks left out
+
+All five requested sections were exercised. The full list of 89 paths is in `inputs/files`. `{main,branch}-geometry/` contains every solved point, radius, freedom, redundant ID list, open note and no-edit save. `serial-corpus-differences.txt` contains the independently completed per-file raw body sweep over all 89 inputs. `body-comparison.tsv` adds the recovered visible stock for its 12 failed roots. The read-only gate worktree supplied the main GUI executable, while model comparisons used separate archives and build targets. Git reports no changes to the model or engine between the supplied gate checkout’s commit and the main archive used in these probes.
+
+- The full model suite ran on the unmodified branch. On each of the four required mutants I ran the four directly relevant Trim integration targets. I did not rerun the entire model suite or all demos on each mutant. The extra diameter-only mutation ran just `trim_meetings` to isolate the 72-cell result.
+- I did not repeat every synthetic table cell, each linkage variant, or all 89 files through a separate window. Those checks used the same document read/save, solved geometry, display-worker final reply and history-recovery code that the app uses. The lever workflows, failed opens, changed volume, degree count, remote false meeting, pattern editor loss, overhangs, reference, centreline, rebuild and receipt clipping were also exercised on real hidden release windows.
+- The whole-model comparison and the app command ran with Cargo’s normal ignored-test setting. The release demos ran once via the sanctioned gate. Opt-in ignored timing, memory and duplicate demo runs are listed below.
+
+
+Ignored by the model command (4): `measure_the_designers_new_features`, `measure_the_knobs_reversed_hole_to_next`, `where_the_time_goes`, `five_thousand_mapped_gauges`.
+
+Ignored by the app command (4): `combine::time_row_selection_and_one_box_edit`, `parts::replacements::time_bracket_replacement_with_a_picked_face_and_edge_and_section`, `time_sketch_dimension_and_drag`, `demo_sketches_agree_with_the_reference_solver`.
+
+I did not rerun unrelated engine integration targets beyond the 197 engine tests described above. All 89 copied inputs matched the originals at the final check. The fault-injection copy was restored. The detached worktree ended clean, with no commits. No hand-launched review app remained in the final `pgrep` check. See `verification.txt`.

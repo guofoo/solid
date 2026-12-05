@@ -1,0 +1,10 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.71s
+     Running tests/review_semicircle_boss.rs (target/release/build/solid-model/5c927899a2475776/out/review_semicircle_boss-5c927899a2475776)
+
+running 1 test
+MAIN SEMICIRCLE BOSS exact true, volume 392.699081698540
+test a_half_round_boss_with_one_tangent_relation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+

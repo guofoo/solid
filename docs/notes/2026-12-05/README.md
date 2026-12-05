@@ -74,3 +74,97 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   `measure`'s follow-ups (Claude).
 - Next, as places free: review W of `measure` when its follow-ups are back (Codex);
   `delete4` (Claude); the viewport guard's ten minutes, `fillet2`, `edges2` (Codex).
+
+## State at 01:31: review T holds `trim2`; its second round started; five of five places, two Codex and three Claude
+
+- **Review T** (Codex, 00:30 to 01:27; `review-t-trim2.md`, probes in
+  `review-t-probes/`, parts and logs in `review-t-work/`): "Hold trim2". Thirteen
+  confirmed findings. Of the branch's own making: its change to the sketch's solver
+  makes two valid saved parts open as "damaged", moves a volume on open (3141.593 to
+  3141.599) and counts 11 freedoms for 10 coordinates; and a relation on a curve's
+  extension is taken for a meeting, so a Trim deletes a whole line that meets nothing.
+  There before the branch: a cut splits the cutter and drops its length; a later cut
+  takes Parallel or a diameter from a surviving piece; a Row's editable definition goes
+  unsaid; a Point on that is still true goes; false reasons. What stands: the lever from
+  a blank sketch (2514.416, 3474.982 mm2, 34,749.824 mm3), 88 of 89 saved files solved
+  the same, all 94 volumes the same, 723 model tests with the solver comparison, 880
+  app tests, 34 of 34 demos. The solver comparison could not see the fault: it compares
+  two paths of one build.
+- **The rulings** (`trim2-round2-brief.md`): a file that `main` opens, the branch opens
+  the same, and a saved relation means one thing, fixed by the relation as saved; a
+  meeting is a place both curves pass through between their ends; Trim changes only
+  the curve that was clicked; the receipt is true and names everything that went.
+- **`trim2`'s second round** (the same Claude engineer, the same branch), since 01:31.
+  The same reviewer's session (`01a24553-b4d4-77d2-8dfc-437520c85e39`) replays its
+  probes on the new head.
+- Running beside it: `picks` (Codex), `holes6` (Codex), `measure`'s follow-ups
+  (Claude), `kernel1` (Claude). The next places go to Codex workers: review W of
+  `measure`, the viewport guard, `fillet2`, `edges2`; then `delete4` (Claude).
+
+## State at 01:45: `picks` stages 2 and 3 handed back and in review; five of five places, one Codex and four Claude
+
+- **`picks` handed back at 01:42** (`picks-handback-2.md`, with
+  `picks-expectations.md` and `picks-mutation-cells.md`): "Yes, pending independent
+  review". Stages 2 and 3 as one commit (`22d6705a`; head `06ed6451` after merging
+  `main`): 94 files, 2,472 lines in and 1,689 out; `visit.rs` from 245 lines to 153;
+  the restoring helpers gone. A table of 3,244 cells; with each fault put back 73, 89,
+  72 and 313 cells fail. On the hidden window N8 (every route names every removal and
+  Cancel keeps all), N7 and the Escape case hold, with the reviews' earlier probes. 34
+  of 34 demos, 890 app tests. **It changed the steps of six demos and 83 tests**: Use
+  Pick is now pressed before the reference is clicked and again after; Up to Face is
+  chosen and then its face clicked; Shift+Delete on a row asks before the whole part
+  goes.
+- **Review Q** (a Claude reviewer; `.worktrees/reviewA` detached at `06ed6451`;
+  `review-q-brief.md`; scratch `reviewQ`), since 01:45: the losses replayed, the faults
+  put back, forty cases to the side of the table, every changed expectation, the old
+  steps of the six demos tried on the new build.
+- Running beside it: `holes6` (Codex, since 23:40), `measure`'s follow-ups (Claude,
+  since 01:00), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude, since
+  01:31). **The places lean to Claude for now** because two Codex engineers' branches
+  each need a Claude reviewer; every piece of work that waits is for a Codex worker
+  (review W of `measure`, the viewport guard, `fillet2`, `edges2`) but `delete4`.
+
+## State at 02:18: `measure`'s follow-ups back; review W started; five of five places, two Codex and three Claude
+
+- **`measure`'s second hand-back at 02:18** (`measure-handback-2.md`), head
+  `096ab411`. N3's wrong digit is the kernel's body, not the measure: two parallel
+  bores closer than about 3e-5 mm are made one, and the bound now takes their whole
+  possible sliver (the window writes 164292.0 and 82146020, both holding the truth).
+  The measure's share of the volumes table from 84.6 s of CPU to 15.3 (the cap from
+  30.5 s to 0.2: three faces were halved to the depth limit after noise). The
+  designer's "about 55000" is not repaired: it is the facets' estimator (badly centred
+  where two bores meet, the truth still inside its bound), a known problem for after
+  the tag. **The cap's figure moved by 2.1e-4 between the two layers**, toward the
+  kernel's: the reviewer's first question is whether the first layer's bound held it.
+- **Review W** (a Codex reviewer, `gpt-6.2-astra`, high; session `01a245b6-adc5-7d73-a953-947b40e8e76c`;
+  `.worktrees/v018` detached at `096ab411`; `review-w-brief.md`), since 02:18.
+- **To `kernel1` at 02:18**, as its fifth fault: the near-coincident bores.
+- Running beside it: `holes6` (Codex, since 23:40), `kernel1` (Claude, since 01:23),
+  `trim2`'s second round (Claude, since 01:31), review Q of `picks` (Claude, since
+  01:45).
+- Waiting: the viewport guard, `fillet2`, `edges2` (Codex); `delete4` (Claude).
+
+## State at 02:46: review Q back; `picks` returned to its engineer; five of five places, three Codex and two Claude
+
+- **Review Q** (a Claude reviewer, 01:45 to 02:44; `review-q-picks.md`, scripts in
+  `review-q-probes/`): **no loss of work and no wrong part or number** in 94 walks to
+  Delete on the hidden window, the tagged losses, N8 by all its routes, N7 and the
+  Escape case; the four faults put back fail 98, 90, 54 and 313 cells; 890 app tests,
+  34 of 34 demos. Not merged: F1, Select Other from a face's menu ends an open tool
+  without a word (on `main` it fed the tool, which is how a hidden edge is reached);
+  F2, the order v0.34 taught for Use Pick fails safely with words about deleting. Four
+  smaller (F3 to F6), and three routes that are the same on `main` where Delete
+  removes what the status did not name (the survivor selected after a Delete; the
+  inputs selected after Undo of a Union; a double click).
+- **The rulings** (`picks-followup-4.md`): a menu's entries are ways of pointing or
+  commands, by one function; a visit that ends other than by Apply says so; a pick
+  that needs one thing is done at the click (Use Pick: the row, Use Pick, the face);
+  a message is said only where it is true; after a Delete nothing is selected; after
+  Undo the status names what is selected; the members private, so that the compiler is
+  the guard. F1 came of the architect's own ruling for N7, which did not say what is
+  not a command.
+- **`picks`, fourth message** (the same Codex session, resumed), since 02:46. The same
+  reviewer replays on the new head.
+- Running beside it: `holes6` (Codex, since 23:40), review W of `measure` (Codex,
+  since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude,
+  since 01:31).

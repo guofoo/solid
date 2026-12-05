@@ -1,0 +1,23 @@
+Hold trim2. It rejects valid saved extrusions, changes a body’s volume on open, and trims curves that never meet.
+
+- **Loss of access.** A fully fixed tangent extrusion opens on main. Trim2 calls it damaged.
+- **Loss of access.** Trim2 also rejects a 392.699 mm³ half-round boss whose sketch has just one Tangent.
+- **Wrong volume.** A saved extrusion opens at 3141.599 mm³ instead of 3141.593 mm³.
+- **Wrong freedom count.** Two tangent arcs report 11 freedoms instead of 7. Removing the “redundant” Tangent permits a 37.531° kink.
+- **Loss of work.** A meeting on an extension can delete an entire disjoint line or arc.
+- **Wrong behaviour.** Trimming both workaround chords after the designer’s inner arcs leaves four open ends despite four surviving Tangents.
+- **Loss of work.** Later cuts strip Parallel or Diameter from surviving pieces.
+- **Loss of work.** An unclicked cutter loses its driving Length.
+- **Loss of work.** Trimming a source or copy discards editable Row and Ring patterns.
+- **Loss of work.** A valid Point on relation disappears from an arc’s extension.
+- **Wrong diagnostics.** A redundant Ø20 goes unreported.
+- **Wrong feedback.** Centreline and Coincident receipts give false reasons.
+- **Wrong feedback.** The window clips named removals.
+
+**Lever.** From blank, one outline measured 2514.416 → 3474.982 mm² and extruded to **34,749.824 mm³**. The untouched snapshot produced two loops, 526.131 → 701.833 mm², and **7,018.334 mm³**.
+
+**Verification.** Solver comparison 723 passed, zero failed, four ignored. Of 89 saved files, 88 matched. Seven points and the no-edit save changed in `lever-trim-refused.solid`. All 94 displayed volumes matched. All 34 demos and 880 app tests passed. Worktree clean.
+
+**Clock:** December 5, 2026, 00:30:49–01:27:15 PST.
+
+[Full report — /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/review-t.md](/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/review-t.md)

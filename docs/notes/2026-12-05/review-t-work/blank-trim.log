@@ -1,0 +1,20 @@
+#1cc static_text "Distance 1 = 80 mm. Sketch 1 is fully constrained. Point 3 moved 0.310178 mm to make room for Distance 1. Fix it to hold it." 11,789 754x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,741 217x38
+#1cc static_text "Trimmed Circle 1 between Line 3 and Line 2. Removed Point on: Point 6, Circle 1 (Point 6 is now an end of the piece it lay on, which holds it there); Point on: Point 8, Circle 1 (Point 8 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Fully constrained. The outline is open at 2 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,619 217x19
+#1cc static_text "Undo Trim. Click a piece to trim." 11,789 198x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,675 217x38
+#1cc static_text "Redo Trim. Click a piece to trim." 11,789 197x22
+#131 static_text "Fully constrained. The outline is open at 2 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,619 217x19
+#1cc static_text "Undo Trim. Click a piece to trim." 11,789 198x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,675 217x38
+#1cc static_text "Selected Circle 2. Press Delete to remove it" 11,789 266x22
+#131 static_text "Fully constrained. The outline is open at 2 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,749 217x19
+{"ok":1}
+

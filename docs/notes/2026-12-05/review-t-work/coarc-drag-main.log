@@ -1,0 +1,21 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.46s
+     Running tests/review_coarc_drag.rs (target/release/build/solid-model/2430f160e19f4cec/out/review_coarc_drag-2430f160e19f4cec)
+
+running 1 test
+Tangent present true point 1 result Err("The drag could not reach a constrained position.") kink 0.0000000000 deg freedom Some((7, []))
+Tangent present true point 2 result Ok(()) kink 0.0000000032 deg freedom Some((7, []))
+Tangent present true point 3 result Ok(()) kink 0.0000000108 deg freedom Some((7, []))
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+Tangent present true point 4 result Err("The drag could not reach a constrained position.") kink 0.0000000000 deg freedom Some((7, []))
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+Tangent present true point 5 result Err("The drag could not reach a constrained position.") kink 0.0000000000 deg freedom Some((7, []))
+Tangent present false point 1 result Ok(()) kink 37.5313714012 deg freedom Some((8, []))
+Tangent present false point 2 result Ok(()) kink 8.7336629784 deg freedom Some((8, []))
+Tangent present false point 3 result Ok(()) kink 37.5313714001 deg freedom Some((8, []))
+Tangent present false point 4 result Ok(()) kink 14.0162502281 deg freedom Some((8, []))
+Tangent present false point 5 result Ok(()) kink 18.2350949727 deg freedom Some((8, []))
+test removing_the_supposed_redundancy_allows_a_kink ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

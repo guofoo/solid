@@ -1,0 +1,8 @@
+#1cc static_text "Pick: click an outline to edit it" 11,789 183x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,731 217x19
+#1cc static_text "Select an unused sketch with a closed outline" 11,789 280x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,339 217x19
+{"ok":1}
+quit confirmed for 3974

@@ -1,0 +1,6 @@
+HEAD 8412716738153151ecb3cddf4f9c9a0054b9e991 git status --short empty; all 89 input copies match originals; mutant product files restored
+compare.log 70 summaries [723, 0, 4]
+app-tests.log 4 summaries [880, 0, 4]
+engine-sketch.log 4 summaries [197, 0, 0]
+pgrep -x solid checked against 39 hand-launched app PIDs; no review app running
+all 94 final displayed and raw volume results exactly match

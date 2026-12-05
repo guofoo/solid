@@ -1,0 +1,123 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+warning: unused imports: `DisplayWorker`, `Job`, and `Solid`
+ --> crates/model/tests/review_geometry.rs:3:20
+  |
+3 | use solid_engine::{DisplayWorker,Job,Solid};
+  |                    ^^^^^^^^^^^^^ ^^^ ^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `sync::mpsc`
+ --> crates/model/tests/review_geometry.rs:4:28
+  |
+4 | use std::{fs,path::PathBuf,sync::mpsc,time::Duration,fmt::Write};
+  |                            ^^^^^^^^^^
+
+warning: unused variable: `hang`
+  --> crates/model/tests/review_geometry.rs:12:9
+   |
+12 |     let hang=Duration::from_secs(include_str!("../../../tools/gate/hang-seconds").trim().parse().unwrap());
+   |         ^^^^ help: if this is intentional, prefix it with an underscore: `_hang`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_geometry") generated 3 warnings (run `cargo fix --test "review_geometry" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.91s
+     Running tests/review_geometry.rs (target/release/build/solid-model/8f38d281e62c21fb/out/review_geometry-8f38d281e62c21fb)
+
+running 1 test
+COMPARED 0 crates/model/tests/fixtures/bracket-slots.solid
+COMPARED 1 crates/model/tests/fixtures/by-hand-5/cap.solid
+COMPARED 2 crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid
+COMPARED 3 crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid
+COMPARED 4 crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid
+COMPARED 5 crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid
+COMPARED 6 crates/model/tests/fixtures/coincident-label.solid
+COMPARED 7 crates/model/tests/fixtures/cover-6x4.solid
+COMPARED 8 crates/model/tests/fixtures/cover-v1.solid
+COMPARED 9 crates/model/tests/fixtures/knob2.solid
+COMPARED 10 crates/model/tests/fixtures/m4-countersink-v0.30.6.solid
+COMPARED 11 crates/model/tests/fixtures/mirror-touch.solid
+COMPARED 12 crates/model/tests/fixtures/nested-save-window.solid
+COMPARED 13 crates/model/tests/fixtures/pattern-checkpoint.solid
+COMPARED 14 crates/model/tests/fixtures/recheck-border.solid
+COMPARED 15 crates/model/tests/fixtures/review-missing-line.solid
+COMPARED 16 tools/gate/parts/bracket-session8.solid
+COMPARED 17 tools/gate/parts/bracket.solid
+COMPARED 18 tools/gate/parts/cover-6x4.solid
+COMPARED 19 tools/gate/parts/cover-v1.solid
+COMPARED 20 tools/gate/parts/cover.solid
+COMPARED 21 tools/gate/parts/enclosure.solid
+COMPARED 22 tools/gate/parts/f1.solid
+COMPARED 23 tools/gate/parts/f9.solid
+COMPARED 24 tools/gate/parts/flange.solid
+COMPARED 25 tools/gate/parts/knob-revolve-approx.solid
+COMPARED 26 tools/gate/parts/knob.solid
+COMPARED 27 tools/gate/parts/knob2.solid
+COMPARED 28 tools/gate/parts/pb2.solid
+COMPARED 29 tools/gate/parts/pillow-160-approx.solid
+COMPARED 30 tools/gate/parts/pillow-h60-approx.solid
+COMPARED 31 tools/gate/parts/pillow-v1.solid
+COMPARED 32 tools/gate/parts/pillow.solid
+COMPARED 33 samples/bracket.solid
+COMPARED 34 samples/flange.solid
+COMPARED 35 samples/handle-and-funnel.solid
+COMPARED 36 samples/plate.solid
+COMPARED 37 docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid
+COMPARED 38 docs/notes/2026-12-03/by-hand-8/parts/bracket.solid
+COMPARED 39 docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid
+COMPARED 40 docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid
+COMPARED 41 docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid
+COMPARED 42 docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid
+COMPARED 43 docs/notes/2026-12-03/by-hand-8/parts/clamp.solid
+COMPARED 44 docs/notes/2026-12-03/by-hand-8/parts/fins.solid
+COMPARED 45 docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid
+COMPARED 46 docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid
+COMPARED 47 docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid
+COMPARED 48 docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid
+COMPARED 49 docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid
+COMPARED 50 docs/notes/2026-12-03/by-hand-8/parts/plate.solid
+COMPARED 51 docs/notes/2026-12-03/by-hand-8/parts/probe.solid
+COMPARED 52 docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid
+COMPARED 53 docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid
+COMPARED 54 docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid
+COMPARED 55 docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid
+COMPARED 56 docs/notes/2026-12-03/by-hand-8/parts/sheave.solid
+COMPARED 57 docs/notes/2026-12-04/by-hand-9/parts/bg.solid
+COMPARED 58 docs/notes/2026-12-04/by-hand-9/parts/block-built.solid
+COMPARED 59 docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid
+COMPARED 60 docs/notes/2026-12-04/by-hand-9/parts/block.solid
+COMPARED 61 docs/notes/2026-12-04/by-hand-9/parts/bracket.solid
+COMPARED 62 docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid
+COMPARED 63 docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid
+COMPARED 64 docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid
+COMPARED 65 docs/notes/2026-12-04/by-hand-9/parts/bushing.solid
+COMPARED 66 docs/notes/2026-12-04/by-hand-9/parts/clamp.solid
+COMPARED 67 docs/notes/2026-12-04/by-hand-9/parts/cross.solid
+COMPARED 68 docs/notes/2026-12-04/by-hand-9/parts/hf.solid
+COMPARED 69 docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid
+COMPARED 70 docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid
+COMPARED 71 docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid
+COMPARED 72 docs/notes/2026-12-04/by-hand-9/parts/lever.solid
+COMPARED 73 docs/notes/2026-12-04/by-hand-9/parts/lp.solid
+COMPARED 74 docs/notes/2026-12-04/by-hand-9/parts/names.solid
+COMPARED 75 docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid
+COMPARED 76 docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid
+COMPARED 77 docs/notes/2026-12-04/by-hand-9/parts/plate.solid
+COMPARED 78 docs/notes/2026-12-04/by-hand-9/parts/plate6.solid
+COMPARED 79 docs/notes/2026-12-04/by-hand-9/parts/rb.solid
+COMPARED 80 docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid
+COMPARED 81 docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid
+COMPARED 82 docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid
+COMPARED 83 docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid
+COMPARED 84 docs/notes/2026-12-04/by-hand-9/parts/sh3.solid
+COMPARED 85 docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid
+COMPARED 86 docs/notes/2026-12-04/by-hand-9/parts/sheave.solid
+COMPARED 87 docs/notes/2026-12-04/by-hand-9/parts/two.solid
+COMPARED 88 docs/notes/2026-12-04/by-hand-9/parts/up.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+

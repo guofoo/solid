@@ -1,0 +1,2 @@
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid DIFF
+{'compared roots': 94, 'recovered roots': 12, 'visible meshes': 94, 'no body both': 0, 'same': 88, 'DIFF': 1}

@@ -1,0 +1,11 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.18s
+     Running tests/review_corpus.rs (target/release/build/solid-model/103f7f9d72aaf356/out/review_corpus-103f7f9d72aaf356)
+
+running 1 test
+COMPARED 0 actual-fillet.solid
+COMPARED 1 end-on-circle.solid
+COMPARED 2 two-arc-chain.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
