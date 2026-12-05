@@ -44,7 +44,7 @@ fn revolve_cut_pressed_in_the_sketch_asks_its_axis_as_revolve_does_and_cuts_the_
     let before = s.doc.items().to_vec();
     let asked = s.make_feature(Feature::RevolveCut);
     assert!(asked.starts_with("Revolve Cut needs an axis: Sketch 2 has no centreline."), "{asked}");
-    assert!(s.editor.is_none() && s.revolve_waiting());
+    assert!(s.editor.is_some() && s.revolve_waiting());
     let choices: Vec<_> = s.revolve_ask.as_ref().unwrap().choices.iter().map(|c| c.0.clone()).collect();
     assert_eq!(choices, ["Vertical axis", "Horizontal axis"]);
     let building = s.choose_revolve_axis(solid_model::RevolveAxis::Horizontal);

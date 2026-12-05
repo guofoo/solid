@@ -1,0 +1,20 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.30s
+     Running tests/replay_old_body.rs (target/release/build/solid-model/e0b9c2bf6016ac1c/out/replay_old_body-e0b9c2bf6016ac1c)
+
+running 1 test
+extrusion 2; volume Some(3141.5926535897934)
+test extrude_the_old_tangent_circle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_semicircle_body.rs (target/release/build/solid-model/7f4bf0d6a1d917ab/out/replay_semicircle_body-7f4bf0d6a1d917ab)
+
+running 1 test
+MAIN SEMICIRCLE BOSS exact true, volume 392.699081698540
+test a_half_round_boss_with_one_tangent_relation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+

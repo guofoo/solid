@@ -1,0 +1,20 @@
+#1cc static_text "Selected Line 4. Press Delete to remove it" 11,789 256x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" offscreen
+#1cc static_text "Deleted Line 4 and 1 relation. The outline is open at 6 points" 11,789 368x22
+#131 static_text "Fully constrained. The outline is open at 6 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" offscreen
+#1cc static_text "Selected Line 5. Press Delete to remove it" 11,789 256x22
+#131 static_text "Fully constrained. The outline is open at 6 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" offscreen
+#1cc static_text "Deleted Line 5 and 4 relations. The outline is open at 4 points" 11,789 374x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,675 217x38
+#1cc static_text "Trimmed Circle 1 between Line 3 and Line 2. Removed Point on: Point 6, Circle 1 (Point 6 is now an end of the piece it lay on, which holds it there); Point on: Point 8, Circle 1 (Point 8 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Fully constrained. The outline is open at 2 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,619 217x19
+#1cc static_text "Trimmed Circle 2 between Line 2 and Line 3. Removed Point on: Point 7, Circle 2 (Point 7 is now an end of the piece it lay on, which holds it there); Point on: Point 9, Circle 2 (Point 9 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Fully constrained" 1083,174 224x22
+#180 static_text "1 closed outline, area 2514.416 mm2" 1083,544 217x38
+{"ok":1}
+quit confirmed for 18476

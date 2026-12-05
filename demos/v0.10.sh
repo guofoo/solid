@@ -550,7 +550,7 @@ press Sweep
 expect_status "Sweep needs a profile sketch and a path sketch: Shift-click them in the list"
 expect "the object list" "Sketch 1, Sketch 2" tree
 shift_click_row "Sketch 2"
-expect_status "Selected 2 objects"
+expect_status "Selected 2 objects: Sketch 1, Sketch 2"
 press Sweep
 expect_status "Sweep 1: Sketch 1 along Sketch 2"
 expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2" tree
@@ -604,7 +604,7 @@ step "4 Sketch Top, a 20 x 20 square about the origin, moved to X -40; Sketch To
 CHECK="5 loft"
 press "Sketch 4"
 shift_click_row "Sketch 3"
-expect_status "Selected 2 objects"
+expect_status "Selected 2 objects: Sketch 4, Sketch 3"
 press Loft
 expect_status "Loft 1: 2 sections: Sketch 3, Sketch 4"
 expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4" tree

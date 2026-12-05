@@ -65,7 +65,7 @@ impl Document {
     }
 
     // Pick names give the document item that made each incident surface. A
-    // Boolean tool contributes its surfaces through the Cut or Union row.
+    // Boolean tool contributes its plain surfaces through its owning Boolean row.
     fn surface_rows(&self, body: ItemId) -> HashMap<ItemId,ItemId> {
         let mut owners = HashMap::new();
         let Some(root) = self.item(body) else { return owners };
@@ -73,7 +73,7 @@ impl Document {
         while let Some((item, tool_owner)) = pending.pop() {
             let operation = item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. });
             owners.insert(item.id,if operation {item.id} else {tool_owner.unwrap_or(item.id)});
-            let boolean = matches!(item.kind, Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, .. });
+            let boolean = matches!(item.kind, Kind::Combine { .. });
             for (index,child) in self.inputs_of(item.id).into_iter().enumerate() {
                 let owner = if boolean && index>0 { Some(item.id) } else { tool_owner };
                 pending.push((child,owner));

@@ -1,0 +1,252 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/bytemuck)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/lex)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/session)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/base)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/backend)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/core_util)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/attr)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/cpu_budget)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/derive)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/key_code)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/shader)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/html)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/stack_budget)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/regex)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/ttf-parser)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/simd-adler32)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/objc-sys)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/apple_sys)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_exact)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/civil_time)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/base64)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/compute)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/bitflags)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/fast_inflate)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/byteorder)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/compute_sched)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/fxhash)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-png)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/rustybuzz)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/network)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_boolean)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/strict_json)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/toml_parser)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/sdfer)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/remote)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/font_core)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/gpu_trace)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/a11y)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/hal)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/jobs)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/vendor/csg_brep)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5m 00s
+     Running tests/opens_as_main.rs (target/release/build/solid-model/1a4c987adeefdd4e/out/opens_as_main-1a4c987adeefdd4e)
+
+running 3 tests
+test sketches_authored_through_the_commands_answer_and_solve_as_on_main ... FAILED
+test freedoms_are_bounded_and_move_the_right_way_as_relations_come_and_go ... ok
+test every_saved_file_main_opens_opens_the_same_here ... FAILED
+
+failures:
+
+---- sketches_authored_through_the_commands_answer_and_solve_as_on_main stdout ----
+
+thread 'sketches_authored_through_the_commands_answer_and_solve_as_on_main' (18745363) panicked at crates/model/tests/opens_as_main.rs:473:5:
+56 of 288 cells differ from main:
+finding 3: a line end on a circle with Tangent moves on open (LineCircle PointOn tangent free Ordinary: main `point 1 1 0.030927362246352307 -0.019233038707903466`, here `point 1 1 0.031052307992674066 -0.019305166790984013`)
+LineCircle PointOn tangent free Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent free Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent free Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent free ZeroLine: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+finding 1: a saved part with a line end on a circle, Tangent and Fix opens as damaged (LineCircle PointOn tangent fixed Ordinary: main `point 1 1 0.030927362246352307 -0.019233038707903466`, here `point 1 1 0.031052307992674066 -0.019305166790984013`)
+LineCircle PointOn tangent fixed Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent fixed Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent fixed Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineCircle PointOn tangent fixed ZeroLine: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent free Ordinary: main `point 1 1 8.672091051007877 -5.006830520527566`, here `point 1 1 8.672184084130752 -5.006886622657974`
+LineArc PointOn tangent free Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent free Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent free Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent free ZeroLine: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent fixed Ordinary: main `point 1 1 8.672091051007877 -5.006830520527566`, here `point 1 1 8.672184084130752 -5.006886622657974`
+LineArc PointOn tangent fixed Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent fixed Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent fixed Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+LineArc PointOn tangent fixed ZeroLine: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent free Ordinary: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent free Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent free Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent free Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+finding 2: two arcs of one circle with Tangent open as damaged; finding 4: two tangent arcs of one circle count 11 freedoms, not 7 (ArcArc Shared tangent free SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1.`)
+ArcArc Shared tangent free NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent fixed Ordinary: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent fixed Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent fixed Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent fixed Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc Shared tangent fixed SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1.`
+ArcArc Shared tangent fixed NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent free Ordinary: main `point 1 1 8.661967078150672 -5.000988505561612`, here `point 1 1 8.661980693175842 -5.000996363567265`
+ArcArc PointOn tangent free Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent free Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent free Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent free SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1.`
+ArcArc PointOn tangent free NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent fixed Ordinary: main `point 1 1 8.661967078150672 -5.000988505561612`, here `point 1 1 8.661980693175842 -5.000996363567265`
+ArcArc PointOn tangent fixed Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent fixed Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent fixed Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+ArcArc PointOn tangent fixed SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1.`
+ArcArc PointOn tangent fixed NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent free Ordinary: main `point 1 1 0.002111076817716794 -0.0038488541753072423`, here `point 1 1 0.002136806187057041 -0.003863805379121854`
+CircleArc PointOn tangent free Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent free Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent free Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent free SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Circle 1.`
+CircleArc PointOn tangent free NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent fixed Ordinary: main `point 1 1 0.002111076817716794 -0.0038488541753072423`, here `point 1 1 0.002136806187057041 -0.003863805379121854`
+CircleArc PointOn tangent fixed Triple3-4-5: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent fixed Triple5-12-13: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent fixed Triple7-24-25: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+CircleArc PointOn tangent fixed SameCircle: main `command tangent Ok`, here `command tangent Err The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Circle 1.`
+CircleArc PointOn tangent fixed NearConcentric: main `command tangent Err The relation is redundant. The sketch already holds it.`, here `command tangent Ok`
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_saved_file_main_opens_opens_the_same_here stdout ----
+
+thread 'every_saved_file_main_opens_opens_the_same_here' (18745361) panicked at crates/model/tests/opens_as_main.rs:453:5:
+67 of 537 files open differently from main:
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_fixed_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_fixed_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1..`
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_free_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_free_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1..`
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Shared_tangent_fixed_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1..`
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Shared_tangent_free_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 2, Arc 1..`
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_fixed_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_fixed_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Circle 1..`
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_free_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_free_SameCircle.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Circle 1..`
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_PointOn_tangent_fixed_Ordinary.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Point on: Point 4, Arc 1, Tangent: Line 1, Arc 1, Fix: Point 1, Fix: Point 2, Fix: Point 3, Fix: Point 4, Fix: Point 5..`
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_PointOn_tangent_free_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_fixed_Ordinary.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 1, Fix: Point 2, Fix: Point 3..`
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_Ordinary.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/arc-lines/tied-arc-line.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/blank-before.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-one.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-pretrim.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-r1.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-two.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-u1.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/blank-u2.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/coarc-branch.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/coarc-main.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/coarcs/near-support.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/coarcs/offset-support.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/coarcs/same-support.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/exact-arc-branch.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/exact-arc-main.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid: main `sketch 1 freedom 2 redundant [13, 15, 19, 21]`, here `sketch 1 freedom 0 redundant [19, 21]`
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid: main `sketch 1 freedom 2 redundant [13, 15, 19, 21]`, here `sketch 1 freedom 0 redundant [19, 21]`
+docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid: main `sketch 1 freedom 2 redundant [13, 15, 19, 21]`, here `sketch 1 freedom 0 redundant [19, 21]`
+docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/four-trim-main.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/four-trim-replay.solid: main `sketch 1 freedom 2 redundant [13, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/integer-arcs/five-twelve-thirteen.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/integer-arcs/seven-twentyfour-twentyfive.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/integer-arcs/three-four-five.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/lever.solid: main `sketch 1 freedom 2 redundant [13, 15, 17]`, here `sketch 1 freedom 0 redundant [17]`
+docs/notes/2026-12-05/review-t-work/locked-window-branch.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 1, Fix: Point 2, Fix: Point 3..`
+docs/notes/2026-12-05/review-t-work/locked-window-main.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 1, Fix: Point 2, Fix: Point 3..`
+docs/notes/2026-12-05/review-t-work/locked/locked-123.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 1, Fix: Point 2, Fix: Point 3..`
+docs/notes/2026-12-05/review-t-work/locked/locked-231.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 2, Fix: Point 3, Fix: Point 1..`
+docs/notes/2026-12-05/review-t-work/locked/locked-312.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Fix: Point 3, Fix: Point 1, Fix: Point 2..`
+docs/notes/2026-12-05/review-t-work/main-ordinary.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/main-snapshot.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/old-body-window-branch-saved.solid: main `sketch 1 freedom 6 redundant [2]`, here `sketch 1 freedom 5 redundant []`
+docs/notes/2026-12-05/review-t-work/old-body-window-branch.solid: main `sketch 1 freedom 6 redundant [2]`, here `sketch 1 freedom 5 redundant []`
+docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/old-body-window-main.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/old/end-on-circle.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/old/two-arc-chain.solid: main `same_bytes true`, here `same_bytes false`
+docs/notes/2026-12-05/review-t-work/replay-receipts.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+docs/notes/2026-12-05/review-t-work/resized-extrude.solid: main `sketch 1 freedom 2 redundant [13, 15, 17]`, here `sketch 1 freedom 0 redundant [17]`
+docs/notes/2026-12-05/review-t-work/semicircle-boss-main.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/semicircle-window-branch.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/semicircle-window-main-saved.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/semicircle-window-main.solid: main `same_bytes true`, here `refused This Solid document is damaged: item 1 The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees. Conflicts with Tangent: Arc 1, Arc 2..`
+docs/notes/2026-12-05/review-t-work/side/arc-innerfalse-relatedtrue-after.solid: main `sketch 1 freedom 9 redundant [1]`, here `sketch 1 freedom 8 redundant []`
+docs/notes/2026-12-05/review-t-work/side/arc-innertrue-relatedtrue-after.solid: main `sketch 1 freedom 9 redundant [1]`, here `sketch 1 freedom 8 redundant []`
+docs/notes/2026-12-05/review-t-work/two-cuts.solid: main `sketch 1 freedom 2 redundant [13, 15, 17]`, here `sketch 1 freedom 0 redundant [17]`
+docs/notes/2026-12-05/review-t-work/uninterrupted-lever-pretrim.solid: main `sketch 1 freedom 4 redundant [12, 13, 14, 15]`, here `sketch 1 freedom 0 redundant []`
+
+
+failures:
+    every_saved_file_main_opens_opens_the_same_here
+    sketches_authored_through_the_commands_answer_and_solve_as_on_main
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.28s
+
+error: test failed, to rerun pass `-p solid-model --test opens_as_main`
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 15 tests
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test review_t::a_centreline_cuts_and_is_not_cut ... ok
+test review_t::a_coincident_welded_by_the_cut_is_named_for_what_happened ... ok
+test review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes ... ok
+test review_t::the_cutter_stays_one_curve_with_its_length_and_relations ... ok
+test review_t::a_tangent_at_a_point_is_saved_under_its_own_file_version ... ok
+test review_t::a_later_cut_takes_nothing_from_a_surviving_piece ... ok
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test review_t::the_receipt_names_a_row_or_ring_the_cut_ends ... ok
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... ok
+test review_t::a_relation_beyond_a_curve_makes_no_meeting_and_one_on_it_does ... ok
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... ok
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... ok
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: 1 target failed:
+    `-p solid-model --test opens_as_main`

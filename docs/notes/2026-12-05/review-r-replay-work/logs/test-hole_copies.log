@@ -1,0 +1,44 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/tester/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.42s
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 26 tests
+test n9_lateral_translation_keeps_the_raised_pad_whole ... ok
+test a_grid_whose_second_direction_lands_on_its_first_counts_three_of_six ... ok
+test review_r::a_holes_own_missed_point_says_how_to_fix_the_sketch ... ok
+test review_r::a_translated_thin_pad_keeps_its_volume_without_a_hole ... ok
+test n6_moves_the_pocket_floor_drill_under_all_three_repeaters ... ok
+test an_omitted_row_still_supplies_its_nominal_drills_to_a_later_repeater ... ok
+test review_r::distinct_bore_positions_at_a_large_coordinate_still_name_their_distance ... ok
+test n2_checks_the_whole_counterbore_even_when_the_axis_is_on_stock ... ok
+test n4_legacy_hole_row_and_fillet_agree ... ok
+test a_repeater_retries_every_nominal_drill_including_a_missed_seed_station ... ok
+test a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver ... ok
+test n3_long_near_coincident_drills_cut_a_measurable_crescent ... ok
+test review_r::a_round_seat_compares_only_the_stock_beneath_its_own_ring ... ok
+test a_counterbore_across_a_slot_is_left_out_because_its_seat_would_not_be_whole ... ok
+test n1_counts_every_point_of_every_position_including_the_seed ... ok
+test three_overlapping_drills_retain_the_volumes_of_their_exposed_arcs ... ok
+test a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut ... ok
+test the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat ... ok
+test n2_a_partial_seat_preserves_the_other_bores_and_sinks_at_the_first_void ... ok
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+test review_r::a_missing_nested_drill_names_the_point_inside_its_copy ... ok
+test designers_sheave_repeats_three_of_four_to_the_first_void ... ok
+test overlapping_large_seats_retain_their_own_exposed_material ... ok
+test repeated_drill_table has been running for over 60 seconds
+test review_r::seats_on_surfaces_of_revolution has been running for over 60 seconds
+test review_r::three_large_seats_retain_the_distinguishable_drills has been running for over 60 seconds
+test review_r::seats_on_surfaces_of_revolution ... ok
+test review_r::three_large_seats_retain_the_distinguishable_drills ... ok
+test repeated_drill_table ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1116.12s
+
+real 1123.37
+user 1296.89
+sys 5.49
+exit 0

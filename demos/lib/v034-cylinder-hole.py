@@ -150,7 +150,7 @@ with opened(hub, 'hub') as w:
     w.press('Front')
     w.press('Fit')
     front(w, 6, 25, (90,40,90), 20)
-    w.expect('Picked: 1 face')
+    w.expect('Selected: 1 face')
     w.press('Hole')
     w.expect('Created Hole 2')
     w.expect('From end')

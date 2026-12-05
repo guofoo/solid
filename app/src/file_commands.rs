@@ -65,7 +65,6 @@ impl App {
         self.s.initial_link_target = None;
         self.s.disk_version = None;
         self.s.open_document = None;
-        self.s.inputs_mut().rows_mut().clear();
         self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
         self.document_changed(cx);

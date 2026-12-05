@@ -302,11 +302,10 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
     ] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
-        *app.s.inputs_mut().rows_mut() = match command {
+        let rows = match command {
             Command::Sketch(SketchCommand::Feature(feature)) => {
                 let sketch = app.s.doc.add_sketch(Plane::Xy);
                 app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
-                // One centreline: Revolve takes it without asking (N-088).
                 if feature == Feature::Revolve { app.s.doc.sketch_add_curve(sketch, solid_model::LooseCurve::Line { a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([0., 1.]) }).unwrap(); }
                 if feature == Feature::Cut { vec![base, sketch] } else { vec![sketch] }
             }
@@ -327,6 +326,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
             }
             _ => vec![base],
         };
+        app.s.set_input_rows(rows);
         app.s.worker = Some(display_worker());
         app.document_changed(&mut cx);
         app.command(&mut cx, Command::Section);

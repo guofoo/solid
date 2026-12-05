@@ -159,7 +159,7 @@ impl App {
         let Some((id, _, field, shown)) = self.field_choice(key) else {
             return;
         };
-        if id != owner || value == shown {
+        if id != owner || value == shown && !(field == Field::ExtrusionEnd && value == "Up to Face") {
             return;
         }
         let shown = shown.to_owned();

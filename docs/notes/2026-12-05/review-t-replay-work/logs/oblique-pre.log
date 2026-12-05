@@ -1,0 +1,5 @@
+#1cc static_text "Tangent added. Sketch 1 has 2 degrees of freedom left. Point 3 can still move" 11,789 470x22
+#131 static_text "Under-constrained: 2 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "1 closed outline, area 314.159 mm2" 1083,515 217x19
+{"ok":1}
+quit confirmed for 5204

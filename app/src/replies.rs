@@ -94,7 +94,7 @@ impl App {
             }
             return;
         };
-        let created = self.s.inputs().rows().first().and_then(|id| self.s.doc.item(*id))
+        let created = self.s.properties_row().and_then(|(id, _)| self.s.doc.item(id))
             .filter(|i| message.starts_with("Created ") && revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
         if let Some(hole) = created {
             let id = hole.id;
@@ -208,7 +208,7 @@ impl App {
                 }
             }
             // A worker can finish while someone is typing. Update only its read-only outputs.
-            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            self.refresh_rebound_selection(cx);
             self.refresh_measure(cx);
             if self.s.editor.is_none() && self.s.props_item.is_some_and(|id| self.s.doc.cylinder_hole(id).is_some()) {
                 self.refresh_measure_overlay(cx);
@@ -326,9 +326,9 @@ impl App {
             } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(TaskWorker::poll) {
-            let apply = self.s.pending_revolve == Some((reply.revision, reply.sketch))
+            let apply = self.s.pending_revolve == Some((reply.revision, reply.intent))
                 && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && self.s.inputs().rows() == [reply.sketch];
+                && self.s.pick_intent == reply.intent;
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);

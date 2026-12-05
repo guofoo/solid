@@ -27,25 +27,8 @@ pub(super) enum Target {
     Part(PickedPart),
 }
 
-#[derive(Clone, Copy, Debug)]
-enum Operation {
-    Run(Command),
-    OnRow(ItemId, Command),
-    Rename,
-    Choose,
-    /// A reference plane, or a standard plane when there is none, ends Mirror's wait.
-    MirrorOn(Option<ItemId>, solid_model::Plane3),
-    /// The part's build given up for time is started again (N-088).
-    Rebuild(ItemId),
-    /// The axis Revolve waits for (N-088).
-    RevolveAbout(solid_model::RevolveAxis),
-    Other,
-    PickOther(PickedPart),
-    Measure(PickedPart),
-}
-
-#[derive(Clone, Copy, Debug)]
-struct Entry(&'static str, Operation);
+mod operation;
+use operation::{Entry, Operation};
 
 impl State {
     pub(super) fn menu_target_selected(&self, target: Target) -> bool {
@@ -346,6 +329,14 @@ impl App {
     }
 
     pub(super) fn take_menu_command(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        self.take_menu_choice(cx, actions, |app, cx, at| {
+            app.ui.solid_viewport(cx, ids!(viewport)).parts_under_pointer(at).into_iter()
+                .map(|h| PickedPart { body: h.body, part: h.part, point: h.point, normal: h.normal }).collect()
+        })
+    }
+
+    fn take_menu_choice(&mut self, cx: &mut Cx, actions: &Actions,
+        intersections: impl FnOnce(&Self, &Cx, Vec2d) -> Vec<PickedPart>) -> bool {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         let Some(MenuAction::Chosen(i)) = actions.find_widget_action(widget.widget_uid()).map(|a| a.cast()) else {
             return false;
@@ -373,24 +364,10 @@ impl App {
             return true;
         }
         self.ui.redraw(cx);
+        if entry.1.leaves_visit() { self.end_visit(cx); }
         if let Operation::Other = entry.1 {
-            let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-            let hits = viewport.parts_under_pointer(at);
-            let entries: Vec<_> = hits.into_iter().filter_map(|h| {
-                let hit = PickedPart {body:h.body,part:h.part,point:h.point,normal:h.normal};
-                let body = self.s.bodies.get(&hit.body)?;
-                if viewport.drawn_mesh(hit.body).is_some_and(|drawn| !Arc::ptr_eq(&drawn, &body.view)) { return None; }
-                let (mut label,_) = self.s.part_caption(&hit).ok()?;
-                let mesh = &body.mesh;
-                let name = match hit.part {
-                    Part::Face(i) => mesh.face_description(i as usize),
-                    Part::Edge(i) => mesh.edge_description(i as usize),
-                };
-                if let Some(name) = name { label.push_str(&format!(" ({name})")); }
-                Some((label, Operation::PickOther(hit)))
-            }).enumerate().map(|(i,(label,op))|(format!("{}. {label}",i+1),op)).collect();
-            if entries.is_empty() { self.status(cx,"No faces or edges under the pointer"); }
-            else { self.show_popup(cx,at,Target::Alternatives,entries,None); }
+            let hits = intersections(self, cx, at);
+            self.show_other(cx, at, hits);
             return true;
         }
         match target {
@@ -459,114 +436,4 @@ impl App {
 }
 
 #[cfg(test)]
-#[test]
-fn a_face_an_edge_a_feature_and_empty_space_offer_their_own_commands() {
-    let mut s = State::default();
-    let b = s.doc.add(solid_model::ShapeKind::Box);
-    let f = s.doc.fillet(b, 1., vec![]).unwrap();
-    let labels = |target| s.context_entries(target).into_iter().map(|e| e.0).collect::<Vec<_>>();
-    let hit = |part| {
-        Target::Part(PickedPart {
-            body: f,
-            part,
-            point: [0.; 3],
-            normal: [0., 1., 0.],
-        })
-    };
-    assert!(labels(hit(Part::Face(0))).contains(&"Hole"));
-    assert!(!labels(hit(Part::Edge(0))).contains(&"Hole"));
-    assert!(labels(hit(Part::Edge(0))).contains(&"Linear Pattern along this edge"));
-    assert!(labels(Target::Row(f, false)).contains(&"Suppress"));
-    assert!(!labels(Target::Row(f, true)).contains(&"Suppress"));
-    assert!(labels(Target::Space).contains(&"Perspective"));
-}
-
-#[cfg(test)]
-#[test]
-fn a_refused_menu_selection_cannot_apply_the_command_to_a_different_row() {
-    let mut s = State::default();
-    let a = s.doc.add(solid_model::ShapeKind::Box);
-    let b = s.doc.add(solid_model::ShapeKind::Cylinder);
-    s.set_input_rows(vec![a]);
-    assert!(!s.menu_target_selected(Target::Row(b, false)));
-    assert!(s.menu_target_selected(Target::Row(a, false)));
-    assert!(!s.menu_target_selected(Target::Row(a, true)));
-    s.inputs_mut().heading_ids_mut().insert(a);
-    assert!(!s.menu_target_selected(Target::Row(a, false)));
-    assert!(s.menu_target_selected(Target::Row(a, true)));
-}
-
-#[cfg(test)]
-#[test]
-fn selecting_other_uses_the_chosen_body_and_rejects_a_list_if_its_displayed_mesh_changed() {
-    use solid_engine::Engine;
-    let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
-    let body = app.s.doc.add(solid_model::ShapeKind::Box);
-    let solid = app.s.doc.solid_of(body).unwrap();
-    app.document_changed(&mut cx);
-    app.s.accept_body(body,MeshEngine::new().build(&solid));
-    app.document_changed(&mut cx);
-    let hit = PickedPart {body,part:Part::Face(0),point:[0.,10.,0.],normal:[0.,1.,0.]};
-    let menu = app.ui.widget(&cx,ids!(tree_menu)).widget_uid();
-    for changed in [true,false] {
-        app.show_popup(&mut cx, dvec2(12.,12.), Target::Alternatives,vec![("Back".into(),Operation::PickOther(hit))], None);
-        // A body built again: another mesh (an engine may hand back the body it keeps, N-088).
-        if changed { app.s.accept_body(body,MeshEngine::new().build(&solid).map(|m| Arc::new((*m).clone()))); }
-        let actions = cx.capture_actions(|cx| cx.widget_action(menu,MenuAction::Chosen(0)));
-        assert!(app.take_menu_command(&mut cx,&actions));
-        if changed {
-            assert!(app.s.inputs().parts().is_empty());
-            assert_eq!(app.ui.label(&cx,ids!(status)).text(),"The body changed. Open its menu again");
-        } else {
-            assert_eq!(app.s.inputs().parts(),[hit]);
-        }
-    }
-}
-
-#[cfg(test)]
-#[test]
-fn a_part_whose_build_was_given_up_for_time_offers_rebuild_and_says_why_on_its_row() {
-    let mut s = State::default();
-    let b = s.doc.add(solid_model::ShapeKind::Box);
-    let f = s.doc.fillet(b, 1., vec![]).unwrap();
-    let labels = |s: &State, target| s.context_entries(target).into_iter().map(|e| e.0).collect::<Vec<_>>();
-    // Rebuild is in every feature row's menu, not only where a build was given up (N-090).
-    assert!(labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
-    assert!(labels(&s, Target::Row(b, true)).contains(&"Rebuild"), "the part's heading");
-    s.failures.insert(f, solid_engine::BuildError::out_of_time());
-    s.props_item = Some(f);
-    assert!(s.context_entries(Target::Row(f, false)).iter().any(|entry| {
-        matches!(entry.1, Operation::Rebuild(root) if Some(root) == s.panel_rebuild_target())
-    }));
-    assert!(labels(&s, Target::Row(f, false)).contains(&"Rebuild"));
-    assert!(labels(&s, Target::Row(b, false)).contains(&"Rebuild"), "every row of the part");
-    let row = s.tree_rows().into_iter().find(|r| !r.heading && r.id == f).unwrap();
-    assert_eq!(row.name, "Fillet 1 (failed: out of CPU time)");
-    assert_eq!(s.rebuild_part(b), "Rebuilding Part 1");
-    assert!(s.root_builds.submitted.is_none() && !s.root_builds.finalized.contains(&f));
-}
-
-#[cfg(test)]
-#[test]
-fn ctrl_b_rebuilds_the_selected_rows_part_or_every_part() {
-    use makepad_widgets::{KeyCode, KeyModifiers};
-    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-    let control = KeyModifiers { control: true, ..Default::default() };
-    let logo = KeyModifiers { logo: true, ..Default::default() };
-    for modifiers in [control, logo] {
-        assert!(matches!(crate::commands::shortcut(KeyCode::KeyB, modifiers, false), Some(Command::RebuildSelected)));
-    }
-    assert!(crate::commands::shortcut(KeyCode::KeyB, Default::default(), false).is_none());
-    assert!(crate::commands::shortcut(KeyCode::KeyB, control, true).is_none(), "a field keeps its keys");
-    app.command(&mut cx, Command::RebuildSelected);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "There is no part to rebuild");
-    let b = app.s.doc.add(solid_model::ShapeKind::Box);
-    let f = app.s.doc.fillet(b, 1., vec![]).unwrap();
-    app.s.doc.add(solid_model::ShapeKind::Box);
-    app.document_changed(&mut cx);
-    app.command(&mut cx, Command::RebuildSelected);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1. Rebuilding Part 2");
-    app.pick(&mut cx, Some(f), false);
-    app.command(&mut cx, Command::RebuildSelected);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
-}
+mod tests;

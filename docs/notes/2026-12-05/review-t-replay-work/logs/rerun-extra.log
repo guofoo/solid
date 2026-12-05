@@ -1,0 +1,59 @@
+    Blocking waiting for file lock on package cache
+warning: unused import: `ItemId`
+ --> crates/model/tests/replay_extra.rs:1:57
+  |
+1 | use solid_model::{Document,Shape,ShapeKind,DrawRelation,ItemId};
+  |                                                         ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Curve`
+ --> crates/model/tests/replay_extra.rs:2:73
+  |
+2 | use solid_engine::{Constraint::*,Engine,MeshEngine,ProjectedCurve,Plane,Curve,Outline,Segment,P2,DisplayWorker,Job};
+  |                                                                         ^^^^^
+
+warning: `solid-model` (test "replay_extra") generated 2 warnings (run `cargo fix --test "replay_extra" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.54s
+     Running tests/replay_close_saved_lever.rs (target/release/build/solid-model/3459c26528b6aa55/out/replay_close_saved_lever-3459c26528b6aa55)
+
+running 1 test
+Coincident 7 10 Err("The relation is redundant. The sketch already holds it.") remaining distance 0.000869400883767974 freedom 0 redundant []
+Coincident 9 11 Err("The relation is redundant. The sketch already holds it.") remaining distance 0.0008699036812382176 freedom 0 redundant []
+extrude after manual coincidences None
+Coincident 9 11 Err("The relation is redundant. The sketch already holds it.") remaining distance 0.0008699036812382176 freedom 0 redundant []
+Coincident 7 10 Err("The relation is redundant. The sketch already holds it.") remaining distance 0.000869400883767974 freedom 0 redundant []
+extrude after manual coincidences None
+test add_the_two_missing_coincidences_by_hand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/replay_extra.rs (target/release/build/solid-model/ccf56dd818d54c19/out/replay_extra-ccf56dd818d54c19)
+
+running 5 tests
+STATE Some((10, [])) points [(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [0.0, 5.0]), (5, [0.0, 0.0]), (6, [3.0, 5.0])] constraints [(1, Coincident(3, 5))]
+GEOMETRIC Ok("Trimmed Circle 1 between Line 2 and Line 1. Every relation and dimension stays.")
+STATE Some((0, [])) points [(1, [0.0, 0.0]), (2, [0.0, 10.0]), (3, [5.0, 13.0]), (4, [0.0, -10.0]), (5, [5.0, -13.0])] constraints [(1, Fix(1)), (2, Diameter(1, 20.0)), (3, Fix(2)), (4, Fix(3)), (5, Fix(4)), (6, Fix(5))]
+STATE Some((11, [])) points [(1, [0.0, 0.0]), (2, [-15.0, 10.0]), (3, [15.0, 10.0]), (4, [-15.0, -10.0]), (5, [15.0, -10.0]), (6, [0.0, -10.0]), (7, [0.0, 10.0])] constraints [(1, PointOn(6, 3)), (2, PointOn(7, 2))]
+NEW TANGENT Err("The relation is redundant. The sketch already holds it.")
+STATE Some((11, [])) points [(1, [0.0, 0.0]), (2, [-15.0, 10.0]), (3, [15.0, 10.0]), (4, [-15.0, -10.0]), (5, [15.0, -10.0]), (6, [0.0, -10.0]), (7, [0.0, 10.0])] constraints [(1, PointOn(6, 3)), (2, PointOn(7, 2))]
+WELD Ok("Trimmed Line 1 between its end and Line 2 and Line 3. Removed Coincident: Point 3, Point 5 (Point 5 and Point 3 met where the cut is and are now one point).")
+test later_tangency_at_geometric_touch ... ok
+FIXED Ok("Trimmed Circle 1 between Line 2 and Line 1. Every relation and dimension stays.")
+STATE Some((8, [])) points [(2, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [0.0, 5.0]), (6, [3.0, 5.0])] constraints []
+STATE Some((0, [])) points [(1, [0.0, 0.0]), (2, [0.0, 10.0]), (3, [5.0, 13.0]), (4, [0.0, -10.0]), (5, [5.0, -13.0])] constraints [(1, Fix(1)), (2, Diameter(1, 20.0)), (3, Fix(2)), (4, Fix(3)), (5, Fix(4)), (6, Fix(5))]
+REFERENCE RECEIPT Use Release Reference before trimming a converted edge.
+ATTACHED Trimmed Line 3 between Line 1 and its end. Every relation and dimension stays.
+STATE Some((5, [])) points [(1, [-40.0, 30.0]), (2, [40.0, 30.0]), (3, [-35.0, 34.0]), (4, [-24.0, 12.0]), (6, [-24.0, 30.0])] constraints [(1, PointOn(6, 1))]
+MOVED end [-24.0, 36.0] shared part point [-40.0, 36.0]
+test converted_and_attached ... ok
+test weld_receipt ... ok
+test fixed_cutter_points ... ok
+TRIM DURING ACTIVE EXACT BUILD Trimmed Line 8 between Line 9 and its end. Every relation and dimension stays.
+test trim_during_the_final_display_build has been running for over 60 seconds
+FINAL REVISION 2
+REBUILT volume 85877.94233564904 exact true
+test trim_during_the_final_display_build ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 70.19s
+

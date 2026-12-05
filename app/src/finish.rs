@@ -285,7 +285,7 @@ impl State {
         if !self.doc.release(id) {
             return "The feature could not be removed".into();
         }
-        self.set_input_rows(vec![body]);
+        self.select_result(vec![body]);
         message
     }
 
@@ -368,7 +368,7 @@ impl State {
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
         use solid_model::Kind;
         let [body] = self.inputs().rows()[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
-        let item = self.doc.item(body).filter(|_| self.selected_repair() == Some(body)).ok_or("Select a failed or suppressed finishing feature")?;
+        let item = self.doc.item(body).filter(|_| self.repairable(body).is_some()).ok_or("Select a failed or suppressed finishing feature")?;
         let tool = match item.kind {
             Kind::Hole {..} => Finish::Hole, Kind::Shell {..} => Finish::Shell,
             Kind::Fillet {..} => Finish::Fillet, Kind::Chamfer {..} => Finish::Chamfer,
@@ -532,8 +532,7 @@ impl State {
                 return Some("The feature could not use those edges".into());
             }
             self.edge_edit = None;
-            self.inputs_mut().parts_mut().clear();
-            self.inputs_mut().subpart_owners_mut().clear();
+            self.clear_tool_topology();
             self.repair_view = None;
             return Some(match failure {
                 None => edges.applied(count),
@@ -558,7 +557,7 @@ impl State {
                 notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
             }
             if !self.doc.apply_repick(body, &pick, picks) { return Some("The feature could not use that pick".into()); }
-            self.inputs_mut().parts_mut().clear();
+            self.set_tool_parts(Vec::new());
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {
                 self.bodies.remove(&body);
@@ -589,8 +588,7 @@ impl State {
                 self.hole_inputs.insert(body, input);
             }
         }
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_finished_feature(id);
         let name = self.doc.item(id)?.name.clone();
         let Some(mesh) = mesh else {
             return Some(format!("Created {name}. Its exact body is still being built"));

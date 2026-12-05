@@ -38,7 +38,7 @@ fn outcome(app: &mut App, cx: &mut Cx, feature: Feature, sketch: ItemId, press: 
             app.command(cx, command);
         }
         Press::First => {
-            app.s.inputs_mut().rows_mut().clear();
+            app.s.set_input_rows(Vec::new());
             app.command(cx, command);
             app.command(cx, Command::Pick(Some(sketch), false));
             if feature == Feature::Cut { app.feature_pick_key(cx, KeyCode::ReturnKey); }

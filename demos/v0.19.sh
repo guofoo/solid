@@ -341,7 +341,7 @@ with opened(plate, 'slanted') as w:
     assert w.volume() > 35000
     w.press('Top')
     w.click(*top_pixel(w.canvas(), 0, 15))
-    w.expect('Picked: 1 edge')
+    w.expect('Selected: 1 edge')
     w.press('Linear Pattern')
     w.expect('button "Linear Pattern 1"')
     w.expect('static_text "Direction"')

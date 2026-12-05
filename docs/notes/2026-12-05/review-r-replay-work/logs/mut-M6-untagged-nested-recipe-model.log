@@ -1,0 +1,131 @@
+
+running 26 tests
+test a_grid_whose_second_direction_lands_on_its_first_counts_three_of_six ... ok
+test review_r::a_holes_own_missed_point_says_how_to_fix_the_sketch ... ok
+test an_omitted_row_still_supplies_its_nominal_drills_to_a_later_repeater ... ok
+test review_r::a_translated_thin_pad_keeps_its_volume_without_a_hole ... ok
+test review_r::distinct_bore_positions_at_a_large_coordinate_still_name_their_distance ... ok
+test n2_checks_the_whole_counterbore_even_when_the_axis_is_on_stock ... ok
+test a_repeater_retries_every_nominal_drill_including_a_missed_seed_station ... ok
+test n4_legacy_hole_row_and_fillet_agree ... ok
+test n3_long_near_coincident_drills_cut_a_measurable_crescent ... ok
+test n6_moves_the_pocket_floor_drill_under_all_three_repeaters ... ok
+test n9_lateral_translation_keeps_the_raised_pad_whole ... ok
+test a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver ... ok
+test review_r::a_round_seat_compares_only_the_stock_beneath_its_own_ring ... ok
+test a_counterbore_across_a_slot_is_left_out_because_its_seat_would_not_be_whole ... ok
+test three_overlapping_drills_retain_the_volumes_of_their_exposed_arcs ... ok
+test n1_counts_every_point_of_every_position_including_the_seed ... ok
+test a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut ... ok
+test the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat ... ok
+test n2_a_partial_seat_preserves_the_other_bores_and_sinks_at_the_first_void ... ok
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+test review_r::a_missing_nested_drill_names_the_point_inside_its_copy ... ok
+test designers_sheave_repeats_three_of_four_to_the_first_void ... ok
+test overlapping_large_seats_retain_their_own_exposed_material ... ok
+test repeated_drill_table has been running for over 60 seconds
+test review_r::seats_on_surfaces_of_revolution has been running for over 60 seconds
+test review_r::three_large_seats_retain_the_distinguishable_drills has been running for over 60 seconds
+test review_r::seats_on_surfaces_of_revolution ... ok
+test review_r::three_large_seats_retain_the_distinguishable_drills ... ok
+test repeated_drill_table ... FAILED
+
+failures:
+
+---- repeated_drill_table stdout ----
+N9 x=201000 height=0.0002: built 47924.71023826595 vs 47924.61457631384; makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+N9 x=201000 height=0.002: built 47924.82543826595 vs 47924.72977631384; makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+N9 x=1000000 height=0.0002: built 47924.710238265805 vs 47924.61457631384; makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+N9 x=1000000 height=0.002: built 47924.825438265805 vs 47924.72977631384; makes nothing: its copy, Hole copy 2, begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+
+thread 'repeated_drill_table' (20046078) panicked at crates/model/tests/hole_copies.rs:1089:61:
+row's evaluated hole count
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Cylinder Around sink=false 4/4 measured Bounded { value: 27698.200649879, error: 0.005759829676546947 } hand 27698.200078892463
+Cylinder Along sink=false 2/2 measured Bounded { value: 27986.266997142517, error: 0.0012150453728158592 } hand 27986.2669806003
+Cylinder Across sink=false 1/2 measured Bounded { value: 28128.893930787373, error: 2.32714696960122 } hand 28130.300431454216
+Cylinder MirrorThrough sink=false 2/2 measured Bounded { value: 27986.26699708943, error: 0.0012150453728608122 } hand 27986.2669806003
+Cylinder MirrorSquare sink=false 2/2 measured Bounded { value: 27986.26699714247, error: 0.0012150453728158586 } hand 27986.2669806003
+Cylinder OverEdge sink=false 1/2 measured Bounded { value: 28128.893930787373, error: 2.32714696960122 } hand 28130.300431454216
+Cylinder Around sink=true 4/4 measured Bounded { value: 27861.35932318114, error: 0.17990498791013076 } hand 27861.35870454637
+Cylinder Along sink=true 2/2 measured Bounded { value: 28067.84629336309, error: 0.03458199380947703 } hand 28067.846293427254
+Cylinder Across sink=true 1/2 measured Bounded { value: 28169.82399497044, error: 2.172204908590559 } hand 28171.090087867695
+Cylinder MirrorThrough sink=true 2/2 measured Bounded { value: 28067.846293354272, error: 0.034581993817120904 } hand 28067.846293427254
+Cylinder MirrorSquare sink=true 2/2 measured Bounded { value: 28067.846293363044, error: 0.034581993809477025 } hand 28067.846293427254
+Cylinder OverEdge sink=true 1/2 measured Bounded { value: 28169.82399497044, error: 2.172204908590559 } hand 28171.090087867695
+Cone Around sink=false 4/4 measured Bounded { value: 28742.531349750716, error: 0.21732482143505188 } hand 28742.530750001206
+Cone Along sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone Across sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone MirrorThrough sink=false 2/2 measured Bounded { value: 29032.03110635268, error: 0.04096891023061867 } hand 29032.031091752968
+Cone MirrorSquare sink=false 1/2 measured Bounded { value: 29176.069773727108, error: 2.306989201547521 } hand 29176.78126262885
+Cone Around sink=true 4/4 measured Bounded { value: 28906.50203365805, error: 0.3993313594297 } hand 28906.501397704465
+Cone Along sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Cone Across sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Cone MirrorThrough sink=true 2/2 measured Bounded { value: 29114.016413411635, error: 0.06916691088126581 } hand 29114.016415604598
+Cone MirrorSquare sink=true 1/2 measured Bounded { value: 29217.103738293827, error: 2.3441698909492357 } hand 29217.773924554665
+Ball Around sink=false 4/4 measured Bounded { value: 13587.608227657833, error: 3.532519608084083 } hand 13588.25062794875
+Ball Along sink=false 1/2 measured Bounded { value: 13999.450228626441, error: 2.892746045503985 } hand 13999.937862852737
+Ball Across sink=false 1/2 measured Bounded { value: 13999.450228626441, error: 2.892746045503985 } hand 13999.937862852737
+Ball MirrorThrough sink=false 2/2 measured Bounded { value: 13862.34852310928, error: 3.1071246452321715 } hand 13862.708784551409
+Ball MirrorSquare sink=false 2/2 measured Bounded { value: 13862.351633371565, error: 3.13015689051336 } hand 13862.708784551409
+Ball Around sink=true 4/4 measured Bounded { value: 13744.258891845611, error: 3.774369723983366 } hand 13744.508531698995
+Ball Along sink=true 1/2 measured Bounded { value: 14038.66788483239, error: 2.9511623931369573 } hand 14039.0023387903
+Ball Across sink=true 1/2 measured Bounded { value: 14038.66788483239, error: 2.9511623931369573 } hand 14039.0023387903
+Ball MirrorThrough sink=true 2/2 measured Bounded { value: 13940.672814450967, error: 3.2290904553759425 } hand 13940.83773642653
+Ball MirrorSquare sink=true 2/2 measured Bounded { value: 13940.67060206704, error: 3.2313028393092993 } hand 13940.83773642653
+Flat Around sink=false 4/4 measured Bounded { value: 35396.81421052573, error: 3.0337507003195876e-6 } hand 35396.81421051058
+Flat Along sink=false 2/2 measured Bounded { value: 35698.40710525616, error: 8.173426307427249e-7 } hand 35698.40710525529
+Flat Across sink=false 2/2 measured Bounded { value: 35698.40710525219, error: 8.173426307428018e-7 } hand 35698.40710525529
+Flat MirrorThrough sink=false 2/2 measured Bounded { value: 35698.40710525615, error: 1.5170568581242655e-6 } hand 35698.40710525529
+Flat MirrorSquare sink=false 2/2 measured Bounded { value: 35698.40710525615, error: 8.173426307427587e-7 } hand 35698.40710525529
+Flat Around sink=true 4/4 measured Bounded { value: 35564.36581871345, error: 2.952925736988894e-6 } hand 35564.365655077716
+Flat Along sink=true 2/2 measured Bounded { value: 35782.18290935163, error: 7.769350499619187e-7 } hand 35782.182827538854
+Flat Across sink=true 2/2 measured Bounded { value: 35782.18290934962, error: 7.769350499619957e-7 } hand 35782.182827538854
+Flat MirrorThrough sink=true 2/2 measured Bounded { value: 35782.18290935134, error: 1.476649277343459e-6 } hand 35782.182827538854
+Flat MirrorSquare sink=true 2/2 measured Bounded { value: 35782.18290935134, error: 7.769350499619525e-7 } hand 35782.182827538854
+close 0.001 Straight circular=false 3/3 Bounded { value: 152145818.36594552, error: 0.007107734184772726 } vs 152145818.36602554
+close 0.001 Straight circular=true 3/3 Bounded { value: 152145868.3655729, error: 0.007107723842548615 } vs 152145868.3655925
+close 0.001 Counterbore { diameter: 200.0, depth: 50.0 } circular=false 3/3 Bounded { value: 150967711.12089407, error: 0.0072882363587813805 } vs 150967711.12092936
+close 0.001 Counterbore { diameter: 200.0, depth: 50.0 } circular=true 3/3 Bounded { value: 150967763.62051716, error: 0.0072882260165576885 } vs 150967763.62049633
+close 0.001 Countersink { diameter: 200.0, angle: 90.0 } circular=false 3/3 Bounded { value: 151622214.59448978, error: 0.007039427460626038 } vs 151622214.59042722
+close 0.001 Countersink { diameter: 200.0, angle: 90.0 } circular=true 3/3 Bounded { value: 151622265.84154502, error: 0.007039417455102165 } vs 151622265.83999422
+close 0.0003 Straight circular=false 3/3 Bounded { value: 152145958.36602235, error: 0.007107698332201709 } vs 152145958.36602554
+close 0.0003 Straight circular=true 3/3 Bounded { value: 152145973.36596695, error: 0.007107702123910862 } vs 152145973.36598653
+close 0.0003 Counterbore { diameter: 200.0, depth: 50.0 } circular=false 3/3 Bounded { value: 150967858.1209284, error: 0.007288200506225463 } vs 150967858.12092936
+close 0.0003 Counterbore { diameter: 200.0, depth: 50.0 } circular=true 3/3 Bounded { value: 150967873.8709142, error: 0.007288204297919938 } vs 150967873.87089035
+close 0.0003 Countersink { diameter: 200.0, angle: 90.0 } circular=false 3/3 Bounded { value: 151622358.09277534, error: 0.007039392895241521 } vs 151622358.09042722
+close 0.0003 Countersink { diameter: 200.0, angle: 90.0 } circular=true 3/3 Bounded { value: 151622373.46631035, error: 0.007039396443311768 } vs 151622373.46538824
+close 0.0001 Straight circular=false 2/3 Bounded { value: 152145998.36594552, error: 0.0071076969528067755 } vs 152145998.36602554
+close 0.0001 Straight circular=true 1/3 Bounded { value: 152146018.36602232, error: 0.007107692815924126 } vs 152146018.36602554
+close 0.0001 Counterbore { diameter: 200.0, depth: 50.0 } circular=false 2/3 Bounded { value: 150967900.12089407, error: 0.007288199126815431 } vs 150967900.12092936
+close 0.0001 Counterbore { diameter: 200.0, depth: 50.0 } circular=true 1/3 Bounded { value: 150967921.12092838, error: 0.007288194989933945 } vs 150967921.12092936
+close 0.0001 Countersink { diameter: 200.0, angle: 90.0 } circular=false 2/3 Bounded { value: 151622399.09121853, error: 0.007039391440677716 } vs 151622399.09042722
+close 0.0001 Countersink { diameter: 200.0, angle: 90.0 } circular=true 1/3 Bounded { value: 151622419.59042463, error: 0.007039387438572317 } vs 151622419.59042722
+close 0.00001 Straight circular=false 1/3 Bounded { value: 152146018.36602232, error: 0.007107692815924126 } vs 152146018.36602554
+close 0.00001 Straight circular=true 1/3 Bounded { value: 152146018.36602232, error: 0.007107692815924126 } vs 152146018.36602554
+close 0.00001 Counterbore { diameter: 200.0, depth: 50.0 } circular=false 1/3 Bounded { value: 150967921.12092838, error: 0.007288194989933945 } vs 150967921.12092936
+close 0.00001 Counterbore { diameter: 200.0, depth: 50.0 } circular=true 1/3 Bounded { value: 150967921.12092838, error: 0.007288194989933945 } vs 150967921.12092936
+close 0.00001 Countersink { diameter: 200.0, angle: 90.0 } circular=false 1/3 Bounded { value: 151622419.59042463, error: 0.0070393874385723185 } vs 151622419.59042722
+close 0.00001 Countersink { diameter: 200.0, angle: 90.0 } circular=true 1/3 Bounded { value: 151622419.59042463, error: 0.0070393874385723185 } vs 151622419.59042722
+close 0.000001 Straight circular=false 1/3 Bounded { value: 152146018.36602232, error: 0.007107692815924126 } vs 152146018.36602554
+close 0.000001 Straight circular=true 1/3 Bounded { value: 152146018.36602232, error: 0.007107692815924126 } vs 152146018.36602554
+close 0.000001 Counterbore { diameter: 200.0, depth: 50.0 } circular=false 1/3 Bounded { value: 150967921.12092838, error: 0.007288194989933944 } vs 150967921.12092936
+close 0.000001 Counterbore { diameter: 200.0, depth: 50.0 } circular=true 1/3 Bounded { value: 150967921.12092838, error: 0.007288194989933944 } vs 150967921.12092936
+close 0.000001 Countersink { diameter: 200.0, angle: 90.0 } circular=false 1/3 Bounded { value: 151622419.59042463, error: 0.0070393874385723185 } vs 151622419.59042722
+close 0.000001 Countersink { diameter: 200.0, angle: 90.0 } circular=true 1/3 Bounded { value: 151622419.59042463, error: 0.0070393874385723185 } vs 151622419.59042722
+3716 repeated Hole cells
+
+thread 'repeated_drill_table' (20046078) panicked at crates/model/tests/hole_copies.rs:1831:9:
+1 of 3716 cells failed:
+legacy row inspected inside Fillet: row's evaluated hole count
+
+
+failures:
+    repeated_drill_table
+
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1205.68s
+
+real 1210.08
+user 1316.40
+sys 5.08
+exit 101

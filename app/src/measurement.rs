@@ -221,10 +221,6 @@ impl State {
             self.clear_measurement();
         }
         self.tool = tool;
-        if tool != Tool::Select {
-            if !self.inputs().parts().is_empty() { self.pick_intent += 1; }
-            self.inputs_mut().parts_mut().clear();
-        }
     }
 
     pub(super) fn measuring(&self) -> bool {

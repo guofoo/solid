@@ -104,7 +104,7 @@ fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_
     assert!(app.ui.widget(&cx, ids!(finish_edges)).visible());
     let right = edge(&app, b, TOP_RIGHT);
     app.command(&mut cx, Command::Part(Some(right), false));
-    assert!(status(&app, &cx).starts_with("Added "), "{}", status(&app, &cx));
+    assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
     assert_eq!(count(&app, &cx), "2 edges");
     app.command(&mut cx, Command::Part(Some(right), false));
     assert!(status(&app, &cx).starts_with("Took away "));
@@ -149,11 +149,11 @@ fn escape_cancel_or_another_command_keeps_the_feature_as_it_was() {
             assert_eq!(app.s.doc.items(), before.as_slice(), "way {way}");
             assert!(app.s.inputs().parts().iter().all(|p| p.body != b || !matches!(p.part, Part::Edge(_))), "way {way}: the lit edges are not the next command's picks");
         }
-        if way < 2 { assert_eq!(status(&app, &cx), "Fillet 1 kept its edges"); }
+        if way < 2 { assert_eq!(status(&app, &cx), "Fillet 1 kept its edges. Edges cancelled"); }
         if way == 2 {
             // Plane opened on its own, and a click is Plane's, not an edge for the Fillet.
             app.command(&mut cx, Command::Part(Some(right), false));
-            assert!(!status(&app, &cx).starts_with("Added"), "{}", status(&app, &cx));
+            assert!(!status(&app, &cx).starts_with("Picked:"), "{}", status(&app, &cx));
             assert!(app.s.edge_edit.is_none());
         }
     }
@@ -227,7 +227,7 @@ fn finish_applies_what_was_chosen_when_the_exact_body_replaces_the_preview() {
         app.s.accept_body(b, Ok(preview.clone()));
         app.command(&mut cx, Command::EditEdges);
         app.s.accept_body(b, Ok(exact.clone()));
-        assert!(click(&mut app, &mut cx, b, new).starts_with("Added "));
+        assert!(click(&mut app, &mut cx, b, new).starts_with("Picked: "));
         assert!(click(&mut app, &mut cx, b, old).starts_with("Took away "));
         finish_with_round(&mut app, &mut cx);
         assert!(status(&app, &cx).contains("with 1 edge"), "{}", status(&app, &cx));
@@ -286,7 +286,7 @@ fn a_finish_on_every_edge_shows_every_edge_and_taking_one_away_keeps_the_others(
         let once = click(&mut app, &mut cx, b, TOP_FRONT);
         assert!(once.starts_with("Took away ") && once.contains("lists the other 11 by name"), "{once}");
         assert_eq!((app.s.inputs().parts().len(), count(&app, &cx)), (11, "11 edges".to_string()));
-        assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Added "));
+        assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Picked: "));
         assert_eq!(app.s.inputs().parts().len(), 12);
         app.command(&mut cx, Command::FinishEdges);
         assert!(status(&app, &cx).ends_with("nothing changed"), "{}", status(&app, &cx));
@@ -298,7 +298,7 @@ fn a_finish_on_every_edge_shows_every_edge_and_taking_one_away_keeps_the_others(
         assert!(once.contains("lists the other 11 by name"), "{once}");
         let second = click(&mut app, &mut cx, b, TOP_BACK);
         assert!(!second.contains("by name"), "said once: {second}");
-        assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Added "));
+        assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Picked: "));
         finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
         assert!(!failed_in_round(&mut app, &mut cx, f), "{kind} builds on the 11 edges");
@@ -353,9 +353,9 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         assert_eq!(count(&app, &cx), "1 edge, 1 lost");
         assert!(app.ui.widget(&cx, ids!(take_away_lost)).visible());
         // A click where the lost edge lay adds the copy's edge as an edge of its own.
-        assert!(click(&mut app, &mut cx, c, at).starts_with("Added "));
+        assert!(click(&mut app, &mut cx, c, at).starts_with("Picked: "));
         assert!(click(&mut app, &mut cx, c, at).starts_with("Took away "));
-        assert!(click(&mut app, &mut cx, c, [0., 10., -10.]).starts_with("Added "));
+        assert!(click(&mut app, &mut cx, c, [0., 10., -10.]).starts_with("Picked: "));
         assert_eq!(count(&app, &cx), "2 edges, 1 lost");
         finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
@@ -404,7 +404,7 @@ fn a_rim_whose_hole_is_gone_stays_in_the_set_when_an_edge_is_added() {
     app.command(&mut cx, Command::EditEdges);
     assert_eq!(count(&app, &cx), "2 edges, 1 lost");
     assert_eq!(app.s.inputs().parts().len(), 1);
-    assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Added "));
+    assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Picked: "));
     finish_with_round(&mut app, &mut cx);
     answered(&mut app, &mut cx);
     assert!(failed_in_round(&mut app, &mut cx, f), "the Fillet fails while its rim is lost");
@@ -432,11 +432,11 @@ fn a_click_before_finishs_answer_waits_and_is_an_ordinary_click() {
     answered(&mut app, &mut cx);
     assert!(app.s.edge_edit.is_none());
     assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
-    assert!(!status(&app, &cx).starts_with("Added") && !status(&app, &cx).starts_with("Took away"), "{}", status(&app, &cx));
+    assert!(!status(&app, &cx).starts_with("Picked:") && !status(&app, &cx).starts_with("Took away"), "{}", status(&app, &cx));
     app.command(&mut cx, Command::Plane);
     assert!(app.s.edge_edit.is_none());
     app.command(&mut cx, Command::Part(Some(front), false));
-    assert!(!status(&app, &cx).starts_with("Added"), "{}", status(&app, &cx));
+    assert!(!status(&app, &cx).starts_with("Picked:"), "{}", status(&app, &cx));
 }
 
 /// The neighbours: a Fillet or a Chamfer that a Mirror or a Pattern repeats, a Fillet along a
@@ -475,7 +475,7 @@ fn changed_edges_follow_repeats_rims_and_a_resized_part() {
         exact_input(&mut app, stock);
         app.s.set_input_rows(vec![f]);
         app.command(&mut cx, Command::EditEdges);
-        assert!(click(&mut app, &mut cx, stock, second).starts_with("Added "), "{which}: {}", status(&app, &cx));
+        assert!(click(&mut app, &mut cx, stock, second).starts_with("Picked: "), "{which}: {}", status(&app, &cx));
         let before = app.s.doc.to_json();
         finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
@@ -507,7 +507,7 @@ fn edges_chosen_then_the_part_resized_before_finish_follow_the_part() {
     exact_input(&mut app, b);
     app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
-    assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Added "));
+    assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Picked: "));
     app.s.doc.set_shape(b, Shape::Box { width: 44., height: 20., depth: 30. });
     exact_input(&mut app, b);
     finish_with_round(&mut app, &mut cx);
@@ -726,7 +726,7 @@ fn the_clamps_chamfer_on_two_interrupted_rims_shows_two_edges_none_lost() {
             app.command(&mut cx, Command::Part(Some(rim), false));
             assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
             app.command(&mut cx, Command::Part(Some(rim), false));
-            assert!(status(&app, &cx).starts_with("Added "), "{}", status(&app, &cx));
+            assert!(status(&app, &cx).starts_with("Picked: "), "{}", status(&app, &cx));
             app.command(&mut cx, Command::FinishEdges);
             assert!(status(&app, &cx).ends_with("nothing changed"), "{}", status(&app, &cx));
             assert_eq!(app.s.doc.to_json(), json);
@@ -813,7 +813,7 @@ fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
             }
             assert_eq!(app.s.inputs().parts().len(), 2, "{row}: both members lit where the build finds them");
             let said = click(&mut app, &mut cx, cut, at);
-            let changed = if matches!(clicked, Clicked::LitMember | Clicked::RealMember) { "Took away " } else { "Added " };
+            let changed = if matches!(clicked, Clicked::LitMember | Clicked::RealMember) { "Took away " } else { "Picked: " };
             assert!(said.starts_with(changed), "{row}: {said}");
             app.command(&mut cx, Command::FinishEdges);
             answered(&mut app, &mut cx);
@@ -858,7 +858,7 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     app.command(&mut cx, Command::EditEdges);
     assert!(status(&app, &cx).starts_with("Chamfer 1: 1 edge. Click an edge"), "{}", status(&app, &cx));
     assert_eq!(app.s.inputs().parts().len(), 1);
-    assert!(click(&mut app, &mut cx, failed, TOP_BACK).starts_with("Added "), "{}", status(&app, &cx));
+    assert!(click(&mut app, &mut cx, failed, TOP_BACK).starts_with("Picked: "), "{}", status(&app, &cx));
     app.command(&mut cx, Command::FinishEdges);
     answered(&mut app, &mut cx);
     assert_eq!(app.s.doc.finish_edges(c).unwrap().points.len(), 2);

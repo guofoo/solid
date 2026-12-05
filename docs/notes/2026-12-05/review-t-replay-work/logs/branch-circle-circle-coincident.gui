@@ -1,0 +1,16 @@
+solid-remote: link lost: connection closed by the peer
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/probes/inspect-window.py", line 12, in <module>
+    t=waitfor(lambda t:('checking exact geometry' not in t and any('volume ' in l or 'approximate:' in l or ' mm3' in l for l in t.splitlines())),'final volume')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/probes/window.py", line 33, in waitfor
+    tree=ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/probes/window.py", line 10, in ui
+    def ui(): return rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/probes/window.py", line 9, in rc
+    return subprocess.check_output([remote,pid,*args],text=True,timeout=hang)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/Users/edwardtan/git/solid-new/.worktrees/reviewB/target/release/solid-remote'), '20716', 'ui']' returned non-zero exit status 2.
+solid-remote: 20716: no running makepad-remote endpoint `20716`

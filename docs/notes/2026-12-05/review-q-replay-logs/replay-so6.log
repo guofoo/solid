@@ -1,0 +1,42 @@
+HEAD
+SO6 so6-fillet-0
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+SO6 so6-fillet-1
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+SO6 so6-mirror-0
+   before: status='Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Mirror 1: Box 2 across the picked face, keeping the original' lit=['Mirror 1'] props=['Mirror 1'] colours={'Mirror 1': 'blue'}
+   made: [('Mirror 1', ['the top of Box 2'], {'mirror': {'source': 3, 'plane': 'face', 'offset': 0.0, 'keep': True}})]
+SO6 so6-mirror-1
+   before: status='Picked: the top of Box 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   click top of Box 2: status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   Return: status='For Mirror, select a part of its own. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber', 'Box 2': 'amber'}
+   made: []
+MAIN
+SO6 so6-fillet-0
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+SO6 so6-fillet-1
+   before: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   Return: status='Pick edges on one body to round, or select the body for all sharp edges. Press Return or Apply.' lit=[] props=[] colours={}
+   made: []
+SO6 so6-mirror-0
+   before: status='Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.' lit=[] props=[] colours={}
+   click top of Box 2: status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=['Box 2'] props=[] colours={'Box 2': 'blue'}
+   Return: status='Mirror 1: Box 2 across the picked face, keeping the original' lit=['Mirror 1'] props=['Mirror 1'] colours={'Mirror 1': 'blue'}
+   made: [('Mirror 1', ['the top of Box 2'], {'mirror': {'source': 3, 'plane': 'face', 'offset': 0.0, 'keep': True}})]
+SO6 so6-mirror-1
+   before: status='Picked: the top of Box 1. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=['Box 1'] props=[] colours={'Box 1': 'blue'}
+   click top of Box 2: status='Picked: the top of Box 2. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=['Box 1', 'Box 2'] props=[] colours={'Box 1': 'blue', 'Box 2': 'blue'}
+   Return: status='For Mirror, select a part of its own. Pick a reference plane or flat face to mirror across. Press Return or Apply.' lit=['Box 1', 'Box 2'] props=[] colours={'Box 1': 'blue', 'Box 2': 'blue'}
+   made: []

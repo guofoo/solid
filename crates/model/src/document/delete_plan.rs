@@ -56,25 +56,6 @@ impl Reference {
     }
 }
 
-/// One selected row as the window saw it, for [`Document::delete_rows_of`].
-#[derive(Clone, Debug, PartialEq)]
-pub struct DeleteChoice {
-    pub row: ItemId,
-    /// The row stands for a part chosen in the view, not a row of the tree.
-    pub part_in_view: bool,
-    /// A part in the view whose rows could not be mapped (it must be a plain body).
-    pub unmapped: bool,
-    /// The rows that own the faces or edges picked on it (`None` where the document could not
-    /// tell, as [`crate::PickedSurface::delete_row`] answers).
-    pub picked: Vec<Option<ItemId>>,
-}
-
-/// Delete on a pick it cannot tie to one row.
-pub const AMBIGUOUS_DELETE: &str = "For this pick, select the feature in the tree, or use Shift+Delete for the whole part";
-
-/// How many rows the question names before it says how many more there are.
-const NAMED: usize = 4;
-
 /// What Delete on some rows would remove, worked out by the document, and the words that ask.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeletePlan {
@@ -88,6 +69,7 @@ pub struct DeletePlan {
     /// The rows under those that go with them (a tool, a sketch), in the tree's order.
     pub with: Vec<ItemId>,
     headings: HashSet<ItemId>,
+    whole_parts: bool,
     question: String,
     /// The selected rows alone can go, with what is built on them left to fail with its reason.
     alone: Option<String>,
@@ -96,7 +78,7 @@ pub struct DeletePlan {
 
 impl DeletePlan {
     /// Whether Delete must ask first: something not asked for goes too.
-    pub fn asks(&self) -> bool { !self.built_on.is_empty() }
+    pub fn asks(&self) -> bool { !self.built_on.is_empty() || !self.with.is_empty() }
 
     /// The question the bar shows.
     pub fn question(&self) -> &str { &self.question }
@@ -136,32 +118,6 @@ fn list(names: &[String]) -> String {
 }
 
 impl Document {
-    /// The rows Delete acts on for a selection: tree rows as they are, and every pick in the view
-    /// to the one row that owns it; picks that would name two rows are refused.
-    pub fn delete_rows_of(&self, choices: &[DeleteChoice]) -> Result<Vec<ItemId>, &'static str> {
-        let mut targets = Vec::new();
-        let mut picked = None;
-        for choice in choices {
-            let row = choice.row;
-            if choice.unmapped && !self.plain_delete_body(row) { return Err(AMBIGUOUS_DELETE); }
-            if choice.picked.is_empty() {
-                if choice.part_in_view || choice.unmapped {
-                    if !self.plain_delete_body(row) || picked.is_some_and(|id| id != row) { return Err(AMBIGUOUS_DELETE); }
-                    picked = Some(row);
-                } else {
-                    targets.push(row);
-                }
-            }
-            for owner in &choice.picked {
-                let owner = owner.ok_or(AMBIGUOUS_DELETE)?;
-                if picked.is_some_and(|id| id != owner) { return Err(AMBIGUOUS_DELETE); }
-                picked = Some(owner);
-            }
-        }
-        targets.extend(picked);
-        Ok(targets)
-    }
-
     /// Every reference this row holds to another row, by kind (the table at the head of this file).
     pub fn references_of(&self, id: ItemId) -> Vec<(Reference, ItemId)> {
         let Some(item) = self.item(id) else { return vec![] };
@@ -250,14 +206,19 @@ impl Document {
     /// What Delete on these rows removes. Part headings in `headings` stand for their whole part.
     /// Nothing changes; [`Document::delete_planned`] carries the plan out.
     pub fn delete_plan(&self, ids: &[ItemId], headings: &HashSet<ItemId>) -> Result<DeletePlan, String> {
+        self.plan_deletion(ids, headings, false)
+    }
+
+    /// Plan every route, preserving the selected rows even when Shift expands them to whole parts.
+    pub fn plan_deletion(&self, ids: &[ItemId], headings: &HashSet<ItemId>, whole_parts: bool) -> Result<DeletePlan, String> {
         let mut gone: HashSet<ItemId> = HashSet::new();
         let mut found: HashSet<ItemId> = HashSet::new();
         let mut measured: HashSet<ItemId> = HashSet::new();
         let mut pending = Vec::new();
         for &id in ids {
             if self.item(id).is_none() { return Err("The selected item no longer exists".into()); }
-            if headings.contains(&id) && self.parent_of(id).is_none() {
-                let mut tree = vec![id];
+            if whole_parts || headings.contains(&id) && self.parent_of(id).is_none() {
+                let mut tree = vec![self.top_of(id)];
                 while let Some(id) = tree.pop() {
                     pending.push(id);
                     tree.extend(self.inputs_of(id).into_iter().map(|i| i.id));
@@ -334,14 +295,15 @@ impl Document {
             if !gone.contains(&id) { continue; }
             rows.push(id);
             if found.contains(&id) { built_on.push(id); }
-            else if !selected.contains(&id) && !(headings.contains(&self.top_of(id)) && selected.contains(&self.top_of(id))) {
+            else if !selected.contains(&id) {
                 with.push(id);
             }
         }
         let label = |id: ItemId| {
             let item = self.item(id).unwrap();
             if headings.contains(&id) && selected.contains(&id) {
-                return self.part_name(id).unwrap_or_else(|| item.name.clone());
+                let part = self.part_name(id).unwrap_or_else(|| item.name.clone());
+                return if rows.len() > 1 && part != item.name { format!("{part} ({})", item.name) } else { part };
             }
             if in_selected_part(id) { return item.name.clone(); }
             let top = self.top_of(id);
@@ -351,17 +313,16 @@ impl Document {
             }
         };
         let asked: Vec<_> = ids.iter().copied().filter(|id| self.item(*id).is_some()).map(label).collect();
-        let names = |ids: &[ItemId]| {
-            let mut named: Vec<_> = ids.iter().take(NAMED).map(|&id| label(id)).collect();
-            let more = ids.len().saturating_sub(NAMED);
-            if more > 0 { named.push(format!("{more} more, marked in the tree")); }
-            list(&named)
-        };
+        let names = |ids: &[ItemId]| list(&ids.iter().copied().map(label).collect::<Vec<_>>());
         let it = if asked.len() == 1 { "it" } else { "them" };
-        let mut sentences = vec![format!("Delete {} and what is built on {it}: {}?", list(&asked), names(&built_on))];
-        if !with.is_empty() {
-            sentences.push(format!("{} {} with them", names(&with), if with.len() == 1 { "goes" } else { "go" }));
-        }
+        let mut sentences = if built_on.is_empty() {
+            vec![if with.is_empty() { format!("Delete {}?", list(&asked)) }
+                else { format!("Delete {} together with {}?", list(&asked), names(&with)) }]
+        } else {
+            let mut words = vec![format!("Delete {} and what is built on {it}: {}?", list(&asked), names(&built_on))];
+            if !with.is_empty() { words.push(format!("{} {} with them", names(&with), if with.len() == 1 { "goes" } else { "go" })); }
+            words
+        };
         let ends: Vec<_> = built_on.iter().copied().filter(|id| measured.contains(id)).collect();
         if !ends.is_empty() {
             sentences.push(format!("{} {} measured from an end of a round face that what goes may make",
@@ -422,11 +383,11 @@ impl Document {
         });
         let repairable = |id: ItemId| self.item(id).is_some_and(|i| matches!(i.kind,
             Kind::Sketch(_) | Kind::Plane(_) | Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. }));
-        let alone = (!built_on.is_empty() && ends.is_empty()
+        let alone = (!whole_parts && !built_on.is_empty() && ends.is_empty()
             && left_behind.is_some_and(|direct| direct.into_iter().all(repairable)))
             .then(|| format!("Delete {} only", list(&asked)));
         Ok(DeletePlan {
-            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), question, alone, revision: self.revision,
+            selected: ids.to_vec(), rows, built_on, with, headings: headings.clone(), whole_parts, question, alone, revision: self.revision,
         })
     }
 
@@ -434,9 +395,27 @@ impl Document {
     /// step that one Undo brings back. Anything else that comes later stays and is rebuilt.
     /// Returns the surviving stock to select and what was done.
     pub fn delete_planned(&mut self, plan: &DeletePlan) -> Result<(Vec<ItemId>, String), String> {
-        let current = self.delete_plan(&plan.selected, &plan.headings)?;
-        if current.rows != plan.rows {
+        let current = self.plan_deletion(&plan.selected, &plan.headings, plan.whole_parts)?;
+        if current != *plan {
             return Err("The document changed while Delete asked. Nothing was deleted; press Delete again".into());
+        }
+        if (plan.whole_parts || plan.selected.iter().all(|id| plan.headings.contains(id))) && plan.built_on.is_empty() {
+            let mut roots = Vec::new();
+            for &id in &plan.selected {
+                let root = self.top_of(id);
+                if !roots.contains(&root) { roots.push(root); }
+            }
+            let kind = |id| match self.item(id) {
+                Some(item) if item.is_body() => ("part", "parts"),
+                Some(item) if item.reference_plane().is_some() => ("plane", "planes"),
+                Some(item) if matches!(item.kind, Kind::Sketch(_)) => ("sketch", "sketches"),
+                _ => ("row", "rows"),
+            };
+            let noun = roots.first().map(|&id| kind(id)).filter(|k| roots.iter().all(|&id| kind(id) == *k))
+                .unwrap_or(("row", "rows"));
+            let removed = self.remove_parts(&roots);
+            let count = removed.len();
+            return Ok((Vec::new(), format!("Deleted {count} {}: {}", if count == 1 { noun.0 } else { noun.1 }, removed.join(", "))));
         }
         let gone: HashSet<_> = plan.rows.iter().copied().collect();
         let whole = |doc: &Document, mut id: ItemId| loop {
