@@ -21,6 +21,19 @@ impl App {
         self.show_status(cx, text);
     }
 
+    /// The window's answer to what was typed in a field (`FieldExit::finish_displayed`, the one
+    /// place a field's text is read). It stays the answer for the document's revision even when
+    /// that revision is already drawn: a build of it that reports afterwards (an exact body, a
+    /// failure) is added to it, not put in its place (by-hand 8: "abc" was answered with the
+    /// Hole's earlier failure).
+    pub(crate) fn field_answer(&mut self, cx: &mut Cx, text: &str) {
+        let revision = self.s.doc.revision();
+        self.hole_creation_notice = None;
+        self.edit_status = (self.s.doc.can_undo() || self.s.doc.can_redo())
+            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
+        self.show_status(cx, text);
+    }
+
     pub(crate) fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
         self.hole_creation_notice = None;
         let text = if self.s.hole_picking() { self.s.feature_pick_message(text) } else { text };

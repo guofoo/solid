@@ -589,6 +589,75 @@ impl State {
         Some(seed.id)
     }
 
+    /// The entries this row made that its last build left out because they have nothing to
+    /// cut (`solid_engine::LeftOutCopy`): the row's suffix ("3 of 4 cut") and the words for
+    /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
+    pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
+        let item = self.doc.item(id)?;
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let all = match self.bodies.get(&id) {
+            Some(body) if body.current => &body.mesh.left_out,
+            Some(_) => return None,
+            None => &self.nested_measures.get(&id)?.left_out,
+        };
+        let left: Vec<_> = all.iter().filter(|c| c.owner == id).collect();
+        if left.is_empty() {
+            // A repeated Extrude Cut, Revolve Cut or Rib: its tools, counted by the build.
+            let report = match self.bodies.get(&id) {
+                Some(body) => body.mesh.combination,
+                None => self.nested_measures.get(&id)?.combination,
+            };
+            let (cut, of) = report?.copies_cut.filter(|(cut, of)| cut < of)?;
+            let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
+            return Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} change the part")));
+        }
+        let of = left.first()?.of;
+        let cut = of.saturating_sub(left.len() as u32);
+        let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
+        let words: Vec<_> = left.iter().map(|c| {
+            // A copy in an earlier entry's cut: that entry named as the window names it.
+            let reason = match c.lands_on {
+                Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
+                    solid_engine::coinciding_words(&self.entry_name(item, slot), c.measured),
+                _ => c.reason.clone(),
+            };
+            format!("{} {reason}", self.copy_words(item, c.slot))
+        }).collect();
+        Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} cut. {}", words.join(". "))))
+    }
+
+    /// An entry of the row named inside a sentence: the seed by its own name, a copy as
+    /// `copy_words` names it.
+    fn entry_name(&self, item: &Item, slot: u32) -> String {
+        if slot == 0 && !matches!(item.kind, Kind::Hole { .. }) {
+            if let Some(seed) = self.doc.inputs_of(item.id).first() { return seed.name.clone(); }
+        }
+        let words = self.copy_words(item, slot);
+        let words = words.trim_end_matches(',');
+        let mut chars = words.chars();
+        chars.next().map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
+    }
+
+    fn copy_words(&self, item: &Item, slot: u32) -> String {
+        match item.kind {
+            Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
+                let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
+                format!("The copy turned {}°", show_number(step * f64::from(slot)))
+            }
+            Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
+            Kind::Pattern { .. } => format!("Copy {}", slot + 1),
+            Kind::Mirror { .. } => "The mirrored copy".into(),
+            Kind::Hole { sketch: Some(sketch), .. } => {
+                let point = match self.doc.item(sketch).map(|i| &i.kind) {
+                    Some(Kind::Sketch(s)) => s.point_name(slot),
+                    _ => format!("Point {slot}"),
+                };
+                format!("The hole at {point}")
+            }
+            _ => "An entry".into(),
+        }
+    }
+
     pub(super) fn repeat_notice(&self, id: ItemId) -> Option<&'static str> {
         let item = self.doc.item(id)?;
         if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }

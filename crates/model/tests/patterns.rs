@@ -729,15 +729,19 @@ fn a_hole_copy_outside_the_plate_names_its_instance_and_uses_the_copy_budget() {
 }
 
 #[test]
-fn a_hole_copy_in_free_space_cannot_snap_back_along_its_axis() {
+fn a_hole_copy_over_its_seeds_face_is_on_that_face() {
     let mut doc = Document::new();
     let base = add_box(&mut doc, [30., 8., 30.], [0.; 3]);
     let hole = doc.hole(base, 3., Some(2.), solid_engine::FacePick {
         point: [-5., 4., 0.], normal: [0., 1., 0.],
     }).unwrap();
+    // The copy 20 above the seed is over the seed's own face, and so on it (the ruling on
+    // hole3's third review): it begins where its axis meets the face and drills the seed's
+    // hole again, so it removes nothing more (review K of hole3, finding 2), and the pattern,
+    // none of whose copies cuts, has made nothing and says so.
     let row = doc.pattern(hole, linear(Axis::Y, 20., 2)).unwrap();
-    let error = MeshEngine::new().build(&doc.solid_of(row).unwrap()).unwrap_err();
-    assert!(error.message.contains("copy 2"), "{}", error.message);
+    let error = MeshEngine::new().build(&doc.tagged_solid_of(row).unwrap()).unwrap_err();
+    assert_eq!(error.message, "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more");
     // A change to the input can move the seed face. Both lateral entries follow it.
     doc.set_pattern(row, linear(Axis::X, 10., 2));
     doc.set_shape(base, Shape::Box { width: 30., height: 12., depth: 30. });

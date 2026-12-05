@@ -298,3 +298,22 @@ hub cells.
 
 **Left:** a Hole on a bore's inside is refused by design, so it is not in the table. The
 counterbore over a pilot hole is a kept known limit.
+
+**Reviewed a sixth time before its merge** (20:38 to 21:05;
+`../../2026-12-04/review-m-hole3-second-round.md`): clean. N1 repaired in the test and on
+the hidden window (T1 and T4 build 55924.602, as the two holes put by hand). `same_cut`
+only compares copies of one row, which share one drill and seat; the boxes are the
+drills' own, so "apart" proves the cuts are apart; a copy landing wholly in another row's
+hole is left out in true words and comes back when that hole is made smaller. A Circular
+Pattern of 4 across a plate reads "2 of 4 cut", the copy at 270 degrees named against the
+copy at 90. Faults put back: the old `inside_cut`, 14 of 26 and 8 of 39 cells; `same_cut`
+true for any two cuts on one axis, 14 of 26 and 21 of 39; the box test always apart, 8 of
+39. 264 lines of saved parts the same as `main` but for the cover's words. All 34 demos,
+the volumes table, the app's test crate (880) and the model's tests (716) pass. One note:
+a copy 1e-6 mm off the seed's axis is taken as the same cut without being measured (it
+would shave 0.00004 mm3, under the stated 0.0005).
+
+**Merged by the architect on 2026-12-04 at 21:12** (no conflict; it meets `visit5` in four
+files of the window, merged by git). On the merged tree: every target compiled; the
+app's tests, 880 passed, 0 failed. Decision N-104 records the rule. The release check
+runs next on this tree, alone.

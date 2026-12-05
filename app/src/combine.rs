@@ -204,7 +204,9 @@ impl State {
     fn notices(&self, id: ItemId, density: bool) -> Option<String> {
         let item = self.doc.item(id)?;
         let Kind::Combine { mode, inputs, .. } = &item.kind else {
-            return self.repeat_notice(id).map(str::to_owned);
+            let notes: Vec<_> = self.copies_cut(id).map(|(_, words)| words).into_iter()
+                .chain(self.repeat_notice(id).map(str::to_owned)).collect();
+            return (!notes.is_empty()).then(|| notes.join(". "));
         };
         if item.suppressed || self.failures.contains_key(&id) { return None; }
         let report = self.shown_measures(item)?.combination?;
@@ -392,7 +394,15 @@ impl State {
                     } else if let Some(why) = self.exact_given_up(item.id) {
                         format!("{} (not exact: {why})", item.name)
                     } else if let Kind::Hole { spec, diameter, .. } = item.kind {
-                        if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
+                        let cut = self.copies_cut(item.id).map(|(cut, _)| cut);
+                        match (spec == Default::default(), cut) {
+                            (true, None) => item.name.clone(),
+                            (true, Some(cut)) => format!("{} ({cut})", item.name),
+                            (false, None) => format!("{} ({})", item.name, spec.description(diameter)),
+                            (false, Some(cut)) => format!("{} ({}, {cut})", item.name, spec.description(diameter)),
+                        }
+                    } else if let Some((cut, _)) = self.copies_cut(item.id) {
+                        format!("{} ({cut})", item.name)
                     } else {
                         item.name.clone()
                     }) + if item.is_fixed_face_sketch() { " (fixed)" } else { "" },

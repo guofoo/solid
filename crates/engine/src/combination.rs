@@ -13,6 +13,10 @@ pub struct CombinationReport {
     /// A cut that leaves its stock in more pieces than it had: how many there are now
     /// (decision N-093). Counted on the result's outward shells, so a cavity is no piece.
     pub split_pieces: Option<usize>,
+    /// A repeated cut or boss built as copies of its tool (an Extrude Cut, a Revolve Cut, a
+    /// Rib under a pattern or mirror): how many of its tools change material, of how many,
+    /// each counted where the tools before it have already acted (`copy_effects`).
+    pub copies_cut: Option<(u32, u32)>,
 }
 
 impl Solid {
@@ -43,18 +47,22 @@ impl CombinationReport {
             separate_pieces: false,
             ineffective_copy: false,
             split_pieces: None,
+            copies_cut: None,
         }
     }
 }
 
-fn same_volume(a: f64, b: f64, exact: bool) -> bool {
+/// The least change a cut is counted for (mm3): half the 0.001 mm3 the window shows.
+pub(crate) const COUNTED_MM3: f64 = 5e-4;
+
+pub(crate) fn same_volume(a: f64, b: f64, exact: bool) -> bool {
     let scale = a.abs().max(b.abs());
     let rounding = 128. * f64::EPSILON * scale;
     // The B-rep volume integral may be asked for a relative accuracy of 1e-9, so
     // splitting the same surfaces can move it by that much. Accept that noise only
     // below half the 0.001 mm3 the window shows: a real 10 mm3 pocket in a large
     // block is still a change, while a cut in air beside a rounded shell is not.
-    let integral = if exact { (1e-9 * scale).min(5e-4) } else { 0. };
+    let integral = if exact { (1e-9 * scale).min(COUNTED_MM3) } else { 0. };
     (a - b).abs() <= rounding.max(integral)
 }
 
@@ -83,6 +91,19 @@ pub(crate) fn ineffective_by_effects(
         volume = next;
     }
     false
+}
+
+/// How many of a repeat's tools change material, of how many, from each tool's own effect
+/// in tool order (the same test as [`ineffective_by_effects`]).
+pub(crate) fn copies_cut(solid: &Solid, mode: BoolMode, mut volume: f64, effects: &[f64]) -> (u32, u32) {
+    let (mut cut, mut of) = (0, 0);
+    for (_, effect) in solid.feature_copy_tools().zip(effects) {
+        let next = if mode == BoolMode::Union { volume + effect } else { volume - effect };
+        of += 1;
+        if !same_volume(volume, next, true) { cut += 1; }
+        volume = next;
+    }
+    (cut, of)
 }
 
 /// Two boxes that may share a point, with `margin` to spare (mm).

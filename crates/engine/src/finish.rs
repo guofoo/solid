@@ -71,6 +71,14 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
     remembered_entry(faces,p,n).map(|(_,hit)|hit)
 }
 
+/// Every crossing of the line through `p` along `n` with the mesh, for `hole_copies::begins`.
+pub(super) fn line_hits(mesh: &TriMesh, p: P3, n: P3) -> Vec<(f64, FacePick)> {
+    crate::hole_copies::triangle_hits(mesh.triangles.iter().map(|tri| tri.map(|i| {
+        let v = mesh.vertices[i as usize];
+        [v.x, v.y, v.z]
+    })), p, n)
+}
+
 /// Where the line through `p` along `-n` first enters the mesh coming from far out on the
 /// `n` side: the outward-facing hit furthest along `n`.
 pub(super) fn axis_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
@@ -134,7 +142,7 @@ impl DrillLocations {
     }
 }
 
-fn copy_misses(index: usize) -> BuildError {
+pub(crate) fn copy_misses(index: usize) -> BuildError {
     BuildError::new(format!(
         "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
         index + 1

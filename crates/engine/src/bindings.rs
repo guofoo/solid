@@ -43,6 +43,10 @@ pub(crate) struct Bindings {
     pub hole_command_input: Option<Arc<Mesh>>,
     // Point ids of the sketch holes resolved last, for their feature's tag.
     sketch_hole_points: Option<Vec<u32>>,
+    /// Entries of Hole rows left out because they have nothing to cut (`hole_copies`).
+    pub left_out: Vec<crate::LeftOutCopy>,
+    // The Hole row tagged next is Up to Next: its entries land with their depths.
+    to_next: bool,
 }
 
 // A round or bevel trims the boundary and inherits its two supporting faces.
@@ -558,6 +562,7 @@ impl Bindings {
         stop: &dyn Fn() -> bool,
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
+        let mut land_row = false;
         match s {
             Solid::OnPlane(on) => *s = self.prepare_plane_projection(on, hints, stop, build)?,
             Solid::OnFace(on) => {
@@ -596,9 +601,11 @@ impl Bindings {
                 }
             }
             Solid::HoleToNext(hole) => {
+                self.to_next = true;
                 self.prepare(hole, hints, stop, build)?;
+                self.to_next = false;
                 let mut hole = std::mem::replace(hole.as_mut(), Solid::Invalid("Missing hole.".into()));
-                hole_to_next(&mut hole, "Hole", stop, build)?;
+                self.left_out.extend(hole_to_next(&mut hole, "Hole", stop, build)?);
                 *s = hole;
             }
             Solid::RadialHole(hole) => {
@@ -624,6 +631,8 @@ impl Bindings {
                 *s = solid;
             }
             Solid::Tagged { tag, solid } => {
+                // Up to Next lands its entries when it finds their depths (`hole_to_next`).
+                let to_next = std::mem::take(&mut self.to_next);
                 let referenced_sketch = match solid.as_ref() {
                     Solid::OnFace(on) => on.references.is_some(),
                     Solid::OnPlane(on) => on.references.is_some(),
@@ -664,6 +673,7 @@ impl Bindings {
                     tag.set_face_hit(None);
                     tag.picks.clear();
                 }
+                land_row = !to_next && matches!(**solid, Solid::Holes { .. });
             }
             Solid::ExtrudeUntil { stock, tool, mode, end } => {
                 self.prepare(stock, hints, stop, build)?;
@@ -694,7 +704,7 @@ impl Bindings {
                 )?;
             }
             Solid::DeferredRepeat { solid, repeat, owner } => {
-                let radial_next = !repeat.whole_body && is_radial_next(solid);
+                let to_next = !repeat.whole_body && is_next(solid);
                 self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
@@ -769,10 +779,13 @@ impl Bindings {
                 };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
                 *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
-                if radial_next {
-                    // A copy can meet a different wall or the keyway instead of
-                    // the bore. Each copied drill must find and verify its own gap.
-                    hole_to_next(s, "Hole", stop, build)?;
+                // Every copied drill lands on the part by itself (`hole_copies`): a copy can
+                // meet a different wall, the keyway or an existing hole instead of what its
+                // seed met. Up to Next also finds and verifies each copy's own gap.
+                if to_next {
+                    self.left_out.extend(hole_to_next(s, "Hole", stop, build)?);
+                } else {
+                    self.left_out.extend(land(s, false, stop, build)?);
                 }
             }
             Solid::Boolean { a, tools, .. } => {
@@ -791,6 +804,9 @@ impl Bindings {
             | Solid::Pattern { solid, .. }
             | Solid::Mirror { solid, .. } => self.prepare(solid, hints, stop, build)?,
             _ => {}
+        }
+        if land_row {
+            self.left_out.extend(land(s, false, stop, build)?);
         }
         Ok(())
     }
@@ -941,16 +957,342 @@ impl Bindings {
     }
 }
 
+/// The Hole row under `s`'s tags and placements, if `s` is one.
+fn row(mut s: &Solid) -> Option<&Solid> {
+    loop {
+        match s {
+            Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } => s = solid,
+            Solid::Holes { .. } => return Some(s),
+            _ => return None,
+        }
+    }
+}
+
+/// Land each entry of the Hole row `s` on its exact stock (`crate::hole_copies`, the one
+/// place that decides it): an entry that has nothing to cut is taken out of the row, with its
+/// words, and the others are built. Up to Next also finds each entry's depth and checks the
+/// exact result, as a cut's Up to Next is checked (N-082). A row of one entry that has nothing
+/// to cut, or a row none of whose entries cuts, fails with the first entry's words.
+fn land(
+    s: &mut Solid,
+    to_next: bool,
+    stop: &dyn Fn() -> bool,
+    build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
+) -> Result<Vec<crate::LeftOutCopy>, BuildError> {
+    let mut tag: Option<&mut NodeTag> = None;
+    let mut node = &mut *s;
+    loop {
+        match node {
+            Solid::Tagged { tag: t, solid } => { tag = Some(t); node = &mut **solid; }
+            Solid::Placed { solid, .. } => node = &mut **solid,
+            _ => break,
+        }
+    }
+    let Solid::Holes { solid: stock, shape, diameter, depth, picks, seed, ends, .. } = node else { return Ok(Vec::new()) };
+    let label = tag.as_ref().map_or_else(|| "Hole".to_owned(), |t| t.label.clone());
+    let refuse = |e: BuildError| if matches!(e.kind, crate::BuildErrorKind::Cancelled) { e } else { BuildError::about_feature(&label, e.message) };
+    let mesh = if to_next {
+        build(stock, ResolveInput::ExtrusionNext)?
+            .ok_or_else(|| BuildError::about_feature(&label, "Up to Next needs an exact body."))?
+    } else {
+        match build(stock, ResolveInput::Exact) {
+            Ok(Some(mesh)) if mesh.exact => mesh,
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            // Without the exact stock the entries are built as they are.
+            _ => return Ok(Vec::new()),
+        }
+    };
+    let along = seed.is_none();
+    let radius = *diameter / 2.;
+    let window = crate::hole_copies::window(along);
+    let count = picks.len();
+    let mut keep = vec![true; count];
+    let mut found: Vec<Option<f64>> = vec![None; count];
+    let mut words: Vec<(usize, crate::LeftOutKind, String)> = Vec::new();
+    // Each entry left out as lying in an earlier entry's cut, and that entry.
+    let mut lands_on: Vec<(usize, usize)> = Vec::new();
+    let mut check = crate::extrusion_end::DrillCheck::default();
+    // The stock's exact volume, for measuring a copy's cut (Up to Next's stock is built for
+    // its depths, and is measured again only when a copy needs it).
+    let mut stock_volume = (!to_next).then_some(mesh.volume);
+    // A Hole on a flat face: every entry begins where its seed begins, moved with the
+    // pattern (the seed's own face found as a single Hole finds it, then the same offset for
+    // each copy), and `hole_copies::begins` says what is there, as the build asks it.
+    let (shift, seed_face) = match *seed {
+        Some(s) => match mesh.hole_entry(s) {
+            Some((_, entry)) => (dot(sub(entry.point, s.point), crate::finish::normal(s)?), Some(entry)),
+            // The seed has no face: the build says so in its own words.
+            None => return Ok(Vec::new()),
+        },
+        None => (0., None),
+    };
+    let seated = !matches!(shape, crate::HoleShape::Straight);
+    let seat = match *shape {
+        crate::HoleShape::Counterbore { diameter, .. } | crate::HoleShape::Countersink { diameter, .. } => diameter / 2.,
+        crate::HoleShape::Straight => radius,
+    };
+    use crate::hole_copies::{words as said, Landing};
+    // Where each kept entry's cut begins and how far it goes, for telling a later entry whose
+    // cut lies inside an earlier one's (below).
+    let mut extents: Vec<Option<crate::hole_copies::CutExtent>> = vec![None; count];
+    // Up to Next: how far the first entry's drill reached, from where it begins: the seed's
+    // hole, taken to a copy's place, is that drill moved there.
+    let mut seed_reach: Option<f64> = None;
+    for (i, &at) in picks.iter().enumerate() {
+        crate::mesh_engine::check_cancelled(stop)?;
+        let drill = crate::finish::normal(at)?.map(|v| -v);
+        let normal = drill.map(|v| -v);
+        let begin: crate::P3 = std::array::from_fn(|k| at.point[k] + shift * normal[k]);
+        // Where the drill meets the part: along its axis from outside, or at its beginning.
+        let (start, lift, on_face) = if along {
+            let start = crate::sketch_holes::first_entry(&mesh, at.point, drill).map(|hit| hit.point);
+            let lift = start.map(|s| dot(sub(at.point, s), normal));
+            // On its face, or under material that the drill reaches from above (N-083): its
+            // drill enters material at once and cuts. Otherwise it begins at its stored point.
+            (start, lift, lift.is_some_and(|l| l <= window))
+        } else {
+            match crate::hole_copies::begins(crate::hole_copies::line_hits(&mesh, begin, normal), normal, seed_face) {
+                crate::hole_copies::Begins::OnFace(face) => (Some(face.point), Some(0.), true),
+                // In the air over a lower face, a pocket, a hole or off the part: it begins
+                // there, and what it cuts is measured below.
+                crate::hole_copies::Begins::InAir => (Some(begin), None, false),
+                // A row of one says so in its own words when it is built.
+                crate::hole_copies::Begins::InMaterial if count == 1 && !to_next => continue,
+                // Left out, with the reason it has: a drill begun there that would remove
+                // nothing (it lands in a hole that is already there) says so; one that would
+                // cut begins inside the part.
+                crate::hole_copies::Begins::InMaterial => {
+                    keep[i] = false;
+                    let length = if to_next { None } else { *depth };
+                    let off = crate::hole_copies::off_part(&mesh, begin, drill, radius, length);
+                    let removes = off || removes_on(stock, &mut stock_volume, crate::hole_copies::drill_solid(&mesh, begin, drill, radius, length), build)?
+                        .unwrap_or(true);
+                    let (kind, reason) = if removes {
+                        said(Landing::Inside { under: crate::hole_copies::face_over(&mesh, begin, normal) })
+                    } else {
+                        said(Landing::InOpening { wall: crate::hole_copies::wall_around(&mesh, begin, drill, radius), measured: true })
+                    };
+                    words.push((i, kind, reason));
+                    continue;
+                }
+            }
+        };
+        // Where its cut begins: on its face, or (in the air, or found along its axis farther
+        // than its face) where it was put.
+        let from = if on_face { start.unwrap_or(begin) } else { begin };
+        let extent = |length: Option<f64>| Some(crate::hole_copies::CutExtent { from, drill, length });
+        // A row of one is drilled as before, with its own words for a drill that misses.
+        if !to_next && (count == 1 || on_face) {
+            extents[i] = extent(*depth);
+            continue;
+        }
+        // A seat needs the face it was put on: a counterbore or countersink in the air is left
+        // out, said as off the part when it is.
+        if seated && !on_face {
+            let off = crate::hole_copies::off_part(&mesh, begin, drill, radius, if to_next { None } else { *depth });
+            let (kind, reason) = if off { said(Landing::OffPart) } else {
+                said(Landing::Seat(crate::hole_copies::seat_on_face(&mesh, begin, normal, radius, seat, seed_face)))
+            };
+            keep[i] = false;
+            words.push((i, kind, reason));
+            continue;
+        }
+        // Blind or Through All, or Up to Next in the air (a flat-face copy over a lower face,
+        // a pocket or a hole): the cut it would make, measured on the stock with the drill
+        // that cuts, from where it begins (Up to Next: as far as Through All goes).
+        let length = if to_next { None } else { *depth };
+        let off = crate::hole_copies::off_part(&mesh, begin, drill, radius, length);
+        let removes = if off { Some(false) } else if to_next && (on_face || along && start.is_some()) { None } else {
+            // Not measured: the copy is built, and the build says what it removed.
+            removes_on(stock, &mut stock_volume, crate::hole_copies::drill_solid(&mesh, begin, drill, radius, length), build)?
+        };
+        if removes == Some(false) {
+            let (kind, reason) = if off { said(Landing::OffPart) } else {
+                said(Landing::InOpening { wall: crate::hole_copies::wall_around(&mesh, begin, drill, radius), measured: true })
+            };
+            keep[i] = false;
+            words.push((i, kind, reason));
+            continue;
+        }
+        if !to_next {
+            extents[i] = extent(*depth);
+            continue;
+        }
+        let Some(s) = start else {
+            if count == 1 { return Err(BuildError::about_feature(&label, "The hole axis no longer meets the body.")); }
+            // Measured above: it would cut, but its axis meets no face (it is over a hole
+            // narrower than the drill), so Up to Next has nothing to start from (a known limit).
+            keep[i] = false;
+            let (kind, reason) = said(Landing::NoWall);
+            words.push((i, kind, reason));
+            continue;
+        };
+        match crate::extrusion_end::drill_next_depth(&mesh, s, drill, radius, stop, &mut check) {
+            // `cutters_at` begins a drill found along its axis at its stored point when no
+            // face is there: its end is measured from there. A flat-face entry's depth is
+            // from its beginning, on its face or in the air.
+            Ok(depth) => {
+                let reach = if along && !on_face { depth + lift.unwrap_or(0.) } else { depth };
+                found[i] = Some(reach);
+                extents[i] = extent(Some(reach));
+                if i == 0 { seed_reach = Some(reach + dot(sub(begin, from), normal)); }
+            }
+            // (d): this drill goes through the part.
+            Err(e) if e.message == crate::extrusion_end::NO_VOID && count > 1 => {
+                keep[i] = false;
+                let off = crate::hole_copies::off_part(&mesh, begin, drill, radius, None);
+                let (kind, reason) = if off { said(Landing::OffPart) } else if along && !on_face {
+                    // Begun where it was put, over an opening: the seed's hole taken there is
+                    // the seed's drill moved, as far as the seed's reached. Measured: if it
+                    // removes nothing, the copy is in an opening already there; otherwise it
+                    // drills material and finds no void.
+                    let cutter = crate::hole_copies::drill_solid(&mesh, begin, drill, radius, seed_reach);
+                    match removes_on(stock, &mut stock_volume, cutter, build)? {
+                        Some(false) => said(Landing::InOpening { wall: crate::hole_copies::wall_around(&mesh, begin, drill, radius), measured: true }),
+                        _ => said(Landing::NoGap),
+                    }
+                } else { said(Landing::NoGap) };
+                words.push((i, kind, reason));
+            }
+            // It would cut, but where its Up to Next stops cannot be told (a profile that
+            // meets a wall again before it clears the first): left out and said, so that
+            // it does not fail the copies that cut.
+            Err(e) if count > 1 && !matches!(e.kind, crate::BuildErrorKind::Cancelled) => {
+                keep[i] = false;
+                let (kind, reason) = said(Landing::Unresolved(&e.message));
+                words.push((i, kind, reason));
+            }
+            Err(e) => return Err(refuse(e)),
+        }
+    }
+    // The entries in their order, each cut from the body as it stands after the entries before
+    // it: one whose cut removes nothing more is left out and not counted, so that it is the later
+    // one (partly overlapping copies both cut). The same cut as an earlier entry's (`same_cut`)
+    // is known without measuring; a cut whose box meets no earlier cut's removes what it removes
+    // from the stock; any other is measured on the exact body, against the earlier cuts it
+    // meets (the others cannot change what it removes).
+    let recess = shape.recess(*diameter, None).ok().flatten();
+    let widest = recess.map_or(radius, |r| r.mouth.max(r.bottom).max(radius));
+    let mut cuts: Vec<(usize, crate::hole_copies::CutExtent, ([f64; 3], [f64; 3]))> = Vec::new();
+    for later in 0..count {
+        let Some(this) = extents[later].filter(|_| keep[later]) else { continue };
+        let this_box = crate::hole_copies::cut_box(&mesh, this, widest);
+        let (on, measured) = if let Some(&(j, _, _)) = cuts.iter().find(|(_, e, _)| crate::hole_copies::same_cut(*e, this)) {
+            (Some(Some(j)), false)
+        } else {
+            let near: Vec<usize> = cuts.iter().filter(|(_, _, b)| crate::combination::boxes_meet(*b, this_box, 1e-9)).map(|(j, _, _)| *j).collect();
+            if near.is_empty() { (None, false) } else {
+                let solids = |set: &[usize]| set.iter().flat_map(|&j| crate::hole_copies::cut_solids(&mesh, extents[j].expect("a kept cut"), radius, recess)).collect::<Vec<_>>();
+                let mut volume = |tools: Vec<Solid>| -> Result<Option<f64>, BuildError> {
+                    let cut = Solid::Boolean { mode: crate::BoolMode::Difference, a: stock.clone(), tools };
+                    match build(&cut, ResolveInput::Exact) {
+                        Ok(Some(m)) if m.exact => Ok(Some(m.volume)),
+                        Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+                        _ => Ok(None),
+                    }
+                };
+                let nothing_more = |volume: &mut dyn FnMut(Vec<Solid>) -> Result<Option<f64>, BuildError>, set: &[usize]| -> Result<bool, BuildError> {
+                    let before = volume(solids(set))?;
+                    let mut with = solids(set);
+                    with.extend(crate::hole_copies::cut_solids(&mesh, this, radius, recess));
+                    let after = volume(with)?;
+                    // Not measured: it is built, and the build says what it removed.
+                    Ok(matches!((before, after), (Some(b), Some(a)) if crate::combination::same_volume(b, a, true)))
+                };
+                if nothing_more(&mut volume, &near)? {
+                    // Which earlier cut it lies in: the one it meets, or the first that holds it alone.
+                    let mut named = None;
+                    if near.len() == 1 { named = Some(near[0]); } else {
+                        for &j in &near { if nothing_more(&mut volume, &[j])? { named = Some(j); break; } }
+                    }
+                    (Some(named), true)
+                } else { (None, true) }
+            }
+        };
+        match on {
+            None => cuts.push((later, this, this_box)),
+            Some(earlier) => {
+                keep[later] = false;
+                let with = earlier.map(|e| if e == 0 { label.clone() } else { format!("Hole copy {}", e + 1) });
+                let (kind, reason) = said(Landing::Coincides { with: with.as_deref(), measured });
+                words.push((later, kind, reason));
+                if let Some(e) = earlier { lands_on.push((later, e)); }
+            }
+        }
+    }
+    words.sort_by_key(|(i, _, _)| *i);
+    if let Some((_, _, reason)) = words.first().filter(|_| keep.iter().all(|k| !k)) {
+        let what = if count == 1 { format!("the drill {reason}") } else { format!("no entry cuts: the first {reason}") };
+        return Err(BuildError::about_feature(&label, what));
+    }
+    let owners: Vec<_> = (0..count).map(|i| tag.as_ref().map_or((0, i as u32), |t| t.entry_owner(i))).collect();
+    // A repeater that made nothing has failed (the coordinator's ruling on finding 6): when
+    // none of the copies it adds (its slots other than 0) cuts, it fails with the true reason
+    // and passes its body on, as a failed row does. Its seed does not count as its copy.
+    let hole = tag.as_ref().map_or(0, |t| t.item);
+    let repeaters: std::collections::BTreeSet<u64> = owners.iter().map(|(o, _)| *o).filter(|o| *o != hole).collect();
+    for repeater in repeaters {
+        let copies: Vec<usize> = (0..count).filter(|&i| owners[i].0 == repeater && owners[i].1 != 0).collect();
+        if copies.is_empty() || copies.iter().any(|&i| keep[i]) { continue; }
+        let (i, _, reason) = words.iter().find(|(i, _, _)| copies.contains(i)).expect("a copy left out has its words");
+        let what = if copies.len() == 1 { "its copy".to_owned() } else { format!("none of its {} copies cuts: the first", copies.len()) };
+        // The old words name the entry ("Hole copy N"), which the row's tests and demos read.
+        return Err(BuildError::new(format!("makes nothing: {what}, Hole copy {}, {reason}", i + 1)));
+    }
+    let mut left = Vec::with_capacity(words.len());
+    for (i, kind, reason) in words {
+        let (owner, slot) = owners[i];
+        let of = owners.iter().filter(|(o, _)| *o == owner).count() as u32;
+        let on = lands_on.iter().find(|(l, _)| *l == i).map(|&(_, e)| owners[e]);
+        let measured = reason.ends_with(crate::hole_copies::NOTHING);
+        left.push(crate::LeftOutCopy { owner, slot, of, hole: tag.as_ref().map_or(0, |t| t.item), reason, kind, lands_on: on, measured });
+    }
+    let retain = |list: &mut Vec<FacePick>| { let mut k = keep.iter(); list.retain(|_| *k.next().unwrap()); };
+    retain(picks);
+    if ends.len() == count { let mut k = keep.iter(); ends.retain(|_| *k.next().unwrap()); }
+    if to_next { *ends = found.iter().zip(&keep).filter(|(_, k)| **k).filter_map(|(f, _)| *f).collect(); }
+    if let Some(t) = tag { t.retain_entries(&keep); }
+    if to_next {
+        let output = build(s, ResolveInput::Exact)?
+            .ok_or_else(|| BuildError::about_feature(&label, "The exact build could not verify the Up to Next hole."))?;
+        check.check(&mesh, &output, stop).map_err(refuse)?;
+    }
+    Ok(left)
+}
+
+/// Whether `cutter`, cut from `stock` on the exact kernel, removes anything (`None`: it could
+/// not be measured). `stock_volume` is the stock's exact volume, found the first time it is
+/// needed.
+fn removes_on(
+    stock: &Solid,
+    stock_volume: &mut Option<f64>,
+    cutter: Solid,
+    build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
+) -> Result<Option<bool>, BuildError> {
+    if stock_volume.is_none() {
+        *stock_volume = match build(stock, ResolveInput::Exact) {
+            Ok(Some(m)) if m.exact => Some(m.volume),
+            Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => return Err(e),
+            _ => Some(f64::NAN),
+        };
+    }
+    let cut = Solid::Boolean { mode: crate::BoolMode::Difference, a: Box::new(stock.clone()), tools: vec![cutter] };
+    match build(&cut, ResolveInput::Exact) {
+        Ok(Some(after)) if after.exact && stock_volume.is_some_and(f64::is_finite) =>
+            Ok(Some(!crate::combination::same_volume(stock_volume.unwrap_or_default(), after.volume, true))),
+        Err(e) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(e),
+        _ => Ok(None),
+    }
+}
+
 // Walk the feature being repeated, without looking through a whole-body
-// copy or into the stock of a different feature.
-fn is_radial_next(mut seed: &Solid) -> bool {
-    let mut to_next = false;
+// copy or into the stock of a different feature: whether it is a Hole Up to Next.
+fn is_next(mut seed: &Solid) -> bool {
     loop {
         match seed {
             Solid::Tagged { solid, .. } | Solid::Placed { solid, .. } => seed = solid,
             Solid::DeferredRepeat { solid, repeat, .. } if !repeat.whole_body => seed = solid,
-            Solid::HoleToNext(solid) => { to_next = true; seed = solid; }
-            Solid::RadialHole(_) => return to_next,
+            Solid::HoleToNext(_) => return true,
             _ => return false,
         }
     }
@@ -963,8 +1305,9 @@ fn hole_to_next(
     label: &str,
     stop: &dyn Fn() -> bool,
     build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
-) -> Result<(), BuildError> {
+) -> Result<Vec<crate::LeftOutCopy>, BuildError> {
     let refuse = |e: BuildError| if matches!(e.kind, crate::BuildErrorKind::Cancelled) { e } else { BuildError::about_feature(label, e.message) };
+    if row(s).is_some() { return land(s, true, stop, build); }
     match s {
         Solid::Tagged { tag, solid } => hole_to_next(solid, &tag.label.clone(), stop, build),
         Solid::Placed { solid, .. } => hole_to_next(solid, label, stop, build),
@@ -978,26 +1321,8 @@ fn hole_to_next(
             *depth = Some(crate::extrusion_end::drill_next_depth(&mesh, start.point, drill, *diameter / 2., stop, &mut check).map_err(refuse)?);
             let output = build(s, ResolveInput::Exact)?
                 .ok_or_else(|| BuildError::about_feature(label, "The exact build could not verify the Up to Next hole."))?;
-            check.check(&mesh, &output, stop).map_err(refuse)
-        }
-        Solid::Holes { solid, diameter, picks, seed, ends, .. } => {
-            let mesh = build(solid, ResolveInput::ExtrusionNext)?
-                .ok_or_else(|| BuildError::about_feature(label, "Up to Next needs an exact body."))?;
-            let mut found = Vec::with_capacity(picks.len());
-            let mut check = crate::extrusion_end::DrillCheck::default();
-            for &at in picks.iter() {
-                let drill = crate::finish::normal(at)?.map(|v| -v);
-                let start = if seed.is_none() {
-                    crate::sketch_holes::first_entry(&mesh, at.point, drill).map(|hit| hit.point)
-                } else {
-                    mesh.hole_entry(at).map(|(_, entry)| entry.point)
-                }.ok_or_else(|| BuildError::about_feature(label, "The hole axis no longer meets the body."))?;
-                found.push(crate::extrusion_end::drill_next_depth(&mesh, start, drill, *diameter / 2., stop, &mut check).map_err(refuse)?);
-            }
-            *ends = found;
-            let output = build(s, ResolveInput::Exact)?
-                .ok_or_else(|| BuildError::about_feature(label, "The exact build could not verify the Up to Next hole."))?;
-            check.check(&mesh, &output, stop).map_err(refuse)
+            check.check(&mesh, &output, stop).map_err(refuse)?;
+            Ok(Vec::new())
         }
         _ => Err(BuildError::about_feature(label, "Up to Next is for a Hole.")),
     }

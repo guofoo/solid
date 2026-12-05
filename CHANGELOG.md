@@ -313,6 +313,139 @@ check and one more hour of the reviewer.
   reader's toggle, a list entry chosen with the field still focused). A value typed while a
   build answers is still what is saved when nothing changed its field's meaning.
 
+**A repeated Hole whose copy has nothing to cut: the others are built, and the row says which**
+
+- A Circular Pattern of 4 of a Hole Up to Next on a hub, with one copy landing on a set screw
+  that is already there, is now built. The designer's sheave reads "Circular Pattern 1 (3 of 4
+  cut)" in the list, and the panel and the status say "3 of 4 copies cut. The copy turned 270°
+  lands in the wall of Hole 2 and removes nothing". It failed whole, with "Up to Next finds no
+  void", because the copy's drill went on through the existing hole and the bore and met the
+  hub's far wall, which it then went through.
+- This holds for every Hole (simple or tapped; Blind, Through All, Up to Next; on a flat
+  face, on a round face or at sketch points) repeated by a Linear or Circular Pattern or a
+  Mirror, and for a Hole at the points of a sketch: a copy wholly in a hole that is there, or
+  off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
+  copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
+  When the part changes so that the copy has something to cut, it cuts.
+- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
+  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
+  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
+  five with one off the plate builds four and says so, where it failed whole.
+- A copy is its seed's drill moved: it begins where the seed's begins, moved with the
+  pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
+  Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
+  floor to the bore; over a smaller hole a copy enlarges it. Before, such a Blind copy was
+  drilled from the far wall it met, the wrong place, with nothing said; after review L an Up
+  to Next copy over a pocket was left out though it had something to remove.
+- Whether a copy has something to remove is measured, not guessed: one that begins on a face
+  cuts; one that does not is cut from the part on the exact body and its volume compared. Its
+  words say which of three it is: in an opening (the wall named), off the part, or no void to
+  stop in.
+- A repeated Extrude Cut or Revolve Cut says how many of its copies change the part on its
+  row and panel ("2 of 3 cut"), counted by the build on the exact body.
+
+**A repeated Hole on a flat face: a copy over a lower step, a pocket or a hole is drilled from the seed's level**
+
+- A Hole on a plate's top face under a Linear Pattern of 3 at 20, whose third copy lands over
+  a step 2 mm lower, now builds all three. The third copy begins where the seed begins, at the
+  top face's level, in the air, and drills what is left of its depth below the step: Blind 6
+  over a step 1 mm lower removes 5 deep, over one 4 mm lower 2 deep; Through All goes
+  through; Up to Next drills from the first material it meets to the first void. The row
+  failed whole with "Hole copy 3 does not land on the part", which was untrue, and the copy on
+  the face was not built either; over a step more than 2 mm lower the copy was left out "only
+  in part" though it would cut.
+- The same for a copy over a pocket, over a hole narrower than the drill (it enlarges it) and
+  half over the plate's edge, under a Linear or Circular Pattern, a Mirror and the points of a
+  sketch, for a simple, counterbored or tapped Hole. A copy wholly in a wider hole is left out
+  ("lands in the wall of Cylinder 1 ... and removes nothing"), one off the plate as before.
+- A copy under a face higher than the seed's would begin inside the part: it is left out with
+  "begins inside the part, under a face higher than the seed's, where a drill cannot begin".
+- A counterbore or countersink needs a whole seat: a copy that is not on a face is left out
+  with "is over a lower face or an opening, with no face at the seed's level for its
+  counterbore or countersink to seat on".
+- A Hole at several points of a sketch, one of which is not over the part: that point is left
+  out and said when its drill removes nothing ("lands off the part"), and drilled from where
+  it was put when it would cut (its rim takes the plate's side, or it is over a narrower
+  hole). The Hole failed whole with "Point 3 of Sketch 1 is not over the part: its axis misses
+  it". A Hole of one such point still says that.
+- A copy that lies under or over its seed's own face is on that face: it begins where its
+  axis meets the face and its depth is measured from there, as the seed's is. On a plate
+  turned by a hair (0.00001 to 1 degree), each copy of a Linear or Circular Pattern or a Mirror
+  lies a little under or over the top face and is drilled 6 deep from it; the row failed with
+  "makes nothing: ... begins inside the part". Which face is the seed's is decided by what it
+  is (its plane, and so also a piece of it a slot divides off), not by how far the copy is
+  from it.
+- Two rules, by design: a Hole at the points of a sketch drills each hole from the surface
+  its point is over (N-083), while a pattern's or mirror's copy is the seed's hole moved, its
+  depth measured from the seed's level; so over a step 1 mm lower, Blind 6 is 6 deep at a
+  point of a sketch and 5 deep in material for a copy.
+- A copy left out is given the reason it has: one whose drill would remove nothing says so
+  first, and one that would cut from inside the part names the face over it along its axis
+  ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
+  countersunk holes across the top of the plate they are in: each copy stands on a hole that
+  is there, facing up, and its drill would go up into the air beside the corner boss. The row
+  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
+  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
+  the seed's".
+- A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
+  mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
+  Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
+  0.0005 mm3, measured with the drill that cuts)".
+- A Revolve Cut under a Linear Pattern with a groove past the shaft's end reads "(2 of 3 cut)",
+  now tested with the volume by hand, as an Extrude Cut's count is.
+
+**A repeated Hole says the true reason for each copy, and a copy on another counts once**
+
+- The designer's sheave (a Circular Pattern of 4 of Hole 3, Up to Next) reads "Circular
+  Pattern 1 (3 of 4 cut)", 53772.33 mm3, as before, and the panel now says "3 of 4 copies
+  cut. The copy turned 270° lands in Hole 2, an opening already there, and removes nothing
+  (under 0.0005 mm3, measured with the drill that cuts)". It said the copy "finds no void to
+  stop in", which was not true: the copy is Hole 2's twin, and Hole 3 taken there (as deep as
+  Hole 3 reached) is measured on the exact body and removes nothing. "Finds no void to stop
+  in" is now said only of a copy that drills into material and reaches no gap.
+- The reason a copy is left out is chosen in one place, from what was measured of it: in an
+  opening that is there (the Hole or cut named), off the part, inside the part under a face
+  (named), its seat not whole, Up to Next with no void or no wall to start from, or on an
+  earlier copy. Every cell of the tables now asserts the whole sentence.
+- A copy that lands where the seed or an earlier copy of the same row has already cut removes
+  nothing more and is not counted. A Linear Pattern of 3 along X by 2 along Y at 12 of a
+  Hole through a plate 100 x 10 x 60 drills three bores (59623.009 mm3), and now reads
+  "Linear Pattern 1 (3 of 6 cut)", the panel naming each copy of the second row and the one
+  under it ("The copy in row 2, column 2, lands where the copy in row 1, column 2 has already
+  cut, and removes nothing more"); it read "Linear Pattern 1" and said nothing. The seed is
+  one of the six, as in every row's count. The later copy is the one left out; two copies that
+  only partly overlap both cut and are both counted.
+- Whether a copy removes anything more is decided by the cut it would make: the copies are
+  taken in their order, each cut from the body as it stands after the ones before it, measured
+  on the exact body (the same cut at the same place, the same way and no deeper, is known
+  without measuring). A Hole on a channel's floor mirrored or turned onto its ceiling is now
+  drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
+  Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
+  wall onto the opposite wall.
+- So a repeater all of whose copies land on what is already cut has made nothing, and says so
+  as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
+  plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
+  and a Mirror of a Hole Through All across a hub onto the Hole's own line fail with
+  "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes
+  nothing more", and pass on the Hole's body. A Circular Pattern of 4 of a Hole Through All
+  across a hub reads "2 of 4 cut": the copies at 180 and 270 drill the lines of the seed and
+  of the copy at 90 again.
+- A counterbore patterned across a slot is left out with "would have a seat that is not
+  whole: part of its counterbore or countersink is on the face at the seed's level and part is
+  over an opening, a lower face or past the part's edge"; it said "no face at the seed's
+  level", though half its seat is on the face. Where its whole seat is on the face but its
+  axis is over a narrower hole, it says so, and that it is a known limit.
+
+**What you type is answered, and Hole pressed first works rolled back**
+
+- Letters typed into a field while the part is still building ("abc" in a Hole's Diameter just
+  after its From end was changed) are answered in words about what was typed: "\"abc\" is
+  not a number", followed by what the build then reports. The answer was replaced by the
+  Hole's failure when the build of the earlier change reported.
+- Hole pressed first with a part's row selected, or while rolled back, asks for the face
+  ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
+  with "Hole needs a selected flat or cylindrical face".
+
 **Known problems**
 
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
@@ -334,6 +467,22 @@ check and one more hour of the reviewer.
   reproduced: the designer's part (`sheave-built.solid`) is not among the session's parts.
   Nothing in Measure was changed.
 - The question on closing with unsaved changes does not name the document yet.
+- Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
+  before it clears the first (over a smaller hole on a hub, its words quote why), and an Up to
+  Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:
+  "Up to Next has no wall to start from"). A Mirror with only such a copy says it "makes
+  nothing", which is not the whole truth.
+- Not in the table: a copy partly over a hole beside its axis, on a thin wall, or with only its
+  rim in material (checked by the reviewer by hand).
+- A counterbored or countersunk copy whose whole seat is on the face but whose axis is over a
+  narrower hole is left out (said so, as a known limit), though it would cut.
+- Two points of a sketch at one place are one point (review F, finding 5): a Hole at them
+  drills one hole and says nothing of the second point.
+- A Hole of one entry that lands in an existing hole keeps its old words ("the drill centre
+  misses its cylindrical face", "Up to Next finds no void").
+- A 0.5 mm Hole through a cylinder of radius 1000 still builds approximate where the same Cut
+  is exact (review J2, N2): not looked into.
+- A Hole that leaves the part in two pieces says nothing; a cut does.
 - A part with two bores that cross, or with a chamfer or a fillet that another cut
   interrupts, is written to one decimal (two before): the kernel's own measure of such a
   body is off in the third. Plain bores, turned parts and plates keep three.

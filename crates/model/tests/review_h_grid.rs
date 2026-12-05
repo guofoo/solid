@@ -59,9 +59,12 @@ fn review_h_grid_counts_and_refusals() {
         assert_eq!(doc.to_json(), before, "{label} changed the document");
     }
     // copies that leave the part: rows at z = -18, 2, 22, 42 (the last is off the plate).
+    // Since v0.34.1 (by-hand 8, finding 6, and the ruling on it): the five copies off the plate
+    // are left out and said, and the fifteen that cut are built.
     assert!(doc.set_pattern(row, grid(Some(Axis::X), 14., 5, Axis::Z, 20., 4)));
-    let error = build(&doc, row).unwrap_err();
-    assert!(error.starts_with("Hole copy 16 does not land on the part."), "{error}");
+    let mesh = build(&doc, row).unwrap();
+    assert!((mesh.volume - (60000. - 15. * BORE)).abs() < 1e-3, "{}", mesh.volume);
+    assert_eq!(mesh.left_out.iter().filter(|c| c.owner == row && c.kind == solid_engine::LeftOutKind::OffPart).count(), 5);
 }
 
 #[test]
@@ -80,7 +83,19 @@ fn review_h_edge_grids() {
             ("Z opposite", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 4.5 * BORE)).abs() < 1e-3, "{}", m.volume),
             ("Z", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 6. * BORE)).abs() < 1e-3, "{}", m.volume),
             ("X parallel", Err(e)) => assert_eq!(e, "Choose an Axis 2 that is not parallel to the picked edge."),
-            ("Y", Err(e)) => assert!(e.starts_with("Hole copy 4 does not land on the part."), "{e}"),
+            // Since v0.34.1 (by-hand 8, finding 6, and the rulings on hole3's reviews): the row
+            // above the plate is its seed's drill moved, through (Through All). Each lies on the
+            // axis of a copy on the plate and drills the same bore again, so it removes nothing
+            // more and is not counted (review K, finding 2): three bores, "3 of 6 cut", each
+            // copy of the second row named as landing where the one under it has cut.
+            ("Y", Ok(m)) => {
+                assert!(m.exact && (m.volume - (60000. - 3. * BORE)).abs() < 1e-3, "{} {:?}", m.volume, m.left_out);
+                let left: Vec<_> = m.left_out.iter().filter(|c| c.owner == row).collect();
+                assert_eq!(left.iter().map(|c| (c.slot, c.of, c.kind, c.lands_on)).collect::<Vec<_>>(),
+                    [(200, 6, solid_engine::LeftOutKind::Coincides, Some((row, 0))), (201, 6, solid_engine::LeftOutKind::Coincides, Some((row, 1))),
+                     (202, 6, solid_engine::LeftOutKind::Coincides, Some((row, 2)))], "{left:?}");
+                assert_eq!(left[0].reason, "lands where Hole 1 has already cut, and removes nothing more");
+            }
             (label, other) => panic!("{label}: {:?}", other.map(|m| m.volume)),
         }
         assert!(doc.undo());

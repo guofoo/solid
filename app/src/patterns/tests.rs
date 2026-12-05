@@ -820,10 +820,18 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             point: [if on_axis { 0. } else { 6. }, 10., 0.], normal: [0., 1., 0.],
         }).unwrap();
         s.selection = vec![seed];
-        let (_, message) = create(&mut s, PatternTool::Circular);
         if on_axis {
-            assert!(message.contains("copies coincide with Hole 1") && !message.contains("repeated 5"), "{message}");
+            // Every copy drills the seed's hole again, so none removes anything more and the
+            // pattern has made nothing (review K of hole3, finding 2): it says so, and the part
+            // keeps the Hole's body.
+            let mut engine = MeshEngine::new();
+            let job = s.pattern_job(PatternTool::Circular, None).unwrap();
+            let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
+            let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
+            assert!(message.contains("makes nothing: none of its 5 copies cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more")
+                && !message.contains("repeated 5"), "{message}");
         } else {
+            let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("repeated 5 times"), "{message}");
         }
     }
@@ -986,7 +994,9 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         let row = s.selection[0];
         let expected = 24000. - bores * std::f64::consts::PI * 2.5_f64.powi(2) * 10.;
         assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
-        assert_eq!(message.contains("All copies coincide"), bores == 1., "{message}");
+        // One bore: every copy drills the seed's hole again, and the pattern has made nothing
+        // (review K of hole3, finding 2); the part keeps the Hole's body.
+        assert_eq!(message.contains("lands where Hole 1 has already cut, and removes nothing more"), bores == 1., "{message}");
         assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
     }
 }
@@ -1086,8 +1096,10 @@ fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
                 base,
                 2.,
                 None,
+                // Off the Front plane, so that no tool's copy drills the Hole again (a copy that
+                // does removes nothing more, and the repeat would make nothing).
                 solid_engine::FacePick {
-                    point: [-5., 10., 0.],
+                    point: [-5., 10., 3.],
                     normal: [0., 1., 0.],
                 },
             )
@@ -1368,6 +1380,34 @@ fn a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geomet
     }
 }
 
+/// A Revolve Cut under a Linear Pattern with a copy past the shaft's end: the row says how many
+/// of its grooves change the part (review L of hole3, second round), and the volume is the
+/// shaft less two grooves.
+#[test]
+fn a_row_of_revolve_cuts_says_how_many_grooves_cut() {
+    use solid_engine::{Outline, Plane};
+    use solid_model::RevolveAxis;
+    let mut s = State::default();
+    let mut engine = MeshEngine::new();
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(sketch, Outline::Rect { center: [2.5, 5.], size: [105., 10.] }).unwrap();
+    s.doc.revolve_on(sketch, RevolveAxis::Horizontal, 360.).unwrap();
+    let groove = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(groove, Outline::Rect { center: [0., 9.5], size: [1.5, 1.] }).unwrap();
+    let draft = s.doc.draft_automatic_cut(groove, None).unwrap().with_turn(RevolveAxis::Horizontal, 360.).unwrap();
+    let edit = draft.build(&mut engine, &|| false).map_err(|e| e.message).unwrap();
+    let (cut, _) = s.doc.commit_extrusion(edit).unwrap();
+    // Grooves at x = 0, 40 and 80; the shaft ends at 55.
+    let row = s.doc.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing: 40., count: 3 }).unwrap();
+    let built = engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+    assert!(built.exact);
+    let hand = std::f64::consts::PI * (100. * 105. - 2. * 19. * 1.5);
+    assert!((built.volume - hand).abs() < 1e-3, "{} against {hand}", built.volume);
+    s.accept_body(row, Ok(built));
+    assert!(s.combination_notice(row).is_some_and(|s| s.contains("2 of 3 copies change the part")), "{:?}", s.combination_notice(row));
+    assert!(s.tree_rows().iter().any(|r| r.id == row && r.name.ends_with("(2 of 3 cut)")));
+}
+
 #[test]
 fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
     use solid_engine::{Outline, Plane};
@@ -1378,12 +1418,22 @@ fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
     let (seed, _) = s.doc.extrude_on_body(CombineMode::Cut, stock, sketch, -5.).unwrap();
     let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 15., count: 3 }).unwrap();
     let recipe = s.doc.tagged_solid_of(row).unwrap();
+    let mut counted = false;
     for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
         let built = engine.build(&recipe).unwrap();
         assert!((built.volume - 23840.).abs() < 1e-5, "original and one copy remove material");
+        let exact = built.exact;
         s.accept_body(row, Ok(built));
         assert!(s.combination_notice(row).is_some_and(|s| s.contains("A copy removes no additional material")));
+        // On the exact body the row says how many of its cuts change the part (review L,
+        // finding 4): the seed and one copy of three.
+        if exact {
+            assert!(s.combination_notice(row).is_some_and(|s| s.contains("2 of 3 copies change the part")), "{:?}", s.combination_notice(row));
+            assert!(s.tree_rows().iter().any(|r| r.id == row && r.name.ends_with("(2 of 3 cut)")));
+            counted = true;
+        }
     }
+    assert!(counted, "the exact body was counted");
 }
 
 // The third by-hand session: a rib mirrored across Right by default became a loose
@@ -1776,4 +1826,30 @@ fn the_status_counts_copies_of_the_row_not_holes() {
         let after = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap().volume;
         assert!((before - after - copies * 2. * bore).abs() < 1e-3, "{tool:?} {count}: {before} to {after}");
     }
+}
+
+/// Review K of hole3, finding 2: a grid whose second row lands on its first. The row reads
+/// "3 of 6 cut", and the panel names each copy of the second row and the entry under it whose
+/// cut it lands in, as the window names them (the seed by its own name).
+#[test]
+fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
+    use solid_model::PatternDirection;
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    let hole = s.doc.hole(plate, 4., None, solid_engine::FacePick { point: [-40., 5., -18.], normal: [0., 1., 0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::LinearGrid { axis: Some(Axis::X), spacing: 14., count: 3,
+        second: PatternDirection { axis: Axis::Y, spacing: 12., count: 2 } }).unwrap();
+    let mut engine = MeshEngine::new();
+    let job = s.next_job().unwrap();
+    for (id, result) in evaluate(&mut engine, job).bodies { s.accept_body(id, result); }
+    let volume = s.bodies[&row].mesh.volume;
+    assert!((volume - (60000. - 3. * std::f64::consts::PI * 4. * 10.)).abs() < 1e-3, "{volume}");
+    let (suffix, words) = s.copies_cut(row).unwrap();
+    assert_eq!(suffix, "3 of 6 cut");
+    assert_eq!(words, "3 of 6 copies cut. \
+        The copy in row 2, column 1, lands where Hole 1 has already cut, and removes nothing more. \
+        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and removes nothing more. \
+        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and removes nothing more");
+    assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
 }

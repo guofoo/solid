@@ -344,6 +344,7 @@ impl MeshEngine {
         mesh.referenced_revolves = bindings.referenced_revolves;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
+        mesh.left_out = bindings.left_out;
         mesh.resolved = bindings.hints;
         Ok(Arc::new(mesh))
     }

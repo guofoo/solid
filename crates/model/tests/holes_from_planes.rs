@@ -186,10 +186,27 @@ fn a_point_over_the_edge_of_the_boss_drills_with_half_the_drill_in_the_air() {
     let removed = 2. * over_disc(R, r, x0, 0.);
     assert!(close(body.volume, tube_volume() - removed, 1e-6), "{} {}", body.volume, tube_volume() - removed);
 
-    // Past the side: the axis misses the part, and the point is named.
+    // Past the side, with another point over the part: the axis misses the part, but the
+    // drill's rim takes the boss's side, so it is drilled from where it was put (the ruling on
+    // hole3's reviews: what a drill has to remove is decided by its cut, not by its axis), and
+    // nothing is left out.
     let t = tube_under_plane(R + 10., &[[0., 0.], [R + 1., 0.]]);
     let (doc, hole) = t.doc.clone_for_test().hole_at(t.tube, t.sketch, 2. * r);
-    assert_eq!(build(&doc, hole).unwrap_err(), "Hole 1: Point 2 of Sketch 1 is not over the part: its axis misses it.");
+    let body = exact(&doc, hole);
+    let removed = 2. * (over_disc(R, r, 0., 0.) - over_disc(RB, r, 0., 0.)) + 2. * over_disc(R, r, R + 1., 0.);
+    assert!(close(body.volume, tube_volume() - removed, 1e-6), "{} {}", body.volume, tube_volume() - removed);
+    assert!(body.left_out.is_empty(), "{:?}", body.left_out);
+    // Wholly past the side: left out and said; the other point is drilled.
+    let t = tube_under_plane(R + 10., &[[0., 0.], [R + 4., 0.]]);
+    let (doc, hole) = t.doc.clone_for_test().hole_at(t.tube, t.sketch, 2. * r);
+    let body = exact(&doc, hole);
+    let removed = 2. * (over_disc(R, r, 0., 0.) - over_disc(RB, r, 0., 0.));
+    assert!(close(body.volume, tube_volume() - removed, 1e-6), "{} {}", body.volume, tube_volume() - removed);
+    assert_eq!(body.left_out.iter().map(|c| c.kind).collect::<Vec<_>>(), [solid_engine::LeftOutKind::OffPart], "{:?}", body.left_out);
+    // A Hole of that one point alone names it, as before.
+    let t = tube_under_plane(R + 10., &[[R + 1., 0.]]);
+    let (doc, hole) = t.doc.clone_for_test().hole_at(t.tube, t.sketch, 2. * r);
+    assert_eq!(build(&doc, hole).unwrap_err(), "Hole 1: Point 1 of Sketch 1 is not over the part: its axis misses it.");
 }
 
 #[test]

@@ -125,6 +125,18 @@ impl SketchHoles {
                     };
                     let hit = match faces.first_entry(p, drill) {
                         Ok(Some(hit)) => hit,
+                        // One point of several whose axis misses the part: its entry is where
+                        // it was put, and whether its drill cuts is measured, as a copy's is
+                        // (`bindings::land`): off the part it is left out and said, and one
+                        // whose rim takes the part's side or that is over a narrower hole is
+                        // drilled from there (`hole_copies`). A Hole of one point says so.
+                        Ok(None) if self.points.len() > 1 => {
+                            on_faces = false;
+                            placed.push(point.at);
+                            entries.push(FacePick { point: p, normal: drill.map(|x| -x) });
+                            ids.push(point.id);
+                            continue;
+                        }
                         Ok(None) => return Err(self.refuse(format_args!(
                             "{} of {} is not over the part: its axis misses it.", point.label, self.sketch))),
                         Err(face) => return Err(unsure(face)),

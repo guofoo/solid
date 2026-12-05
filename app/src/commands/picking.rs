@@ -51,6 +51,11 @@ impl FeaturePicker {
             Self::Rib | Self::Cut => rows.is_empty() ||
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.is_body())),
             Self::Sections(_) => false,
+            // Hole pressed first with only a body selected (a part's row, or the body shown
+            // while rolled back) asks for the face, as with nothing selected (by-hand 8: it
+            // was refused while rolled back, though select-first worked).
+            Self::Hole => state.picks.is_empty() && (rows.is_empty() ||
+                matches!(rows, [id] if state.bodies.contains_key(id) || state.doc.item(*id).is_some_and(|item| item.is_body()))),
             _ => rows.is_empty() && state.picks.is_empty(),
         }
     }
@@ -489,3 +494,30 @@ impl State {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod hole_first {
+    use super::*;
+    use solid_model::ShapeKind;
+
+    /// By-hand 8: Hole pressed first asks for the face in every state of the part: nothing
+    /// selected, the part's row selected, rolled back (the body shown is selected), with a
+    /// suppressed or a failed feature above it. A picked face or a sketch is used at once.
+    #[test]
+    fn hole_pressed_first_asks_for_the_face_whatever_body_is_selected() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let hole = s.doc.hole(plate, 3., Some(2.), solid_model::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+        for (state, selection) in [("nothing selected", vec![]), ("the part selected", vec![hole]), ("rolled back to the plate", vec![plate])] {
+            for (above, suppressed) in [("", false), (", the hole suppressed", true)] {
+                s.doc.set_suppressed(hole, suppressed);
+                s.rollback = (state == "rolled back to the plate").then_some(hole);
+                s.selection.clone_from(&selection);
+                assert!(FeaturePicker::Hole.needs_picks(&s), "{state}{above}");
+            }
+        }
+        let sketch = s.doc.add_sketch(solid_engine::Plane::Xy);
+        s.selection = vec![sketch];
+        assert!(!FeaturePicker::Hole.needs_picks(&s), "a sketch with points is used at once");
+    }
+}

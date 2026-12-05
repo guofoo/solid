@@ -303,6 +303,7 @@ impl Exact {
                 };
                 let effects = copy_effects(&mut graph, worker, solid, origins.combination_steps[0], mode, stop);
                 PhaseTrace::mark(&mut trace, "copy effects");
+                report.copies_cut = effects.as_ref().map(|effects| crate::combination::copies_cut(solid, mode, volumes[0], effects));
                 report.ineffective_copy = match effects {
                     Some(effects) => crate::combination::ineffective_by_effects(solid, mode, volumes[0], &effects),
                     None => crate::combination::ineffective_copy(

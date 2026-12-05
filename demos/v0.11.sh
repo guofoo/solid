@@ -366,12 +366,15 @@ toggle "Whole body"
 expect_volume_near 23215 2
 press Fit
 enter_field 2 25
-expect "failed pattern" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (failed)" tree
-case "$(status_text)" in *"Hole copy 5"*) ;; *) fail "failure did not name copy 5";; esac
-frame failed
+# Since v0.34.1 (by-hand 8, finding 6): a copy off the plate is left out and said, and the
+# four that cut are built (one bore of 157.08 mm3 less than five).
+expect "pattern with a copy off the plate" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (4 of 5 cut)" tree
+expect_volume_near 23372 2
+case "$(status_text)" in *"Copy 5 lands off the part"*) ;; *) fail "the status did not name copy 5 off the part";; esac
+frame copy-off
 press Undo
 expect_volume_near 23215 2
-step "typed offsets move every bore; Whole body and a failed copy undo cleanly"
+step "typed offsets move every bore; Whole body and a copy off the plate undo cleanly"
 
 start_app "$OUT/boss.solid"
 press Box
