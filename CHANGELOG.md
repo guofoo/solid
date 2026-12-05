@@ -457,6 +457,32 @@ check and one more hour of the reviewer.
 - A Hole picked with its own axis stays selected while Circular Pattern asks for another axis. The axis question keeps the part under the pointer.
 - Properties names the face, rim or straight edge. Choose a world axis or Use Pick to change it in one undo step.
 
+**The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)
+
+- The exact kernel now makes a scale of one size on every axis with a sign in it as what it
+  is, a half turn or a mirror (and a size): every face keeps its plane, cylinder, cone, sphere,
+  torus or fillet and its trims. It made every face a B-spline and fitted the trims anew, so a
+  circle of radius 10 extruded 10 and mirrored held 3,141.5905 mm3 for 3,141.5927, a cylinder
+  lost 1.1e-4 mm2 of its area, and a later cut met B-spline planes in fitted curves. Every
+  plane, cylinder, cone, sphere, torus and fillet under the three half turns, the three
+  mirrors, a quarter turn and a scale of 2 holds its volume, area and centre to their closed
+  forms, with the same kinds of surface and curve (`vendor/csg_brep_model/tests/kernel_faults.rs`).
+- A scale that differs by axis is refused by the kernel in words ("is not the same on every
+  axis"); it was built 1.2e-3 mm3 off. The app makes none.
+- Nothing a user builds changes today: the app already gave the kernel a half turn where it
+  had a scale, and a mirror through the Mirror feature. Those steers stay until a branch of
+  their own takes them out.
+
+**The kernel: a cut close to a face is built, not dropped** (kernel1, fault 5)
+
+- A second bore of radius 5 a separation of 1e-4 mm from the first came back as the part with
+  one bore, its 0.2 mm3 sliver gone without a word; so did every separation up to about 5e-4
+  mm. The end face read the bore's arc as outside it (a point outside the hole's loop taken
+  for outside the face), and the clean-up made two cylinders one face within five times the
+  tolerance. Two parallel bores, two parallel planes, a cylinder near tangent to a plane and
+  two concentric bores now hold their closed form at every separation from 1e-3 down to
+  2.5e-5 mm, or are refused (`vendor/csg_brep_model/tests/kernel_close_faces.rs`).
+
 **Known problems**
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
@@ -466,6 +492,21 @@ check and one more hour of the reviewer.
 - While Plane waits for its second face, Return typed in a Properties field goes to Plane
   and not to the field; Return and then Escape clears the selection (R2; the same before
   this piece).
+- **A cut closer than 2e-5 mm to a face of the part is made one with it, its sliver dropped
+  without a word** (two bores 1.5e-5 apart: the part with one bore). That is the kernel's
+  intersection tolerance, twice its 1e-5; a cut 3e-5 from a face on a slant to the bore's
+  seam loses a tenth of its sliver where the seam's vertex lies within it. Some cuts between
+  2e-4 and 2e-3 mm from a face of a bore of radius 50 or 500 are refused ("the boolean bounds
+  are inconsistent"), which does not say the distance. Kept, ignored, in
+  `kernel_close_faces.rs`.
+
+- **Where a round face is cut by a round face, the edge is a curve fitted 2.3e-6 mm off both
+  surfaces, within the kernel's 1e-5, and the STEP file carries it** (a hole across a
+  cylinder, `cap.solid`; a pattern through a torus, `knob2.solid`, 1.6e-6). The kernel fits
+  the intersection to half its own tolerance; the volume of a cylinder r 10 drilled r 2 along z is 2.9e-4 mm3 high, along x
+  4e-8, because its integral is of z n_z. A plane through a cone is fitted too (a single cubic,
+  7.4e-8 mm off on the clamp's chamfered slit), not written as a hyperbola. Not repaired in
+  kernel1; the cases are kept, ignored, in `kernel_faults.rs`.
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not

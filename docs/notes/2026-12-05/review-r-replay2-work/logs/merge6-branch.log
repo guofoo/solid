@@ -1,0 +1,21 @@
+SEL Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+  +  0.0s Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Hole 3 | tree ['Row 5 (failed, 1 of 2 cut)=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)']
+  +  0.9s makes nothing: its copy, Hole copy 2, lands in an opening of the part and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree ['Row 5 (failed, 1 of 2 cut)=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)']
+ESC Nothing selected []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-quick-1.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5']
+m-quick-1 pid 24011 exited 0
+SEL Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Hole 3
+  +  0.0s Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part | tree ['Circular Pattern 1=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)', 'Circular Pattern 1']
+  +  0.9s Circular Pattern 1: Row 5 repeated 5 times. Tick Whole body to copy the part. Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) Row 5: 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree ['Circular Pattern 1 (6 of 12 cut)=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)', 'Circular Pattern 1 (6 of 12 cut)']
+ESC Nothing selected []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-quick-2.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5'), (6, 'Circular Pattern 1')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5', 'Circular Pattern 1']
+m-quick-2 pid 24350 exited 0
+SEL Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts)
+  +  0.0s Row 5 failed. 1 of 2 holes cut. Copy 2 lands in the opening bounded by the left of Pocket tool and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Hole 3 | tree ['Row 5 (failed, 1 of 2 cut)=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)']
+  +  0.9s makes nothing: its copy, Hole copy 2, lands in an opening of the part and removes nothing (under 0.0005 mm3, measured with the drill that cuts) | tree ['Row 5 (failed, 1 of 2 cut)=blue'] | rows ['Circular Pattern', 'Row 5 (failed, 1 of 2 cut)']
+ESC Nothing selected []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay2m/m-quick-3.solid [(1, 'Block'), (2, 'Pocket tool'), (3, 'Pocket'), (4, 'Hole 3'), (5, 'Row 5')]
+   saved items ['Block', 'Pocket tool', 'Pocket', 'Hole 3', 'Row 5']
+m-quick-3 pid 24782 exited 0

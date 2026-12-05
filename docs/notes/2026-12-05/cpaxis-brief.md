@@ -94,7 +94,7 @@ today for the same bushing and whether it has the same fault.
 
 ## What you have
 
-- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/<WORKTREE> , on
+- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/v018 , on
   a new branch `cpaxis` cut from `main`. Commit there. Never edit the shared checkout
   /Users/edwardtan/git/solid-new in place.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/cpaxis

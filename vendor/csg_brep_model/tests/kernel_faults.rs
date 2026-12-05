@@ -1,0 +1,277 @@
+//! The kernel's own faults, each as its smallest case against a closed form (kernel1, decision
+//! N-109). Fault 1: a body placed by a scale of -1 on some axes (a half turn or a mirror) was
+//! made of B-splines whose trims were fitted anew, and measured and written off; it is now
+//! made as a turn or a mirror and holds its closed form; a scale that differs by axis is
+//! refused. Faults 2 to 4 are not repaired: their cases are kept, ignored, with today's miss.
+use makepad_csg_brep::curve::curve::p2::CurveKind;
+use makepad_csg_brep::kernel::Kernel;
+use makepad_csg_brep_model::ops::{self, Body};
+use makepad_csg_brep_model::profile::Frame;
+use makepad_csg_brep_model::{guard, new_kernel, query, stack_size, BrepError, CancelToken};
+use makepad_csg_cad::{Shape, Sketch};
+use std::f64::consts::PI;
+
+fn run(f: impl FnOnce() -> Result<(), BrepError> + Send + 'static) {
+    let worker = std::thread::Builder::new().stack_size(stack_size());
+    worker.spawn(move || guard::guarded(stack_size(), &CancelToken::new(), None, f).unwrap()).unwrap().join().unwrap();
+}
+
+/// K(k) and E(k), the complete elliptic integrals of modulus k, by the arithmetic-geometric mean.
+fn elliptic(k: f64) -> (f64, f64) {
+    let (mut a, mut b) = (1., (1. - k * k).sqrt());
+    let (mut sum, mut power) = (k * k / 2., 1.);
+    for _ in 0..40 {
+        let c = (a - b) / 2.;
+        (a, b) = ((a + b) / 2., (a * b).sqrt());
+        power *= 2.;
+        sum += power * c * c / 2.;
+    }
+    let kk = PI / (2. * a);
+    (kk, kk * (1. - sum))
+}
+
+fn simpson(f: impl Fn(f64) -> f64, a: f64, b: f64, n: usize) -> f64 {
+    let h = (b - a) / n as f64;
+    let mut s = f(a) + f(b);
+    for i in 1..n {
+        s += if i % 2 == 1 { 4. } else { 2. } * f(a + i as f64 * h);
+    }
+    s * h / 3.
+}
+
+/// What a body is made of, as a STEP file writes it: each face's surface kind, and each edge's
+/// curve kind with 21 points along it.
+struct Made {
+    faces: Vec<&'static str>,
+    edges: Vec<(&'static str, Vec<[f64; 3]>)>,
+}
+
+fn curve_kind(b: &Body, e: makepad_csg_brep::EdgeId) -> &'static str {
+    match makepad_csg_brep::topology::edge::curve(b, e).ok().flatten().map(|c| c.kind()) {
+        Some(CurveKind::Line(_)) => "line",
+        Some(CurveKind::Ellipse(_)) => "conic",
+        Some(CurveKind::BSpline(_)) => "b-spline",
+        Some(_) => "other",
+        None => "none",
+    }
+}
+
+fn made(k: &Kernel, b: &mut Body) -> Result<Made, BrepError> {
+    let mut faces = Vec::new();
+    for f in makepad_csg_brep::topology::brep::p1::faces(b, None)? {
+        faces.push(makepad_csg_brep_model::tess::face_kind(k, b, f)?.0);
+    }
+    let mut edges = Vec::new();
+    for e in makepad_csg_brep::topology::brep::p1::edges(b, None)? {
+        edges.push((curve_kind(b, e), query::sampled(k, b, e, 20)?.unwrap_or_default()));
+    }
+    Ok(Made { faces, edges })
+}
+
+/// The kinds of body of the table, each built about the origin and moved to (3, 4, 5): its
+/// volume, area and centre by formula.
+const KINDS: [&str; 7] = ["plane", "cylinder (sketch)", "cylinder", "cone", "sphere", "torus", "fillet"];
+
+fn build(k: &mut Kernel, kind: &str) -> Result<(Body, f64, f64, [f64; 3]), BrepError> {
+    let (mut b, volume, area, centre) = match kind {
+        "plane" => (ops::make_box(k, [10., 20., 30.])?, 6000., 2200., [0.; 3]),
+        "cylinder (sketch)" => {
+            let circle = Sketch::new(vec![Shape::Circle { center: [0., 0.], r: 10. }]);
+            let frame = Frame { origin: [0.; 3], u: [1., 0., 0.], v: [0., 1., 0.] };
+            (ops::extrude(k, &circle, &frame, [0., 0., 1.], 10.)?, 1000. * PI, 400. * PI, [0., 0., 5.])
+        }
+        "cylinder" => (ops::make_cylinder(k, 5., 20.)?, 500. * PI, 50. * PI + 200. * PI, [0.; 3]),
+        "cone" => {
+            // r 5 at y = -10 to r 2 at y = 10; its centroid 20 (25 + 20 + 12) / (4 * 39) above its base
+            let side = PI * 7. * (400f64 + 9.).sqrt();
+            (ops::make_cone(k, 5., 2., 20.)?, PI * 20. / 3. * 39., side + 29. * PI, [0., 20. * 57. / 156. - 10., 0.])
+        }
+        "sphere" => (ops::make_sphere(k, 10.)?, 4000. / 3. * PI, 400. * PI, [0.; 3]),
+        "torus" => (ops::make_torus(k, 20., 5.)?, 2. * PI * PI * 20. * 25., 4. * PI * PI * 100., [0.; 3]),
+        _ => {
+            // A block 40 x 20 x 30, its edge along x at y = 10, z = 15 filleted 2: the sliver
+            // taken off is r^2 (1 - pi/4) in section, its centroid d = r (5/6 - pi/4) / (1 - pi/4)
+            // in from each face.
+            let mut b = ops::make_box(k, [40., 20., 30.])?;
+            let edge = query::edges(k, &mut b)?.into_iter().find(|e| (e.mid[1] - 10.).abs() < 1e-9 && (e.mid[2] - 15.).abs() < 1e-9).unwrap().id;
+            ops::fillet(k, &mut b, &[edge], 2.)?;
+            let r: f64 = 2.;
+            let sliver = r * r * (1. - PI / 4.) * 40.;
+            let d = r * (5. / 6. - PI / 4.) / (1. - PI / 4.);
+            let volume = 24000. - sliver;
+            let area = 5200. - 2. * r * 40. + PI * r / 2. * 40. - 2. * r * r * (1. - PI / 4.);
+            (b, volume, area, [0., -sliver * (10. - d) / volume, -sliver * (15. - d) / volume])
+        }
+    };
+    ops::place(k, &mut b, [3., 4., 5.], [0.; 3])?;
+    Ok((b, volume, area, [centre[0] + 3., centre[1] + 4., centre[2] + 5.]))
+}
+
+/// The transforms of the table: a scale, or a quarter turn about z as a placement.
+const TRANSFORMS: [(&str, [f64; 3]); 10] = [
+    ("identity", [1., 1., 1.]),
+    ("half turn about x", [1., -1., -1.]),
+    ("half turn about y", [-1., 1., -1.]),
+    ("half turn about z", [-1., -1., 1.]),
+    ("mirror in x", [-1., 1., 1.]),
+    ("mirror in y", [1., -1., 1.]),
+    ("mirror in z", [1., 1., -1.]),
+    ("quarter turn about z", [0.; 3]),
+    ("scale 2", [2., 2., 2.]),
+    ("scale (1, 2, 1)", [1., 2., 1.]),
+];
+
+fn map(s: [f64; 3], p: [f64; 3]) -> [f64; 3] {
+    if s == [0.; 3] { [-p[1], p[0], p[2]] } else { [s[0] * p[0], s[1] * p[1], s[2] * p[2]] }
+}
+
+fn far(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (0..3).map(|i| (a[i] - b[i]).powi(2)).sum::<f64>().sqrt()
+}
+
+/// Fault 1, generated from the two lists: every kind of face by every transform, its volume,
+/// area and centre against their closed forms, and what a STEP file of it carries (the kernel's
+/// surfaces and curves, which the writer writes as they are): each face's surface of the same
+/// kind as untransformed, each edge's curve of the same kind, its points the images of the
+/// untransformed points to 1e-9 mm (a mirror's kinds as the Mirror feature makes them). A scale
+/// that differs by axis is refused with words.
+#[test]
+fn every_kind_of_face_under_every_turn_mirror_and_scale_holds_its_closed_form() {
+    run(|| {
+        let mut k = new_kernel();
+        let mut wrong = Vec::new();
+        for kind in KINDS {
+            let (mut before, ..) = build(&mut k, kind)?;
+            let original = made(&k, &mut before)?;
+            for (name, s) in TRANSFORMS {
+                let (mut b, volume, area, centre) = build(&mut k, kind)?;
+                let done = if s == [0.; 3] { ops::place(&mut k, &mut b, [0.; 3], [0., 0., 90.]) } else { ops::scale(&mut k, &mut b, s) };
+                let uniform = s == [0.; 3] || (s[0].abs() == s[1].abs() && s[0].abs() == s[2].abs());
+                if !uniform {
+                    match done {
+                        Err(BrepError::Input(words)) if words.contains("not the same on every axis") => eprintln!("{kind:18} {name:22} refused: {words}"),
+                        other => wrong.push(format!("{kind} {name}: built ({other:?}), not refused")),
+                    }
+                    continue;
+                }
+                done?;
+                let m = if s == [0.; 3] { 1. } else { s[0].abs() };
+                let (v, a) = query::volume_area(&k, &mut b, 1e-10)?;
+                let c = query::measure(&k, &mut b)?.centroid;
+                let (v0, a0, c0) = (volume * m * m * m, area * m * m, map(s, centre));
+                let now = made(&k, &mut b)?;
+                let faces = now.faces == original.faces;
+                let mut curves = now.edges.len() == original.edges.len();
+                let mut off = 0f64;
+                for ((kind_now, points), (kind_then, then)) in now.edges.iter().zip(&original.edges) {
+                    curves &= kind_now == kind_then;
+                    let image: Vec<[f64; 3]> = then.iter().map(|p| map(s, *p)).collect();
+                    let along = points.iter().zip(&image).map(|(p, q)| far(*p, *q)).fold(0., f64::max);
+                    let back = points.iter().zip(image.iter().rev()).map(|(p, q)| far(*p, *q)).fold(0., f64::max);
+                    off = off.max(along.min(back));
+                }
+                eprintln!("{kind:18} {name:22} volume {:+.1e} area {:+.1e} centre {:.1e} faces {} curves {} points {off:.1e}",
+                    v - v0, a - a0, far(c, c0), if faces { "same" } else { "CHANGED" }, if curves { "same" } else { "CHANGED" });
+                // A mirror is made as the Mirror feature makes it: its lines and conics become the
+                // B-splines of the same points, and a torus a surface of revolution.
+                let mirror = s != [0.; 3] && s.iter().filter(|x| **x < 0.).count() % 2 == 1;
+                if !faces || !curves {
+                    let kinds = |m: &Made| format!("{:?} {:?}", m.faces, m.edges.iter().map(|e| e.0).collect::<Vec<_>>());
+                    eprintln!("    was {}\n    now {}", kinds(&original), kinds(&now));
+                }
+                let fine = (v - v0).abs() <= 1e-9 * v0 + 2e-6 && (a - a0).abs() <= 1e-9 * a0 + 2e-6 && far(c, c0) <= 1e-8 && (mirror || faces && curves) && off <= 1e-9;
+                if !fine {
+                    wrong.push(format!("{kind} {name}: volume {v} for {v0}, area {a} for {a0}, centre {c:?} for {c0:?}, faces {faces}, curves {curves}, points {off:e}"));
+                }
+            }
+        }
+        assert!(wrong.is_empty(), "{} cells wrong:\n{}", wrong.len(), wrong.join("\n"));
+        Ok(())
+    });
+}
+
+/// A uniform scale with a sign in it (-2: twice the size, through the centre) is that scale and
+/// a mirror: it holds its closed form as the two do.
+#[test]
+fn a_negative_uniform_scale_holds_its_closed_form() {
+    run(|| {
+        let mut k = new_kernel();
+        let (mut b, volume, area, centre) = build(&mut k, "cylinder (sketch)")?;
+        ops::scale(&mut k, &mut b, [-2., -2., -2.])?;
+        let (v, a) = query::volume_area(&k, &mut b, 1e-10)?;
+        let c = query::measure(&k, &mut b)?.centroid;
+        assert!((v - 8. * volume).abs() < 1e-6 && (a - 4. * area).abs() < 1e-6, "{v} for {}, {a} for {}", 8. * volume, 4. * area);
+        assert!(far(c, centre.map(|x| -2. * x)) < 1e-8, "{c:?}");
+        Ok(())
+    });
+}
+
+/// The crossed bore: a cylinder r 10 by 40 (axis y) less a drill r 2 through its axis along z,
+/// x, or at 45 degrees; the closed form 4000 pi - 8 R/3 ((R^2 + r^2) E - (R^2 - r^2) K), K and E
+/// of modulus r/R = 0.2.
+fn crossed_bore_miss(rotation: [f64; 3]) -> f64 {
+    let (kk, ee) = elliptic(0.2);
+    let truth = 4000. * PI - 80. / 3. * (104. * ee - 96. * kk);
+    let miss = std::sync::Arc::new(std::sync::Mutex::new(0.));
+    let out = miss.clone();
+    run(move || {
+        let mut k = new_kernel();
+        let stock = ops::make_cylinder(&mut k, 10., 40.)?;
+        let mut drill = ops::make_cylinder(&mut k, 2., 40.)?;
+        ops::place(&mut k, &mut drill, [0.; 3], rotation)?;
+        let mut b = ops::boolean(&mut k, ops::BoolMode::Difference, stock, drill)?;
+        *out.lock().unwrap() = query::volume_area(&k, &mut b, 1e-11)?.0 - truth;
+        Ok(())
+    });
+    let miss = *miss.lock().unwrap();
+    miss
+}
+
+/// Fault 2 (not repaired): the edges where the drill meets the stock are B-splines fitted 2.3e-6
+/// mm off both cylinders, and the integral over the trims fitted with them misses the closed
+/// form by 2.9e-4 mm3 along z (1.4e-4 at 45 degrees). Ignored until the intersection is held to
+/// a tolerance the measure knows.
+#[test]
+#[ignore = "fault 2, not repaired: a cylinder through a cylinder is fitted 2.3e-6 mm off"]
+fn a_cylinder_drilled_across_holds_its_closed_form() {
+    for (axis, rotation) in [("z", [90., 0., 0.]), ("x", [0., 0., 90.]), ("45 degrees", [90., 45., 0.])] {
+        let miss = crossed_bore_miss(rotation);
+        assert!(miss.abs() < 1e-6, "drilled along {axis}: {miss:+e} mm3 off");
+    }
+}
+
+/// Fault 4 (not repaired): the integral is of z n_z, so the same fitted trims count by how far
+/// the drill's faces lean towards z: the same bore along x misses by 4e-8, along z by 2.9e-4.
+#[test]
+#[ignore = "fault 4, not repaired: the miss of a fitted trim counts by z n_z"]
+fn the_crossed_bore_misses_alike_in_every_direction() {
+    let (z, x) = (crossed_bore_miss([90., 0., 0.]), crossed_bore_miss([0., 0., 90.]));
+    assert!((z - x).abs() < 1e-6, "along z {z:+e}, along x {x:+e}");
+}
+
+/// Fault 3 (not repaired): a frustum (r 10 at y = -10 to r 5 at y = 10, along y) less the half
+/// space x > 3 or x > 6. The plane meets the cone in a hyperbola, which the kernel fits as a
+/// B-spline 0.6 to 1.7e-6 mm off, and the volume misses its integral (over y, the disc's segment
+/// beyond the plane) by 1.8e-4 to 1.9e-4 mm3.
+#[test]
+#[ignore = "fault 3, not repaired: a plane through a cone is fitted, not a hyperbola"]
+fn a_frustum_cut_along_its_axis_holds_its_closed_form() {
+    run(|| {
+        let mut k = new_kernel();
+        for d in [3., 6.] {
+            let cone = ops::make_cone(&mut k, 10., 5., 20.)?;
+            let mut slab = ops::make_box(&mut k, [40., 40., 40.])?;
+            ops::place(&mut k, &mut slab, [20. + d, 0., 0.], [0.; 3])?;
+            let mut b = ops::boolean(&mut k, ops::BoolMode::Difference, cone, slab)?;
+            let segment = |y: f64| {
+                let r: f64 = 7.5 - y / 4.;
+                if r <= d { 0. } else { r * r * (d / r).acos() - d * (r * r - d * d).sqrt() }
+            };
+            let truth = PI * 20. / 3. * 175. - simpson(segment, -10., 10., 200_000);
+            let miss = query::volume_area(&k, &mut b, 1e-11)?.0 - truth;
+            let curves: Vec<&str> = makepad_csg_brep::topology::brep::p1::edges(&b, None)?.into_iter().map(|e| curve_kind(&b, e)).collect();
+            assert!(miss.abs() < 1e-6 && !curves.contains(&"b-spline"), "cut at x = {d}: {miss:+e} mm3 off; curves {curves:?}");
+        }
+        Ok(())
+    });
+}

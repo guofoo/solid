@@ -1,0 +1,43 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.46s
+     Running tests/review_u.rs (../target-copy/release/build/solid-model/7adc39a465ca8dd1/out/review_u-7adc39a465ca8dd1)
+
+running 7 tests
+PROBE large step 2.999 R3 one half: REFUSED "The boss stands 2.999 mm above the adjoining face. A 3 mm fillet needs 3 mm."
+PROBE small boss R9 in web end R10, step 1, R3 near side: REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 1.587 mm."
+PROBE small step 3.000 R3: BUILT exact=true volume=25127.789220
+PROBE large step 2 + small step 2.5 R3: REFUSED "The boss stands 2 mm above the adjoining face. A 3 mm fillet needs 3 mm."
+PROBE small boss R9, step 1, R0.5 near side: BUILT exact=true volume=24015.110883
+PROBE small step 2.999 R3: REFUSED "The boss stands 2.999 mm above the adjoining face. A 3 mm fillet needs 3 mm."
+PROBE conical small boss draft 5 step 1 R3 at [71.112, 5.0, 0.0]: REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 1.931 mm."
+PROBE large step 2 alone R3: REFUSED "The boss stands 2 mm above the adjoining face. A 3 mm fillet needs 3 mm."
+test p02_large_hair_under_and_two_heights ... ok
+PROBE small step 3.001 R3: BUILT exact=true volume=25128.260459
+PROBE small boss R9 in R10, step 3, R3 (1 mm across the web top): REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 1.603 mm."
+PROBE small step 3, rim chamfer 1.5, R3: REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 1.500 mm."
+PROBE small boss R9 in R10, step 3, R1.5: REFUSED "A 1.5 mm fillet does not fit. The distance to the next edge across the face is 1.395 mm."
+test p04_not_flush_small_boss ... ok
+PROBE resized lever large half R1: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 1 mm fillet cannot close a corner where the selected edges meet."
+PROBE small step 1 R1 (step = R): REFUSED "A 1 mm fillet does not fit. The distance to the next edge across the face is 1.000 mm."
+PROBE resized lever large half R2: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 2 mm fillet cannot close a corner where the selected edges meet."
+PROBE conical small boss draft -5 step 1 R3 at [69.188, 5.0, 0.0]: REFUSED "The edge is no longer at the stored point. Pick it again."
+test p03_conical_small_boss ... ok
+PROBE resized lever large half R2.5: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 2.5 mm fillet cannot close a corner where the selected edges meet."
+PROBE resized lever large half R3.5: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 3.5 mm fillet cannot close a corner where the selected edges meet."
+PROBE resized lever large half R4: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 4 mm fillet cannot close a corner where the selected edges meet."
+test p06_resized_large_radius ... ok
+PROBE small step 3, rim fillet 1.5, R3: REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 0.011 mm."
+PROBE d100 t8 boss R16 union only, R3 one half: BUILT exact=true volume=31825.668571
+PROBE d100 t8 boss R17 union only, R3 one half: BUILT exact=true volume=33889.900855
+PROBE small step 1 R0.999: REFUSED "A 0.999 mm fillet does not fit. The distance to the next edge across the face is 0.012 mm."
+PROBE small step 5, rim chamfer 3, R3 (wall 2 high): REFUSED "A 3 mm fillet does not fit. The distance to the next edge across the face is 2.000 mm."
+test p05_rimmed_small_boss ... ok
+PROBE d100 t8 boss R16.5 union only, R3 one half: BUILT exact=true volume=32847.967657
+PROBE d100 t8 boss R17.5 union only, R3 one half: REFUSED "The boss stands 4 mm above the adjoining face. The exact kernel reports that the 3 mm fillet cannot close a corner where the selected edges meet."
+test p07_boss_radius_bisection ... ok
+PROBE small step 1 R1.001: REFUSED "The boss stands 1 mm above the adjoining face. A 1.001 mm fillet needs 1.001 mm."
+test p01_small_step_exactly_r ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 36.73s
+
+exit 0
+Sat Dec  5 05:45:50 PST 2026
