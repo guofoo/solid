@@ -168,3 +168,37 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
 - Running beside it: `holes6` (Codex, since 23:40), review W of `measure` (Codex,
   since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude,
   since 01:31).
+
+## State at 02:55: `holes6` handed back and in review; five of five places, two Codex and three Claude
+
+- **`holes6` handed back at 02:53** (`holes6-handback.md`, logs in `holes6-logs/`),
+  head `1307bfba`: "No", for one case (three bores 0.000001 mm apart fail or go
+  approximate), which is the kernel's resolution and has its ruling (such a copy is
+  not built and is said). The six findings of review N are reported repaired with
+  their figures; one function, `HoleRow::place_drill`; a table of 3,639 cells in 863 s
+  of CPU; 51 files; six demos' expectations changed; demos 31 of 34 at first, then 34.
+- **Review R** (a Claude reviewer; `.worktrees/tester` detached at `1307bfba`;
+  `review-r-brief.md`; scratch `reviewR`), since 02:55. The engineer gets its findings
+  and the ruling for the residual as one round; then the review N session
+  (`01a244dc-d4bd-72d1-981d-ccad015a3349`) replays its own probes on the final head.
+- Running beside it: `picks`' fourth message (Codex, since 02:46), review W of
+  `measure` (Codex, since 02:18), `kernel1` (Claude, since 01:23), `trim2`'s second
+  round (Claude, since 01:31).
+- Waiting: the viewport guard, `fillet2`, `edges2` (Codex); `delete4` (Claude).
+
+## Where the version stands at 02:55 (for whoever picks this up)
+
+The tag of `v0.34.1` waits for five branches, each of which has been through its first
+review or is in it, and none is merged yet (only `viewsplit` and `picks`' first stage
+are on `main` since midnight):
+
+| Branch | What it is | Where it stands |
+| --- | --- | --- |
+| `picks` | a tool owns its picks; N8, N7 | reviewed: no loss of work; back with its engineer for Select Other and Use Pick's words |
+| `holes6` | repeated Holes: N6, N2, N9, N3, N1, N4 | handed back; in review R |
+| `measure` | the engine's own measure of an exact body; N3's digit | handed back twice; in review W |
+| `trim2` | Trim at a tangent and what it keeps | held by review T; second round with its engineer |
+| `kernel1` | the kernel's own faults, in the kernel (N-109) | in work; the architect reads it |
+
+After they merge: a release check alone on the merged tree, a review of the whole by a
+Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
