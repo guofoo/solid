@@ -33,3 +33,29 @@ together); this folder holds what begins today.
   the owner was asked. The file was left as it is.
 - Another session of the owner's is building in the platform checkout (`../mp/makepad`,
   unchanged at `15cf31c3a`; `../mp/relax` at `dec2c5b01`): not touched.
+
+## State at 17:58: the review of the merged whole holds the tag for one loss of work
+
+- **Review M** (a fresh Claude reviewer, 17:25 to 17:55; `review-m-merged-whole.md`, probes
+  in `review-m-probes/`). Every fault that held the last tag is held on the merged tree,
+  on the hidden window, by the saved file (a cancelled Plane, a Revolve's axis list left,
+  Use Pick then Plane, a Loft's and a Sweep's receipt, a recent file opened while a tool
+  waits, "Delete ... only" on the designer's plate with its repair, the sheave's Revolve
+  Cut by two new routes, the clamp step by step with its STEP file). Six of the seven
+  pairs where repairs meet hold. All the tables pass on `main`, and three faults put back
+  fail them.
+- **M1, a loss of work, new since v0.34**: with Edges open on one Fillet, a row or a
+  part's heading pressed in the tree is selected in the status's words only; the
+  selection from before Edges is put back over it, and Delete (or Shift+Delete) removes
+  what the person did not choose, a whole part in the worst case. It is where "Edges is a
+  visit" meets "leaving a tool leaves what you had selected"; no table held it.
+- **Sent at 17:57 to a fresh engineer** (`visit5-brief.md`; `.worktrees/fixhist`, branch
+  `visit5`): what the person selects while a tool is open is what is selected; one
+  invariant asserted after every step of the visit's table (what the status says is
+  selected, what the tree lights, what Properties shows and what Delete would remove are
+  the same); the exit "a row or a heading pressed in the tree" for every tool and stage.
+- The record corrected: the changelog said the clamp read 51127.8 "after the bore went
+  to 24"; that figure is the clamp after the designer's whole change (bore 24, height 40,
+  width 56); with the bore alone at 24 it reads 38310.3.
+- Running, three of five: the full check of `main` (since 17:24), `hole3`'s fresh
+  engineer, `visit5`.
