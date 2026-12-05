@@ -614,8 +614,28 @@ impl State {
         let of = left.first()?.of;
         let cut = of.saturating_sub(left.len() as u32);
         let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
-        let words: Vec<_> = left.iter().map(|c| format!("{} {}", self.copy_words(item, c.slot), c.reason)).collect();
+        let words: Vec<_> = left.iter().map(|c| {
+            // A copy in an earlier entry's cut: that entry named as the window names it.
+            let reason = match c.lands_on {
+                Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
+                    solid_engine::coinciding_words(&self.entry_name(item, slot)),
+                _ => c.reason.clone(),
+            };
+            format!("{} {reason}", self.copy_words(item, c.slot))
+        }).collect();
         Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} cut. {}", words.join(". "))))
+    }
+
+    /// An entry of the row named inside a sentence: the seed by its own name, a copy as
+    /// `copy_words` names it.
+    fn entry_name(&self, item: &Item, slot: u32) -> String {
+        if slot == 0 && !matches!(item.kind, Kind::Hole { .. }) {
+            if let Some(seed) = self.doc.inputs_of(item.id).first() { return seed.name.clone(); }
+        }
+        let words = self.copy_words(item, slot);
+        let words = words.trim_end_matches(',');
+        let mut chars = words.chars();
+        chars.next().map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
     }
 
     fn copy_words(&self, item: &Item, slot: u32) -> String {

@@ -737,10 +737,11 @@ fn a_hole_copy_over_its_seeds_face_is_on_that_face() {
     }).unwrap();
     // The copy 20 above the seed is over the seed's own face, and so on it (the ruling on
     // hole3's third review): it begins where its axis meets the face and drills the seed's
-    // hole again. Before, it failed the row ("copy 2" in free space).
+    // hole again, so it removes nothing more (review K of hole3, finding 2), and the pattern,
+    // none of whose copies cuts, has made nothing and says so.
     let row = doc.pattern(hole, linear(Axis::Y, 20., 2)).unwrap();
-    let built = MeshEngine::new().build(&doc.solid_of(row).unwrap()).unwrap();
-    near(built.volume, 30. * 8. * 30. - std::f64::consts::PI * 1.5 * 1.5 * 2., 1e-6);
+    let error = MeshEngine::new().build(&doc.tagged_solid_of(row).unwrap()).unwrap_err();
+    assert_eq!(error.message, "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more");
     // A change to the input can move the seed face. Both lateral entries follow it.
     doc.set_pattern(row, linear(Axis::X, 10., 2));
     doc.set_shape(base, Shape::Box { width: 30., height: 12., depth: 30. });

@@ -83,13 +83,18 @@ fn review_h_edge_grids() {
             ("Z opposite", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 4.5 * BORE)).abs() < 1e-3, "{}", m.volume),
             ("Z", Ok(m)) => assert!(m.exact && (m.volume - (60000. - 6. * BORE)).abs() < 1e-3, "{}", m.volume),
             ("X parallel", Err(e)) => assert_eq!(e, "Choose an Axis 2 that is not parallel to the picked edge."),
-            // Since v0.34.1 (by-hand 8, finding 6, and the ruling on hole3's reviews): the row
-            // above the plate begins in the air, each copy its seed's drill moved, and goes
-            // through (Through All). Each lies on the axis of a copy on the plate and drills
-            // the same bore: three bores, and none is left out (they were left out as a limit).
+            // Since v0.34.1 (by-hand 8, finding 6, and the rulings on hole3's reviews): the row
+            // above the plate is its seed's drill moved, through (Through All). Each lies on the
+            // axis of a copy on the plate and drills the same bore again, so it removes nothing
+            // more and is not counted (review K, finding 2): three bores, "3 of 6 cut", each
+            // copy of the second row named as landing where the one under it has cut.
             ("Y", Ok(m)) => {
                 assert!(m.exact && (m.volume - (60000. - 3. * BORE)).abs() < 1e-3, "{} {:?}", m.volume, m.left_out);
-                assert!(m.left_out.iter().all(|c| c.owner != row), "{:?}", m.left_out);
+                let left: Vec<_> = m.left_out.iter().filter(|c| c.owner == row).collect();
+                assert_eq!(left.iter().map(|c| (c.slot, c.of, c.kind, c.lands_on)).collect::<Vec<_>>(),
+                    [(200, 6, solid_engine::LeftOutKind::Coincides, Some((row, 0))), (201, 6, solid_engine::LeftOutKind::Coincides, Some((row, 1))),
+                     (202, 6, solid_engine::LeftOutKind::Coincides, Some((row, 2)))], "{left:?}");
+                assert_eq!(left[0].reason, "lands where Hole 1 has already cut, and removes nothing more");
             }
             (label, other) => panic!("{label}: {:?}", other.map(|m| m.volume)),
         }

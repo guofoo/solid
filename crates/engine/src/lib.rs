@@ -35,7 +35,7 @@ pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind, 
 mod hole_placement;
 mod sketch_holes;
 mod hole_copies;
-pub use hole_copies::{LeftOutCopy, LeftOutKind};
+pub use hole_copies::{coinciding_words, LeftOutCopy, LeftOutKind};
 mod radial_hole;
 pub use radial_hole::{CylinderHoleGuide, CylinderHolePick, CylinderLocation, RadialHole, ROUND_HOLE_HELP};
 pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};

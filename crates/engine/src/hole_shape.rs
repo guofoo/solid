@@ -153,7 +153,7 @@ impl HoleShape {
                         }
                         crate::hole_copies::Begins::InMaterial => return Err(BuildError::new(format!(
                             "Hole copy {} {}. Move the seed hole, change the pattern, or delete the repeat.", index + 1,
-                            crate::hole_copies::begins_words(crate::LeftOutKind::InMaterial).trim_end_matches(": it is left out")))),
+                            crate::hole_copies::words(crate::hole_copies::Landing::Inside { under: None }).1.trim_end_matches(": it is left out")))),
                         // In the air: the seed's drill moved, begun there. A copy that cannot
                         // reach the part says so as before.
                         crate::hole_copies::Begins::InAir => {
@@ -163,7 +163,7 @@ impl HoleShape {
                             }
                             if recess.is_some() { return Err(BuildError::new(format!(
                                 "Hole copy {} {}. Move the seed hole, change the pattern, or delete the repeat.", index + 1,
-                                crate::hole_copies::begins_words(crate::LeftOutKind::NoSeat).trim_end_matches(": it is left out")))); }
+                                crate::hole_copies::words(crate::hole_copies::Landing::Seat(crate::hole_copies::SeatOn::Nothing)).1.trim_end_matches(": it is left out")))); }
                             (begin, n, 0.)
                         }
                     }

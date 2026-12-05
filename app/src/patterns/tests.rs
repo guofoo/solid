@@ -1815,3 +1815,29 @@ fn the_status_counts_copies_of_the_row_not_holes() {
         assert!((before - after - copies * 2. * bore).abs() < 1e-3, "{tool:?} {count}: {before} to {after}");
     }
 }
+
+/// Review K of hole3, finding 2: a grid whose second row lands on its first. The row reads
+/// "3 of 6 cut", and the panel names each copy of the second row and the entry under it whose
+/// cut it lands in, as the window names them (the seed by its own name).
+#[test]
+fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
+    use solid_model::PatternDirection;
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+    let hole = s.doc.hole(plate, 4., None, solid_engine::FacePick { point: [-40., 5., -18.], normal: [0., 1., 0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::LinearGrid { axis: Some(Axis::X), spacing: 14., count: 3,
+        second: PatternDirection { axis: Axis::Y, spacing: 12., count: 2 } }).unwrap();
+    let mut engine = MeshEngine::new();
+    let job = s.next_job().unwrap();
+    for (id, result) in evaluate(&mut engine, job).bodies { s.accept_body(id, result); }
+    let volume = s.bodies[&row].mesh.volume;
+    assert!((volume - (60000. - 3. * std::f64::consts::PI * 4. * 10.)).abs() < 1e-3, "{volume}");
+    let (suffix, words) = s.copies_cut(row).unwrap();
+    assert_eq!(suffix, "3 of 6 cut");
+    assert_eq!(words, "3 of 6 copies cut. \
+        The copy in row 2, column 1, lands where Hole 1 has already cut, and removes nothing more. \
+        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and removes nothing more. \
+        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and removes nothing more");
+    assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
+}
