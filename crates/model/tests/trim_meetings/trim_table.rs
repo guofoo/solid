@@ -310,7 +310,7 @@ fn check(clicked: Kind, sides: [Meeting; 2], cutter: Kind) -> Result<(), String>
             return Err(format!("receipt does not name the length: {receipt}"));
         }
     }
-    let tangents_after = kept.iter().filter(|c| matches!(c, Tangent(..))).count();
+    let tangents_after = kept.iter().filter(|c| matches!(c, Tangent(..) | TangentAt(..))).count();
     if tangents_after != tangents_before && !whole_gone {
         return Err(format!("{tangents_before} Tangent before, {tangents_after} after: {receipt}"));
     }
@@ -339,6 +339,22 @@ fn check(clicked: Kind, sides: [Meeting; 2], cutter: Kind) -> Result<(), String>
     };
     if state.freedom as i64 != dof_before as i64 + change {
         return Err(format!("{dof_before} degrees of freedom before, {} after, {change:+} by hand", state.freedom));
+    }
+    // Invariants of every sketch the table builds (trim2's second round, ruling A): freedoms
+    // never exceed the coordinates, and removing a relation never lowers them.
+    let coordinates = 2 * state.points.len() + state.radii.len();
+    if state.freedom > coordinates {
+        return Err(format!("{} freedoms over {coordinates} coordinates", state.freedom));
+    }
+    let text = d.to_json();
+    for (k, _) in g.constraints.iter() {
+        let mut less = Document::from_json(&text).unwrap();
+        if less.sketch_unconstrain(s, *k) {
+            let after = less.sketch_state(s).map(|x| x.freedom);
+            if after.is_some_and(|f| f < state.freedom) {
+                return Err(format!("removing relation {k} lowered the freedoms {} to {after:?}", state.freedom));
+            }
+        }
     }
     roundtrip(&d);
     Ok(())

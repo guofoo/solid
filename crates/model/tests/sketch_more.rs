@@ -291,17 +291,9 @@ fn trim_builds_the_keyhole_in_either_order_and_preserves_the_larger_piece() {
         let before = d.items().to_vec();
         d.sketch_trim(s, cut.0, cut.1).unwrap();
         history(&mut d, &before, "Trim");
-        let second = if circle_first {
-            left
-        } else {
-            d.sketch_geometry(s)
-                .unwrap()
-                .curves
-                .iter()
-                .find(|(id, curve)| *id != c && matches!(curve, Curve::Arc { .. }))
-                .unwrap()
-                .0
-        };
+        // Trim changes only the clicked curve (trim2, ruling C): the curve met stays whole
+        // until its own overhang is clicked. Two clicks in either order.
+        let second = if circle_first { left } else { c };
         d.sketch_trim(s, second, if circle_first { [8., 0.] } else { [10., 0.] })
             .unwrap();
         assert!(matches!(entity(&d, s, c), Curve::Arc { .. }));
@@ -453,12 +445,16 @@ fn split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest() {
         .sketch_constrain_many(s, &[PointOn(kept, c), PointOn(lost, c), Diameter(c, 20.)])
         .unwrap();
     line(&mut d, s, [8., -12.], [8., 12.]);
-    let msg = d.sketch_trim(s, c, [10., 0.]).unwrap();
-    // Only the point on the piece cut away goes, by its name and why (trim2).
-    assert!(msg.ends_with(&format!("Removed Point on: Point {lost}, Circle 1 (Point {lost} lay on the piece of Circle 1 that was cut away).")), "{msg}");
+    // The construction line cuts as a drawn curve does (trim2, ruling D): its end at (10, 0)
+    // is a place where the curves meet, so a click there is refused.
+    assert!(d.sketch_trim(s, c, [10., 0.]).unwrap_err().contains("away from the place where the curves meet"));
+    let msg = d.sketch_trim(s, c, [10. * 20f64.to_radians().cos(), 10. * 20f64.to_radians().sin()]).unwrap();
+    assert_eq!(msg, format!("Trimmed Circle 1 between Line 1 and Line 2. Removed Point on: Point {lost}, Circle 1 (Point {lost} is now an end of the piece it lay on, which holds it there)."));
     let g = d.sketch_geometry(s).unwrap();
-    assert!(g.constraints.contains(&(relations[0], ArcContact(kept, c))));
+    // A point on the circle stays a point on it (trim2, finding 10: it was turned into a contact).
+    assert!(g.constraints.contains(&(relations[0], PointOn(kept, c))));
     assert!(!g.constraints.iter().any(|(k, _)| *k == relations[1]));
+    assert!(entity(&d, s, c).ends().is_some_and(|(a, b)| a == lost || b == lost));
     // A diameter stays a diameter on the arc (trim2; it was turned into a radius).
     assert!(g.constraints.contains(&(relations[2], Diameter(c, 20.))));
     roundtrip(&d);
@@ -470,15 +466,9 @@ fn trim_two_intersecting_circles_into_one_extrudable_outline() {
     let a = circle(&mut d, s, [0., 0.], 10.);
     let b = circle(&mut d, s, [12., 0.], 10.);
     d.sketch_trim(s, a, [10., 0.]).unwrap();
-    let new = d
-        .sketch_geometry(s)
-        .unwrap()
-        .curves
-        .into_iter()
-        .find(|(k, _)| *k != a && *k != b)
-        .unwrap()
-        .0;
-    d.sketch_trim(s, new, [2., 0.]).unwrap();
+    // The second circle stays whole until it is clicked (trim2, ruling C).
+    assert!(matches!(entity(&d, s, b), Curve::Circle { .. }));
+    d.sketch_trim(s, b, [2., 0.]).unwrap();
     let f = d.extrude(s, 2.).unwrap();
     let area = 200. * PI - 2. * (100. * 0.6_f64.acos() - 6. * 8.);
     near(d.volume_of(f).unwrap(), 2. * area);

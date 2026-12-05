@@ -1,0 +1,306 @@
+//! Review T of trim2, findings 5 to 12, held as tests (trim2's second round).
+use super::*;
+use solid_model::{Kind, LooseCurve, SketchPoint::At, SketchRowDirection};
+
+fn on(r: f64, degrees: f64) -> P2 {
+    [r * degrees.to_radians().cos(), r * degrees.to_radians().sin()]
+}
+fn quarter(d: &mut Document, s: ItemId) -> u32 {
+    d.sketch_add_path(s, on(10., 0.), &[Segment::Arc { through: on(10., 45.), to: on(10., 90.) }], &[]).unwrap()[0]
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Base {
+    Line,
+    Arc,
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Tie {
+    /// The stem's end Point on the base.
+    PointOn,
+    /// The stem tangent to the base there, its end Point on it.
+    Tangent,
+    /// The stem's end Coincident with the base's end.
+    Coincident,
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Place {
+    Span,
+    End,
+    Beyond,
+}
+
+/// Ruling B: a meeting is a place both curves pass through, between their ends. A relation
+/// ties the stem's end to the base on its span, at its end, or beyond it; either curve is
+/// clicked. Beyond, nothing meets: Trim refuses and changes nothing (finding 5).
+#[test]
+fn a_relation_beyond_a_curve_makes_no_meeting_and_one_on_it_does() {
+    let mut failed = Vec::new();
+    let mut count = 0;
+    for base in [Base::Line, Base::Arc] {
+        for tie in [Tie::PointOn, Tie::Tangent, Tie::Coincident] {
+            for place in [Place::Span, Place::End, Place::Beyond] {
+                // A Coincident with an end is at the end only; Tangent between lines is none.
+                if tie == Tie::Coincident && place != Place::End || tie == Tie::Tangent && base == Base::Line {
+                    continue;
+                }
+                for click_base in [true, false] {
+                    count += 1;
+                    let (mut d, s) = part();
+                    let (b, at, normal, click_away) = match base {
+                        Base::Line => {
+                            let b = line(&mut d, s, [0., 0.], [10., 0.]);
+                            let x = match place { Place::Span => 5., Place::End => 10., Place::Beyond => 20. };
+                            (b, [x, 0.], [0., 1.], [2., 0.])
+                        }
+                        Base::Arc => {
+                            let b = quarter(&mut d, s);
+                            let a = match place { Place::Span => 45., Place::End => 90., Place::Beyond => 180. };
+                            (b, on(10., a), on(1., a), on(10., 20.))
+                        }
+                    };
+                    // The stem leaves the base square to it, or along it for a tangent.
+                    let way = if tie == Tie::Tangent { [-normal[1], normal[0]] } else { normal };
+                    // A tangent stem is drawn a little off, as by hand, for the relations to solve.
+                    let (start, tip) = if tie == Tie::Tangent {
+                        ([at[0] + 0.05 * normal[0], at[1] + 0.05 * normal[1]], [at[0] + 8. * way[0] + 0.2 * normal[0], at[1] + 8. * way[1] + 0.2 * normal[1]])
+                    } else {
+                        (at, [at[0] + 8. * way[0], at[1] + 8. * way[1]])
+                    };
+                    let stem = line(&mut d, s, start, tip);
+                    let foot = ends(&d, s, stem).0;
+                    let relation = match tie {
+                        Tie::PointOn | Tie::Tangent => PointOn(foot, b),
+                        Tie::Coincident => {
+                            let (p, q) = ends(&d, s, b);
+                            let end = if (xy(&d, s, p)[0] - at[0]).hypot(xy(&d, s, p)[1] - at[1]) < 1e-6 { p } else { q };
+                            Coincident(foot, end)
+                        }
+                    };
+                    d.sketch_constrain(s, relation).unwrap();
+                    if tie == Tie::Tangent {
+                        d.sketch_constrain(s, Tangent(stem, b)).unwrap();
+                    }
+                    let before = d.to_json();
+                    let (clicked, click) = if click_base {
+                        (b, click_away)
+                    } else {
+                        (stem, [at[0] + 4. * way[0], at[1] + 4. * way[1]])
+                    };
+                    let name = format!("{base:?} {tie:?} {place:?}, {} clicked", if click_base { "base" } else { "stem" });
+                    let outcome = d.sketch_trim(s, clicked, click);
+                    let why = match (place, &outcome) {
+                        (Place::Beyond, Ok(r)) => Some(format!("cut where nothing meets: {r}")),
+                        (Place::Beyond, Err(e)) if !e.contains("meets no other curve") => Some(format!("refused in other words: {e}")),
+                        (Place::Beyond, Err(_)) if d.to_json() != before => Some("a refusal changed the sketch".into()),
+                        (Place::Span | Place::End, Err(e)) => Some(format!("refused a real meeting: {e}")),
+                        (Place::Span, Ok(_)) if click_base && curve(&d, s, b).is_none() => Some("the base went whole".into()),
+                        _ => None,
+                    };
+                    if let Some(why) = why {
+                        let finding = if place == Place::Beyond { " (finding 5)" } else { "" };
+                        failed.push(format!("{name}{finding}: {why}"));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(count, 22);
+    assert!(failed.is_empty(), "{} of {count} cells failed:\n{}", failed.len(), failed.join("\n"));
+}
+
+/// Finding 10: a point on an arc's circle beyond the arc stays on it, whichever piece went.
+#[test]
+fn a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes() {
+    let (mut d, s) = part();
+    let arc = quarter(&mut d, s);
+    let q = d.sketch_add_point(s, on(10., 180.), &[]).unwrap();
+    let tie = d.sketch_constrain(s, PointOn(q, arc)).unwrap();
+    let p = on(10., 45.);
+    line(&mut d, s, [p[0], 3.], [p[0], 12.]);
+    let receipt = d.sketch_trim(s, arc, on(10., 75.)).unwrap();
+    assert_eq!(receipt, "Trimmed Arc 1 between Line 1 and its end. Every relation and dimension stays.");
+    assert!(geometry(&d, s).constraints.contains(&(tie, PointOn(q, arc))));
+    assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
+}
+
+/// Finding 9: the receipt names a Sketch Row or Ring that is no longer one that can be edited.
+#[test]
+fn the_receipt_names_a_row_or_ring_the_cut_ends() {
+    for ring in [false, true] {
+        for source in [true, false] {
+            let (mut d, s) = part();
+            let c = circle(&mut d, s, [15., 0.], 4.);
+            let copy = if ring {
+                let o = d.sketch_datum(s, solid_model::SketchDatum::Origin).unwrap();
+                d.sketch_ring(s, &[c], 3, o).unwrap()[0]
+            } else {
+                d.sketch_row(s, &[c], 3, 20., SketchRowDirection::X).unwrap()[0]
+            };
+            let target = if source { c } else { copy };
+            let Curve::Circle { center, radius } = curve(&d, s, target).unwrap() else { panic!() };
+            let p = xy(&d, s, center);
+            let x = p[0] + 0.8 * radius;
+            line(&mut d, s, [x, p[1] - 1.05 * radius], [x, p[1] + 1.05 * radius]);
+            let receipt = d.sketch_trim(s, target, [p[0] + radius, p[1]]).unwrap();
+            let (kind, word) = if ring { ("Sketch Ring", "ring") } else { ("Sketch Row", "row") };
+            let said = format!("{kind} 1 is no longer a {word} that can be edited: its curves keep their equal sizes and spacing.");
+            assert!(receipt.ends_with(&said), "{receipt}");
+            let Kind::Sketch(sk) = &d.item(s).unwrap().kind else { panic!() };
+            assert!(sk.sketch_pattern(c).is_none(), "the definition went, as the receipt says");
+        }
+    }
+}
+
+/// Finding 12: a centreline cuts as a drawn curve does and is never itself cut; clicked, it
+/// is refused in words.
+#[test]
+fn a_centreline_cuts_and_is_not_cut() {
+    let (mut d, s) = part();
+    let l = line(&mut d, s, [-10., 0.], [10., 0.]);
+    let g = d.sketch_add_curve(s, LooseCurve::Line { a: At([0., -10.]), b: At([0., 10.]) }).unwrap();
+    let before = d.to_json();
+    let refusal = d.sketch_trim(s, g, [0., 3.]).unwrap_err();
+    assert_eq!(refusal, "Line 2 is construction geometry: it marks where Trim cuts and is not cut itself. Click a drawing curve to trim.");
+    assert_eq!(d.to_json(), before);
+    let receipt = d.sketch_trim(s, l, [3., 0.]).unwrap();
+    assert!(receipt.starts_with("Trimmed Line 1 between Line 2 and its end."), "{receipt}");
+    let (a, b) = ends(&d, s, l);
+    assert!((xy(&d, s, a)[0] - -10.).abs() < 1e-9 && xy(&d, s, b)[0].abs() < 1e-9);
+    assert!(curve(&d, s, g).is_some_and(|c| c.ends().is_some()));
+}
+
+/// Finding 12: two cutter ends held by Coincident, welded into one point by the cut, are
+/// said to be that.
+#[test]
+fn a_coincident_welded_by_the_cut_is_named_for_what_happened() {
+    let (mut d, s) = part();
+    let l = line(&mut d, s, [-10., 0.], [10., 0.]);
+    let up = line(&mut d, s, [0., 0.], [0., 8.]);
+    let down = line(&mut d, s, [0., 0.], [0., -8.]);
+    let (p, q) = (ends(&d, s, up).0, ends(&d, s, down).0);
+    let k = d.sketch_constrain(s, Coincident(p, q)).unwrap();
+    let receipt = d.sketch_trim(s, l, [5., 0.]).unwrap();
+    assert!(!geometry(&d, s).constraints.iter().any(|c| c.0 == k));
+    assert!(
+        receipt.contains(&format!("(Point {q} and Point {p} met where the cut is and are now one point)"))
+            || receipt.contains(&format!("(Point {p} and Point {q} met where the cut is and are now one point)")),
+        "{receipt}"
+    );
+    assert!(curve(&d, s, up).is_some() && curve(&d, s, down).is_some());
+}
+
+/// Finding 7: a later cut of one piece takes nothing from another surviving piece: the
+/// second half of a semicircle keeps the diameter; the outer pieces of a line keep its
+/// Parallel and their common line.
+#[test]
+fn a_later_cut_takes_nothing_from_a_surviving_piece() {
+    let (mut d, s) = part();
+    let a = d.sketch_add_path(s, on(10., 0.), &[Segment::Arc { through: on(10., 90.), to: on(10., 180.) }], &[]).unwrap()[0];
+    let size = d.sketch_constrain(s, Diameter(a, 20.)).unwrap();
+    line(&mut d, s, [6., 2.], [6., 13.]);
+    line(&mut d, s, [-4., 2.], [-4., 13.]);
+    d.sketch_trim(s, a, [0., 10.]).unwrap();
+    let rounds: Vec<u32> = geometry(&d, s).curves.iter().filter(|c| matches!(c.1, Curve::Arc { .. })).map(|c| c.0).collect();
+    assert_eq!(rounds.len(), 2);
+    // The longer survivor, on the left, goes whole.
+    let longer = *rounds.iter().find(|&&k| xy(&d, s, ends(&d, s, k).1)[0] < -9.).unwrap();
+    let shorter = *rounds.iter().find(|&&k| k != longer).unwrap();
+    let receipt = d.sketch_trim(s, longer, on(10., 160.)).unwrap();
+    assert!(geometry(&d, s).constraints.iter().any(|&(k, c)| k == size && c == Diameter(shorter, 20.)), "{receipt}");
+    assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
+    d.sketch_set_dimension(s, size, 24.).unwrap();
+    let Curve::Arc { center, start, .. } = curve(&d, s, shorter).unwrap() else { panic!() };
+    let (c, p) = (xy(&d, s, center), xy(&d, s, start));
+    assert!(((p[0] - c[0]).hypot(p[1] - c[1]) - 12.).abs() < 1e-6, "the shorter arc follows the diameter");
+
+    // A sloping line Parallel to another, cut in the middle, then its retained piece cut whole.
+    let (mut d, s) = part();
+    let l = line(&mut d, s, [0., 0.], [40., 20.]);
+    let guide = line(&mut d, s, [0., 30.], [20., 40.]);
+    d.sketch_constrain(s, Parallel(l, guide)).unwrap();
+    line(&mut d, s, [10., -10.], [10., 20.]);
+    line(&mut d, s, [20., -10.], [20., 30.]);
+    d.sketch_trim(s, l, [15., 7.5]).unwrap();
+    let on_slope = |d: &Document, k: u32| {
+        matches!(curve(d, s, k), Some(Curve::Line { a, b }) if [a, b].iter().all(|&p| (xy(d, s, p)[1] - xy(d, s, p)[0] / 2.).abs() < 1e-6))
+    };
+    let pieces: Vec<u32> = geometry(&d, s).curves.iter().map(|c| c.0).filter(|&k| on_slope(&d, k)).collect();
+    assert_eq!(pieces.len(), 2, "{pieces:?}");
+    line(&mut d, s, [40., 20.], [40., 30.]);
+    let retained = l;
+    let other = *pieces.iter().find(|&&k| k != retained).unwrap();
+    d.sketch_trim(s, retained, [30., 15.]).unwrap();
+    assert!(curve(&d, s, retained).is_none() || curve(&d, s, retained).is_some_and(|c| c.ends().is_some()));
+    let held = geometry(&d, s).constraints.iter().any(|&(_, c)| c == Parallel(other, guide) || c == Parallel(guide, other));
+    assert!(held, "the surviving piece keeps Parallel: {:?}", geometry(&d, s).constraints);
+}
+
+/// Ruling A(b): a cut at a touch that cannot share an end is saved as Tangent at the point,
+/// under file version 43; this build reads and writes both kinds, and an older version does
+/// not read the new one.
+#[test]
+fn a_tangent_at_a_point_is_saved_under_its_own_file_version() {
+    let (mut d, s) = part();
+    let c = circle(&mut d, s, [0., 0.], 10.);
+    let l = line(&mut d, s, [-20., 10.], [20., 10.]);
+    line(&mut d, s, [-5., -20.], [-5., 20.]);
+    d.sketch_constrain(s, Tangent(l, c)).unwrap();
+    let plain = d.to_json();
+    assert!(plain.contains(r#""type": "tangent""#) && !plain.contains("tangent_at"));
+    let version = |text: &str| text.split(r#""version": "#).nth(1).unwrap().split(|c: char| !c.is_ascii_digit()).next().unwrap().parse::<u64>().unwrap();
+    assert!(version(&plain) < 43, "a file without the new kind keeps its version");
+    let receipt = d.sketch_trim(s, l, [-12., 10.]).unwrap();
+    assert!(receipt.starts_with("Trimmed Line 1 between its end and Line 2."), "{receipt}");
+    // The touch at (0, 10) is now inside the piece kept; cut there.
+    let receipt = d.sketch_trim(s, l, [-2., 10.]).unwrap();
+    assert!(receipt.starts_with("Trimmed Line 1 between Line 2 and Circle 1."), "{receipt}");
+    let g = geometry(&d, s);
+    let at: Vec<_> = g.constraints.iter().filter(|(_, r)| matches!(r, TangentAt(..))).collect();
+    assert_eq!(at.len(), 1, "{:?}", g.constraints);
+    assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
+    let text = d.to_json();
+    assert_eq!(version(&text), 43);
+    assert!(text.contains(r#""type": "tangent_at""#));
+    let reopened = Document::from_json(&text).unwrap();
+    assert_eq!(reopened.to_json(), text, "the same bytes");
+    assert!(reopened.open_notes().is_empty());
+    let older = text.replacen(r#""version": 43"#, r#""version": 42"#, 1);
+    assert!(Document::from_json(&older).is_err(), "version 42 does not know Tangent at a point");
+    // The tangency holds through a change: the circle grows and the piece follows.
+    let size = d.sketch_constrain(s, Diameter(c, 20.)).unwrap();
+    d.sketch_set_dimension(s, size, 24.).unwrap();
+    let (a, b) = ends(&d, s, l);
+    let o = xy(&d, s, centre(&d, s, c));
+    let (p, q) = (xy(&d, s, a), xy(&d, s, b));
+    let (touch, far) = if ((p[0] - o[0]).hypot(p[1] - o[1]) - 12.).abs() < 1e-6 { (p, q) } else { (q, p) };
+    assert!(((touch[0] - o[0]).hypot(touch[1] - o[1]) - 12.).abs() < 1e-6, "the piece's end stays on the grown circle");
+    let dot = (far[0] - touch[0]) * (touch[0] - o[0]) + (far[1] - touch[1]) * (touch[1] - o[1]);
+    assert!(dot.abs() < 1e-6, "and the piece stays tangent there: {dot}");
+}
+
+/// Ruling C (finding 8): Trim changes only the clicked curve. The cutter stays one curve with
+/// its length, its Parallel and every relation; its overhang goes when it is clicked.
+#[test]
+fn the_cutter_stays_one_curve_with_its_length_and_relations() {
+    let (mut d, s) = part();
+    let l = line(&mut d, s, [0., 0.], [20., 0.]);
+    let cut = line(&mut d, s, [5., -4.], [5., 6.]);
+    let other = line(&mut d, s, [30., -4.], [30., 6.]);
+    let size = d.sketch_constrain(s, Length(cut, 10.)).unwrap();
+    let parallel = d.sketch_constrain(s, Parallel(cut, other)).unwrap();
+    let before = curve(&d, s, cut).unwrap();
+    let receipt = d.sketch_trim(s, l, [2., 0.]).unwrap();
+    assert_eq!(receipt, "Trimmed Line 1 between its end and Line 2. Every relation and dimension stays.");
+    assert_eq!(curve(&d, s, cut), Some(before), "the cutter is the same curve");
+    assert_eq!(geometry(&d, s).curves.len(), 3);
+    let g = geometry(&d, s);
+    assert!(g.constraints.contains(&(size, Length(cut, 10.))) && g.constraints.contains(&(parallel, Parallel(cut, other))));
+    let (a, _) = ends(&d, s, l);
+    assert!(g.constraints.contains(&(*g.constraints.iter().find(|c| c.1 == PointOn(a, cut)).map(|c| &c.0).unwrap(), PointOn(a, cut))));
+    assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
+    // The cutter's overhang below the line goes when it is clicked.
+    let receipt = d.sketch_trim(s, cut, [5., -2.]).unwrap();
+    assert!(receipt.starts_with("Trimmed Line 2 between its end and Line 1."), "{receipt}");
+    assert!(receipt.contains("Length 1 = 10 mm (the length of Line 2, which was cut)"), "{receipt}");
+}

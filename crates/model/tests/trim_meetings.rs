@@ -10,6 +10,8 @@ use std::f64::consts::PI;
 
 #[path = "trim_meetings/trim_table.rs"]
 mod trim_table;
+#[path = "trim_meetings/review_t.rs"]
+mod review_t;
 
 pub(crate) fn part() -> (Document, ItemId) {
     let mut d = Document::new();
@@ -129,7 +131,7 @@ fn lever() -> Lever {
 }
 
 fn tangents(d: &Document, s: ItemId) -> usize {
-    relations(d, s).iter().filter(|c| matches!(c, Tangent(..))).count()
+    relations(d, s).iter().filter(|c| matches!(c, Tangent(..) | TangentAt(..))).count()
 }
 
 #[test]

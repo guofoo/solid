@@ -1,0 +1,3270 @@
+cell LineCircle PointOn plain free Ordinary
+command point_on Ok
+sketch 1 freedom 6 redundant []
+point 1 1 -0.0005674559761080594 -0.0009747442920212393
+point 1 2 5.030563913110545 8.641230827608723
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle PointOn plain free Triple3-4-5
+command point_on Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle PointOn plain free Triple5-12-13
+command point_on Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle PointOn plain free Triple7-24-25
+command point_on Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle PointOn plain free ZeroLine
+command point_on Ok
+command zero_line Ok
+sketch 1 freedom 4 redundant []
+point 1 1 0.0 0.0
+point 1 2 -3.3028995100121348 12.326588779658607
+point 1 3 -3.302899510119352 12.326588780058746
+radius 1 1 12.761423747911202
+cell LineCircle PointOn plain fixed Ordinary
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 -0.0005674559761080594 -0.0009747442920212393
+point 1 2 5.030563913110545 8.641230827608723
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle PointOn plain fixed Triple3-4-5
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle PointOn plain fixed Triple5-12-13
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle PointOn plain fixed Triple7-24-25
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle PointOn plain fixed ZeroLine
+command point_on Ok
+command zero_line Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 -3.3028995100121348 12.326588779658607
+point 1 3 -3.302899510119352 12.326588780058746
+radius 1 1 12.761423747911202
+cell LineCircle PointOn tangent free Ordinary
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.030927362246352307 -0.019233038707903466
+point 1 2 5.030563913110545 8.641230827608723
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle PointOn tangent free Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle PointOn tangent free Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle PointOn tangent free Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle PointOn tangent free ZeroLine
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Ok
+sketch 1 freedom 4 redundant []
+point 1 1 0.0 0.0
+point 1 2 -3.3028995100121348 12.326588779658607
+point 1 3 -3.302899510119352 12.326588780058746
+radius 1 1 12.761423747911202
+cell LineCircle PointOn tangent fixed Ordinary
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.030927362246352307 -0.019233038707903466
+point 1 2 5.030563913110545 8.641230827608723
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle PointOn tangent fixed Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle PointOn tangent fixed Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle PointOn tangent fixed Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle PointOn tangent fixed ZeroLine
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 -3.3028995100121348 12.326588779658607
+point 1 3 -3.302899510119352 12.326588780058746
+radius 1 1 12.761423747911202
+cell LineCircle None plain free Ordinary
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle None plain free Triple3-4-5
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle None plain free Triple5-12-13
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle None plain free Triple7-24-25
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle None plain free ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -12.320508075688771 18.66025403784439
+radius 1 1 10.0
+cell LineCircle None plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle None plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle None plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle None plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle None plain fixed ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -12.320508075688771 18.66025403784439
+radius 1 1 10.0
+cell LineCircle None tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 -0.001160254027426298 -0.002009618925188761
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle None tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle None tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle None tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle None tangent free ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Coincident: Point 2, Point 3.
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -12.320508075688771 18.66025403784439
+radius 1 1 10.0
+cell LineCircle None tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 -0.001160254027426298 -0.002009618925188761
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 -12.290508075688772 18.64025403784439
+radius 1 1 10.0
+cell LineCircle None tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 -12.999999999999998 16.0
+radius 1 1 5.0
+cell LineCircle None tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineCircle None tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -12.2 29.6
+radius 1 1 25.0
+cell LineCircle None tangent fixed ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Circle 1, Coincident: Point 2, Point 3.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -12.320508075688771 18.66025403784439
+radius 1 1 10.0
+cell LineArc Shared plain free Ordinary
+sketch 1 freedom 7 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared plain free Triple3-4-5
+sketch 1 freedom 7 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Shared plain free Triple5-12-13
+sketch 1 freedom 7 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Shared plain free Triple7-24-25
+sketch 1 freedom 7 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Shared plain free ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 7 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Shared plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Shared plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Shared plain fixed ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Shared tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Shared tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Shared tangent free ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Arc 1, Coincident: Point 2, Point 4.
+sketch 1 freedom 6 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Shared tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Shared tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Shared tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Shared tangent fixed ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Arc 1, Coincident: Point 2, Point 4.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn plain free Ordinary
+command point_on Ok
+sketch 1 freedom 8 redundant []
+point 1 1 8.66025168204929 -4.999998639882294
+point 1 2 4.999624038729151 8.659602853821596
+point 1 3 -0.0003782925832345096 -0.0006498380385369566
+point 1 4 5.03075187357593 8.641556434156268
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn plain free Triple3-4-5
+command point_on Ok
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc PointOn plain free Triple5-12-13
+command point_on Ok
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc PointOn plain free Triple7-24-25
+command point_on Ok
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc PointOn plain free ZeroLine
+command point_on Ok
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn plain fixed Ordinary
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.66025168204929 -4.999998639882294
+point 1 2 4.999624038729151 8.659602853821596
+point 1 3 -0.0003782925832345096 -0.0006498380385369566
+point 1 4 5.03075187357593 8.641556434156268
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn plain fixed Triple3-4-5
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc PointOn plain fixed Triple5-12-13
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc PointOn plain fixed Triple7-24-25
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc PointOn plain fixed ZeroLine
+command point_on Ok
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn tangent free Ordinary
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 8.672091051007877 -5.006830520527566
+point 1 2 4.997330991435298 8.655627037236926
+point 1 3 0.009170560953652993 -0.011451797718528714
+point 1 4 5.016649893330011 8.644479739808064
+point 1 5 -12.295501270644476 18.65894038910253
+radius 1 1 10.000000000064729
+cell LineArc PointOn tangent free Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc PointOn tangent free Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc PointOn tangent free Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc PointOn tangent free ZeroLine
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc PointOn tangent fixed Ordinary
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.672091051007877 -5.006830520527566
+point 1 2 4.997330991435298 8.655627037236926
+point 1 3 0.009170560953652993 -0.011451797718528714
+point 1 4 5.016649893330011 8.644479739808064
+point 1 5 -12.295501270644476 18.65894038910253
+radius 1 1 10.000000000064729
+cell LineArc PointOn tangent fixed Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc PointOn tangent fixed Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc PointOn tangent fixed Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc PointOn tangent fixed ZeroLine
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident plain free Ordinary
+command coincident Ok
+sketch 1 freedom 7 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.0311277787015225 8.642207662072234
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.031127778701532 8.642207662072252
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident plain free Triple3-4-5
+command coincident Ok
+sketch 1 freedom 7 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Coincident plain free Triple5-12-13
+command coincident Ok
+sketch 1 freedom 7 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Coincident plain free Triple7-24-25
+command coincident Ok
+sketch 1 freedom 7 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Coincident plain free ZeroLine
+command coincident Ok
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 7 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident plain fixed Ordinary
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.0311277787015225 8.642207662072234
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.031127778701532 8.642207662072252
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident plain fixed Triple3-4-5
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Coincident plain fixed Triple5-12-13
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Coincident plain fixed Triple7-24-25
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Coincident plain fixed ZeroLine
+command coincident Ok
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident tangent free Ordinary
+command coincident Ok
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 8.67391957705875 -5.0078865996190505
+point 1 2 5.019393583119875 8.642927506828139
+point 1 3 0.011013500332552884 -0.01248288144444265
+point 1 4 5.019393583126362 8.642927506839351
+point 1 5 -12.291718724078871 18.659183829384883
+radius 1 1 10.000000000086619
+cell LineArc Coincident tangent free Triple3-4-5
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Coincident tangent free Triple5-12-13
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Coincident tangent free Triple7-24-25
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Coincident tangent free ZeroLine
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 7 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc Coincident tangent fixed Ordinary
+command coincident Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.67391957705875 -5.0078865996190505
+point 1 2 5.019393583119875 8.642927506828139
+point 1 3 0.011013500332552884 -0.01248288144444265
+point 1 4 5.019393583126362 8.642927506839351
+point 1 5 -12.291718724078871 18.659183829384883
+radius 1 1 10.000000000086619
+cell LineArc Coincident tangent fixed Triple3-4-5
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc Coincident tangent fixed Triple5-12-13
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc Coincident tangent fixed Triple7-24-25
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc Coincident tangent fixed ZeroLine
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc None plain free Ordinary
+sketch 1 freedom 9 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.030000000000001 8.640254037844386
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc None plain free Triple3-4-5
+sketch 1 freedom 9 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc None plain free Triple5-12-13
+sketch 1 freedom 9 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc None plain free Triple7-24-25
+sketch 1 freedom 9 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc None plain free ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+sketch 1 freedom 9 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc None plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.030000000000001 8.640254037844386
+point 1 5 -12.290508075688772 18.64025403784439
+radius 1 1 9.999999999999998
+cell LineArc None plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc None plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc None plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc None plain fixed ZeroLine
+command zero_line Err Line 2 needs two different endpoints.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc None tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254024828165 -4.999999992486427
+point 1 2 4.999612315407523 8.659582548432903
+point 1 3 -0.0003876715755035162 -0.0006714969268346429
+point 1 4 5.030773948419011 8.641594615517974
+point 1 5 -12.290506654923577 18.640256438995547
+radius 1 1 9.999999999999996
+cell LineArc None tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc None tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc None tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc None tangent free ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Arc 1, Coincident: Point 4, Point 5.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell LineArc None tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254024828165 -4.999999992486427
+point 1 2 4.999612315407523 8.659582548432903
+point 1 3 -0.0003876715755035162 -0.0006714969268346429
+point 1 4 5.030773948419011 8.641594615517974
+point 1 5 -12.290506654923577 18.640256438995547
+radius 1 1 9.999999999999996
+cell LineArc None tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 -12.999999999999998 16.0
+radius 1 1 5.000000000000001
+cell LineArc None tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -13.46153846153846 19.692307692307693
+radius 1 1 13.0
+cell LineArc None tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -12.2 29.6
+radius 1 1 25.0
+cell LineArc None tangent fixed ZeroLine
+command tangent Ok
+command zero_line Err Refused: the constraints cannot all hold. Conflicts with Tangent: Line 1, Arc 1, Coincident: Point 4, Point 5.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -12.320508075688771 18.66025403784439
+radius 1 1 9.999999999999998
+cell ArcArc Shared plain free Ordinary
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 2.8038475772933698 16.856406460551018
+point 1 5 8.000000000000005 13.85640646055102
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000004
+cell ArcArc Shared plain free Triple3-4-5
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 1.9999999999999991 10.999999999999998
+point 1 5 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Shared plain free Triple5-12-13
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -2.0 29.0
+point 1 5 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Shared plain free Triple7-24-25
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -10.0 55.0
+point 1 5 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Shared plain free SameCircle
+sketch 1 freedom 8 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 -5.0 0.0
+point 1 5 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Shared plain free NearConcentric
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -8.660240377590348 5.000003660254041
+point 1 5 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Shared plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 2.8038475772933698 16.856406460551018
+point 1 5 8.000000000000005 13.85640646055102
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000004
+cell ArcArc Shared plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 1.9999999999999991 10.999999999999998
+point 1 5 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Shared plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -2.0 29.0
+point 1 5 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Shared plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -10.0 55.0
+point 1 5 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Shared plain fixed SameCircle
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 -5.0 0.0
+point 1 5 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Shared plain fixed NearConcentric
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -8.660240377590348 5.000003660254041
+point 1 5 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Shared tangent free Ordinary
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 2.8038475772933698 16.856406460551018
+point 1 5 8.000000000000005 13.85640646055102
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000004
+cell ArcArc Shared tangent free Triple3-4-5
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 1.9999999999999991 10.999999999999998
+point 1 5 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Shared tangent free Triple5-12-13
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -2.0 29.0
+point 1 5 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Shared tangent free Triple7-24-25
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -10.0 55.0
+point 1 5 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Shared tangent free SameCircle
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 -5.0 0.0
+point 1 5 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Shared tangent free NearConcentric
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -8.660240377590348 5.000003660254041
+point 1 5 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Shared tangent fixed Ordinary
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 2.8038475772933698 16.856406460551018
+point 1 5 8.000000000000005 13.85640646055102
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000004
+cell ArcArc Shared tangent fixed Triple3-4-5
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 1.9999999999999991 10.999999999999998
+point 1 5 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Shared tangent fixed Triple5-12-13
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 -2.0 29.0
+point 1 5 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Shared tangent fixed Triple7-24-25
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 -10.0 55.0
+point 1 5 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Shared tangent fixed SameCircle
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 -5.0 0.0
+point 1 5 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Shared tangent fixed NearConcentric
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 -8.660240377590348 5.000003660254041
+point 1 5 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc PointOn plain free Ordinary
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 8.660246897250206 -4.99999587740916
+point 1 2 4.9988721550573905 8.658300553100725
+point 1 3 -0.0011347651980599834 -0.0019494893286267207
+point 1 4 5.030014060847867 8.64024591983545
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999996
+radius 1 2 6.000000000000002
+cell ArcArc PointOn plain free Triple3-4-5
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc PointOn plain free Triple5-12-13
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc PointOn plain free Triple7-24-25
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc PointOn plain free SameCircle
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc PointOn plain free NearConcentric
+command point_on Ok
+sketch 1 freedom 9 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc PointOn plain fixed Ordinary
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660246897250206 -4.99999587740916
+point 1 2 4.9988721550573905 8.658300553100725
+point 1 3 -0.0011347651980599834 -0.0019494893286267207
+point 1 4 5.030014060847867 8.64024591983545
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999996
+radius 1 2 6.000000000000002
+cell ArcArc PointOn plain fixed Triple3-4-5
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc PointOn plain fixed Triple5-12-13
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc PointOn plain fixed Triple7-24-25
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc PointOn plain fixed SameCircle
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc PointOn plain fixed NearConcentric
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc PointOn tangent free Ordinary
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 8.661967078150672 -5.000988505561612
+point 1 2 4.998864689512279 8.658287621504392
+point 1 3 0.0005778259292744785 -0.0029552702275808104
+point 1 4 5.020852162038799 8.645561689350654
+point 1 5 2.8367142305946382 16.83475140059337
+point 1 6 8.032869939025112 13.834757091641194
+radius 1 1 9.999999999999995
+radius 1 2 6.000000001002904
+cell ArcArc PointOn tangent free Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 9 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc PointOn tangent free Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 9 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc PointOn tangent free Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 9 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc PointOn tangent free SameCircle
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 8 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc PointOn tangent free NearConcentric
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 9 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc PointOn tangent fixed Ordinary
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 8.661967078150672 -5.000988505561612
+point 1 2 4.998864689512279 8.658287621504392
+point 1 3 0.0005778259292744785 -0.0029552702275808104
+point 1 4 5.020852162038799 8.645561689350654
+point 1 5 2.8367142305946382 16.83475140059337
+point 1 6 8.032869939025112 13.834757091641194
+radius 1 1 9.999999999999995
+radius 1 2 6.000000001002904
+cell ArcArc PointOn tangent fixed Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc PointOn tangent fixed Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc PointOn tangent fixed Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc PointOn tangent fixed SameCircle
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc PointOn tangent fixed NearConcentric
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Coincident plain free Ordinary
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 4.905939934951704 8.713882794414987
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 4.905939934951808 8.713882794415165
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999998
+radius 1 2 6.00000000001257
+cell ArcArc Coincident plain free Triple3-4-5
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Coincident plain free Triple5-12-13
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Coincident plain free Triple7-24-25
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Coincident plain free SameCircle
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Coincident plain free NearConcentric
+command coincident Ok
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Coincident plain fixed Ordinary
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 4.905939934951704 8.713882794414987
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 4.905939934951808 8.713882794415165
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999998
+radius 1 2 6.00000000001257
+cell ArcArc Coincident plain fixed Triple3-4-5
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Coincident plain fixed Triple5-12-13
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Coincident plain fixed Triple7-24-25
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Coincident plain fixed SameCircle
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Coincident plain fixed NearConcentric
+command coincident Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Coincident tangent free Ordinary
+command coincident Ok
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 8.63254689283198 -4.984004904898818
+point 1 2 4.979678699946078 8.670980066186337
+point 1 3 -0.028140185557845143 0.015244971853843214
+point 1 4 4.979678699951011 8.670980066194861
+point 1 5 2.787669413757443 16.863060134493036
+point 1 6 7.984547964112598 13.86431817610293
+radius 1 1 10.0
+radius 1 2 6.000000001543876
+cell ArcArc Coincident tangent free Triple3-4-5
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Coincident tangent free Triple5-12-13
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Coincident tangent free Triple7-24-25
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Coincident tangent free SameCircle
+command coincident Ok
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Coincident tangent free NearConcentric
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 8 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc Coincident tangent fixed Ordinary
+command coincident Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 8.63254689283198 -4.984004904898818
+point 1 2 4.979678699946078 8.670980066186337
+point 1 3 -0.028140185557845143 0.015244971853843214
+point 1 4 4.979678699951011 8.670980066194861
+point 1 5 2.787669413757443 16.863060134493036
+point 1 6 7.984547964112598 13.86431817610293
+radius 1 1 10.0
+radius 1 2 6.000000001543876
+cell ArcArc Coincident tangent fixed Triple3-4-5
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc Coincident tangent fixed Triple5-12-13
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc Coincident tangent fixed Triple7-24-25
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc Coincident tangent fixed SameCircle
+command coincident Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc Coincident tangent fixed NearConcentric
+command coincident Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc None plain free Ordinary
+sketch 1 freedom 10 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.030000000000001 8.640254037844386
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000001
+cell ArcArc None plain free Triple3-4-5
+sketch 1 freedom 10 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc None plain free Triple5-12-13
+sketch 1 freedom 10 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc None plain free Triple7-24-25
+sketch 1 freedom 10 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc None plain free SameCircle
+sketch 1 freedom 10 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc None plain free NearConcentric
+sketch 1 freedom 10 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc None plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.030000000000001 8.640254037844386
+point 1 5 2.8338475772933696 16.836406460551018
+point 1 6 8.030000000000003 13.836406460551018
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000001
+cell ArcArc None plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc None plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc None plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc None plain fixed SameCircle
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc None plain fixed NearConcentric
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc None tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 8.660251789175316 -4.999998701734584
+point 1 2 4.9994299900089425 8.65926675157905
+point 1 3 -0.0005722023818104855 -0.00098602048757169
+point 1 4 5.030570009989464 8.641241324106957
+point 1 5 2.8338498447244986 16.836405151460927
+point 1 6 8.03057218362135 13.83739249186603
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000001
+cell ArcArc None tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc None tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc None tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc None tangent free SameCircle
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc None tangent free NearConcentric
+command tangent Ok
+sketch 1 freedom 9 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell ArcArc None tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 8.660251789175316 -4.999998701734584
+point 1 2 4.9994299900089425 8.65926675157905
+point 1 3 -0.0005722023818104855 -0.00098602048757169
+point 1 4 5.030570009989464 8.641241324106957
+point 1 5 2.8338498447244986 16.836405151460927
+point 1 6 8.03057218362135 13.83739249186603
+radius 1 1 9.999999999999998
+radius 1 2 6.000000000000001
+cell ArcArc None tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 4.0 -3.0
+point 1 2 3.0 4.0
+point 1 3 -8.881784197001252e-16 0.0
+point 1 4 3.0 4.0
+point 1 5 1.9999999999999991 10.999999999999998
+point 1 6 5.999999999999998 7.999999999999999
+radius 1 1 5.000000000000001
+radius 1 2 4.999999999999998
+cell ArcArc None tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 12.0 -5.0
+point 1 2 5.0 12.0
+point 1 3 1.7763568394002505e-15 1.7763568394002505e-15
+point 1 4 5.0 12.0
+point 1 5 -2.0 29.0
+point 1 6 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell ArcArc None tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 24.0 -6.999999999999999
+point 1 2 7.0 24.0
+point 1 3 0.0 1.7763568394002505e-15
+point 1 4 7.0 24.0
+point 1 5 -10.0 55.0
+point 1 6 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell ArcArc None tangent fixed SameCircle
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 5.0 0.0
+point 1 2 0.0 5.0
+point 1 3 0.0 0.0
+point 1 4 0.0 5.0
+point 1 5 -5.0 0.0
+point 1 6 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell ArcArc None tangent fixed NearConcentric
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+command fix 5 Ok
+command fix 6 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 8.660254037844386 -5.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 1.7763568394002505e-15 8.881784197001252e-16
+point 1 4 5.000000000000001 8.660254037844386
+point 1 5 -8.660240377590348 5.000003660254041
+point 1 6 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 9.999999999999998
+radius 1 2 9.999990000000004
+cell CircleArc PointOn plain free Ordinary
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 -0.0011348898292042118 -0.0019494505823638595
+point 1 2 5.030007030517335 8.640249978794799
+point 1 3 2.8338475772933696 16.836406460551018
+point 1 4 8.030000000000003 13.836406460551018
+radius 1 1 10.0
+radius 1 2 5.999999999986884
+cell CircleArc PointOn plain free Triple3-4-5
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc PointOn plain free Triple5-12-13
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc PointOn plain free Triple7-24-25
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc PointOn plain free SameCircle
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc PointOn plain free NearConcentric
+command point_on Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc PointOn plain fixed Ordinary
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 -0.0011348898292042118 -0.0019494505823638595
+point 1 2 5.030007030517335 8.640249978794799
+point 1 3 2.8338475772933696 16.836406460551018
+point 1 4 8.030000000000003 13.836406460551018
+radius 1 1 10.0
+radius 1 2 5.999999999986884
+cell CircleArc PointOn plain fixed Triple3-4-5
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc PointOn plain fixed Triple5-12-13
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc PointOn plain fixed Triple7-24-25
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc PointOn plain fixed SameCircle
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc PointOn plain fixed NearConcentric
+command point_on Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc PointOn tangent free Ordinary
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.002111076817716794 -0.0038488541753072423
+point 1 2 5.021330870226178 8.64528015846757
+point 1 3 2.836561733707745 16.83483944366282
+point 1 4 8.032716037229866 13.834842701359394
+radius 1 1 10.0
+radius 1 2 6.000000000886307
+cell CircleArc PointOn tangent free Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc PointOn tangent free Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc PointOn tangent free Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc PointOn tangent free SameCircle
+command point_on Ok
+command tangent Ok
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc PointOn tangent free NearConcentric
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc PointOn tangent fixed Ordinary
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 0.002111076817716794 -0.0038488541753072423
+point 1 2 5.021330870226178 8.64528015846757
+point 1 3 2.836561733707745 16.83483944366282
+point 1 4 8.032716037229866 13.834842701359394
+radius 1 1 10.0
+radius 1 2 6.000000000886307
+cell CircleArc PointOn tangent fixed Triple3-4-5
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc PointOn tangent fixed Triple5-12-13
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc PointOn tangent fixed Triple7-24-25
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc PointOn tangent fixed SameCircle
+command point_on Ok
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Err The relation is redundant. The sketch already holds it.
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc PointOn tangent fixed NearConcentric
+command point_on Ok
+command tangent Err The relation is redundant. The sketch already holds it.
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc None plain free Ordinary
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 2.8338475772933696 16.836406460551018
+point 1 4 8.030000000000003 13.836406460551018
+radius 1 1 10.0
+radius 1 2 6.000000000000001
+cell CircleArc None plain free Triple3-4-5
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc None plain free Triple5-12-13
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc None plain free Triple7-24-25
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc None plain free SameCircle
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc None plain free NearConcentric
+sketch 1 freedom 8 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc None plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.030000000000001 8.640254037844386
+point 1 3 2.8338475772933696 16.836406460551018
+point 1 4 8.030000000000003 13.836406460551018
+radius 1 1 10.0
+radius 1 2 6.000000000000001
+cell CircleArc None plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc None plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc None plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc None plain fixed SameCircle
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc None plain fixed NearConcentric
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc None tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 -0.000762973978931742 -0.0013146722405135078
+point 1 2 5.030380006636148 8.640912228645407
+point 1 3 2.8338490784905823 16.836405593837924
+point 1 4 8.030381466145574 13.837063808703606
+radius 1 1 10.0
+radius 1 2 6.000000000000001
+cell CircleArc None tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc None tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc None tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc None tangent free SameCircle
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc None tangent free NearConcentric
+command tangent Ok
+sketch 1 freedom 7 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleArc None tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 -0.000762973978931742 -0.0013146722405135078
+point 1 2 5.030380006636148 8.640912228645407
+point 1 3 2.8338490784905823 16.836405593837924
+point 1 4 8.030381466145574 13.837063808703606
+radius 1 1 10.0
+radius 1 2 6.000000000000001
+cell CircleArc None tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 3.0 4.0
+point 1 3 1.9999999999999991 10.999999999999998
+point 1 4 5.999999999999998 7.999999999999999
+radius 1 1 5.0
+radius 1 2 4.999999999999998
+cell CircleArc None tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.0 12.0
+point 1 3 -2.0 29.0
+point 1 4 9.999999999999998 24.0
+radius 1 1 13.0
+radius 1 2 12.999999999999998
+cell CircleArc None tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 7.0 24.0
+point 1 3 -10.0 55.0
+point 1 4 14.000000000000004 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleArc None tangent fixed SameCircle
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 5.0
+point 1 3 -5.0 0.0
+point 1 4 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleArc None tangent fixed NearConcentric
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+command fix 3 Ok
+command fix 4 Ok
+sketch 1 freedom 0 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001 8.660254037844386
+point 1 3 -8.660240377590348 5.000003660254041
+point 1 4 4.999999999810711e-6 8.660254033898696e-6
+radius 1 1 10.0
+radius 1 2 9.999990000000004
+cell CircleCircle None plain free Ordinary
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 8.030000000000001 13.836406460551018
+radius 1 1 10.0
+radius 1 2 6.0
+cell CircleCircle None plain free Triple3-4-5
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 6.0 8.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None plain free Triple5-12-13
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 10.0 24.0
+radius 1 1 13.0
+radius 1 2 13.0
+cell CircleCircle None plain free Triple7-24-25
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 14.0 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleCircle None plain free SameCircle
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None plain free NearConcentric
+sketch 1 freedom 6 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001e-6 8.660254037844387e-6
+radius 1 1 10.0
+radius 1 2 9.99999
+cell CircleCircle None plain fixed Ordinary
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 8.030000000000001 13.836406460551018
+radius 1 1 10.0
+radius 1 2 6.0
+cell CircleCircle None plain fixed Triple3-4-5
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 6.0 8.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None plain fixed Triple5-12-13
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 10.0 24.0
+radius 1 1 13.0
+radius 1 2 13.0
+cell CircleCircle None plain fixed Triple7-24-25
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 14.0 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleCircle None plain fixed SameCircle
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None plain fixed NearConcentric
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 2 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001e-6 8.660254037844387e-6
+radius 1 1 10.0
+radius 1 2 9.99999
+cell CircleCircle None tangent free Ordinary
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 -0.0005722304667679013 -0.0009860041503501262
+point 1 2 8.030572230466769 13.837392464701368
+radius 1 1 10.0
+radius 1 2 6.0
+cell CircleCircle None tangent free Triple3-4-5
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.0 0.0
+point 1 2 6.0 8.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None tangent free Triple5-12-13
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.0 0.0
+point 1 2 10.0 24.0
+radius 1 1 13.0
+radius 1 2 13.0
+cell CircleCircle None tangent free Triple7-24-25
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.0 0.0
+point 1 2 14.0 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleCircle None tangent free SameCircle
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None tangent free NearConcentric
+command tangent Ok
+sketch 1 freedom 5 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001e-6 8.660254037844387e-6
+radius 1 1 10.0
+radius 1 2 9.99999
+cell CircleCircle None tangent fixed Ordinary
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 -0.0005722304667679013 -0.0009860041503501262
+point 1 2 8.030572230466769 13.837392464701368
+radius 1 1 10.0
+radius 1 2 6.0
+cell CircleCircle None tangent fixed Triple3-4-5
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 6.0 8.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None tangent fixed Triple5-12-13
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 10.0 24.0
+radius 1 1 13.0
+radius 1 2 13.0
+cell CircleCircle None tangent fixed Triple7-24-25
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 14.0 48.0
+radius 1 1 25.0
+radius 1 2 25.0
+cell CircleCircle None tangent fixed SameCircle
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 0.0 0.0
+radius 1 1 5.0
+radius 1 2 5.0
+cell CircleCircle None tangent fixed NearConcentric
+command tangent Ok
+command fix 1 Ok
+command fix 2 Ok
+sketch 1 freedom 1 redundant []
+point 1 1 0.0 0.0
+point 1 2 5.000000000000001e-6 8.660254037844387e-6
+radius 1 1 10.0
+radius 1 2 9.99999
