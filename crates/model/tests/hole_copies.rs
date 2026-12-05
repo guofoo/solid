@@ -787,7 +787,7 @@ enum Coinciding { GridOnFirst, CopyOnSeed, AboutItsAxis, MirrorOnSeed, Overlappi
 const COINCIDING: [Coinciding; 6] = [Coinciding::GridOnFirst, Coinciding::CopyOnSeed, Coinciding::AboutItsAxis,
     Coinciding::MirrorOnSeed, Coinciding::Overlapping, Coinciding::SketchTwice];
 
-const MORE: &str = "has already cut, and removes nothing more";
+const CONTAINED: &str = "has already cut, and its drill fits entirely within that cut";
 
 /// The row's volume by hand, how many of how many entries it counts as cut, and the words
 /// of each entry it leaves out (or, when the repeater makes nothing, its failure's words and
@@ -801,14 +801,14 @@ fn coinciding_expected(kind: HoleType, arrangement: Coinciding, depth: Depth) ->
     let one = PI * r * r * length + seat.map_or(0., |(big, deep)| PI * (big * big - r * r) * deep);
     let lens = |rho: f64| 2. * rho * rho * (1.5 / rho).acos() - 1.5 * (4. * rho * rho - 9.).sqrt();
     let overlap = lens(r) * (length - seat_depth) + seat.map_or(0., |(big, deep)| lens(big) * deep);
-    let on = |name: &str| format!("lands where {name} {MORE}");
+    let on = |name: &str| format!("lands where {name} {CONTAINED}");
     match arrangement {
         GridOnFirst => (Want::Built(24000. - 3. * one, vec![LeftOutKind::Coincides; 3]), (3, 6),
             vec![on("Hole 1"), on("Hole copy 2"), on("Hole copy 3")]),
         CopyOnSeed | MirrorOnSeed => (Want::Fails("", 24000. - one), (1, 2),
             vec![format!("makes nothing: its copy, Hole copy 2, {}", on("Hole 1"))]),
         AboutItsAxis => (Want::Fails("", 24000. - one), (1, 4),
-            vec![format!("makes nothing: none of its 3 copies cuts: the first, Hole copy 2, {}", on("Hole 1"))]),
+            vec![format!("makes nothing: none of the 3 holes at its new positions cuts: the first, Hole copy 2, {}", on("Hole 1"))]),
         Overlapping => (Want::Built(24000. - 2. * one + overlap, vec![]), (2, 2), vec![]),
         // Two points at one place are one point of the sketch (review F, finding 5): one entry,
         // one hole, and nothing to count.
@@ -1002,7 +1002,7 @@ fn inside_expected(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Wa
     };
     match repeater {
         MirrorAcross | TurnedAcross | SameFace => (Want::Built(stock - 2. * one, vec![]), (2, 2), vec![]),
-        OnSeed => (Want::Fails("", stock - one), (1, 2), vec![its_copy(&lands_on("Hole 1"))]),
+        OnSeed => (Want::Fails("", stock - one), (1, 2), vec![its_copy(&format!("lands where Hole 1 {CONTAINED}"))]),
         // The copies at 90 and 270 begin in the channel's air at z = 1 and -1, facing its sides
         // 9 away: a Blind 3 drill there removes nothing; Through All reaches the side and goes on
         // to the plate's face at 30: 20 of material. The copy at 180 is on the ceiling.

@@ -1463,12 +1463,10 @@ fn land(
     if repeated && !repeat_seed && cuts.iter().all(|(i, _)| slot(*i) == 0) {
         let copies = (0..count).filter(|&i| slot(i) != 0).count();
         let first = (0..count).find(|&i| slot(i) != 0).unwrap();
-        let what = if layout.slots.windows(2).any(|a| a[0] == a[1]) {
-            format!("none of the {copies} holes at its new positions cuts: the first")
-        } else if copies == 1 {
+        let what = if copies == 1 {
             "its copy".to_owned()
         } else {
-            format!("none of its {copies} copies cuts: the first")
+            format!("none of the {copies} holes at its new positions cuts: the first")
         };
         let miss = left.iter().find(|c| c.slot == slot(first)).unwrap();
         let location = match miss.point {

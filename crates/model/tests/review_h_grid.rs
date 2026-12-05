@@ -94,7 +94,7 @@ fn review_h_edge_grids() {
                 assert_eq!(left.iter().map(|c| (c.slot, c.of, c.kind, c.lands_on)).collect::<Vec<_>>(),
                     [(200, 6, solid_engine::LeftOutKind::Coincides, Some((row, 0))), (201, 6, solid_engine::LeftOutKind::Coincides, Some((row, 1))),
                      (202, 6, solid_engine::LeftOutKind::Coincides, Some((row, 2)))], "{left:?}");
-                assert_eq!(left[0].reason, "lands where Hole 1 has already cut, and removes nothing more");
+                assert_eq!(left[0].reason, "lands where Hole 1 has already cut, and its drill fits entirely within that cut");
             }
             (label, other) => panic!("{label}: {:?}", other.map(|m| m.volume)),
         }

@@ -321,7 +321,7 @@ pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
         Landing::Coincides { with, proof } => {
             let previous = with.map_or_else(|| "earlier copies of the row have".into(), |name| format!("{name} has"));
             let detail = match proof {
-                CutProof::Contained => "and removes nothing more".into(),
+                CutProof::Contained => "and its drill fits entirely within that cut".into(),
                 CutProof::Measured => format!("and removes nothing more{NOTHING}"),
                 CutProof::Bounded => "and can remove less than 0.0005 mm3, by the bound on its cutter".into(),
             };

@@ -462,14 +462,16 @@ check and one more hour of the reviewer.
 - Two parallel bores of radius 50 mm through 1,000 mm of stock count as two holes
   even 0.000001 mm apart. The second drill removes 0.100 mm³. At 0.00001 mm
   spacing both wall axes survive and the plate reads 82,146,017.4 mm³.
+  An omitted drill says whether it fits inside an earlier cut, whether its
+  maximum possible removal is below 0.0005 mm³, or whether that removal was measured.
 
 **Known problems**
 
 - At 0.000001 mm spacing, a row of three 100 mm through holes with 200 mm
   countersinks can fail to build the narrow exposed portion of the middle
   countersink. With 200 mm counterbores 50 mm deep, the same straight row
-  returns an approximate body of 150,972,101.602 mm³ for 150,967,920.911 mm³
-  by hand. Two such countersinks at 0.00001 mm spacing leave
+  gives an approximate body. Properties reads “about 150970000 mm3” for
+  150,967,920.911 mm³ by hand. STEP needs the exact body. Two such countersinks at 0.00001 mm spacing leave
   151,622,418.565 mm³ on STEP reread. The native volume integral displays
   151,622,418.7 mm³.
 

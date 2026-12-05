@@ -828,7 +828,7 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let job = s.pattern_job(PatternTool::Circular, None).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
-            assert!(message.contains("makes nothing: none of its 5 copies cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more")
+            assert!(message.contains("makes nothing: none of the 5 holes at its new positions cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and its drill fits entirely within that cut")
                 && !message.contains("repeated 5"), "{message}");
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
@@ -1853,8 +1853,8 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
     let (suffix, words) = s.copies_cut(row).unwrap();
     assert_eq!(suffix, "3 of 6 cut");
     assert_eq!(words, "3 of 6 holes cut. \
-        The copy in row 2, column 1, lands where Hole 1 has already cut, and removes nothing more. \
-        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and removes nothing more. \
-        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and removes nothing more");
+        The copy in row 2, column 1, lands where Hole 1 has already cut, and its drill fits entirely within that cut. \
+        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and its drill fits entirely within that cut. \
+        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and its drill fits entirely within that cut");
     assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
 }
