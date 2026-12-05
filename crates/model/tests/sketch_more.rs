@@ -559,17 +559,24 @@ fn a_circle_field_edit_propagates_its_full_size_through_mirror_and_offset() {
     roundtrip(&d);
 }
 
+/// Trim joins nothing it did not cut (trim2, round four, ruling 3; review T's second replay,
+/// finding 4): the ends that other lines merely start at where the piece went stay their own.
+/// Main welded them into one point.
 #[test]
-fn trimming_a_line_welds_independently_drawn_endpoints_at_the_boundary() {
+fn trimming_a_line_joins_none_of_the_ends_drawn_at_its_boundary() {
     let (mut d, s) = part();
     let old = line(&mut d, s, [0., 0.], [20., 0.]);
     let other = line(&mut d, s, [0., 0.], [0., 5.]);
     let extra = line(&mut d, s, [-2., -2.], [0., 0.]);
     let (p, _) = entity(&d, s, old).ends().unwrap();
+    let (q, r) = (entity(&d, s, other).ends().unwrap().0, entity(&d, s, extra).ends().unwrap().1);
+    assert!(p != q && q != r && p != r);
     line(&mut d, s, [6., -5.], [6., 5.]);
     d.sketch_trim(s, old, [3., 0.]).unwrap();
-    assert_eq!(entity(&d, s, other).ends().unwrap().0, p);
-    assert_eq!(entity(&d, s, extra).ends().unwrap().1, p);
+    assert_eq!(entity(&d, s, other).ends().unwrap().0, q);
+    assert_eq!(entity(&d, s, extra).ends().unwrap().1, r);
+    point_near(xy(&d, s, q), [0., 0.]);
+    point_near(xy(&d, s, r), [0., 0.]);
     roundtrip(&d);
 }
 

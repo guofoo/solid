@@ -97,11 +97,15 @@ fn trim_at_converted_corner_keeps_the_source_point_even_if_drawn_endpoint_is_old
             &[DrawRelation::Shared(0, endpoint)],
         )
         .unwrap()[0];
+    let drawn = curve(&d, sk, old).ends().unwrap().1;
     let trim = line(&mut d, sk, [30., 30.], [50., 30.]);
     d.sketch_trim(sk, trim, [47., 30.]).unwrap();
     assert_eq!(curve(&d, sk, c), pin);
     assert_eq!(curve(&d, sk, branch).ends().unwrap().0, endpoint);
-    assert_eq!(curve(&d, sk, old).ends().unwrap().1, endpoint);
+    // The cut ends at the source point; the drawn end that merely lies there is not joined to
+    // it (trim2, round four, ruling 3: Trim joins nothing it did not cut; main welded it).
+    assert!(curve(&d, sk, trim).ends().is_some_and(|(a, b)| a == endpoint || b == endpoint));
+    assert_eq!(curve(&d, sk, old).ends().unwrap().1, drawn);
     reopen(&mut d);
 }
 
