@@ -309,6 +309,13 @@ check and one more hour of the reviewer.
 
 **Known problems**
 
+- A face or an edge selected in the view: the tree lights the feature that made it (what
+  Delete removes), while Properties shows the part's last feature ("Selected the top of Box
+  1": Box 1 lit, Properties "Hole 1"). Nothing is removed that was not lit; the words of
+  the two panels differ. While a feature tool is open, its picks are counted in the status
+  ("Selected 2 objects") where the tree may light one row for them. The visit's table does
+  not compare the status and Properties row by row while a face or an edge is picked.
+
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
