@@ -459,6 +459,8 @@ check and one more hour of the reviewer.
   original. Two sketch points at three positions 14 mm apart report “5 of 6 holes
   cut” and identify point 2 at copy 3. A later repeater tries each nominal drill
   again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
+  The sheave still holds 53,772.33 mm³. Its panel reads “3 of 4 holes cut” and
+  identifies the 270° copy that lands in Hole 2.
 - Two parallel bores of radius 50 mm through 1,000 mm of stock count as two holes
   even 0.000001 mm apart. The second drill removes 0.100 mm³. At 0.00001 mm
   spacing both wall axes survive and the plate reads 82,146,017.4 mm³.
