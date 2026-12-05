@@ -140,3 +140,16 @@ together); this folder holds what begins today.
   held a tag. It merges after the tag of v0.34.1, if clean.
 - Still running: review N (Codex), the ninth by-hand session (Claude), `measure`
   (Claude).
+
+## State at 23:15: five of five places, three Codex and two Claude
+
+- `picks` stage 1 reviewed clean at 23:13 (`review-p-picks-stage1.md`): moves only,
+  34 of 34 demos. It merges after the tag. Two things from the review go to the
+  engineer with its next message (in `picks-handback.md`).
+- **`viewsplit`** (a Codex engineer, `gpt-6.2-sol`, high; session `01a2450e-e68d-7f52-90e5-b1a5c6b0886d`;
+  `.worktrees/reviewA`, branch `viewsplit`; `viewsplit-brief.md`), since 23:15:
+  `crates/viewport/src/view.rs` (2,228 lines) split by concern as moves only, while no
+  branch is open in it.
+- Still running: review N (Codex, since 22:20), the ninth by-hand session (Claude, since
+  22:21), `measure` (Claude, since 22:24), `picks` stages 2 and 3 as one (Codex,
+  resumed 22:50).
