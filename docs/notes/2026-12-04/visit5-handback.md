@@ -94,3 +94,19 @@ reviewer as it is: if the review finds no loss of work in the named case or anyw
 else, it merges and the case is a known problem of this version, with the structural
 change the first work after the tag; if it finds one more loss of this family, the
 structural change is made before the tag.
+
+**Reviewed again before its merge** (20:10 to 20:32; `review-m-visit5-second-round.md`):
+clean. V1 and V3 repaired on the hidden window, V2 right, the four M1 probes hold. The
+named case (a face picked with no tool open) is a known problem and not a loss of work:
+Delete asks before it removes more than the row the status names and the tree lights,
+and Properties edits only the row it shows; it has been so since v0.34. With the round
+taken out, 958 of 1,398 cells fail and V1 comes back on the window; `after_visit` always
+putting back fails 429. What the table still lets pass: the named case, any state with
+Delete's question open, and statuses other than "Selected" or "Nothing selected" (so
+"Picked: X" is not checked); and it compares each step with a model of Delete that
+shares Delete's deciding functions, it does not press Delete. All 34 demos pass on the
+branch; the app's test crate 870; volumes as recorded.
+
+**Merged by the architect at 20:37** (no conflict; the changelog's known problem
+corrected as the reviewer said: Properties shows the part's last feature). On the merged
+tree: every target compiled; the app's tests, 877 passed, 0 failed.

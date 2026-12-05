@@ -70,7 +70,183 @@ fn stages(tool: Tool) -> &'static [Stage] {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Exit { Escape, Cancel, Select, Plane, Delete, Undo, Redo, Open, OpenAnyway, New }
+enum Exit { Escape, Cancel, Select, Plane, Delete, Undo, Redo, Open, OpenAnyway, New, Press(Press) }
+
+/// The person selecting while the tool is open (review M, finding M1): a row or a heading pressed
+/// in the tree, or a click in the view. A press the tool takes is its pick; one it does not take
+/// ends the visit, and what was pressed is the selection afterwards.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Press {
+    /// The row the tool is open on (Edges' Fillet, Use Pick's sketch).
+    OwnRow,
+    /// Another row of the part the tool works on.
+    SamePartRow,
+    /// A row of the other part.
+    OtherPartRow,
+    /// A row the tool would take as a pick.
+    PickRow,
+    /// The heading of the part the tool works on.
+    SameHeading,
+    OtherHeading,
+    /// A click on empty space in the view.
+    ViewEmpty,
+    /// A click on an edge of the other part's body in the view.
+    ViewOtherBody,
+}
+
+const PRESSES: [Press; 8] = [Press::OwnRow, Press::SamePartRow, Press::OtherPartRow, Press::PickRow,
+    Press::SameHeading, Press::OtherHeading, Press::ViewEmpty, Press::ViewOtherBody];
+
+/// What the person pressed with: a row, a heading, or the view (a body's part, or empty space).
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Pressed { Row(ItemId), Heading(ItemId), View(Option<PickedPart>) }
+
+/// The row or the click of a press for a tool; none where the tool has no such row. Edges works
+/// on the filleted part; every other tool on the drilled block.
+fn pressed(f: &Fixture, tool: Tool, press: Press) -> Option<Pressed> {
+    let edges = tool == Tool::Edges;
+    let (home, home_row, away, away_row) = if edges { (f.fillet, f.other, f.body, f.block) } else { (f.body, f.block, f.fillet, f.other) };
+    Some(match press {
+        Press::OwnRow => Pressed::Row(match tool { Tool::Edges => f.fillet, Tool::UsePick => f.points, _ => return None }),
+        Press::SamePartRow => Pressed::Row(home_row),
+        Press::OtherPartRow => Pressed::Row(away_row),
+        Press::PickRow => Pressed::Row(match tool {
+            Tool::Fillet | Tool::Chamfer | Tool::Shell | Tool::Mirror | Tool::Linear | Tool::Circular => f.body,
+            Tool::Hole | Tool::Rib => f.points,
+            Tool::Cut | Tool::Revolve | Tool::RevolveCut | Tool::Sweep => f.profile,
+            Tool::Plane | Tool::UsePick | Tool::Edges => return None,
+        }),
+        Press::SameHeading => Pressed::Heading(home),
+        Press::OtherHeading => Pressed::Heading(away),
+        Press::ViewEmpty => Pressed::View(None),
+        Press::ViewOtherBody => Pressed::View(Some(if edges { edge(f) } else {
+            PickedPart { body: f.fillet, part: Part::Edge(0), point: f.fillet_mesh.edge_info[0].middle, normal: [0.; 3] }
+        })),
+    })
+}
+
+/// Whether the open tool takes the press as its pick, from the lists that define the class: a
+/// feature tool waiting for its picks takes rows, headings and view clicks; Edges, Use Pick's wait
+/// for a face, Plane's wait for a face and Mirror's wait for its plane take only the view's clicks;
+/// a question that lists its answers (Revolve's axis), or a tool the worker refused, takes none.
+fn takes(tool: Tool, stage: Stage, press: Press) -> bool {
+    let feature_tool = !matches!(tool, Tool::Plane | Tool::UsePick | Tool::Edges);
+    let waits_for_picks = matches!(stage, Stage::Nothing | Stage::FirstPick | Stage::Refused);
+    let view = matches!(press, Press::ViewEmpty | Press::ViewOtherBody);
+    match tool {
+        _ if feature_tool && waits_for_picks => true,
+        Tool::Plane | Tool::UsePick | Tool::Edges => view,
+        Tool::Mirror => view && stage == Stage::Question,
+        _ => false,
+    }
+}
+
+fn press(cx: &mut Cx, app: &mut App, what: Pressed) {
+    match what {
+        Pressed::Row(id) => app.pick_tree_row(cx, id, false, false, false),
+        Pressed::Heading(id) => app.pick_tree_row(cx, id, true, false, false),
+        Pressed::View(None) => app.view_pick(cx, None, false, false),
+        // The window sends the body hit and then the part hit of the same click.
+        Pressed::View(Some(hit)) => {
+            app.view_pick(cx, Some(hit.body), false, true);
+            app.accept_pointer_part(cx, hit, false);
+        }
+    }
+}
+
+/// How the cell ends: Delete, or Shift+Delete (the whole part) after a press.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum End { Delete, DeletePart }
+
+fn ends(exit: Exit) -> &'static [End] {
+    if matches!(exit, Exit::Press(_)) { &[End::Delete, End::DeletePart] } else { &[End::Delete] }
+}
+
+/// Delete or Shift+Delete, and Yes to Delete's question where it asks one.
+fn end(cx: &mut Cx, app: &mut App, end: End) {
+    app.command(cx, if end == End::Delete { Command::Delete } else { Command::DeletePart });
+    if app.s.delete_question.is_some() {
+        app.command(cx, Command::AnswerDelete(crate::delete_question::DeleteAnswer::All));
+    }
+}
+
+/// The rows the open tool holds as its picks: what the tree lights beyond what it lit for the
+/// selection the tool opened with. None are held with no tool open.
+fn held(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
+    let Some(visit) = &app.s.visit else { return Vec::new() };
+    let before = app.s.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+    let first_made = visit.first_made;
+    let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+    // A row the visit made is its result, selected, not a pick.
+    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !before.contains(row) && row.0 < first_made).collect()
+}
+
+/// What the screen shows selected, less what a tool holds: what Delete must act on.
+fn shown_selection(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
+    let held = held(cx, app);
+    let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+    lit.iter().map(|row| (row.id, row.heading)).filter(|row| !held.contains(row)).collect()
+}
+
+/// What the person sees selected, measured on the window, at every step whether a tool is open
+/// or not (review M, M1 and V1): the rows the status names, the rows the tree draws lit, the row
+/// Properties shows, and the rows Delete and Shift+Delete would act on (asked of the state as
+/// Delete would end the open visit, without pressing it). A pick a tool holds is lit and said
+/// "Picked", and Delete never acts on it. Err names the disagreement.
+fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
+    // While Delete asks, the tree lights what would go and the status asks.
+    if app.s.delete_question.is_some() { return Ok(()); }
+    let status = app.ui.label(cx, ids!(status)).text();
+    let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
+    let names: Vec<_> = lit.iter().map(|row| row.name.clone()).collect();
+    let props = app.ui.view(cx, ids!(props)).visible().then(|| app.ui.text_input(cx, ids!(name)).text());
+    let held = held(cx, app);
+    let shown = shown_selection(cx, app);
+    let picks = !app.s.picks.is_empty();
+    let disagree = |what: &str| Err(format!("{what}: status {status:?}, tree lights {names:?}, Properties {props:?}, held {held:?}, selection {:?}", app.s.selection));
+    if status.starts_with("Nothing selected") && !lit.is_empty() { return disagree("the status says nothing is selected"); }
+    if let Some(rest) = status.strip_prefix("Selected ") {
+        let words = rest.split(". ").next().unwrap().trim_end_matches('.').to_string();
+        if !held.is_empty() { return disagree("a tool's pick is said to be selected"); }
+        match words.strip_suffix(" objects").and_then(|n| n.parse::<usize>().ok()) {
+            Some(count) if count != lit.len() => return disagree("the status counts other rows"),
+            // A face or an edge is named by its words; the tree lights the feature that made it.
+            None if !picks && names != [words.clone()] => return disagree("the status names another row"),
+            None if picks && lit.is_empty() => return disagree("the status names a face the tree does not light"),
+            _ => {}
+        }
+    }
+    // Properties shows the one row selected, never a pick a tool holds. A face or an edge the
+    // person picked with no tool open lights the feature that made it, while Properties shows the
+    // selected row the face may be a reference for (Up to Face): that, and only that, is let pass.
+    if let Some(shown_name) = &props {
+        let selected: Vec<_> = lit.iter().filter(|row| shown.contains(&(row.id, row.heading))).map(|row| &row.name).collect();
+        let face_of_selected = picks && held.is_empty() && match app.s.selection.as_slice() {
+            [id] => app.s.doc.item(*id).is_some_and(|item| &item.name == shown_name) && app.s.picks.iter().all(|p| p.body == *id),
+            _ => false,
+        };
+        if selected != [shown_name] && !face_of_selected { return disagree("Properties shows a row the tree does not light as the one selected"); }
+    }
+    let mut want: Vec<_> = shown.iter().map(|&(id, _)| id).collect();
+    want.sort();
+    want.dedup();
+    let mut delete = app.s.delete_preview(false);
+    delete.sort();
+    delete.dedup();
+    if delete != want {
+        return disagree(&format!("Delete would act on rows {delete:?}, the screen shows {want:?} selected"));
+    }
+    let mut parts: Vec<_> = want.iter().filter_map(|&id| crate::combine::root_of(&app.s.doc, id).map(|root| root.id)).collect();
+    parts.sort();
+    parts.dedup();
+    let mut whole = app.s.delete_preview(true);
+    whole.sort();
+    whole.dedup();
+    if whole != parts {
+        return disagree(&format!("Shift+Delete would remove parts {whole:?}, the screen shows parts {parts:?}"));
+    }
+    Ok(())
+}
 
 /// Plane stands for another tool that reads picks (review I3, finding 10: a repair's face made a plane).
 /// Open, Open Anyway and New replace the document (review K, finding K1): Open reads a file by
@@ -116,6 +292,10 @@ fn controls(tool: Tool) -> &'static [Control] {
 struct Fixture {
     /// A block with a 4 mm through Hole: the Hole's row is the part's.
     body: ItemId,
+    /// The block's own row, under the Hole.
+    block: ItemId,
+    /// The second box's own row, under its Fillet.
+    other: ItemId,
     mesh: std::sync::Arc<solid_engine::Mesh>,
     /// A second box, filleted on one edge.
     fillet: ItemId,
@@ -126,7 +306,7 @@ struct Fixture {
 }
 
 fn fixture() -> (Cx, App, Fixture) {
-    let (cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let s = &mut app.s;
     let block = s.doc.add(ShapeKind::Box);
     let body = s.doc.hole(block, 4., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
@@ -145,7 +325,9 @@ fn fixture() -> (Cx, App, Fixture) {
     s.accept_body(fillet, Ok(fillet_mesh.clone()));
     s.selection.clear();
     s.picks.clear();
-    (cx, app, Fixture { body, mesh, fillet, fillet_mesh, points, profile, plane })
+    // The window as a person first sees it: the tree, Properties and the status drawn.
+    app.refresh_panels(&mut cx);
+    (cx, app, Fixture { body, block, other, mesh, fillet, fillet_mesh, points, profile, plane })
 }
 
 fn top_face(f: &Fixture) -> PickedPart {
@@ -301,7 +483,7 @@ fn leave(cx: &mut Cx, app: &mut App, tool: Tool, exit: Exit) {
         // What each tool's Cancel does.
         Exit::Cancel => {
             if tool == Tool::Edges { app.command(cx, Command::CancelEdges); }
-            else if app.s.plane_waiting() { app.cancel_plane_pick(cx); }
+            else if app.s.plane_waiting() { app.cancel_plane(cx); }
             else if app.s.mirror_waiting() { app.cancel_mirror_pick(cx); }
             else if app.s.feature_pick.is_some() { app.feature_pick_key(cx, KeyCode::Escape); }
             else { key(cx, app, KeyCode::Escape, false); }
@@ -312,21 +494,21 @@ fn leave(cx: &mut Cx, app: &mut App, tool: Tool, exit: Exit) {
         Exit::Delete => { app.command(cx, Command::Delete); }
         Exit::Undo => { app.command(cx, Command::Undo); }
         Exit::Redo => { app.command(cx, Command::Redo); }
+        Exit::Press(_) => unreachable!("a press is made by `press`"),
     }
 }
 
-/// The same document, the control selected by the person, the exit if it is an edit of its own,
-/// then Delete: no tool in between.
-fn expected(control: Control, exit: Exit) -> String {
-    let (mut cx, mut app, f) = fixture();
-    select_control(&mut cx, &mut app, &f, control);
-    match exit {
-        Exit::Undo => { app.command(&mut cx, Command::Undo); }
-        Exit::Redo => { app.command(&mut cx, Command::Redo); }
-        Exit::Delete => { app.command(&mut cx, Command::Delete); }
-        _ => {}
+/// The document as the exit left it (`saved`, the exit's own edit included: Undo, Redo, Delete),
+/// with no tool open: the rows the screen showed selected pressed in the tree (the first plainly,
+/// the others added), then Delete or Shift+Delete.
+fn expected(saved: &str, shown: &[(ItemId, bool)], last: End) -> String {
+    let (mut cx, mut app, _) = fixture();
+    app.s.doc = Document::from_json(saved).unwrap();
+    app.refresh_panels(&mut cx);
+    for (i, &(id, heading)) in shown.iter().enumerate() {
+        app.pick_tree_row(&mut cx, id, heading, i > 0, false);
     }
-    app.command(&mut cx, Command::Delete);
+    end(&mut cx, &mut app, last);
     app.s.doc.to_json()
 }
 
@@ -334,37 +516,78 @@ fn expected(control: Control, exit: Exit) -> String {
 fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_selected() {
     let mut oracle = std::collections::HashMap::new();
     let mut cells = 0;
+    // The ids of the fixture's rows, the same in every fresh fixture.
+    let ids = fixture().2;
     let mut failures = Vec::new();
     for tool in TOOLS {
         for &control in controls(tool) {
             // With a plane selected first, Mirror has its plane and builds: no question.
             for &stage in stages(tool).iter().filter(|&&stage| !(tool == Tool::Mirror && control == Control::PlaneRow && stage == Stage::Question)) {
                 // Plane pressed in Plane's own visit is that tool's own command, not another tool.
-                for exit in EXITS.into_iter().filter(|&exit| !(tool == Tool::Plane && exit == Exit::Plane)) {
+                let exits = EXITS.into_iter().chain(PRESSES.map(Exit::Press));
+                for exit in exits.filter(|&exit| !(tool == Tool::Plane && exit == Exit::Plane)) {
+                  let pressed_with = match exit {
+                      Exit::Press(kind) => match pressed(&ids, tool, kind) { Some(what) => Some((kind, what)), None => continue },
+                      _ => None,
+                  };
+                  for &last in ends(exit) {
                     cells += 1;
-                    let want = if replaces(exit) { String::new() } else {
-                        oracle.entry((format!("{control:?}"), format!("{exit:?}"))).or_insert_with(|| expected(control, exit)).clone()
+                    let cell = format!("{tool:?} / {stage:?} / {exit:?} / {last:?} / control {control:?}");
+                    // The invariant, after every step of the walk, with a tool open too.
+                    let check = |cx: &mut Cx, app: &mut App, step: &str, failures: &mut Vec<String>| {
+                        if let Err(why) = agree(cx, app) { failures.push(format!("{cell}: after {step}, {why}")); }
                     };
                     let (mut cx, mut app, f) = fixture();
                     select_control(&mut cx, &mut app, &f, control);
+                    check(&mut cx, &mut app, "the control", &mut failures);
                     open(&mut cx, &mut app, tool);
+                    check(&mut cx, &mut app, "the tool opened", &mut failures);
                     reach(&mut cx, &mut app, &f, tool, stage);
+                    check(&mut cx, &mut app, "the stage", &mut failures);
+                    if stage == Stage::WorkerRefused && app.s.visit.is_some() {
+                        failures.push(format!("{cell}: the worker's refusal did not end the visit"));
+                    }
                     let first = app.s.doc.identity();
-                    leave(&mut cx, &mut app, tool, exit);
-                    // A document replaced: Delete removes nothing of the new one.
+                    match pressed_with {
+                        Some((_, what)) => press(&mut cx, &mut app, what),
+                        None => leave(&mut cx, &mut app, tool, exit),
+                    }
+                    check(&mut cx, &mut app, "the exit", &mut failures);
+                    // From the lists: a press the tool takes leaves it open; a row or a heading
+                    // it does not take is then the one row the tree lights.
+                    if let Some((kind, what)) = pressed_with {
+                        let lit = app.ui.object_list(&cx, ids!(object_list)).lit_rows();
+                        let lit: Vec<_> = lit.iter().map(|row| (row.id, row.heading)).collect();
+                        let taken = takes(tool, stage, kind);
+                        if taken && app.s.visit.is_none() {
+                            failures.push(format!("{cell}: the tool did not take the press"));
+                        }
+                        match what {
+                            Pressed::Row(id) if !taken && lit != [(id, false)] => failures.push(format!("{cell}: the row pressed is not what is lit: {lit:?}")),
+                            Pressed::Heading(id) if !taken && lit != [(id, true)] => failures.push(format!("{cell}: the heading pressed is not what is lit: {lit:?}")),
+                            _ => {}
+                        }
+                    }
+                    // What Delete must act on: what the screen shows selected now, less what the
+                    // open tool holds as its picks.
+                    let shown = shown_selection(&mut cx, &mut app);
+                    // A document replaced: nothing is selected, and Delete removes nothing of it.
                     let want = if replaces(exit) {
                         assert_ne!(app.s.doc.identity(), first, "{tool:?} {exit:?}: the document was not replaced");
+                        if !shown.is_empty() { failures.push(format!("{cell}: rows lit in the new document: {shown:?}")); }
                         app.s.doc.to_json()
-                    } else { want };
-                    // Plane opens a visit of its own; every other exit leaves no visit open.
-                    let open_after = app.s.visit.is_some() && exit != Exit::Plane;
-                    app.command(&mut cx, Command::Delete);
-                    let cell = format!("{tool:?} / {stage:?} / {exit:?} / control {control:?}");
-                    if open_after { failures.push(format!("{cell}: the visit did not end")); }
+                    } else {
+                        let saved = app.s.doc.to_json();
+                        oracle.entry((saved.clone(), shown.clone(), format!("{last:?}"))).or_insert_with(|| expected(&saved, &shown, last)).clone()
+                    };
+                    end(&mut cx, &mut app, last);
+                    check(&mut cx, &mut app, "Delete", &mut failures);
+                    if app.s.visit.is_some() { failures.push(format!("{cell}: the visit did not end")); }
                     if app.s.doc.to_json() != want {
                         let names = |text: &str| Document::from_json(text).unwrap().items().iter().map(|i| i.name.clone()).collect::<Vec<_>>();
-                        failures.push(format!("{cell}: rows {:?}, expected {:?}", names(&app.s.doc.to_json()), names(&want)));
+                        failures.push(format!("{cell}: rows {:?}, expected {:?} (the screen showed {shown:?})", names(&app.s.doc.to_json()), names(&want)));
                     }
+                  }
                 }
             }
         }

@@ -306,8 +306,17 @@ impl App {
             || s.doc.sketch_attachment(e.id).is_some() || s.plane_projection_requested(e.id)));
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() && !s.feature_form_open() {
-            s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
+        // Properties shows the one selected row. A face picked on it stays a reference for that
+        // row's fields (Up to Face), so the row shown is the selected one, not the face's feature
+        // the tree lights: the two differ while a face is picked (a known problem, v0.34.1).
+        let shown = match s.selection.as_slice() { [id] => Some(*id), _ => None };
+        // A row the open tool holds as its pick is not shown as selected (review M, V2).
+        let held = s.held_rows();
+        // Nor is a body row standing only for a face the tool holds (Plane's face).
+        let lit = s.tree_selection();
+        let shown = shown.filter(|id| !held.iter().any(|row| row.0 == *id) && (held.is_empty() || lit.iter().any(|row| row.0 == *id)));
+        let single = if let Some(id) = shown.filter(|_| s.pending_feature_name().is_none() && !s.feature_form_open()) {
+            s.doc.item(id).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
             None
         };

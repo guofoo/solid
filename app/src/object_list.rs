@@ -177,6 +177,12 @@ impl ObjectListRef {
         inner.view.redraw(cx);
     }
 
+    /// The rows the tree draws lit, as it draws them.
+    #[cfg(test)]
+    pub fn lit_rows(&self) -> Vec<ObjectRow> {
+        self.borrow().map(|inner| inner.rows.iter().filter(|row| row.selected).cloned().collect()).unwrap_or_default()
+    }
+
     pub fn name_double_clicked(&self, id: u64) -> bool {
         self.borrow_mut().is_some_and(|mut list| list.double_pressed.take() == Some(id))
     }

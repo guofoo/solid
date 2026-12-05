@@ -268,6 +268,29 @@ check and one more hour of the reviewer.
   tori and rounded boxes shelled 0.3, 1 and 2, cylinders open at the top, blind and through
   bores, a ball's pocket, a ring).
 
+**What you select while a tool is open is what is selected**
+
+- **A row or a part's heading pressed in the tree while Edges is open, or while Use Pick waits
+  for a face, closes that tool and is what is selected.** The tree lights it, Properties
+  shows it, and Delete or Shift+Delete removes it. Before, the status said "Selected Fillet
+  1" while the tree and Properties kept the Fillet that Edges was open on, and Delete removed
+  that Fillet; pressing another part's heading and Shift+Delete deleted the part Edges was
+  open on (review M, finding M1).
+- **What the screen shows selected is what Delete acts on, with a tool open or not.** The
+  status, the rows the tree lights, Properties and what Delete and Shift+Delete remove are
+  the same. A face, an edge or a row a tool takes is said "Picked: ...", not "Selected", and
+  Delete never removes it. With Use Pick waiting for a face, a click on empty space says
+  "Nothing selected", and Delete now removes nothing (before, it deleted the sketch: review
+  M, V1); a face of another part clicked there is "Picked: the top of Box 2".
+- Leaving a tool puts back what you had selected before it only where the tree still lights
+  it. A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the
+  patterns, Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick,
+  or says why it cannot.
+- Fillet or Chamfer pressed with a face selected starts with nothing selected and asks for
+  edges; Delete then removes nothing (before, the tree lit the part's last feature and
+  Delete asked to remove the whole part: V3). Properties never shows a row an open tool
+  holds as its pick.
+
 **A typed value belongs to the field as it was when typed**
 
 - When another control of the panel changes what a field means, or whether it is there, a
@@ -291,6 +314,19 @@ check and one more hour of the reviewer.
   build answers is still what is saved when nothing changed its field's meaning.
 
 **Known problems**
+
+- **A face picked with no tool open: the tree lights the feature that made it and Delete
+  acts on that feature, while Properties shows another row** (the part's last feature:
+  with "Selected the front of Enclosure stock", Enclosure stock is lit and Properties
+  shows the Union after it). Delete asks before it removes anything built on the lit row,
+  and a field edited in Properties changes only the row Properties shows; nothing is lost
+  without a question. The face is both the person's selection and a reference for a row
+  (Up to Face); holding one answer for both needs picks kept apart from the selection.
+- While a tool waits, the body a pick lies on is lit in the tree in the same blue as a
+  selected row; the status says "Picked: ...", and Delete does not remove it.
+- The selection and a tool's picks are still one set (the change that keeps them apart comes
+  after this version). Which rows a tool holds is worked out from what the tree lit when it
+  opened; the visit's table checks it at every step of its 1,398 cells, not elsewhere.
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
