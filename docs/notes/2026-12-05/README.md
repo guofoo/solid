@@ -280,3 +280,25 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   (since 03:51); Claude `kernel1` on fault 5 (since 03:20), `trim2` (since 01:31).
   Waiting for a place: `kernel1`'s merged-tree check at `1a534f7c`; `measure`'s
   second round (brief written, not sent).
+
+## State at 03:53: `trim2`'s second round handed back; `measure`'s second round started
+
+- **`trim2` handed back "Yes" at 03:51**, head `2551aba9` (`trim2-handback-2.md`, with
+  the architect's reading): the solver's equations are `main`'s again; what Trim needs
+  is a new saved kind under file version 43; 537 real files and 288 authored sketches
+  compared with a build of `main`. Its replay by reviewer T is briefed
+  (`review-t-replay-brief.md`; the prompt is in the scratch folder at
+  `codex/reviewT/replay.txt`; a frozen copy of `main`'s build is in `main-bin/`) and
+  **waits for a place** (Codex session `01a24553-b4d4-77d2-8dfc-437520c85e39`,
+  worktree `reviewB`).
+- **`measure`'s second round started at 03:52** (the same Claude engineer,
+  `a8c16ad8c87e119dc`, worktree `v019`, from `measure-round2-brief.md`). It took the
+  free place before `trim2`'s replay so that the five stay about half and half
+  (N-106): the tag's long pole is `holes6` (a round and two replays), and `trim2`'s
+  replay and `picks`' fit inside it.
+- Five of five: Codex `picks` (since 02:46), `fillet2` (03:38), `holes6` (03:50);
+  Claude `kernel1` on fault 5 (03:20), `measure` (03:52).
+- Waiting for a place, in order: `trim2`'s replay (Codex); `picks`' replay when it
+  hands back (Claude reviewer `a0c86893042737f2e`, worktree `reviewA`); the
+  architect's merged-tree check of `kernel1` at `1a534f7c`; `edges2`, `delete4`, the
+  viewport's guard.
