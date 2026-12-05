@@ -26,7 +26,6 @@ mod offset;
 mod points;
 mod revolve_axis;
 mod ties;
-mod holds;
 pub use ties::{Dropped, EdgeAnchor, PartEdge, PlacedOn, SketchTie, TargetKind};
 pub use revolve_axis::RevolveAxis;
 pub use copies::{SketchPattern, SketchPatternLayout, SketchPatternMember, SketchRowDirection};
@@ -727,9 +726,6 @@ impl Document {
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
         sketch.retain_patterns(prior);
-        // No edit leaves a Tangent at a point whose point is not held on both curves: it
-        // becomes the plain Tangent of the two, in this step, and the person is told.
-        let released = sketch.release_unheld_tangents();
         if prior.patterns.iter().any(|pattern| pattern.has_points()
             && !sketch.patterns.iter().any(|kept| kept.id() == pattern.id())) {
             return Err("This edit would break a linked point pattern. Select a seed or copy to edit its Count or Spacing.".into());
@@ -789,7 +785,6 @@ impl Document {
             for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}
         });
         if changed {
-            self.name_notes.extend(released);
             if let Some(motion) = motion { self.record_sketch_motion(motion); }
             self.sketch_ids.insert(id, ids);
             self.next_outline_id = next_outline;

@@ -44,6 +44,12 @@ impl Document {
         self.name_last_edit("Trim");
         Ok(receipt)
     }
+
+    /// Trim cuts curves. A click whose nearest pickable thing is a point is refused in these
+    /// words, and nothing is cut (trim2, round four, ruling 4).
+    pub fn sketch_trim_point(&self, _sketch: ItemId, point: PointId) -> String {
+        format!("Point {point} is a point, not a curve: Trim cuts curves, so nothing was cut. Click a drawing curve to trim.")
+    }
 }
 
 impl Sketch {
@@ -115,15 +121,21 @@ impl Sketch {
         let mut reasons = Reasons::new();
         let mut touches: Vec<(PointId, CurveId)> = Vec::new();
         let mut boundary = Vec::new();
-        let mut joins = Vec::new();
         let mut ties = Vec::new();
         for &k in &[lo, hi] {
             let x = crossings[k].clone();
             // The removed piece runs to the curve's own end: no new end is made there, and
-            // the curves met there are not cut (their ends drawn there are still welded).
-            let own_end = !circle && (x.t == 0. || x.t == 1.);
+            // nothing met there is joined to anything (round four, ruling 3).
+            if !circle && (x.t == 0. || x.t == 1.) {
+                let (a, b) = curve.ends().unwrap();
+                boundary.push((x.t, if x.t == 0. { a } else { b }));
+                continue;
+            }
+            // The new end. Where another curve's end stands at the cut already, the cut curve
+            // ends there too (two ends at one place); else it is a new point. Nothing else is
+            // joined: the ends of other curves that stand there stay their own.
             let mut ends = BTreeSet::new();
-            for cid in std::iter::once(&id).chain(&x.others) {
+            for cid in &x.others {
                 if let Some((a, b)) = self.curve(*cid).and_then(Curve::ends) {
                     for p in [a, b] {
                         if Some(p) == x.point || norm(delta(self.point(p)?, x.xy)) <= EPS {
@@ -134,44 +146,35 @@ impl Sketch {
             }
             // A converted endpoint may also belong to a drawn curve. Its ID
             // identifies a particular end of the named edge, even after a rebuild.
-            let mut pinned = ends.iter().filter(|&&p| self.is_part_point(p));
-            let first_pin = pinned.next();
-            if pinned.next().is_some() {
-                return Err("These endpoints follow different part references. Release one before joining them.".into());
-            }
-            let p = match first_pin.or(ends.first()) {
-                Some(&p) => p,
-                None => self.add_point(x.xy, ids)?,
+            let first_pin = ends.iter().find(|&&p| self.is_part_point(p));
+            let (p, made) = match first_pin.or(ends.first()) {
+                Some(&p) => (p, false),
+                None => (self.add_point(x.xy, ids)?, true),
             };
-            joins.extend(ends.into_iter().filter(|&other| other != p).map(|other| (other, p)));
             boundary.push((x.t, p));
-            if own_end {
-                continue;
-            }
-            // Only the clicked curve changes. The new end is tied to each curve met there as
-            // a designer would tie it: their own end where it is, else a point on it.
+            // Only the clicked curve changes. The new end is tied to each curve it was cut
+            // against: by being its end, else by a point on it, else (at a touch) by the Tangent
+            // at the point, which holds the point on both curves itself. An end of another
+            // curve is tied to nothing more: that would join two curves the trim did not cut.
             for &other in &x.others {
                 let neighbor = self.curve(other).unwrap();
-                if neighbor.ends().is_some_and(|(a, b)| a == p || b == p) {
-                    continue; // Two ends at one place: the shared point is the tie.
+                if neighbor.ends().is_some_and(|(a, b)| a == p || b == p) || !made {
+                    continue;
+                }
+                if x.tangent.contains(&other) {
+                    touches.push((p, other));
+                    continue;
                 }
                 ties.push(match neighbor {
                     Curve::Arc { .. } if self.is_part_curve(other) => Constraint::ArcContact(p, other),
                     _ => Constraint::PointOn(p, other),
                 });
             }
-            touches.extend(x.tangent.iter().map(|&other| (p, other)));
-        }
-        for (removed, kept) in joins {
-            for &(k, c) in &self.constraints {
-                use Constraint::*;
-                if let Coincident(a, b) | Distance(a, b, _) | HorizontalPoints(a, b) | VerticalPoints(a, b) | TranslationX(a, b, _) | TranslationY(a, b, _) = c {
-                    if (a, b) == (removed, kept) || (b, a) == (removed, kept) {
-                        reasons.insert(k, format!("Point {removed} and Point {kept} met where the cut is and are now one point"));
-                    }
+            for &other in &x.tangent {
+                if self.curve(other).and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p) {
+                    touches.push((p, other));
                 }
             }
-            self.join_trim_endpoints(removed, kept);
         }
         let curve = self.curve(id).unwrap();
         let mut old_points = HashSet::new();
@@ -219,13 +222,17 @@ impl Sketch {
         // A cut at a touch: the Tangent names the piece that ends there, in a form the solver
         // holds well. A line and an arc sharing that end are tangent there as saved before
         // (the solver's own reading of a shared end); any other pair is written as Tangent at
-        // the point (file version 43), with the point on each curve by its end or a Point on.
+        // the point (file version 43), which holds the point on both curves by itself.
         for (p, other) in touches {
             let ends_at = |c: Option<Curve>| c.and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p);
             let Some(piece) = family.iter().copied().find(|&k| ends_at(self.curve(k))) else { continue };
             let Some(slot) = self.constraints.iter().position(|&(_, r)| {
                 matches!(r, Constraint::Tangent(a, b) if (family.contains(&a) && b == other) || (family.contains(&b) && a == other))
             }) else {
+                // No Tangent says they touch here any more: the new end is tied by a point on.
+                if !ends_at(self.curve(other)) {
+                    self.add_constraint(Constraint::PointOn(p, other), ids)?;
+                }
                 continue;
             };
             let (piece_curve, other_curve) = (self.curve(piece).unwrap(), self.curve(other).unwrap());
@@ -289,6 +296,7 @@ impl Sketch {
         let live: HashSet<_> = self.constraints.iter().map(|(k, _)| *k).collect();
         let mut removed: Vec<_> = labels.into_iter().filter(|(k, _)| !live.contains(k)).collect();
         removed.sort_by_key(|(k, _)| *k);
+        let removed_now = removed.clone();
         if removed.is_empty() {
             receipt.push_str(" Every relation and dimension stays.");
         } else {
@@ -297,6 +305,28 @@ impl Sketch {
                 .map(|(k, label)| format!("{label} ({})", reasons.get(&k).map_or("it named the piece the trim removed", String::as_str)))
                 .collect();
             let _ = write!(receipt, " Removed {}.", items.join("; "));
+            // A curve the trim did not cut keeps exactly the relations it had that name nothing
+            // that went (round four, ruling 2); where one that named what went held it, say
+            // which curve and what no longer holds it.
+            for (k, c) in &self.curves {
+                if family.contains(k) || *k == id {
+                    continue;
+                }
+                let own: HashSet<PointId> = loops::curve_points(*c).collect();
+                let held: Vec<&str> = removed_now
+                    .iter()
+                    .filter(|(r, _)| prior.constraints.iter().find(|x| x.0 == *r).is_some_and(|&(_, was)| {
+                        let (points, curves) = was.operands();
+                        let named_gone = curves.iter().any(|&c| self.curve(c).is_none())
+                            || points.iter().any(|&p| self.point(p).is_err());
+                        named_gone && (curves.contains(k) || points.iter().any(|p| own.contains(p)))
+                    }))
+                    .map(|(_, label)| label.as_str())
+                    .collect();
+                if !held.is_empty() {
+                    let _ = write!(receipt, " {} is no longer held by {}.", name(self, *k), held.join("; "));
+                }
+            }
         }
         for line in ended {
             let _ = write!(receipt, " {line}");
@@ -389,63 +419,6 @@ impl Sketch {
         Ok(meetings)
     }
 
-    // A geometric crossing can contain distinct endpoint IDs from independently drawn curves.
-    // Weld the whole vertex so that other curves and dimensions attached to it come along.
-    fn join_trim_endpoints(&mut self, removed: PointId, kept: PointId) {
-        let replace = |p: &mut PointId| {
-            if *p == removed {
-                *p = kept;
-            }
-        };
-        self.points.retain(|(id, _)| *id != removed);
-        for (_, curve) in &mut self.curves {
-            match curve {
-                Curve::Line { a, b } => {
-                    replace(a);
-                    replace(b);
-                }
-                Curve::Arc { center, start, end, .. } => {
-                    replace(center);
-                    replace(start);
-                    replace(end);
-                }
-                Curve::Circle { center, .. } => replace(center),
-            }
-        }
-        let mut fixed = false;
-        self.constraints.retain_mut(|(_, c)| {
-            use Constraint::*;
-            match c {
-                Fix(p) => {
-                    replace(p);
-                    if *p == kept {
-                        return !std::mem::replace(&mut fixed, true);
-                    }
-                }
-                ArcContact(p, _) | PointOn(p, _) | DistanceToLine(p, _, _) | DiameterToLine(p, _, _) | Midpoint(p, _) => replace(p),
-                DistanceToRound(spec, _) => {
-                    if let solid_engine::RoundDistanceFrom::Point(point) = &mut spec.from {
-                        replace(point);
-                    }
-                }
-                FilletCorner(p, _, q)
-                | Symmetric(p, q, _)
-                | Coincident(p, q)
-                | Distance(p, q, _)
-                | TranslationX(p, q, _)
-                | HorizontalPoints(p, q)
-                | VerticalPoints(p, q)
-                | TranslationY(p, q, _) => {
-                    replace(p);
-                    replace(q);
-                }
-                _ => {}
-            }
-            !matches!(*c,Coincident(a,b) | Distance(a,b,_) | TranslationX(a,b,_) | TranslationY(a,b,_)
-                | HorizontalPoints(a,b) | VerticalPoints(a,b) if a==b)
-        });
-    }
-
     /// What is left of the ties among a pattern's curves, as the sketch now holds them: which
     /// of its curves have every point still placed by its relations and guides, and which
     /// do not (trim2, ruling J).
@@ -512,7 +485,7 @@ impl Sketch {
         old_points.extend(loops::curve_points(old));
         self.arc_through.remove(&id);
         if intervals.is_empty() {
-            self.hand_on(id, old, &name, reasons)?;
+            self.goes_whole(id, old, &name, reasons)?;
             let whole = HashSet::from([id]);
             for &(k, c) in &self.constraints {
                 if loops::uses_removed(c, &HashSet::new(), &whole) {

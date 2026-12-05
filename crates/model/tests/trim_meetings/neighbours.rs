@@ -1,9 +1,9 @@
-//! Ruling H of trim2's third round: Trim never makes a curve that survives less free than it
-//! was. A curve goes whole beside a neighbour that is not a piece of it; a relation moves to
-//! the neighbour only when the sketch's relations already held the neighbour on its line or
-//! circle. Cells: how the neighbour is tied by the relation on the curve that goes. Each
-//! asserts what moved, and that the neighbour's far end drags where it did (or nearer the
-//! pointer, where relations went with the curve), never less far.
+//! Rulings 2 and 3 of trim2's fourth round: Trim moves no relation onto a curve it did not cut,
+//! and joins nothing it did not cut. A curve goes whole beside a neighbour that is not a piece
+//! of it, however the neighbour is tied to it. Each cell asserts that the relation on the curve
+//! went with it and is named, that every relation left was there before, that the neighbour is
+//! the same curve on the same points, that the receipt names the neighbour where something that
+//! went held it, and that the neighbour's far end drags at least as far as before.
 use super::*;
 use solid_model::DrawRelation;
 
@@ -128,43 +128,43 @@ fn cell(round: bool, tie: Tie, rel: Rel) -> Result<(), String> {
     let mut st = setup(round, tie, rel)?;
     let s = st.s;
     let was = geometry(&st.d, s).constraints.iter().find(|r| r.0 == st.relation).unwrap().1;
+    let neighbour_before = curve(&st.d, s, st.neighbour);
+    let relations_before = geometry(&st.d, s).constraints;
     let before = drag(&st.d, s, st.near, st.far, st.target);
     let receipt = checked_trim(&mut st.d, s, st.base, st.click)?;
     if curve(&st.d, s, st.base).is_some() {
         return Err(format!("the curve did not go whole: {receipt}"));
     }
-    // A point standing where another was may have taken its place: the ends by where they are.
-    let (near, far) = ends_by(&st.d, s, st.neighbour, st.far);
-    let _ = st.near;
-    let after = drag(&st.d, s, near, far, st.target);
-    let now = geometry(&st.d, s).constraints.iter().find(|r| r.0 == st.relation).map(|r| r.1);
-    // Already held on the line or circle by the sketch's relations.
-    let heir = match tie {
-        Tie::PointOnAndDirection => true,
-        Tie::BothEndsPointOn => !round,
-        Tie::OneEndPointOn | Tie::SharedEnd => false,
-    };
-    // A line's Equal is of its length, which goes with it.
-    let moves = heir && !(rel == Rel::Equal && !round);
-    match now {
-        Some(c) if moves => {
-            if !c.operands().1.contains(&st.neighbour) {
-                return Err(format!("{was:?} became {c:?}, not on the neighbour"));
-            }
+    // Ruling 3: a curve the trim did not cut is the same curve, on the same points.
+    if curve(&st.d, s, st.neighbour) != neighbour_before {
+        return Err(format!("the neighbour changed from {neighbour_before:?} to {:?}", curve(&st.d, s, st.neighbour)));
+    }
+    let after = drag(&st.d, s, st.near, st.far, st.target);
+    // Ruling 2: the relation of the curve that went goes with it, and is named.
+    if let Some(c) = geometry(&st.d, s).constraints.iter().find(|r| r.0 == st.relation) {
+        return Err(format!("{was:?} was handed on as {:?}", c.1));
+    }
+    if !receipt.contains("went whole") {
+        return Err(format!("the receipt does not say why it went: {receipt}"));
+    }
+    // Every relation left was there before, as it was.
+    for r in &geometry(&st.d, s).constraints {
+        if !relations_before.contains(r) {
+            return Err(format!("{r:?} is new after a trim that cut no curve but the one that went"));
         }
-        Some(c) => return Err(format!("{was:?} was handed on as {c:?} to a curve not held on its line or circle")),
-        None if moves => return Err(format!("{was:?} went, though the neighbour was held on its line or circle")),
-        None => {
-            if !receipt.contains("went whole") {
-                return Err(format!("the receipt does not say why it went: {receipt}"));
-            }
-        }
+    }
+    // Where a relation that went held the neighbour, the receipt says so.
+    let held = relations_before.iter().any(|&(k, c)| {
+        let (points, curves) = c.operands();
+        let named_base = curves.contains(&st.base);
+        let on_neighbour = curves.contains(&st.neighbour) || points.iter().any(|&p| p == st.near || p == st.far);
+        named_base && on_neighbour && !geometry(&st.d, s).constraints.iter().any(|r| r.0 == k)
+    });
+    let neighbour_name = if round { "Arc 2" } else { "Line 2" };
+    if held != receipt.contains(&format!("{neighbour_name} is no longer held by")) {
+        return Err(format!("held by what went: {held}; the receipt: {receipt}"));
     }
     let off = |p: P2| (p[0] - st.target[0]).hypot(p[1] - st.target[1]);
-    let same = (before[0] - after[0]).hypot(before[1] - after[1]) < 1e-6;
-    if moves && !same {
-        return Err(format!("the far end dragged to {before:?} before the cut and to {after:?} after"));
-    }
     if off(after) > off(before) + 1e-6 {
         return Err(format!("less free: the far end reached {before:?} before the cut and only {after:?} after"));
     }
@@ -177,7 +177,7 @@ fn cell(round: bool, tie: Tie, rel: Rel) -> Result<(), String> {
 }
 
 #[test]
-fn trim_hands_a_relation_only_to_a_neighbour_its_relations_already_hold_on_the_line_or_circle() {
+fn trim_hands_no_relation_to_a_neighbour_and_names_what_no_longer_holds_it() {
     let mut count = 0;
     let mut failed = Vec::new();
     for round in [false, true] {
@@ -195,6 +195,7 @@ fn trim_hands_a_relation_only_to_a_neighbour_its_relations_already_hold_on_the_l
             }
         }
     }
+    assert_eq!(count, 44);
     assert!(failed.is_empty(), "{} of {count} cells failed:\n{}", failed.len(), failed.join("\n"));
 }
 
@@ -255,3 +256,48 @@ fn a_tangent_whose_contact_survives_on_the_other_piece_survives_the_later_trim()
 }
 
 use super::holds_table::tangents_true;
+
+fn review_file(name: &str) -> Document {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/trim-review").join(format!("{name}.solid"));
+    Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+/// Finding 2 of the second replay, a cell of ruling 2: a line outside a triangle, carrying a
+/// directed 60 degree dimension, is trimmed away whole. The dimension goes with it and is named;
+/// the triangle's base, which lay along it drawn the other way, stays 10 mm; the untouched
+/// extrusion stays 125 mm3, saved.
+#[test]
+fn a_dimension_goes_with_the_line_that_goes_and_the_triangle_keeps_its_base() {
+    let mut d = review_file("angle-triangle-before");
+    let before = d.volume_of(2).unwrap();
+    assert!((before - 125.).abs() < 1e-9, "{before}");
+    let receipt = checked_trim(&mut d, 1, 1, [5., 0.]).unwrap();
+    let g = geometry(&d, 1);
+    assert!(!g.constraints.iter().any(|&(k, _)| k == 5), "{receipt}");
+    assert!(receipt.contains("(Line 1 went whole: it met nothing between its ends)"), "{receipt}");
+    let (a, b) = curve(&d, 1, 2).unwrap().ends().unwrap();
+    let (p, q) = (xy(&d, 1, a), xy(&d, 1, b));
+    assert!(((p[0] - q[0]).hypot(p[1] - q[1]) - 10.).abs() < 1e-9, "the base is {p:?} to {q:?}: {receipt}");
+    let saved = Document::from_json(&d.to_json()).unwrap();
+    let after = saved.volume_of(2).unwrap();
+    assert!((after - 125.).abs() < 1e-9, "the untouched extrusion is {after} mm3 after the trim");
+}
+
+/// Finding 4 of the second replay, a cell of ruling 3: three lines drawn apart that merely start
+/// at one place. Trimming one away whole leaves the other two as free as deleting it does, each
+/// on its own points.
+#[test]
+fn three_lines_that_merely_start_at_one_place_stay_free_when_one_is_trimmed() {
+    let mut control = review_file("weld-input");
+    control.sketch_remove_curve(1, 1).unwrap();
+    let mut d = review_file("weld-input");
+    let receipt = checked_trim(&mut d, 1, 1, [0., -5.]).unwrap();
+    assert_eq!(d.sketch_state(1).unwrap().freedom, control.sketch_state(1).unwrap().freedom, "{receipt}");
+    assert_eq!(ends(&d, 1, 2).0, 3);
+    assert_eq!(ends(&d, 1, 3).0, 5);
+    assert!(receipt.ends_with(" Every relation and dimension stays."), "{receipt}");
+    // The horizontal start dragged: the oblique one stays.
+    let mut moved = Document::from_json(&d.to_json()).unwrap();
+    moved.sketch_move_point(1, 3, [-2., 1.]).unwrap();
+    assert_eq!(xy(&moved, 1, 5), [0., 0.]);
+}

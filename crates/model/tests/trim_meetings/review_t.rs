@@ -275,10 +275,11 @@ fn a_centreline_cuts_and_is_not_cut() {
     assert!(curve(&d, s, g).is_some_and(|c| c.ends().is_some()));
 }
 
-/// Finding 12: two cutter ends held by Coincident, welded into one point by the cut, are
-/// said to be that.
+/// Finding 12 of the first review, and ruling 3 of the fourth round: two cutter ends held by
+/// Coincident are not welded by the cut. The cut line ends at one of them; the Coincident and
+/// both cutters stay as they were.
 #[test]
-fn a_coincident_welded_by_the_cut_is_named_for_what_happened() {
+fn a_coincident_between_cutter_ends_stays_and_the_cut_welds_nothing() {
     let (mut d, s) = part();
     let l = line(&mut d, s, [-10., 0.], [10., 0.]);
     let up = line(&mut d, s, [0., 0.], [0., 8.]);
@@ -286,20 +287,22 @@ fn a_coincident_welded_by_the_cut_is_named_for_what_happened() {
     let (p, q) = (ends(&d, s, up).0, ends(&d, s, down).0);
     let k = d.sketch_constrain(s, Coincident(p, q)).unwrap();
     let receipt = checked_trim(&mut d, s, l, [5., 0.]).unwrap();
-    assert!(!geometry(&d, s).constraints.iter().any(|c| c.0 == k));
-    assert!(
-        receipt.contains(&format!("(Point {q} and Point {p} met where the cut is and are now one point)"))
-            || receipt.contains(&format!("(Point {p} and Point {q} met where the cut is and are now one point)")),
-        "{receipt}"
-    );
-    assert!(curve(&d, s, up).is_some() && curve(&d, s, down).is_some());
+    assert!(geometry(&d, s).constraints.contains(&(k, Coincident(p, q))), "{receipt}");
+    assert_eq!(ends(&d, s, up).0, p);
+    assert_eq!(ends(&d, s, down).0, q);
+    let (a, b) = ends(&d, s, l);
+    assert!([a, b].contains(&p) || [a, b].contains(&q), "the cut line ends at a cutter's end: {receipt}");
+    assert!(receipt.ends_with(" Every relation and dimension stays."), "{receipt}");
 }
 
-/// Finding 7: a later cut of one piece takes nothing from another surviving piece: the
-/// second half of a semicircle keeps the diameter; the outer pieces of a line keep its
-/// Parallel and their common line.
+/// Ruling 2 of the fourth round: a later cut that takes a piece whole takes with it what that
+/// piece held, and hands nothing to the piece beside it; the receipt names both. A semicircle
+/// cut in the middle, then the piece holding its diameter cut whole: the diameter and the Equal
+/// between the pieces go, named, and the other piece is said to be no longer held by the Equal.
+/// A sloping line Parallel to another, cut in the middle, then its retained piece cut whole:
+/// the Parallel goes with it, named; the other piece keeps the ties the first cut wrote.
 #[test]
-fn a_later_cut_takes_nothing_from_a_surviving_piece() {
+fn a_later_cut_takes_with_it_what_the_piece_held_and_hands_nothing_on() {
     let (mut d, s) = part();
     let a = d.sketch_add_path(s, on(10., 0.), &[Segment::Arc { through: on(10., 90.), to: on(10., 180.) }], &[]).unwrap()[0];
     let size = d.sketch_constrain(s, Diameter(a, 20.)).unwrap();
@@ -308,22 +311,20 @@ fn a_later_cut_takes_nothing_from_a_surviving_piece() {
     checked_trim(&mut d, s, a, [0., 10.]).unwrap();
     let rounds: Vec<u32> = geometry(&d, s).curves.iter().filter(|c| matches!(c.1, Curve::Arc { .. })).map(|c| c.0).collect();
     assert_eq!(rounds.len(), 2);
-    // The longer survivor, on the left, goes whole.
+    // The longer survivor, on the left, keeps the id and the diameter; it goes whole.
     let longer = *rounds.iter().find(|&&k| xy(&d, s, ends(&d, s, k).1)[0] < -9.).unwrap();
+    assert_eq!(longer, a);
     let shorter = *rounds.iter().find(|&&k| k != longer).unwrap();
     let receipt = checked_trim(&mut d, s, longer, on(10., 160.)).unwrap();
-    assert!(geometry(&d, s).constraints.iter().any(|&(k, c)| k == size && c == Diameter(shorter, 20.)), "{receipt}");
-    assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
-    d.sketch_set_dimension(s, size, 24.).unwrap();
-    let Curve::Arc { center, start, .. } = curve(&d, s, shorter).unwrap() else { panic!() };
-    let (c, p) = (xy(&d, s, center), xy(&d, s, start));
-    assert!(((p[0] - c[0]).hypot(p[1] - c[1]) - 12.).abs() < 1e-6, "the shorter arc follows the diameter");
+    assert!(!geometry(&d, s).constraints.iter().any(|&(k, _)| k == size), "{receipt}");
+    assert!(receipt.contains("Diameter 1 = 20 mm (Arc 1 went whole: it met nothing between its ends)"), "{receipt}");
+    assert!(receipt.contains(&format!("Arc 2 is no longer held by Equal: Arc 1, Arc 2.")), "{receipt}");
+    assert!(!geometry(&d, s).constraints.iter().any(|&(_, c)| c.operands().1.contains(&shorter) && matches!(c, Diameter(..) | Radius(..))));
 
-    // A sloping line Parallel to another, cut in the middle, then its retained piece cut whole.
     let (mut d, s) = part();
     let l = line(&mut d, s, [0., 0.], [40., 20.]);
     let guide = line(&mut d, s, [0., 30.], [20., 40.]);
-    d.sketch_constrain(s, Parallel(l, guide)).unwrap();
+    let parallel = d.sketch_constrain(s, Parallel(l, guide)).unwrap();
     line(&mut d, s, [10., -10.], [10., 20.]);
     line(&mut d, s, [20., -10.], [20., 30.]);
     checked_trim(&mut d, s, l, [15., 7.5]).unwrap();
@@ -333,12 +334,17 @@ fn a_later_cut_takes_nothing_from_a_surviving_piece() {
     let pieces: Vec<u32> = geometry(&d, s).curves.iter().map(|c| c.0).filter(|&k| on_slope(&d, k)).collect();
     assert_eq!(pieces.len(), 2, "{pieces:?}");
     line(&mut d, s, [40., 20.], [40., 30.]);
-    let retained = l;
-    let other = *pieces.iter().find(|&&k| k != retained).unwrap();
-    checked_trim(&mut d, s, retained, [30., 15.]).unwrap();
-    assert!(curve(&d, s, retained).is_none() || curve(&d, s, retained).is_some_and(|c| c.ends().is_some()));
-    let held = geometry(&d, s).constraints.iter().any(|&(_, c)| c == Parallel(other, guide) || c == Parallel(guide, other));
-    assert!(held, "the surviving piece keeps Parallel: {:?}", geometry(&d, s).constraints);
+    let other = *pieces.iter().find(|&&k| k != l).unwrap();
+    let ties: Vec<_> = geometry(&d, s).constraints.into_iter().filter(|&(_, c)| c.operands().1.contains(&other)).collect();
+    let receipt = checked_trim(&mut d, s, l, [30., 15.]).unwrap();
+    assert!(curve(&d, s, l).is_none(), "{receipt}");
+    assert!(!geometry(&d, s).constraints.iter().any(|&(k, _)| k == parallel), "{receipt}");
+    assert!(receipt.contains("Parallel: Line 1, Line 2 (Line 1 went whole: it met nothing between its ends)"), "{receipt}");
+    // What the other piece keeps: what it had that named nothing that went.
+    for (k, c) in ties {
+        let gone = c.operands().1.contains(&l);
+        assert_eq!(geometry(&d, s).constraints.contains(&(k, c)), !gone, "{c:?}: {receipt}");
+    }
 }
 
 /// Ruling A(b): a cut at a touch that cannot share an end is saved as Tangent at the point,

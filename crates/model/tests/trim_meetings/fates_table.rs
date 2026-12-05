@@ -1,20 +1,31 @@
-//! Ruling G of trim2's third round: every kind of relation has one stated fate when a curve is
-//! cut or goes. A table generated from the list of relation kinds: kind, by where its contact
-//! or named point lies (on the piece clicked, on the survivor to the left, on the survivor to
-//! the right, at the cut), by the later edit (the left survivor trimmed whole, the right one
-//! trimmed whole, the right piece cut again). Each cell asserts on the saved document: a
-//! relation whose contact survives is still there, true, and holds through a drag.
+//! Ruling G of trim2's third round, and rulings 2 and 6 of the fourth: every kind of relation
+//! has one stated fate when a curve is cut or goes. A table generated from the model's own list
+//! of relation kinds (`Sketch::relation_kinds`, itself checked against the definition of the
+//! kinds below, so that a new kind adds its cells): kind, by where its contact or named point
+//! lies (on the piece clicked, on the survivor to the left, on the survivor to the right, at
+//! the cut), by the later edit (the left survivor trimmed whole, the right one trimmed whole,
+//! the right piece cut again). Each cell asserts on the saved document: a relation whose curve
+//! survives is still there, true, and holds through a drag; a relation whose curve went whole
+//! went with it and is named, and was handed to no other curve.
 use super::holds_table::{gap, tangents_true};
 use super::*;
+use solid_model::Sketch;
 
-/// The model's own list of kinds. A new kind does not compile here until it is placed in the
-/// table or named as placed elsewhere.
-fn placed(c: Constraint) -> Option<&'static str> {
+/// The kind's name, as the definition spells it.
+fn kind_name(c: Constraint) -> String {
+    let debug = format!("{c:?}");
+    debug[..debug.find('(').unwrap_or(debug.len())].to_owned()
+}
+
+/// Kinds whose cells are in another table, and why. The match has no catch-all: a new kind
+/// does not compile here until it is placed.
+fn elsewhere(c: Constraint) -> Option<&'static str> {
     match c {
         PointOn(..) | Midpoint(..) | DistanceToLine(..) | Symmetric(..) | Perpendicular(..) | Tangent(..)
         | TangentAt(..) | Angle(..) | Horizontal(..) | Length(..) | Equal(..) | Parallel(..) | Diameter(..)
         | Radius(..) | Fix(..) | Coincident(..) | Distance(..) | HorizontalPoints(..) | VerticalPoints(..)
-        | TranslationX(..) | TranslationY(..) | Vertical(..) => None,
+        | TranslationX(..) | TranslationY(..) => None,
+        Vertical(..) => Some("Horizontal turned a quarter: the neighbours table has its cells"),
         FilletCorner(..) => Some("Sketch Fillet's corner: the fillet tests in sketch_more"),
         ArcContact(..) => Some("a converted edge's contact: Trim refuses a converted edge; held by review_t"),
         DistanceToRound(..) => Some("a distance to a part's rim: the rim is a converted edge Trim refuses"),
@@ -23,24 +34,30 @@ fn placed(c: Constraint) -> Option<&'static str> {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-enum Kindx {
-    PointOn,
-    Midpoint,
-    DistanceToLine,
-    Symmetric,
-    Perpendicular,
-    Tangent,
-    TangentAt,
-    Angle,
-    Horizontal,
-    Length,
-    Equal,
-    Parallel,
-    Diameter,
-    Radius,
-    Fix,
+/// The model's list names every kind the definition has, each once.
+#[test]
+fn the_models_list_of_relation_kinds_is_every_kind_of_the_definition() {
+    let source = include_str!("../../../engine/src/sketch/solver.rs");
+    let body = &source[source.find("pub enum Constraint {").unwrap()..];
+    let body = &body[..body.find("\n}").unwrap()];
+    let defined: Vec<String> = body
+        .lines()
+        .skip(1)
+        .map(str::trim)
+        .filter(|l| !l.starts_with("//") && !l.is_empty())
+        .map(|l| l[..l.find(|ch: char| !ch.is_alphanumeric()).unwrap_or(l.len())].to_owned())
+        .collect();
+    let listed: Vec<String> = Sketch::relation_kinds().into_iter().map(kind_name).collect();
+    let mut a = defined.clone();
+    a.sort();
+    let mut b = listed.clone();
+    b.sort();
+    b.dedup();
+    assert_eq!(b.len(), listed.len(), "a kind is listed twice: {listed:?}");
+    assert_eq!(a, b, "the model's list differs from the definition");
+    assert!(defined.len() >= 27, "{defined:?}");
 }
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Place {
     Clicked,
@@ -80,9 +97,9 @@ fn on_base(round: bool, x: f64) -> P2 {
     if round { [x, (1600. - x * x).sqrt() - 40.] } else { [x, 0.] }
 }
 
-fn setup(kind: Kindx, place: Place) -> Result<Setup, String> {
+fn setup(kind: Constraint, place: Place) -> Result<Setup, String> {
     let (mut d, s) = part();
-    let round = matches!(kind, Kindx::Diameter | Kindx::Radius);
+    let round = matches!(kind, Diameter(..) | Radius(..));
     let base = if round {
         let at = |x: f64| on_base(true, x);
         d.sketch_add_path(s, at(-20.), &[Segment::Arc { through: at(2.), to: at(25.) }], &[])?[0]
@@ -97,71 +114,93 @@ fn setup(kind: Kindx, place: Place) -> Result<Setup, String> {
     let at = on_base(round, x);
     let mut contact = Some(at);
     let relation = match kind {
-        Kindx::PointOn => {
+        PointOn(..) => {
             let q = d.sketch_add_point(s, at, &[])?;
             d.sketch_constrain(s, PointOn(q, base))?
         }
-        Kindx::Midpoint => {
+        Midpoint(..) => {
             contact = Some([2.5, 0.]);
             let q = d.sketch_add_point(s, [2.5, 0.], &[])?;
             d.sketch_constrain(s, Midpoint(q, base))?
         }
-        Kindx::DistanceToLine => {
+        DistanceToLine(..) => {
             let q = d.sketch_add_point(s, [x, 6.], &[])?;
             d.sketch_constrain(s, DistanceToLine(q, base, 6.))?
         }
-        Kindx::Symmetric => {
+        Symmetric(..) => {
             let q = d.sketch_add_point(s, [x, 4.], &[])?;
             let r = d.sketch_add_point(s, [x, -4.], &[])?;
             d.sketch_constrain(s, Symmetric(q, r, base))?
         }
-        Kindx::Perpendicular => {
+        Perpendicular(..) => {
             let v = line(&mut d, s, [x, 3.], [x, 9.]);
             d.sketch_constrain(s, Perpendicular(v, base))?
         }
-        Kindx::Tangent => {
+        Tangent(..) => {
             let c = circle(&mut d, s, [x, 4.], 4.);
             d.sketch_constrain(s, Tangent(base, c))?
         }
-        Kindx::TangentAt => {
+        TangentAt(..) => {
             let c = circle(&mut d, s, [x, 4.], 4.);
             let q = d.sketch_add_point(s, at, &[])?;
             let ids = d.sketch_constrain_many(s, &[PointOn(q, base), PointOn(q, c), TangentAt(base, c, q)])?;
             ids[2]
         }
-        Kindx::Angle => {
+        Angle(..) => {
             let v = line(&mut d, s, [x - 3., -3.], [x + 3., 3.]);
             d.sketch_constrain(s, Angle(base, v, 45.))?
         }
-        Kindx::Horizontal => {
+        Horizontal(..) => {
             contact = None;
             d.sketch_constrain(s, Horizontal(base))?
         }
-        Kindx::Length => {
+        Length(..) => {
             contact = None;
             d.sketch_constrain(s, Length(base, 45.))?
         }
-        Kindx::Equal => {
+        Equal(..) => {
             contact = None;
             let m = line(&mut d, s, [-20., 30.], [25., 30.]);
             d.sketch_constrain(s, Equal(base, m))?
         }
-        Kindx::Parallel => {
+        Parallel(..) => {
             contact = None;
             let m = line(&mut d, s, [-20., 30.], [25., 30.]);
             d.sketch_constrain(s, Parallel(base, m))?
         }
-        Kindx::Diameter => {
+        Diameter(..) => {
             contact = None;
             d.sketch_constrain(s, Diameter(base, 80.))?
         }
-        Kindx::Radius => {
+        Radius(..) => {
             contact = None;
             d.sketch_constrain(s, Radius(base, 40.))?
         }
-        Kindx::Fix => {
+        Fix(..) => {
             let q = d.sketch_add_point(s, at, &[])?;
             d.sketch_constrain(s, Fix(q))?
+        }
+        // Relations of points alone: two points standing by the contact.
+        Coincident(..) | Distance(..) | HorizontalPoints(..) | VerticalPoints(..) | TranslationX(..) | TranslationY(..) => {
+            contact = None;
+            let q = d.sketch_add_point(s, [x, 6.], &[])?;
+            let other = match kind {
+                Coincident(..) => [x, 6.],
+                VerticalPoints(..) | TranslationY(..) => [x, 9.],
+                _ => [x + 3., 6.],
+            };
+            let r = d.sketch_add_point(s, other, &[])?;
+            d.sketch_constrain(s, match kind {
+                Coincident(..) => Coincident(q, r),
+                Distance(..) => Distance(q, r, 3.),
+                HorizontalPoints(..) => HorizontalPoints(q, r),
+                VerticalPoints(..) => VerticalPoints(q, r),
+                TranslationX(..) => TranslationX(q, r, 3.),
+                _ => TranslationY(q, r, 3.),
+            })?
+        }
+        Vertical(..) | FilletCorner(..) | ArcContact(..) | DistanceToRound(..) | DiameterToLine(..) | OffsetRadius(..) => {
+            return Err(format!("placed elsewhere: {}", elsewhere(kind).unwrap()))
         }
     };
     Ok(Setup { d, s, base, relation, round, contact })
@@ -188,42 +227,57 @@ fn pieces(d: &Document, s: ItemId, round: bool) -> Vec<(u32, f64, f64)> {
     out
 }
 
-fn cell(kind: Kindx, place: Place, later: Later) -> Result<(), String> {
+fn cell(kind: Constraint, place: Place, later: Later) -> Result<(), String> {
     let mut st = setup(kind, place)?;
     let s = st.s;
     let before = geometry(&st.d, s).constraints.iter().find(|r| r.0 == st.relation).unwrap().1;
     let round = st.round;
     let click = |x: f64| on_base(round, x);
     // The cut: the middle, between the cutters (or beside a touch on it).
-    let middle = if place == Place::Clicked && matches!(kind, Kindx::Tangent | Kindx::TangentAt | Kindx::PointOn) { 2.5 } else { -2.5 };
+    let middle = if place == Place::Clicked && matches!(kind, Tangent(..) | TangentAt(..) | PointOn(..)) { 2.5 } else { -2.5 };
     checked_trim(&mut st.d, s, st.base, click(middle))?;
+    // What the relation names after the first cut.
+    let first = geometry(&st.d, s).constraints.iter().find(|r| r.0 == st.relation).map(|r| r.1);
     // The later edit.
-    match later {
+    let receipt = match later {
         Later::LeftGone => {
             let left = pieces(&st.d, s, round).into_iter().find(|p| p.1 <= -17. && -17. <= p.2).ok_or("no left piece")?;
-            checked_trim(&mut st.d, s, left.0, click(-17.))?;
+            checked_trim(&mut st.d, s, left.0, click(-17.))?
         }
         Later::RightGone => {
             let right = pieces(&st.d, s, round).into_iter().find(|p| p.1 <= 22. && 22. <= p.2).ok_or("no right piece")?;
-            checked_trim(&mut st.d, s, right.0, click(22.))?;
+            checked_trim(&mut st.d, s, right.0, click(22.))?
         }
         Later::RightCutAgain => {
             let y = on_base(round, 20.)[1];
             line(&mut st.d, s, [20., y - 3.], [20., y + 3.]);
             let right = pieces(&st.d, s, round).into_iter().find(|p| p.1 <= 22. && 22. <= p.2).ok_or("no right piece")?;
-            checked_trim(&mut st.d, s, right.0, click(22.5))?;
+            checked_trim(&mut st.d, s, right.0, click(22.5))?
         }
-    }
+    };
     let g = geometry(&st.d, s);
     let now = g.constraints.iter().find(|r| r.0 == st.relation).map(|r| r.1);
+    // Ruling 2: a relation of a piece that went whole went with it, named, handed to no one.
+    if let Some(was) = first {
+        if was.operands().1.iter().any(|&k| curve(&st.d, s, k).is_none()) {
+            if let Some(c) = now {
+                return Err(format!("{was:?} was handed on as {c:?} when its curve went whole"));
+            }
+            if !receipt.contains("went whole") {
+                return Err(format!("the receipt does not say why it went: {receipt}"));
+            }
+            tangents_true(&st.d, s)?;
+            return Ok(());
+        }
+    }
     let survivors = pieces(&st.d, s, round);
     // Does the piece the contact lies on survive?
     let held = st.contact.is_some_and(|at| survivors.iter().any(|p| p.1 - 1e-9 <= at[0] && at[0] <= p.2 + 1e-9));
-    let of_extent = matches!(kind, Kindx::Length | Kindx::Midpoint | Kindx::Equal);
-    let of_support = matches!(kind, Kindx::Horizontal | Kindx::Parallel | Kindx::Diameter | Kindx::Radius);
+    let of_extent = matches!(kind, Length(..) | Midpoint(..) | Equal(..));
+    let of_support = matches!(kind, Horizontal(..) | Parallel(..) | Diameter(..) | Radius(..));
     match now {
         None if of_extent => {}
-        None if kind == Kindx::Fix => return Err("a Fix of a point went".into()),
+        None if kind.operands().1.is_empty() => return Err("a relation of points alone went".into()),
         None if held => return Err("its contact survives on a piece, but it went".into()),
         None if of_support
             && !survivors.is_empty()
@@ -248,17 +302,8 @@ fn cell(kind: Kindx, place: Place, later: Later) -> Result<(), String> {
                     return Err(format!("{c:?} across a gap of {gap}"));
                 }
             }
-            if kind == Kindx::TangentAt && held && !matches!(c, TangentAt(..)) {
+            if matches!(kind, TangentAt(..)) && held && !matches!(c, TangentAt(..)) {
                 return Err(format!("its point survives on a piece, but it became {c:?}"));
-            }
-            if let TangentAt(a, b, p) = c {
-                // It names curves its point is held on: an end of each, or a Point on.
-                for k in [a, b] {
-                    let end = curve(&st.d, s, k).and_then(|c| c.ends()).is_some_and(|(u, v)| u == p || v == p);
-                    if !end && !g.constraints.iter().any(|r| r.1 == PointOn(p, k)) {
-                        return Err(format!("{c:?} names a curve its point is not held on"));
-                    }
-                }
             }
         }
         None => {}
@@ -289,45 +334,23 @@ fn cell(kind: Kindx, place: Place, later: Later) -> Result<(), String> {
 
 #[test]
 fn every_kind_of_relation_has_one_fate_when_its_curve_is_cut_or_goes() {
-    // The kinds placed elsewhere, by the model's own list.
-    for c in [
-        FilletCorner(1, 1, 1),
-        ArcContact(1, 1),
-        DiameterToLine(1, 1, 1.),
-        OffsetRadius(1, 1, 1.),
-    ] {
-        assert!(placed(c).is_some());
-    }
-    let kinds = [
-        Kindx::PointOn,
-        Kindx::Midpoint,
-        Kindx::DistanceToLine,
-        Kindx::Symmetric,
-        Kindx::Perpendicular,
-        Kindx::Tangent,
-        Kindx::TangentAt,
-        Kindx::Angle,
-        Kindx::Horizontal,
-        Kindx::Length,
-        Kindx::Equal,
-        Kindx::Parallel,
-        Kindx::Diameter,
-        Kindx::Radius,
-        Kindx::Fix,
-    ];
     let mut count = 0;
     let mut failed = Vec::new();
-    for kind in kinds {
-        let positioned = !matches!(kind, Kindx::Horizontal | Kindx::Length | Kindx::Equal | Kindx::Parallel | Kindx::Diameter | Kindx::Radius | Kindx::Midpoint);
+    for kind in Sketch::relation_kinds() {
+        if elsewhere(kind).is_some() {
+            continue;
+        }
+        let positioned = !matches!(kind, Horizontal(..) | Length(..) | Equal(..) | Parallel(..) | Diameter(..) | Radius(..) | Midpoint(..));
         let places: &[Place] = if positioned { &[Place::Clicked, Place::Left, Place::Right, Place::AtCut] } else { &[Place::Clicked] };
         for &place in places {
             for later in [Later::LeftGone, Later::RightGone, Later::RightCutAgain] {
                 count += 1;
                 if let Err(why) = cell(kind, place, later) {
-                    failed.push(format!("{kind:?} {place:?} {later:?}: {why}"));
+                    failed.push(format!("{} {place:?} {later:?}: {why}", kind_name(kind)));
                 }
             }
         }
     }
+    eprintln!("fate table: {count} cells");
     assert!(failed.is_empty(), "{} of {count} cells failed:\n{}", failed.len(), failed.join("\n"));
 }

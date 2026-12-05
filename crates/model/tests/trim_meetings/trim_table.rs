@@ -271,10 +271,12 @@ fn check(clicked: Kind, sides: [Meeting; 2], cutter: Kind) -> Result<(), String>
         });
         let Some(end) = end else { return Err(format!("side {i}: no piece ends at the meeting")) };
         let cutter = cutters[i].unwrap();
-        // Tied: an end of the cutter or of a piece of it at that place, or a point on it.
+        // Tied: an end of the cutter or of a piece of it at that place, or a point on it, or
+        // (at a touch) the Tangent at the point, which holds the point on both curves.
         let tied = g.curves.iter().any(|&(k, c)| {
             !pieces.iter().any(|p| p.0 == k) && c.ends().is_some_and(|(a, b)| a == end || b == end)
-        }) || g.constraints.iter().any(|&(_, r)| matches!(r, PointOn(p, c) | ArcContact(p, c) if p == end && c == cutter));
+        }) || g.constraints.iter().any(|&(_, r)| matches!(r, PointOn(p, c) | ArcContact(p, c) if p == end && c == cutter)
+            || matches!(r, TangentAt(a, b, p) if p == end && (a == cutter || b == cutter)));
         if !tied {
             return Err(format!("side {i}: the new end {end} is not tied to the cutter"));
         }

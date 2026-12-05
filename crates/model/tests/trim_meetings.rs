@@ -19,46 +19,58 @@ mod fates_table;
 #[path = "trim_meetings/neighbours.rs"]
 mod neighbours;
 
-/// How many relations the invariant below has checked, over every Trim of every table.
+/// How many Trims the invariant below has checked, over every Trim of every table.
 pub(crate) static MOVED_CHECKED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
-/// Trim, and hold ruling H's invariant on it: each relation the cut moved onto another curve
-/// that was there before is redundant when added to the sketch as it was before the cut, so
-/// Trim never makes a surviving curve less free than it was. Every Trim of these tables
-/// passes here.
+/// Trim, and hold the invariant of rulings 2 and 3 of the fourth round on the SAVED document:
+/// after the cut, every relation either was in the sketch before (the same id, the same
+/// relation), or names a piece of the curve that was cut, or ties a new end of it to a curve it
+/// was cut against; and every curve the trim did not cut is the same curve on the same points.
+/// Every Trim of these tables passes here.
 pub(crate) fn checked_trim(d: &mut Document, s: ItemId, k: u32, at: P2) -> Result<String, String> {
-    let before = d.to_json();
     let old = geometry(d, s);
     let answer = d.sketch_trim(s, k, at);
     if answer.is_err() {
         return answer;
     }
-    let existed: Vec<u32> = old.curves.iter().map(|c| c.0).collect();
-    for (id, now) in geometry(d, s).constraints {
-        let Some(&(_, was)) = old.constraints.iter().find(|r| r.0 == id) else { continue };
-        let (mut a, mut b) = (was.operands().1, now.operands().1);
-        a.sort();
-        b.sort();
-        if a == b || !b.iter().all(|c| existed.contains(c)) {
+    let saved = Document::from_json(&d.to_json()).map_err(|e| format!("reopen: {e}"))?;
+    let now = geometry(&saved, s);
+    let existed = |c: u32| old.curves.iter().any(|r| r.0 == c);
+    // The pieces of the curve that was cut: its id, if a piece kept it, and every new curve.
+    let pieces: Vec<u32> = now.curves.iter().map(|r| r.0).filter(|&c| c == k || !existed(c)).collect();
+    let piece_ends: Vec<u32> = now.curves.iter().filter(|r| pieces.contains(&r.0)).filter_map(|r| r.1.ends()).flat_map(|(a, b)| [a, b]).collect();
+    for &(id, c) in &now.constraints {
+        if old.constraints.contains(&(id, c)) {
             continue;
         }
-        // Onto curves that were there before: it must already have been true of them.
-        MOVED_CHECKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let mut pre = Document::from_json(&before).unwrap();
-        let free = pre.sketch_state(s).unwrap().freedom;
-        let added = pre.sketch_constrain(s, now);
-        let state = pre.sketch_state(s).unwrap();
-        let redundant = match added {
-            Ok(id) => state.redundant.contains(&id) || state.freedom == free,
-            Err(_) => true,
-        };
-        if !redundant {
-            return Err(format!(
-                "invariant: Trim moved {was:?} to {now:?}, which was not already true before the cut: {} freedoms before, {} with it added",
-                free, state.freedom
-            ));
+        let (points, curves) = c.operands();
+        let names_piece = curves.iter().any(|c| pieces.contains(c));
+        let ties_new_end = matches!(c, PointOn(..) | ArcContact(..))
+            && points.iter().all(|p| piece_ends.contains(p))
+            && curves.iter().all(|&c| existed(c) && c != k);
+        if !names_piece && !ties_new_end {
+            return Err(format!("invariant: relation {id} {c:?} after the cut was not there before, names no piece of the curve cut and ties no new end to its cutter"));
         }
     }
+    // The same curve on the same points: a line or arc may be stored the other way round, and
+    // a circle's radius is solved, not named.
+    let points = |c: Curve| -> (u8, Vec<u32>) {
+        match c {
+            Curve::Line { a, b } => (0, { let mut v = vec![a, b]; v.sort(); v }),
+            Curve::Circle { center, .. } => (1, vec![center]),
+            Curve::Arc { center, start, end, .. } => (2, { let mut v = vec![start, end]; v.sort(); v.insert(0, center); v }),
+        }
+    };
+    for &(id, c) in &old.curves {
+        if id == k {
+            continue;
+        }
+        match now.curves.iter().find(|r| r.0 == id) {
+            Some(r) if points(r.1) == points(c) => {}
+            other => return Err(format!("invariant: Curve {id}, which was not cut, was {c:?} and is {:?}", other.map(|r| r.1))),
+        }
+    }
+    MOVED_CHECKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     answer
 }
 

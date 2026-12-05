@@ -5,9 +5,8 @@
 //! (Tangent, Equal radius, Parallel, Perpendicular, Horizontal, Vertical, a point on it, a
 //! diameter) holds for its pieces and stays, on the piece it now concerns; what names the
 //! extent that was cut (its length, its midpoint, a corner cut away) goes, with why. When the
-//! curve goes whole, a relation moves only to its heir: a curve that the sketch's relations
-//! already hold on its line or circle (`heir`), so that adding the relation to the heir before
-//! the cut would have been redundant. Nothing else is made less free.
+//! curve goes whole, every relation and dimension that names it goes with it and is named
+//! (trim2, round four, ruling 2): Trim moves no relation onto a curve it did not cut.
 use super::*;
 
 /// What becomes of one relation.
@@ -30,8 +29,6 @@ pub(super) struct Cut<'a> {
     /// What is left under its id and the new pieces, with their spans: empty when it went
     /// whole.
     pub pieces: Vec<(CurveId, Curve, Span)>,
-    /// When it went whole: the curve its relations already hold on its line or circle.
-    pub heir: Option<CurveId>,
 }
 
 /// The same relation with curve `from` replaced by `to`.
@@ -71,36 +68,6 @@ fn retarget(c: Constraint, from: CurveId, to: CurveId) -> Constraint {
 }
 
 impl Sketch {
-    /// The curve that a curve going whole hands its relations to: one the sketch's relations
-    /// already hold on its line or circle. For a line, a line with both ends held on it, or
-    /// one end held on it and the same direction by Horizontal, Vertical or Parallel; this is
-    /// what Trim writes between the pieces of a line (both ends Point on the piece kept, or
-    /// the same Horizontal or Vertical and one end Point on). For a round, a round about the
-    /// same centre point with an end shared or held on it, or made Equal to it; this is what
-    /// Trim writes between the pieces of a round. A curve that merely lies along it is not one.
-    pub(super) fn heir(&self, id: CurveId, old: Curve) -> Option<CurveId> {
-        use Constraint::*;
-        let has = |c: Constraint| self.constraints.iter().any(|r| r.1 == c);
-        self.curves.iter().map(|&(k, c)| (k, c)).filter(|&(k, _)| k != id && !self.is_construction(k)).find_map(|(k, c)| {
-            let held = |p: PointId| self.held_on(p, id);
-            let ok = match (old, c) {
-                (Curve::Line { .. }, Curve::Line { a, b }) => {
-                    let direction = has(Horizontal(k)) && has(Horizontal(id))
-                        || has(Vertical(k)) && has(Vertical(id))
-                        || has(Parallel(k, id))
-                        || has(Parallel(id, k));
-                    held(a) && held(b) || (held(a) || held(b)) && direction
-                }
-                (Curve::Circle { center, .. } | Curve::Arc { center, .. }, Curve::Arc { center: other, .. } | Curve::Circle { center: other, .. }) => {
-                    self.coincident_class(center).contains(&other)
-                        && (has(Equal(id, k)) || has(Equal(k, id)) || c.ends().is_some_and(|(s, e)| held(s) || held(e)))
-                }
-                _ => false,
-            };
-            ok.then_some(k)
-        })
-    }
-
     /// Where relation `c` goes when `cut.id` is cut or goes whole.
     pub(super) fn fate(&self, c: Constraint, cut: &Cut) -> Result<Fate, String> {
         use Constraint::*;
@@ -117,24 +84,9 @@ impl Sketch {
         };
         let containing = |xy: P2| cut.pieces.iter().find_map(|(k, _, span)| span.contains(xy).then_some(*k));
         let to = |k: CurveId| if k == id { Fate::Stays } else { Fate::Moves(retarget(c, id, k)) };
-        // A relation of the curve's line or circle: it stays on the piece kept, or moves to the
-        // heir when the curve goes whole.
-        let of_support = || match (whole, cut.heir) {
-            (false, _) => Fate::Stays,
-            (true, Some(heir)) => {
-                let moved = retarget(c, id, heir);
-                let operands = moved.operands().1;
-                let heir_name = self.curve_name(heir).unwrap_or_else(|| format!("Curve {heir}"));
-                if operands.iter().filter(|&&k| k == heir).count() > 1 {
-                    Fate::Goes(format!("{name} went whole, and {heir_name} holds what was true of both"))
-                } else if self.constraints.iter().any(|r| r.1 == moved) {
-                    Fate::Goes(format!("{heir_name} holds it already"))
-                } else {
-                    Fate::Moves(moved)
-                }
-            }
-            (true, None) => went(),
-        };
+        // A relation of the curve's line or circle: it stays on the piece kept, or goes with
+        // the curve when the curve goes whole.
+        let of_support = || if whole { went() } else { Fate::Stays };
         Ok(match c {
             // These name no curve.
             Fix(_) | Coincident(..) | Distance(..) | TranslationX(..) | TranslationY(..) | HorizontalPoints(..)
@@ -151,36 +103,26 @@ impl Sketch {
                 _ if whole => went(),
                 _ => Fate::Goes(format!("its corner on {name} was cut away")),
             },
-            // A point on the line or circle: on the piece holding it, or the piece kept; an
-            // end of the heir needs no tie.
+            // A point on the line or circle: on the piece holding it, or the piece kept.
             PointOn(p, _) if !whole => to(containing(self.point(p)?).unwrap_or(id)),
-            PointOn(p, _) => match cut.heir {
-                Some(heir) if self.curve(heir).and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p) => {
-                    let heir_name = self.curve_name(heir).unwrap_or_else(|| format!("Curve {heir}"));
-                    Fate::Goes(format!("{name} went whole, and {heir_name} holds what was true of both"))
-                }
-                _ => of_support(),
-            },
+            PointOn(..) => went(),
             // A contact holds of the drawn arc only.
             ArcContact(p, _) => {
                 let xy = self.point(p)?;
                 match containing(xy) {
                     Some(piece) => to(piece),
-                    None if whole => match cut.heir {
-                        Some(heir) if self.curve(heir).and_then(|c| Span::new(self, c).ok()).is_some_and(|s| s.contains(xy)) => of_support(),
-                        _ => went(),
-                    },
+                    None if whole => went(),
                     None => Fate::Goes(format!("Point {p} lay on the piece of {name} that was cut away")),
                 }
             }
-            // A Tangent at a point goes with its point: to the piece it is held on after the
-            // cut. Where it is held on none, it stays; if nothing holds the point on the curve
-            // any more, the plain Tangent of the two curves takes its place (holds.rs).
+            // A Tangent at a point goes with its point: to the piece that ends there or holds
+            // it. It says by itself that the point is on both curves (round four, ruling 1), so
+            // where the point is cut away the relation goes with it (`uses_removed`).
             TangentAt(_, _, p) if !whole => {
                 let on = end_piece(p).or_else(|| self.point(p).ok().and_then(containing));
                 to(on.unwrap_or(id))
             }
-            TangentAt(..) => of_support(),
+            TangentAt(..) => went(),
             // Of the line or circle as a whole.
             Horizontal(_) | Vertical(_) | Parallel(..) | Perpendicular(..) | Diameter(..) | Radius(..)
             | OffsetRadius(..) | DistanceToLine(..) | DiameterToLine(..) | DistanceToRound(..) | Symmetric(..)
@@ -231,8 +173,7 @@ impl Sketch {
                     }
                 }
             }
-            // Of the two lines' directions, which the heir shares.
-            Angle(..) => of_support(),
+            Angle(..) => went(),
         })
     }
 
@@ -265,14 +206,13 @@ impl Sketch {
             let c = self.curve(k).unwrap();
             pieces.push((k, c, Span::new(self, c)?));
         }
-        let cut = Cut { id, old, old_span: Span::new(self, old)?, name, pieces, heir: None };
+        let cut = Cut { id, old, old_span: Span::new(self, old)?, name, pieces };
         self.apply_fates(&cut, reasons)
     }
 
-    /// The curve goes whole: its relations move to its heir or go.
-    pub(super) fn hand_on(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) -> Result<(), String> {
-        let heir = self.heir(id, old);
-        let cut = Cut { id, old, old_span: Span::new(self, old)?, name, pieces: Vec::new(), heir };
+    /// The curve goes whole: every relation and dimension naming it goes, each with why.
+    pub(super) fn goes_whole(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) -> Result<(), String> {
+        let cut = Cut { id, old, old_span: Span::new(self, old)?, name, pieces: Vec::new() };
         self.apply_fates(&cut, reasons)
     }
 }

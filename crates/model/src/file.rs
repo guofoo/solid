@@ -931,8 +931,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value, version)?,
             "sketch" => {
-                let (kind, movement, released) = sketch::read_sketch(value, version)?;
-                open_notes.extend(released.into_iter().map(|said| format!("{name}: {said}")));
+                let (kind, movement) = sketch::read_sketch(value, version)?;
                 sketch::note_adjustment(open_notes, &name, movement);
                 kind
             }
