@@ -214,14 +214,21 @@ fn the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_t
     near(area, belt_area(15., 10., 80.), 1e-6);
     near(area, 2514.4163, 5e-5);
     roundtrip(&d);
-    // The change of size: the big boss Ø36 and the centres 100 apart.
-    d.sketch_set_dimension(s, big_size, 36.).unwrap();
+    // The change of distance, then of size: the centres 100 apart (3013.634 mm2), then the big
+    // boss Ø36 (3474.982 mm2).
     d.sketch_set_dimension(s, distance, 100.).unwrap();
+    assert_eq!(tangents(&d, s), 4);
+    let (n, area) = outlines(&d, s);
+    assert_eq!(n, 1, "one closed outline at 100 apart");
+    near(area, belt_area(15., 10., 100.), 1e-6);
+    near(area, 3013.6345, 5e-5);
+    d.sketch_set_dimension(s, big_size, 36.).unwrap();
     assert_eq!(tangents(&d, s), 4);
     assert_eq!(freedom(&d, s), 0);
     let (n, area) = outlines(&d, s);
     assert_eq!(n, 1, "still one closed outline");
     near(area, belt_area(18., 10., 100.), 1e-6);
+    near(area, 3474.9824, 5e-5);
     // Every tangent point is a shared end of an arc and a line, on the arc's circle.
     let g = geometry(&d, s);
     for (_, c) in &g.curves {
@@ -234,6 +241,7 @@ fn the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_t
     roundtrip(&d);
     let f = d.extrude(s, 10.).unwrap();
     near(d.volume_of(f).unwrap(), 10. * belt_area(18., 10., 100.), 1e-4);
+    near(d.volume_of(f).unwrap(), 34_749.824, 5e-4);
 }
 
 /// Two circles and two long lines over them, tangent to both, trimmed to a closed outline:
