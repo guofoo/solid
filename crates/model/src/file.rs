@@ -649,13 +649,14 @@ fn read(original: &[u8]) -> Result<Document, String> {
     // A number in a path segment's "through" point is nine levels below the document.
     let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
     let root: Value = root.into();
-    let mut doc = read_document(&root)?;
+    let (mut doc, settled) = read_document(&root)?;
     let version = root.get("version").and_then(Value::as_u64).expect("validated version");
     if version == names::SINCE {
         legacy_holes::remember(&mut doc, bytes);
     }
-    // A repaired sketch or a discarded field must be written by the serializer.
-    if !doc.is_modified() && doc.unknown_fields.is_none() && root.get("pattern_previews").is_none() {
+    // A repaired sketch or a discarded field must be written by the serializer, and so must a
+    // sketch whose numbers opening settled (N-119): a save writes the pose that is drawn.
+    if !doc.is_modified() && !settled && doc.unknown_fields.is_none() && root.get("pattern_previews").is_none() {
         doc.original_file = Some(OriginalFile {
             text: std::str::from_utf8(original).expect("validated JSON").into(),
             version,
@@ -668,7 +669,9 @@ fn read(original: &[u8]) -> Result<Document, String> {
     Ok(doc)
 }
 
-fn read_document(root: &Value) -> Result<Document, String> {
+/// The document, and whether opening moved any sketch's stored numbers (by less than the
+/// tolerance: a larger move is a repair, which marks the document changed).
+fn read_document(root: &Value) -> Result<(Document, bool), String> {
     if root.get("format").and_then(Value::as_str) != Some(FORMAT) {
         return Err("This is not a Solid document.".to_string());
     }
@@ -693,8 +696,9 @@ fn read_document(root: &Value) -> Result<Document, String> {
     let mut part_numbers = HashMap::new();
     let mut sketch_ids = HashMap::new();
     let mut open_notes = Vec::new();
+    let mut settled = false;
     for (index, entry) in entries.iter().enumerate() {
-        let item = read_item(entry, version, &mut open_notes).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
+        let item = read_item(entry, version, &mut open_notes, &mut settled).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
         if version>=PART_NAME_SINCE {
             if let Some(v)=entry.get("part_number") {
                 let number=v.as_u64().filter(|n|*n>0 && *n <= i64::MAX as u64).ok_or_else(||damaged("invalid part number"))?;
@@ -723,8 +727,9 @@ fn read_document(root: &Value) -> Result<Document, String> {
                 let stored_order = s.outlines.clone();
                 s.find_outlines(&mut next).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
                 if s.outlines != stored_order {
-                    let movement = sketch::solve_stored(s, false)
+                    let (movement, moved) = sketch::solve_stored(s, false)
                         .map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                    settled |= moved;
                     sketch::note_adjustment(&mut open_notes, &item.name, movement);
                 }
             }
@@ -795,7 +800,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.open_notes = open_notes;
     doc.unknown_fields = root.unknown_fields();
     doc.observe_file_picks();
-    Ok(doc)
+    Ok((doc, settled))
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
@@ -901,7 +906,7 @@ fn damaged(problem: &str) -> String {
 }
 
 /// One item of the file; the error finishes the sentence "item 3 ...".
-fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Result<Item, String> {
+fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>, settled: &mut bool) -> Result<Item, String> {
     let field = |key: &str| entry.get(key).ok_or_else(|| format!("has no \"{key}\""));
     let id = field("id")?.as_u64().ok_or("has an \"id\" that is not a whole number, zero or more")?;
     let name = field("name")?.as_str().ok_or("has a \"name\" that is not text")?.to_string();
@@ -926,8 +931,9 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value, version)?,
             "sketch" => {
-                let (kind, movement) = sketch::read_sketch(value, version)?;
+                let (kind, movement, moved) = sketch::read_sketch(value, version)?;
                 sketch::note_adjustment(open_notes, &name, movement);
+                *settled |= moved;
                 kind
             }
             "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,

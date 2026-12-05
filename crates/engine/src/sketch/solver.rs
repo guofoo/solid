@@ -5,6 +5,7 @@ mod round_sizes;
 mod comparison;
 mod offset;
 mod arc_contact;
+mod settle;
 use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
 use makepad_csg_cad::constrain as cad;
@@ -67,7 +68,13 @@ pub struct Solved {
     pub free_radii: Vec<CurveId>,
     /// Relations already implied by earlier constraints.
     pub redundant: Vec<ConstraintId>,
+    /// How the stored numbers were made one and solved on to the floor (N-119).
+    pub settled: SettleOutcome,
+    /// The pose given met the sketch's tolerance as it stood: the adapter took no step (the
+    /// settling may still have moved a number by less than the tolerance).
+    pub kept: bool,
 }
+pub use settle::SettleOutcome;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SolveError {
@@ -561,9 +568,15 @@ impl SketchGeometry {
 
     /// Keep a valid stored pose. Repair out-of-tolerance geometry from its stored seed.
     pub fn solve_stored(&mut self) -> Result<(), SolveError> {
+        self.solve_stored_repairing().map(|_| ())
+    }
+
+    /// [`Self::solve_stored`], saying whether the stored pose needed repair (it missed the
+    /// sketch's tolerance) rather than only settling (N-119).
+    pub fn solve_stored_repairing(&mut self) -> Result<bool, SolveError> {
         let solved = solve(self, None, Purpose::ReadStored, Holds::default())?;
         self.apply_solution(&solved);
-        Ok(())
+        Ok(!solved.kept)
     }
 
     /// Solve a candidate edit, refusing newly inserted driving dimensions that add no information.
@@ -801,6 +814,7 @@ fn solve_using(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, fast: bool,
 ) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
+    let drag_id = drag.map(|(id, _)| id);
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
             let point = adapter.point(id)?;
@@ -814,6 +828,7 @@ fn solve_using(
     } else {
         None
     };
+    let mut kept = inspected.is_some();
     let mut report = match inspected {
         Some(report) => report,
         // Iteration aims for a tighter residual than the document's absolute
@@ -824,6 +839,7 @@ fn solve_using(
         {
             let mut report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
             report.converged = true;
+            kept = true;
             report
         }
         None => adapter.solve_pose(holds, &options, fast)?,
@@ -958,7 +974,13 @@ fn solve_using(
         }
     }
     adapter.verify_pose(sketch, implicit)?;
+    // One pose (N-119): what the relations make one is stored as one, solved on to the floor.
+    let still: Vec<PointId> = holds.points.iter().copied().chain(drag_id).collect();
+    let (points, radii, settled) =
+        settle::settle(sketch, matches!(purpose, Purpose::ReadDirectedAngles), &still, &points, &radii);
     Ok(Solved {
+        settled,
+        kept: kept && drag.is_none(),
         points,
         radii,
         free_points,
@@ -1161,17 +1183,47 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
 }
 
 fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter, usize), SolveError> {
+    build_merged(sketch, legacy_angles, None)
+}
+
+/// The adapter's system. With `merge`, the points and circles that the relations make one are
+/// one platform point and one radius unknown (N-119); its rows are the same, one group per
+/// relation, so a row still names its relation.
+fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&settle::Merge>) -> Result<(Adapter, usize), SolveError> {
     let mut adapter = Adapter::default();
+    let point_of = |id: PointId| merge.and_then(|m| m.points.get(&id)).copied().filter(|&rep| rep != id);
     for &(id, p) in &sketch.points {
         if !p.iter().all(|v| v.is_finite()) {
             return Err(format!("Point {id} needs finite coordinates.").into());
         }
+        if point_of(id).is_some() { continue; }
         if adapter.points.insert(id, adapter.system.point(p)).is_some() {
             return Err(format!("Duplicate point {id}.").into());
         }
     }
+    for &(id, _) in &sketch.points {
+        if let Some(rep) = point_of(id) {
+            let shared = adapter.point(rep)?;
+            if adapter.points.insert(id, shared).is_some() {
+                return Err(format!("Duplicate point {id}.").into());
+            }
+        }
+    }
     for &(id, curve) in &sketch.curves {
-        adapter.add_curve(id, curve).map_err(|e| format!("Curve {id}: {e}"))?;
+        let shared = merge.and_then(|m| m.radii.get(&id)).copied().filter(|&rep| rep != id)
+            .and_then(|rep| adapter.curves.get(&rep).copied());
+        match (curve, shared) {
+            (Curve::Circle { center, .. }, Some(Handle::Round(rep, None))) => {
+                let center = adapter.point(center)?;
+                let r = adapter.system.circles[rep.0].r;
+                adapter.system.circles.push(cad::Circle { center, r });
+                let handle = Handle::Round(cad::CircleId(adapter.system.circles.len() - 1), None);
+                if adapter.curves.insert(id, handle).is_some() {
+                    return Err(format!("Curve {id}: Duplicate curve {id}.").into());
+                }
+            }
+            _ => adapter.add_curve(id, curve).map_err(|e| format!("Curve {id}: {e}"))?,
+        }
     }
     let mut extended = HashMap::new();
     for &(_, relation) in &sketch.constraints {

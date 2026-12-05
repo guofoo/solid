@@ -330,6 +330,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
         let sketch = ReferenceSketch {
             origin: None,
             geometry: SketchGeometry {
+                origin: None,
                 points: vec![(1, [0., 0.]), (2, [0., 1.])],
                 curves: vec![(1, Curve::Line { a: 1, b: 2 })],
                 constraints: vec![],

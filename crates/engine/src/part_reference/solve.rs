@@ -458,6 +458,7 @@ mod measurements {
         use Constraint::*;
         let line = |a, b| Curve::Line { a, b };
         let g = SketchGeometry {
+            origin: None,
             points: vec![(1, [-15., 0.]), (2, [-15., 12.]), (3, [-15., 12.]), (4, [15., 12.]),
                          (5, [15., 32.]), (6, [-15., 32.]), (7, [0., 32.]), (8, [0., 0.])],
             curves: vec![(1, line(1, 2)), (2, line(3, 4)), (3, line(4, 5)), (5, line(6, 3)),
@@ -487,6 +488,7 @@ mod measurements {
     #[test]
     fn both_sizes_of_a_support_rim_and_the_radius_of_an_arc_are_read_only() {
         let mut g = SketchGeometry {
+            origin: None,
             points: vec![(1,[0.,0.]), (2,[4.,0.]), (3,[0.,4.])],
             curves: vec![(1,Curve::Circle {center:1,radius:4.}),
                 (2,Curve::Arc {center:1,start:2,end:3,clockwise:false})],

@@ -43,6 +43,7 @@ fn points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels() {
 #[test]
 fn a_short_side_still_has_a_middle_and_corner_picks_at_each_zoom() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [2., 0.]), (3, [10., 10.])],
         curves: vec![(1, Curve::Line { a: 1, b: 2 })],
         constraints: vec![],

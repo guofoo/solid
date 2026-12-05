@@ -138,6 +138,7 @@ impl Sketch {
     }
     pub fn geometry(&self) -> SketchGeometry {
         SketchGeometry {
+            origin: self.datum_ids()[0],
             points: self.points.clone(),
             curves: self.curves.clone(),
             constraints: self.constraints.clone(),

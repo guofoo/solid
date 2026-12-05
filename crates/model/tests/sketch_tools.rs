@@ -797,8 +797,10 @@ fn making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outl
         let f = d.extrude(s, 10.).unwrap();
         if touches {
             let reason = d.sketch_buildable(s).unwrap_err();
-            // The solver leaves a positive crossing of about 1.3e-9 mm.
-            assert!(reason.contains("two outlines overlap"));
+            // The circle touches the side exactly (N-119: the two radii are one number and the
+            // pose is solved to the floor); it used to cross it by about 1.3e-9 mm and was
+            // refused as two outlines that overlap.
+            assert!(reason.contains("only touches the plate's edge"), "{reason}");
             assert_eq!(area(&d, s), 0.);
             assert_eq!(MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap_err().message, reason);
         } else {

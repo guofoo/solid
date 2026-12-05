@@ -354,7 +354,7 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64, bool), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -543,7 +543,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
         return Err("a distance to a rim needs a round support edge".into());
     }
     s.upgrade_row_directions()?;
-    let movement = solve_stored(&mut s, version < 8)?;
+    let (movement, moved) = solve_stored(&mut s, version < 8)?;
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
             && (curves.len() != 4
@@ -557,13 +557,22 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
         for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
     }
-    Ok((Kind::Sketch(s), movement))
+    Ok((Kind::Sketch(s), movement, moved))
 }
 
-pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<f64, String> {
+/// Solve a sketch as read: the largest movement to tell (a repair; 0 when the stored pose met its
+/// tolerance), and whether any stored number moved at all.
+pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<(f64, bool), String> {
     let points = s.points.clone();
     let curves = s.curves.clone();
-    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else { g.solve_stored() })?;
+    // A pose that met its tolerance is only settled (N-119): its numbers move by less than the
+    // tolerance and that is no adjustment to tell.
+    let repaired = std::cell::Cell::new(true);
+    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else {
+        g.solve_stored_repairing().map(|r| repaired.set(r))
+    })?;
+    let moved = points != s.points || curves != s.curves;
+    if !repaired.get() { return Ok((0., moved)); }
 
     let point_motion = points.iter().zip(&s.points)
         .map(|((_, a), (_, b))| (a[0] - b[0]).hypot(a[1] - b[1]))
@@ -574,7 +583,7 @@ pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<f64, S
         (Curve::Circle { radius: a, .. }, Curve::Circle { radius: b, .. }) => Some((a - b).abs()),
         _ => None,
     }).fold(0., f64::max);
-    Ok(point_motion + radius_change)
+    Ok((point_motion + radius_change, moved))
 }
 
 pub(super) fn note_adjustment(notes: &mut Vec<String>, name: &str, movement: f64) {
