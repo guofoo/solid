@@ -37,3 +37,60 @@ target builds. Nothing under `vendor/` changed; volumes not run.
 
 **Left:** the known problem above, and no Use Pick probe on the window (only in the
 table).
+
+## The review before its merge, and the second round (2026-12-04)
+
+**The review** (the reviewer who found M1, 18:29 to 18:44;
+`review-m-visit5-before-merge.md`): M1 repaired in all four probes on the hidden window.
+Held for V1, the same kind of loss by another door: while Use Pick waits for a face, a
+click on empty space says "Nothing selected" and Delete then removes the sketch; the
+table passed over it because it compared Delete with the screen only when no visit was
+open. V2: wrong words on a click on another part's face. V3: the gap the engineer had
+named. The ruling sent back: what is on the screen is what Delete acts on at every
+moment, tool open or not; `end_visit` never puts back what the screen no longer shows;
+the table presses Delete after every step; and if the rule cannot be held without
+keeping picks apart from the selection, say so in a hand-back of "No".
+
+**Second hand-back (`c8d4327a`, about 19:45):**
+
+**Can this be merged: No.** V1, V2 and V3 are repaired on `visit5` (c8d4327a, main
+merged). But the rule cannot hold for a face picked with no tool open unless the
+selection and the picks are kept apart. I tried making Properties show the row the tree
+lights. That broke v0.23: Up to Face uses the picked face as a reference for the Extrude
+shown in Properties. So the face is two things at once: what the tree lights and Delete
+removes (Enclosure stock), and a reference for another row. Properties is back on the
+selected row. This is the one case the table lets pass, and the changelog names it.
+
+**The rule as built:** `State::after_visit` (visit.rs). A visit's end puts back the
+earlier selection only if the tree still lights all of it. While a tool is open, its
+picks are said "Picked: ..." and Properties never shows them. Fillet or Chamfer pressed
+over a face starts with nothing selected.
+
+**The every-step check:** first run, 66 of 1,398 cells failed. All were my oracle, which
+ignored the exit's own Undo or Delete. A later run failed 180 cells: Properties was
+showing rows a tool held (Hole, Plane, Mirror, Revolve). Fixed.
+
+**Repair taken out:** all of this round: 844 cells fail, V1's cell among them. Only the
+end-of-visit check: 205 fail.
+
+**Window:** V1: "Nothing selected", Delete removes nothing. V2: "Picked: the top of Box
+2", Sketch 1 lit and removed. V3: nothing lit, nothing removed. The four M1 probes hold.
+
+**Checks:** test crate passed 870. Volumes all as recorded.
+
+**Demos:** 31 of 34 passed on the full run. The 3 that failed were mine (v0.23, v0.33,
+v0.34). After the fixes they pass on reruns. v0.34 now expects "Picked: edge". The other
+31 were not rerun on the final build.
+
+## The architect's reading
+
+The "No" is the answer the brief asked for where the rule could not be held whole, and
+it is held everywhere but one named case: a face picked with no tool open is both what
+the tree lights and Delete removes, and a reference for the row shown in Properties (Up
+to Face, since v0.23). That is the debt decision N-103 already names (a tool's picks and
+the person's selection are one set), seen from another side; it is not the family of
+"something puts back a selection the screen no longer shows". The branch goes to its
+reviewer as it is: if the review finds no loss of work in the named case or anywhere
+else, it merges and the case is a known problem of this version, with the structural
+change the first work after the tag; if it finds one more loss of this family, the
+structural change is made before the tag.
