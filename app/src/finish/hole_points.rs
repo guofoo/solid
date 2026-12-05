@@ -9,15 +9,15 @@ const SKETCH_HOLE_DIAMETER: f64 = DIAMETER;
 impl State {
     /// A selected sketch that a Hole can take its positions from.
     pub(crate) fn selected_hole_sketch(&self) -> Option<ItemId> {
-        let sketch = self.selection.iter().copied().find(|&id| self.doc.item(id).is_some_and(|i| matches!(i.kind, Kind::Sketch(_))))?;
-        (self.picks.is_empty() && self.doc.parent_of(sketch).is_none()).then_some(sketch)
+        let sketch = self.inputs().rows().iter().copied().find(|&id| self.doc.item(id).is_some_and(|i| matches!(i.kind, Kind::Sketch(_))))?;
+        (self.inputs().parts().is_empty() && self.doc.parent_of(sketch).is_none()).then_some(sketch)
     }
 
     /// The body a Hole at the points of `sketch` drills: the part shown while rolled back,
     /// a body selected with the sketch, or the part the sketch lies on.
     fn sketch_hole_body(&self, sketch: ItemId) -> Result<ItemId, String> {
         if let Some(body) = self.rollback_body() { return Ok(body); }
-        let chosen = self.selection.iter().copied().filter(|&id| id != sketch && self.doc.item(id).is_some_and(|i| i.is_body())).collect::<Vec<_>>();
+        let chosen = self.inputs().rows().iter().copied().filter(|&id| id != sketch && self.doc.item(id).is_some_and(|i| i.is_body())).collect::<Vec<_>>();
         if let [body] = chosen[..] {
             return super::combine::root_of(&self.doc, body).map(|i| i.id).ok_or_else(|| "Select the part to drill".into());
         }
@@ -77,8 +77,8 @@ impl State {
             Err(reason) => { refusal = Some(reason); None }
         });
         let Some(id) = id else { return Some(refusal.unwrap_or_else(|| "The Hole could not be inserted here".into())) };
-        self.selection = vec![id];
-        self.picks.clear();
+        self.set_input_rows(vec![id]);
+        self.inputs_mut().parts_mut().clear();
         let text = self.doc.hole_positions_text(id).unwrap_or_default();
         Some(format!("Created {}: {}", self.doc.item(id)?.name, text.to_lowercase()))
     }
@@ -99,7 +99,7 @@ impl State {
 
     #[cfg(test)]
     pub(crate) fn hole_points(&mut self) -> String {
-        let [hole] = self.selection[..] else { return "Select a Hole".into() };
+        let [hole] = self.inputs().rows()[..] else { return "Select a Hole".into() };
         let Some(Kind::Hole { at, source, sketch, .. }) = self.doc.item(hole).map(|i| i.kind.clone()) else {
             return "Select a Hole".into()
         };
@@ -110,7 +110,7 @@ impl State {
         };
         match result {
             Ok(id) => {
-                self.selection = vec![id];
+                self.set_input_rows(vec![id]);
                 let status = self.enter_editor(id, SketchTool::Point, Vec::new());
                 if sketch.is_some() { format!("{status}. Finish Sketch drills them") } else {
                     format!("{} now drills at the points of {}. {status}. Finish Sketch drills them",
@@ -183,7 +183,7 @@ pub(crate) struct PendingHolePoints {
 
 impl App {
     fn open_hole_sketch(&mut self, cx: &mut Cx, sketch: ItemId, converted: Option<ItemId>) {
-        self.s.selection = vec![sketch];
+        self.s.set_input_rows(vec![sketch]);
         let status = self.s.enter_editor(sketch, SketchTool::Point, Vec::new());
         let status = converted.map_or_else(
             || format!("{status}. Finish Sketch drills them"),
@@ -196,7 +196,7 @@ impl App {
 
     pub(crate) fn start_hole_points(&mut self, cx: &mut Cx) {
         if self.hold_input(deferred_input::After::HolePoints) { return; }
-        let [hole] = self.s.selection[..] else { self.status(cx, "Select a Hole"); return };
+        let [hole] = self.s.inputs().rows()[..] else { self.status(cx, "Select a Hole"); return };
         let Some(Kind::Hole { at, source, sketch, .. }) = self.s.doc.item(hole).map(|item| &item.kind) else {
             self.status(cx, "Select a Hole");
             return;
@@ -221,7 +221,7 @@ impl App {
 
     pub(crate) fn cancel_stale_hole_points(&mut self, cx: &mut Cx) {
         if self.pending_hole_points.as_ref().is_some_and(|pending| {
-            pending.revision != self.s.doc.revision() || self.s.selection != [pending.hole]
+            pending.revision != self.s.doc.revision() || self.s.inputs().rows() != [pending.hole]
         }) {
             self.pending_hole_points = None;
             self.status(cx, "Sketch points cancelled because the selection or document changed");
@@ -264,7 +264,7 @@ mod tests {
         let face = mesh.face_at(at.point, at.normal).unwrap() as usize;
         app.s.doc.set_pick_names(hole, vec![mesh.face_name(face).cloned()]);
         app.s.hole_inputs.insert(stock, mesh);
-        app.s.selection = vec![hole];
+        app.s.set_input_rows(vec![hole]);
         (cx, app, stock, hole)
     }
 
@@ -302,7 +302,7 @@ mod tests {
             app.start_hole_points(&mut cx);
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finding the sketch face");
             if selects_other {
-                app.s.selection = vec![stock];
+                app.s.set_input_rows(vec![stock]);
             } else {
                 app.s.doc.rename(hole, "Renamed Hole");
             }
@@ -321,21 +321,21 @@ mod tests {
         let mut s = State::default();
         let plate = s.doc.add(ShapeKind::Box);
         let sketch = s.doc.add_sketch(Plane::Xz);
-        s.selection = vec![sketch];
+        s.set_input_rows(vec![sketch]);
         assert_eq!(s.hole_at_selected_sketch().unwrap(),
             "Sketch 1 has no points. Edit it and add points with the Point tool, or pick a flat face for a single hole");
         for x in [-5., 5.] { s.doc.sketch_add_point(sketch, [x, 0.], &[]).unwrap(); }
         let before = s.doc.items().to_vec();
-        s.selection = vec![sketch];
+        s.set_input_rows(vec![sketch]);
         assert_eq!(s.hole_at_selected_sketch().unwrap(), "Created Hole 1: at the 2 points of sketch 1");
-        let [hole] = s.selection[..] else { panic!("the new Hole is selected") };
+        let [hole] = s.inputs().rows()[..] else { panic!("the new Hole is selected") };
         assert_eq!(s.doc.inputs_of(hole).iter().map(|i| i.id).collect::<Vec<_>>(), [plate, sketch]);
         assert_eq!(s.doc.hole_positions_text(hole).unwrap(), "At the 2 points of Sketch 1");
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         // A face pick wins: Hole then places one hole there, as before.
-        s.selection = vec![sketch];
-        s.picks = vec![PickedPart { body: plate, part: Part::Face(0), point: [0.; 3], normal: [0., 1., 0.] }];
+        s.set_input_rows(vec![sketch]);
+        s.set_input_parts(vec![PickedPart { body: plate, part: Part::Face(0), point: [0.; 3], normal: [0., 1., 0.] }]);
         assert!(s.hole_at_selected_sketch().is_none());
     }
 
@@ -395,9 +395,9 @@ mod tests {
             let y = s.doc.item(body).unwrap().position[1];
             let sketch = s.doc.add_sketch_placed(Plane::Yz, [x, y, 0.], [0.; 3]).unwrap();
             s.doc.sketch_add_point(sketch, [0., 0.], &[]).unwrap();
-            s.selection = vec![sketch];
+            s.set_input_rows(vec![sketch]);
             assert!(s.hole_at_selected_sketch().unwrap().starts_with("Created Hole 1"));
-            let hole = s.selection[0];
+            let hole = s.inputs().rows()[0];
             assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { side, .. } if side == DrillSide::PlaneSide(known)), "x = {x}");
         }
     }

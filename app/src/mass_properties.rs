@@ -122,7 +122,7 @@ mod tests {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let id = app.s.doc.add(ShapeKind::Box);
         app.s.doc.set_position(id, [12.25, 3., -5.125]);
-        app.s.selection = vec![id];
+        app.s.set_input_rows(vec![id]);
         app.refresh_panels(&mut cx);
         let measure = app.ui.label(&cx, ids!(measure));
         let mass_note = app.ui.label(&cx, ids!(mass_note));
@@ -151,7 +151,7 @@ mod tests {
         build(state, root);
         state.doc.set_position(root, [12., -3., 5.]);
         state.doc.set_rotation(root, [0., 0., 90.]);
-        state.selection = vec![root];
+        state.set_input_rows(vec![root]);
         app.refresh_panels(&mut cx);
         assert_eq!(
             app.ui.label(&cx, ids!(measure)).text(),
@@ -172,7 +172,7 @@ mod tests {
         state.doc.set_position(a, [12., 10., -5.]);
         let root = state.doc.combine(CombineMode::Union, &[a, b]).unwrap();
         assert!(state.nested_job().unwrap().bodies.is_empty());
-        state.selection.push(a);
+        state.inputs_mut().rows_mut().push(a);
         let job = state
             .nested_job()
             .expect("the selected input needs a mesh for its area");
@@ -200,7 +200,7 @@ mod tests {
     fn the_mass_note_is_hidden_until_the_current_body_mesh_is_ready() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let id = app.s.doc.add(ShapeKind::Box);
-        app.s.selection = vec![id];
+        app.s.set_input_rows(vec![id]);
         app.document_changed(&mut cx);
         let note = app.ui.widget(&cx, ids!(mass_note));
         let measure = app.ui.label(&cx, ids!(measure));
@@ -231,12 +231,12 @@ mod tests {
         assert_eq!(note.text(), "area 3200 mm2, centre (0, 10, 0)");
 
         let sketch = app.s.doc.add_sketch(Plane::Xy);
-        app.s.selection = vec![sketch];
+        app.s.set_input_rows(vec![sketch]);
         app.refresh_panels(&mut cx);
         assert_eq!(measure.text(), "0 closed outlines, area 0 mm2");
         assert!(!note.visible());
 
-        app.s.selection.clear();
+        app.s.inputs_mut().rows_mut().clear();
         app.refresh_panels(&mut cx);
         assert!(!app.ui.widget(&cx, ids!(props)).visible());
         assert!(!note.visible());
@@ -246,7 +246,7 @@ mod tests {
     fn the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let id = app.s.doc.add(ShapeKind::Box);
-        app.s.selection = vec![id];
+        app.s.set_input_rows(vec![id]);
         build(&mut app.s, id);
         app.refresh_panels(&mut cx);
         let panel = app.ui.widget(&cx, ids!(property_scroll));
@@ -370,7 +370,7 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
     use crate::*;
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.refresh_panels(&mut cx);
     let panel = app.ui.widget(&cx, ids!(property_scroll));
     let field = app.ui.widget(&cx, ids!(pos_x));
@@ -476,9 +476,9 @@ fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
             app.s.doc.set_position(id,[i as f64 * 20.,0.,0.]);
         }
         let [base,other] = if reverse { [heavy,light] } else { [light,heavy] };
-        app.s.selection = vec![base,other];
+        app.s.set_input_rows(vec![base,other]);
         app.command(&mut cx,Command::Combine(CombineMode::Union));
-        let id = app.s.selection[0];
+        let id = app.s.inputs().rows()[0];
         let (a,b) = (app.s.doc.item(base).unwrap(),app.s.doc.item(other).unwrap());
         let expected = format!("Union 1 takes {}'s density, {} g/cm³; {}'s {} g/cm³ is not used",a.name,a.density,b.name,b.density);
         assert!(app.ui.label(&cx,ids!(status)).text().contains(&expected));
@@ -511,13 +511,13 @@ fn cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status
             s.doc.set_density(a,3.);
             s.doc.set_density(b,if mixed { 8. } else { 3. });
             s.doc.set_density(c,if mixed { 2. } else { 3. });
-            s.selection = vec![a,b,c];
+            s.set_input_rows(vec![a,b,c]);
             let text = s.combine_selected(mode);
             assert_eq!(text.contains("takes Box 1's density, 3 g/cm³"),mixed,"{text}");
             assert_eq!(text.contains("Box 2's 8 g/cm³ is not used"),mixed);
             assert_eq!(text.contains("Cylinder 1's 2 g/cm³ is not used"),mixed);
             let reopened = solid_model::Document::from_json(&s.doc.to_json()).unwrap();
-            assert_eq!(reopened.item(s.selection[0]).unwrap().density,3.);
+            assert_eq!(reopened.item(s.inputs().rows()[0]).unwrap().density,3.);
         }
     }
 }
@@ -654,7 +654,7 @@ fn a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done
     assert!(s.combination_notice(root).is_some_and(|n| n.contains("7.85 g/cm³")), "{:?}", s.combination_notice(root));
     // The status does not: not after a build, nor on selecting the row.
     assert_eq!(s.change_notice(root), None);
-    s.selection = vec![root];
+    s.set_input_rows(vec![root]);
     assert_eq!(s.selection_status(), format!("Selected {union}"));
     // What a build found about the geometry is still the answer to the edit.
     s.doc.set_position(pin, [0., 0., 200.]);
@@ -666,7 +666,7 @@ fn a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done
     let b = s.doc.add(ShapeKind::Box);
     s.doc.set_density(b, 2.);
     s.doc.set_position(b, [10., 0., 0.]);
-    s.selection = vec![a, b];
+    s.set_input_rows(vec![a, b]);
     let made = s.combine_selected(CombineMode::Union);
     assert!(made.starts_with("Union 2 of 2 bodies. Union 2 takes Box 3's density"), "{made}");
 }

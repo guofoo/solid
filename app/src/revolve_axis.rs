@@ -14,7 +14,7 @@ pub(crate) struct RevolveAsk {
     /// Revolve, or Revolve Cut, which asks in the same words (decision N-093).
     pub feature: features::Feature,
     /// What was selected when it asked: the sketch, and for Revolve Cut perhaps the part.
-    pub selection: Vec<ItemId>,
+    pub input_rows: Vec<ItemId>,
     /// The list has not been shown yet.
     pub show: bool,
 }
@@ -87,12 +87,12 @@ impl State {
     pub(super) fn ask_revolve_axis(&mut self, sketch: ItemId, feature: features::Feature) -> String {
         let command = if feature == features::Feature::RevolveCut { "Revolve Cut" } else { "Revolve" };
         let (choices, text) = self.turn_question(sketch, command);
-        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, selection: self.selection.clone(), show: true });
+        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, input_rows: self.inputs().rows().to_vec(), show: true });
         text
     }
 
     pub(crate) fn revolve_waiting(&self) -> bool {
-        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.selection == ask.selection && self.editor.is_none())
+        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.inputs().rows() == ask.input_rows && self.editor.is_none())
     }
 
     /// The person chose the axis Revolve waited for: build about it.
@@ -101,7 +101,7 @@ impl State {
         let Some(ask) = self.revolve_ask.take().filter(|_| waiting) else {
             return "Press Revolve again to choose its axis".into();
         };
-        self.selection = ask.selection.clone();
+        self.set_input_rows(ask.input_rows.clone());
         self.revolve_chosen = Some((self.doc.revision(), ask.sketch, axis));
         if let Err(reason) = self.doc.check_revolve_axis(ask.sketch, axis) {
             let name = self.doc.revolve_axis_name(ask.sketch, axis);

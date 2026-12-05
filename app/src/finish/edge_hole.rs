@@ -53,7 +53,7 @@ impl App {
                 first: None,
                 ready: false,
             });
-            self.s.picks.clear();
+            self.s.inputs_mut().parts_mut().clear();
             self.s.tool = Tool::Select;
             "Checking the hole’s input edges".into()
         };
@@ -117,7 +117,7 @@ impl App {
         }
         let Some((first, first_at)) = self.s.edge_hole.as_ref().and_then(|m| m.first) else {
             self.s.edge_hole.as_mut().unwrap().first = Some((hit, picked));
-            self.s.picks = vec![hit];
+            self.s.set_input_parts(vec![hit]);
             self.status(cx, "Pick the second straight edge for the hole");
             self.show_scene(cx);
             return;
@@ -134,7 +134,7 @@ impl App {
             revision: rev,
             ready,
         });
-        self.s.picks = vec![first, hit];
+        self.s.set_input_parts(vec![first, hit]);
         self.ui
             .solid_viewport(cx, ids!(viewport))
             .prepare_replacement(move || {
@@ -162,7 +162,7 @@ impl App {
         if !self.s.edge_hole.as_ref().is_some_and(|p| {
             p.id == id
                 && p.revision == job.revision
-                && self.s.selection == [id]
+                && self.s.inputs().rows() == [id]
                 && self.s.doc.revision() == job.revision
         }) {
             self.edge_reply = None;
@@ -179,13 +179,13 @@ impl App {
         let msg = match result {
             Ok((at, names)) => {
                 self.s.edge_hole = None;
-                self.s.picks.clear();
+                self.s.inputs_mut().parts_mut().clear();
                 self.s.store_edge_hole(id, at, names);
                 "Hole placed by its distances from two edges".to_owned()
             }
             Err(msg) => {
                 self.s.edge_hole.as_mut().unwrap().first = None;
-                self.s.picks.clear();
+                self.s.inputs_mut().parts_mut().clear();
                 format!("{msg} Pick the first edge again.")
             }
         };
@@ -225,10 +225,10 @@ mod rollback_tests {
         let hole = app.s.doc.hole(stock,4.,Some(3.),at).unwrap();
         let above = app.s.doc.shell(hole,1.,None).unwrap();
         let other = app.s.doc.add(ShapeKind::Sphere);
-        app.s.selection=vec![above];
+        app.s.set_input_rows(vec![above]);
         app.s.roll_back();
         assert_eq!(app.s.rollback_body(),Some(hole));
-        app.s.selection=vec![hole];
+        app.s.set_input_rows(vec![hole]);
         app.s.props_item=Some(hole);
         app.s.edge_hole=Some(EdgeHole { id:hole,revision:app.s.doc.revision(), first:None, ready:false });
         let visible: Vec<_> = app.s.displayed_items().iter().map(|i|i.id).collect();
@@ -247,7 +247,7 @@ mod rollback_tests {
         let stock = app.s.doc.add(ShapeKind::Box);
         let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
         let hole = app.s.doc.hole(stock,4.,None,at).unwrap();
-        app.s.selection=vec![hole];
+        app.s.set_input_rows(vec![hole]);
         app.s.edge_hole=Some(EdgeHole {id:hole,revision:app.s.doc.revision(),first:None,ready:false});
         app.s.failures.insert(stock,solid_engine::BuildError::new("The supporting face is gone."));
         app.s.root_builds.finish(stock);

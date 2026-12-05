@@ -71,7 +71,7 @@ mod dimensions_from_geometry {
     fn short_rectangle() -> (State, ItemId) {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         s.doc.sketch_add(id, Outline::Rect { center: [9.999999999, 5.], size: [19.999999998, 10.] }).unwrap();
         (s, id)
     }
@@ -128,13 +128,13 @@ mod dimensions_from_geometry {
         assert_eq!(constraint(&s, id, k), Constraint::DistanceToLine(1, 2, 20.));
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         s.doc.sketch_add(id, Outline::Circle { center: [0., 0.], radius: 4.0000000013 }).unwrap();
         let k = press(&mut s, &[Pick::Curve(1)]);
         assert_eq!(constraint(&s, id, k), Constraint::Diameter(1, 8.));
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         let path = Outline::Path { start: [0., 0.], segments: [[10., 0.], [10. * 0.5f64.sqrt() * 1.0000000001, 7.0710678]]
             .map(|to| solid_engine::Segment::Line { to }).to_vec() };
         s.doc.sketch_add(id, path).unwrap();
@@ -183,7 +183,7 @@ mod dimensions_from_geometry {
     fn sketch() -> (State, ItemId) {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         (s, id)
     }
 

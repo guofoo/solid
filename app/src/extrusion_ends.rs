@@ -54,7 +54,7 @@ pub(super) fn edit_end(doc: &mut Document, id: ItemId, text: &str, face: Option<
 impl State {
     pub(super) fn extrusion_end_face(&self, id: ItemId) -> Option<PickName> {
         let settings = self.doc.extrusion_settings(id)?;
-        let [hit] = self.picks.as_slice() else { return None };
+        let [hit] = self.inputs().parts() else { return None };
         if hit.body != id && hit.body != settings.stock { return None; }
         let body = self.bodies.get(&hit.body).filter(|body| body.current)?;
         body.mesh.named_flat_end_face(hit.mesh_hit().part)

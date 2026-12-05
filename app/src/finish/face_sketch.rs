@@ -48,7 +48,7 @@ impl State {
             let (name, grid, plane) = at.support
                 .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
-            self.picks.clear();
+            self.inputs_mut().parts_mut().clear();
             self.repair_view = None;
             self.sketch_pick_target = None;
             self.sketch_frames.remove(&id);
@@ -74,8 +74,8 @@ impl State {
             self.part_sketches.insert(id, projected);
         }
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
-        self.selection = vec![id];
-        self.picks.clear();
+        self.set_input_rows(vec![id]);
+        self.inputs_mut().parts_mut().clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
         if let Some(reason) = fixed {
@@ -91,7 +91,7 @@ impl State {
     #[cfg(test)]
     pub(crate) fn sketch_on_face(&mut self) -> Result<String, String> {
         let (body, pick) = self.picked_face(Finish::SketchOnFace)?;
-        let Part::Face(face) = self.picks[0].part else {
+        let Part::Face(face) = self.inputs().parts()[0].part else {
             unreachable!()
         };
         let at = Prepared::new(&self.bodies[&body].mesh, face as usize, pick);
@@ -128,7 +128,7 @@ impl App {
         if p.revision != self.s.doc.revision()
             || p.intent != self.s.pick_intent
             || self.s.editor.is_some()
-            || p.sketch.is_some_and(|id| self.s.selection != [id])
+            || p.sketch.is_some_and(|id| self.s.inputs().rows() != [id])
         {
             self.pending_face_sketch = None;
             return;
@@ -143,7 +143,7 @@ impl App {
             part: Part::Face(i),
             point,
             normal,
-        }] = self.s.picks[..]
+        }] = self.s.inputs().parts()[..]
         else {
             self.pending_face_sketch = None;
             self.status(cx, "Pick a flat face, then try again.");
@@ -279,7 +279,7 @@ mod tests {
                 assert!(at.support.is_none());
                 let status = state.apply_face_sketch(body, None, at).unwrap();
                 assert!(status.contains("triangles"));
-                let id = state.selection[0];
+                let id = state.inputs().rows()[0];
                 let m = state.doc.world_matrix(body);
                 let click = m.map(|row| row[3] + (0..3).map(|k| row[k]*f.middle[k]).sum::<f64>());
                 let frame = features::sketch_plane(state.doc.world_matrix(id), features::sketch(&state.doc, id).unwrap().plane);
@@ -326,7 +326,7 @@ mod tests {
         let cap = mesh.face_at(pick.point,pick.normal).unwrap();
         let at = Prepared::new(&mesh,cap as usize,pick);
         assert!(state.apply_face_sketch(6,None,at).unwrap().contains("triangles"));
-        let id = state.selection[0];
+        let id = state.inputs().rows()[0];
         assert_eq!(state.size_heading(state.doc.item(id).unwrap()), "Parallel to Front, 33 mm from it; fixed, does not follow the part");
         assert!(state.editor.as_ref().unwrap().face_snaps.is_empty());
         assert!(state.dimension_click(None, Some(([20.,17.],1.)), None, false).contains("This sketch is fixed"));
@@ -355,7 +355,7 @@ mod tests {
             state.doc.set_position(id,[0.;3]);
             let message = state.apply_face_sketch(id,None,at).unwrap();
             assert!(message.contains("this piece cannot be told from another"));
-            assert!(state.size_heading(state.doc.item(state.selection[0]).unwrap()).contains("5 mm"));
+            assert!(state.size_heading(state.doc.item(state.inputs().rows()[0]).unwrap()).contains("5 mm"));
         }
     }
 
@@ -370,16 +370,16 @@ mod tests {
         let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
         let i = mesh.face_info.iter().position(|f| f.normal == Some([0.,1.,0.])).unwrap();
         let pick = FacePick { point:mesh.face_info[i].middle, normal:[0.,1.,0.] };
-        app.s.selection = vec![sk];
+        app.s.set_input_rows(vec![sk]);
         app.s.choose_tool(Tool::Move);
         app.command(&mut cx,Command::UsePick);
         assert!(app.s.part_picking());
         assert_eq!(app.s.repair_input(),Some(stock));
         app.s.accept_body(stock,Ok(mesh.clone()));
         app.s.pick_part(None,false);
-        assert_eq!(app.s.selection,[sk]);
+        assert_eq!(app.s.inputs().rows(),[sk]);
         app.s.pick_part(Some(PickedPart {body:stock, part:Part::Face(i as u32),point:pick.point,normal:pick.normal}),false);
-        assert_eq!(app.s.selection,[sk]);
+        assert_eq!(app.s.inputs().rows(),[sk]);
         app.s.apply_face_sketch(stock,Some(sk),Prepared::new(&mesh,i,pick)).unwrap();
         assert_eq!(app.s.doc.parent_of(stock),Some(joined));
         assert_eq!(app.s.doc.roots().len(),1);
@@ -413,12 +413,12 @@ mod tests {
         let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
         let i = mesh.face_at([0.,10.,0.],[0.,1.,0.]).unwrap() as usize;
         let pick = FacePick { point:[0.,10.,0.], normal:[0.,1.,0.] };
-        app.s.selection = vec![sk];
+        app.s.set_input_rows(vec![sk]);
         app.s.choose_tool(Tool::Move);
         app.command(cx,Command::UsePick);
         app.s.accept_body(body,Ok(mesh.clone()));
         app.s.pick_part(Some(PickedPart {body, part:Part::Face(i as u32), point:pick.point, normal:pick.normal}),false);
-        app.s.selection = vec![sk];
+        app.s.set_input_rows(vec![sk]);
         app.command(cx,Command::UsePick);
         (mesh, i, pick)
     }
@@ -541,7 +541,7 @@ fn the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker() {
     s.doc = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-6/fins-v1.solid")).unwrap();
     let mut engine = MeshEngine::new();
     let before = s.doc.to_json();
-    s.selection = vec![8];
+    s.set_input_rows(vec![8]);
     s.roll_back();
     let mut top = |id| {
         let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
@@ -552,7 +552,7 @@ fn the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker() {
     assert_eq!(name.description, "the top of Extrude 1");
     let above = top(12);
     s.roll_forward();
-    assert_eq!(s.selection, [12]);
+    assert_eq!(s.inputs().rows(), [12]);
     assert_eq!(name.faces, above.faces);
     assert_eq!(before,s.doc.to_json());
 }
@@ -568,7 +568,7 @@ fn a_fin_piece_finds_the_whole_plane_behind_the_rollback_marker_and_its_border_a
     let split = engine.build(&s.doc.tagged_solid_of(8).unwrap()).unwrap();
     let top = split.face_at([28.,8.,18.],[0.,1.,0.]).unwrap() as usize;
     let (name,grid,plane) = split.sketch_support(top).unwrap();
-    s.selection = vec![8];
+    s.set_input_rows(vec![8]);
     s.roll_back();
     let whole = engine.build(&s.doc.tagged_solid_of(s.rollback_body().unwrap()).unwrap()).unwrap();
     assert!(whole.named_face_index(&name).is_err());

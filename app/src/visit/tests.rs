@@ -174,7 +174,7 @@ fn end(cx: &mut Cx, app: &mut App, end: End) {
 /// selection the tool opened with. None are held with no tool open.
 fn held(cx: &mut Cx, app: &mut App) -> Vec<(ItemId, bool)> {
     let Some(visit) = &app.s.visit else { return Vec::new() };
-    let before = app.s.lit_by(&visit.before.selection, &visit.before.picks, &visit.before.headings);
+    let before = app.s.lit_by(&visit.before.value);
     let first_made = visit.first_made;
     let lit = app.ui.object_list(cx, ids!(object_list)).lit_rows();
     // A row the visit made is its result, selected, not a pick.
@@ -202,8 +202,8 @@ fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
     let props = app.ui.view(cx, ids!(props)).visible().then(|| app.ui.text_input(cx, ids!(name)).text());
     let held = held(cx, app);
     let shown = shown_selection(cx, app);
-    let picks = !app.s.picks.is_empty();
-    let disagree = |what: &str| Err(format!("{what}: status {status:?}, tree lights {names:?}, Properties {props:?}, held {held:?}, selection {:?}", app.s.selection));
+    let picks = !app.s.inputs().parts().is_empty();
+    let disagree = |what: &str| Err(format!("{what}: status {status:?}, tree lights {names:?}, Properties {props:?}, held {held:?}, selection {:?}", app.s.inputs().rows()));
     if status.starts_with("Nothing selected") && !lit.is_empty() { return disagree("the status says nothing is selected"); }
     if let Some(rest) = status.strip_prefix("Selected ") {
         let words = rest.split(". ").next().unwrap().trim_end_matches('.').to_string();
@@ -221,8 +221,8 @@ fn agree(cx: &mut Cx, app: &mut App) -> Result<(), String> {
     // selected row the face may be a reference for (Up to Face): that, and only that, is let pass.
     if let Some(shown_name) = &props {
         let selected: Vec<_> = lit.iter().filter(|row| shown.contains(&(row.id, row.heading))).map(|row| &row.name).collect();
-        let face_of_selected = picks && held.is_empty() && match app.s.selection.as_slice() {
-            [id] => app.s.doc.item(*id).is_some_and(|item| &item.name == shown_name) && app.s.picks.iter().all(|p| p.body == *id),
+        let face_of_selected = picks && held.is_empty() && match app.s.inputs().rows() {
+            [id] => app.s.doc.item(*id).is_some_and(|item| &item.name == shown_name) && app.s.inputs().parts().iter().all(|p| p.body == *id),
             _ => false,
         };
         if selected != [shown_name] && !face_of_selected { return disagree("Properties shows a row the tree does not light as the one selected"); }
@@ -323,8 +323,8 @@ fn fixture() -> (Cx, App, Fixture) {
     let fillet_mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(fillet).unwrap()).unwrap();
     s.accept_body(body, Ok(mesh.clone()));
     s.accept_body(fillet, Ok(fillet_mesh.clone()));
-    s.selection.clear();
-    s.picks.clear();
+    s.inputs_mut().rows_mut().clear();
+    s.inputs_mut().parts_mut().clear();
     // The window as a person first sees it: the tree, Properties and the status drawn.
     app.refresh_panels(&mut cx);
     (cx, app, Fixture { body, block, other, mesh, fillet, fillet_mesh, points, profile, plane })
@@ -434,7 +434,7 @@ fn reach(cx: &mut Cx, app: &mut App, f: &Fixture, tool: Tool, stage: Stage) {
         }
         (Stage::Question, Tool::Plane) => {
             app.accept_pointer_part(cx, top_face(f), true);
-            assert!(app.s.plane_waiting() && !app.s.picks.is_empty(), "Plane asks for a second face");
+            assert!(app.s.plane_waiting() && !app.s.inputs().parts().is_empty(), "Plane asks for a second face");
         }
         (Stage::WorkerRefused, Tool::RevolveCut) => {
             // The profile lies away from the part: about either axis it cuts nothing.
@@ -610,7 +610,7 @@ fn a_build_on_the_worker_outlives_the_visit_that_asked_for_it() {
         drain(&mut cx, &mut app);
         let made = app.s.doc.items().last().unwrap();
         assert!(matches!(made.kind, solid_model::Kind::Fillet { .. }), "{exit:?}: {}", app.ui.label(&cx, ids!(status)).text());
-        assert_eq!(app.s.selection, [made.id]);
+        assert_eq!(app.s.inputs().rows(), [made.id]);
         assert!(app.s.visit.is_none());
     }
 }
@@ -621,21 +621,21 @@ fn a_build_on_the_worker_outlives_the_visit_that_asked_for_it() {
 #[test]
 fn a_selection_taken_in_one_document_restores_nothing_in_another() {
     let (_cx, mut app, f) = fixture();
-    app.s.selection = vec![f.body];
+    app.s.set_input_rows(vec![f.body]);
     let record = app.s.pick_state();
     let mut other = Document::new();
     for _ in 0..6 { other.add(ShapeKind::Box); }
     assert!(other.item(f.body).is_some(), "the other document has a row of the same id");
     app.s.doc = other;
     app.s.restore_pick_state(record);
-    assert!(app.s.selection.is_empty() && app.s.picks.is_empty());
+    assert!(app.s.inputs().rows().is_empty() && app.s.inputs().parts().is_empty());
     // In its own document it puts back what it held, through edits and Undo.
     let (_cx, mut app, f) = fixture();
-    app.s.selection = vec![f.body];
+    app.s.set_input_rows(vec![f.body]);
     let record = app.s.pick_state();
-    app.s.selection.clear();
+    app.s.inputs_mut().rows_mut().clear();
     app.s.doc.add(ShapeKind::Box);
     assert!(app.s.doc.undo());
     app.s.restore_pick_state(record);
-    assert_eq!(app.s.selection, [f.body]);
+    assert_eq!(app.s.inputs().rows(), [f.body]);
 }

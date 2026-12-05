@@ -155,7 +155,7 @@ fn tab_to_name_then_click_another_row_commits_both_fields_to_the_chamfer() {
         Some(vec![actions::TreeInput::Pick(CUT, false, false, false)]),
     );
     assert_eq!(app.s.doc.item(CHAMFER).unwrap().name, "Finished edge");
-    assert_eq!(app.s.selection, [CUT]);
+    assert_eq!(app.s.inputs().rows(), [CUT]);
     assert_eq!(name.text(), "Cut 1");
 }
 

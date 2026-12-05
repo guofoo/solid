@@ -12,7 +12,7 @@ fn filleted(app: &mut App) -> (ItemId, ItemId) {
     let b = app.s.doc.add(ShapeKind::Box);
     let f = app.s.doc.fillet(b, 2., vec![TOP_FRONT]).unwrap();
     built_input(app, b);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     (b, f)
 }
 
@@ -98,7 +98,7 @@ fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_
     let revision = app.s.doc.revision();
     app.command(&mut cx, Command::EditEdges);
     assert!(status(&app, &cx).starts_with("Fillet 1: 1 edge. Click an edge to add it"));
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     assert_eq!(app.s.repair_input(), Some(b), "the view shows the box before the Fillet");
     assert_eq!(count(&app, &cx), "1 edge");
     assert!(app.ui.widget(&cx, ids!(finish_edges)).visible());
@@ -108,11 +108,11 @@ fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_
     assert_eq!(count(&app, &cx), "2 edges");
     app.command(&mut cx, Command::Part(Some(right), false));
     assert!(status(&app, &cx).starts_with("Took away "));
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     let front = edge(&app, b, TOP_FRONT);
     app.command(&mut cx, Command::Part(Some(front), false));
     assert_eq!(status(&app, &cx), "A Fillet needs an edge, so Fillet 1 keeps this one. Delete removes Fillet 1");
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     // A face, or another part, is refused in words.
     let face = PickedPart { part: Part::Face(0), ..front };
     app.command(&mut cx, Command::Part(Some(face), false));
@@ -122,7 +122,7 @@ fn edges_lights_the_fillets_edge_and_a_click_adds_or_takes_one_away_but_not_the_
     // The same edge added and taken away: Finish makes no edit.
     app.command(&mut cx, Command::FinishEdges);
     assert_eq!(status(&app, &cx), "Fillet 1 keeps its 1 edge: nothing changed");
-    assert!(app.s.edge_edit.is_none() && app.s.repair_view.is_none() && app.s.picks.is_empty());
+    assert!(app.s.edge_edit.is_none() && app.s.repair_view.is_none() && app.s.inputs().parts().is_empty());
     assert_eq!(app.s.doc.revision(), revision);
 }
 
@@ -147,7 +147,7 @@ fn escape_cancel_or_another_command_keeps_the_feature_as_it_was() {
         assert!(app.s.edge_edit.is_none(), "way {way}");
         if way < 3 {
             assert_eq!(app.s.doc.items(), before.as_slice(), "way {way}");
-            assert!(app.s.picks.iter().all(|p| p.body != b || !matches!(p.part, Part::Edge(_))), "way {way}: the lit edges are not the next command's picks");
+            assert!(app.s.inputs().parts().iter().all(|p| p.body != b || !matches!(p.part, Part::Edge(_))), "way {way}: the lit edges are not the next command's picks");
         }
         if way < 2 { assert_eq!(status(&app, &cx), "Fillet 1 kept its edges"); }
         if way == 2 {
@@ -164,19 +164,19 @@ fn a_rolled_back_or_suppressed_fillet_says_in_one_sentence_how_to_change_its_edg
     let (mut cx, mut app) = widget_tree_without_a_window();
     let (b, f) = filleted(&mut app);
     app.s.rollback = Some(f);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     let message = app.s.start_edge_edit();
     assert_eq!(message, "Roll Forward to the end of the part, then press Edges to change the edges of Fillet 1");
     assert!(app.s.edge_edit.is_none());
     app.s.rollback = None;
-    app.s.selection = vec![b];
+    app.s.set_input_rows(vec![b]);
     assert_eq!(app.s.start_edge_edit(), "Select one Fillet or Chamfer, then press Edges");
     // A suppressed Fillet: said plainly, and nothing is lit or refused as another part.
     app.s.doc.set_suppressed(f, true);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert_eq!(status(&app, &cx), "Fillet 1 is suppressed: Unsuppress it, then press Edges to change its edges");
-    assert!(app.s.edge_edit.is_none() && app.s.picks.is_empty());
+    assert!(app.s.edge_edit.is_none() && app.s.inputs().parts().is_empty());
 }
 
 #[test]
@@ -190,7 +190,7 @@ fn finish_applies_the_new_set_as_one_edit_that_one_undo_takes_back() {
     answered(&mut app, &mut cx);
     assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds with its two edges");
     assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
-    assert_eq!(app.s.selection, [f]);
+    assert_eq!(app.s.inputs().rows(), [f]);
     app.command(&mut cx, Command::Undo);
     assert_eq!(app.s.doc.finish_edges(f).unwrap().points, [TOP_FRONT]);
 }
@@ -213,7 +213,7 @@ fn finish_applies_what_was_chosen_when_the_exact_body_replaces_the_preview() {
             (j != i && (e.length - other.length).abs() > 1.).then_some((e.middle, other.middle))
         }).expect("the two drawings number their edges differently");
         let f = if chamfer { app.s.doc.chamfer(b, 1., vec![old]) } else { app.s.doc.fillet(b, 1., vec![old]) }.unwrap();
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         // Untouched: no edit, no Undo step, across the change of drawing.
         app.s.accept_body(b, Ok(preview.clone()));
         app.command(&mut cx, Command::EditEdges);
@@ -273,21 +273,21 @@ fn a_finish_on_every_edge_shows_every_edge_and_taking_one_away_keeps_the_others(
         let f = if chamfer { app.s.doc.chamfer(b, r, vec![]) } else { app.s.doc.fillet(b, r, vec![]) }.unwrap();
         let kind = if chamfer { "Chamfer" } else { "Fillet" };
         assert!(close(volume(&app.s.doc, f), all), "{kind} on every edge: {} against {all}", volume(&app.s.doc, f));
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         app.refresh_panels(&mut cx);
         assert_eq!(count(&app, &cx), "every edge");
         exact_input(&mut app, b);
         let json = app.s.doc.to_json();
         app.command(&mut cx, Command::EditEdges);
         assert!(status(&app, &cx).starts_with(&format!("{kind} 1 rounds every edge of its part: 12 edges.")), "{}", status(&app, &cx));
-        assert_eq!(app.s.picks.len(), 12, "every edge is lit");
+        assert_eq!(app.s.inputs().parts().len(), 12, "every edge is lit");
         assert_eq!(count(&app, &cx), "12 edges");
         // Taken away and put back: nothing changed.
         let once = click(&mut app, &mut cx, b, TOP_FRONT);
         assert!(once.starts_with("Took away ") && once.contains("lists the other 11 by name"), "{once}");
-        assert_eq!((app.s.picks.len(), count(&app, &cx)), (11, "11 edges".to_string()));
+        assert_eq!((app.s.inputs().parts().len(), count(&app, &cx)), (11, "11 edges".to_string()));
         assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Added "));
-        assert_eq!(app.s.picks.len(), 12);
+        assert_eq!(app.s.inputs().parts().len(), 12);
         app.command(&mut cx, Command::FinishEdges);
         assert!(status(&app, &cx).ends_with("nothing changed"), "{}", status(&app, &cx));
         assert_eq!(app.s.doc.to_json(), json);
@@ -344,12 +344,12 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         d.set_position(copy, [0., 0., 0.]);
         assert!(MeshEngine::new().build(&d.tagged_solid_of(f).unwrap()).is_err(), "the feature fails and asks for a replacement");
         exact_input(&mut app, c);
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         app.command(&mut cx, Command::EditEdges);
         let entered = status(&app, &cx);
         let words = app.s.doc.finish_edges(f).unwrap().names[0].clone().unwrap().description;
         assert!(entered.contains("1 lost") && entered.to_lowercase().contains(&words.to_lowercase()) && entered.contains("Take Away Lost"), "{entered}");
-        assert!(app.s.picks.is_empty(), "nothing is lit in the lost edge's place");
+        assert!(app.s.inputs().parts().is_empty(), "nothing is lit in the lost edge's place");
         assert_eq!(count(&app, &cx), "1 edge, 1 lost");
         assert!(app.ui.widget(&cx, ids!(take_away_lost)).visible());
         // A click where the lost edge lay adds the copy's edge as an edge of its own.
@@ -367,7 +367,7 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap(), stored);
         // Taken out by name.
         exact_input(&mut app, c);
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         app.command(&mut cx, Command::EditEdges);
         assert!(app.s.edge_edit.is_some(), "{}", status(&app, &cx));
         app.command(&mut cx, Command::TakeAwayLostEdge);
@@ -400,10 +400,10 @@ fn a_rim_whose_hole_is_gone_stays_in_the_set_when_an_edge_is_added() {
     d.set_pick_names(f, names.clone());
     assert!(d.release(h), "the Hole is taken out");
     exact_input(&mut app, b);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert_eq!(count(&app, &cx), "2 edges, 1 lost");
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Added "));
     finish_with_round(&mut app, &mut cx);
     answered(&mut app, &mut cx);
@@ -473,7 +473,7 @@ fn changed_edges_follow_repeats_rims_and_a_resized_part() {
         };
         assert!(close(volume(&app.s.doc, root), hand(40., 1.)), "{which} initial {}", volume(&app.s.doc, root));
         exact_input(&mut app, stock);
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         app.command(&mut cx, Command::EditEdges);
         assert!(click(&mut app, &mut cx, stock, second).starts_with("Added "), "{which}: {}", status(&app, &cx));
         let before = app.s.doc.to_json();
@@ -505,7 +505,7 @@ fn edges_chosen_then_the_part_resized_before_finish_follow_the_part() {
     let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT]).unwrap();
     app.s.doc.set_pick_names(f, vec![m.edge_name(m.edge_at(TOP_FRONT).unwrap() as usize)]);
     exact_input(&mut app, b);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Added "));
     app.s.doc.set_shape(b, Shape::Box { width: 44., height: 20., depth: 30. });
@@ -525,7 +525,7 @@ fn the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let b = app.s.doc.add(ShapeKind::Box);
     let f = app.s.doc.fillet(b, 2., vec![]).unwrap();
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert!(status(&app, &cx).starts_with("Fillet 1 rounds every edge of its part. Click a lit edge"), "{}", status(&app, &cx));
     exact_input(&mut app, b);
@@ -544,7 +544,7 @@ fn the_status_counts_every_edge_or_names_a_lost_one_when_the_body_arrives() {
     app.s.doc.set_pick_names(g, [rim, TOP_BACK].iter().map(|&p| m.edge_name(m.edge_at(p).unwrap() as usize)).collect());
     assert!(app.s.doc.release(h));
     app.s.bodies.clear();
-    app.s.selection = vec![g];
+    app.s.set_input_rows(vec![g]);
     app.command(&mut cx, Command::EditEdges);
     assert!(!status(&app, &cx).contains("lost"), "{}", status(&app, &cx));
     exact_input(&mut app, b);
@@ -626,7 +626,7 @@ fn lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name(
             assert!(exact.stored_edges(&[FRONT_RIGHT, BACK_BOTTOM], &names, ([0.; 3], [0.; 3])).iter().all(|e| matches!(e, StoredEdge::Found(..))), "{row}");
             // Entering, on this kind of drawing.
             drawn.show(&mut app, b);
-            app.s.selection = vec![f];
+            app.s.set_input_rows(vec![f]);
             app.command(&mut cx, Command::EditEdges);
             let entered = status(&app, &cx);
             assert!(!entered.contains("lost") && !count(&app, &cx).contains("lost"), "{row}: entering says {entered}");
@@ -636,7 +636,7 @@ fn lost_is_said_on_the_exact_bodys_answer_and_a_commit_keeps_the_untouched_name(
             // A click: on a drawing that is not exact nothing is lit as a member and the click
             // is refused; on the exact body the back bottom edge, lit, is taken away.
             if !drawn.answers() {
-                assert!(app.s.picks.is_empty(), "{row}: nothing lit as a member while checking");
+                assert!(app.s.inputs().parts().is_empty(), "{row}: nothing lit as a member while checking");
                 let refused = click(&mut app, &mut cx, b, BACK_BOTTOM);
                 assert_eq!(refused, "Fillet 1 changes its edges on the exact body, which is still being built: click again when it is drawn", "{row}");
                 assert_eq!(count(&app, &cx), "2 edges", "{row}");
@@ -689,7 +689,7 @@ fn a_genuine_loss_is_said_only_where_the_build_fails_for_it() {
         let build = MeshEngine::new().build(&app.s.doc.tagged_solid_of(f).unwrap());
         assert!(build.is_err(), "{drawn:?}: the build fails for the rim");
         drawn.show(&mut app, b);
-        app.s.selection = vec![f];
+        app.s.set_input_rows(vec![f]);
         app.command(&mut cx, Command::EditEdges);
         let said = count(&app, &cx);
         assert_eq!(said == "2 edges, 1 lost", drawn.answers(), "{drawn:?}: {said}");
@@ -716,13 +716,13 @@ fn the_clamps_chamfer_on_two_interrupted_rims_shows_two_edges_none_lost() {
     let json = app.s.doc.to_json();
     for drawn in DRAWN {
         drawn.show(&mut app, input);
-        app.s.selection = vec![chamfer];
+        app.s.set_input_rows(vec![chamfer]);
         app.command(&mut cx, Command::EditEdges);
         assert_eq!(count(&app, &cx), "2 edges", "{drawn:?}: {}", status(&app, &cx));
         assert!(!status(&app, &cx).contains("lost"), "{drawn:?}: {}", status(&app, &cx));
         if drawn.answers() {
-            assert_eq!(app.s.picks.len(), 2, "both rims lit");
-            let rim = app.s.picks[0];
+            assert_eq!(app.s.inputs().parts().len(), 2, "both rims lit");
+            let rim = app.s.inputs().parts()[0];
             app.command(&mut cx, Command::Part(Some(rim), false));
             assert!(status(&app, &cx).starts_with("Took away "), "{}", status(&app, &cx));
             app.command(&mut cx, Command::Part(Some(rim), false));
@@ -744,7 +744,7 @@ fn edges_names_the_edge_under_the_pointer() {
     let b = app.s.doc.add(ShapeKind::Box);
     let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT]).unwrap();
     exact_input(&mut app, b);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     let at = edge(&app, b, TOP_BACK);
     app.part_hover(&mut cx, Some(solid_viewport::view::PartHit { body: b, part: at.part, point: at.point, normal: at.normal }));
@@ -801,17 +801,17 @@ fn a_click_acts_only_on_what_the_build_answers_for_every_drawing_and_click() {
             };
             // Entering on this drawing: a click acts only where the build answers.
             drawn.show(&mut app, cut);
-            app.s.selection = vec![f];
+            app.s.set_input_rows(vec![f]);
             app.command(&mut cx, Command::EditEdges);
             if !drawn.answers() {
-                assert!(app.s.picks.is_empty(), "{row}: nothing lit as a member while checking");
+                assert!(app.s.inputs().parts().is_empty(), "{row}: nothing lit as a member while checking");
                 assert!(click(&mut app, &mut cx, cut, at).starts_with("Chamfer 1 changes its edges on the exact body"), "{row}");
                 assert_eq!(count(&app, &cx), "2 edges", "{row}: the set is unchanged");
                 // The exact body arrives, and the same click acts on its answer.
                 app.s.accept_body(cut, Ok(exact.clone()));
                 app.refresh_scene_selection(&mut cx);
             }
-            assert_eq!(app.s.picks.len(), 2, "{row}: both members lit where the build finds them");
+            assert_eq!(app.s.inputs().parts().len(), 2, "{row}: both members lit where the build finds them");
             let said = click(&mut app, &mut cx, cut, at);
             let changed = if matches!(clicked, Clicked::LitMember | Clicked::RealMember) { "Took away " } else { "Added " };
             assert!(said.starts_with(changed), "{row}: {said}");
@@ -854,10 +854,10 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     assert!(history.rows[&failed].failure.is_some() && history.rows[&c].failure.is_none(), "the Fillet fails, the Chamfer builds");
     app.s.failures.insert(failed, history.rows[&failed].failure.clone().unwrap());
     app.s.accept_body(failed, Ok(history.rows[&failed].mesh.clone().expect("the failed Fillet passes its body on")));
-    app.s.selection = vec![c];
+    app.s.set_input_rows(vec![c]);
     app.command(&mut cx, Command::EditEdges);
     assert!(status(&app, &cx).starts_with("Chamfer 1: 1 edge. Click an edge"), "{}", status(&app, &cx));
-    assert_eq!(app.s.picks.len(), 1);
+    assert_eq!(app.s.inputs().parts().len(), 1);
     assert!(click(&mut app, &mut cx, failed, TOP_BACK).starts_with("Added "), "{}", status(&app, &cx));
     app.command(&mut cx, Command::FinishEdges);
     answered(&mut app, &mut cx);
@@ -877,7 +877,7 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     let json = app.s.doc.to_json();
     // Before the history answers, the failed input is waited for.
     app.s.failures.insert(a, solid_engine::BuildError::new("Intersect 1 leaves nothing."));
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert!(status(&app, &cx).contains("Checking its edges on the exact body"), "{}", status(&app, &cx));
     let hit = PickedPart { body: a, part: Part::Edge(0), point: TOP_FRONT, normal: [0., 1., 0.] };
@@ -890,7 +890,7 @@ fn edges_stands_on_the_body_the_build_gives_the_feature() {
     app.command(&mut cx, Command::EditEdges);
     let said = "Intersect 1 did not build, so Fillet 1 has no body to stand on and its edges cannot be changed until it does. Escape keeps Fillet 1 as it was";
     assert_eq!(status(&app, &cx), said);
-    assert!(app.s.picks.is_empty(), "nothing lit");
+    assert!(app.s.inputs().parts().is_empty(), "nothing lit");
     app.command(&mut cx, Command::Part(Some(hit), false));
     assert_eq!(status(&app, &cx), said);
     app.command(&mut cx, Command::FinishEdges);
@@ -914,7 +914,7 @@ fn edges_finish_answered_without_names_keeps_the_untouched_name() {
     let f = app.s.doc.fillet(b, 1., vec![TOP_FRONT, TOP_BACK]).unwrap();
     app.s.doc.set_pick_names(f, names.clone());
     exact_input(&mut app, b);
-    app.s.selection = vec![f];
+    app.s.set_input_rows(vec![f]);
     app.command(&mut cx, Command::EditEdges);
     assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Took away "));
     let edit = app.s.edge_edit.as_mut().unwrap();

@@ -39,7 +39,7 @@ fn revolve_cut_pressed_in_the_sketch_asks_its_axis_as_revolve_does_and_cuts_the_
     let before_volume = exact_volume(&s, part);
     let groove = s.doc.add_sketch(Plane::Xy);
     s.doc.try_sketch_add(groove, Outline::Rect { center: [-44.25, 10.], size: [1.5, 2.] }).unwrap();
-    s.selection = vec![groove];
+    s.set_input_rows(vec![groove]);
     s.edit_sketch();
     let before = s.doc.items().to_vec();
     let asked = s.make_feature(Feature::RevolveCut);
@@ -51,7 +51,7 @@ fn revolve_cut_pressed_in_the_sketch_asks_its_axis_as_revolve_does_and_cuts_the_
     assert_eq!(building, "Building Revolve Cut");
     let made = wait_for_build(&mut s, building);
     assert_eq!(made, "Cut 1 cuts 360 degrees about Horizontal axis. Change Angle or Axis on the right");
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     let rows: Vec<_> = s.tree_rows().into_iter().map(|r| (r.name, r.depth)).collect();
     assert_eq!(rows, [("Part 1".into(), 0), ("Revolve 1".into(), 1), ("Sketch 1".into(), 2),
         ("Cut 1".into(), 1), ("Revolve 2".into(), 2), ("Sketch 2".into(), 3)]);
@@ -77,14 +77,14 @@ fn revolve_cut_takes_the_one_centreline_and_refuses_in_the_words_revolve_and_ext
         let id = s.doc.add_sketch(Plane::Xy);
         s.doc.try_sketch_add(id, outline).unwrap();
         s.doc.sketch_add_curve(id, LooseCurve::Line { a: SketchPoint::At([-60., 0.]), b: SketchPoint::At([60., 0.]) }).unwrap();
-        s.selection = vec![id];
+        s.set_input_rows(vec![id]);
         id
     };
     // Across the axis: refused before anything is built, in Revolve's words.
     let across = sketch(&mut s, Outline::Rect { center: [0., 0.], size: [2., 4.] });
     let revision = s.doc.revision();
     assert_eq!(s.make_feature(Feature::RevolveCut), "The whole profile must lie on one side of the revolve axis.");
-    assert_eq!((s.doc.revision(), s.selection.as_slice()), (revision, [across].as_slice()));
+    assert_eq!((s.doc.revision(), s.inputs().rows()), (revision, [across].as_slice()));
     // Off the part: nothing is cut, nothing is made.
     sketch(&mut s, Outline::Rect { center: [200., 10.], size: [2., 4.] });
     let revision = s.doc.revision();
@@ -96,12 +96,12 @@ fn revolve_cut_takes_the_one_centreline_and_refuses_in_the_words_revolve_and_ext
     // An open profile: Extrude Cut's words.
     let open = s.doc.add_sketch(Plane::Xy);
     s.doc.sketch_add_curve(open, LooseCurve::Line { a: SketchPoint::At([0., 9.]), b: SketchPoint::At([0., 11.]) }).unwrap();
-    s.selection = vec![open];
+    s.set_input_rows(vec![open]);
     assert_eq!(s.make_feature(Feature::RevolveCut), "For Revolve Cut, select an unused sketch with a closed outline");
     // With no part at all, Extrude Cut's words with this command's name.
     let mut empty = State::default();
     let lone = sketch(&mut empty, Outline::Rect { center: [0., 10.], size: [2., 4.] });
-    empty.selection = vec![lone];
+    empty.set_input_rows(vec![lone]);
     assert_eq!(empty.make_feature(Feature::RevolveCut), "Add a part before making a Revolve Cut.");
 }
 
@@ -117,14 +117,14 @@ fn a_revolve_of_a_sketch_on_a_face_adds_to_its_part_unless_separate_body_is_tick
         let point = mesh.face_info[top].middle;
         s.pick_part(Some(PickedPart { body: b, part: Part::Face(top as u32), point, normal: [0., 1., 0.] }), false);
         s.sketch_on_face().unwrap();
-        let sk = s.selection[0];
+        let sk = s.inputs().rows()[0];
         // A washer 2 thick between radii 2 and 4 about a centreline in the face: half of it
         // stands above the face.
         s.doc.sketch_add(sk, Outline::Rect { center: [3., 0.], size: [2., 2.] }).unwrap();
         s.doc.sketch_add_curve(sk, LooseCurve::Line { a: SketchPoint::At([0., -5.]), b: SketchPoint::At([0., 5.]) }).unwrap();
         s.finish_sketch();
         s.doc.set_separate_body(sk, separate);
-        s.selection = vec![sk];
+        s.set_input_rows(vec![sk]);
         assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
         let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         let status = loop {
@@ -153,14 +153,14 @@ fn a_cut_through_to_the_axis_parts_the_shaft_and_one_over_the_whole_part_is_refu
     s.accept_body(part, Ok(mesh));
     let parting = s.doc.add_sketch(Plane::Xy);
     s.doc.try_sketch_add(parting, Outline::Rect { center: [0., 6.], size: [2., 12.] }).unwrap();
-    s.selection = vec![parting];
+    s.set_input_rows(vec![parting]);
     let status = s.make_feature(Feature::RevolveCut);
     assert!(status.starts_with("Revolve Cut needs an axis"), "{status}");
     let status = s.choose_revolve_axis(solid_model::RevolveAxis::Horizontal);
     let status = wait_for_build(&mut s, status);
     // Made, and not yet said: the notice that the part is now in two pieces is left out.
     assert!(status.starts_with("Cut 1 cuts 360 degrees"), "{status}");
-    let cut = s.selection[0];
+    let cut = s.inputs().rows()[0];
     let left = exact_volume(&s, cut);
     assert!((left - PI * 100. * 103.).abs() < 1e-6, "{left}");
 
@@ -169,7 +169,7 @@ fn a_cut_through_to_the_axis_parts_the_shaft_and_one_over_the_whole_part_is_refu
     let all = s.doc.add_sketch(Plane::Xy);
     s.doc.try_sketch_add(all, Outline::Rect { center: [0., 6.], size: [120., 12.] }).unwrap();
     s.doc.sketch_add_curve(all, LooseCurve::Line { a: SketchPoint::At([-70., 0.]), b: SketchPoint::At([70., 0.]) }).unwrap();
-    s.selection = vec![all];
+    s.set_input_rows(vec![all]);
     let revision = s.doc.revision();
     let status = s.make_feature(Feature::RevolveCut);
     let status = wait_for_build(&mut s, status);

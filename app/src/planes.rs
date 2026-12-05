@@ -99,7 +99,7 @@ impl State {
     }
 
     pub(super) fn selected_plane(&self) -> Option<ItemId> {
-        let [id] = self.selection[..] else {
+        let [id] = self.inputs().rows()[..] else {
             return None;
         };
         self.doc.item(id)?.reference_plane()?;
@@ -162,7 +162,7 @@ impl State {
                 continue;
             };
             let matrix = solid_engine::placement_matrix(frame.position, frame.rotation);
-            let selected = self.selection.contains(&item.id);
+            let selected = self.inputs().rows().contains(&item.id);
             pieces.push(SceneSketch {
                 id: item.id,
                 matrix,
@@ -228,7 +228,7 @@ impl App {
         for (button, base) in [(ids!(plane_front), Plane::Xy), (ids!(plane_top), Plane::Xz), (ids!(plane_right), Plane::Yz)] {
             if self.ui.button(cx, button).clicked(actions) {
                 self.cancel_plane_pick(cx);
-                self.s.picks.clear();
+                self.s.inputs_mut().parts_mut().clear();
                 self.finish_plane(cx, None, ReferencePlane { support: PlaneSupport::Base(base), offset: 0. }, vec![]);
                 return true;
             }
@@ -255,7 +255,7 @@ impl App {
             if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
             self.status(cx, "Plane cancelled");
             self.document_changed(cx);
-        } else if self.s.picks.is_empty() {
+        } else if self.s.inputs().parts().is_empty() {
             self.status(cx, CHOOSE_PLANE);
         } else {
             self.cancel_plane_pick(cx);
@@ -276,9 +276,9 @@ impl App {
             return;
         }
         let before = self.s.pick_state();
-        if !additive { self.s.picks.clear(); }
+        if !additive { self.s.inputs_mut().parts_mut().clear(); }
         let picked = self.s.pick_part(Some(hit), additive);
-        let faces = self.s.picks.iter().filter(|p| matches!(p.part, Part::Face(_))).count();
+        let faces = self.s.inputs().parts().iter().filter(|p| matches!(p.part, Part::Face(_))).count();
         if !additive || faces >= 2 {
             let waiting = self.s.plane_pick;
             self.cancel_plane_pick(cx);
@@ -296,7 +296,7 @@ impl App {
     }
 
     pub(super) fn start_plane(&mut self, cx: &mut Cx, replace: Option<ItemId>) {
-        if self.s.picks.is_empty() {
+        if self.s.inputs().parts().is_empty() {
             if let Some(id) = replace {
                 self.begin_visit(true);
                 self.s.sketch_pick_target = Some(id);
@@ -323,8 +323,7 @@ impl App {
             return;
         }
         let targets = self
-            .s
-            .picks
+            .s.inputs().parts()
             .iter()
             .map(|hit| {
                 let (_, mesh) = self.s.pickable_body(hit.body).map_err(str::to_owned)?;
@@ -416,7 +415,7 @@ impl App {
         if pending.revision != self.s.doc.revision()
             || pending.intent != self.s.pick_intent
             || self.s.editor.is_some()
-            || pending.replace.is_some_and(|id| self.s.selection != [id])
+            || pending.replace.is_some_and(|id| self.s.inputs().rows() != [id])
         {
             return;
         }
@@ -493,9 +492,9 @@ impl App {
                     self.s.failures.remove(&id);
                 }
                 self.s.repair_view = None;
-                self.s.picks.clear();
-                self.s.part_owners.clear();
-                self.s.selection = vec![id];
+                self.s.inputs_mut().parts_mut().clear();
+                self.s.inputs_mut().subpart_owners_mut().clear();
+                self.s.set_input_rows(vec![id]);
                 self.s.sketch_pick_target = Some(id);
                 let verb = if replace.is_some() {
                     "Updated"
@@ -522,8 +521,8 @@ impl App {
         };
         if self.s.rollback.is_some() { self.s.rollback_sketches.push(id); }
         self.s.sketch_frames.insert(id, frame);
-        self.s.selection = vec![id];
-        self.s.picks.clear();
+        self.s.set_input_rows(vec![id]);
+        self.s.inputs_mut().parts_mut().clear();
         let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
         self.publish_panel_text(cx, ids!(sketch_size), None, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
@@ -670,7 +669,7 @@ mod tests {
             )
             .unwrap();
         let combined = state.doc.combine(CombineMode::Union, &[a, b]).unwrap();
-        state.selection = vec![plane];
+        state.set_input_rows(vec![plane]);
         state.repair_view = Some(plane);
         let jobs = state.next_job().unwrap().bodies;
         let ids: Vec<_> = jobs.iter().map(|(id, _)| *id).collect();

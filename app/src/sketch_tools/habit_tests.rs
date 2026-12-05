@@ -30,19 +30,19 @@ fn revolved(app: &mut App) -> (ItemId, ItemId) {
     let id = app.s.doc.add_sketch(Plane::Xy);
     app.s.doc.sketch_add(id, Outline::Rect { center: [0., 5.], size: [40., 10.] }).unwrap();
     app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([-40., 0.]), b: At([40., 0.]) }).unwrap();
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.s.make_feature(crate::features::Feature::Revolve);
     let job = app.s.revolve_job().unwrap();
     let reply = job.build(&mut MeshEngine::new(), &|| false);
     app.s.finish_revolve(reply).unwrap();
-    (id, app.s.selection[0])
+    (id, app.s.inputs().rows()[0])
 }
 
 #[test]
 fn undo_in_a_sketch_opened_with_edit_sketch_takes_back_its_own_edits_and_stops() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let (sketch, revolve) = revolved(&mut app);
-    app.s.selection = vec![sketch];
+    app.s.set_input_rows(vec![sketch]);
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Edit)));
     assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Point))));
     click(&mut cx, &mut app, [30., 20.]);
@@ -131,7 +131,7 @@ fn hole_pressed_in_an_open_sketch_finishes_it_and_drills_at_its_points() {
     click(&mut cx, &mut app, [3., 4.]);
     app.command(&mut cx, Command::Finish(Finish::Hole));
     assert!(app.s.editor.is_none(), "{}", status(&cx, &app));
-    let hole = app.s.selection[0];
+    let hole = app.s.inputs().rows()[0];
     assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole { .. }), "{}", status(&cx, &app));
     assert_eq!(app.s.doc.hole_sketch(hole), Some(sketch));
 }

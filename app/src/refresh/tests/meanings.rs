@@ -132,7 +132,7 @@ fn show(app: &mut App, cx: &mut Cx, panel: &str, id: ItemId) -> ItemId {
     use solid_model::{LooseCurve, SketchPoint::At};
     let s = &mut app.s;
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     let guide = s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([0., -10.]), b: At([0., 20.]) }).unwrap();
     s.doc.sketch_constrain(id, solid_engine::Constraint::Vertical(guide)).unwrap();
     let p = s.doc.sketch_add_point(id, [12., 3.], &[]).unwrap();

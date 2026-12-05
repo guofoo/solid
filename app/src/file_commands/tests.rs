@@ -357,7 +357,7 @@ fn a_failed_save_disarms_new_and_preserves_the_active_document() {
 fn file_dialog_replies_respect_the_rendered_name_field() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.document_changed(&mut cx);
     let place = crate::tests::temp_place::TempPlace::new("reply-field"); let path = place.join("reply-field.solid");
     let name = app.ui.text_input(&mut cx, ids!(name));
@@ -545,7 +545,7 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
     let open = Command::Discard(Discard::Open);
     assert!(app.command(&mut cx, open));
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.s.selection == [sketch] {
+    while app.s.inputs().rows() == [sketch] {
         assert!(std::time::Instant::now() < deadline, "the Revolve was not built");
         app.take_built(&mut cx);
         std::thread::yield_now();

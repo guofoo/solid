@@ -443,7 +443,7 @@ mod tests {
         assert!(solid_viewport::math::dot(cut.normal, solid_viewport::math::sub(point, cut.point)).abs() < 1e-10);
         assert_eq!(app.ui.text_input(&cx, ids!(section_plane)).text(), "Face");
         assert_eq!(app.s.doc.revision(), revision);
-        assert!(app.s.selection.is_empty());
+        assert!(app.s.inputs().rows().is_empty());
         assert!(app.s.doc.undo());
         assert_eq!(app.s.doc.item(body).unwrap().rotation, [0.; 3]);
     }
