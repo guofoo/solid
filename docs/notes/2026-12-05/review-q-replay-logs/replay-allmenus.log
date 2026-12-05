@@ -1,0 +1,190 @@
+am-shell-face-list pid 90794 exited 0
+AM LIST shell face: ['Sketch on Face', 'Hole', 'Shell', 'Plane', 'Measure', 'Roll Back to before this feature', 'Delete this feature', 'Hide the part', 'Select Other']
+AM am-shell-face-SketchonFace: [Sketch on Face]
+   after: status='Line: click the corners. Return closes the outline' lit=['Sketch 2'] props=['Sketch 2'] colours={'Sketch 2': 'blue'}
+   Return: status='A line outline needs at least three corners' lit=['Sketch 2'] props=['Sketch 2'] colours={'Sketch 2': 'blue'}
+   file: made=['Sketch 2'] lost=[]
+am-shell-face-SketchonFace pid 90946 exited 0
+AM am-shell-face-Hole: [Hole]
+   after: status='Created Hole 1' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   Return: status='Created Hole 1' lit=['Hole 1'] props=['Hole 1'] colours={'Hole 1': 'blue'}
+   file: made=['Hole 1'] lost=[]
+am-shell-face-Hole pid 91561 exited 0
+AM am-shell-face-Shell: [Shell]
+   after: status='Created Shell 1' lit=['Shell 1'] props=['Shell 1'] colours={'Shell 1': 'blue'}
+   Return: status='Created Shell 1' lit=['Shell 1'] props=['Shell 1'] colours={'Shell 1': 'blue'}
+   file: made=['Shell 1'] lost=[]
+am-shell-face-Shell pid 92294 exited 0
+AM am-shell-face-Plane: [Plane]
+   after: status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   Return: status='Created Plane 1 from the top of Box 2' lit=['Plane 1'] props=['Plane 1'] colours={'Plane 1': 'blue'}
+   file: made=['Plane 1'] lost=[]
+am-shell-face-Plane pid 92991 exited 0
+AM am-shell-face-Measure: [Measure]
+   after: status='Pick the second point to measure. Shell cancelled' lit=['Box 2'] props=['Box 2'] colours={'Box 2': 'blue'}
+   Return: status='Pick the second point to measure. Shell cancelled' lit=['Box 2'] props=['Box 2'] colours={'Box 2': 'blue'}
+   file: made=[] lost=[]
+am-shell-face-Measure pid 93462 exited 0
+AM am-shell-face-RollBacktobeforethis: [Roll Back to before this feature]
+   after: status='There is no body before Box 2. Select a later feature. Shell cancelled' lit=['Box 2'] props=['Box 2'] colours={'Box 2': 'blue'}
+   Return: status='There is no body before Box 2. Select a later feature. Shell cancelled' lit=['Box 2'] props=['Box 2'] colours={'Box 2': 'blue'}
+   file: made=[] lost=[]
+am-shell-face-RollBacktobeforethis pid 94158 exited 0
+AM am-shell-face-Deletethisfeature: [Delete this feature]
+   after: status='Deleted Box 2. Shell cancelled' lit=[] props=[] colours={}
+   Return: status='Deleted Box 2. Shell cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=['Box 2']
+am-shell-face-Deletethisfeature pid 94921 exited 0
+AM am-shell-face-Hidethepart: [Hide the part]
+   after: status='Hidden Part 2. Shell cancelled' lit=[] props=[] colours={}
+   Return: status='Hidden Part 2. Shell cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-shell-face-Hidethepart pid 95510 exited 0
+AM am-shell-face-SelectOther: [Select Other] (list ['1. Flat face of Box 2, 400 mm2 (the top of Box 2)', '2. Flat face of Box 2, 400 mm2 (the bottom of Box 2)'], Escape)
+   after: status='Under the pointer: the top of Box 2. Picked: the top of Box 1. Pick flat faces to leave open on one body. Press Return or Apply.' lit=[] props=[] colours={'Box 1': 'amber'}
+   Return: status='Created Shell 1' lit=['Shell 1'] props=['Shell 1'] colours={'Shell 1': 'blue'}
+   file: made=['Shell 1'] lost=[]
+am-shell-face-SelectOther pid 96019 exited 0
+am-shell-row-list pid 96608 exited 0
+AM LIST shell row: ['Edit Edges', 'Suppress', 'Roll Back', 'Delete', 'Rename', 'Hide', 'Rebuild']
+AM am-shell-row-EditEdges: [Edit Edges]
+   after: status='Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was' lit=['Fillet 1'] props=['Fillet 1'] colours={'Box 1': 'amber', 'Fillet 1': 'blue'}
+   Return: status='Fillet 1 keeps its 1 edge: nothing changed' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   file: made=[] lost=[]
+am-shell-row-EditEdges pid 96757 exited 0
+AM am-shell-row-Suppress: [Suppress]
+   after: status='Fillet 1 suppressed. Shell cancelled' lit=['Fillet 1 (suppressed)'] props=['Fillet 1'] colours={'Fillet 1 (suppressed)': 'blue'}
+   Return: status='Fillet 1 suppressed. Shell cancelled' lit=['Fillet 1 (suppressed)'] props=['Fillet 1'] colours={'Fillet 1 (suppressed)': 'blue'}
+   file: made=[] lost=[]
+am-shell-row-Suppress pid 97346 exited 0
+AM am-shell-row-RollBack: [Roll Back]
+   after: status='Rolled back to before Fillet 1. Roll Forward shows the whole part. Shell cancelled' lit=['Box 1'] props=['Box 1'] colours={'Box 1': 'blue'}
+   Return: status='Rolled back to before Fillet 1. Roll Forward shows the whole part. Shell cancelled' lit=['Box 1'] props=['Box 1'] colours={'Box 1': 'blue'}
+   file: made=[] lost=[]
+am-shell-row-RollBack pid 97978 exited 0
+AM am-shell-row-Delete: [Delete]
+   after: status="Removed Fillet 1. Box 1 is the part's last feature now. Shift+Delete removes the whole part. Shell cancelled" lit=[] props=[] colours={}
+   Return: status="Removed Fillet 1. Box 1 is the part's last feature now. Shift+Delete removes the whole part. Shell cancelled" lit=[] props=[] colours={}
+   file: made=[] lost=['Fillet 1']
+am-shell-row-Delete pid 98687 exited 0
+AM am-shell-row-Rename: [Rename] (Escape after Rename)
+   after: status='Nothing selected' lit=[] props=[] colours={}
+   Return: status='Nothing selected' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-shell-row-Rename pid 99224 exited 0
+AM am-shell-row-Hide: [Hide]
+   after: status='Hidden Part 1. Shell cancelled' lit=[] props=[] colours={}
+   Return: status='Hidden Part 1. Shell cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-shell-row-Hide pid 99835 exited 0
+AM am-shell-row-Rebuild: [Rebuild]
+   after: status='Rebuilding Part 1. Shell cancelled' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   Return: status='Rebuilding Part 1. Shell cancelled' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   file: made=[] lost=[]
+am-shell-row-Rebuild pid 436 exited 0
+am-linear-row-list pid 1480 exited 0
+AM LIST linear row: ['Edit Edges', 'Suppress', 'Roll Back', 'Delete', 'Rename', 'Hide', 'Rebuild']
+AM am-linear-row-EditEdges: [Edit Edges]
+   after: status='Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   Return: status='Fillet 1 keeps its 1 edge: nothing changed' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   file: made=[] lost=[]
+am-linear-row-EditEdges pid 1682 exited 0
+AM am-linear-row-Suppress: [Suppress]
+   after: status='Fillet 1 suppressed. Linear Pattern cancelled' lit=['Fillet 1 (suppressed)'] props=['Fillet 1'] colours={'Fillet 1 (suppressed)': 'blue'}
+   Return: status='Fillet 1 suppressed. Linear Pattern cancelled' lit=['Fillet 1 (suppressed)'] props=['Fillet 1'] colours={'Fillet 1 (suppressed)': 'blue'}
+   file: made=[] lost=[]
+am-linear-row-Suppress pid 2297 exited 0
+AM am-linear-row-RollBack: [Roll Back]
+   after: status='Rolled back to before Fillet 1. Roll Forward shows the whole part. Linear Pattern cancelled' lit=['Box 1'] props=['Box 1'] colours={'Box 1': 'blue'}
+   Return: status='Rolled back to before Fillet 1. Roll Forward shows the whole part. Linear Pattern cancelled' lit=['Box 1'] props=['Box 1'] colours={'Box 1': 'blue'}
+   file: made=[] lost=[]
+am-linear-row-RollBack pid 3104 exited 0
+AM am-linear-row-Delete: [Delete]
+   after: status="Removed Fillet 1. Box 1 is the part's last feature now. Shift+Delete removes the whole part. Linear Pattern cancelled" lit=[] props=[] colours={}
+   Return: status="Removed Fillet 1. Box 1 is the part's last feature now. Shift+Delete removes the whole part. Linear Pattern cancelled" lit=[] props=[] colours={}
+   file: made=[] lost=['Fillet 1']
+am-linear-row-Delete pid 3816 exited 0
+AM am-linear-row-Rename: [Rename] (Escape after Rename)
+   after: status='Nothing selected' lit=[] props=[] colours={}
+   Return: status='Nothing selected' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-linear-row-Rename pid 4420 exited 0
+AM am-linear-row-Hide: [Hide]
+   after: status='Hidden Part 1. Linear Pattern cancelled' lit=[] props=[] colours={}
+   Return: status='Hidden Part 1. Linear Pattern cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-linear-row-Hide pid 4939 exited 0
+AM am-linear-row-Rebuild: [Rebuild]
+   after: status='Rebuilding Part 1. Linear Pattern cancelled' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   Return: status='Rebuilding Part 1. Linear Pattern cancelled' lit=['Fillet 1'] props=['Fillet 1'] colours={'Fillet 1': 'blue'}
+   file: made=[] lost=[]
+am-linear-row-Rebuild pid 5447 exited 0
+am-linear-heading-list pid 6017 exited 0
+AM LIST linear heading: ['Delete', 'Rename', 'Hide', 'Rebuild']
+AM am-linear-heading-Delete: [Delete]
+   after: status='Deleted 1 part: Part 2. Linear Pattern cancelled' lit=[] props=[] colours={}
+   Return: status='Deleted 1 part: Part 2. Linear Pattern cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=['Box 2']
+am-linear-heading-Delete pid 6151 exited 0
+AM am-linear-heading-Rename: [Rename] (Escape after Rename)
+   after: status='Nothing selected' lit=[] props=[] colours={}
+   Return: status='Nothing selected' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-linear-heading-Rename pid 6750 exited 0
+AM am-linear-heading-Hide: [Hide]
+   after: status='Hidden Part 2. Linear Pattern cancelled' lit=[] props=[] colours={}
+   Return: status='Hidden Part 2. Linear Pattern cancelled' lit=[] props=[] colours={}
+   file: made=[] lost=[]
+am-linear-heading-Hide pid 7664 exited 0
+AM am-linear-heading-Rebuild: [Rebuild]
+   after: status='Rebuilding Part 2. Linear Pattern cancelled' lit=['Part 2'] props=['Part 2'] colours={'Part 2': 'blue'}
+   Return: status='Rebuilding Part 2. Linear Pattern cancelled' lit=['Part 2'] props=['Part 2'] colours={'Part 2': 'blue'}
+   file: made=[] lost=[]
+am-linear-heading-Rebuild pid 8414 exited 0
+am-linear-empty-list pid 9182 exited 0
+AM LIST linear empty: ['Fit', 'Front', 'Back', 'Top', 'Bottom', 'Right', 'Left', 'Iso', 'Perspective']
+AM am-linear-empty-Fit: [Fit]
+   after: status='Fit to view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Fit pid 9318 exited 0
+AM am-linear-empty-Front: [Front]
+   after: status='Front view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Front pid 9993 exited 0
+AM am-linear-empty-Back: [Back]
+   after: status='Back view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Back pid 10634 exited 0
+AM am-linear-empty-Top: [Top]
+   after: status='Top view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Top pid 11265 exited 0
+AM am-linear-empty-Bottom: [Bottom]
+   after: status='Bottom view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Bottom pid 11829 exited 0
+AM am-linear-empty-Right: [Right]
+   after: status='Right view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Right pid 12067 exited 0
+AM am-linear-empty-Left: [Left]
+   after: status='Left view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Left pid 12314 exited 0
+AM am-linear-empty-Iso: [Iso]
+   after: status='Isometric view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Iso pid 12558 exited 0
+AM am-linear-empty-Perspective: [Perspective]
+   after: status='Perspective view' lit=[] props=[] colours={'Box 2': 'amber'}
+   Return: status='Linear Pattern 1: 3 of Box 2 along X, 30 mm apart' lit=['Linear Pattern 1'] props=['Linear Pattern 1'] colours={'Linear Pattern 1': 'blue'}
+   file: made=['Linear Pattern 1'] lost=[]
+am-linear-empty-Perspective pid 12778 exited 0
