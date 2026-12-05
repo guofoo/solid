@@ -67,11 +67,10 @@ pub(crate) fn unsupported(reason: impl std::fmt::Display) -> BuildError {
     Approximation::Explained(reason).into()
 }
 
-/// Both evaluators refused. A mesh chord ending at the next chord cannot measure
-/// the available space. Prefer the failure on the exact trimmed faces in that case.
+/// Both evaluators refused the finish. Prefer the failure on the exact trimmed faces.
 pub(crate) fn finish_error(error: BuildError, reason: Option<&Approximation>) -> BuildError {
     match (&error.kind, reason) {
-        (crate::BuildErrorKind::MeshFinishEnd, Some(Approximation::FinishDetail(detail))) => BuildError::new(detail.as_ref()),
+        (crate::BuildErrorKind::MeshFinish, Some(Approximation::FinishDetail(detail))) => BuildError::new(detail.as_ref()),
         _ => error,
     }
 }

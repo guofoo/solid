@@ -1,6 +1,6 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
-mod boss_fillet;
+mod finish_width;
 mod cylinder_ends;
 mod chains;
 mod drill;
@@ -170,7 +170,7 @@ impl Exact {
             Err(fused) if match &fused.kind {
                 General => true,
                 Refused(reason) => *reason != Approximation::TimedOut,
-                InvalidFeature(_) | MissingPick | Cancelled | MeshFinishEnd => false,
+                InvalidFeature(_) | MissingPick | Cancelled | MeshFinish => false,
             } && solid.any_node(|s| matches!(s, Solid::Boolean { .. }) && s.has_feature_copies())
                 && !stop() => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
                 Err(e) if !matches!(e.kind, Cancelled) => Err(fused),
