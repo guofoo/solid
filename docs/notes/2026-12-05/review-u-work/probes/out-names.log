@@ -1,0 +1,44 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/engine)
+warning: function `qualify_shared_edges` is never used
+   --> crates/engine/src/exact/names.rs:487:15
+    |
+487 | pub(super) fn qualify_shared_edges(
+    |               ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/model)
+warning: `solid-engine` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 20.02s
+     Running tests/lever_fillet.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/target-copy/release/build/solid-model/210a1c4e82dfd20f/out/lever_fillet-210a1c4e82dfd20f)
+
+running 4 tests
+test the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick ... ok
+test flush::flush_typed_sizes_on_snapped_centres ... ok
+test the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it ... FAILED
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes has been running for over 60 seconds
+test each_junction_member_keeps_its_end_and_its_side_through_the_size_changes ... FAILED
+
+failures:
+
+---- the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it stdout ----
+
+thread 'the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it' (19731534) panicked at crates/model/tests/lever_fillet.rs:133:5:
+assertion `left == right` failed
+  left: 0
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- each_junction_member_keeps_its_end_and_its_side_through_the_size_changes stdout ----
+
+thread 'each_junction_member_keeps_its_end_and_its_side_through_the_size_changes' (19730285) panicked at crates/model/tests/lever_fillet.rs:186:5:
+32 of 48 cells failed: [(80.0, 15.0, 10.0, -1.0, "large", -1.0), (80.0, 15.0, 10.0, -1.0, "large", 1.0), (80.0, 15.0, 10.0, 1.0, "large", -1.0), (80.0, 15.0, 10.0, 1.0, "large", 1.0), (80.0, 15.0, 8.0, -1.0, "large", -1.0), (80.0, 15.0, 8.0, -1.0, "large", 1.0), (80.0, 15.0, 8.0, 1.0, "large", -1.0), (80.0, 15.0, 8.0, 1.0, "large", 1.0), (80.0, 18.0, 10.0, -1.0, "large", -1.0), (80.0, 18.0, 10.0, -1.0, "large", 1.0), (80.0, 18.0, 10.0, 1.0, "large", -1.0), (80.0, 18.0, 10.0, 1.0, "large", 1.0), (80.0, 18.0, 8.0, -1.0, "large", -1.0), (80.0, 18.0, 8.0, -1.0, "large", 1.0), (80.0, 18.0, 8.0, 1.0, "large", -1.0), (80.0, 18.0, 8.0, 1.0, "large", 1.0), (100.0, 15.0, 10.0, -1.0, "large", -1.0), (100.0, 15.0, 10.0, -1.0, "large", 1.0), (100.0, 15.0, 10.0, 1.0, "large", -1.0), (100.0, 15.0, 10.0, 1.0, "large", 1.0), (100.0, 15.0, 8.0, -1.0, "large", -1.0), (100.0, 15.0, 8.0, -1.0, "large", 1.0), (100.0, 15.0, 8.0, 1.0, "large", -1.0), (100.0, 15.0, 8.0, 1.0, "large", 1.0), (100.0, 18.0, 10.0, -1.0, "large", -1.0), (100.0, 18.0, 10.0, -1.0, "large", 1.0), (100.0, 18.0, 10.0, 1.0, "large", -1.0), (100.0, 18.0, 10.0, 1.0, "large", 1.0), (100.0, 18.0, 8.0, -1.0, "large", -1.0), (100.0, 18.0, 8.0, -1.0, "large", 1.0), (100.0, 18.0, 8.0, 1.0, "large", -1.0), (100.0, 18.0, 8.0, 1.0, "large", 1.0)]
+
+
+failures:
+    each_junction_member_keeps_its_end_and_its_side_through_the_size_changes
+    the_saved_lever_fillet_follows_the_edits_and_reports_what_stopped_it
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.92s
+
+error: test failed, to rerun pass `-p solid-model --test lever_fillet`

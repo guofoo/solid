@@ -1,0 +1,8 @@
+F1-one-sentence model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+F1b-inside-words model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+F2-turned-0 app build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid/e863cae13b500630/out/solid-e863cae13b500630']
+F3-pattern-advice model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+F4-edge-ending model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+F5a-close-volume-off model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+F5b-generator-skips model build exit 0 ['/private/tmp/claude-501/s/283008210176/scratchpad/reviewR/mutant/src/target/release/build/solid-model/5f9b0efddbf7435a/out/hole_copies-5f9b0efddbf7435a']
+restored:  
