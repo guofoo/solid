@@ -875,13 +875,18 @@ fn linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reop
         let file = d.to_json();
         assert!(file.contains(r#""version": 12"#));
         let mut opened = Document::from_json(&file).unwrap();
+        // An opened file owns its legacy pick observations. Undo must restore
+        // this same recipe, including those observations, and the saved bytes.
+        let before = opened.solid_of(row);
         let volume = mesh(&opened, stock).volume;
         let bore = volume - mesh(&opened, hole).volume;
         near(volume - mesh(&opened, row).volume, 4. * bore, 1e-6);
         assert!(opened.set_whole_body(mirror, true));
         assert!(MeshEngine::new().build(&opened.solid_of(row).unwrap()).is_err());
         assert!(opened.undo());
-        assert_eq!(opened.solid_of(row), d.solid_of(row));
+        assert_eq!(opened.solid_of(row), before);
+        assert_eq!(opened.to_json(), file);
+        near(mesh(&opened, row).volume, mesh(&d, row).volume, 1e-6);
     }
 }
 
