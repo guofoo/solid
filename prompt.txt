@@ -1,0 +1,1 @@
+after continuing, start using more new codex workers and less opus workers as each one completes - around 50%/50% ratio
