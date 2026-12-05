@@ -1,0 +1,47 @@
+{
+  "format": "solid-document",
+  "version": 25,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "shape": {"type": "box", "width": 60.0, "height": 10.0, "depth": 30.0},
+      "position": [0.0, 5.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Fillet 1",
+      "fillet": {"source": 1, "radius": 3.0, "edges": [[30.0, 10.0, 0.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Hole 2",
+      "hole": {"source": 2, "diameter": 3.0, "depth": 6.0, "at": {"point": [-10.0, 10.0, 0.0], "normal": [0.0, 1.0, 0.0]}, "kind": "Counterbore", "bore_diameter": 8.0, "bore_depth": 2.0},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Row 4",
+      "pattern": {"source": 3, "whole_body": false, "type": "linear", "axis": "x", "spacing": 34.0, "count": 2},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
