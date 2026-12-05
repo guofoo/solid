@@ -100,3 +100,26 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
 - Running beside it: `picks` (Codex), `holes6` (Codex), `measure`'s follow-ups
   (Claude), `kernel1` (Claude). The next places go to Codex workers: review W of
   `measure`, the viewport guard, `fillet2`, `edges2`; then `delete4` (Claude).
+
+## State at 01:45: `picks` stages 2 and 3 handed back and in review; five of five places, one Codex and four Claude
+
+- **`picks` handed back at 01:42** (`picks-handback-2.md`, with
+  `picks-expectations.md` and `picks-mutation-cells.md`): "Yes, pending independent
+  review". Stages 2 and 3 as one commit (`22d6705a`; head `06ed6451` after merging
+  `main`): 94 files, 2,472 lines in and 1,689 out; `visit.rs` from 245 lines to 153;
+  the restoring helpers gone. A table of 3,244 cells; with each fault put back 73, 89,
+  72 and 313 cells fail. On the hidden window N8 (every route names every removal and
+  Cancel keeps all), N7 and the Escape case hold, with the reviews' earlier probes. 34
+  of 34 demos, 890 app tests. **It changed the steps of six demos and 83 tests**: Use
+  Pick is now pressed before the reference is clicked and again after; Up to Face is
+  chosen and then its face clicked; Shift+Delete on a row asks before the whole part
+  goes.
+- **Review Q** (a Claude reviewer; `.worktrees/reviewA` detached at `06ed6451`;
+  `review-q-brief.md`; scratch `reviewQ`), since 01:45: the losses replayed, the faults
+  put back, forty cases to the side of the table, every changed expectation, the old
+  steps of the six demos tried on the new build.
+- Running beside it: `holes6` (Codex, since 23:40), `measure`'s follow-ups (Claude,
+  since 01:00), `kernel1` (Claude, since 01:23), `trim2`'s second round (Claude, since
+  01:31). **The places lean to Claude for now** because two Codex engineers' branches
+  each need a Claude reviewer; every piece of work that waits is for a Codex worker
+  (review W of `measure`, the viewport guard, `fillet2`, `edges2`) but `delete4`.
