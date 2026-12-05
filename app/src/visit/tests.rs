@@ -81,7 +81,7 @@ fn every_pattern_question_the_window_opens_is_in_the_visit_tables() {
         app.pick_tree_row(&mut cx, f.body, false, false, false);
         app.command(&mut cx, Command::Pattern(pattern));
         let tool = of(FeaturePicker::Pattern(pattern));
-        assert_eq!(stages(tool).contains(&Stage::Question), app.s.pattern_waiting(), "{tool:?}");
+        assert_eq!(menus::questions().any(|listed| listed == tool), app.s.pattern_waiting(), "{tool:?}");
     }
 }
 
