@@ -695,7 +695,7 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let Some(Progress::Build(job)) = s.advance_pattern(seed.into()) else { panic!() };
     let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
     let id = s.inputs().rows()[0];
-    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body") && message.contains("1 of 3 holes cut"), "{message}");
+    assert_eq!(message, "Linear Pattern 1 failed. 1 of 3 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane. Tick Whole body to copy the part");
     assert_eq!(s.doc.parent_of(hole), Some(id));
     assert!(!s.bodies[&id].current);
     assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
@@ -828,8 +828,8 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let job = s.pattern_job(PatternTool::Circular, None).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
-            assert!(message.contains("makes nothing: none of the 5 holes at its new positions cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and its drill fits entirely within that cut")
-                && !message.contains("repeated 5"), "{message}");
+            let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
+            assert_eq!(message, format!("Circular Pattern 1 failed. 1 of 6 holes cut. {}. Tick Whole body to copy the part", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("repeated 5 times"), "{message}");

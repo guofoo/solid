@@ -293,7 +293,7 @@ impl State {
         let error = self.build_failure(id)?;
         if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
             if let Some((_, detail)) = self.copies_cut(id) {
-                return Some(format!("{}. {detail}", error.message.trim_end_matches('.')));
+                return Some(format!("{} failed. {detail}", self.doc.item(id)?.name));
             }
         }
         Some(error.message)
@@ -665,9 +665,7 @@ impl State {
         let note = self.failure_note(id)?;
         if let FailureNote::Reported(error) = note {
             if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
-                if let Some((_, detail)) = self.copies_cut(id) {
-                    return Some(format!("{} could not be built: {}. {detail}", item.name, error.message.trim_end_matches('.')));
-                }
+                return self.failure_text(id);
             }
             if !error.names_feature(&item.name) {
                 return Some(format!("{} could not be built: {error}", item.name));
@@ -904,14 +902,7 @@ impl State {
                 return self.doc.sketch_projection_query(item.id, &bodies, &rolled, omitted);
             }
         }
-        if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
-            self.doc.drawing_plane_in_history(item.id, omitted)
-        } else {
-            let need_names = self.doc.is_hole_repeater(item.id)
-                || self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
-                    .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
-            self.doc.history_recipe(item.id, need_names, omitted)
-        }
+        self.doc.nested_body_recipe(item.id, omitted)
     }
 
     fn prepare_nested(&mut self, bodies: Vec<(ItemId, Solid)>) -> Option<Job> {
@@ -1065,6 +1056,24 @@ mod tests {
     use super::*;
     use solid_engine::MeshEngine;
     use solid_model::ShapeKind;
+
+    #[test]
+    fn selecting_a_failed_hole_row_names_its_omission_once() {
+        for (file, copy) in [
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "The copy turned 180°"),
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "The mirrored copy"),
+        ] {
+            let mut state = State::default();
+            state.doc = solid_model::Document::from_json(file).unwrap();
+            let root = state.doc.roots().last().unwrap().id;
+            let history = state.doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+            state.history.parts.insert(root, history);
+            state.record_body_status(root);
+            let words = state.failure_text(root).unwrap();
+            assert!(words.starts_with(&format!("Copies failed. 1 of 2 holes cut. {copy} begins inside")), "{words}");
+            assert_eq!(words.matches("begins inside").count(), 1, "{words}");
+        }
+    }
 
     #[test]
     fn n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build() {

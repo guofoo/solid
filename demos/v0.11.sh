@@ -317,7 +317,7 @@ expect_volume_near 23843 1
 frame drilled
 press "Linear Pattern"
 row_status() {
-    case "$(status_text)" in "Linear Pattern 1:"*"3 of 3 holes cut") return 0 ;; *) return 1 ;; esac
+    [ "$(status_text)" = "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut" ]
 }
 retry row_status || fail "the status did not count all three holes in Linear Pattern 1"
 enter_field 2 14

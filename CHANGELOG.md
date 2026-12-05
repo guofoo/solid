@@ -461,21 +461,19 @@ check and one more hour of the reviewer.
   again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
   The sheave still holds 53,772.33 mm³. Its panel reads “3 of 4 holes cut” and
   identifies the 270° copy that lands in Hole 2.
-- Two parallel bores of radius 50 mm through 1,000 mm of stock count as two holes
-  even 0.000001 mm apart. The second drill removes 0.100 mm³. At 0.00001 mm
-  spacing both wall axes survive and the plate reads 82,146,017.4 mm³.
-  An omitted drill says whether it fits inside an earlier cut, whether its
-  maximum possible removal is below 0.0005 mm³, or whether that removal was measured.
+- A counterbore patterned around a 30 mm shaft drills all four positions and
+  leaves 27,698.2 mm³. Two along the shaft leave 27,986.27 mm³. A copy
+  entering off the crown or hanging over the end is left out with its reason.
+- Distinct drills closer than 0.00015 mm are left out. The row names the
+  distance and the earlier copy. Three 100 mm bores in a straight line
+  spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
+  just the seed cuts, including with a counterbore or countersink, and the
+  result stays exact for STEP.
+- A failed row describes each omission once. A missed hole in a nested row
+  identifies the drill within its copy. A Hole's own point off the part
+  asks the designer to move the sketch point.
 
 **Known problems**
-
-- At 0.000001 mm spacing, a row of three 100 mm through holes with 200 mm
-  countersinks can fail to build the narrow exposed portion of the middle
-  countersink. With 200 mm counterbores 50 mm deep, the same straight row
-  gives an approximate body. Properties reads “about 150970000 mm3” for
-  150,967,920.911 mm³ by hand. STEP needs the exact body. Two such countersinks at 0.00001 mm spacing leave
-  151,622,418.565 mm³ on STEP reread. The native volume integral displays
-  151,622,418.7 mm³.
 
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
   acts on that feature, while Properties shows another row** (the part's last feature:

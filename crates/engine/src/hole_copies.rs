@@ -16,6 +16,8 @@ pub struct HoleLayout {
     pub(crate) originals: Vec<bool>,
     /// Sketch point id when the original seed has several drills.
     pub(crate) points: Vec<Option<u32>>,
+    /// The original curved-face seat for each nominal drill, in stock coordinates.
+    pub(crate) round_seeds: Vec<Option<crate::FacePick>>,
     pub(crate) supports: Vec<Option<crate::FacePick>>,
     pub(crate) cuts: Vec<(usize, Drill)>,
 }
@@ -106,7 +108,15 @@ pub enum LeftOutKind {
     /// Its cut lies inside the cut of an earlier entry of the same row (the seed's, or a copy
     /// before it): it removes nothing more, and is not counted as cut.
     Coincides,
+    TooClose,
 }
+
+/// The native topology merges faces below approximately 1.5e-4 mm (N-109).
+/// Change this limit when the kernel can retain closer distinct bore walls.
+pub(crate) const BORE_SEPARATION_MM: f64 = 1.5e-4;
+
+/// Distance accuracy requested from the trimmed face / drill line intersection.
+pub(crate) const ROUND_ENTRY_MM: f64 = 1e-8;
 
 /// Roundoff in an axial distance computed from these two positions. A coordinate
 /// perpendicular to the axis contributes nothing to the error budget.
@@ -251,6 +261,8 @@ pub(crate) fn face_over(mesh: &Mesh, begin: P3, n: P3) -> Option<&str> {
 pub(crate) enum Landing<'a> {
     /// Its drill cannot meet the part's bounds.
     OffPart,
+    PointOffPart,
+    Close { distance: f64, previous: &'a str },
     /// Its cut, measured on the stock, removes nothing: it is in an opening that is already
     /// there, named by the wall around it when the part names it. `measured`: the cut was
     /// measured to `NOTHING`'s tolerance (and the words say so).
@@ -266,7 +278,7 @@ pub(crate) enum Landing<'a> {
     /// A counterbore or countersink whose axis is not on a face at the seed's level: how much
     /// of its seat is on the face at that level, as measured (`seat_on_face`).
     Seat(SeatOn),
-    UnverifiedSeat,
+
     /// Up to Next: it drills material and reaches no void to stop in.
     NoGap,
     /// Up to Next: it would cut, but its axis meets no face, so Up to Next has no wall to
@@ -288,6 +300,13 @@ pub(crate) enum Landing<'a> {
 /// reason is chosen. They follow "The copy ... " (or "Hole copy N, ").
 pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
     match landing {
+        Landing::PointOffPart => (LeftOutKind::OffPart, "lands off the part and removes nothing: move the sketch point onto the part".into()),
+        Landing::Close { distance, previous } => {
+            let mm = if distance < 1e-9 || BORE_SEPARATION_MM-distance < 0.5e-9 {
+                distance.to_string()
+            } else {format!("{distance:.9}")};
+            (LeftOutKind::TooClose, format!("is {mm} mm from {previous}, closer than two bores can be told apart: it is left out"))
+        }
         Landing::OffPart => (LeftOutKind::OffPart, "lands off the part and removes nothing: check the pattern's spacing, count or plane".into()),
         Landing::InOpening { wall, measured } => {
             let place = match wall {
@@ -311,7 +330,13 @@ pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
             "would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out".into()),
         Landing::Seat(SeatOn::Whole) => (LeftOutKind::NoSeat,
             "has its whole seat on the face at the seed's level, but its axis is over an opening, where a counterbore or countersink is not drilled: it is left out (a known limit)".into()),
-        Landing::UnverifiedSeat => (LeftOutKind::NoSeat,
+        Landing::Seat(SeatOn::DifferentEntry) => (LeftOutKind::NoSeat,
+            "meets the round face off the line the seed sits on: it is left out".into()),
+        Landing::Seat(SeatOn::RoundEdge) => (LeftOutKind::NoSeat,
+            "would have a seat that is not whole on the round face: its ring crosses the edge of that face".into()),
+        Landing::Seat(SeatOn::MissingRoundFace) => (LeftOutKind::NoSeat,
+            "has no matching round face under its seat: it is left out".into()),
+        Landing::Seat(SeatOn::Unverified) => (LeftOutKind::NoSeat,
             "is left out because the boundary of its seat could not be verified".into()),
         Landing::NoGap => (LeftOutKind::NoGap,
             "drills into material and finds no void to stop in: Up to Next would go through the part".into()),
@@ -343,6 +368,10 @@ pub fn coinciding_words(with: &str, measured: bool) -> String {
 /// How much of a seat is on a face at the seed's level, measured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum SeatOn {
+    Unverified,
+    DifferentEntry,
+    RoundEdge,
+    MissingRoundFace,
     Nothing,
     Part,
     Whole,
@@ -352,6 +381,7 @@ pub(crate) enum SeatOn {
 /// interior witness suffices when no boundary crosses the connected annulus.
 #[derive(Clone, Copy)]
 pub(crate) struct SeatRing {
+    pub round_seed: Option<crate::FacePick>,
     pub center: P3,
     pub axis: P3,
     pub plane_normal: Option<P3>,

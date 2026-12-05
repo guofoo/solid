@@ -1011,6 +1011,7 @@ pub(crate) fn row(mut s: &Solid) -> Option<&Solid> {
 type Resolve<'a> = dyn FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError> + 'a;
 
 struct KeptDrill {
+    location: String,
     tools: Vec<Solid>,
     index: usize,
     extent: crate::hole_copies::CutExtent,
@@ -1031,6 +1032,9 @@ struct HoleRow<'a> {
 /// The moved axis and the seed surface it originally belonged to. Only points
 /// authored on the Hole's sketch resolve their own entry surface (N-083).
 struct Candidate<'a> {
+    own_sketch_point: bool,
+    location: String,
+    round_seed: Option<FacePick>,
     index: usize,
     at: FacePick,
     hits: &'a DrillHits,
@@ -1080,11 +1084,38 @@ impl HoleRow<'_> {
         build: &mut Resolve<'_>,
     ) -> Result<Result<crate::hole_copies::Drill, Omission>, BuildError> {
         use crate::hole_copies::{self as holes, Begins, Landing, SeatOn};
-        let Candidate { index, at, hits, support, origin, seed_reach } = candidate;
+        let Candidate {
+            index,
+            location,
+            own_sketch_point,
+            round_seed,
+            at,
+            hits,
+            support,
+            origin,
+            seed_reach,
+        } = candidate;
         let omit = |landing| Ok(Err(Omission::for_landing(landing, None)));
         let n = crate::finish::normal(at)?;
         let drill = n.map(|v| -v);
-        let mut entry = holes::begins(hits.iter().map(|&(t, f, _)| (t, f)), at.point, n, support);
+        let curved_seat = self.recess.is_some() && round_seed.is_some();
+        let mut entry = holes::begins(
+            hits.iter().map(|&(t, f, _)| (t, f)),
+            at.point,
+            n,
+            if curved_seat { None } else { support },
+        );
+        if curved_seat {
+            // An intersection on the curved surface is solved to ROUND_ENTRY_MM.
+            // Another patch on the seed's tangent plane cannot move a round entry.
+            if let Some((_, face, _)) = hits
+                .iter()
+                .filter(|(t, f, planar)| !planar && dot(f.normal, n) > 0. && t.abs() <= holes::ROUND_ENTRY_MM)
+                .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
+            {
+                entry = Begins::OnFace(*face);
+            }
+        }
         // The Hole's own sketch points have already found their individual surfaces.
         // Refine the intentionally lifted point on a curved face before repeating it.
         if origin == DrillOrigin::SketchPoint && !matches!(entry, Begins::OnFace(_)) {
@@ -1105,9 +1136,13 @@ impl HoleRow<'_> {
         let length = if self.to_next { None } else { self.depth };
         let widest = self.recess.map_or(self.radius, |s| s.mouth);
         if holes::off_part(self.mesh, from, drill, widest, length) {
-            return omit(Landing::OffPart);
+            return omit(if own_sketch_point {
+                Landing::PointOffPart
+            } else {
+                Landing::OffPart
+            });
         }
-        if matches!(entry, Begins::InMaterial) {
+        if matches!(entry, Begins::InMaterial) && !(curved_seat && origin == DrillOrigin::Moved) {
             if !removes_material(
                 self.stock,
                 &[holes::drill_solid(self.mesh, from, drill, self.radius, length)],
@@ -1118,30 +1153,40 @@ impl HoleRow<'_> {
                     measured: true,
                 });
             }
-            return omit(Landing::Inside { under: holes::face_over(self.mesh, from, n) });
+            return omit(Landing::Inside {
+                under: holes::face_over(self.mesh, from, n),
+            });
         }
         // A designer can place a seed directly on a face with its seat breaking
         // the edge. The whole-seat rule applies to moved copies and to entries in air.
-        if let Some(seat) = self.recess.filter(|_| origin == DrillOrigin::Moved || face.is_none()) {
+        if let Some(seat) = self
+            .recess
+            .filter(|_| origin == DrillOrigin::Moved || face.is_none())
+        {
             let ring = holes::SeatRing {
-                center: from,
+                round_seed,
+                center: if round_seed.is_some() { at.point } else { from },
                 axis: n,
                 plane_normal: face.map(|f| f.normal),
                 shaft: self.radius,
                 mouth: seat.mouth,
             };
-            let coverage = match holes::seat_on_face(self.mesh, ring) {
+            let coverage = match if round_seed.is_some() {
+                None
+            } else {
+                holes::seat_on_face(self.mesh, ring)
+            } {
                 Some(answer) => answer,
                 None => {
                     let answer = std::cell::Cell::new(None);
                     build(self.stock, ResolveInput::Seat(ring, &answer))?;
                     let Some(answer) = answer.get() else {
-                        return omit(Landing::UnverifiedSeat);
+                        return omit(Landing::Seat(SeatOn::Unverified));
                     };
                     answer
                 }
             };
-            if coverage != SeatOn::Whole || face.is_none() {
+            if coverage != SeatOn::Whole || (round_seed.is_none() && face.is_none()) {
                 return omit(Landing::Seat(coverage));
             }
         }
@@ -1196,18 +1241,55 @@ impl HoleRow<'_> {
                 self.radius * lean / dot(f.normal, n) + holes::LEAN_CLEARANCE
             }
         });
-        let extent = holes::CutExtent { from, drill, length: reach, clearance };
+        let extent = holes::CutExtent {
+            from,
+            drill,
+            length: reach,
+            clearance,
+        };
+        // Compare the moved drills over their full length. A crossing of distinct
+        // axes at just one end is not a pair of indistinguishable bores.
+        let reach_mm = reach.unwrap_or_else(|| holes::through_length(self.mesh, from, drill));
+        for earlier in &self.kept {
+            let before = earlier.extent;
+            let delta = sub(from, before.from);
+            let other_length = before.length.unwrap_or(reach_mm);
+            let tip = std::array::from_fn(|i| {
+                delta[i] + (reach_mm - other_length) * drill[i] + other_length * (drill[i] - before.drill[i])
+            });
+            let distance = dot(delta, delta).max(dot(tip, tip)).sqrt();
+            let turn = sub(drill, before.drill);
+            let rim_displacement = widest * dot(turn, turn).sqrt();
+            if distance > 0. && distance + rim_displacement < holes::BORE_SEPARATION_MM {
+                return omit(Landing::Close {
+                    distance,
+                    previous: &earlier.location,
+                });
+            }
+        }
         let parts = holes::cut_tools(self.mesh, extent, self.radius, self.recess)?;
         let bounds = holes::cut_box(&parts);
         let tools = parts.iter().map(|p| p.solid()).collect::<Vec<_>>();
         if let Some((earlier, proof)) = self.overlap(extent, bounds, &tools, stop, build)? {
-            let landing = Landing::Coincides { with: earlier.map(|i| labels[i].as_str()), proof };
+            let landing = Landing::Coincides {
+                with: earlier.map(|i| labels[i].as_str()),
+                proof,
+            };
             return Ok(Err(Omission::for_landing(landing, earlier)));
         }
         self.check.include(next_check);
-        self.kept.push(KeptDrill { index, extent, bounds, tools });
+        self.kept.push(KeptDrill {
+            location,
+            index,
+            extent,
+            bounds,
+            tools,
+        });
         Ok(Ok(holes::Drill {
-            at: FacePick { point: from, normal: n },
+            at: FacePick {
+                point: from,
+                normal: n,
+            },
             clearance,
             length: reach.unwrap_or_else(|| holes::through_length(self.mesh, from, drill)),
         }))
@@ -1287,7 +1369,17 @@ fn land(
             _ => break,
         }
     }
-    let Solid::Holes { layout, solid: stock, shape, diameter, depth, picks, seed, ends } = node else {
+    let Solid::Holes {
+        layout,
+        solid: stock,
+        shape,
+        diameter,
+        depth,
+        picks,
+        seed,
+        ends,
+    } = node
+    else {
         return Ok(Vec::new());
     };
     if layout.count.is_some() && !to_next {
@@ -1300,8 +1392,15 @@ fn land(
     if !(1..=4096).contains(&count) {
         return Err(BuildError::new("A Hole row needs 1 to 4096 entries."));
     }
-    let mesh = build(stock, if to_next { ResolveInput::ExtrusionNext } else { ResolveInput::Bounds })?
-        .ok_or_else(|| BuildError::about_feature(label, "could not verify the stock for the hole row"))?;
+    let mesh = build(
+        stock,
+        if to_next {
+            ResolveInput::ExtrusionNext
+        } else {
+            ResolveInput::Bounds
+        },
+    )?
+    .ok_or_else(|| BuildError::about_feature(label, "could not verify the stock for the hole row"))?;
     let supports = !layout.supports.is_empty();
     let mut axes = picks.clone();
     for pick in &mut axes {
@@ -1314,17 +1413,29 @@ fn land(
         anchor.normal = crate::finish::normal(anchor)?;
         axes.push(anchor);
     }
-    let mut lines = if mesh.exact && mesh.face_info.iter().any(|f| f.normal.is_none()) {
+    let has_round_face = mesh.face_info.iter().any(|f| f.normal.is_none());
+    let round_seat = !mesh.exact
+        && has_round_face
+        && *shape != crate::HoleShape::Straight
+        && axes.iter().any(|at| {
+            mesh.face_at(at.point, at.normal)
+                .is_some_and(|id| mesh.face_info[id as usize].normal.is_none())
+        });
+    let mut lines = if has_round_face && (mesh.exact || round_seat) {
         let lines = std::cell::RefCell::default();
         build(stock, ResolveInput::DrillLines(&axes, &lines))?;
         lines.into_inner()
     } else {
         axes.iter()
             .map(|at| {
-                holes::line_hits(&mesh, at.point, at.normal).into_iter().map(|(t, f)| (t, f, true)).collect()
+                holes::line_hits(&mesh, at.point, at.normal)
+                    .into_iter()
+                    .map(|(t, f)| (t, f, true))
+                    .collect()
             })
             .collect()
     };
+    let mut common_round = None;
     let common = if anchor.is_some() {
         let at = axes.pop().unwrap();
         let crossings = lines.pop().unwrap();
@@ -1332,11 +1443,13 @@ fn land(
             .iter()
             .filter(|(_, face, _)| dot(face.normal, at.normal) > 0.)
             .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()));
-        let Some(&(shift, face, _)) = front.filter(|(t, _, _)| {
+        let Some(&(shift, face, planar)) = front.filter(|(t, _, _)| {
             t.abs() <= crate::finish::DRILL_AXIAL_TOLERANCE
                 || (*t > 0.
                     && *t <= crate::finish::DRILL_INSIDE_TOLERANCE
-                    && !crossings.iter().any(|(s, f, _)| *s >= 0. && s <= t && dot(f.normal, at.normal) < 0.))
+                    && !crossings
+                        .iter()
+                        .any(|(s, f, _)| *s >= 0. && s <= t && dot(f.normal, at.normal) < 0.))
         }) else {
             return Err(BuildError::about_feature(
                 label,
@@ -1351,6 +1464,12 @@ fn land(
                 *t -= shift;
             }
         }
+        if !planar {
+            common_round = Some(FacePick {
+                point: face.point,
+                normal: at.normal,
+            });
+        }
         Some(face)
     } else {
         None
@@ -1361,10 +1480,23 @@ fn land(
     // An explicitly specified engine cutter array has no feature to own an
     // omission. Report an invalid entry to its caller at the original ordinal.
     let explicit = !repeated && tag.is_none() && layout.points.is_empty() && seed.is_some();
-    let slot =
-        |i: usize| layout.slots.get(i).copied().or_else(|| paths.get(i)?.last().map(|p| p.1)).unwrap_or(i as u32);
-    let labels: Vec<_> =
-        (0..count).map(|i| if i == 0 { label.to_owned() } else { format!("Hole copy {}", i + 1) }).collect();
+    let slot = |i: usize| {
+        layout
+            .slots
+            .get(i)
+            .copied()
+            .or_else(|| paths.get(i)?.last().map(|p| p.1))
+            .unwrap_or(i as u32)
+    };
+    let labels: Vec<_> = (0..count)
+        .map(|i| {
+            if i == 0 {
+                label.to_owned()
+            } else {
+                format!("Hole copy {}", i + 1)
+            }
+        })
+        .collect();
     let mut row = HoleRow {
         stock,
         mesh: &mesh,
@@ -1377,15 +1509,22 @@ fn land(
     };
     let mut left = Vec::new();
     let mut cuts = Vec::new();
+    let mut round_seeds = Vec::new();
     let mut next_supports = Vec::new();
     let prior_ends = std::mem::take(ends);
     for (i, (&at, hits)) in axes.iter().zip(&lines).enumerate() {
         crate::mesh_engine::check_cancelled(stop)?;
         let support = layout.supports.get(i).copied().unwrap_or(common);
-        let seed_reach =
-            prior_ends.get(i).copied().or_else(|| cuts.first().map(|(_, d): &(_, holes::Drill)| d.length));
+        let seed_reach = prior_ends
+            .get(i)
+            .copied()
+            .or_else(|| cuts.first().map(|(_, d): &(_, holes::Drill)| d.length));
         picks[i] = at;
-        let original = layout.originals.get(i).copied().unwrap_or(!repeated && (!explicit || i == 0));
+        let original = layout
+            .originals
+            .get(i)
+            .copied()
+            .unwrap_or(!repeated && (!explicit || i == 0));
         let origin = if !repeated && seed.is_none() {
             DrillOrigin::SketchPoint
         } else if original {
@@ -1393,7 +1532,43 @@ fn land(
         } else {
             DrillOrigin::Moved
         };
-        let candidate = Candidate { index: i, at, hits, support, origin, seed_reach };
+        let mut round_seed = layout.round_seeds.get(i).copied().unwrap_or(common_round);
+        if origin != DrillOrigin::Moved {
+            let entry_window = if !layout.points.is_empty() {
+                holes::along_window()
+            } else {
+                holes::ROUND_ENTRY_MM
+            };
+            if let Some((_, f, planar)) = hits
+                .iter()
+                .filter(|(t, f, _)| dot(f.normal, at.normal) > 0. && t.abs() <= entry_window)
+                .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
+            {
+                round_seed = (!planar).then_some(FacePick {
+                    point: f.point,
+                    normal: at.normal,
+                });
+            }
+        }
+        round_seeds.push(round_seed);
+        let own_sketch_point = !repeated && !layout.points.is_empty();
+        let position = slot(i) + 1;
+        let location = match (own_sketch_point, layout.points.get(i).copied().flatten()) {
+            (true, _) => format!("point {position}"),
+            (false, Some(p)) => format!("point {p} of copy {position}"),
+            _ => format!("copy {position}"),
+        };
+        let candidate = Candidate {
+            index: i,
+            own_sketch_point,
+            location,
+            round_seed,
+            at,
+            hits,
+            support,
+            origin,
+            seed_reach,
+        };
         match row.place_drill(candidate, &labels, stop, build)? {
             Ok(drill) => {
                 picks[i] = drill.at;
@@ -1410,7 +1585,13 @@ fn land(
                 );
                 ends.push(drill.length);
             }
-            Err(Omission { kind, reason, earlier, proof, measured }) => {
+            Err(Omission {
+                kind,
+                reason,
+                earlier,
+                proof,
+                measured,
+            }) => {
                 if explicit && kind == crate::LeftOutKind::OffPart {
                     return Err(crate::finish::copy_misses(i));
                 }
@@ -1420,7 +1601,11 @@ fn land(
                     owner,
                     slot: slot(i),
                     of: count as u32,
-                    point: if repeated { layout.points.get(i).copied().flatten() } else { None },
+                    point: if repeated {
+                        layout.points.get(i).copied().flatten()
+                    } else {
+                        None
+                    },
                     seed_positions: paths
                         .get(i)
                         .into_iter()
@@ -1438,7 +1623,11 @@ fn land(
             }
         }
     }
-    let report = crate::HoleCount { owner, cut: cuts.len() as u32, of: count as u32 };
+    let report = crate::HoleCount {
+        owner,
+        cut: cuts.len() as u32,
+        of: count as u32,
+    };
     let failed = |mut e: BuildError, left| {
         e.hole_failure = Some(Box::new((report, left)));
         e
@@ -1446,7 +1635,10 @@ fn land(
     if cuts.is_empty() && !(repeat_seed && repeated) {
         let reason = &left[0].reason;
         if count == 1 && !repeated && left[0].kind == crate::LeftOutKind::NoGap {
-            return Err(failed(BuildError::about_feature(label, crate::extrusion_end::NO_VOID), left));
+            return Err(failed(
+                BuildError::about_feature(label, crate::extrusion_end::NO_VOID),
+                left,
+            ));
         }
         return Err(failed(
             BuildError::about_feature(
@@ -1460,7 +1652,11 @@ fn land(
             left,
         ));
     }
-    if repeated && !repeat_seed && cuts.iter().all(|(i, _)| slot(*i) == 0) {
+    if repeated
+        && !repeat_seed
+        && !left.iter().any(|c| c.kind == crate::LeftOutKind::TooClose)
+        && cuts.iter().all(|(i, _)| slot(*i) == 0)
+    {
         let copies = (0..count).filter(|&i| slot(i) != 0).count();
         let first = (0..count).find(|&i| slot(i) != 0).unwrap();
         let what = if copies == 1 {
@@ -1471,9 +1667,19 @@ fn land(
         let miss = left.iter().find(|c| c.slot == slot(first)).unwrap();
         let location = match miss.point {
             Some(point) => format!("at copy {}, the hole at point {point}", miss.slot + 1),
+            None if !miss.seed_positions.is_empty() => {
+                let point = (0..first).rev().take_while(|&i| slot(i) == slot(first)).count() + 1;
+                format!(
+                    "at copy {}, the hole at point {point} of its seed row",
+                    miss.slot + 1
+                )
+            }
             None => format!("Hole copy {}", miss.slot + 1),
         };
-        return Err(failed(BuildError::new(format!("makes nothing: {what}, {location}, {}", miss.reason)), left));
+        return Err(failed(
+            BuildError::new(format!("makes nothing: {what}, {location}, {}", miss.reason)),
+            left,
+        ));
     }
     let check = row.check;
     layout.entries = crate::BuiltHoleRow {
@@ -1485,6 +1691,7 @@ fn land(
     };
     layout.count = Some(report);
     layout.left_out.clone_from(&left);
+    layout.round_seeds = round_seeds;
     layout.supports = next_supports;
     layout.cuts = cuts;
     if let Some(s) = common {
@@ -1497,7 +1704,9 @@ fn land(
         let output = build(s, ResolveInput::Exact)?.ok_or_else(|| {
             BuildError::about_feature(label, "The exact build could not verify the Up to Next hole.")
         })?;
-        check.check(&mesh, &output, stop).map_err(|e| e.with_feature(label))?;
+        check
+            .check(&mesh, &output, stop)
+            .map_err(|e| e.with_feature(label))?;
     }
     Ok(left)
 }

@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
+    pub(super) drill_stock_query: bool,
     pub current_item: Option<u64>,
     /// Combine each copy of a feature repeat with the part on its own (see `recipe::feature_copies`).
     pub separate_copies: bool,

@@ -297,6 +297,7 @@ impl Repeat {
             _ => return None,
         }
         let ends = ends.repeat(if ends.is_empty() { 0 } else { copies });
+        let round_seeds: Vec<_> = previous.round_seeds.iter().map(|s| s.map(place)).collect();
         let supports: Vec<_> = previous.supports.iter().map(|s| s.map(place)).collect();
         let positions: Vec<_> = match self.operation {
             RepeatOperation::Pattern { step, count } => (0..count).map(|i| step.slot(i)).collect(),
@@ -309,7 +310,7 @@ impl Repeat {
         let points = if previous.points.is_empty() {
             (0..entries.len()).map(|i| (entries.len()>1).then_some(i as u32+1)).collect()
         } else { previous.points };
-        let layout = crate::HoleLayout { slots, originals, points: points.repeat(copies), supports: supports.repeat(copies), ..Default::default() };
+        let layout = crate::HoleLayout { slots, originals, round_seeds: round_seeds.repeat(copies), points: points.repeat(copies), supports: supports.repeat(copies), ..Default::default() };
         Some(Solid::Holes { layout, solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks, ends })
     }
 }

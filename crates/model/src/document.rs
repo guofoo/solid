@@ -744,6 +744,19 @@ impl Document {
         self.history_recipe(id, request_tags, &HashSet::new())
     }
 
+    /// The recipe used when the window inspects a body inside a later feature.
+    pub fn nested_body_recipe(&self, id: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        let item = self.item(id)?;
+        if item.reference_plane().is_some() || self.sketch_has_support(item.id) {
+            self.drawing_plane_in_history(item.id, omitted)
+        } else {
+            let need_names = self.is_hole_repeater(item.id)
+                || self.parent_of(item.id).and_then(|id| self.item(id))
+                    .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
+            self.history_recipe(item.id, need_names, omitted)
+        }
+    }
+
     /// Compile the displayed body when failed features have passed their stock on.
     pub fn history_recipe(&self, id: ItemId, request_tags: bool, omitted: &HashSet<ItemId>) -> Option<Solid> {
         self.recipe_using(id, request_tags, &mut attachment::Sources::with_omissions(omitted))

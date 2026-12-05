@@ -151,6 +151,7 @@ pub(super) fn lower(
     if !resolved { return Err(explain("a sketch detail is smaller than the exact surface tolerance")); }
     // Geometry-identical generators in different items need distinct provenance
     // keys before any operation hashes its inputs or caches their face lineage.
+    let drill_stock_query = origins.drill_stock_query;
     let owner = origins.current_item;
     let node = |graph: &mut Graph, op, inputs: &[NodeId]| owned_node(graph, op, inputs, owner);
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
@@ -714,7 +715,7 @@ pub(super) fn lower(
             let source = child(graph, body)?;
             let layout = match solid { Solid::Holes { ref layout, .. } if layout.count.is_some() => Some(layout), _ => None };
             let tools = if let Some(layout) = layout { layout.cutters(shape, diameter)? } else if let [at] = entries {
-                super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, *at, stop)?
+                super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, *at, drill_stock_query, stop)?
             } else { return Err(BuildError::new("The Hole row is waiting for its drill placements.")); };
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
@@ -848,8 +849,11 @@ pub(super) fn lower(
         }
         Solid::Pattern { count, .. } if count as usize > crate::EXACT_GROUP_LIMIT =>
             Err(explain(format!("more than {} copies", crate::EXACT_GROUP_LIMIT))),
+        Solid::Sphere { radius } if valid(radius) && drill_stock_query => node(graph, Op::Sphere {radius}, &[]),
         Solid::Sphere { radius } if valid(radius) => Err(explain("this feature on a ball uses triangles")),
         Solid::Torus { radius, tube } if valid(radius) && valid(tube) => Err(explain("this feature on a torus uses triangles")),
+        Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) && drill_stock_query =>
+            node(graph, Op::Cylinder {radius,top_radius:0.,height}, &[]),
         Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) =>
             Err(explain("this feature on a pointed cone uses triangles")),
         Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Sphere { .. } | Solid::Torus { .. } =>
