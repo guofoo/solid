@@ -456,6 +456,17 @@ check and one more hour of the reviewer.
   On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
   measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
   chamfer on a 10 mm plate now builds when it fits above the plate.
+- The width or height in that sentence is the kernel facade's one measure of a face's
+  width, the least distance between the two edges' own curves (`query::face_width_beside`,
+  N-117): the same figure, to 1e-9 mm, for a boss open or closed at its foot, with a
+  rounded or chamfered rim, conical, square, and for a pocket.
+- With kernel2, the R3 fillet at the foot of the lever's large boss builds at every boss
+  radius from 15 to 18 mm (100 mm between centres, 8 mm web). Its volume is held against
+  the hand figure to 0.01 mm3; the worst, at radius 17.03, is 6.7e-3 under, from the boss
+  handed to the kernel 4e-11 mm off the web end's centre (`exact2`, N-119, takes it to 0.001).
+- Opening a file no longer changes the plain recipe of a fillet or chamfer that holds a
+  named pick: the observer of the file's picks rides only in the display's recipe. A
+  version-27 patterned cut with an end-qualified pick compared unequal after reopening.
 
 **Tool picks and selection**
 
@@ -518,18 +529,16 @@ designer's lever)
 
 **Known problems**
 
-- On the resized lever (100 mm between centres, 8 mm web), the R3 foot fillet
-  builds at boss radii through 17.09 mm. At 17.125 mm and above the kernel fails
-  at the end corner for fillets from R1 to R4. The resized stock is 31,661.841 mm³.
-  On the original R15 boss, an R0.375 fillet on a 0.5 mm step also fails at the tangent
-  end. Where a curved face or spline trim has no verified straight normal section,
-  the refusal gives no measured width.
+- Where a curved face or spline trim has no verified straight normal section (a boss on a
+  sloping face, whose foot is an ellipse), the refusal gives no measured width.
+- With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
+  and more towards the small end, the kernel can refuse the foot fillet with a bare
+  "upstream status 1007", which has no words of its own yet. The window shows it in the
+  Fillet or Chamfer row's message and in the status when that row is refused. The
+  designer's sketch leaves 8e-11 mm along the web, which builds.
 - Unedited version-41 files from the first fillet review retain their original bytes.
   The old reader can report two lost edges on those files. For these review files,
   let the exact build finish before editing so the saved edit includes the version-44 names.
-- Reopening a finishing feature with an older end-qualified pick can add a migration
-  observer to its plain modeling recipe. A version-27 patterned cut retains its saved
-  bytes and pick, but its recipe compares unequal after reopening.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
