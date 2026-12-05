@@ -1,6 +1,6 @@
 # picks, stages 2 and 3: the hand-back
 
-By the Codex engineer (`gpt-6.2-astra`, high; session `01a244e0-7da6-7491-9093-c07be4fba422`), resumed at 23:38 on 2026-12-04 with review N's findings, to 01:42 on 2026-12-05. The brief is `../2026-12-04/picks-brief.md`; the three follow-ups are `picks-followup-1.md` to `-3.md` here. The branch `picks` stands at `06ed6451` (stages 2 and 3 are `22d6705a`). The cells that fail with each fault put back are in `picks-mutation-cells.md`, and every changed expectation, old and new, in `picks-expectations.md`.
+By the Codex engineer (`gpt-6.2-astra`, high; session `01a244e0-7da6-7491-9093-c07be4fba422`), resumed at 23:38 on 2026-12-04 with review N's findings, to 01:42 on 2026-12-05. The brief is `../2026-12-04/picks-brief.md`; its two later messages are `picks-followup-2.md` and `picks-followup-3.md` here. The branch `picks` stands at `06ed6451` (stages 2 and 3 are `22d6705a`). The cells that fail with each fault put back are in `picks-mutation-cells.md`, and every changed expectation, old and new, in `picks-expectations.md`.
 
 **Can this be merged: Yes**, pending independent review. Stage 1 (`fdbbb392`) moved 107 readers. Combined stages 2–3 are `22d6705a`. The tested tip after merging `main` is `06ed6451`. `visit.rs` shrank from 245 to 216 to 153 lines. No existing window file grew. The restoration helpers are gone.
 
