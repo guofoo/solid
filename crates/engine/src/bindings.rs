@@ -660,7 +660,7 @@ impl Bindings {
                     }
                 }
                 if let Some(legacy) = tag.legacy.take() {
-                    legacy.observe(solid, |source| build(source, ResolveInput::Exact).ok().flatten());
+                    legacy.observe(solid, &tag.picks, |source| build(source, ResolveInput::Exact).ok().flatten());
                 }
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();

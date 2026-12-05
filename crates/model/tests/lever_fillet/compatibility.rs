@@ -114,6 +114,34 @@ fn record() -> std::collections::HashMap<&'static str, &'static str> {
 }
 
 #[test]
+fn an_edit_upgrades_older_unmarked_junction_names_and_undo_restores_the_bytes() {
+    let mut fixture = Document::from_json(BUILT).unwrap();
+    let stock = build(&fixture, 13).unwrap();
+    let points = points(&fixture);
+    let names = points.iter().map(|p| {
+        let mut name = stock.edge_name(stock.edge_at(*p).unwrap() as usize).unwrap();
+        name.split_junction = false; // The first-round writer had only faces and ends.
+        Some(name)
+    }).collect();
+    assert!(fixture.apply_repick(14, &FinishPick::Edges(points), names));
+    let text = fixture.to_json();
+    assert!(text.contains("\"version\": 41,"));
+    let mut doc = Document::from_json(&text).unwrap();
+    let _ = build(&doc, 14);
+    assert_eq!(doc.to_json(), text);
+    assert!(doc.set_extrude(2, 8., true));
+    let upgraded = doc.to_json();
+    assert_eq!(upgraded.matches("\"split_junction\":true").count(), 2);
+    assert!(upgraded.contains("\"version\": 44,"));
+    let reopened = Document::from_json(&upgraded).unwrap();
+    assert_eq!(mask(&reopened, &build(&reopened, 13).unwrap()), "111");
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), text);
+    assert!(doc.redo());
+    assert_eq!(doc.to_json(), upgraded);
+}
+
+#[test]
 fn branch_saved_picks_against_the_frozen_reader() {
     let table = record();
     let mut mismatches = Vec::new();

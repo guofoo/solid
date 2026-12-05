@@ -97,6 +97,13 @@ impl SurfaceName {
 }
 
 impl PickName {
+    /// An older file may already have ends on an edge. Only the exact input
+    /// distinguishes a split shared generator from an ordinary end-qualified edge.
+    pub fn may_need_split_marker(&self) -> bool {
+        !self.split_junction && self.faces.len() == 2 && self.ends.len() == 2
+            && self.ends.iter().any(|end| !end.is_empty())
+    }
+
     pub fn new(faces: Vec<SurfaceName>, description: String) -> Self {
         Self {
             faces,

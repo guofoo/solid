@@ -450,6 +450,8 @@ check and one more hour of the reviewer.
   to the edge set also names the surviving picks on the exact input.
 - If the web grows before the boss, the original point can still locate the junction while
   its faces change. Documents with the new split-junction names use file version 44.
+  An edit after the original exact build also upgrades those names in files saved by
+  the earlier review build. Undo restores their original bytes.
 - A failed fillet or chamfer reports a shortage measured across the adjoining exact face.
   On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
   measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
@@ -497,6 +499,9 @@ check and one more hour of the reviewer.
   On the original R15 boss, an R0.375 fillet on a 0.5 mm step also fails at the tangent
   end. Where a curved face or spline trim has no verified straight normal section,
   the refusal gives no measured width.
+- Unedited version-41 files from the first fillet review retain their original bytes.
+  The old reader can report two lost edges on those files. For these review files,
+  let the exact build finish before editing so the saved edit includes the version-44 names.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
