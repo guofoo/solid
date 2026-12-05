@@ -1,0 +1,254 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/faults/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/faults/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.75s
+     Running tests/exact_profiles.rs (target/release/build/solid-model/53061f94f13d28f6/out/exact_profiles-53061f94f13d28f6)
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 169.68s
+
+     Running tests/part_references.rs (target/release/build/solid-model/3f278b21af4b0168/out/part_references-3f278b21af4b0168)
+
+running 35 tests
+test a_converted_edge_reserves_its_missing_generator_even_when_its_stock_exists ... ok
+test a_converted_rectangle_can_be_deleted_but_cannot_be_resized_or_trimmed_in_the_sketch ... ok
+test a_corner_snap_and_edge_dimension_follow_their_own_support_across_copy_and_removal ... ok
+test a_dimensioned_slot_and_its_mirror_follow_both_ends_of_a_resized_bracket ... ok
+test a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips ... ok
+test a_joined_bracket_wall_exposes_both_the_top_and_the_end_for_dimensions ... ok
+test a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic ... ok
+test a_missing_support_keeps_its_id_when_its_sketch_is_extruded_and_saved ... ok
+test a_named_linear_dimension_to_a_support_edge_keeps_both_ends_of_the_other_line_parallel ... ok
+test a_plane_keeps_its_own_file_version_and_only_a_part_reference_promotes_the_document ... ok
+test a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sketch ... ok
+test a_sketch_that_cannot_follow_a_resized_part_names_its_dimension_not_a_tolerance ... ok
+test a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_releases_back_to_the_extrusion_format ... ok
+test a_wall_bore_holds_two_edge_distances_after_resizing_and_reopening ... ok
+test an_old_length_on_a_support_line_measures_the_new_size_without_constraining_it ... ok
+test converting_a_whole_face_closes_the_outline_when_an_edge_already_drives_a_dimension ... ok
+test distances_and_an_angle_between_part_edges_alone_measure_the_part_and_never_drive_it ... ok
+test duplicate_keeps_a_projected_outline_on_its_own_rotated_stock_and_refuses_a_cycle ... ok
+test edit_file::every_kind_of_sketch_edit_saves_and_reopens ... ok
+test editing_only_the_sketch_keeps_its_stock_but_an_edit_to_the_stock_or_undo_invalidates_it ... ok
+test history::a_refused_or_empty_candidate_preserves_the_previous_step_and_redo ... ok
+test history::editing_the_displayed_pose_keeps_each_tool_name_for_undo_and_redo ... ok
+test inspection::replacing_one_or_all_part_links_refreshes_the_entire_inspection_and_undo_restores_it ... ok
+test one_face_converts_to_one_fully_constrained_outline_and_undo_releases_every_edge ... ok
+test rebuilding_a_named_support_does_not_reseed_a_distance_within_tolerance ... ok
+test releasing_one_of_two_snaps_leaves_the_other_point_on_the_shortened_edge ... ok
+test tools::a_typed_size_cannot_move_a_converted_circle_or_a_shared_corner ... ok
+test tools::mirror_row_and_offset_keep_converted_and_snapped_geometry_owned_by_the_part ... ok
+test tools::outline_fillet_and_delete_keep_each_converted_end_and_its_name ... ok
+test tools::ring_with_materialized_origin_reopens_without_using_a_datum_as_a_curve_endpoint ... ok
+test tools::trim_at_a_converted_circle_or_arc_keeps_the_round_and_its_contact ... ok
+test tools::trim_at_converted_corner_keeps_the_source_point_even_if_drawn_endpoint_is_older ... ok
+test tools::trim_to_converted_edge_leaves_it_whole_and_follows_its_interior_after_resize ... ok
+test two_converted_and_two_drawn_edges_make_a_flush_boss_through_resizing_and_reopen ... ok
+test use_pick_preserves_separate_body_edges_points_and_dimensions ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.91s
+
+     Running tests/sketch_more.rs (target/release/build/solid-model/50d8542496ff7155/out/sketch_more-50d8542496ff7155)
+
+running 35 tests
+test a_circle_field_edit_propagates_its_full_size_through_mirror_and_offset ... ok
+test a_corner_angle_follows_the_short_piece_when_a_long_side_is_split ... ok
+test a_mirrored_half_chain_shares_its_axis_endpoints_and_flips_its_arc ... ok
+test a_row_spacing_too_small_to_tell_the_copies_apart_is_refused_like_zero ... ok
+test a_trimmed_side_keeps_its_named_face_on_the_longer_survivor ... ok
+test centre_rectangle_preserves_its_centre_on_width_height_and_field_edits ... ok
+test diameter_is_a_driver_and_a_legacy_radius_stays_a_radius ... ok
+test editable_patterns::a_fixed_copy_keeps_its_position_when_count_changes_and_refuses_a_move ... ok
+test editable_patterns::a_legacy_row_reopens_with_the_same_links_and_geometry ... ok
+test editable_patterns::a_line_directed_grid_keeps_the_perpendicular_step_when_its_direction_moves ... ok
+test editable_patterns::a_ring_count_changes_across_even_and_odd_counts_and_keeps_surviving_copies ... ok
+test editable_patterns::a_saved_grid_grows_and_shrinks_with_stable_copy_and_cap_ids ... ok
+test editable_patterns::editing_a_ring_keeps_the_origin_anchor_used_by_a_second_ring ... ok
+test editable_patterns::point_rows_and_mixed_rings_keep_points_separate_from_curve_centres_and_guides ... ok
+test midpoint_on_a_sloped_line_works_in_a_regular_sketch_and_rejects_a_round ... ok
+test mirror_about_a_drawing_line_follows_the_seed_and_preserves_the_axis ... ok
+test mirroring_a_semicircle_about_its_diameter_closes_it ... ok
+test offset_accepts_a_slot_and_an_open_arc_and_refuses_a_collapsed_arc ... ok
+test offset_polygons_and_open_chains_keep_mitres_and_square_ends ... ok
+test offset_rounds_share_a_centre_and_keep_their_signed_gap_after_resizing ... ok
+test pattern_direction::a_row_follows_an_obtuse_turn_of_its_driving_angle_in_one_edit ... ok
+test pattern_direction::an_older_row_keeps_its_saved_side_after_a_large_turn ... ok
+test pattern_direction::five_ring_instances_keep_their_signed_angles_after_a_fourfold_seed_edit ... ok
+test pattern_direction::row_instances_keep_their_signed_spacing_when_the_picked_line_turns_through_vertical ... ok
+test pattern_direction::rows_directed_by_their_own_seed_side_keep_the_corner_angle_at_both_ends ... ok
+test patterned_slots_share_each_instances_ends_and_follow_the_seed ... ok
+test row_directions_and_even_and_odd_rings_use_the_picked_geometry ... ok
+test sketch_more_on_a_reference_plane_writes_the_lowest_sufficient_file_version ... ok
+test split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest ... FAILED
+test sweep_uses_the_drawn_rail_even_beside_construction_guides_after_reopen ... ok
+test trim_builds_the_keyhole_in_either_order_and_preserves_the_larger_piece ... ok
+test trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines ... ok
+test trim_two_intersecting_circles_into_one_extrudable_outline ... ok
+test trimming_a_line_welds_independently_drawn_endpoints_at_the_boundary ... ok
+test two_mirrors_produce_four_bosses_that_follow_a_move_and_diameter_edit ... ok
+
+failures:
+
+---- split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest stdout ----
+
+thread 'split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest' (9908313) panicked at crates/model/tests/sketch_more.rs:458:5:
+Trimmed Circle 1 between Line 2 and Line 2. Removed Point on: Point 3, Circle 1 (Point 3 lay on the piece of Circle 1 that was cut away); Diameter 1 = 20 mm (it named the piece the trim removed).
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest
+
+test result: FAILED. 34 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+error: test failed, to rerun pass `-p solid-model --test sketch_more`
+     Running tests/trim_meetings.rs (target/release/build/solid-model/770e812826d3731d/out/trim_meetings-770e812826d3731d)
+
+running 7 tests
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... FAILED
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... FAILED
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... FAILED
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... FAILED
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... FAILED
+
+failures:
+
+---- a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change stdout ----
+
+thread 'a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change' (9908427) panicked at crates/model/tests/trim_meetings.rs:230:9:
+no Tangent removed: Trimmed Circle 1 between Line 2 and Line 1. Removed Diameter 1 = 40 mm (it named the piece the trim removed); Tangent: Line 1, Circle 1 (it named the piece the trim removed); Tangent: Line 1, Circle 2 (it named the piece the trim removed); Tangent: Line 2, Circle 1 (it named the piece the trim removed); Tangent: Line 2, Circle 2 (it named the piece the trim removed).
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change stdout ----
+
+thread 'a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change' (9908428) panicked at crates/model/tests/trim_meetings.rs:230:9:
+no Tangent removed: Trimmed Circle 1 between Line 2 and Line 1. Removed Diameter 1 = 12 mm (it named the piece the trim removed); Tangent: Line 1, Circle 1 (it named the piece the trim removed); Tangent: Line 1, Circle 2 (it named the piece the trim removed); Tangent: Line 2, Circle 1 (it named the piece the trim removed); Tangent: Line 2, Circle 2 (it named the piece the trim removed).
+
+---- the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent stdout ----
+
+thread 'the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent' (9908430) panicked at crates/model/tests/trim_meetings.rs:138:5:
+assertion `left == right` failed
+  left: "Trimmed Circle 1 between Line 2 and Line 1. Removed Diameter 1 = 30 mm (it named the piece the trim removed); Point on: Point 3, Circle 1 (Point 3 is now an end of the piece it lay on, which holds it there); Point on: Point 5, Circle 1 (Point 5 is now an end of the piece it lay on, which holds it there); Tangent: Line 1, Circle 1 (it named the piece the trim removed); Tangent: Line 2, Circle 1 (it named the piece the trim removed)."
+ right: "Trimmed Circle 1 between Line 2 and Line 1. Removed Point on: Point 3, Circle 1 (Point 3 is now an end of the piece it lay on, which holds it there); Point on: Point 5, Circle 1 (Point 5 is now an end of the piece it lay on, which holds it there)."
+
+---- trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left stdout ----
+
+thread 'trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left' (9908432) panicked at crates/model/tests/trim_meetings/trim_table.rs:392:13:
+Circle by Line: Trimmed Circle 1 between Line 2 and Line 1. Removed Tangent: Line 3, Circle 1 (it named the piece the trim removed); Diameter 1 = 20 mm (it named the piece the trim removed).
+
+---- trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true stdout ----
+
+thread 'trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true' (9908433) panicked at crates/model/tests/trim_meetings/trim_table.rs:357:5:
+86 of 127 cells failed:
+Line [Crossing, Touch] by Circle: 1 Tangent before, 0 after: Trimmed Line 1 between Circle 1 and Circle 2. Removed Tangent: Circle 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Crossing, Touch] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, Crossing] by Circle: 1 Tangent before, 0 after: Trimmed Line 1 between Circle 1 and Circle 2. Removed Tangent: Circle 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, Crossing] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, Touch] by Circle: 2 Tangent before, 0 after: Trimmed Line 1 between Circle 1 and Circle 2. Removed Tangent: Circle 1, Line 1 (it named the piece the trim removed); Tangent: Circle 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, Touch] by Arc: 2 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Tangent: Arc 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, EndOn] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Point on: Point 6, Line 1 (Point 6 is now an end of the piece it lay on, which holds it there); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, OwnEnd] by Circle: 1 Tangent before, 0 after: Trimmed Line 1 between Circle 1 and its end. Removed Tangent: Circle 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, OwnEnd] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and its end. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [Touch, SharedEnd] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [EndOn, Touch] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Point on: Point 3, Line 1 (Point 3 is now an end of the piece it lay on, which holds it there); Tangent: Arc 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [OwnEnd, Touch] by Circle: 1 Tangent before, 0 after: Trimmed Line 1 between its end and Circle 1. Removed Tangent: Circle 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [OwnEnd, Touch] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between its end and Arc 1. Removed Tangent: Arc 1, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Line [SharedEnd, Touch] by Arc: 1 Tangent before, 0 after: Trimmed Line 1 between Arc 1 and Arc 2. Removed Tangent: Arc 2, Line 1 (it named the piece the trim removed); Length 1 = 40 mm (the length of Line 1, which was cut).
+Circle [Crossing, Crossing] by Line: the diameter did not stay a diameter
+Circle [Crossing, Crossing] by Circle: the diameter did not stay a diameter
+Circle [Crossing, Crossing] by Arc: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Line: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Circle: the diameter did not stay a diameter
+Circle [Crossing, Touch] by Arc: the diameter did not stay a diameter
+Circle [Crossing, EndOn] by Line: the diameter did not stay a diameter
+Circle [Crossing, EndOn] by Arc: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Line: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Circle: the diameter did not stay a diameter
+Circle [Touch, Crossing] by Arc: the diameter did not stay a diameter
+Circle [Touch, Touch] by Line: the diameter did not stay a diameter
+Circle [Touch, Touch] by Circle: the diameter did not stay a diameter
+Circle [Touch, Touch] by Arc: the diameter did not stay a diameter
+Circle [Touch, EndOn] by Line: the diameter did not stay a diameter
+Circle [Touch, EndOn] by Arc: the diameter did not stay a diameter
+Circle [EndOn, Crossing] by Line: the diameter did not stay a diameter
+Circle [EndOn, Crossing] by Arc: the diameter did not stay a diameter
+Circle [EndOn, Touch] by Line: the diameter did not stay a diameter
+Circle [EndOn, Touch] by Arc: the diameter did not stay a diameter
+Circle [EndOn, EndOn] by Line: the diameter did not stay a diameter
+Circle [EndOn, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Line: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Circle: the diameter did not stay a diameter
+Arc [Crossing, Crossing] by Arc: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Line: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Circle: the diameter did not stay a diameter
+Arc [Crossing, Touch] by Arc: the diameter did not stay a diameter
+Arc [Crossing, EndOn] by Line: the diameter did not stay a diameter
+Arc [Crossing, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Circle: the diameter did not stay a diameter
+Arc [Crossing, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [Crossing, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [Crossing, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Line: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Circle: the diameter did not stay a diameter
+Arc [Touch, Crossing] by Arc: the diameter did not stay a diameter
+Arc [Touch, Touch] by Line: the diameter did not stay a diameter
+Arc [Touch, Touch] by Circle: the diameter did not stay a diameter
+Arc [Touch, Touch] by Arc: the diameter did not stay a diameter
+Arc [Touch, EndOn] by Line: the diameter did not stay a diameter
+Arc [Touch, EndOn] by Arc: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Circle: the diameter did not stay a diameter
+Arc [Touch, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [Touch, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [Touch, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [EndOn, Crossing] by Line: the diameter did not stay a diameter
+Arc [EndOn, Crossing] by Arc: the diameter did not stay a diameter
+Arc [EndOn, Touch] by Line: the diameter did not stay a diameter
+Arc [EndOn, Touch] by Arc: the diameter did not stay a diameter
+Arc [EndOn, EndOn] by Line: the diameter did not stay a diameter
+Arc [EndOn, EndOn] by Arc: the diameter did not stay a diameter
+Arc [EndOn, OwnEnd] by Line: the diameter did not stay a diameter
+Arc [EndOn, OwnEnd] by Arc: the diameter did not stay a diameter
+Arc [EndOn, SharedEnd] by Line: the diameter did not stay a diameter
+Arc [EndOn, SharedEnd] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Circle: the diameter did not stay a diameter
+Arc [OwnEnd, Crossing] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Circle: the diameter did not stay a diameter
+Arc [OwnEnd, Touch] by Arc: the diameter did not stay a diameter
+Arc [OwnEnd, EndOn] by Line: the diameter did not stay a diameter
+Arc [OwnEnd, EndOn] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, Crossing] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, Crossing] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, Touch] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, Touch] by Arc: the diameter did not stay a diameter
+Arc [SharedEnd, EndOn] by Line: the diameter did not stay a diameter
+Arc [SharedEnd, EndOn] by Arc: the diameter did not stay a diameter
+
+
+failures:
+    a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change
+    a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change
+    the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent
+    trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left
+    trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true
+
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`
+error: 2 targets failed:
+    `-p solid-model --test sketch_more`
+    `-p solid-model --test trim_meetings`

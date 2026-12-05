@@ -1,0 +1,87 @@
+old items 213, new items 215
+
+== items only in OLD ==
+--- view.rs:1692 in [impl Widget for SolidViewport {]
+/// One node for the whole view, so that scripts and assistive tools find its rectangle.
+fn semantics(&self, _cx: &Cx, node: &mut a11y_tree::Node) {
+node.role = a11y_tree::Role::Canvas;
+makepad_widgets::makepad_platform::a11y::set_string(&mut node.name, "3D view");
+}
+
+
+== items only in NEW ==
+--- view.rs:38 in []
+macro_rules! viewport_semantics {
+() => {
+/// One node for the whole view, so that scripts and assistive tools find its rectangle.
+fn semantics(&self, _cx: &Cx, node: &mut a11y_tree::Node) {
+node.role = a11y_tree::Role::Canvas;
+makepad_widgets::makepad_platform::a11y::set_string(&mut node.name, "3D view");
+}
+};
+}
+
+--- view.rs:66 in []
+include!("view/shaders.rs");
+
+--- view/events.rs:72 in [impl Widget for SolidViewport {]
+viewport_semantics!();
+
+
+== container headers OLD ==
+  view.rs:345 []  || impl DrawSolidBody { {HEADER}
+  view.rs:376 []  || impl DrawSolidEdge { {HEADER}
+  view.rs:546 []  || impl ScriptHook for SolidViewport { {HEADER}
+  view.rs:731 []  || impl OrbitCamera { {HEADER}
+  view.rs:785 []  || impl SceneBody { {HEADER}
+  view.rs:802 []  || impl State { {HEADER}
+  view.rs:1345 []  || impl SolidViewport { {HEADER}
+  view.rs:1668 []  || impl Widget for SolidViewport { {HEADER}
+  view.rs:1842 []  || impl SolidViewportRef { {HEADER}
+  view.rs:2017 [] #[cfg(test)] || mod tests { {HEADER}
+  view/picking.rs:11 []  || impl Bounds { {HEADER}
+  view/picking.rs:65 []  || impl Tree { {HEADER}
+  view/picking.rs:139 []  || impl Picking { {HEADER}
+  view/picking.rs:184 [] #[cfg(test)] || mod counts { {HEADER}
+  view/sketch.rs:20 []  || impl SketchProjection { {HEADER}
+  view/sketch.rs:118 []  || impl SketchPlane { {HEADER}
+  view/sketch.rs:136 []  || impl SketchLook { {HEADER}
+  view/sketch.rs:185 []  || impl SceneSketch { {HEADER}
+  view/sketch.rs:223 []  || impl SolidViewportRef { {HEADER}
+  view/sketch.rs:250 []  || impl State { {HEADER}
+  view/sketch.rs:431 []  || impl State { {HEADER}
+
+== container headers NEW ==
+  view.rs:141 []  || impl SolidViewport { {HEADER}
+  view/picking.rs:11 []  || impl Bounds { {HEADER}
+  view/picking.rs:65 []  || impl Tree { {HEADER}
+  view/picking.rs:139 []  || impl Picking { {HEADER}
+  view/picking.rs:184 [] #[cfg(test)] || mod counts { {HEADER}
+  view/picking.rs:203 []  || impl State { {HEADER}
+  view/sketch.rs:20 []  || impl SketchProjection { {HEADER}
+  view/sketch.rs:118 []  || impl SketchPlane { {HEADER}
+  view/sketch.rs:136 []  || impl SketchLook { {HEADER}
+  view/sketch.rs:185 []  || impl SceneSketch { {HEADER}
+  view/sketch.rs:223 []  || impl SolidViewportRef { {HEADER}
+  view/sketch.rs:250 []  || impl State { {HEADER}
+  view/sketch.rs:431 []  || impl State { {HEADER}
+  view/sketch.rs:471 []  || impl SolidViewport { {HEADER}
+  view/camera.rs:24 []  || impl OrbitCamera { {HEADER}
+  view/camera.rs:45 []  || impl State { {HEADER}
+  view/camera.rs:123 []  || impl SolidViewport { {HEADER}
+  view/camera.rs:138 [] #[cfg(test)] || mod tests { {HEADER}
+  view/drag.rs:60 []  || impl State { {HEADER}
+  view/drag.rs:431 []  || impl SolidViewport { {HEADER}
+  view/drag.rs:463 [] #[cfg(test)] || mod tests { {HEADER}
+  view/draw.rs:3 []  || impl DrawSolidBody { {HEADER}
+  view/draw.rs:13 []  || impl DrawSolidEdge { {HEADER}
+  view/draw.rs:179 []  || impl SolidViewport { {HEADER}
+  view/events.rs:47 []  || impl Widget for SolidViewport { {HEADER}
+  view/reference.rs:3 []  || impl SolidViewportRef { {HEADER}
+  view/scene.rs:34 []  || impl SceneBody { {HEADER}
+  view/scene.rs:51 []  || impl SolidViewport { {HEADER}
+  view/scene.rs:99 [] #[cfg(test)] || mod tests { {HEADER}
+  view/script.rs:5 []  || impl ScriptHook for SolidViewport { {HEADER}
+  view/selection.rs:25 []  || impl State { {HEADER}
+  view/selection.rs:61 []  || impl SolidViewport { {HEADER}
+  view/selection.rs:79 [] #[cfg(test)] || mod tests { {HEADER}

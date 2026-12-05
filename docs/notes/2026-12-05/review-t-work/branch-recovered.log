@@ -1,0 +1,19 @@
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.00s
+     Running tests/review_recovered.rs (target/release/build/solid-model/b78dee021ebe2c59/out/review_recovered-b78dee021ebe2c59)
+
+running 1 test
+088-14.txt V 3.52799999999763895e4 true None omitted [7, 9, 14]
+083-14.txt V 2.41314198937443616e4 true None omitted [14]
+077-14.txt V 3.49407079934125504e4 true None omitted [7, 14]
+076-14.txt V 3.49407079934125504e4 true None omitted [7, 14]
+075-14.txt V 3.52799999999763895e4 true None omitted [7, 9, 14]
+072-14.txt V 3.16618413188125342e4 true None omitted [14]
+070-14.txt V 3.16618413188125342e4 true None omitted [14]
+069-14.txt V 2.41314198937443616e4 true None omitted [14]
+002-15.txt V 5.07749775781698409e4 true None omitted [15]
+test every_available_visible_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.76s
+

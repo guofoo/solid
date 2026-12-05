@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.15s
+     Running tests/review_recovered.rs (target/release/build/solid-model/b78dee021ebe2c59/out/review_recovered-b78dee021ebe2c59)
+
+running 1 test
+048-14.txt V 5.66399999999290594e4 true None omitted [7, 9, 14]
+046-14.txt V 5.66399999999290594e4 true None omitted [7, 9, 14]
+015-3.txt V 2.40000000000000000e4 true None omitted [3]
+test every_available_visible_fallback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+

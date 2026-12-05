@@ -1,0 +1,15 @@
+#1cc static_text "Tangent added. Sketch 1 has 4 degrees of freedom left. Point 3 can still move. Click a line or a round curve for the Tangent relation." 11,789 790x22
+#131 static_text "Under-constrained: 4 degrees of freedom. The outline is open at 4 points" 1083,259 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,668 217x38
+#1cc static_text "Tangent added. Sketch 1 has 3 degrees of freedom left. Point 3 can still move. Click a line or a round curve for the Tangent relation." 11,789 790x22
+#131 static_text "Under-constrained: 3 degrees of freedom. The outline is open at 4 points" 1083,259 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,696 217x38
+#1cc static_text "Tangent added. Sketch 1 has 2 degrees of freedom left. Point 3 can still move. Click a line or a round curve for the Tangent relation." 11,789 790x22
+#131 static_text "Under-constrained: 2 degrees of freedom. The outline is open at 4 points" 1083,259 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,724 217x38
+#1cc static_text "Tangent added. Sketch 1 has 1 degree of freedom left. Point 3 can still move. Click a line or a round curve for the Tangent relation." 11,789 784x22
+#131 static_text "Under-constrained: 1 degree of freedom. The outline is open at 4 points" 1083,259 224x60
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,752 217x27
+#1cc static_text "Dimension added. Sketch 1 is fully constrained" 11,789 287x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "2 closed outlines, area 1021.018 mm2" 1083,741 217x38

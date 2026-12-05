@@ -1,0 +1,383 @@
+old normalised lines 2645, new 2678
+
+== lines only in OLD (multiset) ==
+
+== lines only in NEW (multiset) ==
+  view.rs:38: macro_rules! viewport_semantics {
+  view.rs:39: () => {
+  view.rs:44: }
+  view.rs:45: };
+  view.rs:46: }
+  view.rs:66: include!("view/shaders.rs");
+  view.rs:83: }
+  view.rs:104: }
+  view.rs:139: }
+  view.rs:141: impl SolidViewport {
+  view.rs:170: }
+  view.rs:171: }
+  view.rs:179: }
+  view.rs:190: }
+  view.rs:191: }
+  view.rs:192: }
+  view.rs:209: }
+  view.rs:213: }
+  view/picking.rs:183: #[cfg(test)]
+  view/picking.rs:203: impl State {
+  view/picking.rs:237: #[cfg(test)]
+  view/picking.rs:253: #[cfg(test)]
+  view/sketch.rs:250: impl State {
+  view/sketch.rs:431: impl State {
+  view/sketch.rs:471: impl SolidViewport {
+  view/camera.rs:123: impl SolidViewport {
+  view/camera.rs:138: mod tests {
+  view/drag.rs:431: impl SolidViewport {
+  view/drag.rs:463: mod tests {
+  view/draw.rs:179: impl SolidViewport {
+  view/events.rs:72: viewport_semantics!();
+  view/scene.rs:51: impl SolidViewport {
+  view/scene.rs:99: mod tests {
+
+== runs: 99 (new file:lines <- old file:lines, count) ==
+  view.rs:1-12 <- view.rs:1-12 (12)
+  view.rs:40-44 <- view.rs:1692-1696 (5)
+  view.rs:45-46 <- view.rs:959-960 (2)
+  view.rs:68-83 <- view.rs:328-343 (16)
+  view.rs:85-104 <- view.rs:355-374 (20)
+  view.rs:106-139 <- view.rs:491-524 (34)
+  view.rs:141-141 <- view.rs:1345-1345 (1)
+  view.rs:142-288 <- view.rs:1486-1632 (143)
+  view.rs:289-289 <- view.rs:37-37 (1)
+  view/picking.rs:1-193 <- view/picking.rs:1-193 (171)
+  view/picking.rs:195-201 <- view.rs:477-483 (7)
+  view/picking.rs:203-203 <- view.rs:802-802 (1)
+  view/picking.rs:204-265 <- view.rs:886-947 (60)
+  view/picking.rs:266-266 <- view.rs:41-41 (1)
+  view/sketch.rs:3-468 <- view/sketch.rs:3-468 (419)
+  view/sketch.rs:472-509 <- view.rs:1346-1383 (33)
+  view/sketch.rs:510-510 <- view.rs:82-82 (1)
+  view/camera.rs:3-6 <- view.rs:33-36 (4)
+  view/camera.rs:7-7 <- view.rs:83-83 (1)
+  view/camera.rs:9-10 <- view.rs:39-40 (2)
+  view/camera.rs:11-43 <- view.rs:718-750 (30)
+  view/camera.rs:46-107 <- view.rs:803-864 (55)
+  view/camera.rs:109-120 <- view.rs:1116-1127 (12)
+  view/camera.rs:121-121 <- view.rs:100-100 (1)
+  view/camera.rs:124-134 <- view.rs:1474-1484 (10)
+  view/camera.rs:135-141 <- view.rs:2014-2020 (4)
+  view/camera.rs:142-162 <- view.rs:2085-2105 (20)
+  view/camera.rs:163-193 <- view.rs:2147-2177 (30)
+  view/camera.rs:194-194 <- view.rs:110-110 (1)
+  view/drag.rs:3-10 <- view.rs:275-282 (8)
+  view/drag.rs:13-39 <- view.rs:392-418 (26)
+  view/drag.rs:41-51 <- view.rs:528-538 (10)
+  view/drag.rs:53-54 <- view.rs:543-544 (2)
+  view/drag.rs:56-58 <- view.rs:767-769 (3)
+  view/drag.rs:61-79 <- view.rs:866-884 (19)
+  view/drag.rs:81-213 <- view.rs:982-1114 (128)
+  view/drag.rs:215-429 <- view.rs:1129-1343 (211)
+  view/drag.rs:432-459 <- view.rs:1445-1472 (26)
+  view/drag.rs:460-460 <- view.rs:114-114 (1)
+  view/drag.rs:466-475 <- view.rs:2075-2084 (9)
+  view/drag.rs:476-516 <- view.rs:2106-2146 (37)
+  view/drag.rs:517-548 <- view.rs:2197-2228 (30)
+  view/draw.rs:3-11 <- view.rs:345-353 (9)
+  view/draw.rs:13-21 <- view.rs:376-384 (9)
+  view/draw.rs:23-23 <- view.rs:526-526 (1)
+  view/draw.rs:25-27 <- view.rs:539-541 (3)
+  view/draw.rs:29-161 <- view.rs:585-717 (123)
+  view/draw.rs:162-162 <- view.rs:115-115 (1)
+  view/draw.rs:164-177 <- view.rs:752-765 (13)
+  view/draw.rs:180-212 <- view.rs:1634-1666 (33)
+  view/events.rs:3-45 <- view.rs:284-326 (43)
+  view/events.rs:47-69 <- view.rs:1668-1690 (22)
+  view/events.rs:74-216 <- view.rs:1698-1840 (140)
+  view/reference.rs:3-174 <- view.rs:1842-2013 (144)
+  view/reference.rs:175-175 <- view.rs:156-156 (1)
+  view/scene.rs:3-26 <- view.rs:250-273 (23)
+  view/scene.rs:28-32 <- view.rs:386-390 (5)
+  view/scene.rs:34-49 <- view.rs:785-800 (15)
+  view/scene.rs:52-95 <- view.rs:1385-1428 (43)
+  view/scene.rs:96-96 <- view.rs:161-161 (1)
+  view/scene.rs:102-117 <- view.rs:2179-2194 (16)
+  view/scene.rs:118-118 <- view.rs:183-183 (1)
+  view/script.rs:5-42 <- view.rs:546-583 (37)
+  view/selection.rs:3-3 <- view.rs:527-527 (1)
+  view/selection.rs:5-9 <- view.rs:485-489 (5)
+  view/selection.rs:11-23 <- view.rs:771-783 (13)
+  view/selection.rs:26-35 <- view.rs:949-958 (9)
+  view/selection.rs:36-37 <- view.rs:968-969 (2)
+  view/selection.rs:38-44 <- view.rs:961-967 (7)
+  view/selection.rs:46-46 <- view.rs:192-192 (1)
+  view/selection.rs:47-57 <- view.rs:970-980 (10)
+  view/selection.rs:59-59 <- view.rs:202-202 (1)
+  view/selection.rs:62-75 <- view.rs:1430-1443 (13)
+  view/selection.rs:76-76 <- view.rs:206-206 (1)
+  view/selection.rs:82-82 <- view.rs:2058-2058 (1)
+  view/selection.rs:83-118 <- view.rs:2021-2056 (35)
+  view/selection.rs:120-120 <- view.rs:2196-2196 (1)
+  view/selection.rs:121-135 <- view.rs:2059-2073 (15)
+  view/selection.rs:136-136 <- view.rs:207-207 (1)
+  view/shaders.rs:1-39 <- view.rs:43-81 (37)
+  view/shaders.rs:40-41 <- view.rs:230-231 (2)
+  view/shaders.rs:43-57 <- view.rs:85-99 (15)
+  view/shaders.rs:58-58 <- view.rs:235-235 (1)
+  view/shaders.rs:59-67 <- view.rs:101-109 (9)
+  view/shaders.rs:68-68 <- view.rs:245-245 (1)
+  view/shaders.rs:70-71 <- view.rs:112-113 (2)
+  view/shaders.rs:72-73 <- view.rs:246-247 (2)
+  view/shaders.rs:75-113 <- view.rs:117-155 (37)
+  view/shaders.rs:114-114 <- view.rs:248-248 (1)
+  view/shaders.rs:115-118 <- view.rs:157-160 (4)
+  view/shaders.rs:119-119 <- view.rs:475-475 (1)
+  view/shaders.rs:120-140 <- view.rs:162-182 (21)
+  view/shaders.rs:142-149 <- view.rs:184-191 (8)
+  view/shaders.rs:152-159 <- view.rs:194-201 (8)
+  view/shaders.rs:162-163 <- view.rs:204-205 (2)
+  view/shaders.rs:167-187 <- view.rs:209-229 (21)
+  view/shaders.rs:190-192 <- view.rs:232-234 (3)
+  view/shaders.rs:194-202 <- view.rs:236-244 (9)
+  view/state.rs:3-57 <- view.rs:420-474 (55)
+
+== new lines not covered by any run ==
+  view.rs:38: macro_rules! viewport_semantics {
+  view.rs:39: () => {
+  view.rs:66: include!("view/shaders.rs");
+  view/sketch.rs:471: impl SolidViewport {
+  view/camera.rs:45: impl State {
+  view/camera.rs:123: impl SolidViewport {
+  view/drag.rs:60: impl State {
+  view/drag.rs:431: impl SolidViewport {
+  view/drag.rs:462: #[cfg(test)]
+  view/drag.rs:463: mod tests {
+  view/draw.rs:179: impl SolidViewport {
+  view/events.rs:72: viewport_semantics!();
+  view/scene.rs:51: impl SolidViewport {
+  view/scene.rs:98: #[cfg(test)]
+  view/scene.rs:99: mod tests {
+  view/selection.rs:25: impl State {
+  view/selection.rs:45: };
+  view/selection.rs:61: impl SolidViewport {
+  view/selection.rs:78: #[cfg(test)]
+  view/selection.rs:79: mod tests {
+  view/shaders.rs:141: }
+  view/shaders.rs:150: }
+  view/shaders.rs:160: }
+  view/shaders.rs:164: }
+  view/shaders.rs:165: }
+  view/shaders.rs:188: }
+  view/shaders.rs:189: }
+  view/shaders.rs:193: }
+  view/shaders.rs:203: }
+  view/shaders.rs:204: }
+  view/shaders.rs:205: }
+  view/shaders.rs:206: }
+  view/state.rs:58: }
+
+== old lines not used by any run ==
+
+== use/mod lines OLD ==
+  view.rs:14: mod labels;
+  view.rs:15: pub use labels::{LabelLook, SceneLabel};
+  view.rs:16: mod section;
+  view.rs:17: pub use section::{Display, Section};
+  view.rs:18: mod replacement;
+  view.rs:19: pub use replacement::PreparedBody;
+  view.rs:20: mod parts;
+  view.rs:21: mod picking;
+  view.rs:22: pub use parts::{Part, PartHit};
+  view.rs:23: use parts::PartOverlay;
+  view.rs:24: mod sketch;
+  view.rs:25: pub use sketch::{SceneSketch, SketchLook, SketchPlane, SketchProjection, Snap};
+  view.rs:26: use sketch::{DragPoint, SketchMode, ShownSketch};
+  view.rs:28: use crate::camera::{OrbitCamera, StandardView};
+  view.rs:29: use crate::math::*;
+  view.rs:30: use makepad_widgets::*;
+  view.rs:31: use std::sync::Arc;
+  view.rs:2018: use super::*;
+  view/picking.rs:2: use super::*;
+  view/picking.rs:3: use std::ops::Range;
+  view/picking.rs:185: use std::cell::Cell;
+  view/sketch.rs:1: use super::*;
+  view/sketch.rs:469: mod tests;
+
+== use/mod lines NEW ==
+  view.rs:14: mod labels;
+  view.rs:15: pub use labels::{LabelLook, SceneLabel};
+  view.rs:16: mod section;
+  view.rs:17: pub use section::{Display, Section};
+  view.rs:18: mod replacement;
+  view.rs:19: pub use replacement::PreparedBody;
+  view.rs:20: mod parts;
+  view.rs:21: mod picking;
+  view.rs:22: pub use parts::{Part, PartHit};
+  view.rs:23: use parts::PartOverlay;
+  view.rs:24: use picking::SurfaceHit;
+  view.rs:25: mod sketch;
+  view.rs:26: pub use sketch::{SceneSketch, SketchLook, SketchPlane, SketchProjection, Snap};
+  view.rs:27: use sketch::{DragPoint, SketchMode, ShownSketch};
+  view.rs:29: mod camera;
+  view.rs:30: use camera::{window_ray, window_xy};
+  view.rs:31: mod drag;
+  view.rs:32: pub use drag::Tool;
+  view.rs:33: use drag::{Drag, Handle, HandleLayer, HANDLE_DEPTH_SCALE, HANDLE_LAYERS, HANDLE_REACH};
+  view.rs:34: mod draw;
+  view.rs:35: use draw::{
+  view.rs:36: arrow_matrix, face_buffers, line_buffers, line_geometry, upload_buffers, Buffers, AXIS_COLORS, OUTLINE_DEPTH,
+  view.rs:37: };
+  view.rs:48: mod events;
+  view.rs:49: pub use events::ViewportAction;
+  view.rs:50: mod reference;
+  view.rs:51: mod scene;
+  view.rs:52: pub use scene::{MeshData, SceneBody};
+  view.rs:53: use scene::Shown;
+  view.rs:54: mod script;
+  view.rs:55: mod selection;
+  view.rs:56: pub use selection::selection_pivot;
+  view.rs:57: use selection::BodyStyle;
+  view.rs:58: mod state;
+  view.rs:59: use state::State;
+  view.rs:61: use crate::camera::{OrbitCamera, StandardView};
+  view.rs:62: use crate::math::*;
+  view.rs:63: use makepad_widgets::*;
+  view.rs:64: use std::sync::Arc;
+  view/picking.rs:2: use super::*;
+  view/picking.rs:3: use std::ops::Range;
+  view/picking.rs:185: use std::cell::Cell;
+  view/sketch.rs:1: use super::*;
+  view/sketch.rs:469: mod tests;
+  view/camera.rs:1: use super::*;
+  view/camera.rs:139: use super::*;
+  view/drag.rs:1: use super::*;
+  view/drag.rs:464: use super::*;
+  view/draw.rs:1: use super::*;
+  view/events.rs:1: use super::*;
+  view/reference.rs:1: use super::*;
+  view/scene.rs:1: use super::*;
+  view/scene.rs:100: use super::*;
+  view/script.rs:1: use super::*;
+  view/script.rs:3: use super::draw::{arrow_mesh, face_geometry, grid_lines, ring_mesh};
+  view/selection.rs:1: use super::*;
+  view/selection.rs:80: use super::*;
+  view/state.rs:1: use super::*;
+
+== visibility changes (new visible line vs old) ==
+  view/picking.rs:196: pub(super)  [old: private]  struct SurfaceHit<'a> {
+  view/picking.rs:197: pub(super)  [old: private]  body: &'a SceneBody,
+  view/picking.rs:199: pub(super)  [old: private]  triangle: Option<usize>,
+  view/picking.rs:200: pub(super)  [old: private]  distance: f64,
+  view/picking.rs:205: pub(super)  [old: private]  fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
+  view/picking.rs:209: pub(super)  [old: private]  fn surface(&self, o: V3, d: V3) -> Option<SurfaceHit<'_>> {
+  view/picking.rs:221: pub(super)  [old: private]  fn visit_surfaces<'a>(&'a self, o: V3, d: V3, both_sides: bool, mut visit: impl FnMut(SurfaceHit<'a>) -> f64) 
+  view/camera.rs:3: pub(super)  [old: private]  fn window_ray(camera: &OrbitCamera, rect: Rect, aspect: f64, abs: Vec2d) -> (V3, V3) {
+  view/camera.rs:9: pub(super)  [old: private]  fn window_xy(rect: Rect, ndc: [f64; 2]) -> [f64; 2] {
+  view/camera.rs:27: pub(super)  [old: private]  fn model_matrix(&self, matrix: &M34) -> Mat4f {
+  view/camera.rs:35: pub(super)  [old: private]  fn view_matrix(&self) -> Mat4f {
+  view/camera.rs:46: pub(super)  [old: private]  fn take_clipped_additions(&mut self) -> bool {
+  view/camera.rs:58: pub(super)  [old: private]  fn should_frame_layout(&self, clipped: bool, bodies: bool) -> bool {
+  view/camera.rs:62: pub(super)  [old: private]  fn reset_camera(&mut self, frame_bodies: bool) {
+  view/camera.rs:76: pub(super)  [old: private]  fn toggle_perspective(&mut self) -> bool {
+  view/camera.rs:90: pub(super)  [old: private]  fn aspect(&self) -> f64 {
+  view/camera.rs:95: pub(super)  [old: private]  fn ray_at(&self, abs: Vec2d) -> (V3, V3) {
+  view/camera.rs:100: pub(super)  [old: private]  fn to_window(&self, p: V3) -> Option<[f64; 2]> {
+  view/camera.rs:105: pub(super)  [old: private]  fn window_xy(&self, ndc: [f64; 2]) -> [f64; 2] {
+  view/camera.rs:109: pub(super)  [old: private]  fn zoom_at_pointer(&mut self, factor: f64, at: Vec2d) {
+  view/drag.rs:15: pub(super)  [old: private]  enum Handle {
+  view/drag.rs:22: pub(super)  [old: private]  enum Drag {
+  view/drag.rs:41: pub(super)  [old: private]  const HANDLE_DEPTH_SCALE: f32 = 0.06;
+  view/drag.rs:44: pub(super)  [old: private]  enum HandleLayer { Section, Object }
+  view/drag.rs:45: pub(super)  [old: private]  const HANDLE_LAYERS: [HandleLayer; 2] = [HandleLayer::Section, HandleLayer::Object];
+  view/drag.rs:49: pub(super)  [old: private]  const HANDLE_REACH: f64 = 9.0;
+  view/drag.rs:61: pub(super)  [old: private]  fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
+  view/drag.rs:82: pub(super)  [old: private]  fn handle_size(&self, pivot: V3) -> f64 {
+  view/drag.rs:87: pub(super)  [old: private]  fn handle_visible(&self, handle: Handle, pivot: V3, size: f64) -> bool {
+  view/drag.rs:116: pub(super)  [old: private]  fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
+  view/drag.rs:125: pub(super)  [old: private]  fn handle_at_pivot(&self, abs: Vec2d, pivot: V3) -> Option<Handle> {
+  view/drag.rs:175: pub(super)  [old: private]  fn drag_from_press(&self, abs_start: Vec2d, body: Option<u64>, handle: Option<Handle>, pan: bool) -> Drag {
+  view/drag.rs:215: pub(super)  [old: private]  fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
+  view/drag.rs:222: pub(super)  [old: private]  fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
+  view/drag.rs:246: pub(super)  [old: private]  fn pointer_move(&mut self, start: Vec2d, abs: Vec2d, free: bool, emit: &mut impl FnMut(ViewportAction)) {
+  view/drag.rs:272: pub(super)  [old: private]  fn pointer_up(&mut self, start: Vec2d, abs: Vec2d, free: bool, is_over: bool, emit: &mut impl FnMut(ViewportAc
+  view/drag.rs:432: pub(super)  [old: private]  fn end_press(&mut self, cx: &mut Cx) {
+  view/draw.rs:4: pub(super)  [old: private]  fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+  view/draw.rs:14: pub(super)  [old: private]  fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+  view/draw.rs:23: pub(super)  [old: private]  const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
+  view/draw.rs:27: pub(super)  [old: private]  const OUTLINE_DEPTH: f32 = 1.0 - 2.0 * f32::EPSILON;
+  view/draw.rs:32: pub(super)  [old: private]  fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
+  view/draw.rs:36: pub(super)  [old: private]  type Buffers = (Vec<u32>, Vec<f32>);
+  view/draw.rs:38: pub(super)  [old: private]  fn face_buffers(mesh: &MeshData) -> Buffers {
+  view/draw.rs:46: pub(super)  [old: private]  fn upload_buffers(cx: &mut Cx, (indices, vertices): Buffers) -> Geometry {
+  view/draw.rs:53: pub(super)  [old: private]  fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
+  view/draw.rs:60: pub(super)  [old: private]  fn line_buffers(segments: &[[[f32; 3]; 2]]) -> (Vec<u32>, Vec<f32>) {
+  view/draw.rs:75: pub(super)  [old: private]  fn grid_lines(step: f32, extent: f32, major: bool) -> Vec<[[f32; 3]; 2]> {
+  view/draw.rs:100: pub(super)  [old: private]  fn arrow_mesh() -> MeshData {
+  view/draw.rs:138: pub(super)  [old: private]  fn ring_mesh() -> MeshData {
+  view/draw.rs:170: pub(super)  [old: private]  fn arrow_matrix(y: V3, pivot: V3, size: f64) -> M34 {
+  view/draw.rs:180: pub(super)  [old: private]  fn draw_object_handles(&mut self, cx: &mut Cx2d, depth_band: f32) {
+  view/scene.rs:29: pub(super)  [old: private]  struct Shown {
+  view/scene.rs:30: pub(super)  [old: private]  body: SceneBody,
+  view/scene.rs:31: pub(super)  [old: private]  render: Arc<replacement::RenderMesh>,
+  view/scene.rs:35: pub(super)  [old: private]  fn corners(&self) -> impl Iterator<Item = V3> + '_ {
+  view/scene.rs:44: pub(super)  [old: private]  fn wholly_inside(&self, cam: &OrbitCamera, aspect: f64) -> bool {
+  view/scene.rs:58: pub(super)  [old: private]  fn publish_scene(&mut self, cx: &mut Cx) {
+  view/selection.rs:5: pub(super)  [old: private]  struct BodyStyle {
+  view/selection.rs:6: pub(super)  [old: private]  tint: Vec4f,
+  view/selection.rs:7: pub(super)  [old: private]  edge: Vec4f,
+  view/selection.rs:8: pub(super)  [old: private]  width: f32,
+  view/selection.rs:30: pub(super)  [old: private]  fn body_style(&self, id: u64) -> BodyStyle {
+  view/selection.rs:55: pub(super)  [old: private]  fn pivot(&self) -> Option<V3> {
+  view/state.rs:4: pub(super)  [old: private]  struct State {
+  view/state.rs:5: pub(super)  [old: private]  camera: OrbitCamera,
+  view/state.rs:6: pub(super)  [old: private]  section: Option<Section>,
+  view/state.rs:7: pub(super)  [old: private]  section_center: Option<V3>,
+  view/state.rs:8: pub(super)  [old: private]  section_scene: Arc<[SceneBody]>,
+  view/state.rs:9: pub(super)  [old: private]  section_worker: Option<section::SectionWorker>,
+  view/state.rs:10: pub(super)  [old: private]  sections: std::collections::HashMap<u64, section::BodySection>,
+  view/state.rs:11: pub(super)  [old: private]  scene_wanted: Vec<SceneBody>,
+  view/state.rs:12: pub(super)  [old: private]  scene_reply: Option<replacement::SceneReply>,
+  view/state.rs:13: pub(super)  [old: private]  overlay_reply: Option<parts::OverlayReply>,
+  view/state.rs:14: pub(super)  [old: private]  render_cache: replacement::RenderCache,
+  view/state.rs:15: pub(super)  [old: private]  display: Display,
+  view/state.rs:16: pub(super)  [old: private]  sketch: Option<SketchMode>,
+  view/state.rs:17: pub(super)  [old: private]  sketches: Vec<ShownSketch>,
+  view/state.rs:18: pub(super)  [old: private]  labels: Vec<SceneLabel>,
+  view/state.rs:19: pub(super)  [old: private]  label_plates: Vec<(u64, Rect)>,
+  view/state.rs:20: pub(super)  [old: private]  relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
+  view/state.rs:21: pub(super)  [old: private]  point_dragging: bool,
+  view/state.rs:22: pub(super)  [old: private]  projected_sketch_picking: bool,
+  view/state.rs:23: pub(super)  [old: private]  sketch_point_picking: bool,
+  view/state.rs:24: pub(super)  [old: private]  free_placement: bool,
+  view/state.rs:25: pub(super)  [old: private]  label_picking: bool,
+  view/state.rs:26: pub(super)  [old: private]  double_press: bool,
+  view/state.rs:27: pub(super)  [old: private]  last_click_body: Option<u64>,
+  view/state.rs:28: pub(super)  [old: private]  shown: Vec<Shown>,
+  view/state.rs:29: pub(super)  [old: private]  selection: Vec<u64>,
+  view/state.rs:30: pub(super)  [old: private]  marked: Vec<u64>,
+  view/state.rs:31: pub(super)  [old: private]  hover: Option<u64>,
+  view/state.rs:32: pub(super)  [old: private]  hover_handle: Option<Handle>,
+  view/state.rs:33: pub(super)  [old: private]  part_picking: bool,
+  view/state.rs:34: pub(super)  [old: private]  face_only_picking: bool,
+  view/state.rs:35: pub(super)  [old: private]  hover_part: Option<(u64, Part)>,
+  view/state.rs:36: pub(super)  [old: private]  hover_hit: Option<PartHit>,
+  view/state.rs:37: pub(super)  [old: private]  pressed_part: Option<PartHit>,
+  view/state.rs:38: pub(super)  [old: private]  surface_picking: bool,
+  view/state.rs:39: pub(super)  [old: private]  picked_parts: Vec<(u64, Part)>,
+  view/state.rs:40: pub(super)  [old: private]  overlays: Vec<PartOverlay>,
+  view/state.rs:41: pub(super)  [old: private]  overlays_dirty: bool,
+  view/state.rs:42: pub(super)  [old: private]  hover_pointer: Option<Vec2d>,
+  view/state.rs:43: pub(super)  [old: private]  refresh_hover: bool,
+  view/state.rs:44: pub(super)  [old: private]  tool: Tool,
+  view/state.rs:45: pub(super)  [old: private]  drag: Drag,
+  view/state.rs:46: pub(super)  [old: private]  last_abs: Vec2d,
+  view/state.rs:47: pub(super)  [old: private]  rect: Rect,
+  view/state.rs:48: pub(super)  [old: private]  grid_minor: Option<Geometry>,
+  view/state.rs:49: pub(super)  [old: private]  grid_major: Option<Geometry>,
+  view/state.rs:50: pub(super)  [old: private]  axis_lines: [Option<Geometry>; 3],
+  view/state.rs:51: pub(super)  [old: private]  arrow: Option<Geometry>,
+  view/state.rs:52: pub(super)  [old: private]  ring: Option<Geometry>,
+  view/state.rs:53: pub(super)  [old: private]  added: std::collections::HashSet<u64>,
+  view/state.rs:54: pub(super)  [old: private]  fit_pending: bool,
+  view/state.rs:55: pub(super)  [old: private]  fit_sketch_on_layout: bool,
+  view/state.rs:56: pub(super)  [old: private]  point_square: Option<Geometry>,
+  view/state.rs:57: pub(super)  [old: private]  snap_cross: Option<Geometry>,
+
+== lines with visibility in OLD that have none in NEW ==

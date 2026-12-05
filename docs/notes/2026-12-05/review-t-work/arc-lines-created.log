@@ -1,0 +1,9 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.09s
+     Running tests/review_arc_line.rs (target/release/build/solid-model/59cc256eb2e3f690/out/review_arc_line-59cc256eb2e3f690)
+
+running 1 test
+test an_independently_drawn_round_end ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

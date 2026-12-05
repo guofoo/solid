@@ -1,0 +1,16 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.92s
+     Running tests/review_coarc_edit.rs (target/release/build/solid-model/ff376461478b5030/out/review_coarc_edit-ff376461478b5030)
+
+running 1 test
+7 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+WITHOUT TANGENT 8 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+manual Tango Ok(2)
+7 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+test restore_the_only_tangent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

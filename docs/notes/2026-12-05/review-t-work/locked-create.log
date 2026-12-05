@@ -1,0 +1,24 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.01s
+     Running tests/review_locked.rs (target/release/build/solid-model/3764090e555c2c11/out/review_locked-3764090e555c2c11)
+
+running 1 test
+locked-123.solid Fix1 Ok(3)
+locked-123.solid Fix2 Ok(4)
+locked-123.solid Fix3 Ok(5)
+OLD locked-123.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+locked-312.solid Fix3 Ok(3)
+locked-312.solid Fix1 Ok(4)
+locked-312.solid Fix2 Ok(5)
+OLD locked-312.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+locked-231.solid Fix2 Ok(3)
+locked-231.solid Fix3 Ok(4)
+locked-231.solid Fix1 Ok(5)
+OLD locked-231.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+test freeze_the_previous_solved_pose ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

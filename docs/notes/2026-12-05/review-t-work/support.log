@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.74s
+     Running tests/review_support.rs (target/release/build/solid-model/f373e6f2d25664b0/out/review_support-f373e6f2d25664b0)
+
+running 1 test
+BEFORE tie 1 Some("Point on: Point 4, Arc 1") points [(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0])]
+RECEIPT Trimmed Arc 1 between Line 1 and its end. Removed Point on: Point 4, Arc 1 (Point 4 lay on the piece of Arc 1 that was cut away).
+AFTER tie None, points [(1, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0]), (7, [7.0710678118654755, 7.071067811865475])]
+test distant_point_on_the_extended_circle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

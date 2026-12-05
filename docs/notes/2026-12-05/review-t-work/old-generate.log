@@ -1,0 +1,15 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 10.34s
+     Running tests/review_old.rs (target/release/build/solid-model/506b492a5c569084/out/review_old-506b492a5c569084)
+
+running 1 test
+end-on-circle Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Under, freedom: 5, free_points: [1, 2, 3], free_radii: [1], redundant: [] })
+actual-fillet Some(Solved { points: [(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0])], radii: [(5, 3.0)], state: Under, freedom: 4, free_points: [1, 2, 3, 4, 5, 6, 7], free_radii: [], redundant: [] })
+two-arc-chain Some(Solved { points: [(1, [-10.037725459944324, 0.0003291729449528743]), (2, [9.892694591827588, -0.7291924790021418]), (3, [30.1247104089032, 0.02661650172073059]), (4, [-0.04510469022120689, 0.3844257240524821]), (5, [20.065425149434738, -1.869678919716024])], radii: [(1, 10.000000000403727), (2, 10.236462099725983)], state: Under, freedom: 7, free_points: [1, 2, 3, 4, 5], free_radii: [1, 2], redundant: [] })
+test make_valid_old_sketches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

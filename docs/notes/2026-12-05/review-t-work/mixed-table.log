@@ -1,0 +1,19 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/branch/crates/model)
+warning: function `cells` is never used
+   --> crates/model/tests/review_mixed/table.rs:178:4
+    |
+178 | fn cells() -> Vec<(Kind, [Meeting; 2], Kind)> {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (test "review_mixed") generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.61s
+     Running tests/review_mixed.rs (target/release/build/solid-model/f782a68bfbf2bbc5/out/review_mixed-f782a68bfbf2bbc5)
+
+running 1 test
+mixed cutter cells 158, failures 0
+test trim_table::distinct_active_cutter_kinds ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+

@@ -191,3 +191,76 @@ pub(super) mod counts {
         pub static OVERLAY_MEMBERS: Cell<usize> = const { Cell::new(0) };
     }
 }
+
+#[derive(Clone, Copy)]
+pub(super) struct SurfaceHit<'a> {
+    pub(super) body: &'a SceneBody,
+    /// Original mesh triangle, or None for the section cap.
+    pub(super) triangle: Option<usize>,
+    pub(super) distance: f64,
+}
+
+impl State {
+    /// The nearest body a ray hits, and where.
+    pub(super) fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
+        self.surface(o, d).map(|hit| (hit.body.id, add(o, scale(d, hit.distance))))
+    }
+
+    pub(super) fn surface(&self, o: V3, d: V3) -> Option<SurfaceHit<'_>> {
+        let mut best = None;
+        self.visit_surfaces(o,d,false,|hit| {
+            let distance = hit.distance;
+            best = Some(hit);
+            distance
+        });
+        best
+    }
+
+    /// The visitor returns the farthest depth still of interest. A normal click
+    /// narrows it at each nearer surface; Select Other keeps the whole ray.
+    pub(super) fn visit_surfaces<'a>(&'a self, o: V3, d: V3, both_sides: bool, mut visit: impl FnMut(SurfaceHit<'a>) -> f64) {
+        let mut far = f64::INFINITY;
+        let forward_component = dot(d, self.camera.basis().2);
+        for shown in &self.shown {
+            let m = &shown.body.matrix;
+            let mesh = &shown.body.mesh;
+            let (lo, ld) = (to_local_point(m, o), to_local_dir(m, d));
+            let (min, max) = (mesh.min.map(f64::from), mesh.max.map(f64::from));
+            let Some(enter) = ray_box(lo, ld, min, max) else {
+                continue;
+            };
+            if enter > far {
+                continue;
+            }
+            let section = self.sections.get(&shown.body.id);
+            let candidates = shown.render.picking.triangles.query(|bounds| bounds.ray(lo, ld, far));
+            #[cfg(test)]
+            picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+            for i in candidates {
+                let tri = &mesh.indices[3 * i..3 * i + 3];
+                let p = |i: u32| mesh.positions[i as usize].map(f64::from);
+                let [a, b, c] = [tri[0], tri[1], tri[2]].map(p);
+                let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) else { continue };
+                if self.camera.draws_depth(t * forward_component)
+                    && t < far
+                    && section.is_none_or(|s| s.plane.keeps_hit([a, b, c], add(lo, scale(ld, t))))
+                {
+                    far = visit(SurfaceHit { body: &shown.body, triangle: Some(i), distance: t });
+                }
+            }
+            if let Some(section) = section {
+                let candidates = section.picking.query(|bounds| bounds.ray(lo, ld, far));
+                #[cfg(test)]
+                picking::counts::TRIANGLES.set(picking::counts::TRIANGLES.get() + candidates.len());
+                for i in candidates {
+                    let [a, b, c] = section.triangles[i];
+                    if let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) {
+                        if self.camera.draws_depth(t * forward_component) && t < far {
+                            far = visit(SurfaceHit { body: &shown.body, triangle: None, distance: t });
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.09s
+     Running tests/review_false_arc_meeting.rs (target/release/build/solid-model/e4a459aceb2a6f9a/out/review_false_arc_meeting-e4a459aceb2a6f9a)
+
+running 1 test
+POINTS BEFORE [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [1.7763568394002505e-15, 1.3723215274541728e-15]), (4, [-10.0, 0.0]), (5, [-10.0, 5.0])]
+tangent false trim result Err("Trim needs two crossings on a circle or a crossing on a line or arc."), survivors [(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })]
+add tangent Err("The relation is redundant. The sketch already holds it.")
+POINTS BEFORE [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [1.7763568394002505e-15, 1.3723215274541728e-15]), (4, [-10.0, 0.0]), (5, [-10.0, 5.0])]
+tangent true trim result Err("Trim needs two crossings on a circle or a crossing on a line or arc."), survivors [(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })]
+test off_arc_end_is_not_a_meeting_of_the_trimmed_curves ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

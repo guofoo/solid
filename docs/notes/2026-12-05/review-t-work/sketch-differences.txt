@@ -1,0 +1,2 @@
+docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid | NOTES ['[]'] -> ['["Sketch', '1', 'was', 'adjusted', 'to', 'meet', 'its', 'dimensions.', 'It', 'moved', 'by', 'at', 'most', '0.00051', 'mm"]'] | 7 points differ, max 0.000509634148689 mm @ P 1 9 | no-edit saved bytes differ
+TOTAL 89 {'NOTES': 89, 'P': 2419, 'R': 500, 'STATE': 285, 'saved': 89, 'same': 88, 'changed_points': 7, 'bytes_diff': 1, 'different': 1}

@@ -1,0 +1,5 @@
+  #1cc static_text "Fillet 1 failed. A 3 mm fillet does not fit. The distance to the next edge across the face is 0.004 mm. Showing Cut 1" 11,789 690x22
+  #180 static_text "105 x 16 x 30 mm, volume 24131.42 mm3" 1083,414 217x38
+  #18a static_text "A 3 mm fillet does not fit. The distance to the next edge across the face is 0.004 mm." 1083,524 217x57
+{"ok":1}
+quit confirmed for 70321

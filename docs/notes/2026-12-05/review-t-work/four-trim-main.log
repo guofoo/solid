@@ -1,0 +1,14 @@
+#1cc static_text "Trimmed the curve. Removed 0 dimensions and 2 relations. Click the next piece to trim." 11,789 531x22
+#131 static_text "Under-constrained: 1 degree of freedom. Lines branch at a point. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 695.682 mm2" 1083,778 217x1
+#1cc static_text "Trimmed the curve. Removed 0 dimensions and 0 relations. Click the next piece to trim." 11,789 531x22
+#131 static_text "Under-constrained: 1 degree of freedom. Lines branch at a point. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 526.118 mm2" 1083,778 217x1
+#1cc static_text "Trimmed the curve. Removed 0 dimensions and 1 relation. Click the next piece to trim." 11,789 525x22
+#131 static_text "Under-constrained: 2 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,750 217x19
+#1cc static_text "The edit requires other points to move. Click the next piece to trim." 11,789 407x22
+#131 static_text "Under-constrained: 2 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,750 217x19
+{"ok":1}
+quit confirmed for 99375
