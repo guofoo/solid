@@ -329,6 +329,14 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         app.s.set_input_rows(rows);
         app.s.worker = Some(display_worker());
         app.document_changed(&mut cx);
+        // This test changes Measure while the feature worker owns the command.
+        // Finish the independent display of the operands before starting it.
+        let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
+        while !app.s.root_builds.pending.is_empty() {
+            assert!(Instant::now() < deadline, "waiting for the displayed operands of {command:?}");
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
         app.command(&mut cx, Command::Section);
         app.command(&mut cx, command);
         assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Building"));

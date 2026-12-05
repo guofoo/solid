@@ -974,7 +974,7 @@ mod tests {
     use solid_model::ShapeKind;
 
     #[test]
-    fn selecting_a_failed_hole_row_names_its_omission_once() {
+    fn selecting_a_partly_cut_hole_row_names_its_omission_once() {
         for (file, copy) in [
             (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "The copy turned 180°"),
             (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "The mirrored copy"),
@@ -983,13 +983,13 @@ mod tests {
             state.doc = solid_model::Document::from_json(file).unwrap();
             let root = state.doc.roots().last().unwrap().id;
             let history = state.doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
-            state.history.parts.insert(root, history);
-            state.record_body_status(root);
-            let words = state.failure_text(root).unwrap();
-            assert!(words.starts_with(&format!("Copies failed. 1 of 2 holes cut. {copy} begins inside")), "{words}");
-            assert_eq!(words.matches("begins inside").count(), 1, "{words}");
+            let answer = &history.rows[&root];
+            assert!(answer.failure.is_none());
+            state.accept_body(root, Ok(answer.mesh.as_ref().unwrap().clone()));
             state.select_row(Some(root), false, false);
-            assert_eq!(state.gesture_status(), words);
+            let words = state.gesture_status();
+            assert!(words.starts_with(&format!("Selected Copies. 1 of 2 holes cut. {copy} begins inside")), "{words}");
+            assert_eq!(words.matches("begins inside").count(), 1, "{words}");
         }
     }
 
@@ -1000,8 +1000,10 @@ mod tests {
             "../../crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid")).unwrap();
         let root = state.doc.roots().last().unwrap().id;
         let recipe = state.doc.tagged_solid_of(root).unwrap();
-        let error = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT).unwrap_err();
-        state.failures.insert(root, error);
+        let mesh = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT).unwrap();
+        // Each of the four moved drills lies in an opening. The body is Mirror 2 of cover-v1.
+        assert!(mesh.exact && (mesh.volume - 50774.977578).abs() < 0.0005);
+        state.accept_body(root, Ok(mesh));
         let (caption, words) = state.copies_cut(root).unwrap();
         assert_eq!(caption, "4 of 8 cut");
         for point in 1..=4 {

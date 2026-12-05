@@ -324,10 +324,9 @@ check and one more hour of the reviewer.
   off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
   copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
   When the part changes so that the copy has something to cut, it cuts.
-- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
-  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
-  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
-  five with one off the plate builds four and says so, where it failed whole.
+- A Hole repeater whose moved drills all miss passes its input body on and names the misses.
+  A Mirror that keeps the original and misses the part with its copy reports 1 of 2 holes cut.
+  A Linear Pattern of five with one off the plate builds four and says so.
 - A copy is its seed's drill moved: it begins where the seed's begins, moved with the
   pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
   Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
@@ -380,10 +379,8 @@ check and one more hour of the reviewer.
   first, and one that would cut from inside the part names the face over it along its axis
   ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
   countersunk holes across the top of the plate they are in: each copy stands on a hole that
-  is there, facing up, and its drill would go up into the air beside the corner boss. The row
-  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
-  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
-  the seed's".
+  is there, facing up, and its drill would go up into the air beside the corner boss. Mirror 3 reports 4 of 8 holes cut and names each missed drill. Its volume
+  stays at Mirror 2’s 50774.977578 mm3.
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
@@ -419,12 +416,9 @@ check and one more hour of the reviewer.
   drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
   Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
   wall onto the opposite wall.
-- So a repeater all of whose copies land on what is already cut has made nothing, and says so
-  as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
-  plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
-  and a Mirror of a Hole Through All across a hub onto the Hole's own line fail with
-  "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes
-  nothing more", and pass on the Hole's body. A Circular Pattern of 4 of a Hole Through All
+- A Linear Pattern of 2 along a through hole’s axis, a Mirror through the Hole’s axis,
+  and a Circular Pattern of 2 about that axis each report 1 of 2 holes cut. The moved copy
+  lands where Hole 1 has already cut and removes nothing more. A Circular Pattern of 4 of a Hole Through All
   across a hub reads "2 of 4 cut": the copies at 180 and 270 drill the lines of the seed and
   of the copy at 90 again.
 - A counterbore patterned across a slot is left out with "would have a seat that is not
