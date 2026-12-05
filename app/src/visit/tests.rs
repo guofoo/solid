@@ -495,7 +495,12 @@ fn every_tool_at_every_stage_left_by_every_exit_leaves_only_what_the_person_sele
                         let mut keeps = true;
                         if let Some(exit) = exit {
                             if let Exit::Press(kind) = exit {
-                                let what = pressed(&f, tool, kind).unwrap();
+                                // A completed Mirror can become the part's new root while
+                                // answering the question. Click the heading now in the tree.
+                                let what = match pressed(&f, tool, kind).unwrap() {
+                                    Pressed::Heading(id) => Pressed::Heading(app.s.doc.part_of(id).unwrap()),
+                                    what => what,
+                                };
                                 let taken = app.s.visit.is_some() && takes(tool, stage.unwrap(), kind);
                                 press(&mut cx, &mut app, what);
                                 keeps = taken;
