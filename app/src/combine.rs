@@ -141,7 +141,7 @@ impl State {
     pub(super) fn view_selection(&self) -> (Vec<ItemId>, Vec<ItemId>) {
         let mut selected = Vec::new();
         let mut marked = Vec::new();
-        for &id in &self.selection {
+        for &id in self.inputs().rows() {
             if let Some(root) = root_of(&self.doc, id).filter(|root| root.visible || !root.is_body()) {
                 if root.id == id || self.rollback_body() == Some(id) {
                     selected.push(id);
@@ -155,8 +155,8 @@ impl State {
 
     pub(super) fn combine_selected(&mut self, mode: CombineMode) -> String {
         let rolled_stock = self.rollback_body();
-        for &id in &self.selection {
-            if Some(id) == rolled_stock && self.selection.first() == Some(&id) { continue; }
+        for &id in self.inputs().rows() {
+            if Some(id) == rolled_stock && self.inputs().rows().first() == Some(&id) { continue; }
             if let Some(parent) = self.doc.parent_of(id) {
                 return format!(
                     "Choose separate bodies to combine. {} is part of {}",
@@ -170,7 +170,7 @@ impl State {
             Ok(id) => id,
             Err(reason) => return reason,
         };
-        self.selection = vec![id];
+        self.set_input_rows(vec![id]);
         let name = &self.doc.item(id).unwrap().name;
         let made = if mode == CombineMode::Cut {
             let base = &self.doc.item(roots[0]).unwrap().name;
@@ -313,35 +313,6 @@ impl State {
         Some(FailureNote::Reported(own))
     }
 
-    pub(super) fn tree_selection(&self) -> Vec<(ItemId, bool)> {
-        // While Delete asks, the tree marks every row that would go.
-        if let Some(plan) = &self.delete_question {
-            return plan.rows.iter().map(|&id| (id, false)).collect();
-        }
-        // While a Fillet's edges are changed, its row stays the one marked.
-        if let Some(edit) = &self.edge_edit { return vec![(edit.id, false)]; }
-        self.lit_by(&self.selection, &self.picks, &self.headings)
-    }
-
-    /// The rows the tree lights for a selection: a picked face or edge lights the feature that
-    /// made it, and its body's row is not lit for it.
-    pub(crate) fn lit_by(&self, selection: &[ItemId], picks: &[crate::PickedPart], headings: &std::collections::HashSet<ItemId>) -> Vec<(ItemId, bool)> {
-        let mut rows: Vec<_> = selection.iter().filter(|id| !picks.iter().any(|p| p.body == **id))
-            .map(|id| (*id, headings.contains(id))).collect();
-        for pick in picks {
-            let owner = self.picked_delete_row(pick);
-            let row = match owner.and_then(|id| self.doc.item(id)) {
-                Some(item) if !matches!(item.kind, Kind::Imported(_)) => (item.id, false),
-                _ => {
-                    let Some(root) = root_of(&self.doc, pick.body) else { continue };
-                    (root.id, true)
-                }
-            };
-            if !rows.contains(&row) { rows.push(row); }
-        }
-        rows
-    }
-
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
         let rolled = self.rolled_rows();
         let mut rows = Vec::with_capacity(self.doc.items().len());
@@ -472,83 +443,8 @@ impl State {
         format!("Rebuilding {name}")
     }
 
-    pub(super) fn delete_selection(&mut self) -> String {
-        if !self.selection.is_empty() && self.selection.iter().all(|id|self.headings.contains(id)) { return self.delete_whole_parts(); }
-        if self.selection.is_empty() {
-            return "Select something to delete".into();
-        }
-        let targets = match self.delete_targets() { Ok(ids) => ids, Err(reason) => return reason.into() };
-        // What is built on the rows is named first, and goes only on yes (N-091).
-        match self.doc.delete_plan(&targets, &self.headings) {
-            Err(reason) => return reason,
-            Ok(plan) if plan.asks() => {
-                let answer = format!("Nothing is deleted yet: answer {} or Cancel above", plan.confirm_label());
-                self.delete_question = Some(plan);
-                return answer;
-            }
-            Ok(_) => {}
-        }
-        match self.doc.delete_unasked(&targets,&self.headings) {
-            Err(reason) => reason,
-            Ok((selection, mut message, feature)) => {
-                self.selection = selection;
-                self.picks.clear();
-                self.part_owners.clear();
-                self.unmapped_view_rows.clear();
-                if feature && !self.delete_hint_shown {
-                    self.delete_hint_shown = true;
-                    message.push_str(". Shift+Delete removes the whole part");
-                }
-                message
-            }
-        }
-    }
-
-    /// Yes to Delete's question: every row it named goes, in one step; nothing else does.
-    pub(super) fn delete_planned(&mut self, plan: &solid_model::DeletePlan) -> String {
-        match self.doc.delete_planned(plan) {
-            Err(reason) => reason,
-            Ok((selection, message)) => {
-                self.selection = selection;
-                self.picks.clear();
-                self.part_owners.clear();
-                self.unmapped_view_rows.clear();
-                if self.rollback.is_some_and(|id| self.doc.item(id).is_none()) { self.rollback = None; }
-                message
-            }
-        }
-    }
-
-    /// "Delete Cut 1 only": the selected rows as before v0.34, when the plan is still current;
-    /// what was built on them stays and shows as failed with its reason.
-    pub(super) fn delete_alone(&mut self, plan: &solid_model::DeletePlan) -> String {
-        if plan.alone_label().is_none() || plan.revision() != self.doc.revision() {
-            return "The document changed while Delete asked. Nothing was deleted; press Delete again".into();
-        }
-        match self.doc.delete_rows(&plan.selected, &self.headings) {
-            Err(reason) => reason,
-            Ok((selection, message, _)) => {
-                self.selection = selection;
-                self.picks.clear();
-                self.part_owners.clear();
-                self.unmapped_view_rows.clear();
-                message
-            }
-        }
-    }
-
-    pub(super) fn delete_whole_parts(&mut self) -> String {
-        if self.selection.is_empty() { return "Select something to delete".into(); }
-        let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
-        let parts = self.doc.remove_parts(&roots);
-        let labels = parts.join(", ");
-        let count = parts.len();
-        self.selection.clear();
-        format!("Deleted {count} part{}: {labels}", if count == 1 { "" } else { "s" })
-    }
-
     pub(super) fn duplicate_selection(&mut self) -> String {
-        if self.selection.is_empty() {
+        if self.inputs().rows().is_empty() {
             return "Select something to duplicate".into();
         }
         let (roots, _) = self.view_selection();
@@ -558,8 +454,8 @@ impl State {
         if let Err(reason) = self.doc.check_duplicate_copies(&roots) { return reason; }
         let copies = self.doc.duplicate(&roots);
         if copies.is_empty() { return "There are not enough item ids to duplicate this selection".into(); }
-        self.selection = copies;
-        self.added.extend_from_slice(&self.selection);
+        self.added.extend_from_slice(&copies);
+        self.set_input_rows(copies);
         "Duplicated".into()
     }
 
@@ -567,7 +463,7 @@ impl State {
         let Some(item) = self.doc.item(id) else { return "Position (mm)".into() };
         let root = root_of(&self.doc, id).unwrap_or(item);
         let part = root.is_body().then(|| self.doc.part_name(root.id)).flatten();
-        if self.headings.contains(&id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
+        if self.inputs().heading_ids().contains(&id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
         // The tree lists a part's features one level deep: a feature's stock sits beside it,
         // under the part. Name the row an item is shown under, not the feature that wraps it.
         let mut child = id;
@@ -806,7 +702,7 @@ impl State {
                     old.current = true;
                 } else {
                     let rebound = self.bodies.get(&id).map(|old| {
-                        let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
+                        let picks = self.inputs().parts().iter().copied().filter(|p| p.body == id).collect();
                         super::parts::ReboundPicks::new(picks, &old.mesh, &mesh)
                     });
                     let view = Arc::new(view_mesh(&mesh));
@@ -827,7 +723,7 @@ impl State {
                 } else {
                     self.bodies.remove(&id);
                 }
-                self.picks.retain(|p| p.body != id);
+                self.inputs_mut().parts_mut().retain(|p| p.body != id);
                 let failure = self.record_failure(id, error);
                 match (failure, self.clear_body_measurement(id)) {
                     (Some(a), Some(b)) => Some(format!("{a}. {b}")),
@@ -847,7 +743,8 @@ impl State {
             roots.into_iter().filter(|item| item.is_body()).map(|item| (item.id, self.doc.tagged_solid_of(item.id)
                 .unwrap_or_else(|| Solid::Invalid(format!("{} has no solid", item.name))))).collect();
         let rolled_stock = self.rollback_body();
-        let mut job = self.root_builds.prepare(bodies, |id| {
+        let mut invalidated = Vec::new();
+        let job = self.root_builds.prepare(bodies, |id| {
             if let Some(history) = self.history.parts.remove(&id) {
                 for id in history.rows.keys() { self.failures.remove(id); }
                 // A just-validated wrapper may have used this recovered body. Its full history
@@ -856,7 +753,7 @@ impl State {
                     if let Some(built) = self.bodies.get_mut(&new_root.id) { built.current = false; }
                 }
             }
-            self.picks.retain(|p| p.body != id);
+            invalidated.push(id);
             let keep_preview = (self.doc.parent_of(id).is_none() || rolled_stock == Some(id))
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
@@ -868,7 +765,9 @@ impl State {
             }
             // Removing a repair input from the scene does not invalidate its evaluation in the tree.
             if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
-        })?;
+        });
+        for id in invalidated { self.inputs_mut().parts_mut().retain(|p| p.body != id); }
+        let mut job = job?;
         if let Some(id) = self.repair_input().filter(|id| self.history.has_body(*id)) {
             if let Some((_, recipe)) = job.bodies.iter_mut().find(|(item,_)| *item == id) {
                 *recipe = self.displayed_solid(id, true)?;
@@ -945,17 +844,17 @@ impl State {
             .items()
             .iter()
             .filter(|i| !rolled.contains(&i.id) && self.history.row(i.id).is_none())
-            .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
+            .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.inputs().rows().contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| Some(i.id) == projected || self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
-                && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
+                && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.inputs().rows().contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|item| self.nested_recipe(item, &omitted).map(|recipe| (item.id, recipe)))
             .collect();
         self.prepare_nested(bodies)
     }
 
     fn selected_nested_source(&self) -> Option<ItemId> {
-        match self.selection.as_slice() {
+        match self.inputs().rows() {
             [id] => self.doc.item(*id).and_then(|i| match i.kind {
                 Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
             }),
@@ -968,7 +867,7 @@ impl State {
     pub(super) fn selected_nested_job(&mut self) -> Option<Job> {
         let selected_source = self.selected_nested_source();
         let rolled = self.rolled_rows();
-        let ids: Vec<_> = self.selection.iter().copied().chain(selected_source)
+        let ids: Vec<_> = self.inputs().rows().iter().copied().chain(selected_source)
             .filter(|id| !self.nested_builds.requested(*id) && !rolled.contains(id) && self.history.row(*id).is_none())
             .filter(|id| self.doc.sketch_has_support(*id) || self.doc.parent_of(*id).is_some()
                 && self.doc.item(*id).is_some_and(Item::is_body))
@@ -1208,12 +1107,12 @@ mod tests {
             let a = s.doc.add(ShapeKind::Cylinder);
             let b = s.doc.add(ShapeKind::Cylinder);
             let plate = s.doc.add(ShapeKind::Box);
-            s.selection = vec![plate];
+            s.set_input_rows(vec![plate]);
             let revision = s.doc.revision();
             let refuse = "Select two or more bodies: the first one selected is the base";
             assert_eq!(s.combine_selected(mode), refuse);
             assert_eq!(s.doc.revision(), revision);
-            s.selection = vec![plate, b, a];
+            s.set_input_rows(vec![plate, b, a]);
             let message = s.combine_selected(mode);
             assert_eq!(
                 message,
@@ -1223,13 +1122,13 @@ mod tests {
                     CombineMode::Intersect => "Intersect 1 of 3 bodies",
                 }
             );
-            let root = s.selection[0];
-            assert_eq!(s.selection.len(), 1);
+            let root = s.inputs().rows()[0];
+            assert_eq!(s.inputs().rows().len(), 1);
             assert_eq!(
                 s.doc.inputs_of(root).iter().map(|i| i.id).collect::<Vec<_>>(),
                 [plate, b, a]
             );
-            s.selection = vec![b, root, plate];
+            s.set_input_rows(vec![b, root, plate]);
             assert_eq!(s.combine_selected(mode), format!("Choose separate bodies to combine. Cylinder 2 is part of {mode:?} 1"));
             assert!(s.doc.undo());
             assert_eq!(s.doc.roots().len(), 3);
@@ -1245,7 +1144,7 @@ mod tests {
         let d = s.doc.add(ShapeKind::Box);
         let ab = s.doc.combine(CombineMode::Cut, &[b, a]).unwrap();
         let abc = s.doc.combine(CombineMode::Union, &[ab, c]).unwrap();
-        s.selection = vec![a];
+        s.set_input_rows(vec![a]);
         let rows = s.tree_rows();
         assert_eq!(
             rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(),
@@ -1263,15 +1162,15 @@ mod tests {
         let d = s.doc.add(ShapeKind::Box);
         let ab = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
         let abc = s.doc.combine(CombineMode::Union, &[ab, c]).unwrap();
-        s.selection = vec![b, d, ab];
+        s.set_input_rows(vec![b, d, ab]);
         assert_eq!(s.view_selection(), (vec![d], vec![abc]));
         s.doc.set_visible(b, false);
         s.retain_visible_selection();
-        assert_eq!(s.selection, [b, d, ab]);
+        assert_eq!(s.inputs().rows(), [b, d, ab]);
         s.set_visible(abc, false);
-        assert_eq!(s.selection, [d]);
+        assert_eq!(s.inputs().rows(), [d]);
         s.select_all();
-        assert_eq!(s.selection, [d]);
+        assert_eq!(s.inputs().rows(), [d]);
     }
 
     #[test]
@@ -1281,18 +1180,18 @@ mod tests {
         let b = s.doc.add(ShapeKind::Box);
         let c = s.doc.add(ShapeKind::Box);
         let root = s.doc.combine(CombineMode::Cut, &[a, b, c]).unwrap();
-        s.selection = vec![a, b, c];
+        s.set_input_rows(vec![a, b, c]);
         let message = s.delete_selection();
         assert_eq!(s.doc.items().len(), 4);
         // v0.34: Delete names what is built on the inputs and asks once (N-091).
         assert_eq!(message, "Nothing is deleted yet: answer Delete 4 or Cancel above");
         assert_eq!(s.delete_question.as_ref().unwrap().question(),
             "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete");
-        assert_eq!(s.selection, [a, b, c]);
+        assert_eq!(s.inputs().rows(), [a, b, c]);
         s.delete_question = None;
-        s.selection = vec![root, a];
+        s.set_input_rows(vec![root, a]);
         assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
-        assert!(s.selection.is_empty());
+        assert!(s.inputs().rows().is_empty());
     }
 
     #[test]
@@ -1301,14 +1200,14 @@ mod tests {
         let a = s.doc.add(ShapeKind::Box);
         let b = s.doc.add(ShapeKind::Box);
         let root = s.doc.combine(CombineMode::Cut, &[a, b]).unwrap();
-        s.selection = vec![a];
+        s.set_input_rows(vec![a]);
         assert_eq!(s.duplicate_selection(), "Select the whole body to duplicate it");
-        assert_eq!(s.selection, [a]);
-        s.selection.push(root);
+        assert_eq!(s.inputs().rows(), [a]);
+        s.inputs_mut().rows_mut().push(root);
         assert_eq!(s.duplicate_selection(), "Duplicated");
-        assert_eq!(s.selection.len(), 1);
-        assert_eq!(s.doc.inputs_of(s.selection[0]).len(), 2);
-        assert_eq!(s.added, s.selection);
+        assert_eq!(s.inputs().rows().len(), 1);
+        assert_eq!(s.doc.inputs_of(s.inputs().rows()[0]).len(), 2);
+        assert_eq!(s.added, s.inputs().rows());
     }
 
     #[test]
@@ -1452,12 +1351,12 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
         (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete"),
         (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete"),
     ] {
-        s.selection = vec![item];
+        s.set_input_rows(vec![item]);
         let before = s.doc.revision();
         assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
         assert_eq!(s.delete_question.take().unwrap().question(), expected);
         assert_eq!(s.doc.revision(), before);
-        assert_eq!(s.selection, [item]);
+        assert_eq!(s.inputs().rows(), [item]);
     }
 }
 
@@ -1479,20 +1378,20 @@ fn every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done() {
         (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete"),
         (plane, "Delete Plane 1 and what is built on it: Sketch 2?"),
     ] {
-        s.selection = vec![item];
+        s.set_input_rows(vec![item]);
         let before = s.doc.revision();
         assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
         assert_eq!(s.delete_question.take().unwrap().question(), expected);
         assert_eq!(s.doc.revision(), before, "nothing was deleted");
     }
-    s.selection = vec![revolve];
+    s.set_input_rows(vec![revolve]);
     assert_eq!(s.remove_feature(), "Revolve 1 was not removed: it is not a finishing feature. Select a finishing feature on it");
     // What the refusal says to do works: Delete Fillet 1, and then Revolve 1 goes.
-    s.selection = vec![fillet];
+    s.set_input_rows(vec![fillet]);
     assert!(!s.delete_selection().contains("not deleted"));
-    s.selection = vec![on_plane];
+    s.set_input_rows(vec![on_plane]);
     assert!(!s.delete_selection().contains("not deleted"));
-    s.selection = vec![plane];
+    s.set_input_rows(vec![plane]);
     assert!(!s.delete_selection().contains("not deleted"));
 }
 
@@ -1503,14 +1402,14 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     s.doc = Document::from_json(include_str!("../../samples/bracket.solid")).unwrap();
     let root = s.doc.roots()[0].id;
     let base = s.doc.inputs_of(root)[0].id;
-    s.selection = vec![root];
-    s.doc.remember_selection(&s.selection);
+    s.set_input_rows(vec![root]);
+    s.doc.remember_selection(&s.inputs().rows().to_vec());
     let original = s.doc.items().to_vec();
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
     assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
-    assert_eq!(s.selection, [base]);
-    s.doc.remember_selection(&s.selection);
+    assert_eq!(s.inputs().rows(), [base]);
+    s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), original);
     assert_eq!(s.doc.history_selection(), [root]);
@@ -1529,14 +1428,14 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         s.doc.set_position(c, [3., 0., 0.]);
         s.doc.set_position(outer, [9., 0., 0.]);
         let other = s.doc.add(ShapeKind::Sphere);
-        s.selection = vec![other, a];
+        s.set_input_rows(vec![other, a]);
         let before = s.doc.items().to_vec();
         // v0.34: the first feature under the Fillet takes the part with it, so Delete asks first.
         assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
         assert!(s.delete_question.take().unwrap().question().contains("and Box 1 and what is built on them: "));
         assert_eq!(s.doc.items(), before);
         let x = s.doc.item(b).unwrap().position[0];
-        s.selection = vec![c, other];
+        s.set_input_rows(vec![c, other]);
         s.delete_selection();
         assert_eq!(s.doc.parent_of(a), Some(outer));
         assert_eq!(s.doc.item(a).unwrap().position[0], 3.);
@@ -1547,7 +1446,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         assert!(s.doc.item(other).is_none());
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
-        s.selection = vec![a,b];
+        s.set_input_rows(vec![a,b]);
         assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
         assert_eq!(s.doc.items().len(), 1);
     }
@@ -1563,7 +1462,7 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
     app.s.doc.set_position(a,[0.;3]);
     app.s.doc.set_position(b,[60.,0.,0.]);
     let combination = app.s.doc.combine(CombineMode::Union, &[a,b]).unwrap();
-    app.s.selection = vec![combination];
+    app.s.set_input_rows(vec![combination]);
     app.s.worker = Some(display_worker());
     for (x, notice) in [(60., "The bodies do not touch"), (65., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
         app.s.doc.set_position(b,[x,0.,0.]);
@@ -1594,16 +1493,16 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let h=s.doc.hole(b,3.,None,solid_engine::FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]}).unwrap();
     let row=s.doc.pattern(h,PatternKind::Linear {axis:Axis::X,spacing:6.,count:3}).unwrap();
     let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
-    s.selection=vec![h];
+    s.set_input_rows(vec![h]);
     let rev=s.doc.revision();
     // v0.34: the repeat goes with its seed, after the question (N-091).
     assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
     assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1?");
     assert_eq!(s.doc.revision(),rev);
-    s.selection=vec![row];
+    s.set_input_rows(vec![row]);
     assert!(s.delete_selection().contains("Shift+Delete"));
     assert_eq!(s.doc.inputs_of(mirror)[0].id,h);
-    s.selection=vec![mirror];
+    s.set_input_rows(vec![mirror]);
     let msg=s.delete_selection();
     assert!(msg.contains("Removed Mirror 1"));
     assert!(!msg.contains("Shift+Delete"));
@@ -1621,10 +1520,10 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
     let hole = s.doc.hole(fillet, 3., None, solid_engine::FacePick {
         point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
     s.doc.rename(hole, "Housing");
-    s.selection = vec![fillet];
-    s.doc.remember_selection(&s.selection);
+    s.set_input_rows(vec![fillet]);
+    s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
-    s.doc.remember_selection(&s.selection);
+    s.doc.remember_selection(&s.inputs().rows().to_vec());
     let what = Some("deletion of Part 1 (3 items)");
     assert_eq!(s.doc.undo_description().as_deref(), what);
     s.doc.undo();
@@ -1696,7 +1595,7 @@ fn time_row_selection_and_one_box_edit() {
         let data = format!(r#"{{"format":"solid-document","version":10,"units":"mm","items":[{rows}]}}"#);
         let (mut cx, mut app) = super::tests::widget_tree_without_a_window();
         app.s.doc = Document::from_json(&data).unwrap();
-        app.s.selection = vec![1];
+        app.s.set_input_rows(vec![1]);
         app.document_changed(&mut cx);
         let mut samples = Vec::new();
         for i in 0..21 {

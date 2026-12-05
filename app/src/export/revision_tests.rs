@@ -127,7 +127,7 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     let place = crate::tests::temp_place::TempPlace::new("step-reply-field"); let path = place.join("step-reply-field.step");
     app.command(&mut cx, Command::Add(ShapeKind::Box));
     // A STEP solid is named after its part: select the part's heading, whose field is its name.
-    let part = app.s.selection[0];
+    let part = app.s.inputs().rows()[0];
     app.pick_item(&mut cx, Some(part), false, true);
     app.ask_export(&mut cx, export::Format::Step);
     let limit = Instant::now() + crate::worker_failures::GATE_WAIT;

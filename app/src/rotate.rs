@@ -13,7 +13,7 @@ fn escaping_a_move_or_rotation_restores_every_selected_pose_and_preserves_undo_a
         let recipe = app.s.doc.solid_of(id).unwrap();
         app.s.accept_body(id, solid_engine::Engine::build(&mut MeshEngine::new(), &recipe));
     }
-    app.s.selection = vec![a, b];
+    app.s.set_input_rows(vec![a, b]);
     let original = app.s.doc.items().to_vec();
     let undo = app.s.doc.undo_description();
     let redo = app.s.doc.redo_description();
@@ -33,6 +33,6 @@ fn escaping_a_move_or_rotation_restores_every_selected_pose_and_preserves_undo_a
         assert!(app.s.drag.is_none());
         assert_eq!(app.s.doc.undo_description(), undo);
         assert_eq!(app.s.doc.redo_description(), redo);
-        assert_eq!(app.s.selection, [a, b]);
+        assert_eq!(app.s.inputs().rows(), [a, b]);
     }
 }

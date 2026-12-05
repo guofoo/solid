@@ -221,7 +221,7 @@ impl App {
         if self.feature_pick_command(cx, command) { return true; }
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut | Feature::RevolveCut)) => 2,
-            Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
+            Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.inputs().rows().len() == 2 => 2,
             Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_) | Command::Plane
             | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_) | SketchCommand::Sections(_)) => 1,
             _ => 0,
@@ -242,7 +242,7 @@ impl App {
             Command::Rebuild(id) => { self.rebuild_part(cx, id); true }
             Command::EditEdges | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge => { self.edge_edit_command(cx, command); true }
             Command::RebuildSelected => {
-                let parts: Vec<_> = match self.s.selection.first() {
+                let parts: Vec<_> = match self.s.inputs().rows().first() {
                     Some(&id) => vec![id],
                     None => self.s.doc.roots().into_iter().filter(|r| r.is_body()).map(|r| r.id).collect(),
                 };
@@ -380,10 +380,10 @@ impl App {
                 if let Some(plane) = self.s.selected_plane() {
                     self.start_plane(cx, Some(plane)); return true;
                 }
-                if let [id]=self.s.selection[..] {
+                if let [id]=self.s.inputs().rows()[..] {
                     if features::sketch(&self.s.doc,id).is_some() {
                         self.s.sketch_pick_target=Some(id);
-                        if self.s.picks.is_empty() {
+                        if self.s.inputs().parts().is_empty() {
                             // The wait for the repair's face is a visit: its pick is not the
                             // next command's (review I3, finding 10).
                             self.begin_visit(true);
@@ -401,12 +401,12 @@ impl App {
                         return true;
                     }
                 }
-                if let [id] = self.s.selection[..] {
+                if let [id] = self.s.inputs().rows()[..] {
                     if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
                         && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
                         self.s.repair_view = Some(id);
                         self.s.tool = Tool::Select;
-                        self.s.picks.clear();
+                        self.s.inputs_mut().parts_mut().clear();
                         self.document_changed(cx);
                         self.status(cx,"Pick the replacement on this input, then press Use Pick");
                         return true;
@@ -485,7 +485,7 @@ impl App {
             Command::PickHeading(id, additive) => self.pick_item(cx,Some(id),additive,true),
             Command::Pick(id, additive) => {
                 if id.is_none() {
-                    self.s.picks.clear();
+                    self.s.inputs_mut().parts_mut().clear();
                 }
                 self.pick(cx, id, additive);
             }

@@ -61,7 +61,7 @@ impl App {
         // A feature can resume after Return or blur. Its worker's arrival is
         // not itself a request to commit the text currently being entered.
         if self.has_focused_property_draft(cx) {
-            self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+            self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.inputs().rows().to_vec()));
             return false;
         }
         match self.commit_reply_field(cx) {
@@ -72,7 +72,7 @@ impl App {
             }
             Some(false) => {
                 if !self.hold_input(deferred_input::After::Execute(command)) {
-                    self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+                    self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.inputs().rows().to_vec()));
                 }
                 false
             }
@@ -94,7 +94,7 @@ impl App {
             }
             return;
         };
-        let created = self.s.selection.first().and_then(|id| self.s.doc.item(*id))
+        let created = self.s.inputs().rows().first().and_then(|id| self.s.doc.item(*id))
             .filter(|i| message.starts_with("Created ") && revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
         if let Some(hole) = created {
             let id = hole.id;
@@ -216,7 +216,7 @@ impl App {
             self.refresh_pick_labels(cx);
             self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
-                && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
+                && self.s.inputs().parts().iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
                 self.status(cx, &self.s.picked_status());
             }
         }
@@ -270,12 +270,12 @@ impl App {
         let mut changed = false;
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
             let id = ready.item_id();
-            let showing_pick = self.s.picks.last().is_some_and(|p| p.body == id)
+            let showing_pick = self.s.inputs().parts().last().is_some_and(|p| p.body == id)
                 && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
             if self.publish_replacement(cx, ready, failures) {
                 scene_changed = true;
                 checked.push(id);
-                if showing_pick && !self.s.picks.is_empty() {
+                if showing_pick && !self.s.inputs().parts().is_empty() {
                     self.status(cx, &self.s.picked_status());
                 }
             }
@@ -328,7 +328,7 @@ impl App {
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(TaskWorker::poll) {
             let apply = self.s.pending_revolve == Some((reply.revision, reply.sketch))
                 && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && self.s.selection == [reply.sketch];
+                && self.s.inputs().rows() == [reply.sketch];
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);
@@ -362,7 +362,7 @@ impl App {
                     }
                     let old = self.s.bodies.get(&id);
                     let large = solid_viewport::view::PreparedBody::needs_worker(mesh.indices.len() / 3, mesh.edges.len());
-                    let has_pick = self.s.picks.iter().any(|p| p.body == id)
+                    let has_pick = self.s.inputs().parts().iter().any(|p| p.body == id)
                         || self.s.measurement.anchors(id).iter().any(Option::is_some);
                     if (large || has_pick || old.is_some_and(|b| b.current))
                         && old.is_none_or(|old| !Arc::ptr_eq(&old.mesh, mesh))

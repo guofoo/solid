@@ -5,7 +5,7 @@ use Pick::{Curve as C, Label as K, Point as P};
 fn rectangle() -> (State, ItemId) {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     s.doc
         .sketch_add(
             id,
@@ -421,19 +421,19 @@ fn the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_comman
 fn switching_to_move_or_rotate_drops_picked_faces_and_edges() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let body = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![body];
+    app.s.set_input_rows(vec![body]);
     app.document_changed(&mut cx);
     for tool in [Tool::Move, Tool::Rotate] {
-        app.s.picks = [solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
+        app.s.set_input_parts([solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
             .map(|part| PickedPart {
                 body,
                 part,
                 point: [0.; 3],
                 normal: [0., 1., 0.],
             })
-            .to_vec();
+            .to_vec());
         app.set_tool(&mut cx, tool);
-        assert!(app.s.picks.is_empty());
+        assert!(app.s.inputs().parts().is_empty());
     }
 }
 
@@ -750,7 +750,7 @@ fn finishing_a_sketch_with_only_loose_geometry_preserves_its_points_and_dimensio
       "sketch":{"plane":"xy","points":[{"id":1,"at":[0,0]},{"id":2,"at":[10,0]}],
       "curves":[{"id":1,"type":"line","a":1,"b":2}],"constraints":[{"id":1,"type":"length","curve":1,"value":10}],"outlines":[]},
       "position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#).unwrap();
-    s.selection = vec![1];
+    s.set_input_rows(vec![1]);
     s.edit_sketch();
     let before = s.doc.to_json();
     assert!(s.finish_sketch().contains("no closed outline"));
@@ -937,7 +937,7 @@ fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radi
     for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5)] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         s.doc.sketch_add(id, Outline::Rect { center: [0., 0.], size: [width, 40.] }).unwrap();
         s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
         s.select_sketch(Some(P(1)), false);
@@ -994,7 +994,7 @@ fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selecte
     use solid_viewport::SketchLook::*;
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.new_sketch(Plane::Xy);
-    let id = app.s.selection[0];
+    let id = app.s.inputs().rows()[0];
     app.s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
         a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([10., 0.]),
     }).unwrap();
@@ -1018,7 +1018,7 @@ fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selecte
 fn a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
     s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
     for fixed in [false, true] {
@@ -1035,7 +1035,7 @@ fn a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned() {
 fn an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_angle() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     assert_eq!(s.sketch_panel(id).state, "Empty sketch");
     assert_eq!(state_note(&s.doc, id), "Empty sketch");
     s.doc.sketch_add(id, sketch_tools::parse_path("0,0; 10,0; 5,5").unwrap()).unwrap();
@@ -1107,7 +1107,7 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
     }
     let body = app.s.doc.extrude(id, 10.).unwrap();
     app.s.accept_body(body, MeshEngine::new().build(&app.s.doc.solid_of(body).unwrap()));
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.s.edit_sketch();
     app.document_changed(&mut cx);
 
@@ -1167,7 +1167,7 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
 fn an_axis_centreline_has_its_own_construction_style_and_is_pickable() {
     let s = &mut State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
         a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([10., 0.]),
     }).unwrap();
@@ -1188,7 +1188,7 @@ fn an_axis_centreline_has_its_own_construction_style_and_is_pickable() {
 fn marks_start_checked_and_can_be_hidden_without_removing_panel_relations() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     app.s.new_sketch(Plane::Xy);
-    let id = app.s.selection[0];
+    let id = app.s.inputs().rows()[0];
     app.s.doc.try_sketch_add(id, Outline::Rect { center: [0.; 2], size: [8., 4.] }).unwrap();
     app.document_changed(&mut cx);
     let marks = app.ui.check_box(&cx, ids!(sketch_marks));
@@ -1217,7 +1217,7 @@ fn crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_o
     ] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         for center in [[0.; 2], [x, 1.]] {
             s.doc.sketch_add(id, Outline::Rect { center, size: [8., 4.] }).unwrap();
         }
@@ -1280,7 +1280,7 @@ fn a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it(
         "sketch":{"plane":"xy","outlines":[{"id":1,"type":"path","start":[0,0],"segments":[
         {"type":"line","to":[10,0]},{"type":"line","to":[6,0]},
         {"type":"line","to":[6,8]},{"type":"line","to":[0,8]}]}]}}]}"#).unwrap();
-    s.selection = vec![1];
+    s.set_input_rows(vec![1]);
     s.edit_sketch();
     let warning = "Two sides of the outline overlap: Extrude will refuse this sketch";
     assert_eq!(s.measure(s.doc.item(1).unwrap()), warning);
@@ -1297,7 +1297,7 @@ fn a_refused_dimension_keeps_the_point_its_fields_and_the_size_entry() {
     app.document_changed(&mut cx);
     app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "60");
     app.command(&mut cx, crate::Command::Sketch(SketchCommand::Constrain(Command::Dimension)));
-    assert_eq!(app.s.selection, [id]);
+    assert_eq!(app.s.inputs().rows(), [id]);
     assert_eq!(app.s.editor.as_ref().unwrap().picked, [P(1)]);
     assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "U");
     assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).text(), "60");
@@ -1308,16 +1308,16 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     let (mut s, id) = rectangle();
     s.finish_sketch();
     let body = s.doc.add(ShapeKind::Box);
-    s.selection = vec![body, id];
+    s.set_input_rows(vec![body, id]);
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
-        revision, selection: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
+        revision, input_rows: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
         rollback: None, omitted: Default::default(),
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));
     let message = s.finish_extrusion(crate::features::ExtrusionReply { revision, result }).unwrap();
     assert!(message.contains("Invalid cut"));
-    assert_eq!(s.selection, [body, id]);
+    assert_eq!(s.inputs().rows(), [body, id]);
     assert_eq!(s.doc.revision(), revision);
 }
 
@@ -1325,7 +1325,7 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
 fn the_origin_wins_over_a_crossing_line_and_can_be_its_midpoint() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     let line = s.doc.sketch_add_path(id, [-12., 0.], &[solid_engine::Segment::Line { to: [12., 0.] }], &[]).unwrap()[0];
     let horizontal = s.doc.sketch_constrain(id, Constraint::Horizontal(line)).unwrap();
     assert_eq!(s.pick_sketch_at([0., 0.], 0.1, false), "Selected Origin");
@@ -1344,7 +1344,7 @@ fn two_point_alignment_can_use_the_fixed_sketch_origin() {
     for (command, expected) in [(Command::Horizontal, [18., 0.]), (Command::Vertical, [0., 7.])] {
         let mut state = State::default();
         state.new_sketch(Plane::Xy);
-        let sketch = state.selection[0];
+        let sketch = state.inputs().rows()[0];
         let point = state.doc.sketch_add_point(sketch, [18., 7.], &[]).unwrap();
         state.select_sketch(Some(Pick::Point(point)), false);
         state.select_sketch(Some(Pick::Datum(SketchDatum::Origin)), true);
@@ -1395,9 +1395,9 @@ fn a_boss_selects_its_depth_and_a_cut_names_the_extrusion_while_keeping_its_meas
         let (mut s, sketch) = rectangle();
         s.finish_sketch();
         let body = s.doc.add(ShapeKind::Box);
-        s.selection = vec![body, sketch];
+        s.set_input_rows(vec![body, sketch]);
         let status = s.build_extrusion_for_test(feature);
-        let selected = s.doc.item(s.selection[0]).unwrap();
+        let selected = s.doc.item(s.inputs().rows()[0]).unwrap();
         if feature == Feature::Cut {
             assert_eq!(status, format!("{name} is Blind at 10 mm. Change End or Depth on the right"));
             assert_eq!(selected.name, name);
@@ -1446,11 +1446,11 @@ fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
     s.finish_sketch();
     assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
     assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
-    let sketch = s.selection[0];
-    s.selection = vec![s.doc.add(ShapeKind::Box)];
+    let sketch = s.inputs().rows()[0];
+    *s.inputs_mut().rows_mut() = vec![s.doc.add(ShapeKind::Box)];
     assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
     assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
-    s.selection = vec![sketch];
+    s.set_input_rows(vec![sketch]);
     s.edit_sketch();
     let before = s.doc.to_json();
     let note = press(&mut s, Command::Parallel, &[C(1), C(3)]);
@@ -1562,7 +1562,7 @@ fn an_overall_plate_dimension_and_a_shared_radius_work_in_either_order() {
         for corners in [vec![1], vec![1, 2, 3, 4]] {
             let mut s = State::default();
             s.new_sketch(Plane::Xy);
-            let id = s.selection[0];
+            let id = s.inputs().rows()[0];
             s.doc.sketch_add(id, Outline::Rect { center: [0., 0.], size: [90., 60.] }).unwrap();
             let original = s.doc.sketch_geometry(id).unwrap().points;
             s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
@@ -1727,7 +1727,7 @@ fn an_axis_dimension_uses_the_label_side_and_offers_radius_or_diameter() {
     for far in [false, true] {
         let mut s = State::default();
         s.new_sketch(Plane::Xy);
-        let id = s.selection[0];
+        let id = s.inputs().rows()[0];
         let guide = s.doc.sketch_add_curve(id, LooseCurve::Line {
             a: At([0., -10.]), b: At([0., 20.]),
         }).unwrap();
@@ -1773,7 +1773,7 @@ fn dimension_picks_the_origin_without_allocating_it_until_the_dimension_commits(
 fn the_sketch_axes_take_relations_and_keep_their_fixed_coordinates() {
     let mut s = State::default();
     s.new_sketch(Plane::Xy);
-    let id = s.selection[0];
+    let id = s.inputs().rows()[0];
     let a = s.doc.sketch_add_curve(id, solid_model::LooseCurve::Circle {
         center: solid_model::SketchPoint::At([17., 11.]), radius: 2.,
     }).unwrap();

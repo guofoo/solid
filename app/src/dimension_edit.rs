@@ -18,7 +18,7 @@ type Answer = (
 
 struct DisplayInput {
     matrix: M34,
-    picks: Vec<dimensions::Pick>,
+    sketch_picks: Vec<dimensions::Pick>,
     show_marks: bool,
     fill: SketchFillCache,
 }
@@ -43,7 +43,7 @@ impl DisplayInput {
             sketch,
             &geometry,
             doc.sketch_state(id)?,
-            &self.picks,
+            &self.sketch_picks,
             self.matrix,
             self.show_marks,
             &corners,
@@ -155,7 +155,7 @@ impl App {
             .filter(|editor| editor.id == id)
             .map(|editor| DisplayInput {
                 matrix: self.s.sketch_matrix(id),
-                picks: editor.picked.clone(),
+                sketch_picks: editor.picked.clone(),
                 show_marks: self.s.show_marks,
                 fill: std::mem::take(&mut self.sketch_fill),
             });
@@ -293,7 +293,7 @@ mod tests {
     }
 
     fn edit_sketch(app: &mut App, cx: &mut Cx) {
-        app.s.selection = vec![1];
+        app.s.set_input_rows(vec![1]);
         assert!(app.command(cx, Command::Sketch(SketchCommand::Edit)));
     }
 
@@ -877,7 +877,7 @@ mod tests {
     fn committing_a_large_dimension_holds_the_old_sketch_and_publishes_one_edit() {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         app.s.doc = large_sketch();
-        app.s.selection = vec![1];
+        app.s.set_input_rows(vec![1]);
         app.command(&mut cx, Command::Sketch(SketchCommand::Edit));
         app.pick_label(&mut cx, 1, false, None);
         let field = app

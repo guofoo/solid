@@ -50,7 +50,7 @@ struct Request {
     matrix: M34,
     color: [u8; 3],
     section: Option<Section>,
-    picks: Vec<PickedPart>,
+    previous_hits: Vec<PickedPart>,
     anchors: measurement::Anchors,
     hover: Option<PartHit>,
 }
@@ -91,9 +91,9 @@ impl Request {
             let same_input = same_mesh(old.previous.as_ref(), self.previous.as_ref());
             let moved = self.matrix != old.body.matrix;
             old.body.matrix = self.matrix;
-            if !same_input || self.picks != old.rebound.before || self.hover != old.hover {
-                if !same_input || self.picks != old.rebound.before {
-                    old.rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
+            if !same_input || self.previous_hits != old.rebound.before || self.hover != old.hover {
+                if !same_input || self.previous_hits != old.rebound.before {
+                    old.rebound = ReboundPicks::new(self.previous_hits, previous, &self.mesh);
                 }
                 old.buffers.update_picks(&old.body, old.rebound.after.iter().flatten().map(|p| p.part), hover());
             }
@@ -105,7 +105,7 @@ impl Request {
             }
             (old.body, old.rebound, old.measure, old.buffers)
         } else {
-            let rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
+            let rebound = ReboundPicks::new(self.previous_hits, previous, &self.mesh);
             let body = SceneBody {
                 id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
             };
@@ -119,14 +119,14 @@ impl Request {
 
 impl State {
     fn hole_repair_face(&self, hole: ItemId) -> Option<PickedPart> {
-        let [pick] = self.picks.as_slice() else { return None };
+        let [pick] = self.inputs().parts() else { return None };
         (self.repair_view == Some(hole) && self.repair_input() == Some(pick.body)
             && matches!(pick.part,Part::Face(_))).then_some(*pick)
     }
 
     pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>, measure: Option<measurement::ReboundMeasure>) -> Option<String> {
         let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
-            self.picks.retain(|p| p.body != id);
+            self.inputs_mut().parts_mut().retain(|p| p.body != id);
             None
         };
         self.remember_hole_entries(&mesh);
@@ -141,7 +141,7 @@ impl State {
 
 impl App {
     pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx) {
-        if !self.s.headings.is_empty() { self.pending_hole_fields = None; self.s.shown_hole_face = None; return; }
+        if !self.s.inputs().heading_ids().is_empty() { self.pending_hole_fields = None; self.s.shown_hole_face = None; return; }
         if self.pending_hole_fields.as_ref().is_some_and(|p| p.current(&self.s)) { return; }
         self.pending_hole_fields = None;
         self.s.shown_hole_face = None;
@@ -250,7 +250,7 @@ impl App {
             previous, mesh,
             matrix: self.s.scene_matrix(item), color: item.color,
             hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
-            section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
+            section: self.s.view_section(), previous_hits: self.s.inputs().parts().iter().copied().filter(|p| p.body == id).collect(),
         };
         let send = self.replacements.as_ref().unwrap().send.clone();
         viewport.prepare_body_replacement(id, generation, move || {
@@ -276,7 +276,7 @@ impl App {
             || self.s.scene_matrix(item) != ready.body.matrix
             || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
-            || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
+            || !self.s.inputs().parts().iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
             self.prepare_replacement(cx, id, ready.mesh.clone(), ready.final_answer, ready.generation, Some(ready));
             return false;
         }
@@ -324,10 +324,10 @@ mod tests {
             if owner == 1 {
                 assert!(notices.is_empty(), "{notices:?}");
                 let mesh = &app.s.bodies[&id].mesh;
-                assert_eq!(app.s.picks[0].part, Part::Edge(mesh.edge_at([100., 5., 0.]).unwrap()));
+                assert_eq!(app.s.inputs().parts()[0].part, Part::Edge(mesh.edge_at([100., 5., 0.]).unwrap()));
             }
         }
-        assert!(app.s.picks.is_empty());
+        assert!(app.s.inputs().parts().is_empty());
         assert_eq!(notices, ["The updated body no longer contains a picked part. Pick it again"]);
         assert_eq!(app.s.doc.revision(), revision);
         assert_eq!(app.s.doc.to_json(), saved);
@@ -403,7 +403,7 @@ mod tests {
         assert!(Arc::ptr_eq(&packed, &retry.body.mesh), "retry repacked the same mesh");
         assert!(app.publish_replacement(&mut cx, retry, &mut notices));
         assert!(Arc::ptr_eq(&exact, &app.s.bodies[&id].mesh));
-        assert_eq!(app.s.picks[0].part, Part::Edge(exact.edge_at(point).unwrap()));
+        assert_eq!(app.s.inputs().parts()[0].part, Part::Edge(exact.edge_at(point).unwrap()));
         assert!(notices.is_empty());
     }
 }

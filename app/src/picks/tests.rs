@@ -16,9 +16,9 @@ fn selecting_another_row_reports_the_removal_of_an_unfinished_empty_sketch() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     let body = app.s.doc.add(ShapeKind::Box);
     app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Yz)));
-    let empty = app.s.selection[0];
+    let empty = app.s.inputs().rows()[0];
     app.pick_row(&mut cx, body, false, false);
-    assert_eq!(app.s.selection, [body]);
+    assert_eq!(app.s.inputs().rows(), [body]);
     assert!(app.s.doc.item(empty).is_none());
     assert!(app.ui.label(&cx, ids!(status)).text().contains("Removed empty Sketch 1"));
 }
@@ -38,49 +38,49 @@ fn a_plain_click_on_an_objects_row_drops_its_picked_parts_and_a_shift_click_keep
     app.document_changed(&mut cx);
     let face = PickedPart { body, part: Part::Face(0), point: [0.; 3], normal: [0., 1., 0.] };
     app.command(&mut cx, Command::Part(Some(face), false));
-    assert_eq!(app.s.picks, [face]);
+    assert_eq!(app.s.inputs().parts(), [face]);
     app.command(&mut cx, Command::Pick(Some(other), true));
-    assert_eq!((app.s.picks.as_slice(), app.s.selection.as_slice()), ([face].as_slice(), [body, other].as_slice()));
+    assert_eq!((app.s.inputs().parts(), app.s.inputs().rows()), ([face].as_slice(), [body, other].as_slice()));
     app.command(&mut cx, Command::Pick(Some(body), false));
-    assert!(app.s.picks.is_empty());
-    assert_eq!(app.s.selection, [body]);
+    assert!(app.s.inputs().parts().is_empty());
+    assert_eq!(app.s.inputs().rows(), [body]);
 }
 
 #[test]
 fn undo_and_redo_restore_the_ordered_selection_on_each_side_of_an_edit() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.command(&mut cx, Command::Add(ShapeKind::Box));
-    let a = app.s.selection[0];
+    let a = app.s.inputs().rows()[0];
     app.command(&mut cx, Command::Add(ShapeKind::Cylinder));
-    let b = app.s.selection[0];
+    let b = app.s.inputs().rows()[0];
     app.command(&mut cx, Command::Pick(Some(a), true));
     app.command(&mut cx, Command::Delete);
     app.undo(&mut cx);
-    assert_eq!(app.s.selection, [b, a]);
+    assert_eq!(app.s.inputs().rows(), [b, a]);
     app.redo(&mut cx);
-    assert!(app.s.selection.is_empty());
+    assert!(app.s.inputs().rows().is_empty());
     app.undo(&mut cx);
     app.command(&mut cx, Command::Combine(CombineMode::Union));
-    let result = app.s.selection.clone();
+    let result = app.s.inputs().rows().to_vec();
     app.command(&mut cx, Command::Pick(None, false));
     app.undo(&mut cx);
-    assert_eq!(app.s.selection, [b, a]);
+    assert_eq!(app.s.inputs().rows(), [b, a]);
     app.redo(&mut cx);
-    assert_eq!(app.s.selection, result);
+    assert_eq!(app.s.inputs().rows(), result);
 }
 
 #[test]
 fn undoing_deletion_from_a_part_heading_restores_the_heading_even_when_it_shares_a_feature_id() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.command(&mut cx, Command::Add(ShapeKind::Box));
-    let stock = app.s.selection[0];
+    let stock = app.s.inputs().rows()[0];
     let top = app.s.doc.fillet(stock, 1., vec![]).unwrap();
     app.pick_tree_row(&mut cx, top, true, false, false);
     app.command(&mut cx, Command::Delete);
     assert!(app.s.doc.items().is_empty());
     app.undo(&mut cx);
-    assert_eq!(app.s.selection, [top]);
-    assert!(app.s.headings.contains(&top), "Undo must restore the part heading");
+    assert_eq!(app.s.inputs().rows(), [top]);
+    assert!(app.s.inputs().heading_ids().contains(&top), "Undo must restore the part heading");
     app.command(&mut cx, Command::Delete);
     assert!(app.s.doc.items().is_empty(), "Delete again should act on the same part");
 }
@@ -89,21 +89,21 @@ fn undoing_deletion_from_a_part_heading_restores_the_heading_even_when_it_shares
 fn undoing_a_parameter_edit_keeps_the_parent_selected_for_inspection() {
     let (mut cx, mut app) = widget_tree_without_a_window();
     app.add(&mut cx, ShapeKind::Box);
-    let base = app.s.selection[0];
+    let base = app.s.inputs().rows()[0];
     app.add(&mut cx, ShapeKind::Cylinder);
-    let cutter = app.s.selection[0];
+    let cutter = app.s.inputs().rows()[0];
     app.command(&mut cx, Command::Pick(Some(base), false));
     app.command(&mut cx, Command::Pick(Some(cutter), true));
     app.command(&mut cx, Command::Combine(CombineMode::Cut));
-    let cut = app.s.selection.clone();
+    let cut = app.s.inputs().rows().to_vec();
     app.command(&mut cx, Command::Pick(Some(cutter), false));
     app.s.doc.set_position(cutter, [4.; 3]);
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Pick(Some(cut[0]), false));
     app.undo(&mut cx);
-    assert_eq!(app.s.selection, cut);
+    assert_eq!(app.s.inputs().rows(), cut);
     app.redo(&mut cx);
-    assert_eq!(app.s.selection, cut);
+    assert_eq!(app.s.inputs().rows(), cut);
 }
 
 #[cfg(test)]
@@ -111,7 +111,7 @@ fn undoing_a_parameter_edit_keeps_the_parent_selected_for_inspection() {
 fn undo_and_redo_name_creation_edit_and_deletion() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.add(&mut cx, ShapeKind::Box);
-    let id = app.s.selection[0];
+    let id = app.s.inputs().rows()[0];
     app.s.doc.set_position(id, [42., 10., 0.]);
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Delete);

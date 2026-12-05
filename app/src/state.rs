@@ -152,16 +152,12 @@ pub(crate) struct State {
     pub(crate) open_document: Option<Arc<disk::OpenDocument>>,
     pub(crate) lease_warning_shown: bool,
     pub(crate) open_elsewhere: Option<(PathBuf, Elsewhere)>,
-    pub(crate) selection: Vec<ItemId>,
-    pub(crate) headings: std::collections::HashSet<ItemId>,
+    pub(crate) chosen: selection::Selection,
     pub(crate) lit_feature: Option<ItemId>,
     pub(crate) last_combination_notices: HashMap<ItemId, (u64, String)>,
     pub(crate) delete_hint_shown: bool,
-    pub(crate) picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pub(crate) pick_intent: u64,
-    /// Root selections made through a subpart do not request an all-edge modifier.
-    pub(crate) part_owners: std::collections::HashSet<ItemId>,
     // Body-only Select hits (for example a section cap) have no feature name for Delete.
     pub(crate) unmapped_view_rows: std::collections::HashSet<ItemId>,
     pub(crate) editor: Option<Editor>,
@@ -240,10 +236,10 @@ pub(crate) struct State {
 
 impl State {
     pub(crate) fn selected_repair(&self) -> Option<ItemId> {
-        if let Some(edit) = self.edge_edit.as_ref().filter(|e| self.selection == [e.id]) { return Some(edit.id); }
+        if let Some(edit) = self.edge_edit.as_ref().filter(|e| self.inputs().rows() == [e.id]) { return Some(edit.id); }
         if self.rollback.is_some() { return None; }
-        let [id] = self.selection[..] else { return None };
-        if self.headings.contains(&id) { return None; }
+        let [id] = self.inputs().rows()[..] else { return None };
+        if self.inputs().heading_ids().contains(&id) { return None; }
         let item = self.doc.item(id)?;
         if self.repair_view == Some(id) && (self.repairs_on_stock(id) || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
@@ -357,14 +353,14 @@ impl State {
 
     pub(crate) fn selection_pivot(&self) -> Option<[f64; 3]> {
         let bodies = self.scene_bodies();
-        solid_viewport::view::selection_pivot(bodies.iter().filter(|b| self.selection.contains(&b.id)))
+        solid_viewport::view::selection_pivot(bodies.iter().filter(|b| self.inputs().rows().contains(&b.id)))
     }
 
     pub(crate) fn clear_builds(&mut self) {
         self.panel_text = Default::default();
         self.fit_when_shown = false;
         self.lit_feature = None;
-        self.headings.clear();
+        self.inputs_mut().heading_ids_mut().clear();
         self.repair_view = None;
         self.rollback = None;
         self.rollback_sketches.clear();
@@ -375,8 +371,8 @@ impl State {
         self.sketch_pick_target = None;
         self.edge_hole=None;
         self.bodies.clear();
-        self.picks.clear();
-        self.part_owners.clear();
+        self.inputs_mut().parts_mut().clear();
+        self.inputs_mut().subpart_owners_mut().clear();
         self.unmapped_view_rows.clear();
         self.clear_measurement();
         self.section = Default::default();
@@ -398,7 +394,7 @@ impl State {
         self.begin_interaction(Interaction::Canvas);
         self.drag_pivot = self.selection_pivot().unwrap_or_default();
         self.drag = Some(self.doc.roots().into_iter()
-            .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
+            .filter(|item| item.visible && self.inputs().rows().contains(&item.id) && self.bodies.contains_key(&item.id))
             .map(|item| DragStart { id: item.id, position: item.position, rotation: item.rotation })
             .collect());
         self.doc.begin_group();
@@ -428,22 +424,6 @@ impl State {
         }
     }
 
-    pub(crate) fn retain_visible_selection(&mut self) {
-        self.lit_feature=self.lit_feature.filter(|id| self.selection==[*id]);
-        self.selection
-            .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
-        self.headings.retain(|id| self.selection.contains(id) && self.doc.parent_of(*id).is_none());
-        self.part_owners.retain(|id| self.selection.contains(id));
-        self.unmapped_view_rows.retain(|id| self.selection.contains(id));
-        self.check_rollback_selection();
-        if self.edge_edit.as_ref().is_some_and(|e| self.selection != [e.id] || self.doc.item(e.id).is_none()) { self.end_edge_edit(); }
-        if self.edge_hole.as_ref().is_some_and(|p|self.selection!=[p.id]||p.revision!=self.doc.revision()||self.tool!=Tool::Select){self.edge_hole=None;}
-        self.repair_view = self.selected_repair();
-        let input = self.repair_input();
-        let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
-        self.picks.retain(|p| sketch_pick || input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
-    }
-
     pub(crate) fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
         if self.doc.parent_of(id).is_some() {
             return "Show or hide the whole body in the list".into();
@@ -458,7 +438,7 @@ impl State {
         self.doc.set_color(id, colour);
         let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
         let [r, g, b] = colour;
-        let heading = self.headings.contains(&id).then(|| self.doc.part_name(id)).flatten();
+        let heading = self.inputs().heading_ids().contains(&id).then(|| self.doc.part_name(id)).flatten();
         format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", heading.as_deref().unwrap_or(&item.name))
     }
 
@@ -479,28 +459,13 @@ impl State {
         }
     }
 
-    pub(crate) fn selection_status(&self) -> String {
-        match self.selection.as_slice() {
-            [] => "Nothing selected".into(),
-            [id] => {
-                if self.headings.contains(id) {
-                    if let Some(name)=self.doc.part_name(*id) { return format!("Selected {name}"); }
-                }
-                if let Some(reason) = self.failure_text(*id) { return reason; }
-                let name = &self.doc.item(*id).unwrap().name;
-                self.change_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
-            }
-            ids => format!("Selected {} objects", ids.len()),
-        }
-    }
-
     pub(crate) fn select_all(&mut self) {
         self.lit_feature = None;
-        self.headings.clear();
+        self.inputs_mut().heading_ids_mut().clear();
         self.pick_intent += 1;
-        self.part_owners.clear();
+        self.inputs_mut().subpart_owners_mut().clear();
         self.unmapped_view_rows.clear();
-        self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
+        self.set_input_rows(self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect());
     }
 
     pub(crate) fn file_refusal(&self, command: Command) -> Option<&'static str> {
@@ -571,14 +536,11 @@ impl Default for State {
             open_document: None,
             lease_warning_shown: false,
             open_elsewhere: None,
-            selection: Vec::new(),
-            headings: Default::default(),
+            chosen: Default::default(),
             lit_feature: None,
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
-            picks: Vec::new(),
             pick_intent: 0,
-            part_owners: Default::default(),
             unmapped_view_rows: Default::default(),
             editor: None,
             feature_pick: None,

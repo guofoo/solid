@@ -55,7 +55,7 @@ impl App {
             let revision = self.s.doc.revision();
             if !fields_done && self.commit_fields(cx, Some(actions)) {
                 if let Some((command, original, selection)) = self.waiting_for_field.take() {
-                    if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
+                    if original == revision && selection == self.s.inputs().rows() { self.execute_command(cx, command); }
                 }
             }
             if self.input_is_held() {
@@ -253,7 +253,7 @@ impl App {
             return;
         }
         if self.command(cx, Command::Pick(id, additive)) && self.s.part_picking() {
-            if let Some(row) = id.filter(|id| self.s.selection.contains(id)) {
+            if let Some(row) = id.filter(|id| self.s.inputs().rows().contains(id)) {
                 self.s.unmapped_view_rows.insert(row);
             }
         }
@@ -664,7 +664,7 @@ impl App {
                     if let Some(path) = paths.first() {
                         let open = Command::Discard(kind);
                         if field_waiting {
-                            self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
+                            self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.inputs().rows().to_vec()));
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
                             // its own confirmation, with the selected file kept for that click.
@@ -701,7 +701,7 @@ impl App {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
                         self.write_document(cx, destination, mode, SaveRequest::SaveAs);
                     } else {
-                        self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
+                        self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.inputs().rows().to_vec()));
                     }
                     if self.s.file.is_none() { self.close_prompt = None; }
                 }

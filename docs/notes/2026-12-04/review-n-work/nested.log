@@ -1,0 +1,103 @@
+ROW Fillet 1 Selected Fillet 1
+ROOT nested-1-1 ('22277.788', 'Selected Fillet 1', ['#180 static_text "40 x 20 x 30 mm, volume 22277.788 mm3" 1083,382 217x38'])
+ROW Linear Pattern 1 (3 of 4 cut) Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane
+INNER ('22303.54', "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane", ['#1cc static_text "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 11,789 814x22', '#135 static_text "3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 1083,174 227x39', '#180 static_text "40 x 20 x 30 mm, volume 22303.54 mm3" 1083,526 217x38']) ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Fillet 1 Selected Fillet 1
+EDGES Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Linear Pattern 1 (3 of 4 cut) Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane
+AFTER ('22303.54', "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane", ['#1cc static_text "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 11,789 814x22', '#135 static_text "3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 1083,174 227x39', '#180 static_text "40 x 20 x 30 mm, volume 22303.54 mm3" 1083,526 217x38']) ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/nested-1-1.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1'), (4, 'Fillet 1')]
+nested-1-1 pid 37040 exited 0
+ROW Fillet 1 Selected Fillet 1
+ROOT nested-1-0 ('22277.788', 'Selected Fillet 1', ['#180 static_text "40 x 20 x 30 mm, volume 22277.788 mm3" 1083,382 217x38'])
+ROW Linear Pattern 1 (3 of 4 cut) Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane
+INNER ('22303.54', "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane", ['#1cc static_text "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 11,789 814x22', '#135 static_text "3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 1083,174 227x39', '#180 static_text "40 x 20 x 30 mm, volume 22303.54 mm3" 1083,526 217x38']) ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Fillet 1 Selected Fillet 1
+EDGES Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Linear Pattern 1 (3 of 4 cut) Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane
+AFTER ('22303.54', "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern's spacing, count or plane", ['#1cc static_text "Selected Linear Pattern 1. 3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 11,789 814x22', '#135 static_text "3 of 4 copies cut. Copy 4 lands off the part and removes nothing: check the pattern\'s spacing, count or plane" 1083,174 227x39', '#180 static_text "40 x 20 x 30 mm, volume 22303.54 mm3" 1083,526 217x38']) ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/nested-1-0.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1'), (4, 'Fillet 1')]
+nested-1-0 pid 37179 exited 0
+ROW Fillet 1 Selected Fillet 1
+ROOT nested-0-1 ('22277.788', 'Linear Pattern 1 could not be built: Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.', ['#180 static_text "40 x 20 x 30 mm, volume 22277.788 mm3" 1083,382 217x38'])
+ROW Linear Pattern 1 (failed) Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.
+INNER ('failed', 'Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.', ['#1cc static_text "Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat." 11,789 721x22', '#18a static_text "Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat." 1083,504 217x77']) ['Plate', 'Hole 1', 'Linear Pattern 1 (failed)', 'Fillet 1']
+ROW Fillet 1 Selected Fillet 1
+EDGES Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Linear Pattern 1 Selected Linear Pattern 1
+nested-0-1 pid 37335 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 26, in legacy
+    print('AFTER',term(w,'Linear Pattern 1'),rowinfo(w))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 14, in term
+    return w.until('exact volume or terminal failure for '+label,done)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 34, in until
+    raise AssertionError('gave up waiting for: '+what)
+AssertionError: gave up waiting for: exact volume or terminal failure for Linear Pattern 1
+ROW Fillet 1 Selected Fillet 1
+ROOT nested-0-0 ('22277.788', 'Linear Pattern 1 could not be built: Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.', ['#180 static_text "40 x 20 x 30 mm, volume 22277.788 mm3" 1083,382 217x38'])
+ROW Linear Pattern 1 (failed) Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.
+INNER ('failed', 'Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.', ['#1cc static_text "Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat." 11,789 721x22', '#18a static_text "Hole copy 4 does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat." 1083,504 217x77']) ['Plate', 'Hole 1', 'Linear Pattern 1 (failed)', 'Fillet 1']
+ROW Fillet 1 Selected Fillet 1
+EDGES Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was ['Plate', 'Hole 1', 'Linear Pattern 1 (3 of 4 cut)', 'Fillet 1']
+ROW Linear Pattern 1 Selected Linear Pattern 1
+nested-0-0 pid 42089 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 26, in legacy
+    print('AFTER',term(w,'Linear Pattern 1'),rowinfo(w))
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 14, in term
+    return w.until('exact volume or terminal failure for '+label,done)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 31, in until
+    v = fn()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 8, in done
+    t=w.ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 26, in ui
+    def ui(self): return self.rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 24, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui',), '', 'solid-remote: 42089: link lost: No such file or directory (os error 2)\n')
+ROW Mirror 1 Selected Mirror 1
+ghost-4 pid 53076 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 35, in ghost
+    print('GHOST',t,term(w,n),rowinfo(w));w.press('Top');w.press('Fit');snapframe(w,t);saved(w)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 14, in term
+    return w.until('exact volume or terminal failure for '+label,done)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 31, in until
+    v = fn()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 8, in done
+    t=w.ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 26, in ui
+    def ui(self): return self.rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 24, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui',), '', 'solid-remote: 53076: no running makepad-remote endpoint `53076`\n')
+ROW Mirror 1 Selected Mirror 1
+GHOST ghost-0 ('23623.009', 'Selected Mirror 1', ['#135 static_text "3 of 4 copies cut. The mirrored copy lands in the opening bounded by the left of Plate and removes nothing (under 0.0005 mm3, measured with the drill that cuts)" 1083,174 227x39', '#180 static_text "40 x 20 x 30 mm, volume 23623.009 mm3" 1083,494 217x38']) ['Plate', 'Hole 1', 'Linear Pattern 1']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/ghost-0.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Linear Pattern 1'), (4, 'Mirror 1')]
+ghost-0 pid 54553 exited 0
+ROW Mirror 1 Selected Mirror 1
+QUIT FAILED (('quit',), '', 'solid-remote: 55674: no running makepad-remote endpoint `55674`\n')
+ghost-8 pid 55674 exited 0
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/meet.py", line 61, in wrap
+    try:f(*args)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 35, in ghost
+    print('GHOST',t,term(w,n),rowinfo(w));w.press('Top');w.press('Fit');snapframe(w,t);saved(w)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 14, in term
+    return w.until('exact volume or terminal failure for '+label,done)
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 31, in until
+    v = fn()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/nested.py", line 8, in done
+    t=w.ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 26, in ui
+    def ui(self): return self.rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/probes/mw.py", line 24, in rc
+    if r.returncode: raise RuntimeError(a, r.stdout, r.stderr)
+RuntimeError: (('ui',), '', 'solid-remote: 55674: no running makepad-remote endpoint `55674`\n')

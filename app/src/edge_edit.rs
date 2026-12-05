@@ -107,7 +107,7 @@ impl State {
     /// Edges: the body before the feature, with its edges lit.
     pub(crate) fn start_edge_edit(&mut self) -> String {
         let need = "Select one Fillet or Chamfer, then press Edges";
-        let [id] = self.selection[..] else { return need.into() };
+        let [id] = self.inputs().rows()[..] else { return need.into() };
         let Some(edges) = self.doc.finish_edges(id) else { return need.into() };
         if self.rolled_rows().contains(&id) || self.rollback.is_some() { return edges.rolled_back(); }
         if self.doc.item(id).is_some_and(|item| item.suppressed) { return edges.suppressed(); }
@@ -121,7 +121,7 @@ impl State {
         });
         self.repair_view = Some(id);
         self.tool = Tool::Select;
-        self.picks.clear();
+        self.inputs_mut().parts_mut().clear();
         self.seed_edge_edit();
         if let Some(edit) = self.edge_edit.as_mut() {
             edit.told = edit.summary();
@@ -140,7 +140,7 @@ impl State {
             let edit = self.edge_edit.as_mut().unwrap();
             if edit.lit_on.take().is_none() { return false; }
             edit.found.clear();
-            self.picks.clear();
+            self.inputs_mut().parts_mut().clear();
             return true;
         };
         if edit.lit_on.as_ref().is_some_and(|m| Arc::ptr_eq(m, &body.mesh)) { return false; }
@@ -155,20 +155,19 @@ impl State {
             let lit = at.iter().filter_map(|f| f.lit()).collect();
             (at, lit)
         };
-        self.picks.clear();
+        self.inputs_mut().parts_mut().clear();
         for (edge, point) in lit {
-            let part = Part::Edge(edge);
-            if self.picks.iter().any(|p| p.part == part) { continue; }
-            self.picks.push(PickedPart { body: edges.input, part, point, normal: [0.; 3] });
+            if self.inputs().parts().iter().any(|p| p.part == Part::Edge(edge)) { continue; }
+            self.inputs_mut().parts_mut().push(PickedPart { body: edges.input, part: Part::Edge(edge), point, normal: [0.; 3] });
         }
         let edit = self.edge_edit.as_mut().unwrap();
         edit.found = found;
         edit.lit_on = Some(mesh);
-        self.part_owners.insert(edit.id);
+        let owner = edit.id;
+        self.inputs_mut().subpart_owners_mut().insert(owner);
         true
     }
 
-    /// Light again after the set changed.
     fn relight_edge_edit(&mut self) {
         if let Some(edit) = self.edge_edit.as_mut() { edit.lit_on = None; }
         self.seed_edge_edit();
@@ -178,7 +177,7 @@ impl State {
     /// part not yet drawn.
     fn edge_counts(&self) -> Option<(usize, usize)> {
         let edit = self.edge_edit.as_ref()?;
-        if edit.every() { return edit.lit_on.is_some().then_some((self.picks.len(), 0)); }
+        if edit.every() { return edit.lit_on.is_some().then_some((self.inputs().parts().len(), 0)); }
         Some((edit.set().len(), edit.lost().len()))
     }
 
@@ -241,11 +240,12 @@ impl State {
         let what = self.part_words(&hit).unwrap_or_else(|_| "the edge".into());
         let count = self.edge_counts().map_or(0, |(n, _)| n);
         self.pick_intent += 1;
+        let picked = self.inputs().parts().iter().any(|p| p.body == hit.body && p.part == hit.part);
         let edit = self.edge_edit.as_mut().unwrap();
         let slot_of = |e: u32, near: P3| mesh.finish_edge(e, near, edges.input_pose).map(|(point, name)| EdgeSlot {
             words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name,
         });
-        if self.picks.iter().any(|p| p.body == hit.body && p.part == hit.part) {
+        if picked {
             if count <= 1 { return edges.last_edge(); }
             let mut first = false;
             if edit.every() {
@@ -316,8 +316,8 @@ impl State {
         let edges = self.edited_edges();
         self.edge_edit.take()?;
         self.repair_view = None;
-        self.picks.clear();
-        self.part_owners.clear();
+        self.inputs_mut().parts_mut().clear();
+        self.inputs_mut().subpart_owners_mut().clear();
         self.pick_intent += 1;
         Some(edges.map(|e| e.kept()).unwrap_or_default())
     }

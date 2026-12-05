@@ -39,13 +39,13 @@ impl FeaturePicker {
     }
 
     fn needs_picks(self, state: &State) -> bool {
-        let rows = state.selection.as_slice();
+        let rows = state.inputs().rows();
         match self {
             Self::Finish(Finish::Fillet | Finish::Chamfer) =>
-                rows.len() <= 1 && (rows.is_empty() || !state.picks.is_empty() &&
-                    !state.picks.iter().any(|pick| matches!(pick.part, Part::Edge(_)))),
+                rows.len() <= 1 && (rows.is_empty() || !state.inputs().parts().is_empty() &&
+                    !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Edge(_)))),
             Self::Finish(Finish::Shell) => rows.len() <= 1 &&
-                !state.picks.iter().any(|pick| matches!(pick.part, Part::Face(_))),
+                !state.inputs().parts().iter().any(|pick| matches!(pick.part, Part::Face(_))),
             Self::Pattern(PatternTool::Mirror) => rows.is_empty() ||
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.reference_plane().is_some())),
             Self::Rib | Self::Cut => rows.is_empty() ||
@@ -54,9 +54,9 @@ impl FeaturePicker {
             // Hole pressed first with only a body selected (a part's row, or the body shown
             // while rolled back) asks for the face, as with nothing selected (by-hand 8: it
             // was refused while rolled back, though select-first worked).
-            Self::Hole => state.picks.is_empty() && (rows.is_empty() ||
+            Self::Hole => state.inputs().parts().is_empty() && (rows.is_empty() ||
                 matches!(rows, [id] if state.bodies.contains_key(id) || state.doc.item(*id).is_some_and(|item| item.is_body()))),
-            _ => rows.is_empty() && state.picks.is_empty(),
+            _ => rows.is_empty() && state.inputs().parts().is_empty(),
         }
     }
 
@@ -81,7 +81,7 @@ impl FeaturePicker {
     }
 
     pub(crate) fn next_pick(self, state: &State) -> &'static str {
-        let rows = &state.selection;
+        let rows = state.inputs().rows();
         let body = rows.iter().any(|&id| state.doc.item(id).is_some_and(|i| i.is_body()));
         let sketch = rows.iter().any(|&id| features::sketch(&state.doc, id).is_some());
         match self {
@@ -167,11 +167,11 @@ impl App {
         // A face or an edge picked before is not a finish's input (it picks edges, or faces to
         // leave open, from here on): the tool starts with nothing selected, and the row that was
         // there for the face is not left lit to be filleted whole (review V3).
-        if matches!(tool, FeaturePicker::Finish(_)) && !self.s.picks.is_empty() {
-            self.s.picks.clear();
-            self.s.selection.clear();
-            self.s.part_owners.clear();
-            self.s.headings.clear();
+        if matches!(tool, FeaturePicker::Finish(_)) && !self.s.inputs().parts().is_empty() {
+            self.s.inputs_mut().parts_mut().clear();
+            self.s.inputs_mut().rows_mut().clear();
+            self.s.inputs_mut().subpart_owners_mut().clear();
+            self.s.inputs_mut().heading_ids_mut().clear();
         }
         if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
@@ -212,7 +212,7 @@ impl App {
             Command::Part(Some(hit), _) if matches!(hit.part, Part::Face(_)) => {
                 self.s.sketch_pick_target = None;
                 let picked = self.s.pick_part(Some(hit), false);
-                if self.s.picks.as_slice() == [hit] { self.submit_modifier(Finish::Hole, None) } else { picked }
+                if self.s.inputs().parts() == [hit] { self.submit_modifier(Finish::Hole, None) } else { picked }
             }
             _ => prompt.into(),
         };
@@ -242,7 +242,7 @@ impl App {
                 let before = self.s.pick_state();
                 let revision = self.s.doc.revision();
                 self.pick(cx, Some(id), false);
-                if self.s.selection == [id] {
+                if self.s.inputs().rows() == [id] {
                     let pick = self.s.feature_pick.take();
                     self.execute_command(cx, Command::Sketch(SketchCommand::Feature(feature)));
                     // A refused sketch selects nothing, and the tool still asks (review I2, finding 1).
@@ -299,14 +299,14 @@ impl App {
                 FeaturePicker::Pattern(PatternTool::Mirror) => {
                     let mesh = self.s.bodies.get(&hit.body).map(|b| b.mesh.as_ref());
                     if solid_engine::RepeatReferenceKind::mirror_face_candidate(mesh, hit.mesh_hit().part).is_err() {
-                        if self.s.selection.contains(&hit.body) {
+                        if self.s.inputs().rows().contains(&hit.body) {
                             self.status(cx, "Pick a flat face or reference plane to mirror across.");
                             return None;
                         }
                         Command::Pick(Some(hit.body), true)
                     } else {
-                        let replace = matches!(self.s.selection.as_slice(), [body] if *body == hit.body)
-                            && matches!(self.s.picks.as_slice(), [old] if old.body == hit.body && old.part != hit.part);
+                        let replace = matches!(self.s.inputs().rows(), [body] if *body == hit.body)
+                            && matches!(self.s.inputs().parts(), [old] if old.body == hit.body && old.part != hit.part);
                         Command::Part(Some(hit), !replace)
                     }
                 }
@@ -321,7 +321,7 @@ impl App {
                     match pattern.reference_kind().candidate(mesh, hit.mesh_hit().part) {
                         Ok(()) => Command::Part(Some(hit), true),
                         // With nothing picked yet, the click picks the part to copy.
-                        Err(_) if self.s.selection.is_empty() => Command::Pick(Some(hit.body), true),
+                        Err(_) if self.s.inputs().rows().is_empty() => Command::Pick(Some(hit.body), true),
                         Err(reason) => {
                             self.status(cx, &format!("{reason} {}", tool.next_pick(&self.s)));
                             return None;
@@ -400,7 +400,7 @@ impl App {
             return true;
         }
         let Some(pick) = self.s.feature_pick.take() else { return false; };
-        if self.s.selection.is_empty() && self.s.picks.is_empty() && pick.revision == self.s.doc.revision() {
+        if self.s.inputs().rows().is_empty() && self.s.inputs().parts().is_empty() && pick.revision == self.s.doc.revision() {
             // Nothing picked yet: the tool asks once for its first pick and stays open.
             self.s.feature_pick = Some(pick);
             self.status(cx, pick.tool.next_pick(&self.s));
@@ -512,12 +512,12 @@ mod hole_first {
             for (above, suppressed) in [("", false), (", the hole suppressed", true)] {
                 s.doc.set_suppressed(hole, suppressed);
                 s.rollback = (state == "rolled back to the plate").then_some(hole);
-                s.selection.clone_from(&selection);
+                s.inputs_mut().rows_mut().clone_from(&selection);
                 assert!(FeaturePicker::Hole.needs_picks(&s), "{state}{above}");
             }
         }
         let sketch = s.doc.add_sketch(solid_engine::Plane::Xy);
-        s.selection = vec![sketch];
+        s.set_input_rows(vec![sketch]);
         assert!(!FeaturePicker::Hole.needs_picks(&s), "a sketch with points is used at once");
     }
 }

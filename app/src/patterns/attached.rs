@@ -6,7 +6,7 @@ impl State {
     /// The row a pattern or mirror repeats. A row inside a part comes with the part itself
     /// when a reference (a direction edge, an axis, a flat face) was picked on it.
     pub(super) fn repeat_selection(&self) -> Option<ItemId> {
-        match self.selection.as_slice() {
+        match self.inputs().rows() {
             [row] => Some(*row),
             [a, b] => [(*a, *b), (*b, *a)].into_iter()
                 .find_map(|(row, shown)| (self.inner_row_of(row, shown) && self.repeats_where_it_stands(row)).then_some(row)),
@@ -16,7 +16,7 @@ impl State {
 
     /// Why a row picked with a reference on its part cannot be repeated, in words about the row.
     pub(super) fn repeat_refusal(&self, tool: PatternTool) -> Option<String> {
-        let [a, b] = self.selection[..] else { return None };
+        let [a, b] = self.inputs().rows()[..] else { return None };
         let row = [(a, b), (b, a)].into_iter().find(|&(row, shown)| self.inner_row_of(row, shown))?.0;
         let name = &self.doc.item(row)?.name;
         Some(if self.rollback.is_some() && self.doc.repeats_in_place(row) {
@@ -30,7 +30,7 @@ impl State {
     fn inner_row_of(&self, row: ItemId, shown: ItemId) -> bool {
         row != shown
             && super::super::combine::root_of(&self.doc, row).is_some_and(|root| root.id == shown)
-            && self.picks.iter().any(|p| p.body == shown)
+            && self.inputs().parts().iter().any(|p| p.body == shown)
     }
 
     fn repeats_where_it_stands(&self, row: ItemId) -> bool {
@@ -42,7 +42,7 @@ impl State {
         row: ItemId,
     ) -> Result<(ItemId, Option<PickedPart>), String> {
         let mesh = self.bodies.get(&row).filter(|b| b.current).map(|b| b.mesh.as_ref());
-        let hits = self.picks.iter().filter(|hit| hit.body == row).map(|hit| hit.mesh_hit());
+        let hits = self.inputs().parts().iter().filter(|hit| hit.body == row).map(|hit| hit.mesh_hit());
         let (seed, hit) = self.doc.attached_repeat_seed_from_picks(row, mesh, hits)?;
         Ok((seed, hit.map(|hit| PickedPart::from_mesh_hit(row, hit))))
     }

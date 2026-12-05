@@ -43,7 +43,7 @@ fn obsolete_row_focus_leaves_the_replayed_clicks_status_intact() {
         .queue
         .push_back(After::Focus(DeferredFocus::Area(Area::Empty)));
     assert_eq!(app.replay_deferred_input(&mut cx), 2);
-    assert_eq!(app.s.selection, [id]);
+    assert_eq!(app.s.inputs().rows(), [id]);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
     app.deferred_input
         .queue
@@ -65,7 +65,7 @@ fn a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties() {
     app.s
         .failures
         .insert(failed, solid_engine::BuildError::out_of_time());
-    app.s.selection = vec![failed];
+    app.s.set_input_rows(vec![failed]);
     app.document_changed(&mut cx);
     let build = app.s.root_builds.revision;
     app.deferred_input
@@ -85,7 +85,7 @@ fn a_held_rebuild_keeps_its_part_when_an_earlier_pick_changes_properties() {
     app.apply_actions(&mut cx, &actions);
     assert_eq!(app.s.root_builds.revision, build);
     assert_eq!(app.replay_deferred_input(&mut cx), 2);
-    assert_eq!(app.s.selection, [other]);
+    assert_eq!(app.s.inputs().rows(), [other]);
     assert!(app.s.root_builds.revision > build);
     assert!(app
         .ui
@@ -224,7 +224,7 @@ impl App {
                 || s.pending_sections.as_ref().is_some_and(|p| p.current(s))
                 || s.pending_extrusion.as_ref().is_some_and(|p| p.current(s))
                 || s.pending_revolve.is_some_and(|(revision, id)| {
-                    revision == s.doc.revision() && s.editor.is_none() && s.selection == [id]
+                    revision == s.doc.revision() && s.editor.is_none() && s.inputs().rows() == [id]
                 }));
         feature
             || matches!(self.deferred_input.queue.front(), Some(After::Field(id, _, field, _))

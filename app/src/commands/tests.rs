@@ -10,13 +10,13 @@ fn the_window_checks_id_capacity_before_one_or_two_item_edits() {
     app.s.doc.try_sketch_add(b, solid_engine::Outline::Circle { center: [0.; 2], radius: 1. }).unwrap();
     let json = app.s.doc.to_json().replace(r#""next_id": 3"#, r#""next_id": 9223372036854775805"#);
     app.s.doc = Document::from_json(&json).unwrap();
-    app.s.selection = vec![a, b];
+    app.s.set_input_rows(vec![a, b]);
     assert!(!app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))));
     assert_eq!(app.s.doc.items().len(), 2);
     assert!(app.command(&mut cx, Command::Add(ShapeKind::Box)));
     assert!(!app.command(&mut cx, Command::Add(ShapeKind::Box)));
     use patterns::PatternTool::{Circular, Linear, Mirror};
-    app.s.selection = vec![a];
+    app.s.set_input_rows(vec![a]);
     for tool in [Linear, Circular, Mirror] {
         assert!(!app.command(&mut cx, Command::Pattern(tool)));
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "There are not enough item ids for this edit");
@@ -89,7 +89,7 @@ fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run()
             app.pick(&mut cx, Some(a), true);
             let actions = press(&mut cx);
             app.handle_actions(&mut cx, &actions);
-            let id = app.s.selection[0];
+            let id = app.s.inputs().rows()[0];
             assert!(app.s.doc.item(id).unwrap().name.starts_with(label));
             assert_eq!(app.s.doc.inputs_of(id)[0].id, b);
             assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), format!("{label} of 2 bodies"));
@@ -121,7 +121,7 @@ fn revolve_command_asks_between_two_centrelines_and_lists_first_the_one_the_prof
     for x in [10., 0.] {
         valid = app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([x,0.]), b: At([x,10.]) }).unwrap();
     }
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
     // Two centrelines: Revolve asks (N-088) and offers first an axis the circle does not cross.
@@ -136,7 +136,7 @@ fn revolve_command_asks_between_two_centrelines_and_lists_first_the_one_the_prof
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
     let name = app.s.doc.sketch_curve_name(id, valid).unwrap();
-    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+    assert!(matches!(app.s.doc.item(app.s.inputs().rows()[0]).unwrap().kind,
         solid_model::Kind::Revolve { axis: Some(axis), .. } if axis == valid));
     assert!(app.ui.label(&cx, ids!(status)).text().contains(&name));
 }
@@ -194,15 +194,15 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
             .map(|&i| f64::from(m.positions[i as usize][k]) / 3.)
             .sum()
     });
-    a.selection = vec![base];
-    a.picks = vec![PickedPart {
+    a.set_input_rows(vec![base]);
+    a.set_input_parts(vec![PickedPart {
         body: base,
         part: solid_viewport::Part::Face(f),
         point: p,
         normal: n,
-    }];
+    }]);
     a.sketch_on_face().unwrap();
-    let id = a.selection[0];
+    let id = a.inputs().rows()[0];
     let it = a.doc.item(id).unwrap();
     let plane = features::sketch_plane(
         placement_matrix(it.position, it.rotation),
@@ -222,20 +222,20 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
         )
         .unwrap();
     a.finish_sketch();
-    a.selection = vec![base, id];
+    a.set_input_rows(vec![base, id]);
     app.document_changed(&mut cx);
     app.command(
         &mut cx,
         Command::Sketch(SketchCommand::Feature(Feature::Cut)),
     );
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-    while app.s.selection.len() == 2 {
+    while app.s.inputs().rows().len() == 2 {
         assert!(std::time::Instant::now() < until, "the Cut was not built");
         app.take_built(&mut cx);
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
     let a = &app.s;
-    let cut = a.selection[0];
+    let cut = a.inputs().rows()[0];
     let after = e.build(&a.doc.solid_of(cut).unwrap()).unwrap();
     assert!(
         (m.volume - after.volume - 4. * std::f64::consts::PI).abs() < 0.05,
@@ -305,7 +305,7 @@ fn wheel_navigation_interrupts_a_discard_warning_before_the_next_new() {
 fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
-    app.s.selection = vec![id];
+    app.s.set_input_rows(vec![id]);
     app.s.start_pattern(patterns::PatternTool::Linear);
     assert!(app.s.pending_pattern.is_some());
     let reply = features::ExtrusionReply {

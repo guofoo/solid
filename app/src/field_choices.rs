@@ -471,7 +471,7 @@ mod tests {
                 .add_reference_plane(ReferencePlane { support: PlaneSupport::Base(solid_engine::Plane::Yz), offset: 5. }, vec![])
                 .unwrap();
             app.document_changed(&mut cx);
-            app.s.selection = vec![box_id];
+            app.s.set_input_rows(vec![box_id]);
             app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
             assert!(app.s.mirror_waiting());
             let entries = mirror_plane_entries(&app.s.doc);
