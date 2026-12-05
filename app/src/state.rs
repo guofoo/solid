@@ -247,12 +247,12 @@ impl State {
 
     pub(crate) fn repairable(&self, id: ItemId) -> Option<ItemId> {
         if self.edge_edit.as_ref().is_some_and(|e| e.id == id) { return Some(id); }
-        if self.rollback.is_some() { return None; }
         let item = self.doc.item(id)?;
         // A healthy circular pattern shows its seed only during an explicit axis edit.
         if self.sketch_pick_target == Some(id) && self.repairing() && matches!(item.kind, solid_model::Kind::Pattern { .. }) {
             return Some(id);
         }
+        if self.rollback.is_some() { return None; }
         if self.repair_view == Some(id) && (self.repairs_on_stock(id) || !self.nested_plane_supports(id).is_empty()) { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,

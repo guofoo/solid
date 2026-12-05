@@ -560,6 +560,11 @@ pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'st
     if matches!(item.kind,solid_model::Kind::Mirror {..}) {
         if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
     }
+    if matches!(item.kind, solid_model::Kind::Pattern { pattern: solid_model::PatternKind::CircularPick { .. }, .. }) {
+        if let Some(name) = item.pick_names.first().and_then(Option::as_ref) {
+            fields[0].1 = format!("the axis of {}", doc.pick_description(name));
+        }
+    }
     fields
 }
 

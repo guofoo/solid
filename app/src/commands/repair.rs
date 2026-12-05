@@ -45,7 +45,7 @@ impl State {
         if features::sketch(&self.doc, id).is_some() {
             return Some(if item.is_fixed_face_sketch() { Reference::NamedFace } else { Reference::Face });
         }
-        if self.rollback.is_none() && matches!(item.kind, Kind::Pattern {
+        if (self.rollback.is_none() || self.rollback_body() == Some(id)) && matches!(item.kind, Kind::Pattern {
             pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. }) {
             return Some(Reference::CircularAxis);
         }

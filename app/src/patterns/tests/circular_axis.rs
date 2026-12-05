@@ -332,7 +332,7 @@ fn designers_bushing_keeps_its_saved_axis_and_a_new_bolt_circle_waits_for_the_bo
     assert!(world.contains(r#""axis": "x""#));
     app.choose_field_value(&mut cx, id, live_id!(param0), "Use Pick".into());
     assert_eq!(app.s.displayed_items().iter().map(|i| i.id).collect::<Vec<_>>(), [7]);
-    app.s.accept_body(7, Ok(seed));
+    app.s.accept_body(7, Ok(seed.clone()));
     app.accept_pointer_part(&mut cx, bore, false);
     assert_eq!(app.s.displayed_items().iter().map(|i| i.id).collect::<Vec<_>>(), [id]);
     assert_eq!(app.s.doc.to_json(), picked);
@@ -340,4 +340,22 @@ fn designers_bushing_keeps_its_saved_axis_and_a_new_bolt_circle_waits_for_the_bo
     assert_eq!(app.s.doc.to_json(), world);
     app.command(&mut cx, Command::Undo);
     assert_eq!(app.s.doc.to_json(), picked);
+
+    // Rolling back a later feature leaves this pattern on screen and editable.
+    let later = app.s.doc.mirror(id, Plane3::Xy, 10., false).unwrap();
+    app.pick_tree_row(&mut cx, later, false, false, false);
+    app.command(&mut cx, Command::RollBack);
+    assert_eq!(app.s.rollback_body(), Some(id));
+    app.choose_field_value(&mut cx, id, live_id!(param0), "X".into());
+    app.choose_field_value(&mut cx, id, live_id!(param0), "Use Pick".into());
+    assert_eq!(app.s.repair_input(), Some(7));
+    app.s.accept_body(7, Ok(seed));
+    app.accept_pointer_part(&mut cx, bore, false);
+    assert_eq!(app.s.rollback, Some(later));
+    assert_eq!(app.s.displayed_items().iter().map(|i| i.id).collect::<Vec<_>>(), [id]);
+    assert!(matches!(app.s.doc.item(id).unwrap().kind, Kind::Pattern { pattern: PatternKind::CircularPick { .. }, .. }));
+    app.s.doc.rename(2, "Bushing");
+    app.document_changed(&mut cx);
+    let axis = app.ui.text_input(&cx, ids!(param0)).text();
+    assert!(axis.contains("Bushing along Line 8"), "{axis}");
 }
