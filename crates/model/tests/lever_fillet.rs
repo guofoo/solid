@@ -11,9 +11,18 @@ const BUILT: &str =
     include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid");
 const CHANGED: &str =
     include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid");
-// When kernel2 lands, add each newly supported large-boss radius here. The
-// document regression and the isolated corner replay both consult this list.
-const KERNEL_BUILDS_AT: &[f64] = &[15., 16., 16.5, 17., 17.03, 17.06, 17.09];
+// The large-boss radii at which the kernel builds the lever's R3 foot fillet (100 mm
+// between centres, 8 mm web). The document regression and the isolated corner replay
+// both consult this one list. kernel2 (N-117) turned it from "17.09 and below" to every
+// radius the reviewer bisected, 18 included.
+const KERNEL_BUILDS_AT: &[f64] = &[
+    15., 16., 16.5, 17., 17.03, 17.06, 17.09, 17.125, 17.25, 17.375, 17.5, 18.,
+];
+// The lever's filleted volume against its hand figure. Not finer: the sketch hands the
+// kernel the boss about 4e-11 mm off the web end's centre and the fillet magnifies that
+// to as much as 6.7e-3 mm3 (exact1-report, sections 2 and 6). `exact2` (N-119) makes
+// the centres one and takes this to 0.001.
+const LEVER_VOLUME_TOLERANCE: f64 = 0.01;
 const WAIT: Duration = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 
 fn points(doc: &Document) -> Vec<P3> {
@@ -128,8 +137,12 @@ fn tangent_fill(distance: f64, boss: f64, other: f64, radius: f64) -> f64 {
 }
 
 fn assert_volume(body: &Mesh, hand: f64) {
+    assert_volume_within(body, hand, 0.001);
+}
+
+fn assert_volume_within(body: &Mesh, hand: f64, tolerance: f64) {
     assert!(
-        body.exact && (body.volume - hand).abs() < 0.001,
+        body.exact && (body.volume - hand).abs() < tolerance,
         "exact={}, volume={} hand={hand}",
         body.exact,
         body.volume
@@ -219,16 +232,34 @@ fn each_junction_member_keeps_its_end_and_its_side_through_the_size_changes() {
 #[path = "lever_fillet/flush.rs"]
 mod flush;
 
+// The levers of exact1-report (sections 2 and 6): boss radius and the filleted
+// volume worked there by hand, independently of `fillet_fill`.
+const LEVERS: [(f64, f64); 11] = [
+    (15., 29839.817175),
+    (16.5, 32847.973092),
+    (17., 33889.901324),
+    (17.03, 33953.041744),
+    (17.06, 34016.252929),
+    (17.09, 34079.534884),
+    (17.125, 34153.453287),
+    (17.25, 34418.234152),
+    (17.375, 34684.244391),
+    (17.5, 34951.484474),
+    (18., 36032.752668),
+];
+
 #[test]
-fn the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick() {
+fn the_lever_foot_fillet_with_one_boss_and_one_pick_at_every_bisected_radius() {
     let d = 100.;
-    for r in [15., 17.09, 17.125, 18.] {
+    for (r, hand) in LEVERS {
         let mut doc = Document::from_json(BUILT).unwrap();
         resize(&mut doc, d, r, 8.);
         let theta = ((r - 10.) / d).acos();
         let tangent = (d * d - (r - 10.).powi(2)).sqrt();
         let stock =
             8. * (r * r * (PI - theta) + 100. * theta + (r + 10.) * tangent) + 8. * PI * r * r;
+        // Two hands: the midpoint shells here and exact1's Simpson sum agree to 3e-6.
+        assert!((stock + fillet_fill(d, r, 3.) - hand).abs() < 1e-5, "radius {r}");
         let half = theta * 0.5;
         let fillet = Solid::Fillet {
             solid: Box::new(doc.tagged_solid_of(5).unwrap()),
@@ -241,12 +272,16 @@ fn the_kernel_corner_refusal_needs_only_the_web_one_boss_and_one_pick() {
 
 fn check_corner(body: Result<Arc<Mesh>, String>, radius: f64, stock: f64, distance: f64) {
     if KERNEL_BUILDS_AT.contains(&radius) {
-        assert_volume(&body.unwrap(), stock + fillet_fill(distance, radius, 3.));
+        let hand = stock + fillet_fill(distance, radius, 3.);
+        let body = body.unwrap();
+        eprintln!("lever r {radius}: {:.6} against {hand:.6} ({:+.1e})", body.volume, body.volume - hand);
+        assert_volume_within(&body, hand, LEVER_VOLUME_TOLERANCE);
     } else {
+        // A radius off the list is refused in the kernel's words (since kernel2 the
+        // facade names where the fillet cannot end), never with an engine width.
         let reason = body.unwrap_err();
         assert!(
-            reason.contains("exact kernel")
-                && reason.contains("corner")
+            reason.starts_with("The exact kernel reports that ")
                 && !reason.contains("beside this edge"),
             "{reason}"
         );
