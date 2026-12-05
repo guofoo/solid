@@ -223,6 +223,42 @@ impl App {
         }
     }
 
+    /// A click in the 3D view on a body (`id`) or on empty space, by the tool or the question it
+    /// meets. `part_follows`: the same click hit a face or an edge too, which comes next as a
+    /// part pick. One function, so that a test clicks the view by the window's own route.
+    pub(crate) fn view_pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, part_follows: bool) {
+        if self.s.edge_hole.is_some() { return; }
+        if self.s.section_face_pending() {
+            if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {
+                self.choose_section_reference(cx, id.unwrap());
+            } else if !part_follows {
+                self.choose_section_face(cx, None);
+            }
+            return;
+        }
+        if self.s.plane_waiting() {
+            if !part_follows { self.status(cx, planes::CHOOSE_PLANE); }
+            return;
+        }
+        if self.s.mirror_waiting() {
+            if !id.is_some_and(|id| self.mirror_reference(cx, id)) && !part_follows {
+                self.mirror_pick_prompt(cx);
+            }
+            return;
+        }
+        // A part hit follows the legacy body hit from the same click, even on a silhouette.
+        if self.s.measuring() || part_follows { return; }
+        if id.is_none() && self.s.part_picking() {
+            self.command(cx, Command::Part(None, additive));
+            return;
+        }
+        if self.command(cx, Command::Pick(id, additive)) && self.s.part_picking() {
+            if let Some(row) = id.filter(|id| self.s.selection.contains(id)) {
+                self.s.unmapped_view_rows.insert(row);
+            }
+        }
+    }
+
     /// The 3D view's actions: picks, drags, sketch input and its menus.
     fn viewport_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -251,25 +287,10 @@ impl App {
                 ViewportAction::PickPart {body,part,point,normal,additive} => {
                     self.accept_pointer_part(cx,PickedPart {body,part,point,normal},additive);
                 }
-                ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
-                ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
-                    if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {
-                        self.choose_section_reference(cx, id.unwrap());
-                    } else if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
-                        self.choose_section_face(cx, None);
-                    }
-                }
-                ViewportAction::Pick { .. } if self.s.plane_waiting() => {
-                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
-                        self.status(cx, planes::CHOOSE_PLANE);
-                    }
-                }
                 // A part pick, from the view or from Select Other, goes through accept_pointer_part.
-                ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
-                    if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
-                        !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
-                        self.mirror_pick_prompt(cx);
-                    }
+                ViewportAction::Pick { id, additive } => {
+                    let part_follows = matches!(events.peek(), Some(ViewportAction::PickPart { .. }));
+                    self.view_pick(cx, id, additive, part_follows);
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
@@ -299,19 +320,6 @@ impl App {
                 ViewportAction::SectionMoved { by } => self.move_section(cx, by),
                 ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
                     self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
-                }
-                ViewportAction::Pick { .. } if self.s.measuring() => {}
-                // A part hit follows the legacy body hit from the same click, even on a silhouette.
-                ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
-                ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
-                    self.command(cx, Command::Part(None, additive));
-                }
-                ViewportAction::Pick { id, additive } => {
-                    if self.command(cx, Command::Pick(id, additive)) && self.s.part_picking() {
-                        if let Some(row) = id.filter(|id| self.s.selection.contains(id)) {
-                            self.s.unmapped_view_rows.insert(row);
-                        }
-                    }
                 }
                 ViewportAction::DragBegin => { self.s.drag_begin(); self.s.sync_build_drag(); }
                 ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),

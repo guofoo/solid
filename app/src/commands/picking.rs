@@ -156,8 +156,10 @@ impl App {
 
     pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
         self.s.choose_tool(Tool::Select);
-        if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
+        // The record is taken before the tool clears the face picked first: leaving the tool
+        // puts that face back, and Delete then removes what the tree lights.
         self.begin_visit(false);
+        if matches!(tool, FeaturePicker::Finish(_)) { self.s.picks.clear(); }
         if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();

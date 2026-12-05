@@ -125,7 +125,16 @@ impl App {
             // A command that is not the open tool's own ends its visit before it runs: the
             // selection is what it was before the tool opened, plus what the tool made
             // (`visit.rs`). Delete, Undo, Redo and every other command start from that.
-            if !self.belongs_to_visit(command) { self.end_visit(cx); }
+            if !self.belongs_to_visit(command) {
+                // A sketch's row pressed is marked as Use Pick's target before the press runs
+                // (`pick_row`); the visit's end must not take that mark from the row pressed.
+                let pressed = match command {
+                    Command::Pick(Some(id), _) => self.s.sketch_pick_target.filter(|&target| target == id),
+                    _ => None,
+                };
+                self.end_visit(cx);
+                if pressed.is_some() { self.s.sketch_pick_target = pressed; }
+            }
             // Outside a visit (select first), a command or a pick ends Mirror's wait for its
             // plane; what was selected is the person's and stays.
             self.cancel_mirror_pick(cx);

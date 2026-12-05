@@ -267,6 +267,23 @@ check and one more hour of the reviewer.
   tori and rounded boxes shelled 0.3, 1 and 2, cylinders open at the top, blind and through
   bores, a ball's pocket, a ring).
 
+**What you select while a tool is open is what is selected**
+
+- **A row or a part's heading pressed in the tree while Edges is open, or while Use Pick waits
+  for a face, closes that tool and is what is selected.** The tree lights it, Properties
+  shows it, and Delete or Shift+Delete removes it. Before, the status said "Selected Fillet
+  1" while the tree and Properties kept the Fillet that Edges was open on, and Delete removed
+  that Fillet; pressing another part's heading and Shift+Delete deleted the part Edges was
+  open on (review M, finding M1).
+- A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the patterns,
+  Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick, or says
+  why it cannot; leaving it puts back what you had selected before, and Delete never
+  removes a tool's pick.
+- A face selected, then Fillet, Chamfer or Shell pressed and left (Escape, Cancel, another
+  command, or a build the worker refused): the face is selected again. Before, the tree and
+  Properties showed the part while the face was gone, and Delete answered "For this pick,
+  select the feature in the tree".
+
 **A typed value belongs to the field as it was when typed**
 
 - When another control of the panel changes what a field means, or whether it is there, a

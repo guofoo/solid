@@ -9,7 +9,8 @@
 //!
 //! A question on the way (Plane's second face, Mirror's plane, Revolve's axis, a build on the
 //! worker) is part of the visit. The exits: finished, Cancel, Escape, another command (Delete,
-//! Undo and Redo among them), a refusal in the window or from the worker, the document
+//! Undo and Redo among them), a row or a heading pressed in the tree that the tool does not
+//! take as a pick (`belongs_to_visit`), a refusal in the window or from the worker, the document
 //! replaced. Another command ends the visit before it runs (`command`); every other exit ends a
 //! tool's own state, and `settle_visit`, run after every event and command, ends the visit when
 //! no state of it is left.
@@ -171,8 +172,14 @@ impl App {
         let tool = self.s.feature_pick.map(|pick| pick.tool);
         match command {
             Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Section => true,
-            Command::Pick(..) | Command::PickHeading(..) | Command::Part(..) =>
-                tool.is_some() || self.s.edge_edit.is_some() || visit.repair,
+            // What the person selects while a tool is open is what is selected (review M,
+            // finding M1). A feature tool takes a row, a heading or a click in the view as its
+            // pick (or refuses it in words, and the selection stays). Edges and a repair's wait
+            // take only a click in the view: a row or a heading pressed ends their visit before
+            // the press runs, so the row pressed is the selection afterwards, not the one from
+            // before the tool.
+            Command::Pick(..) | Command::PickHeading(..) => tool.is_some(),
+            Command::Part(..) => tool.is_some() || self.s.edge_edit.is_some() || visit.repair,
             Command::EditEdges | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge => self.s.edge_edit.is_some(),
             Command::UsePick => visit.repair,
             Command::Plane => self.s.plane_waiting() || tool.is_none() && self.s.feature_pick.is_none() && self.pending_plane.is_some(),
