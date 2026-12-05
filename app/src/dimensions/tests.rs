@@ -845,6 +845,28 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
     assert!(!app.ui.widget(&cx, ids!(param0_row)).visible());
 }
 
+/// Tangent with the point clicked first (trim2): Tangent at that point, with a Point on
+/// for a curve the point is not an end of; a point off a curve is refused.
+#[test]
+fn tangent_with_a_point_first_holds_the_tangency_at_that_point() {
+    let (s, id) = rectangle();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    let (a, b) = g.curves.iter().find(|c| c.0 == 1).unwrap().1.ends().unwrap();
+    g.curves.push((6, Curve::Arc { center: 3, start: a, end: b, clockwise: false }));
+    g.curves.push((7, Curve::Circle { center: b, radius: 5. }));
+    let cmd = Command::Tangent;
+    // An end of both: the relation alone.
+    assert_eq!(cmd.constraints(&g, &[P(a), C(6), C(1)]), Ok(vec![Constraint::TangentAt(6, 1, a)]));
+    // A point on the second only by its end, and off the circle: refused.
+    assert_eq!(
+        cmd.constraints(&g, &[P(a), C(1), C(7)]),
+        Err("Tangent at a point needs a point both curves pass through".into())
+    );
+    // Two lines: not a tangency.
+    let other = g.curves.iter().find(|c| c.0 != 1 && c.1.ends().is_some_and(|(p, q)| p == a || q == a)).unwrap().0;
+    assert_eq!(cmd.constraints(&g, &[P(a), C(1), C(other)]), Err("Tangent needs a line and a round curve, or two round curves".into()));
+}
+
 #[test]
 fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_relation() {
     use Constraint::*;
@@ -893,7 +915,7 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
             "Horizontal" => "Click a line to make it horizontal, or click two points to put them level.",
             "Vertical" => "Click a line to make it vertical, or click two points to put one above the other.",
             "Parallel" | "Perpendicular" => "Click the first of two lines.",
-            "Tangent" => "Click a line or a round curve for the Tangent relation.",
+            "Tangent" => "Click a line or a round curve for the Tangent relation, or first the point where they touch.",
             "Equal" => "Click the first of two lines or two round curves.",
             "Coincident" => "Click a point or a curve for the Coincident relation.",
             // Fix works command first too (N-093).
