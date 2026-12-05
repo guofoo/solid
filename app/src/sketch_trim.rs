@@ -20,7 +20,7 @@ impl State {
         match hits.as_slice() {
             [] => "Click a drawing curve to trim".into(),
             [(_, d), (_, next), ..] if *next < reach / 4. && next - d < reach / 8. => {
-                "Click inside a piece, away from the crossing".into()
+                "Click inside a piece, away from the place where the curves meet".into()
             }
             [(id, _), ..] => {
                 let trim = |doc: &mut Document| doc.sketch_trim(e.id, *id, at);
