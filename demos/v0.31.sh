@@ -349,7 +349,10 @@ with opened(plate,'plate') as w:
     w.frame('tapped-boss')
     print('ok  5 tapped M4 hole on the moved boss axis: %.3f mm3' % (84000-5*m5+boss-tapped),flush=True)
     # 6. One point deleted: four holes in Hole 1, and the others where they were.
-    row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
+    # The nested Hole may already have a completed inspection in this window.
+    labels = ['Hole 1 (M5 counterbore, 5 of 5 cut)', 'Hole 1 (M5 counterbore)']
+    tree = wait(w.ui, lambda t: any(f'button "{label}"' in t for label in labels), 'nested M5 Hole')
+    row(w, next(label for label in labels if f'button "{label}"' in tree), 'Hole 1')
     w.press('Top')
     w.press('Fit')
     w.press('Edit points')
