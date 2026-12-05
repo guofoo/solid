@@ -459,13 +459,40 @@ impl EndFaces {
         Self(vertices)
     }
 
+    /// The faces met at `point`. Two ends of one vertex can differ in the last bits and fall
+    /// on either side of a cell's border (an exact sketch puts a corner at a round number such
+    /// as 1.49651125, half a cell): within 1e-11 mm of a border, both cells are read.
+    fn faces_at(&self, point: crate::P3) -> Option<Vec<SurfaceName>> {
+        let cells = point.map(|x| {
+            let v = x * 1e7;
+            let near = v.round();
+            let other = if (v - v.floor() - 0.5).abs() < 1e-4 { if near > v { v.floor() } else { v.ceil() } } else { near };
+            [near as i64, other as i64]
+        });
+        let mut faces: Option<Vec<SurfaceName>> = None;
+        for x in cells[0].iter().collect::<HashSet<_>>() {
+            for y in cells[1].iter().collect::<HashSet<_>>() {
+                for z in cells[2].iter().collect::<HashSet<_>>() {
+                    if let Some(found) = self.0.get(&[*x, *y, *z]) {
+                        faces.get_or_insert_with(Vec::new).extend_from_slice(found);
+                    }
+                }
+            }
+        }
+        if let Some(f) = &mut faces {
+            f.sort();
+            f.dedup();
+        }
+        faces
+    }
+
     pub fn other_surfaces(&self, point: crate::P3, edge: &PickName) -> Vec<SurfaceName> {
-        self.0.get(&Self::vertex(point)).into_iter().flatten()
-            .filter(|f| !edge.faces.contains(f)).cloned().collect()
+        self.faces_at(point).into_iter().flatten()
+            .filter(|f| !edge.faces.contains(f)).collect()
     }
 
     pub fn reverse_endpoints(&self, points: &[crate::P3]) -> bool {
-        self.0.get(&Self::vertex(points[0])) > self.0.get(&Self::vertex(points[points.len()-1]))
+        self.faces_at(points[0]) > self.faces_at(points[points.len()-1])
     }
 
     pub fn name(&self, incident: &[[u32;2]], points: &[crate::P3], closed: bool, faces: &HashMap<u32, PickName>) -> Option<PickName> {
