@@ -341,7 +341,17 @@ expect_status "Centre outside the face. Edit the other coordinate or press Escap
 key Escape
 expect_status "Hole position edit cancelled"
 expect "unchanged hole coordinates" "-30|7" hole_xy
-press "Linear Pattern 1 (5 of 5 cut)"
+# The seed edit can still be rebuilding its row when the user selects it.
+select_moved_row() {
+    case "$(tree)" in
+        *">Linear Pattern 1 (5 of 5 cut)") label="Linear Pattern 1 (5 of 5 cut)" ;;
+        *">Linear Pattern 1") label="Linear Pattern 1" ;;
+        *) return 1 ;;
+    esac
+    rc ui act q="role=button name=\"$label\"" press wait=1 | grep -q '^handled:'
+}
+retry select_moved_row || fail "the edited Hole row could not be selected"
+expect "the five moved holes" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (5 of 5 cut)" tree
 expect_volume_near 23215 2
 press Save
 retry test -s "$OUT/plate.solid" || fail "plate was not saved"
