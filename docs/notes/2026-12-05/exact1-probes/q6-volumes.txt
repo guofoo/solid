@@ -1,0 +1,51 @@
+volumes: 39 bodies compared, 0 not compared; 7 differ from tools/gate/volumes.txt:
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16: changed
+    recorded: crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942336 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
+    now:      crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16 | exact | 85877.942330 mm3 | 24683.3243 mm2 | 28 faces | 30 edges
+    relative: -6.987e-11 | same | same | same
+  tools/gate/parts/flange.solid | Cut 2 #15: changed
+    recorded: tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376008 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
+    now:      tools/gate/parts/flange.solid | Cut 2 #15 | exact | 255840.376074 mm3 | 45479.3776 mm2 | 30 faces | 34 edges
+    relative: +2.580e-10 | same | same | same
+  tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2: changed
+    recorded: tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+    now:      tools/gate/parts/knob-revolve-approx.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+    relative: -1.956e-10 | same | same | same
+  tools/gate/parts/knob.solid | Revolve 1 #2: changed
+    recorded: tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710219 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+    now:      tools/gate/parts/knob.solid | Revolve 1 #2 | exact | 25564.710214 mm3 | 5246.4597 mm2 | 5 faces | 4 edges
+    relative: -1.956e-10 | same | same | same
+  tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15: changed
+    recorded: tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397888 mm3 | 37939.6870 mm2 | 34 faces | 76 edges
+    now:      tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15 | exact | 215555.397846 mm3 | 37939.6870 mm2 | 34 faces | 74 edges
+    relative: -1.948e-10 | same | same | -2.632e-2
+  tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15: changed
+    recorded: tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666318 mm3 | 36277.6825 mm2 | 33 faces | 72 edges
+    now:      tools/gate/parts/pillow-h60-approx.solid | Chamfer 1 #15 | exact | 222167.666255 mm3 | 36277.6825 mm2 | 33 faces | 72 edges
+    relative: -2.836e-10 | same | same | same
+  tools/gate/parts/pillow.solid | Chamfer 1 #15: changed
+    recorded: tools/gate/parts/pillow.solid | Chamfer 1 #15 | exact | 215555.397888 mm3 | 37939.6870 mm2 | 34 faces | 76 edges
+    now:      tools/gate/parts/pillow.solid | Chamfer 1 #15 | exact | 215555.397846 mm3 | 37939.6870 mm2 | 34 faces | 74 edges
+    relative: -1.948e-10 | same | same | -2.632e-2
+volumes: needed more than the first 5 s of CPU (this run):
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16
+  crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15
+  crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13
+  crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14
+  crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14
+  crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/enclosure.solid | Chamfer 1 #17
+  tools/gate/parts/flange.solid | Cut 2 #15
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/pb2.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-v1.solid | Chamfer 1 #15
+  tools/gate/parts/pillow.solid | Chamfer 1 #15
+volumes: 257.2 s of CPU (user and system, the whole test process)
+exit 101
+Sat Dec  5 12:27:57 PST 2026

@@ -1,0 +1,105 @@
+1206a1207,1274
+> 
+> // ---- exact1 probe (private copy only, never committed) ----
+> #[derive(Clone, Debug)]
+> pub struct Exact1Row { pub id: Option<ConstraintId>, pub kind: String, pub platform: String, pub off: f64 }
+> #[derive(Clone, Debug)]
+> pub struct Exact1Solve {
+>     pub converged: bool, pub iterations: usize, pub residual: f64, pub tol_abs: f64, pub scale: f64,
+>     pub points: Vec<(PointId, P2)>, pub radii: Vec<(CurveId, f64)>, pub rows: Vec<Exact1Row>, pub dof: usize,
+> }
+> fn exact1_rows_of(adapter: &Adapter, sketch: &SketchGeometry, implicit: usize) -> Vec<Exact1Row> {
+>     adapter.system.constraints.iter().enumerate().map(|(i, &c)| {
+>         let (id, kind) = match i.checked_sub(implicit) {
+>             Some(u) => { let (id, k) = sketch.constraints[u]; (Some(id), format!("{k:?}").split('(').next().unwrap().to_owned()) }
+>             None => (None, "implicit".to_owned()),
+>         };
+>         let platform = format!("{c:?}").split('(').next().unwrap().to_owned();
+>         Exact1Row { id, kind, platform, off: accuracy::row_off(&adapter.system, c) }
+>     }).collect()
+> }
+> impl SketchGeometry {
+>     /// Every row's miss at the pose as stored.
+>     pub fn exact1_rows(&self) -> Result<Vec<Exact1Row>, String> {
+>         let (adapter, implicit) = build_system(self, false).map_err(|e| e.message)?;
+>         Ok(exact1_rows_of(&adapter, self, implicit))
+>     }
+>     /// The adapter's tolerance (relative) for this sketch, and its scale.
+>     pub fn exact1_options(&self) -> Result<(f64, f64), String> {
+>         let (adapter, _) = build_system(self, false).map_err(|e| e.message)?;
+>         Ok((accuracy::options(&adapter.system).tolerance, accuracy::scale(&adapter.system)))
+>     }
+>     /// Solve on from the stored pose with the given relative tolerance (None: the adapter's own),
+>     /// fixed points restored to their seeds and arc radii taken from their stored ends, as solve_using does.
+>     pub fn exact1_solve_on(&self, tolerance: Option<f64>, max_iterations: usize) -> Result<Exact1Solve, String> {
+>         let (mut adapter, implicit) = build_system(self, false).map_err(|e| e.message)?;
+>         let mut options = accuracy::options(&adapter.system);
+>         if let Some(t) = tolerance { options.tolerance = t; }
+>         options.max_iterations = max_iterations;
+>         let scale = accuracy::scale(&adapter.system);
+>         let report = adapter.system.solve(&options);
+>         let fixed: HashSet<_> = self.constraints.iter().filter_map(|(_, c)| match c { Constraint::Fix(p) => Some(*p), _ => None }).collect();
+>         let mut points = Vec::new();
+>         for &(id, seed) in &self.points {
+>             let p = adapter.points[&id];
+>             let at = if fixed.contains(&id) { seed } else { adapter.system.at(p) };
+>             let index = adapter.system.points[p.0];
+>             adapter.system.x[index..index + 2].copy_from_slice(&at);
+>             points.push((id, at));
+>         }
+>         let mut radii = Vec::new();
+>         for &(id, curve) in &self.curves {
+>             if let Handle::Round(r, _) = adapter.curves[&id] {
+>                 let radius = match curve {
+>                     Curve::Arc { center, start, .. } => {
+>                         let c = points[adapter.points[&center].0].1;
+>                         let p = points[adapter.points[&start].0].1;
+>                         (p[0] - c[0]).hypot(p[1] - c[1])
+>                     }
+>                     _ => adapter.system.radius(r),
+>                 };
+>                 adapter.system.x[adapter.system.circles[r.0].r] = radius;
+>                 radii.push((id, radius));
+>             }
+>         }
+>         let rows = exact1_rows_of(&adapter, self, implicit);
+>         Ok(Exact1Solve { converged: report.converged, iterations: report.iterations, residual: report.residual,
+>             tol_abs: options.tolerance * scale, scale, points, radii, rows, dof: report.dof })
+>     }
+> }
+210a211,221
+> /// exact1 probe: one row's miss, as `miss` measures it.
+> pub(super) fn row_off(system: &cad::System, c: cad::Constraint) -> f64 {
+>     let mut one = system.clone();
+>     one.constraints = vec![c];
+>     // keep the scale of the whole sketch for angle rows
+>     let reach = scale(system);
+>     let off = miss(&one);
+>     let _ = reach;
+>     off
+> }
+> 
+1067a1068,1090
+> 
+> // ---- exact1 probe (private copy only, never committed) ----
+> impl Document {
+>     /// Every sketch's geometry with its part curves held, as `solve_with` hands it to the solver.
+>     pub fn exact1_sketches(&self) -> Vec<(ItemId, String, SketchGeometry, SketchGeometry)> {
+>         self.items.iter().filter_map(|item| {
+>             let s = item.sketch()?;
+>             let mut g = s.geometry();
+>             let plain = g.clone();
+>             let _held = s.hold_part(&mut g);
+>             Some((item.id, item.name.clone(), plain, g))
+>         }).collect()
+>     }
+>     /// Put a solved pose in place of the stored one (points and circle radii).
+>     pub fn exact1_set_pose(&mut self, id: ItemId, points: &[(u32, solid_engine::P2)], radii: &[(u32, f64)]) {
+>         let Some(item) = self.items.iter_mut().find(|i| i.id == id) else { return };
+>         let Kind::Sketch(s) = &mut item.kind else { return };
+>         for (pid, at) in &mut s.points { if let Some((_, p)) = points.iter().find(|r| r.0 == *pid) { *at = *p; } }
+>         for (cid, c) in &mut s.curves {
+>             if let Curve::Circle { radius, .. } = c { if let Some((_, r)) = radii.iter().find(|r| r.0 == *cid) { *radius = *r; } }
+>         }
+>     }
+> }

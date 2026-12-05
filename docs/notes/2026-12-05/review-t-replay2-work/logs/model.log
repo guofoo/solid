@@ -1,0 +1,456 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling solid-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/reviewB/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7m 49s
+     Running unittests src/lib.rs (target/release/build/solid-model/8a83828170d226bf/out/solid_model-8a83828170d226bf)
+
+running 107 tests
+test document::surface_picks::tests::a_hole_in_a_union_tool_is_removable_without_removing_the_boss ... ok
+test document::delete_plan::tests::an_inner_operands_projected_edge_follows_it_when_the_intersect_goes ... ok
+test document::delete_plan::tests::a_projection_through_a_finish_that_goes_is_repointed_to_the_body_it_passes_on ... ok
+test document::sketch::inspection::tests::every_solver_input_invalidates_the_report_and_readers_keep_their_snapshot ... ok
+test document::delete_plan::tests::a_fixed_sketch_on_a_body_that_goes_is_named_and_goes_and_no_row_keeps_it_as_owner ... ok
+test extrusion_tests::editing_depth_keeps_the_side_for_a_joined_boss_cut_and_separate_extrusion ... ok
+test document::sketch::datums::tests::removing_the_last_datum_relation_restores_the_older_file_version_in_one_edit ... ok
+test document::sketch::datums::tests::fixed_datums_centre_a_rectangle_and_round_trip_without_joining_its_outline ... ok
+test extrusion_tests::legacy_files_from_22_through_27_keep_their_signed_geometry_and_switch_state ... ok
+test extrusion_tests::reversing_an_extrusion_preserves_its_depth_and_undo_restores_its_sign ... ok
+test extrusion_tests::reversing_a_blind_cut_flips_the_cavity_and_preserves_its_depth ... ok
+test extrusion_tests::a_cut_to_a_slanted_flat_face_finishes_every_ray_on_the_named_plane ... ok
+test extrusion_tests::a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version ... ok
+test extrusion_tests::a_new_cut_reverses_relative_to_the_side_chosen_by_the_command ... ok
+test extrusion_tests::reversing_a_seed_rebuilds_the_cut_in_its_mirror_and_pattern ... ok
+test extrusion_tests::an_unattached_sketch_cuts_the_surface_beneath_it_instead_of_a_distant_wall_above ... ok
+test extrusion_tests::a_cut_that_misses_or_has_been_superseded_never_changes_the_document ... ok
+test file::tests::exhausted_item_and_outline_ids_are_refused_on_open ... ok
+test extrusion_tests::reverse_applies_to_each_automatic_end_and_keeps_both_sides_symmetric ... ok
+test extrusion_tests::through_all_uses_the_cut_direction_unless_both_sides_is_set_and_reports_misses ... ok
+test file::tests::opening_an_adjusted_circle_marks_it_modified_until_saved ... ok
+test file::tests::recovery_keeps_part_headings_after_a_part_is_removed ... ok
+test file::tests::recovery_snapshot_keeps_identifiers_of_deleted_geometry_and_no_undo_history ... ok
+test extrusion_tests::up_to_next_joins_at_first_contact_but_declines_an_incomplete_or_stepped_boundary ... ok
+test document::delete_plan::tests::what_a_row_waits_for_and_what_it_is_built_on_are_one_relation_read_both_ways ... ok
+test extrusion_tests::five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two ... ok
+test hole::tests::countersinks_are_iso_15065_and_fit_their_screws ... ok
+test hole::tests::metric_coarse_reference_rows ... ok
+test hole::tests::the_size_list_offers_first_choice_sizes_first_and_every_row_can_still_be_named ... ok
+test document::delete_plan::tests::the_walk_of_the_list_every_reference_kind_occurs_and_its_rule_holds ... ok
+test extrusion_tests::up_to_next_opens_just_the_first_wall_of_an_exact_shell_at_two_and_five ... ok
+test extrusion_tests::a_face_sketch_cuts_inward_and_joins_outward_on_its_support ... ok
+test extrusion_tests::a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim ... ok
+test extrusion_tests::a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is_omitted ... ok
+test file::tests::allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one ... ok
+test revolve_cut_tests::a_groove_moved_off_the_part_passes_the_shaft_on ... ok
+test revolve_cut_tests::a_sketch_turned_about_a_fresh_axis_can_be_edited_at_once_and_keeps_its_ids_through_delete_and_undo ... ok
+test tests::a_copied_cut_and_its_own_cut_input_get_distinct_numbers ... ok
+test tests::a_file_cannot_have_a_combination_with_fewer_than_two_inputs ... ok
+test tests::a_file_cannot_have_a_cycle_even_beside_a_valid_root ... ok
+test tests::a_file_cannot_use_an_input_twice ... ok
+test tests::a_file_refers_only_to_inputs_that_exist ... ok
+test tests::a_frustum_can_be_a_cylinder_or_a_pointed_cone ... ok
+test tests::a_group_is_one_undo_step ... ok
+test tests::a_group_that_changes_nothing_records_nothing ... ok
+test tests::a_nested_cylinder_uses_world_ground_when_its_height_changes ... ok
+test file::tests::save_refuses_an_unreadable_snapshot_before_replacing_the_destination ... ok
+test tests::a_new_edit_clears_redo ... ok
+test tests::a_new_item_goes_right_of_whatever_is_there ... ok
+test tests::a_new_shape_goes_to_the_right_of_a_translated_combination ... ok
+test revolve_cut_tests::what_revolve_cut_refuses_changes_nothing ... ok
+test tests::added_items_are_named_coloured_and_placed ... ok
+test tests::an_edit_that_changes_nothing_records_nothing ... ok
+test tests::changing_height_keeps_an_unrotated_grounded_primitive_on_the_ground_in_one_step ... ok
+test tests::combine_input_edits_and_removal_undo_and_redo_as_single_steps ... ok
+test tests::combining_refuses_too_few_duplicate_missing_and_non_root_ids ... ok
+test tests::combining_two_roots_makes_a_new_root_and_keeps_its_inputs_in_order ... ok
+test tests::density_is_optional_in_files_and_belongs_to_the_body_through_undo_and_finishing ... ok
+test tests::duplicate_copies_beside_the_original ... ok
+test tests::duplicating_a_combination_copies_and_remaps_its_subtree ... ok
+test tests::duplicating_features_numbers_each_copied_input_across_the_whole_batch ... ok
+test extrusion_tests::the_cut_preview_is_the_committed_recipe_on_all_six_faces_of_moved_and_turned_stock ... ok
+test tests::edits_change_the_item ... ok
+test revolve_cut_tests::references::the_part_the_profile_meets_is_cut_and_a_reference_only_breaks_a_tie ... ok
+test document::patterns::attached_tests::repeating_an_attached_extrusion_copies_the_operation_and_keeps_one_stock ... ok
+test tests::files_that_cannot_be_opened_say_why ... ok
+test tests::four_roots_can_be_combined_and_combinations_can_be_inputs ... ok
+test file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess ... ok
+test tests::history_is_capped ... ok
+test tests::ids_are_never_reused ... ok
+test tests::a_version_one_file_opens_with_its_items_unchanged ... ok
+test tests::json_round_trip_is_exact ... ok
+test revolve_cut_tests::a_groove_about_a_centreline_away_from_the_origin_and_on_one_of_two_parts ... ok
+test tests::mesh_volumes_are_within_one_percent_of_exact_volumes ... ok
+test tests::multi_item_history_names_the_created_feature_deleted_part_and_grouped_move ... ok
+test tests::names_count_up_per_kind_without_repeating ... ok
+test document::patterns::attached_tests::a_circular_boss_pattern_uses_the_stock_cylinder_axis_and_keeps_one_disk ... ok
+test tests::removing_a_combination_removes_its_whole_subtree ... ok
+test tests::removing_inputs_keeps_the_base_and_at_least_one_tool ... ok
+test tests::revisions_are_not_shared_between_documents ... ok
+test tests::four_through_holes_cut_the_expected_volume_even_when_hidden ... ok
+test tests::a_nested_document_saves_and_reopens_with_its_input_order_and_placements ... ok
+test tests::modified_means_different_from_what_is_saved ... ok
+test tests::shapes_describe_themselves ... ok
+test tests::shapes_report_their_exact_measures ... ok
+test tests::the_file_is_readable_json ... ok
+test tests::undo_and_redo_walk_through_every_earlier_state ... ok
+test tests::undo_inside_an_open_group_closes_it_first ... ok
+test tests::with_param_rejects_what_is_not_a_solid ... ok
+test tests::with_param_sets_one_parameter ... ok
+test revolve_cut_tests::the_designers_groove_removes_pi_times_r_squared_difference_times_width_and_follows_its_bottom ... ok
+test tests::editing_a_hole_rebuilds_the_plate ... ok
+test tests::exact_primitive_volumes_match_each_shapes_formula ... ok
+test tests::every_shape_builds_and_fills_its_half_extents ... ok
+test tests::inferred_save_destination_cannot_replace_a_file_created_after_preparation ... ok
+test file::tests::save_refuses_read_only_files_and_preserves_the_existing_mode ... ok
+test document::sketch::fillet::rounding_many_rectangles_solves_the_completed_sketch_once ... ok
+test tests::save_accepts_a_255_byte_document_name ... ok
+test file::tests::export_preserves_a_file_installed_after_validation ... ok
+test revolve_cut_tests::a_groove_repeats_as_a_cut_three_at_a_pitch_of_four_and_mirrored ... ok
+test file::tests::save_preserves_an_occupied_staging_name ... ok
+test tests::save_and_open ... ok
+test tests::open_and_save_report_file_problems ... ok
+test extrusion_tests::up_to_next_uses_only_the_wall_met_by_vents_and_an_open_rim_notch ... ok
+test tests::save_follows_relative_symlinks ... ok
+test file::tests::nesting_commands_stop_before_making_a_revision_unsavable ... ok
+test revolve_cut_tests::v_round_partial_and_stepped_bore_grooves_remove_their_formulas ... ok
+
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.46s
+
+     Running tests/bracket_digits.rs (target/release/build/solid-model/8d02d75fc06ce8d6/out/bracket_digits-8d02d75fc06ce8d6)
+
+running 1 test
+test the_brackets_volume_is_its_closed_form_by_the_kernel_and_by_its_step_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.93s
+
+     Running tests/clamp_digits.rs (target/release/build/solid-model/286e7f944c7624f3/out/clamp_digits-286e7f944c7624f3)
+
+running 1 test
+test the_clamp_reads_its_closed_forms_and_reads_back_from_its_own_step_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.66s
+
+     Running tests/command_picks.rs (target/release/build/solid-model/9e4745a42e1d398f/out/command_picks-9e4745a42e1d398f)
+
+running 6 tests
+test reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face ... ok
+test a_point_far_from_every_edge_is_refused_by_both_engines ... ok
+test a_fresh_face_command_requires_the_picked_orientation_on_both_engines ... ok
+test a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock ... ok
+test a_point_only_hole_and_pattern_seed_share_the_same_axial_limit ... ok
+test a_disappearing_bracket_preview_edge_cannot_start_a_chamfer_or_fillet ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+
+     Running tests/command_time.rs (target/release/build/solid-model/25ec6925b44c64be/out/command_time-25ec6925b44c64be)
+
+running 2 tests
+test measure_the_designers_new_features ... ignored, a measurement: run alone with --ignored --nocapture
+test measure_the_knobs_reversed_hole_to_next ... ignored, a measurement: run alone with --ignored --nocapture
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cylinder_holes.rs (target/release/build/solid-model/b5671d27c71bcf5d/out/cylinder_holes-b5671d27c71bcf5d)
+
+running 20 tests
+test the_cylindrical_quarter_face_of_a_fillet_can_take_a_blind_hole ... ok
+test the_drill_can_cross_the_seam_between_two_cylindrical_side_faces ... ok
+test drilling_to_the_concave_slot_end_and_picking_it_from_inside_have_distinct_results ... ok
+test a_slanted_cylinder_end_is_measured_to_the_extreme_of_its_true_ellipse ... ok
+test noncylindrical_surfaces_keep_the_plane_workflow_and_round_entries_need_no_seat ... ok
+test swapping_ends_keeps_the_centre_and_a_delete_of_the_support_allows_replacement ... ok
+test a_radial_drill_too_near_the_end_tells_how_to_move_it ... ok
+test a_keyway_can_open_the_far_wall_and_an_exterior_flat_still_ends_the_part ... ok
+test two_radial_blind_holes_that_meet_remove_the_union_of_the_drills ... ok
+test from_end_between_two_fillets_uses_the_named_shoulders ... ok
+test a_deep_drill_from_either_round_end_of_an_extruded_slot_stays_exact ... ok
+test a_cylinder_hole_can_be_inserted_on_the_rolled_back_stock_and_undone ... ok
+test an_opening_wider_than_the_second_drill_does_not_take_away_the_bore ... ok
+test a_drill_uses_the_makers_axes_on_a_cylinder_along_x_or_z_or_slanted ... ok
+test a_named_radial_hole_follows_a_resized_hub_through_each_depth_and_file_round_trip ... ok
+test a_pattern_or_a_through_hole_can_precede_another_bore_entry ... ok
+test a_through_seed_rejects_an_absent_entry_and_only_new_wall_material_is_removed ... ok
+test the_finishes_of_the_designer_hub_leave_the_flange_datum_and_the_m5_hole_follows_the_keyway ... ok
+test separate_radial_holes_stop_in_the_bore_even_opposite_an_open_drill ... ok
+test a_radial_drill_with_a_successor_can_repeat_about_its_named_axis_along_it_and_by_mirror ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.04s
+
+     Running tests/delete_only_states.rs (target/release/build/solid-model/d6bed9e74242635c/out/delete_only_states-d6bed9e74242635c)
+
+running 3 tests
+test a_chamfer_on_a_keyway_deleted_with_only_fails_and_the_block_is_whole_again ... ok
+test the_plate_after_delete_six_and_after_delete_union_only_has_a_body_and_no_row_waits_for_good ... ok
+test every_row_of_the_plate_deleted_with_only_leaves_a_part_whose_rows_wait_for_nothing_gone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.10s
+
+     Running tests/delete_references.rs (target/release/build/solid-model/a6d6f93b1de9dc58/out/delete_references-a6d6f93b1de9dc58)
+
+running 10 tests
+test a_loft_names_its_owned_sketches_before_they_are_deleted ... ok
+test a_sketch_in_another_part_on_a_patterns_face_is_named_with_its_part ... ok
+test the_end_faces_of_a_named_edge_count_and_a_face_pieces_borders_do_not ... ok
+test a_cutter_that_is_itself_a_union_goes_whole ... ok
+test a_hole_measured_from_an_end_a_nested_cutter_made_on_the_tool_branch_is_named ... ok
+test a_row_selected_with_its_own_sketch_goes_with_it_in_either_order ... ok
+test a_filleted_cutter_goes_with_its_cut_and_is_named ... ok
+test a_hole_measured_from_an_end_that_may_go_is_named_and_not_left_to_move ... ok
+test a_hole_measured_from_an_end_a_fillet_made_is_named_when_the_fillet_goes ... ok
+test what_stays_keeps_its_place_in_the_world ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+     Running tests/delete_table.rs (target/release/build/solid-model/07d285e17953ba1b/out/delete_table-07d285e17953ba1b)
+
+running 1 test
+test the_table_by_every_route_on_real_documents has been running for over 60 seconds
+test the_table_by_every_route_on_real_documents ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 755.78s
+
+     Running tests/delete_with_dependents.rs (target/release/build/solid-model/61046e5b234527ff/out/delete_with_dependents-61046e5b234527ff)
+
+running 10 tests
+test the_first_feature_of_a_part_takes_the_whole_part_as_shift_delete_does ... ok
+test a_plane_takes_its_sketch_and_the_feature_on_it_and_a_used_plane_stays ... ok
+test a_repeat_goes_with_its_seed_and_a_suppressed_dependent_is_named ... ok
+test a_file_saved_after_the_delete_opens_as_it_was_left ... ok
+test undo_after_other_edits_on_top_still_brings_the_rows_back ... ok
+test a_cut_with_a_chamfer_on_its_edges_names_it_and_one_undo_brings_both_back ... ok
+test several_rows_ask_once_for_the_union ... ok
+test a_tool_takes_its_cut_and_what_is_built_on_that ... ok
+test nothing_built_on_it_asks_nothing_and_a_stale_plan_deletes_nothing ... ok
+test a_sketch_used_by_a_feature_takes_it_and_a_sketch_on_its_face_in_another_part_is_named_with_its_part ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/digits.rs (target/release/build/solid-model/37d3f3863319e550/out/digits-37d3f3863319e550)
+
+running 2 tests
+test the_knobs_revolve_is_the_formulas_by_three_checks_and_the_window_is_right ... ok
+test on_the_designers_parts_an_exact_volumes_bound_holds_ten_times_over ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.84s
+
+     Running tests/dimensions.rs (target/release/build/solid-model/1b4179f7a8b19aee/out/dimensions-1b4179f7a8b19aee)
+
+running 14 tests
+test the_typed_rectangle_editor_keeps_its_fields_and_replacing_it_with_a_path_drops_old_relations ... ok
+test checked_outline_edits_return_the_problem_without_consuming_ids_or_history ... ok
+test ids_survive_deleting_the_last_entity_undo_branching_and_reopening ... ok
+test the_tools_expand_outlines_into_shared_points_and_one_ordered_loop_each ... ok
+test a_loose_line_preserves_its_shared_vertex_and_relations_when_the_loop_is_removed ... ok
+test version_three_and_four_sketches_expand_like_the_tools_and_keep_outline_ids ... ok
+test retyping_a_rectangle_that_has_become_a_path_keeps_its_surviving_constraints ... ok
+test open_names_missing_references_broken_loops_and_conflicting_dimensions ... ok
+test moves_retypes_replacements_and_removals_undo_and_redo_exactly ... ok
+test a_dimension_is_named_with_its_value_as_the_panels_show_numbers_and_a_conflict_names_no_ids ... ok
+test every_constraint_kind_round_trips_with_its_ids_values_and_geometry ... ok
+test a_version_four_finishing_feature_keeps_its_migrated_sketch_input ... ok
+test editing_width_rebuilds_the_extrude_and_a_conflict_preserves_history ... ok
+test widening_the_constrained_demo_bracket_matches_retyping_its_corners ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/edge_pattern.rs (target/release/build/solid-model/a8173f2734079d39/out/edge_pattern-a8173f2734079d39)
+
+running 7 tests
+test an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_17 ... ok
+test a_whole_body_row_respects_the_seeds_rotation_and_can_switch_back_to_an_axis ... ok
+test a_removed_edge_is_named_in_the_failure_and_a_curved_edge_cannot_direct_a_row ... ok
+test a_named_edge_turns_through_vertical_without_reversing_a_row_or_partial_turn ... ok
+test only_a_straight_edge_is_taken_as_a_direction_or_axis_at_the_click ... ok
+test the_named_edge_direction_is_resolved_on_stock_that_skips_a_failed_finish ... ok
+test rows_of_holes_and_cuts_follow_a_slanted_named_edge_after_the_sketch_changes ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running tests/exact_profiles.rs (target/release/build/solid-model/56abd5ee40ecfd48/out/exact_profiles-56abd5ee40ecfd48)
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact has been running for over 60 seconds
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 114.10s
+
+     Running tests/exact_time.rs (target/release/build/solid-model/b10209d45816b984/out/exact_time-b10209d45816b984)
+
+running 2 tests
+test where_the_time_goes ... ignored
+test patterns_of_cuts_and_bosses_and_their_neighbours_are_exact_and_count_their_work has been running for over 60 seconds
+test patterns_of_cuts_and_bosses_and_their_neighbours_are_exact_and_count_their_work ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 367.45s
+
+     Running tests/face_sketch.rs (target/release/build/solid-model/2fec4cbca4d96e16/out/face_sketch-2fec4cbca4d96e16)
+
+running 22 tests
+test a_rib_uses_its_fixed_sketch_stock_among_several_parts ... ok
+test a_revolve_joins_its_fixed_stock_unless_separate_body_is_checked ... ok
+test inserting_a_boss_under_a_later_feature_keeps_its_place_and_turns_the_grid_with_the_plate ... ok
+test a_tool_that_follows_the_parent_cannot_be_spliced_under_that_parent ... ok
+test the_triangle_preview_follows_a_cap_but_cannot_follow_a_replacement_outline_with_the_same_shape ... ok
+test changing_the_generating_sketch_orientation_or_extrusion_sign_never_previews_the_opposite_cap ... ok
+test separate_bodies_copied_together_follow_the_copied_support_in_either_selection_order ... ok
+test widening_one_side_of_a_sketch_keeps_the_side_grids_tangential_origin_and_axes ... ok
+test opening_and_reclosing_an_attached_profile_keeps_its_cap_and_follows_the_support ... ok
+test a_sketch_with_a_missing_face_name_reopens_on_its_saved_plane_with_a_notice ... ok
+test removing_a_separate_support_keeps_the_sketch_in_the_file_and_undo_restores_its_plane ... ok
+test two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaired ... ok
+test inserting_a_cut_in_the_stock_slot_invalidates_the_downstream_cap_and_undo_restores_it ... ok
+test a_chain_of_attached_bosses_can_be_compared_and_its_oldest_support_can_be_edited ... ok
+test deleting_the_supports_corner_fillet_keeps_the_sketch_on_the_surviving_top ... ok
+test replacing_a_version_37_fixed_plane_attaches_its_existing_boss_and_undo_restores_both_parts ... ok
+test a_loft_moves_its_first_section_with_its_face_and_leaves_its_other_section_alone ... ok
+test an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails ... ok
+test sweeping_on_an_attached_path_uses_the_current_plane_of_the_path ... ok
+test a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock ... ok
+test a_row_directed_by_an_edge_of_an_attached_boss_keeps_both_references_after_reopen ... ok
+test a_boss_and_a_blind_pocket_keep_their_height_and_depth_through_plate_edits_and_reopen ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+
+     Running tests/finish.rs (target/release/build/solid-model/d1547a83117c5f72/out/finish-d1547a83117c5f72)
+
+running 10 tests
+test a_placed_sketch_is_a_single_undo_step ... ok
+test invalid_modifier_edits_leave_history_and_geometry_alone ... ok
+test multiple_shell_openings_round_trip_and_require_their_file_version ... ok
+test releasing_a_root_keeps_its_order_among_the_other_roots ... ok
+test nested_modifiers_copy_remove_and_release_inside_a_combination ... ok
+test density_stays_with_the_stock_at_every_history_position ... ok
+test a_literal_version_three_placed_sketch_still_opens ... ok
+test opening_a_modifier_requires_one_existing_unshared_body ... ok
+test each_modifier_edits_suppresses_saves_and_releases_in_one_step ... ok
+test finishing_the_bracket_uses_the_current_sketch_and_cut ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/finish_edges.rs (target/release/build/solid-model/843a5ab3920b0041/out/finish_edges-843a5ab3920b0041)
+
+running 3 tests
+test the_words_say_what_a_click_does_and_why_the_last_edge_stays ... ok
+test a_chamfer_takes_an_edge_and_gives_it_back ... ok
+test an_edge_added_to_a_fillet_is_one_edit_and_the_body_is_the_hand_figure ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/fitted_edges.rs (target/release/build/solid-model/a31cd526a11bf6be/out/fitted_edges-a31cd526a11bf6be)
+
+running 1 test
+test radial_holes_in_a_hub_are_within_the_bound_the_window_writes_to has been running for over 60 seconds
+test radial_holes_in_a_hub_are_within_the_bound_the_window_writes_to ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.22s
+
+     Running tests/fully_fixed_edits.rs (target/release/build/solid-model/c42b38ab476c50a6/out/fully_fixed_edits-c42b38ab476c50a6)
+
+running 1 test
+test fully_fixed_edits_match_review_j_baseline has been running for over 60 seconds
+test fully_fixed_edits_match_review_j_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 162.57s
+
+     Running tests/history.rs (target/release/build/solid-model/74f41ca8f876ad66/out/history-74f41ca8f876ad66)
+
+running 11 tests
+test the_slots_before_a_seed_after_a_repeat_and_inside_a_whole_body_repeat_accept_an_insertion ... ok
+test a_refused_insertion_leaves_no_partial_tool_or_cycle_and_preserves_redo ... ok
+test inserting_one_feature_between_two_others_survives_undo_redo_and_reopening ... ok
+test inserting_between_a_pattern_and_its_seed_cannot_silently_retarget_the_pattern ... ok
+test a_missing_named_rim_and_a_repeat_of_a_failed_seed_each_give_their_own_reason ... ok
+test a_suppressed_repeat_of_a_failed_hole_is_never_an_export_omission ... ok
+test a_lost_mirror_plane_leaves_only_the_body_the_mirror_kept ... ok
+test history_answers_for_extrusions_on_offset_base_planes ... ok
+test the_failed_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell ... ok
+test a_tool_with_no_solid_skips_only_its_combination_and_suppressing_it_skips_the_tool_entirely ... ok
+test a_failed_tool_skips_its_whole_cut_or_union_and_a_missing_base_leaves_its_successors_waiting ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.19s
+
+     Running tests/hole_copies.rs (target/release/build/solid-model/3246363681bff1ec/out/hole_copies-3246363681bff1ec)
+
+running 10 tests
+test a_grid_whose_second_direction_lands_on_its_first_counts_three_of_six ... ok
+test a_copy_over_a_hole_a_hair_narrower_cuts_the_sliver ... ok
+test a_counterbore_across_a_slot_is_left_out_because_its_seat_would_not_be_whole ... ok
+test a_repeated_extrude_cut_and_revolve_cut_count_the_copies_that_cut ... ok
+test a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there ... ok
+test a_copy_left_out_cuts_again_when_the_part_changes_under_it ... ok
+test copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted ... ok
+test every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face has been running for over 60 seconds
+test every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule has been running for over 60 seconds
+test every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule has been running for over 60 seconds
+test every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face ... ok
+test every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule ... ok
+test every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 160.47s
+
+     Running tests/hole_side.rs (target/release/build/solid-model/46f05fb2cf37bbf7/out/hole_side-46f05fb2cf37bbf7)
+
+running 2 tests
+test the_side_known_when_the_hole_was_made_and_reverse_direction_are_kept ... ok
+test a_new_hole_from_a_plane_takes_file_version_33_and_a_file_of_version_32_keeps_its_side ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/hole_specs.rs (target/release/build/solid-model/18657ae0412c1d59/out/hole_specs-18657ae0412c1d59)
+
+running 4 tests
+test a_countersink_from_a_file_of_v0_30_6_keeps_the_diameter_it_was_made_with ... ok
+test a_through_all_cut_and_an_m3_tapped_hole_keep_their_own_depths_after_a_resize ... ok
+test a_diameter_driven_circle_and_a_screw_hole_round_trip_together ... ok
+test only_special_holes_need_the_new_version_and_a_custom_tapped_hole_keeps_its_thread ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests/holes_from_edges.rs (target/release/build/solid-model/a7c574072219751f/out/holes_from_edges-a7c574072219751f)
+
+running 3 tests
+test one_edge_of_the_face_and_one_of_the_part ... ok
+test an_edge_that_is_not_parallel_to_the_face_or_two_parallel_edges_are_refused_in_words ... ok
+test the_outer_edges_of_the_plate_under_a_joined_rim_place_a_hole_that_follows_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/holes_from_planes.rs (target/release/build/solid-model/36eb2db7eaf80a66/out/holes_from_planes-36eb2db7eaf80a66)
+
+running 19 tests
+test the_closed_form_and_the_numerical_integral_agree ... ok
+test up_to_next_into_a_solid_block_is_refused_with_what_would_work ... ok
+test a_hole_on_a_face_up_to_next_stops_in_the_cavity_under_it ... ok
+test two_points_apart_stay_two_holes_far_from_the_origin_along_each_axis ... ok
+test the_boss_grows_through_the_plane_and_the_hole_still_starts_on_it ... ok
+test two_points_over_walls_of_different_thickness_each_start_on_their_own_face ... ok
+test a_point_in_the_opening_of_a_bore_is_in_the_air_at_every_azimuth ... ok
+test two_points_up_to_next_stop_each_at_their_own_wall ... ok
+test off_the_centre_line_the_oil_hole_enters_and_leaves_at_a_slant ... ok
+test a_plane_below_the_part_drills_from_its_side_and_reverse_direction_from_the_other ... ok
+test a_mirror_of_an_oil_hole_off_the_centre_line_makes_its_twin ... ok
+test a_point_just_inside_a_round_cap_drills_at_every_azimuth_and_just_outside_is_refused ... ok
+test a_counterbore_or_countersink_on_a_round_entry_names_the_face_it_cannot_seat_on ... ok
+test up_to_next_off_the_centre_line_from_below_and_mirrored ... ok
+test an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore ... ok
+test a_point_over_the_edge_of_the_boss_drills_with_half_the_drill_in_the_air ... ok
+test files_of_versions_30_through_33_open_to_the_same_parts ... ok
+test an_oil_hole_from_a_plane_over_a_round_boss_drills_into_the_bore ... ok
+test up_to_next_does_not_nick_a_spherical_wall_behind_the_first ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 55.00s
+
+     Running tests/hub_up_to_next.rs (target/release/build/solid-model/e637e000261d2190/out/hub_up_to_next-e637e000261d2190)
+
+running 4 tests
+test the_same_hub_revolved_half_way_takes_the_hole_from_every_side_it_has ... ok

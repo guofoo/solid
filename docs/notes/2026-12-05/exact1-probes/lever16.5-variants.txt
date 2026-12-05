@@ -1,0 +1,60 @@
+Sat Dec  5 12:20:55 PST 2026
+== as the app builds it
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048950 area 9579.437469746
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048797 area 9579.437469647
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048796 area 9579.437469645
+R 16.5 union window: Ok((true, 32765.021048847295))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.967657259 area 9531.164206182
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.967656987 area 9531.164206059
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.967656986 area 9531.164206056
+R 16.5 fillet window: Ok((true, 32847.96765712713))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.02s
+== boss at (0,0)
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048946 area 9579.437357081
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048793 area 9579.437356982
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048792 area 9579.437356980
+R 16.5 union window: Ok((true, 32765.021048842755))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.972649834 area 9531.164460232
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.972649558 area 9531.164460109
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.972649556 area 9531.164460106
+R 16.5 fillet window: Ok((true, 32847.97264970228))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.88s
+== boss at the web arc's centre
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048946 area 9579.437357081
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048793 area 9579.437356982
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048792 area 9579.437356980
+R 16.5 union window: Ok((true, 32765.021048842493))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.972649834 area 9531.164460232
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.972649558 area 9531.164460109
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.972649556 area 9531.164460106
+R 16.5 fillet window: Ok((true, 32847.97264970215))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.78s
+== web closed form, boss (0,0)
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048944 area 9579.437357081
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048791 area 9579.437356982
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048790 area 9579.437356980
+R 16.5 union window: Ok((true, 32765.021048840656))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.972649832 area 9531.164460231
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.972649556 area 9531.164460108
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.972649554 area 9531.164460106
+R 16.5 fillet window: Ok((true, 32847.97264969996))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.85s
+== web closed form, boss as stored
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048948 area 9579.437473208
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048795 area 9579.437473109
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048794 area 9579.437473107
+R 16.5 union window: Ok((true, 32765.021048845178))
+R 16.5 fillet integrate accuracy 1e-9: volume 32847.972628454 area 9531.164516985
+R 16.5 fillet integrate accuracy 1e-11: volume 32847.972628180 area 9531.164516862
+R 16.5 fillet integrate accuracy 1e-12: volume 32847.972628178 area 9531.164516860
+R 16.5 fillet window: Ok((true, 32847.97262832267))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.35s
+== every sketch solved on to tolerance 0
+R 16.5 union integrate accuracy 1e-9: volume 32765.021048948 area 9579.437477147
+R 16.5 union integrate accuracy 1e-11: volume 32765.021048795 area 9579.437477048
+R 16.5 union integrate accuracy 1e-12: volume 32765.021048794 area 9579.437477046
+R 16.5 union window: Ok((true, 32765.021048845163))
+R 16.5 fillet integrate: exact worker timed out
+R 16.5 fillet window: Ok((true, 32847.97193171059))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.12s
+Sat Dec  5 12:22:41 PST 2026

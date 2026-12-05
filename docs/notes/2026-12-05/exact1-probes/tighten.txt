@@ -1,0 +1,98 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.15s
+     Running tests/exact1.rs (../target/release/build/solid-model/0cd0c49483314f63/out/exact1-0cd0c49483314f63)
+
+running 1 test
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/bracket-slots.solid	true	false	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/by-hand-5/cap.solid	true	false	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	true	false	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/coincident-label.solid	true	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/cover-6x4.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/cover-v1.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/knob2.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	true	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/mirror-touch.solid	true	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/nested-save-window.solid	false	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/pattern-checkpoint.solid	false	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/recheck-border.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/crates/model/tests/fixtures/review-missing-line.solid	true	true	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/ad-before.solid	true	true	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/bracket.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/clamp-built-probe.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/clamp-built.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/fins.solid	true	true	6
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate-built.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate-delete-only.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate-pre-resave.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate-repair.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate-saved-before-crash.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/plate.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/probe.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/sheave-claims.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/sheave-pre-resave.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/sheave-rc2.solid	true	false	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-03/by-hand-8/parts/sheave.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bg.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/block-built.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/block-changed.solid	true	false	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/block.solid	true	false	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bracket.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bushing-built.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid	true	false	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/bushing.solid	true	false	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/clamp.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/cross.solid	true	true	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/hf.solid	false	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid	true	false	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lever.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/lp.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/names.solid	true	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/plate-delonly-rib-unmarked.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid	false	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/plate.solid	false	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/plate6.solid	true	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/rb.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/rs-block-built.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-built.solid	true	true	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/rs-bushing-changed.solid	true	false	3
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/sh3.solid	true	false	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/sheave-rc.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/sheave.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/two.solid	true	true	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/docs/notes/2026-12-04/by-hand-9/parts/up.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/samples/bracket.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/samples/flange.solid	false	true	0
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/samples/handle-and-funnel.solid	false	true	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/samples/plate.solid	false	false	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/bracket-session8.solid	true	true	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/bracket.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/cover-6x4.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/cover-v1.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/cover.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/enclosure.solid	true	false	5
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/f1.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/f9.solid	true	true	2
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/flange.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/knob-revolve-approx.solid	true	false	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/knob.solid	true	false	1
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/knob2.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/pb2.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/pillow-160-approx.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/pillow-h60-approx.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/pillow-v1.solid	true	false	4
+TIGHTEN	/private/tmp/claude-501/s/283008210176/scratchpad/exact1/copy/tools/gate/parts/pillow.solid	true	false	4
+SKETCHES	285
+test exact1 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

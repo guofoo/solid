@@ -1,0 +1,26 @@
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/mut/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 28.08s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/2c30482fb60d473e/out/trim_meetings-2c30482fb60d473e)
+
+running 1 test
+
+thread 'fates_table::every_kind_of_relation_has_one_fate_when_its_curve_is_cut_or_goes' (36413090) panicked at crates/model/tests/trim_meetings/fates_table.rs:332:5:
+6 of 117 cells failed:
+TangentAt Clicked LeftGone: its point survives on a piece, but it became Tangent(1, 4)
+TangentAt Clicked RightGone: its point survives on a piece, but it became Tangent(5, 4)
+TangentAt Clicked RightCutAgain: its point survives on a piece, but it became Tangent(1, 4)
+TangentAt Left LeftGone: its point survives on a piece, but it became Tangent(1, 4)
+TangentAt Left RightGone: its point survives on a piece, but it became Tangent(5, 4)
+TangentAt Left RightCutAgain: its point survives on a piece, but it became Tangent(1, 4)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test fates_table::every_kind_of_relation_has_one_fate_when_its_curve_is_cut_or_goes ... FAILED
+
+failures:
+
+failures:
+    fates_table::every_kind_of_relation_has_one_fate_when_its_curve_is_cut_or_goes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.08s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`

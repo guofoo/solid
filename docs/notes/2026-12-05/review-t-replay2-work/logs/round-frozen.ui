@@ -1,0 +1,16 @@
+solid-remote: 39643: no running makepad-remote endpoint `39643`
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/probes/round-main.py", line 3, in <module>
+    waitfor(lambda t:'button "Sketch 1"' in t,'sketch')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/probes/window.py", line 33, in waitfor
+    tree=ui()
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/probes/window.py", line 10, in ui
+    def ui(): return rc('ui')
+  File "/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/probes/window.py", line 9, in rc
+    return subprocess.check_output([remote,pid,*args],text=True,timeout=hang)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/../../main-bin-bcf42d04/solid-remote'), '39643', 'ui']' returned non-zero exit status 2.
+solid-remote: 39643: no running makepad-remote endpoint `39643`

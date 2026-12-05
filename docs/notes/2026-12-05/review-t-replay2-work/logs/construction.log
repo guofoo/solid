@@ -1,0 +1,14 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay2/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.17s
+     Running unittests src/lib.rs (target/release/build/solid-model/8868fc3d95bd4c74/out/solid_model-8868fc3d95bd4c74)
+
+running 1 test
+CONSTRUCTION true Ok(((), true)) [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3))] []
+restored matches true
+CONSTRUCTION false Ok(((), true)) [(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 20.0)), (4, PointOn(3, 1)), (5, TangentAt(2, 1, 3))] []
+restored matches true
+back to original bytes true
+test document::sketch::reviewer_construction_roundtrip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.23s
+

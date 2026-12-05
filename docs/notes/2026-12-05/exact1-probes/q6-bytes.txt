@@ -1,0 +1,16 @@
+42 files change, 903 numbers in all; changes by size: 1e-150: 2, 1e-25: 2, 1e-24: 1, 1e-23: 1, 1e-22: 6, 1e-21: 18, 1e-20: 12, 1e-19: 32, 1e-18: 8, 1e-17: 2, 1e-16: 10, 1e-15: 78, 1e-14: 238, 1e-13: 32, 1e-12: 46, 1e-11: 85, 1e-10: 138, 1e-9: 85, 1e-8: 73, 1e-7: 22, 1e-5: 6, 1e-4: 6
+  4.12e-04 largest of 18 numbers: docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid
+  1.98e-07 largest of 32 numbers: tools/gate/parts/pillow-h60-approx.solid
+  1.39e-07 largest of 32 numbers: tools/gate/parts/pillow.solid
+  1.39e-07 largest of 32 numbers: tools/gate/parts/pillow-160-approx.solid
+  1.65e-08 largest of 74 numbers: tools/gate/parts/cover.solid
+  1.65e-08 largest of 74 numbers: tools/gate/parts/cover-6x4.solid
+  1.65e-08 largest of 74 numbers: crates/model/tests/fixtures/cover-6x4.solid
+  1.00e-08 largest of 1 numbers: tools/gate/parts/flange.solid
+  5.00e-09 largest of 16 numbers: crates/model/tests/fixtures/by-hand-5/cap.solid
+  2.00e-09 largest of 6 numbers: tools/gate/parts/knob.solid
+  2.00e-09 largest of 6 numbers: tools/gate/parts/knob-revolve-approx.solid
+  1.76e-09 largest of 14 numbers: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid
+  1.76e-09 largest of 14 numbers: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid
+  4.97e-10 largest of 14 numbers: docs/notes/2026-12-04/by-hand-9/parts/lever.solid
+  4.97e-10 largest of 14 numbers: docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid
