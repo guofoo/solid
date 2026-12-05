@@ -4,6 +4,7 @@ mod cylinder_ends;
 mod chains;
 mod drill;
 mod names;
+mod parallel;
 mod recipe;
 mod rib_contact;
 mod round;

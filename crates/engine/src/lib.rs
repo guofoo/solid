@@ -35,7 +35,7 @@ pub use repeat::{Repeat, RepeatOperation, RepeatReference, RepeatReferenceKind, 
 mod hole_placement;
 mod sketch_holes;
 mod hole_copies;
-pub use hole_copies::{coinciding_words, LeftOutCopy, LeftOutKind};
+pub use hole_copies::{HoleLayout, HoleCount, coinciding_words, LeftOutCopy, LeftOutKind};
 mod radial_hole;
 pub use radial_hole::{CylinderHoleGuide, CylinderHolePick, CylinderLocation, RadialHole, ROUND_HOLE_HELP};
 pub use sketch_holes::{sketch_plane_side, DrillSide, HolePoint, SketchHoles};
@@ -247,7 +247,7 @@ pub enum Solid {
     /// surface its axis meets.
     /// `ends`, when not empty, gives each entry its own depth from where it starts in place
     /// of `depth`: a Hole Up to Next (N-082, N-083).
-    Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, picks: Vec<FacePick>, ends: Vec<f64> },
+    Holes { layout: HoleLayout, solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, picks: Vec<FacePick>, ends: Vec<f64> },
     /// Drill at the free-standing points of a sketch; the worker resolves it into `Holes`.
     SketchHoles(Box<SketchHoles>),
     /// Resolve a drill on a named cylindrical face.
@@ -301,7 +301,7 @@ pub struct FaceInfo {
 }
 
 /// Cutter entries actually applied by the outermost hole pattern.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct BuiltHoleRow {
     pub entries: usize,
     pub all_coincide: bool,
@@ -354,9 +354,12 @@ pub struct Mesh {
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
+    /// Bounds of the evaluated facets before conversion to display coordinates.
+    pub(crate) facet_bounds: [P3; 2],
     // Requested only by Up to Next, for faces the display could not classify as planar.
     pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::NextSurface>]>>,
     pub hole_row: Option<BuiltHoleRow>,
+    pub hole_counts: Vec<HoleCount>,
     pub combination: Option<CombinationReport>,
     /// The entries of Hole rows in this body's history that were left out because they have
     /// nothing to cut (`hole_copies`), with their words.
@@ -403,6 +406,7 @@ pub struct Mesh {
 pub struct BuildError {
     /// What is wrong, e.g. "the sphere radius must be greater than zero (it is -1)".
     pub message: String,
+    pub hole_failure: Option<Box<(HoleCount, Vec<LeftOutCopy>)>>,
     feature: Option<ErrorFeature>,
     kind: BuildErrorKind,
 }
@@ -424,7 +428,7 @@ enum BuildErrorKind {
 
 impl BuildError {
     pub fn new(message: impl Into<String>) -> Self {
-        Self { message: message.into(), feature: None, kind: BuildErrorKind::General }
+        Self { message: message.into(), feature: None, hole_failure: None, kind: BuildErrorKind::General }
     }
 
     pub fn about_feature(feature: &str, reason: impl std::fmt::Display) -> Self {

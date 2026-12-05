@@ -283,7 +283,30 @@ impl MeshEngine {
         let mut timed_out = false;
         let mut reason = None;
         let for_command = self.preview_first;
-        let mut exact = |s: &Solid, input| {
+        let mut exact = |s: &Solid, input: crate::bindings::ResolveInput<'_>| {
+            if matches!(input, crate::bindings::ResolveInput::Facets) {
+                return self.build_preview(s, stop).map(Some);
+            }
+            if let crate::bindings::ResolveInput::MaterialVolume(out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                let volume = deadline.clock.run(|| worker.material_volume(s, &cancel));
+                check_cancelled(&cancel)?;
+                out.set(volume.ok().filter(|v| v.is_finite() && *v >= 0.));
+                return Ok(None);
+            }
+            if let crate::bindings::ResolveInput::Seat(ring, out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                out.set(deadline.clock.run(|| worker.seat(s, ring, &cancel))?);
+                return Ok(None);
+            }
+            if let crate::bindings::ResolveInput::DrillLines(axes, out) = input {
+                let cancel = || stop() || deadline.expired();
+                let worker = self.exact.as_ref().expect("named build has exact engine");
+                *out.borrow_mut() = deadline.clock.run(|| worker.drill_lines(s, axes.to_vec(), &cancel))?;
+                return Ok(None);
+            }
             match self.exact_until(s, stop, &deadline, matches!(input, crate::bindings::ResolveInput::ExtrusionNext))? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
                 Refinement::Unsupported(why) => {
@@ -322,7 +345,7 @@ impl MeshEngine {
                 },
             },
             Ok(Some(mesh)) => mesh,
-            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { e })?,
+            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch && bindings.hole_counts.is_empty()).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { e })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
             Err(e) => return Err(e),
         };
@@ -345,6 +368,7 @@ impl MeshEngine {
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.left_out = bindings.left_out;
+        mesh.hole_counts = bindings.hole_counts;
         mesh.resolved = bindings.hints;
         Ok(Arc::new(mesh))
     }
@@ -353,6 +377,10 @@ impl MeshEngine {
     /// exact: for a command-line tool or a test that must have the exact answer and measures
     /// it in CPU time (N-078). The display worker begins with [`FIRST_ALLOWANCE`].
     pub fn build_within(&mut self, solid: &Solid, allowance: Duration) -> Result<Arc<Mesh>,BuildError> {
+        if self.exact.is_none() { return self.build_cancellable(solid, &|| false); }
+        if solid.needs_pick_resolution() {
+            return self.build_named(solid,None,allowance,&|| false);
+        }
         let preview = self.build_preview(solid, &|| false);
         self.refine_for(solid, preview, allowance, &|| false)
     }
@@ -388,8 +416,9 @@ impl MeshEngine {
             use crate::bindings::ResolveInput::*;
             match input {
                 RadialHole => return Ok(crate::exact::kept::find(source)),
-                Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
-                Bounds => return self.build_preview(source, stop).map(Some),
+                Seat(..) | DrillLines(..) | Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
+                MaterialVolume(_) => return Ok(None),
+                Bounds | Facets => return self.build_preview(source, stop).map(Some),
                 SketchPlane => {}
             }
             // A composite may have several parallel faces with different owners. Wait for exact.
@@ -402,6 +431,9 @@ impl MeshEngine {
         })?;
         let mut result = self.build_preview(&prepared, stop)?;
         if bindings.sketch_frame.is_some() { Arc::make_mut(&mut result).sketch_frame = bindings.sketch_frame; }
+        let mesh = Arc::make_mut(&mut result);
+        mesh.hole_counts = bindings.hole_counts;
+        mesh.left_out = bindings.left_out;
         Ok(result)
     }
 
@@ -440,7 +472,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s, Solid::Holes { picks,seed,layout,.. } if layout.needs_placement(*seed,picks)) || matches!(s,Solid::DeferredRepeat { .. } | Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = trace_start();
@@ -742,29 +774,39 @@ fn lower(
                 _ => return Err(BuildError::new("A hole pattern needs 1 to 4096 entries.")),
             };
             let source = lower(graph, body, engine, stop, picks)?;
-            let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let seed = if let Solid::Holes {seed,..}=solid {*seed} else {None};
-            let along = matches!(solid, Solid::Holes { seed: None, .. });
-            let ends = if let Solid::Holes { ends, .. } = solid { ends.as_slice() } else { &[] };
-            let tools = shape.cutters(&input, *diameter, *depth, ends, entries, seed, along, stop)?;
+            let tools = match solid {
+                Solid::Holes { layout, .. } if layout.count.is_some() => layout.cutters(*shape, *diameter)?,
+                _ => {
+                    let [at] = entries else { return Err(BuildError::new("The Hole row is waiting for its drill placements.")) };
+                    let input = engine.evaluator.mesh(graph,source,Some(stop)).map_err(|e|build_error(graph,e))?;
+                    let face = crate::finish::hole_start(&input,at.point,crate::finish::normal(*at)?)?;
+                    let bounds = input.bounding_box();
+                    shape.single(*diameter,*depth,*at,face,(bounds.max-bounds.min).length())?
+                }
+            };
             let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
+                if let Some(profile) = crate::hole_shape::parallel::profile(parts, stop)? {
+                    let prism = push(graph, csg::Op::Extrude { sketch:profile.sketch, plane:csg::Plane::Xz,
+                        height:profile.height, both:true, draft:0. })?;
+                    let tool = push(graph, csg::Op::Transform { source:prism, at:profile.center, rotate:profile.rotation, scale:[1.;3] })?;
+                    return Ok(vec![tool]);
+                }
                 parts.iter().map(|part| {
                     let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,
                         height:part.height, segments:ROUND_SEGMENTS})?;
-                    let n = part.normal;
-                    let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
+                    let rotate = part.rotation();
                     push(graph, csg::Op::Transform {source:node, at:part.center, rotate, scale:[1.;3]})
                 }).collect()
             };
             let cutters = round_tools(&tools.shafts)?;
             let heads = round_tools(&tools.heads)?;
             let source = if heads.is_empty() {source} else {
-                let seated = push(graph,csg::Op::Boolean {mode:csg::BoolMode::Difference, a:source,b:heads.clone()})?;
+                let seated = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &heads, stop)?;
                 check_boolean(graph, engine, csg::BoolMode::Difference, source, &heads, seated, stop)?;
                 seated
             };
             picks.hole_row = Some(tools.row);
-            let drilled = push(graph, csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters.clone() })?;
+            let drilled = boolean_in_stock_frame(graph, engine, csg::BoolMode::Difference, source, &cutters, stop)?;
             check_boolean(graph, engine, csg::BoolMode::Difference, source, &cutters, drilled, stop)?;
             return Ok(drilled);
         }
@@ -838,13 +880,32 @@ fn lower(
             let a = lower(graph, a, engine, stop, picks)?;
             let pieces = tools.iter().map(|tool| lower_tool(graph, tool, mode, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
             let b = pieces.concat();
-            let joined = push(graph, csg::Op::Boolean { mode, a, b: b.clone() })?;
+            let joined = boolean_in_stock_frame(graph, engine, mode, a, &b, stop)?;
             check_boolean(graph, engine, mode, a, &b, joined, stop)?;
             picks.combination = Some((joined, a, pieces));
             return Ok(joined);
         }
     };
     push(graph, op)
+}
+
+/// The mesh Boolean welds vertices in the coordinates it receives. Evaluate it in
+/// the stock's frame so translating a thin pad cannot merge its top with the plate.
+fn boolean_in_stock_frame(graph: &mut csg::Graph, engine: &mut MeshEngine, mode: csg::BoolMode,
+    stock: csg::NodeId, tools: &[csg::NodeId], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+    let input = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e| build_error(graph,e))?;
+    let bounds = input.bounding_box();
+    let nearest = |lo: f64, hi: f64| lo.max(0.) + hi.min(0.);
+    let origin = [nearest(bounds.min.x,bounds.max.x), nearest(bounds.min.y,bounds.max.y), nearest(bounds.min.z,bounds.max.z)];
+    if origin == [0.;3] {
+        return push(graph, csg::Op::Boolean { mode, a: stock, b: tools.to_vec() });
+    }
+    let translate = |g: &mut csg::Graph, source, at| push(g, csg::Op::Transform {source, at, rotate:[0.;3], scale:[1.;3]});
+    let local = origin.map(|v| -v);
+    let a = translate(graph, stock, local)?;
+    let b = tools.iter().map(|&t| translate(graph,t,local)).collect::<Result<Vec<_>,_>>()?;
+    let joined = push(graph, csg::Op::Boolean { mode, a, b })?;
+    translate(graph, joined, origin)
 }
 
 /// A cut's or a join's tool as the pieces the mesh boolean takes one after another

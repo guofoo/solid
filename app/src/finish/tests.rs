@@ -1401,7 +1401,7 @@ fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repai
         assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
         assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==id).unwrap().name.contains("waiting"));
     }
-    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(failed)"));
+    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(failed, 1 of 2 cut)"));
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
     for id in [mirror,fillet] {
         let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();

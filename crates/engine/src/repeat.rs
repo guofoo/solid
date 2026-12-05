@@ -152,6 +152,7 @@ impl Repeat {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::AlongCylinder { .. } | RepeatOperation::GridAlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
+            || (!self.whole_body && matches!(seed, Solid::Holes { layout, .. } if !layout.slots.is_empty() && layout.count.is_none()))
             || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnPlane(_) | Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::RadialHole(_) | Solid::HoleToNext(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
@@ -250,15 +251,15 @@ impl Repeat {
                     })
                 }).collect::<Option<_>>()?,
             }),
-            Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at], &[]),
-            Solid::Holes { solid, shape, diameter, depth, seed, picks, ends } => self.holes(*solid, shape, diameter, depth, seed, &picks, &ends),
+            Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at], &[], Default::default()),
+            Solid::Holes { solid, shape, diameter, depth, seed, picks, ends, layout } => self.holes(*solid, shape, diameter, depth, seed, &picks, &ends, layout),
             passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),
             error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
     }
 
-    fn holes(&self, solid: Solid, shape: crate::HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, entries: &[FacePick], ends: &[f64]) -> Option<Solid> {
+    fn holes(&self, solid: Solid, shape: crate::HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, entries: &[FacePick], ends: &[f64], previous: crate::HoleLayout) -> Option<Solid> {
         let place = |at| placed_pick(at, self.position, self.rotation);
         let mut picks = Vec::new();
         // Each copy keeps the depth of the entry it copies.
@@ -296,7 +297,20 @@ impl Repeat {
             _ => return None,
         }
         let ends = ends.repeat(if ends.is_empty() { 0 } else { copies });
-        Some(Solid::Holes { solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks, ends })
+        let supports: Vec<_> = previous.supports.iter().map(|s| s.map(place)).collect();
+        let positions: Vec<_> = match self.operation {
+            RepeatOperation::Pattern { step, count } => (0..count).map(|i| step.slot(i)).collect(),
+            RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => (u32::from(!keep)..2).collect(),
+            _ => return None,
+        };
+        let originals = positions.iter().flat_map(|&slot| (0..entries.len()).map(|i|
+            slot == 0 && previous.originals.get(i).copied().unwrap_or(true)).collect::<Vec<_>>()).collect();
+        let slots = positions.into_iter().flat_map(|slot| std::iter::repeat_n(slot, entries.len())).collect();
+        let points = if previous.points.is_empty() {
+            (0..entries.len()).map(|i| (entries.len()>1).then_some(i as u32+1)).collect()
+        } else { previous.points };
+        let layout = crate::HoleLayout { slots, originals, points: points.repeat(copies), supports: supports.repeat(copies), ..Default::default() };
+        Some(Solid::Holes { layout, solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks, ends })
     }
 }
 

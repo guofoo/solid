@@ -308,6 +308,17 @@ impl Document {
         else { self.attached_extrusion_result(item) }
     }
 
+    /// A feature repeater whose original seed supplies drills.
+    pub fn is_hole_repeater(&self, body: ItemId) -> bool {
+        let Some(mut item) = self.item(body) else { return false };
+        while !item.suppressed && item.kind.whole_body() == Some(false) {
+            let Some(seed) = item.stock_input().and_then(|id| self.item(id)) else { return false };
+            if matches!(seed.kind, Kind::Hole { .. }) { return !seed.suppressed; }
+            item = seed;
+        }
+        false
+    }
+
     pub fn is_attached_repeat(&self, body: ItemId) -> bool {
         self.sketch_feature_result(body) == Some(body)
             || self.extrusion_settings(body).is_some_and(|s| self.attached_extrusion_result(s.tool) == Some(body))

@@ -71,31 +71,6 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
     remembered_entry(faces,p,n).map(|(_,hit)|hit)
 }
 
-/// Every crossing of the line through `p` along `n` with the mesh, for `hole_copies::begins`.
-pub(super) fn line_hits(mesh: &TriMesh, p: P3, n: P3) -> Vec<(f64, FacePick)> {
-    crate::hole_copies::triangle_hits(mesh.triangles.iter().map(|tri| tri.map(|i| {
-        let v = mesh.vertices[i as usize];
-        [v.x, v.y, v.z]
-    })), p, n)
-}
-
-/// Where the line through `p` along `-n` first enters the mesh coming from far out on the
-/// `n` side: the outward-facing hit furthest along `n`.
-pub(super) fn axis_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
-    let n = unit(n).ok_or_else(|| BuildError::new("The hole axis needs a direction."))?;
-    mesh.triangles.iter().filter_map(|tri| {
-        let [a, b, c] = tri.map(|i| { let v = mesh.vertices[i as usize]; [v.x, v.y, v.z] });
-        let face = cross(sub(b, a), sub(c, a));
-        let denom = dot(face, n);
-        if denom <= 0. { return None; }
-        let t = dot(face, sub(a, p)) / denom;
-        let hit: P3 = std::array::from_fn(|i| p[i] + t * n[i]);
-        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face))
-            .then(|| Some((t, FacePick { point: hit, normal: unit(face)? }))).flatten()
-    }).max_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, hit)| hit)
-        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
-}
-
 pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
     let back = outward.map(|v| -v);
     let faces = mesh.triangles.iter().enumerate().filter(|(i, _)| {
@@ -122,52 +97,11 @@ impl crate::Solid {
     }
 }
 
-// Compare the actual entry and unit drill direction produced for each cutter.
-#[derive(Default)]
-pub(crate) struct DrillLocations {
-    first: Option<FacePick>,
-    distinct: bool,
-}
-
-impl DrillLocations {
-    pub fn record(&mut self, point: P3, normal: P3) {
-        let first = self.first.get_or_insert(FacePick { point, normal });
-        let scale = first.point.iter().chain(&point).map(|v| v.abs()).fold(1., f64::max);
-        self.distinct |= (0..3).any(|k| (point[k]-first.point[k]).abs() > 64.*f64::EPSILON*scale
-            || (normal[k]-first.normal[k]).abs() > 64.*f64::EPSILON);
-    }
-
-    pub fn row(self, entries: usize) -> crate::BuiltHoleRow {
-        crate::BuiltHoleRow { entries, all_coincide: entries > 1 && !self.distinct }
-    }
-}
-
 pub(crate) fn copy_misses(index: usize) -> BuildError {
     BuildError::new(format!(
         "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
         index + 1
     ))
-}
-
-pub(super) fn drill_entry(surface_at: &mut impl FnMut(P3, P3) -> Result<FacePick, BuildError>, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
-    let n = normal(at)?;
-    let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
-    // A repeated hole cannot be picked again: say which copy misses and what can be done.
-    let surface = surface_at(entry, n).map_err(|e| {
-        if shift.is_some() && matches!(e.kind, crate::BuildErrorKind::General) { copy_misses(index) } else { e }
-    })?;
-    let start = surface.point;
-    if shift.is_some() {
-        let gap = dot(sub(start, entry), n).abs();
-        let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
-        if gap > 1e-8 + 32. * f64::EPSILON * magnitude {
-            return Err(copy_misses(index));
-        }
-    }
-    // Across a radius, the uphill lip rises r*tan(inclination) along the bore axis.
-    let tangent = cross(surface.normal, n);
-    let clearance = radius * dot(tangent, tangent).sqrt() / dot(surface.normal, n);
-    Ok((start, n, clearance))
 }
 
 pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePick), BuildError> {

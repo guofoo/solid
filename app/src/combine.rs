@@ -290,7 +290,13 @@ impl State {
     }
 
     pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
-        self.build_failure(id).map(|error| error.message)
+        let error = self.build_failure(id)?;
+        if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
+            if let Some((_, detail)) = self.copies_cut(id) {
+                return Some(format!("{}. {detail}", error.message.trim_end_matches('.')));
+            }
+        }
+        Some(error.message)
     }
 
     pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
@@ -361,6 +367,7 @@ impl State {
                         // A feature that waits for a failed input is checked while the round runs.
                         else if self.failed_input(item.id).is_some() { format!("{} (checking)",item.name) }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
+                        else if let Some((cut, _)) = self.copies_cut(item.id) { format!("{} (failed, {cut})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {
                         format!("{} (not exact: {why})", item.name)
@@ -657,6 +664,11 @@ impl State {
         let item = self.doc.item(id)?;
         let note = self.failure_note(id)?;
         if let FailureNote::Reported(error) = note {
+            if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
+                if let Some((_, detail)) = self.copies_cut(id) {
+                    return Some(format!("{} could not be built: {}. {detail}", item.name, error.message.trim_end_matches('.')));
+                }
+            }
             if !error.names_feature(&item.name) {
                 return Some(format!("{} could not be built: {error}", item.name));
             }
@@ -892,15 +904,13 @@ impl State {
                 return self.doc.sketch_projection_query(item.id, &bodies, &rolled, omitted);
             }
         }
-        // Centre can attach a persistent face name even to a point-only Hole from an older file.
-        let need_names = self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
-            .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
         if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
             self.doc.drawing_plane_in_history(item.id, omitted)
-        } else if need_names {
-            self.doc.tagged_solid_of(item.id)
         } else {
-            self.doc.solid_of(item.id)
+            let need_names = self.doc.is_hole_repeater(item.id)
+                || self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
+                    .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
+            self.doc.history_recipe(item.id, need_names, omitted)
         }
     }
 
@@ -1055,6 +1065,26 @@ mod tests {
     use super::*;
     use solid_engine::MeshEngine;
     use solid_model::ShapeKind;
+
+    #[test]
+    fn n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build() {
+        use solid_engine::Engine;
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../docs/notes/2026-12-04/review-n-work/nested-0-1.solid")).unwrap();
+        let mut engine = MeshEngine::new();
+        let fillet = state.doc.tagged_solid_of(4).unwrap();
+        assert!((engine.build(&fillet).unwrap().volume - 22277.788).abs() < 0.001);
+        let job = state.nested_job().unwrap();
+        let (_, recipe) = job.bodies.iter().find(|(id, _)| *id == 3).unwrap();
+        let mesh = engine.build(recipe).unwrap();
+        assert!((mesh.volume - 22303.540).abs() < 0.001);
+        state.accept_measure(3, Ok(mesh));
+        let (caption, status) = state.copies_cut(3).unwrap();
+        assert_eq!(caption, "3 of 4 cut");
+        assert!(status.starts_with("3 of 4 holes cut. Copy 4 lands off the part"));
+        assert!(state.measure(state.doc.item(3).unwrap()).contains("22303.54"));
+    }
 
     #[test]
     fn shallow_nested_measures_stay_eager_in_a_large_document() {

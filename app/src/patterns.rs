@@ -61,7 +61,7 @@ fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after
     while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
     match seed.kind {
         Kind::Rib { .. } | Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
-        Kind::Hole { .. } | Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
+        Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
         _ => None,
     }
 }
@@ -594,14 +594,22 @@ impl State {
     /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
     pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
         let item = self.doc.item(id)?;
-        if item.suppressed || self.failures.contains_key(&id) { return None; }
-        let all = match self.bodies.get(&id) {
-            Some(body) if body.current => &body.mesh.left_out,
-            Some(_) => return None,
-            None => &self.nested_measures.get(&id)?.left_out,
+        if item.suppressed { return None; }
+        let failed = self.failures.get(&id);
+        let (all, holes) = if let Some(error) = failed {
+            let (count, left) = error.hole_failure.as_deref()?;
+            (left, Some(*count))
+        } else {
+            let (left, counts) = match self.bodies.get(&id) {
+                Some(body) if body.current => (&body.mesh.left_out, &body.mesh.hole_counts),
+                Some(_) => return None,
+                None => { let m = self.nested_measures.get(&id)?; (&m.left_out, &m.hole_counts) }
+            };
+            (left, counts.iter().copied().find(|c| c.owner == id))
         };
         let left: Vec<_> = all.iter().filter(|c| c.owner == id).collect();
-        if left.is_empty() {
+        let holes = holes.filter(|c| c.owner == id && (c.of > 1 || item.kind.whole_body() == Some(false) || !left.is_empty()));
+        if holes.is_none() {
             // A repeated Extrude Cut, Revolve Cut or Rib: its tools, counted by the build.
             let report = match self.bodies.get(&id) {
                 Some(body) => body.mesh.combination,
@@ -611,19 +619,31 @@ impl State {
             let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
             return Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} change the part")));
         }
-        let of = left.first()?.of;
-        let cut = of.saturating_sub(left.len() as u32);
-        let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
+        let solid_engine::HoleCount { cut, of, .. } = holes?;
         let words: Vec<_> = left.iter().map(|c| {
             // A copy in an earlier entry's cut: that entry named as the window names it.
             let reason = match c.lands_on {
                 Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
-                    solid_engine::coinciding_words(&self.entry_name(item, slot), c.measured),
+                    c.coincides_with(&self.entry_name(item, slot)),
                 _ => c.reason.clone(),
             };
-            format!("{} {reason}", self.copy_words(item, c.slot))
+            let copy = self.copy_words(item, c.slot);
+            if !c.seed_positions.is_empty() {
+                let mut where_from = c.seed_positions.iter().rev().filter_map(|&(owner,slot)| {
+                    let row = self.doc.item(owner)?;
+                    Some(format!("{} of {}", self.copy_words(row,slot).trim_end_matches(',').to_lowercase(),row.name))
+                }).collect::<Vec<_>>();
+                if let Some(point) = c.point { where_from.push(format!("point {point}")); }
+                return format!("At {}, the hole from {} {reason}",copy.trim_end_matches(',').to_lowercase(),where_from.join(", "));
+            }
+            match c.point {
+                Some(point) => format!("At {}, the hole at point {point} {reason}", copy.trim_end_matches(',').to_lowercase()),
+                None => format!("{copy} {reason}"),
+            }
         }).collect();
-        Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} cut. {}", words.join(". "))))
+        let mut detail = format!("{cut} of {of} holes cut");
+        if !words.is_empty() { detail.push_str(". "); detail.push_str(&words.join(". ")); }
+        Some((format!("{cut} of {of} cut"), detail))
     }
 
     /// An entry of the row named inside a sentence: the seed by its own name, a copy as
@@ -793,6 +813,12 @@ impl State {
                             _ => "once".into(),
                         };
                         message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
+                    }
+                }
+                if self.doc.is_hole_repeater(id) {
+                    if let Some((_, holes)) = self.copies_cut(id) {
+                        message.push_str(". ");
+                        message.push_str(&holes);
                     }
                 }
                 Progress::Status(message)

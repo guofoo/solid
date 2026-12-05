@@ -291,10 +291,13 @@ fn two_points_over_walls_of_different_thickness_each_start_on_their_own_face() {
     assert!(doc.set_hole(hole, 4., None));
     let body = exact(&doc, hole);
     assert!(close(body.volume, solid - PI * 4. * 30., 1e-9), "{}", body.volume);
-    // Mirrored across the Right plane: the left hole lands on the step, the right one on the plate.
+    // The left drill moves inside the raised step. The right drill starts in air and cuts the lower plate.
     let mirror = doc.mirror_with_mode(hole, solid_engine::Plane3::Yz, 0., true, false).unwrap();
     let body = exact(&doc, mirror);
-    assert!(close(body.volume, solid - 2. * PI * 4. * 30., 1e-9), "{}", body.volume);
+    assert!(close(body.volume, solid - PI * 4. * (30. + 10.), 1e-9), "{}", body.volume);
+    let count = body.hole_counts.iter().find(|c| c.owner == mirror).unwrap();
+    assert_eq!((count.cut, count.of), (3, 4));
+    assert!(body.left_out.iter().any(|c| c.owner == mirror && c.reason.contains("begins inside")));
 }
 
 #[test]

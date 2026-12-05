@@ -149,7 +149,11 @@ impl State {
     pub(crate) fn selection_words(&self, part: Option<&PickedPart>) -> Result<String, &'static str> {
         if let Some(hit) = part {
             let mut words = format!("Selected {}", self.part_words(hit)?);
-            if let Some(note) = self.failure_text(hit.body).or_else(|| self.change_notice(hit.body)) {
+            // A face pick describes that face. Show a row-wide warning for omitted
+            // drills, while the complete count belongs to selection of the row.
+            let complete = self.bodies.get(&hit.body).is_some_and(|body| body.current &&
+                body.mesh.hole_counts.iter().any(|c| c.owner == hit.body && c.cut == c.of));
+            if let Some(note) = self.failure_text(hit.body).or_else(|| (!complete).then(|| self.change_notice(hit.body)).flatten()) {
                 words.push_str(". ");
                 words.push_str(&note);
             }

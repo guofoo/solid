@@ -754,17 +754,29 @@ impl Document {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
+        let mut nominal = HashSet::new();
         while let Some(item) = pending.pop() {
+            // A later feature normally sees the body a failed row passed on. A repeater
+            // moves its seed's nominal drills, including ones left out at the old positions.
+            let omitted_here = omitted.is_some_and(|ids| ids.contains(&item.id)) && !nominal.contains(&item.id);
+            if !item.suppressed && !omitted_here && item.kind.whole_body() == Some(false) {
+                if let Some(seed) = item.stock_input().filter(|seed| omitted.is_some_and(|ids| ids.contains(seed))
+                    && self.is_hole_repeater(*seed)) {
+                    nominal.insert(seed);
+                }
+            }
             order.push(item);
             if let Kind::Rib { source, .. } | Kind::Hole { source, sketch: Some(_), .. } = item.kind { pending.push(self.item(source)?); }
             else if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
-                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) { break; }
+                    if item.suppressed || omitted_here { break; }
                 }
             }
         }
-        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && order.len() <= 64);
+        let drill_row = order.iter().any(|i| matches!(i.kind, Kind::Hole { .. }))
+            && order.iter().any(|i| i.kind.whole_body() == Some(false));
+        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && (order.len() <= 64 || drill_row));
         let mut frames = HashMap::new();
         if tagged {
             let matrix = solid_engine::placement_matrix([0.;3],self.world_pose(id).1);
@@ -788,7 +800,7 @@ impl Document {
                 tag
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
-            let pass_stock = item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id));
+            let pass_stock = item.suppressed || (omitted.is_some_and(|ids| ids.contains(&item.id)) && !nominal.contains(&item.id));
             let solid = match &item.kind {
                 Kind::Imported(source) => Some(Solid::Embedded(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),
@@ -836,7 +848,7 @@ impl Document {
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
-                    if !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) && item.kind.whole_body().is_some() {
+                    if !pass_stock && item.kind.whole_body().is_some() {
                         let name = item.pick_names.first().cloned().flatten().map(|mut name| {
                             self.describe_pick(&mut name);
                             name
@@ -859,7 +871,7 @@ impl Document {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
-                Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
+                Kind::Combine { inputs, .. } if pass_stock => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs, end, .. } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,

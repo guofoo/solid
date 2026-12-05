@@ -230,7 +230,10 @@ impl App {
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
             self.show_status(cx, &failures.join(" "));
         }
-        if changed { self.refresh_wait_count(cx); }
+        if changed {
+            self.refresh_wait_count(cx);
+            self.refresh_selected_hole_count(cx);
+        }
     }
 
     /// Display results change the view's cached meshes, without editing the document.
@@ -260,7 +263,10 @@ impl App {
         failures.extend(self.s.build_failure_status(errors));
         self.report_combination_notices(checked, &mut failures);
         if !failures.is_empty() { self.build_status(cx, failures.join(" ")); }
-        if changed { self.refresh_wait_count(cx); }
+        if changed {
+            self.refresh_wait_count(cx);
+            self.refresh_selected_hole_count(cx);
+        }
     }
 
     fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
@@ -425,6 +431,18 @@ impl App {
             }
         }
         hole_worker_stopped
+    }
+
+    // A row can be selected before its geometry worker publishes the count. Only
+    // complete that original selection message while it is still on screen.
+    fn refresh_selected_hole_count(&mut self, cx: &mut Cx) {
+        let [id] = self.s.inputs().rows() else { return };
+        let Some(item) = self.s.doc.item(*id) else { return };
+        if self.s.doc.is_hole_repeater(*id)
+            && self.ui.label(cx, ids!(status)).text() == format!("Selected {}", item.name)
+            && self.s.copies_cut(*id).is_some() {
+            self.show_status(cx, &self.s.selection_status());
+        }
     }
 
     /// A combination's notice for each checked body, once per revision and text.

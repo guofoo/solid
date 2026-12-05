@@ -446,7 +446,30 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
+**Repeated Holes keep the seed's level and count every drill**
+
+- A Linear Pattern, a Circular Pattern and a Mirror carry each drill from the surface
+  where its seed started. A copy from a pocket floor into higher stock leaves that
+  stock whole. The pocket-floor example keeps 47,796.602 mm³. A 0.0002 mm pad also
+  stays whole when the plate is moved a kilometre along X.
+- A counterbore or countersink whose rim crosses a slot or the plate edge is left
+  out individually. Two good counterbores in the edge example leave 17,742.389 mm³.
+  With Up to Next, two good bores stop at the tunnel and leave 26,142.389 mm³.
+- The tree, status and Properties count the holes in all positions, including the
+  original. Two sketch points at three positions 14 mm apart report “5 of 6 holes
+  cut” and identify point 2 at copy 3. A later repeater tries each nominal drill
+  again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
+- Two parallel bores of radius 50 mm through 1,000 mm of stock count as two holes
+  even 0.000001 mm apart. The second drill removes 0.100 mm³. At 0.00001 mm
+  spacing both wall axes survive and the plate reads 82,146,017.4 mm³.
+
 **Known problems**
+
+- At 0.000001 mm spacing, a row of three 100 mm through holes with 200 mm
+  countersinks can fail to build the narrow exposed portion of the middle
+  countersink. Two such countersinks at 0.00001 mm spacing leave
+  151,622,418.565 mm³ on STEP reread. The native volume integral displays
+  151,622,418.7 mm³.
 
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
   acts on that feature, while Properties shows another row** (the part's last feature:

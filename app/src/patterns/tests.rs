@@ -677,7 +677,7 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     }).unwrap();
     s.set_input_rows(vec![hole]);
     let (_, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part");
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut");
 }
 
 #[test]
@@ -695,7 +695,7 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let Some(Progress::Build(job)) = s.advance_pattern(seed.into()) else { panic!() };
     let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
     let id = s.inputs().rows()[0];
-    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body"), "{message}");
+    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body") && message.contains("1 of 3 holes cut"), "{message}");
     assert_eq!(s.doc.parent_of(hole), Some(id));
     assert!(!s.bodies[&id].current);
     assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
@@ -872,6 +872,9 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     assert!(s.bodies[&row].mesh.volume < good);
     assert!(s.doc.set_pattern(row, pattern(10)));
     rebuild(&mut s, &mut engine);
+    assert_eq!(s.copies_cut(row).unwrap().0, "4 of 10 cut");
+    assert!(s.doc.set_pattern(row, PatternKind::Linear { axis: Axis::X, count:10, spacing:50. }));
+    rebuild(&mut s, &mut engine);
     assert_eq!(s.bodies[&row].mesh.volume, good);
     let json = s.doc.to_json();
     s = State::default();
@@ -912,10 +915,12 @@ fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_s
             assert!(s.doc.set_whole_body(mirror, true));
             assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
         } else {
-            let Some(Solid::Holes { picks, .. }) = s.doc.solid_of(mirror) else { panic!("lost the row's bores") };
-            assert_eq!(picks.len(), 4);
+            let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(mirror).unwrap()).unwrap();
+            assert_eq!(s.copies_cut(mirror).unwrap().0, "4 of 4 cut");
             for x in [-9., 9.] { for z in [3., 7.] {
-                assert!(picks.iter().any(|p| p.point == [x, 20., z]), "{picks:?}");
+                assert!(mesh.face_info.iter().enumerate().any(|(i,_)| mesh.round_face(i).is_some_and(|r|
+                    (r.center[0]-x).abs()<1e-6 && (r.center[2]-z).abs()<1e-6 && (r.diameter-2.).abs()<1e-6)),
+                    "missing bore at ({x}, {z})");
             }}
             assert!(s.doc.set_whole_body(mirror, true));
             assert!(s.doc.undo());
@@ -934,7 +939,7 @@ fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body
     s.set_input_rows(vec![row]);
     let (mirror, msg) = create(&mut s, PatternTool::Mirror);
     assert_eq!(s.doc.roots()[0].id, mirror);
-    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part");
+    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part. 4 of 4 holes cut");
 }
 
 #[test]
@@ -996,7 +1001,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
         // One bore: every copy drills the seed's hole again, and the pattern has made nothing
         // (review K of hole3, finding 2); the part keeps the Hole's body.
-        assert_eq!(message.contains("lands where Hole 1 has already cut, and removes nothing more"), bores == 1., "{message}");
+        assert_eq!(message.contains("lands where Hole 1 has already cut, and can remove less than 0.0005 mm3, by the bound on its cutter"), bores == 1., "{message}");
         assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
     }
 }
@@ -1847,7 +1852,7 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
     assert!((volume - (60000. - 3. * std::f64::consts::PI * 4. * 10.)).abs() < 1e-3, "{volume}");
     let (suffix, words) = s.copies_cut(row).unwrap();
     assert_eq!(suffix, "3 of 6 cut");
-    assert_eq!(words, "3 of 6 copies cut. \
+    assert_eq!(words, "3 of 6 holes cut. \
         The copy in row 2, column 1, lands where Hole 1 has already cut, and removes nothing more. \
         The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and removes nothing more. \
         The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and removes nothing more");
