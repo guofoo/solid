@@ -1,0 +1,353 @@
+===== b/app/src/dimension_edit.rs
+@@ -18,7 +18,7 @@ type Answer = (
+ 
+ struct DisplayInput {
+     matrix: M34,
+-    picks: Vec<dimensions::Pick>,
++    sketch_picks: Vec<dimensions::Pick>,
+     show_marks: bool,
+     fill: SketchFillCache,
+ }
+
+===== b/app/src/dimension_edit.rs
+@@ -43,7 +43,7 @@ impl DisplayInput {
+             sketch,
+             &geometry,
+             doc.sketch_state(id)?,
+-            &self.picks,
++            &self.sketch_picks,
+             self.matrix,
+             self.show_marks,
+             &corners,
+
+===== b/app/src/dimension_edit.rs
+@@ -155,7 +155,7 @@ impl App {
+             .filter(|editor| editor.id == id)
+             .map(|editor| DisplayInput {
+                 matrix: self.s.sketch_matrix(id),
+-                picks: editor.picked.clone(),
++                sketch_picks: editor.picked.clone(),
+                 show_marks: self.s.show_marks,
+                 fill: std::mem::take(&mut self.sketch_fill),
+             });
+
+===== b/app/src/edge_edit.rs
+@@ -155,20 +155,19 @@ impl State {
+             let lit = at.iter().filter_map(|f| f.lit()).collect();
+             (at, lit)
+         };
+-        self.picks.clear();
++        self.inputs_mut().parts_mut().clear();
+         for (edge, point) in lit {
+-            let part = Part::Edge(edge);
+-            if self.picks.iter().any(|p| p.part == part) { continue; }
+-            self.picks.push(PickedPart { body: edges.input, part, point, normal: [0.; 3] });
++            if self.inputs().parts().iter().any(|p| p.part == Part::Edge(edge)) { continue; }
++            self.inputs_mut().parts_mut().push(PickedPart { body: edges.input, part: Part::Edge(edge), point, normal: [0.; 3] });
+         }
+         let edit = self.edge_edit.as_mut().unwrap();
+         edit.found = found;
+         edit.lit_on = Some(mesh);
+-        self.part_owners.insert(edit.id);
++        let owner = edit.id;
++        self.inputs_mut().subpart_owners_mut().insert(owner);
+         true
+     }
+ 
+-    /// Light again after the set changed.
+     fn relight_edge_edit(&mut self) {
+         if let Some(edit) = self.edge_edit.as_mut() { edit.lit_on = None; }
+         self.seed_edge_edit();
+
+===== b/app/src/edge_edit.rs
+@@ -241,11 +240,12 @@ impl State {
+         let what = self.part_words(&hit).unwrap_or_else(|_| "the edge".into());
+         let count = self.edge_counts().map_or(0, |(n, _)| n);
+         self.pick_intent += 1;
++        let picked = self.inputs().parts().iter().any(|p| p.body == hit.body && p.part == hit.part);
+         let edit = self.edge_edit.as_mut().unwrap();
+         let slot_of = |e: u32, near: P3| mesh.finish_edge(e, near, edges.input_pose).map(|(point, name)| EdgeSlot {
+             words: solid_model::FinishEdges::edge_words(name.as_ref(), point), point, name,
+         });
+-        if self.picks.iter().any(|p| p.body == hit.body && p.part == hit.part) {
++        if picked {
+             if count <= 1 { return edges.last_edge(); }
+             let mut first = false;
+             if edit.every() {
+
+===== b/app/src/features.rs
+@@ -117,7 +117,7 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
+ 
+ pub(super) struct PendingExtrusion {
+     pub revision: u64,
+-    pub selection: Vec<ItemId>,
++    pub input_rows: Vec<ItemId>,
+     pub mode: CombineMode,
+     /// Extrude, Extrude Cut, Revolve Cut, or a Revolve that joins its part.
+     pub feature: Feature,
+
+===== b/app/src/features.rs
+@@ -170,7 +170,7 @@ impl PendingExtrusion {
+     pub fn current(&self, state: &State) -> bool {
+         self.revision == state.doc.revision() && state.editor.is_none()
+             && self.rollback == state.rollback && self.omitted == state.history.omitted_items()
+-            && state.selection == self.selection
++            && state.inputs().rows() == self.input_rows
+     }
+ }
+ 
+
+===== b/app/src/features.rs
+@@ -422,7 +422,7 @@ impl State {
+         let revision = self.doc.revision();
+         let omitted = self.history.omitted_items();
+         let draft = draft.with_history(omitted.clone());
+-        let pending = PendingExtrusion { revision, selection: self.selection.clone(),
++        let pending = PendingExtrusion { revision, input_rows: self.inputs().rows().to_vec(),
+             mode, feature, rollback: self.rollback, omitted };
+         let status = format!("Building {}", pending.name());
+         self.pending_extrusion = Some(pending);
+
+===== b/app/src/finish.rs
+@@ -18,14 +18,14 @@ pub(super) struct FinishReply {
+ 
+ struct CheckedFinish {
+     mesh: Arc<Mesh>,
+-    picks: Vec<Option<PickName>>,
++    names: Vec<Option<PickName>>,
+     hole_entry: Option<(FacePick, bool)>,
+ }
+ 
+ impl FinishReply {
+     fn new(request: u64, body: ItemId, result: Result<Arc<Mesh>, BuildError>) -> Self {
+         let result = result.map(|mesh| CheckedFinish {
+-            picks: mesh.captured_picks().to_vec(),
++            names: mesh.captured_picks().to_vec(),
+             hole_entry: mesh.repaired_hole_entry,
+             mesh,
+         });
+
+===== b/app/src/finish.rs
+@@ -525,15 +525,15 @@ impl State {
+             let solid_model::FinishPick::Edges(set) = pending.modifier.pick() else { return None };
+             let count = set.len();
+             let (names, failure) = match result {
+-                Ok(checked) => (kept_names(&pending.names, checked.picks), None),
++                Ok(checked) => (kept_names(&pending.names, checked.names), None),
+                 Err(err) => (pending.names, Some(err.message)),
+             };
+             if !self.doc.apply_repick(body, &pending.modifier.pick(), names) {
+                 return Some("The feature could not use those edges".into());
+             }
+             self.edge_edit = None;
+-            self.picks.clear();
+-            self.part_owners.clear();
++            self.inputs_mut().parts_mut().clear();
++            self.inputs_mut().subpart_owners_mut().clear();
+             self.repair_view = None;
+             return Some(match failure {
+                 None => edges.applied(count),
+
+===== b/app/src/finish.rs
+@@ -549,7 +549,7 @@ impl State {
+         };
+         let Some(checked) = checked else { return self.insert_modifier(pending, None) };
+         if pending.repair {
+-            let CheckedFinish { mesh, picks, hole_entry } = checked;
++            let CheckedFinish { mesh, names: picks, hole_entry } = checked;
+             let picks = kept_names(&pending.names, picks);
+             let pick = hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
+             let mut notice = self.doc.repick_notice(body, &pick, &picks)?;
+
+===== b/app/src/finish.rs
+@@ -574,7 +574,7 @@ impl State {
+         let body = pending.body;
+         let hole = matches!(pending.modifier, Modifier::Hole(_));
+         let (mesh, names) = match checked {
+-            Some(checked) => (Some(checked.mesh), kept_names(&pending.names, checked.picks)),
++            Some(checked) => (Some(checked.mesh), kept_names(&pending.names, checked.names)),
+             None => (None, pending.names),
+         };
+         self.doc.begin_group();
+
+===== b/app/src/main.rs
+@@ -60,6 +60,7 @@ mod deferred_input;
+ mod refresh;
+ mod replies;
+ mod picks;
++mod selection;
+ mod visit;
+ mod file_commands;
+ mod commands;
+
+===== b/app/src/main.rs
+@@ -78,7 +79,6 @@ use commands::shortcut;
+ use disk::SaveRequest;
+ use features::{Editor, Feature, SketchCommand};
+ use sketch_tools::{Drawing, Effect, SketchTool};
+-
+ use makepad_widgets::makepad_platform::event::finger::TouchState;
+ use makepad_widgets::makepad_platform::thread::SignalToUI;
+ use makepad_widgets::*;
+
+===== b/app/src/picks.rs
+@@ -54,8 +54,8 @@ impl App {
+         let note = self.s.doc.undo_description();
+         let done = self.s.doc.undo();
+         if done {
+-            self.s.selection = self.s.doc.history_selection().to_vec();
+-            self.s.headings.clone_from(self.s.doc.history_headings());
++            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
++            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
+         }
+         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
+         self.history_status(cx, message, done);
+
+===== b/app/src/picks.rs
+@@ -67,8 +67,8 @@ impl App {
+         let note = self.s.doc.redo_description();
+         let done = self.s.doc.redo();
+         if done {
+-            self.s.selection = self.s.doc.history_selection().to_vec();
+-            self.s.headings.clone_from(self.s.doc.history_headings());
++            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
++            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
+         }
+         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
+         self.history_status(cx, message, done);
+
+===== b/app/src/picks.rs
+@@ -143,30 +143,9 @@ impl App {
+         };
+         self.s.pick_intent += 1;
+         self.s.lit_feature = None;
+-        let same_row = id.is_some_and(|id| self.s.headings.contains(&id) == heading);
+-        if !additive { self.s.headings.clear(); }
+-        if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
+-        else if let Some(id) = id { self.s.part_owners.remove(&id); self.s.unmapped_view_rows.remove(&id); }
+-        let selection = &mut self.s.selection;
+-        match (id, additive) {
+-            (Some(id), true) => {
+-                if let Some(at) = selection.iter().position(|s| *s == id) {
+-                    if same_row { selection.remove(at); }
+-                } else {
+-                    selection.push(id);
+-                }
+-            }
+-            // A plain click means this object as a whole: picked faces and edges go, also on it.
+-            (Some(id), false) => {
+-                *selection = vec![id];
+-                self.s.picks.clear();
+-            }
+-            (None, true) => {}
+-            (None, false) => selection.clear(),
+-        }
+-        if let Some(id) = id {
+-            if heading && selection.contains(&id) { self.s.headings.insert(id); } else { self.s.headings.remove(&id); }
+-        }
++        if !additive { self.s.unmapped_view_rows.clear(); }
++        else if let Some(id) = id { self.s.unmapped_view_rows.remove(&id); }
++        self.s.inputs_mut().pick_row(id, additive, heading);
+         let selected = self.s.selection_status();
+         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
+         self.status(cx, &self.s.feature_pick_message(message));
+
+===== b/app/src/planes.rs
+@@ -323,8 +323,7 @@ impl App {
+             return;
+         }
+         let targets = self
+-            .s
+-            .picks
++            .s.inputs().parts()
+             .iter()
+             .map(|hit| {
+                 let (_, mesh) = self.s.pickable_body(hit.body).map_err(str::to_owned)?;
+
+===== b/app/src/replacement.rs
+@@ -50,7 +50,7 @@ struct Request {
+     matrix: M34,
+     color: [u8; 3],
+     section: Option<Section>,
+-    picks: Vec<PickedPart>,
++    previous_hits: Vec<PickedPart>,
+     anchors: measurement::Anchors,
+     hover: Option<PartHit>,
+ }
+
+===== b/app/src/replacement.rs
+@@ -91,9 +91,9 @@ impl Request {
+             let same_input = same_mesh(old.previous.as_ref(), self.previous.as_ref());
+             let moved = self.matrix != old.body.matrix;
+             old.body.matrix = self.matrix;
+-            if !same_input || self.picks != old.rebound.before || self.hover != old.hover {
+-                if !same_input || self.picks != old.rebound.before {
+-                    old.rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
++            if !same_input || self.previous_hits != old.rebound.before || self.hover != old.hover {
++                if !same_input || self.previous_hits != old.rebound.before {
++                    old.rebound = ReboundPicks::new(self.previous_hits, previous, &self.mesh);
+                 }
+                 old.buffers.update_picks(&old.body, old.rebound.after.iter().flatten().map(|p| p.part), hover());
+             }
+
+===== b/app/src/replacement.rs
+@@ -105,7 +105,7 @@ impl Request {
+             }
+             (old.body, old.rebound, old.measure, old.buffers)
+         } else {
+-            let rebound = ReboundPicks::new(self.picks, previous, &self.mesh);
++            let rebound = ReboundPicks::new(self.previous_hits, previous, &self.mesh);
+             let body = SceneBody {
+                 id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
+             };
+
+===== b/app/src/replacement.rs
+@@ -250,7 +250,7 @@ impl App {
+             previous, mesh,
+             matrix: self.s.scene_matrix(item), color: item.color,
+             hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
+-            section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
++            section: self.s.view_section(), previous_hits: self.s.inputs().parts().iter().copied().filter(|p| p.body == id).collect(),
+         };
+         let send = self.replacements.as_ref().unwrap().send.clone();
+         viewport.prepare_body_replacement(id, generation, move || {
+
+===== b/app/src/revolve_axis.rs
+@@ -14,7 +14,7 @@ pub(crate) struct RevolveAsk {
+     /// Revolve, or Revolve Cut, which asks in the same words (decision N-093).
+     pub feature: features::Feature,
+     /// What was selected when it asked: the sketch, and for Revolve Cut perhaps the part.
+-    pub selection: Vec<ItemId>,
++    pub input_rows: Vec<ItemId>,
+     /// The list has not been shown yet.
+     pub show: bool,
+ }
+
+===== b/app/src/revolve_axis.rs
+@@ -87,12 +87,12 @@ impl State {
+     pub(super) fn ask_revolve_axis(&mut self, sketch: ItemId, feature: features::Feature) -> String {
+         let command = if feature == features::Feature::RevolveCut { "Revolve Cut" } else { "Revolve" };
+         let (choices, text) = self.turn_question(sketch, command);
+-        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, selection: self.selection.clone(), show: true });
++        self.revolve_ask = Some(RevolveAsk { revision: self.doc.revision(), sketch, choices, feature, input_rows: self.inputs().rows().to_vec(), show: true });
+         text
+     }
+ 
+     pub(crate) fn revolve_waiting(&self) -> bool {
+-        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.selection == ask.selection && self.editor.is_none())
++        self.revolve_ask.as_ref().is_some_and(|ask| ask.revision == self.doc.revision() && self.inputs().rows() == ask.input_rows && self.editor.is_none())
+     }
+ 
+     /// The person chose the axis Revolve waited for: build about it.
+
+===== b/app/src/revolve_axis.rs
+@@ -101,7 +101,7 @@ impl State {
+         let Some(ask) = self.revolve_ask.take().filter(|_| waiting) else {
+             return "Press Revolve again to choose its axis".into();
+         };
+-        self.selection = ask.selection.clone();
++        self.set_input_rows(ask.input_rows.clone());
+         self.revolve_chosen = Some((self.doc.revision(), ask.sketch, axis));
+         if let Err(reason) = self.doc.check_revolve_axis(ask.sketch, axis) {
+             let name = self.doc.revolve_axis_name(ask.sketch, axis);
+

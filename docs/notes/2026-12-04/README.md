@@ -126,3 +126,30 @@ together); this folder holds what begins today.
   `picks-brief.md`; its last message will be in the scratch folder under
   `codex/picks/last.txt`), since 22:24: a tool owns its picks; three stages.
 - Decision N-107 records why these two start before the tag and what waits.
+
+## State at 22:50: five of five places, two Codex and three Claude
+
+- `picks` stage 1 handed back at 22:48 (`picks-handback.md`): moves only, commit
+  `fdbbb392`; half the demos not run (the engineer's own wrapper refused the demos'
+  command-line exports); my staging was wrong in one place, so stages 2 and 3 are one.
+  **The same Codex session resumed at 22:50** for that stage (follow-up in the scratch
+  folder, `codex/picks/followup-2.txt`; the launcher is `run/codex-resume.sh`).
+- **Stage 1 in review** by a Claude reviewer (`.worktrees/v016`, detached at `fdbbb392`;
+  scratch `reviewP`): every demo and the app's tests on that commit, the diff read as a
+  proof that it is moves only, the guard's faults put back, the five losses that have
+  held a tag. It merges after the tag of v0.34.1, if clean.
+- Still running: review N (Codex), the ninth by-hand session (Claude), `measure`
+  (Claude).
+
+## State at 23:15: five of five places, three Codex and two Claude
+
+- `picks` stage 1 reviewed clean at 23:13 (`review-p-picks-stage1.md`): moves only,
+  34 of 34 demos. It merges after the tag. Two things from the review go to the
+  engineer with its next message (in `picks-handback.md`).
+- **`viewsplit`** (a Codex engineer, `gpt-6.2-sol`, high; session `01a2450e-e68d-7f52-90e5-b1a5c6b0886d`;
+  `.worktrees/reviewA`, branch `viewsplit`; `viewsplit-brief.md`), since 23:15:
+  `crates/viewport/src/view.rs` (2,228 lines) split by concern as moves only, while no
+  branch is open in it.
+- Still running: review N (Codex, since 22:20), the ninth by-hand session (Claude, since
+  22:21), `measure` (Claude, since 22:24), `picks` stages 2 and 3 as one (Codex,
+  resumed 22:50).
