@@ -1,0 +1,53 @@
+camera                     writers: camera.rs sketch.rs                           all: view.rs camera.rs draw.rs drag.rs events.rs labels.rs parts.rs picking.rs scene.rs section.rs sketch.rs state.rs 
+section                    writers: section.rs                                    all: view.rs events.rs reference.rs section.rs state.rs drag.rs replacement.rs parts.rs scene.rs picking.rs 
+section_center             writers: section.rs                                    all: section.rs state.rs 
+section_scene              writers: replacement.rs section.rs                     all: section.rs replacement.rs state.rs 
+section_worker             writers:                                               all: section.rs state.rs parts.rs replacement.rs 
+sections                   writers: replacement.rs section.rs                     all: drag.rs view.rs picking.rs replacement.rs reference.rs section.rs state.rs 
+scene_wanted               writers: scene.rs                                      all: events.rs scene.rs replacement.rs sketch.rs state.rs 
+scene_reply                writers: replacement.rs                                all: replacement.rs state.rs 
+overlay_reply              writers: parts.rs                                      all: parts.rs state.rs 
+render_cache               writers: scene.rs replacement.rs                       all: replacement.rs state.rs scene.rs 
+display                    writers: section.rs                                    all: replacement.rs section.rs state.rs 
+sketch                     writers: drag.rs events.rs reference.rs sketch.rs      all: view.rs camera.rs drag.rs events.rs parts.rs reference.rs script.rs sketch.rs selection.rs state.rs 
+sketches                   writers: sketch.rs                                     all: view.rs parts.rs events.rs reference.rs state.rs sketch.rs 
+labels                     writers: labels.rs                                     all: view.rs labels.rs events.rs state.rs 
+label_plates               writers: labels.rs                                     all: events.rs labels.rs state.rs 
+relation_predecessors      writers: labels.rs                                     all: labels.rs state.rs 
+point_dragging             writers: sketch.rs                                     all: drag.rs sketch.rs state.rs 
+projected_sketch_picking   writers: reference.rs                                  all: drag.rs reference.rs state.rs 
+sketch_point_picking       writers: reference.rs                                  all: reference.rs state.rs parts.rs 
+free_placement             writers: sketch.rs                                     all: sketch.rs state.rs 
+label_picking              writers: reference.rs                                  all: drag.rs events.rs reference.rs state.rs 
+double_press               writers: drag.rs                                       all: drag.rs state.rs 
+last_click_body            writers: drag.rs events.rs                             all: drag.rs events.rs state.rs 
+shown                      writers: camera.rs scene.rs selection.rs               all: view.rs camera.rs picking.rs parts.rs events.rs labels.rs scene.rs replacement.rs reference.rs sketch.rs selection.rs section.rs state.rs 
+selection                  writers: selection.rs                                  all: drag.rs view.rs parts.rs events.rs reference.rs selection.rs state.rs 
+marked                     writers: selection.rs                                  all: selection.rs state.rs 
+hover                      writers: camera.rs events.rs replacement.rs parts.rs sketch.rs scene.rs selection.rs  all: camera.rs events.rs parts.rs replacement.rs sketch.rs scene.rs selection.rs state.rs 
+hover_handle               writers: events.rs drag.rs camera.rs parts.rs sketch.rs  all: camera.rs drag.rs events.rs draw.rs parts.rs section.rs state.rs sketch.rs 
+part_picking               writers: parts.rs                                      all: drag.rs parts.rs state.rs 
+face_only_picking          writers: parts.rs                                      all: reference.rs drag.rs parts.rs state.rs draw.rs 
+hover_part                 writers: events.rs camera.rs drag.rs parts.rs replacement.rs sketch.rs  all: drag.rs camera.rs parts.rs events.rs sketch.rs replacement.rs state.rs 
+hover_hit                  writers: parts.rs replacement.rs                       all: parts.rs events.rs replacement.rs state.rs 
+pressed_part               writers: camera.rs drag.rs parts.rs reference.rs scene.rs sketch.rs section.rs  all: camera.rs drag.rs parts.rs scene.rs reference.rs sketch.rs section.rs state.rs 
+surface_picking            writers: reference.rs                                  all: drag.rs parts.rs reference.rs state.rs 
+picked_parts               writers: parts.rs                                      all: parts.rs state.rs 
+overlays                   writers: parts.rs replacement.rs                       all: parts.rs replacement.rs state.rs 
+overlays_dirty             writers: camera.rs drag.rs parts.rs replacement.rs scene.rs sketch.rs events.rs  all: camera.rs drag.rs events.rs parts.rs scene.rs replacement.rs state.rs sketch.rs 
+hover_pointer              writers: events.rs camera.rs parts.rs sketch.rs        all: camera.rs events.rs parts.rs sketch.rs state.rs 
+refresh_hover              writers: drag.rs events.rs parts.rs scene.rs section.rs  all: camera.rs events.rs drag.rs reference.rs replacement.rs parts.rs section.rs scene.rs sketch.rs state.rs 
+tool                       writers: drag.rs                                       all: drag.rs draw.rs view.rs parts.rs selection.rs reference.rs state.rs 
+drag                       writers: camera.rs drag.rs reference.rs sketch.rs section.rs  all: draw.rs drag.rs view.rs camera.rs parts.rs events.rs reference.rs replacement.rs sketch.rs section.rs state.rs 
+last_abs                   writers: drag.rs                                       all: drag.rs section.rs state.rs 
+rect                       writers: events.rs                                     all: drag.rs view.rs camera.rs parts.rs events.rs labels.rs state.rs sketch.rs 
+grid_minor                 writers: script.rs                                     all: view.rs script.rs state.rs 
+grid_major                 writers: script.rs                                     all: view.rs script.rs state.rs 
+axis_lines                 writers:                                               all: view.rs state.rs script.rs 
+arrow                      writers: script.rs                                     all: events.rs draw.rs reference.rs section.rs script.rs state.rs 
+ring                       writers: script.rs                                     all: draw.rs drag.rs script.rs state.rs 
+added                      writers: camera.rs reference.rs                        all: camera.rs reference.rs state.rs 
+fit_pending                writers: camera.rs events.rs                           all: camera.rs events.rs reference.rs state.rs 
+fit_sketch_on_layout       writers: events.rs reference.rs sketch.rs              all: camera.rs events.rs reference.rs sketch.rs state.rs 
+point_square               writers: script.rs                                     all: view.rs script.rs state.rs 
+snap_cross                 writers: script.rs                                     all: view.rs state.rs script.rs 

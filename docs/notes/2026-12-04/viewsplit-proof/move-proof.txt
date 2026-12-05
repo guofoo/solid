@@ -1,0 +1,164 @@
+Visibility (118 lines)
+crates/viewport/src/view.rs:33 → crates/viewport/src/view/camera.rs:3  pub(super) fn window_ray(camera: &OrbitCamera, rect: Rect, aspect: f64, abs: Vec2d) -> (V3, V3) {
+crates/viewport/src/view.rs:39 → crates/viewport/src/view/camera.rs:9  pub(super) fn window_xy(rect: Rect, ndc: [f64; 2]) -> [f64; 2] {
+crates/viewport/src/view.rs:346 → crates/viewport/src/view/draw.rs:4  pub(super) fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+crates/viewport/src/view.rs:377 → crates/viewport/src/view/draw.rs:14  pub(super) fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+crates/viewport/src/view.rs:387 → crates/viewport/src/view/scene.rs:29  pub(super) struct Shown {
+crates/viewport/src/view.rs:388 → crates/viewport/src/view/scene.rs:30  pub(super) body: SceneBody,
+crates/viewport/src/view.rs:389 → crates/viewport/src/view/scene.rs:31  pub(super) render: Arc<replacement::RenderMesh>,
+crates/viewport/src/view.rs:394 → crates/viewport/src/view/drag.rs:15  pub(super) enum Handle {
+crates/viewport/src/view.rs:401 → crates/viewport/src/view/drag.rs:22  pub(super) enum Drag {
+crates/viewport/src/view.rs:421 → crates/viewport/src/view/state.rs:4  pub(super) struct State {
+crates/viewport/src/view.rs:422 → crates/viewport/src/view/state.rs:5  pub(super) camera: OrbitCamera,
+crates/viewport/src/view.rs:423 → crates/viewport/src/view/state.rs:6  pub(super) section: Option<Section>,
+crates/viewport/src/view.rs:424 → crates/viewport/src/view/state.rs:7  pub(super) section_center: Option<V3>,
+crates/viewport/src/view.rs:425 → crates/viewport/src/view/state.rs:8  pub(super) section_scene: Arc<[SceneBody]>,
+crates/viewport/src/view.rs:426 → crates/viewport/src/view/state.rs:9  pub(super) section_worker: Option<section::SectionWorker>,
+crates/viewport/src/view.rs:427 → crates/viewport/src/view/state.rs:10  pub(super) sections: std::collections::HashMap<u64, section::BodySection>,
+crates/viewport/src/view.rs:428 → crates/viewport/src/view/state.rs:11  pub(super) scene_wanted: Vec<SceneBody>,
+crates/viewport/src/view.rs:429 → crates/viewport/src/view/state.rs:12  pub(super) scene_reply: Option<replacement::SceneReply>,
+crates/viewport/src/view.rs:430 → crates/viewport/src/view/state.rs:13  pub(super) overlay_reply: Option<parts::OverlayReply>,
+crates/viewport/src/view.rs:431 → crates/viewport/src/view/state.rs:14  pub(super) render_cache: replacement::RenderCache,
+crates/viewport/src/view.rs:432 → crates/viewport/src/view/state.rs:15  pub(super) display: Display,
+crates/viewport/src/view.rs:433 → crates/viewport/src/view/state.rs:16  pub(super) sketch: Option<SketchMode>,
+crates/viewport/src/view.rs:434 → crates/viewport/src/view/state.rs:17  pub(super) sketches: Vec<ShownSketch>,
+crates/viewport/src/view.rs:435 → crates/viewport/src/view/state.rs:18  pub(super) labels: Vec<SceneLabel>,
+crates/viewport/src/view.rs:436 → crates/viewport/src/view/state.rs:19  pub(super) label_plates: Vec<(u64, Rect)>,
+crates/viewport/src/view.rs:437 → crates/viewport/src/view/state.rs:20  pub(super) relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
+crates/viewport/src/view.rs:438 → crates/viewport/src/view/state.rs:21  pub(super) point_dragging: bool,
+crates/viewport/src/view.rs:439 → crates/viewport/src/view/state.rs:22  pub(super) projected_sketch_picking: bool,
+crates/viewport/src/view.rs:440 → crates/viewport/src/view/state.rs:23  pub(super) sketch_point_picking: bool,
+crates/viewport/src/view.rs:441 → crates/viewport/src/view/state.rs:24  pub(super) free_placement: bool,
+crates/viewport/src/view.rs:442 → crates/viewport/src/view/state.rs:25  pub(super) label_picking: bool,
+crates/viewport/src/view.rs:443 → crates/viewport/src/view/state.rs:26  pub(super) double_press: bool,
+crates/viewport/src/view.rs:444 → crates/viewport/src/view/state.rs:27  pub(super) last_click_body: Option<u64>,
+crates/viewport/src/view.rs:445 → crates/viewport/src/view/state.rs:28  pub(super) shown: Vec<Shown>,
+crates/viewport/src/view.rs:446 → crates/viewport/src/view/state.rs:29  pub(super) selection: Vec<u64>,
+crates/viewport/src/view.rs:447 → crates/viewport/src/view/state.rs:30  pub(super) marked: Vec<u64>,
+crates/viewport/src/view.rs:448 → crates/viewport/src/view/state.rs:31  pub(super) hover: Option<u64>,
+crates/viewport/src/view.rs:449 → crates/viewport/src/view/state.rs:32  pub(super) hover_handle: Option<Handle>,
+crates/viewport/src/view.rs:450 → crates/viewport/src/view/state.rs:33  pub(super) part_picking: bool,
+crates/viewport/src/view.rs:451 → crates/viewport/src/view/state.rs:34  pub(super) face_only_picking: bool,
+crates/viewport/src/view.rs:452 → crates/viewport/src/view/state.rs:35  pub(super) hover_part: Option<(u64, Part)>,
+crates/viewport/src/view.rs:453 → crates/viewport/src/view/state.rs:36  pub(super) hover_hit: Option<PartHit>,
+crates/viewport/src/view.rs:454 → crates/viewport/src/view/state.rs:37  pub(super) pressed_part: Option<PartHit>,
+crates/viewport/src/view.rs:455 → crates/viewport/src/view/state.rs:38  pub(super) surface_picking: bool,
+crates/viewport/src/view.rs:456 → crates/viewport/src/view/state.rs:39  pub(super) picked_parts: Vec<(u64, Part)>,
+crates/viewport/src/view.rs:457 → crates/viewport/src/view/state.rs:40  pub(super) overlays: Vec<PartOverlay>,
+crates/viewport/src/view.rs:458 → crates/viewport/src/view/state.rs:41  pub(super) overlays_dirty: bool,
+crates/viewport/src/view.rs:459 → crates/viewport/src/view/state.rs:42  pub(super) hover_pointer: Option<Vec2d>,
+crates/viewport/src/view.rs:460 → crates/viewport/src/view/state.rs:43  pub(super) refresh_hover: bool,
+crates/viewport/src/view.rs:461 → crates/viewport/src/view/state.rs:44  pub(super) tool: Tool,
+crates/viewport/src/view.rs:462 → crates/viewport/src/view/state.rs:45  pub(super) drag: Drag,
+crates/viewport/src/view.rs:463 → crates/viewport/src/view/state.rs:46  pub(super) last_abs: Vec2d,
+crates/viewport/src/view.rs:464 → crates/viewport/src/view/state.rs:47  pub(super) rect: Rect,
+crates/viewport/src/view.rs:465 → crates/viewport/src/view/state.rs:48  pub(super) grid_minor: Option<Geometry>,
+crates/viewport/src/view.rs:466 → crates/viewport/src/view/state.rs:49  pub(super) grid_major: Option<Geometry>,
+crates/viewport/src/view.rs:467 → crates/viewport/src/view/state.rs:50  pub(super) axis_lines: [Option<Geometry>; 3],
+crates/viewport/src/view.rs:468 → crates/viewport/src/view/state.rs:51  pub(super) arrow: Option<Geometry>,
+crates/viewport/src/view.rs:469 → crates/viewport/src/view/state.rs:52  pub(super) ring: Option<Geometry>,
+crates/viewport/src/view.rs:470 → crates/viewport/src/view/state.rs:53  pub(super) added: std::collections::HashSet<u64>,
+crates/viewport/src/view.rs:471 → crates/viewport/src/view/state.rs:54  pub(super) fit_pending: bool,
+crates/viewport/src/view.rs:472 → crates/viewport/src/view/state.rs:55  pub(super) fit_sketch_on_layout: bool,
+crates/viewport/src/view.rs:473 → crates/viewport/src/view/state.rs:56  pub(super) point_square: Option<Geometry>,
+crates/viewport/src/view.rs:474 → crates/viewport/src/view/state.rs:57  pub(super) snap_cross: Option<Geometry>,
+crates/viewport/src/view.rs:478 → crates/viewport/src/view/picking.rs:196  pub(super) struct SurfaceHit<'a> {
+crates/viewport/src/view.rs:479 → crates/viewport/src/view/picking.rs:197  pub(super) body: &'a SceneBody,
+crates/viewport/src/view.rs:481 → crates/viewport/src/view/picking.rs:199  pub(super) triangle: Option<usize>,
+crates/viewport/src/view.rs:482 → crates/viewport/src/view/picking.rs:200  pub(super) distance: f64,
+crates/viewport/src/view.rs:485 → crates/viewport/src/view/selection.rs:5  pub(super) struct BodyStyle {
+crates/viewport/src/view.rs:486 → crates/viewport/src/view/selection.rs:6  pub(super) tint: Vec4f,
+crates/viewport/src/view.rs:487 → crates/viewport/src/view/selection.rs:7  pub(super) edge: Vec4f,
+crates/viewport/src/view.rs:488 → crates/viewport/src/view/selection.rs:8  pub(super) width: f32,
+crates/viewport/src/view.rs:526 → crates/viewport/src/view/draw.rs:23  pub(super) const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
+crates/viewport/src/view.rs:528 → crates/viewport/src/view/drag.rs:41  pub(super) const HANDLE_DEPTH_SCALE: f32 = 0.06;
+crates/viewport/src/view.rs:531 → crates/viewport/src/view/drag.rs:44  pub(super) enum HandleLayer { Section, Object }
+crates/viewport/src/view.rs:532 → crates/viewport/src/view/drag.rs:45  pub(super) const HANDLE_LAYERS: [HandleLayer; 2] = [HandleLayer::Section, HandleLayer::Object];
+crates/viewport/src/view.rs:536 → crates/viewport/src/view/drag.rs:49  pub(super) const HANDLE_REACH: f64 = 9.0;
+crates/viewport/src/view.rs:541 → crates/viewport/src/view/draw.rs:27  pub(super) const OUTLINE_DEPTH: f32 = 1.0 - 2.0 * f32::EPSILON;
+crates/viewport/src/view.rs:588 → crates/viewport/src/view/draw.rs:32  pub(super) fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
+crates/viewport/src/view.rs:592 → crates/viewport/src/view/draw.rs:36  pub(super) type Buffers = (Vec<u32>, Vec<f32>);
+crates/viewport/src/view.rs:594 → crates/viewport/src/view/draw.rs:38  pub(super) fn face_buffers(mesh: &MeshData) -> Buffers {
+crates/viewport/src/view.rs:602 → crates/viewport/src/view/draw.rs:46  pub(super) fn upload_buffers(cx: &mut Cx, (indices, vertices): Buffers) -> Geometry {
+crates/viewport/src/view.rs:609 → crates/viewport/src/view/draw.rs:53  pub(super) fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
+crates/viewport/src/view.rs:616 → crates/viewport/src/view/draw.rs:60  pub(super) fn line_buffers(segments: &[[[f32; 3]; 2]]) -> (Vec<u32>, Vec<f32>) {
+crates/viewport/src/view.rs:631 → crates/viewport/src/view/draw.rs:75  pub(super) fn grid_lines(step: f32, extent: f32, major: bool) -> Vec<[[f32; 3]; 2]> {
+crates/viewport/src/view.rs:656 → crates/viewport/src/view/draw.rs:100  pub(super) fn arrow_mesh() -> MeshData {
+crates/viewport/src/view.rs:694 → crates/viewport/src/view/draw.rs:138  pub(super) fn ring_mesh() -> MeshData {
+crates/viewport/src/view.rs:734 → crates/viewport/src/view/camera.rs:27  pub(super) fn model_matrix(&self, matrix: &M34) -> Mat4f {
+crates/viewport/src/view.rs:742 → crates/viewport/src/view/camera.rs:35  pub(super) fn view_matrix(&self) -> Mat4f {
+crates/viewport/src/view.rs:758 → crates/viewport/src/view/draw.rs:170  pub(super) fn arrow_matrix(y: V3, pivot: V3, size: f64) -> M34 {
+crates/viewport/src/view.rs:786 → crates/viewport/src/view/scene.rs:35  pub(super) fn corners(&self) -> impl Iterator<Item = V3> + '_ {
+crates/viewport/src/view.rs:795 → crates/viewport/src/view/scene.rs:44  pub(super) fn wholly_inside(&self, cam: &OrbitCamera, aspect: f64) -> bool {
+crates/viewport/src/view.rs:803 → crates/viewport/src/view/camera.rs:46  pub(super) fn take_clipped_additions(&mut self) -> bool {
+crates/viewport/src/view.rs:815 → crates/viewport/src/view/camera.rs:58  pub(super) fn should_frame_layout(&self, clipped: bool, bodies: bool) -> bool {
+crates/viewport/src/view.rs:819 → crates/viewport/src/view/camera.rs:62  pub(super) fn reset_camera(&mut self, frame_bodies: bool) {
+crates/viewport/src/view.rs:833 → crates/viewport/src/view/camera.rs:76  pub(super) fn toggle_perspective(&mut self) -> bool {
+crates/viewport/src/view.rs:847 → crates/viewport/src/view/camera.rs:90  pub(super) fn aspect(&self) -> f64 {
+crates/viewport/src/view.rs:852 → crates/viewport/src/view/camera.rs:95  pub(super) fn ray_at(&self, abs: Vec2d) -> (V3, V3) {
+crates/viewport/src/view.rs:857 → crates/viewport/src/view/camera.rs:100  pub(super) fn to_window(&self, p: V3) -> Option<[f64; 2]> {
+crates/viewport/src/view.rs:862 → crates/viewport/src/view/camera.rs:105  pub(super) fn window_xy(&self, ndc: [f64; 2]) -> [f64; 2] {
+crates/viewport/src/view.rs:866 → crates/viewport/src/view/drag.rs:61  pub(super) fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
+crates/viewport/src/view.rs:887 → crates/viewport/src/view/picking.rs:205  pub(super) fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
+crates/viewport/src/view.rs:891 → crates/viewport/src/view/picking.rs:209  pub(super) fn surface(&self, o: V3, d: V3) -> Option<SurfaceHit<'_>> {
+crates/viewport/src/view.rs:903 → crates/viewport/src/view/picking.rs:221  pub(super) fn visit_surfaces<'a>(&'a self, o: V3, d: V3, both_sides: bool, mut visit: impl FnMut(SurfaceHit<'a>) -> f64) {
+crates/viewport/src/view.rs:953 → crates/viewport/src/view/selection.rs:30  pub(super) fn body_style(&self, id: u64) -> BodyStyle {
+crates/viewport/src/view.rs:978 → crates/viewport/src/view/selection.rs:55  pub(super) fn pivot(&self) -> Option<V3> {
+crates/viewport/src/view.rs:983 → crates/viewport/src/view/drag.rs:82  pub(super) fn handle_size(&self, pivot: V3) -> f64 {
+crates/viewport/src/view.rs:988 → crates/viewport/src/view/drag.rs:87  pub(super) fn handle_visible(&self, handle: Handle, pivot: V3, size: f64) -> bool {
+crates/viewport/src/view.rs:1017 → crates/viewport/src/view/drag.rs:116  pub(super) fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
+crates/viewport/src/view.rs:1026 → crates/viewport/src/view/drag.rs:125  pub(super) fn handle_at_pivot(&self, abs: Vec2d, pivot: V3) -> Option<Handle> {
+crates/viewport/src/view.rs:1076 → crates/viewport/src/view/drag.rs:175  pub(super) fn drag_from_press(&self, abs_start: Vec2d, body: Option<u64>, handle: Option<Handle>, pan: bool) -> Drag {
+crates/viewport/src/view.rs:1116 → crates/viewport/src/view/camera.rs:109  pub(super) fn zoom_at_pointer(&mut self, factor: f64, at: Vec2d) {
+crates/viewport/src/view.rs:1129 → crates/viewport/src/view/drag.rs:215  pub(super) fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
+crates/viewport/src/view.rs:1136 → crates/viewport/src/view/drag.rs:222  pub(super) fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
+crates/viewport/src/view.rs:1160 → crates/viewport/src/view/drag.rs:246  pub(super) fn pointer_move(&mut self, start: Vec2d, abs: Vec2d, free: bool, emit: &mut impl FnMut(ViewportAction)) {
+crates/viewport/src/view.rs:1186 → crates/viewport/src/view/drag.rs:272  pub(super) fn pointer_up(&mut self, start: Vec2d, abs: Vec2d, free: bool, is_over: bool, emit: &mut impl FnMut(ViewportAction)) {
+crates/viewport/src/view.rs:1391 → crates/viewport/src/view/scene.rs:58  pub(super) fn publish_scene(&mut self, cx: &mut Cx) {
+crates/viewport/src/view.rs:1445 → crates/viewport/src/view/drag.rs:432  pub(super) fn end_press(&mut self, cx: &mut Cx) {
+crates/viewport/src/view.rs:1634 → crates/viewport/src/view/draw.rs:180  pub(super) fn draw_object_handles(&mut self, cx: &mut Cx2d, depth_band: f32) {
+Module and import wiring (41 lines)
++ crates/viewport/src/view.rs:24  use picking::SurfaceHit;
++ crates/viewport/src/view.rs:29  mod camera;
++ crates/viewport/src/view.rs:30  use camera::{window_ray, window_xy};
++ crates/viewport/src/view.rs:31  mod drag;
++ crates/viewport/src/view.rs:32  pub use drag::Tool;
++ crates/viewport/src/view.rs:33  use drag::{Drag, Handle, HandleLayer, HANDLE_DEPTH_SCALE, HANDLE_LAYERS, HANDLE_REACH};
++ crates/viewport/src/view.rs:34  mod draw;
++ crates/viewport/src/view.rs:35  use draw::{
++ crates/viewport/src/view.rs:36  arrow_matrix, face_buffers, line_buffers, line_geometry, upload_buffers, Buffers, AXIS_COLORS, OUTLINE_DEPTH,
++ crates/viewport/src/view.rs:37  };
++ crates/viewport/src/view.rs:38  macro_rules! viewport_semantics {
++ crates/viewport/src/view.rs:39  () => {
++ crates/viewport/src/view.rs:45  };
++ crates/viewport/src/view.rs:46  }
++ crates/viewport/src/view.rs:48  mod events;
++ crates/viewport/src/view.rs:49  pub use events::ViewportAction;
++ crates/viewport/src/view.rs:50  mod reference;
++ crates/viewport/src/view.rs:51  mod scene;
++ crates/viewport/src/view.rs:52  pub use scene::{MeshData, SceneBody};
++ crates/viewport/src/view.rs:53  use scene::Shown;
++ crates/viewport/src/view.rs:54  mod script;
++ crates/viewport/src/view.rs:55  mod selection;
++ crates/viewport/src/view.rs:56  pub use selection::selection_pivot;
++ crates/viewport/src/view.rs:57  use selection::BodyStyle;
++ crates/viewport/src/view.rs:58  mod state;
++ crates/viewport/src/view.rs:59  use state::State;
++ crates/viewport/src/view.rs:66  include!("view/shaders.rs");
++ crates/viewport/src/view/camera.rs:139  use super::*;
++ crates/viewport/src/view/drag.rs:1  use super::*;
++ crates/viewport/src/view/drag.rs:464  use super::*;
++ crates/viewport/src/view/draw.rs:1  use super::*;
++ crates/viewport/src/view/events.rs:1  use super::*;
++ crates/viewport/src/view/events.rs:72  viewport_semantics!();
++ crates/viewport/src/view/reference.rs:1  use super::*;
++ crates/viewport/src/view/scene.rs:1  use super::*;
++ crates/viewport/src/view/scene.rs:100  use super::*;
++ crates/viewport/src/view/script.rs:1  use super::*;
++ crates/viewport/src/view/script.rs:3  use super::draw::{arrow_mesh, face_geometry, grid_lines, ring_mesh};
++ crates/viewport/src/view/selection.rs:1  use super::*;
++ crates/viewport/src/view/selection.rs:80  use super::*;
++ crates/viewport/src/view/state.rs:1  use super::*;
+Impl and inline module headers matched. Members checked across split blocks.
+121 items and 195 methods matched exactly once, 0 unmatched
+Original view.rs contributed 55 items and 85 methods.
