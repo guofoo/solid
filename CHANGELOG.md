@@ -453,34 +453,32 @@ still true** (trim2, from by-hand session 9's first finding; second round after 
   never makes a meeting on a curve's extension. A centreline or other construction curve
   cuts as a drawn curve does and is never cut itself; clicked, Trim says so. The sketch's
   own axes do not cut. The curve nearest the pointer is the curve clicked, whatever its
-  kind: a click on a centreline beside a drawn line is refused and cuts nothing.
+  kind, a free-standing point included: a click on a centreline beside a drawn line, or on
+  a point above one, is refused in the model's words and cuts nothing (finding 3; main cuts
+  the line). Delete pressed while Trim is armed ends Trim and says so (finding 7).
 - Only the curve clicked changes. The curve it is cut against stays one curve, with its
   length, its Parallel and all its relations and dimensions; the new end is tied to it by
   its own end where they meet at its end, or by a Point on it. Its overhang goes when it is
   clicked. The keyhole is two clicks in either order; the designer's lever is two clicks on
   the circles' inner pieces: one closed outline of 2514.416 mm2, fully constrained.
-- Trim keeps every relation and dimension still true of the pieces: Tangent stays, a
-  diameter stays a diameter, a Point on an arc's circle stays wherever the point is, a
-  Horizontal or Vertical line's pieces stay so, pieces of one line stay on one line and of
-  one circle on one circle. A Tangent at a point stays with its point, on the piece the
-  point is on. When a curve goes whole, its relations pass only to a curve that its
-  relations already held on its line or circle (an earlier piece of it: both ends on it, or
-  one end on it and the same direction; an arc about the same centre with an end on it),
-  never to a curve that merely lies along it; nothing is made less free, and what goes is
-  named. The lever, a slot and a
-  belt round two unequal circles keep all four tangents through a change of size and
-  distance, with their areas as worked by hand.
-- A cut at a touch is saved so the solver holds it well: where the piece and the curve
-  touched come to share the end, as a Tangent of a line and an arc that share it, as saved
-  before; elsewhere as a new relation, Tangent at a point, saved under file version 43.
-  The Tangent command makes it too when the point is clicked first, then the two curves.
-  It holds only while the point is held on both curves (an end of each, or a Point on, a
-  Coincident or a Midpoint): an edit that takes a hold away (a relation or a point
-  deleted, a trim, an undo) turns it into the plain Tangent of the two curves in the same
-  step and says so ("Tangent: Line 1, Circle 1 no longer names Point 3: nothing holds
-  Point 3 on Circle 1 now. The curves stay tangent"). A file with one not held, which no
-  build writes, opens with it as the plain Tangent and a note, or, where the plain Tangent
-  cannot hold with the rest, is refused as damaged with the conflict named.
+- Trim moves no relation onto a curve it did not cut. The pieces of one cut are tied to
+  each other as it is made (a line's pieces stay on one line, a circle's on one circle, a
+  Horizontal or Vertical line's pieces stay so, a diameter stays a diameter), and a new end
+  is tied to what it was cut against. A curve that goes whole takes its relations and
+  dimensions with it and the receipt names each; a curve beside it keeps exactly what it
+  had, and if that leaves it freer the receipt says so ("Arc 2 is no longer held by Equal:
+  Arc 1, Arc 2."). A designer who wants a dimension of a piece that went on its neighbour
+  puts it there again. Trim joins nothing it did not cut: three lines that merely start at
+  one place stay three free lines when one is trimmed away (finding 4; main welds them).
+  The lever, a slot and a belt round two unequal circles keep all four tangents through a
+  change of size and distance, with their areas as worked by hand.
+- A cut at a touch is saved as a Tangent at a point, file version 43, and the Tangent
+  command makes it too when the point is clicked first, then the two curves. It holds all
+  that it says by itself: the point on the first curve, the point on the second, and one
+  direction there. No other relation has to stay for it to be true, so deleting a Point on,
+  a typed distance of 0, a deleted point, Replace Reference, a drag or an Undo cannot leave
+  a Tangent across a gap: the edit holds the point on both curves, or is refused in the
+  solver's words with the saved file unchanged (review T's second replay, findings 1 and 6).
   Older files are read and solved exactly as before: every saved file in the fixtures, the
   gate's parts, the samples and the by-hand and review folders, and a table of 288 sketches
   made through the commands, open with the same points, freedoms and redundant list as on
