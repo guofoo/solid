@@ -202,3 +202,25 @@ are on `main` since midnight):
 
 After they merge: a release check alone on the merged tree, a review of the whole by a
 Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
+
+## State at 03:20: `kernel1`'s first commit reviewed by the architect and accepted; the engineer on to fault 5
+
+- **`kernel1` handed back at 03:16** (`kernel1-handback.md`): fault 1 (a body placed
+  by a scale with a sign in it was made of fitted B-splines) repaired in the kernel,
+  commit `54dde74b`, 50 lines; faults 2 to 5 diagnosed. **The architect's review of
+  that commit (N-085)** is in the same file: read whole and right by hand; no body the
+  app builds takes the new path; the kernel's 131 tests before and after and the 39
+  bodies of the volumes table the same. Accepted. **Not merged yet**: it merges with the
+  architect's check of the merged tree when a place is free for it (the branch is at
+  `1a534f7c`, `main` merged).
+- **The reading of the diagnosis**: fault 1 was the one plain bug, and latent; faults 2
+  and 3 are the kernel at its stated tolerance of 1e-5 mm (my brief's 1e-6 for "a wrong
+  part in a file" was too strict), and what they cost is the volume, which the
+  engine's measure corrects; fault 5 is real and live (a cut within 1.5e-4 mm of an
+  existing face is dropped without a word).
+- **`kernel1`, second message** (the same Claude engineer, the same branch), since
+  03:20: fault 5 to its line, repaired by the tolerance itself if every body still
+  builds as recorded, and otherwise refused in words; an estimate for fault 3.
+- Running beside it: `picks`' fourth message (Codex, since 02:46), review W of
+  `measure` (Codex, since 02:18), `trim2`'s second round (Claude, since 01:31),
+  review R of `holes6` (Claude, since 02:55). Five of five, two Codex and three Claude.
