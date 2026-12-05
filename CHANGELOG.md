@@ -446,7 +446,31 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
+**The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)
+
+- The exact kernel now makes a scale of one size on every axis with a sign in it as what it
+  is, a half turn or a mirror (and a size): every face keeps its plane, cylinder, cone, sphere,
+  torus or fillet and its trims. It made every face a B-spline and fitted the trims anew, so a
+  circle of radius 10 extruded 10 and mirrored held 3,141.5905 mm3 for 3,141.5927, a cylinder
+  lost 1.1e-4 mm2 of its area, and a later cut met B-spline planes in fitted curves. Every
+  plane, cylinder, cone, sphere, torus and fillet under the three half turns, the three
+  mirrors, a quarter turn and a scale of 2 holds its volume, area and centre to their closed
+  forms, with the same kinds of surface and curve (`vendor/csg_brep_model/tests/kernel_faults.rs`).
+- A scale that differs by axis is refused by the kernel in words ("is not the same on every
+  axis"); it was built 1.2e-3 mm3 off. The app makes none.
+- Nothing a user builds changes today: the app already gave the kernel a half turn where it
+  had a scale, and a mirror through the Mirror feature. Those steers stay until a branch of
+  their own takes them out.
+
 **Known problems**
+
+- **Where a round face is cut by a round face, the edge is a curve fitted 2.3e-6 mm off both
+  surfaces, and the STEP file carries it** (a hole across a cylinder, `cap.solid`; a pattern
+  through a torus, `knob2.solid`, 1.6e-6). The kernel fits the intersection to half its own
+  tolerance; the volume of a cylinder r 10 drilled r 2 along z is 2.9e-4 mm3 high, along x
+  4e-8, because its integral is of z n_z. A plane through a cone is fitted too (a single cubic,
+  7.4e-8 mm off on the clamp's chamfered slit), not written as a hyperbola. Not repaired in
+  kernel1; the cases are kept, ignored, in `kernel_faults.rs`.
 
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
   acts on that feature, while Properties shows another row** (the part's last feature:
