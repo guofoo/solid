@@ -462,12 +462,30 @@ check and one more hour of the reviewer.
   had a scale, and a mirror through the Mirror feature. Those steers stay until a branch of
   their own takes them out.
 
+**The kernel: a cut close to a face is built, not dropped** (kernel1, fault 5)
+
+- A second bore of radius 5 a separation of 1e-4 mm from the first came back as the part with
+  one bore, its 0.2 mm3 sliver gone without a word; so did every separation up to about 5e-4
+  mm. The end face read the bore's arc as outside it (a point outside the hole's loop taken
+  for outside the face), and the clean-up made two cylinders one face within five times the
+  tolerance. Two parallel bores, two parallel planes, a cylinder near tangent to a plane and
+  two concentric bores now hold their closed form at every separation from 1e-3 down to
+  2.5e-5 mm, or are refused (`vendor/csg_brep_model/tests/kernel_close_faces.rs`).
+
 **Known problems**
 
+- **A cut closer than 2e-5 mm to a face of the part is made one with it, its sliver dropped
+  without a word** (two bores 1.5e-5 apart: the part with one bore). That is the kernel's
+  intersection tolerance, twice its 1e-5; a cut 3e-5 from a face on a slant to the bore's
+  seam loses a tenth of its sliver where the seam's vertex lies within it. Some cuts between
+  2e-4 and 2e-3 mm from a face of a bore of radius 50 or 500 are refused ("the boolean bounds
+  are inconsistent"), which does not say the distance. Kept, ignored, in
+  `kernel_close_faces.rs`.
+
 - **Where a round face is cut by a round face, the edge is a curve fitted 2.3e-6 mm off both
-  surfaces, and the STEP file carries it** (a hole across a cylinder, `cap.solid`; a pattern
-  through a torus, `knob2.solid`, 1.6e-6). The kernel fits the intersection to half its own
-  tolerance; the volume of a cylinder r 10 drilled r 2 along z is 2.9e-4 mm3 high, along x
+  surfaces, within the kernel's 1e-5, and the STEP file carries it** (a hole across a
+  cylinder, `cap.solid`; a pattern through a torus, `knob2.solid`, 1.6e-6). The kernel fits
+  the intersection to half its own tolerance; the volume of a cylinder r 10 drilled r 2 along z is 2.9e-4 mm3 high, along x
   4e-8, because its integral is of z n_z. A plane through a cone is fitted too (a single cubic,
   7.4e-8 mm off on the clamp's chamfered slit), not written as a hyperbola. Not repaired in
   kernel1; the cases are kept, ignored, in `kernel_faults.rs`.
