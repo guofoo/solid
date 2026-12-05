@@ -1,0 +1,10 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/face-click-editor.png","w":0,"sz":[1320,820],"capture_ms":12.115,"encode_ms":10.757,"capture_kind":"pixels","frame":12,"patch":0}
+
+#1cc static_text "Use Release Reference before trimming a converted edge. Click the next piece to trim." 11,789 523x22
+#131 static_text "Under-constrained: 6 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,326 217x19
+#1cc static_text "Trimmed Line 3 between Line 1 and its end. Every relation and dimension stays. Click the next piece to trim." 11,789 653x22
+#131 static_text "Under-constrained: 5 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,358 217x19
+{"ok":1}
+quit confirmed for 30627

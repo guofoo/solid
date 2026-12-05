@@ -1,0 +1,26 @@
+{
+  "format": "solid-document",
+  "version": 17,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [4, 3, 6], "points": [{"id": 1, "at": [1.1248832795733237, -0.049282682088195806]}, {"id": 2, "at": [1.0000007811682445, 9.949937506537035]}, {"id": 3, "at": [21.0, 10.2]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 10.0}, {"id": 2, "number": 1, "type": "line", "a": 2, "b": 3, "drawing": true}], "constraints": [{"id": 1, "type": "point_on", "point": 2, "curve": 1}, {"id": 2, "type": "tangent", "a": 2, "b": 1}, {"id": 3, "type": "fix", "point": 3}, {"id": 4, "type": "fix", "point": 1}, {"id": 5, "type": "fix", "point": 2}], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

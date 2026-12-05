@@ -1,0 +1,12 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/main/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.86s
+     Running tests/review_coarcs.rs (target/release/build/solid-model/412def898e6370a2/out/review_coarcs-412def898e6370a2)
+
+running 1 test
+ACCEPTED same-support Some(Solved { points: [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii: [(1, 10.000000000000002), (2, 10.000000000000002)], state: Under, freedom: 7, free_points: [1, 2, 3, 4, 5], free_radii: [1, 2], redundant: [] })
+ACCEPTED near-support Some(Solved { points: [(1, [9.999991569232485, 1.3948882921143492e-19]), (2, [-2.878443564067102e-11, 9.999999999997632]), (3, [-9.999991569218093, 1.4392237966439493e-11]), (4, [-8.430767516867255e-6, 1.182571465786895e-12]), (5, [-8.640256757946612e-6, 1.707102545653104e-5])], radii: [(1, 10.000000000000002), (2, 9.999982928975907)], state: Under, freedom: 7, free_points: [1, 2, 3, 4, 5], free_radii: [1, 2], redundant: [] })
+ACCEPTED offset-support Some(Solved { points: [(1, [9.99148232178748, 1.50016620381515e-10]), (2, [-2.9075806130675767e-5, 9.9999975943203]), (3, [-9.99146780768578, 1.4558100149210541e-5]), (4, [-0.008517678212449158, 1.1971389927524172e-6]), (5, [-0.008509755945254638, 0.017028646152672133])], radii: [(1, 10.0), (2, 9.982972550398738)], state: Under, freedom: 7, free_points: [1, 2, 3, 4, 5], free_radii: [1, 2], redundant: [] })
+test stops_on_one_analytic_circle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

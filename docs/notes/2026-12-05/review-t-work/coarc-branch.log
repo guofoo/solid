@@ -1,0 +1,4 @@
+  #131 static_text "Under-constrained: 11 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+  #1f9 button "Tangent: Arc 1, Arc 2" focusable 1080,326 230x22 [focus,press]
+{"ok":1}
+quit confirmed for 77265
