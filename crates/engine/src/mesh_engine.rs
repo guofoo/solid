@@ -478,13 +478,13 @@ impl Engine for MeshEngine {
         let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mut answer = self.build_named(solid, None, self.first_allowance, stop);
-            // The display refines an unfinished measurement. Its command worker
-            // owes the same final answer before deciding a Hole row or its use.
+            // The display has a separate refinement stage. A caller of build
+            // needs that same final measurement before using the drilled part.
             let unfinished = match &answer {
                 Ok(mesh) => mesh.exact_given_up().is_some(),
                 Err(error) => error.gave_up_for_time(),
             };
-            if self.preview_first && unfinished && !stop()
+            if unfinished && !stop()
                 && solid.any_node(|s| matches!(s, Solid::Hole { .. } | Solid::Holes { .. }
                     | Solid::SketchHoles(_) | Solid::RadialHole(_))) {
                 answer = self.build_named(solid, None, LAST_ALLOWANCE, stop);
@@ -993,11 +993,12 @@ mod tests {
             operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
             position: [0.; 3], rotation: [0.; 3], whole_body: false,
         }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
-        let mut engine = MeshEngine::for_command();
-        engine.first_allowance = Duration::ZERO;
-        let answer = engine.build(&row).unwrap();
-        let count = answer.hole_counts.iter().find(|c| c.owner == 7).unwrap();
-        assert_eq!((count.cut, count.of), (1, 2));
+        for mut engine in [MeshEngine::for_command(), MeshEngine::new()] {
+            engine.first_allowance = Duration::ZERO;
+            let answer = engine.build(&row).unwrap();
+            let count = answer.hole_counts.iter().find(|c| c.owner == 7).unwrap();
+            assert_eq!((count.cut, count.of), (1, 2));
+        }
     }
 
     #[test]
