@@ -135,7 +135,9 @@ for i in range(count):
         assert a!=b
         uses[a,b]+=1
 assert all(n==1 and uses[b,a]==1 for (a,b),n in uses.items())
-window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','565 mm3',mesh=True)
+# Since v0.34.1 a body whose facets are cut evenly keeps its estimate to the tenth: the cylinder
+# from triangles reads "about 565.5 mm3" (true 565.487; it read "about 565" under the wider bound).
+window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','565.5 mm3',mesh=True)
 if display_failures:
     raise SystemExit('FAIL on the window\n'+'\n'.join(display_failures))
 PY
