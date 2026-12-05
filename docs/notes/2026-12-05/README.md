@@ -74,3 +74,29 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   `measure`'s follow-ups (Claude).
 - Next, as places free: review W of `measure` when its follow-ups are back (Codex);
   `delete4` (Claude); the viewport guard's ten minutes, `fillet2`, `edges2` (Codex).
+
+## State at 01:31: review T holds `trim2`; its second round started; five of five places, two Codex and three Claude
+
+- **Review T** (Codex, 00:30 to 01:27; `review-t-trim2.md`, probes in
+  `review-t-probes/`, parts and logs in `review-t-work/`): "Hold trim2". Thirteen
+  confirmed findings. Of the branch's own making: its change to the sketch's solver
+  makes two valid saved parts open as "damaged", moves a volume on open (3141.593 to
+  3141.599) and counts 11 freedoms for 10 coordinates; and a relation on a curve's
+  extension is taken for a meeting, so a Trim deletes a whole line that meets nothing.
+  There before the branch: a cut splits the cutter and drops its length; a later cut
+  takes Parallel or a diameter from a surviving piece; a Row's editable definition goes
+  unsaid; a Point on that is still true goes; false reasons. What stands: the lever from
+  a blank sketch (2514.416, 3474.982 mm2, 34,749.824 mm3), 88 of 89 saved files solved
+  the same, all 94 volumes the same, 723 model tests with the solver comparison, 880
+  app tests, 34 of 34 demos. The solver comparison could not see the fault: it compares
+  two paths of one build.
+- **The rulings** (`trim2-round2-brief.md`): a file that `main` opens, the branch opens
+  the same, and a saved relation means one thing, fixed by the relation as saved; a
+  meeting is a place both curves pass through between their ends; Trim changes only
+  the curve that was clicked; the receipt is true and names everything that went.
+- **`trim2`'s second round** (the same Claude engineer, the same branch), since 01:31.
+  The same reviewer's session (`01a24553-b4d4-77d2-8dfc-437520c85e39`) replays its
+  probes on the new head.
+- Running beside it: `picks` (Codex), `holes6` (Codex), `measure`'s follow-ups
+  (Claude), `kernel1` (Claude). The next places go to Codex workers: review W of
+  `measure`, the viewport guard, `fillet2`, `edges2`; then `delete4` (Claude).
