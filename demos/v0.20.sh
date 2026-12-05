@@ -293,6 +293,35 @@ with opened(row,'row-reopen') as w:
     equal_volume(w,volume)
 print('ok   Hole repeats as a feature, six bores follow the moved boss axis and reopen',flush=True)
 
+# An axis question must leave the geometry under the pointer where Select put it.
+bushing = json.loads((root/'docs/notes/2026-12-04/by-hand-9/parts/bushing-cp-axisY.solid').read_text())
+bushing['items'].pop()
+bushing['next_id'] = 8
+path = out/'pick-rim.solid'
+path.write_text(json.dumps(bushing))
+with opened(path, 'pick-rim') as w:
+    w.press('Hole 1')
+    equal_volume(w, 43598.393)
+    w.press('Iso')
+    w.press('Fit')
+    w.click(650, 350)
+    w.expect('Revolve 1 edge (Line 4 / Line 5)')
+    w.press('Hole 1')
+    view = w.canvas()
+    w.press('Circular Pattern')
+    w.expect('button "Cancel Circular Pattern"')
+    assert w.canvas() == view, 'asking for an axis moved the bushing under the pointer'
+    w.click(650, 350)
+    w.expect('button "Circular Pattern 1"')
+    equal_volume(w, 42229.9156)
+    w.expect('text_field ="the axis of Revolve 1 edge (Line 4')
+    w.press('Save')
+    saved = wait(lambda: json.loads(path.read_text())['items'][-1],
+                 lambda item: 'pattern' in item, 'saved Circular Pattern on the rim')
+    name = saved['pick_names'][0]
+    assert name['description'] == 'Revolve 1 edge (Line 4 / Line 5)', name
+print('ok   Select and Circular Pattern take the same bushing rim at the same point', flush=True)
+
 bracket=out/'measured-bracket.solid'
 left=hole(3,2,(6,45,-20),7,(1,0,0))
 right=hole(4,3,(6,45,20),7,(1,0,0))

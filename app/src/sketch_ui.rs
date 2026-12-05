@@ -555,14 +555,22 @@ impl App {
     }
 }
 
-pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+    let doc = &state.doc;
     let mut fields = params(item,None);
     if matches!(item.kind,solid_model::Kind::Mirror {..}) {
         if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
     }
-    if matches!(item.kind, solid_model::Kind::Pattern { pattern: solid_model::PatternKind::CircularPick { .. }, .. }) {
+    if let solid_model::Kind::Pattern { source, pattern: solid_model::PatternKind::CircularPick { .. }, .. } = item.kind {
         if let Some(name) = item.pick_names.first().and_then(Option::as_ref) {
-            fields[0].1 = format!("the axis of {}", doc.pick_description(name));
+            let mesh = |id| state.history.row(id).and_then(|row| row.mesh.as_deref())
+                .or_else(|| state.bodies.get(&id).filter(|b| b.current).map(|b| b.mesh.as_ref()));
+            let root = combine::root_of(doc, item.id).and_then(|root| mesh(root.id));
+            let round = name.faces.len() == 1 || root.and_then(|m| m.edge_pattern_axes.iter()
+                .find(|(owner, _)| *owner == item.id).map(|(_, rim)| *rim))
+                .or_else(|| mesh(source).and_then(|m| Some(m.round_edge(m.named_edge_index(name).ok()?).is_some())))
+                .unwrap_or(false);
+            fields[0].1 = format!("{} {}", if round { "the axis of" } else { "about" }, doc.pick_description(name));
         }
     }
     fields

@@ -354,11 +354,11 @@ impl App {
                 extrusion_ends::fields(settings)
             } else if let Some(tool) = self.s.doc.revolve_feature_inputs(item.id).and_then(|(_, tool)| self.s.doc.item(tool)) {
                 // A Revolve Cut's row shows its Revolve's Angle and Axis (decision N-093).
-                let mut params = sketch_ui::body_params(&self.s.doc, tool);
+                let mut params = sketch_ui::body_params(&self.s, tool);
                 params.extend(features::axis_field(&self.s.doc, &tool.kind).map(|axis| ("Axis", axis)));
                 params
             } else {
-                let mut params = sketch_ui::body_params(&self.s.doc,item);
+                let mut params = sketch_ui::body_params(&self.s,item);
                 if let solid_model::Kind::Hole { spec, diameter, sketch: Some(sketch), .. } = item.kind {
                     // Two rows keep the size fields in their places; the points are in the sketch.
                     let points = self.s.doc.sketch_hole_points(sketch).len();

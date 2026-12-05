@@ -3,7 +3,7 @@ use crate::{apply_field, sketch_ui, tests::widget_tree_without_a_window, App, Co
 use solid_engine::{Built, Engine, MeshEngine};
 use solid_model::{CombineMode, Kind, Shape, ShapeKind};
 
-const TOOLS: [PatternTool; 3] = [PatternTool::Linear, PatternTool::Circular, PatternTool::Mirror];
+const TOOLS: [PatternTool; 3] = PatternTool::ALL;
 
 fn world_for_test(tool: PatternTool) -> Option<WorldPattern> {
     match tool {

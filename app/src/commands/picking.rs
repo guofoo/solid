@@ -87,7 +87,7 @@ impl FeaturePicker {
         match self {
             Self::Pattern(PatternTool::Mirror) if body => "Pick a reference plane or flat face to mirror across. Press Return or Apply.",
             Self::Pattern(PatternTool::Linear) if body => "Pick a direction edge, or press Return or Apply to use the default direction.",
-            Self::Pattern(PatternTool::Circular) if body => "Pick a round face or a round edge, or press Return or Apply to choose the axis.",
+            Self::Pattern(PatternTool::Circular) if body => "Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.",
             Self::Rib if sketch && !body => "Pick the part for the rib. Press Return or Apply.",
             Self::Rib if body && !sketch => "Pick the open sketch for the rib. Press Return or Apply.",
             Self::Rib if body && sketch => "Press Return or Apply to build the rib.",
@@ -312,7 +312,7 @@ impl App {
                 FeaturePicker::Pattern(PatternTool::Circular) => {
                     if self.s.inputs().rows().is_empty() { return Some(Command::Pick(Some(hit.body), true)); }
                     if !self.s.bodies.get(&hit.body).is_some_and(|body| body.current
-                        && body.mesh.round_axis_name(hit.mesh_hit()).is_ok()) {
+                        && body.mesh.pattern_axis_name(hit.mesh_hit()).is_ok()) {
                         self.status(cx, tool.next_pick(&self.s));
                         return None;
                     }

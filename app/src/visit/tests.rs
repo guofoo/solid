@@ -72,6 +72,19 @@ fn stages(tool: Tool) -> &'static [Stage] {
     }
 }
 
+// Discover pattern questions from the real command, independently of the table's
+// stage list. Removing a live question must fail even when both large tables shrink.
+#[test]
+fn every_pattern_question_the_window_opens_is_in_the_visit_tables() {
+    for pattern in PatternTool::ALL {
+        let (mut cx, mut app, f) = fixture();
+        app.pick_tree_row(&mut cx, f.body, false, false, false);
+        app.command(&mut cx, Command::Pattern(pattern));
+        let tool = of(FeaturePicker::Pattern(pattern));
+        assert_eq!(stages(tool).contains(&Stage::Question), app.s.pattern_waiting(), "{tool:?}");
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Exit { Escape, Cancel, Select, Plane, Delete, Undo, Redo, Open, OpenAnyway, New, Press(Press) }
 

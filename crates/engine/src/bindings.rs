@@ -37,6 +37,7 @@ pub(crate) struct Bindings {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
     pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
+    pub edge_pattern_axes: Vec<(u64, bool)>,
     pub referenced_revolves: Vec<(u64, bool)>,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<(FacePick, bool)>,
@@ -709,7 +710,7 @@ impl Bindings {
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
                 let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
-                let place = |v| std::array::from_fn(|i| turn(v)[i] + repeat.position[i]);
+                let place = |v| -> [f64; 3] { std::array::from_fn(|i| turn(v)[i] + repeat.position[i]) };
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         if name.faces.iter().any(|face| !solid.has_origin(face)) {
@@ -725,6 +726,12 @@ impl Bindings {
                     mesh.straight_edges.get(i).copied().flatten().map(turn)
                         .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))
                 };
+                // An attached axis and its seed move together. Check and build the copies in
+                // the seed frame, then place the result. Rotating the stock and every drill
+                // separately can make an exact subtraction miss an oblique flange.
+                let local_pose = matches!(repeat.operation, AboutPick { .. })
+                    .then_some((repeat.position, repeat.rotation))
+                    .filter(|&(p,r)| p != [0.; 3] || r != [0.; 3]);
                 repeat.operation = match &repeat.operation {
                     AlongEdge { name, spacing, count } => {
                         let delta = edge_direction(name)?.map(|x| x * *spacing);
@@ -762,26 +769,22 @@ impl Bindings {
                     }
                     AboutPick { name, angle, count } => {
                         let mesh = lookup(name, "pattern")?;
-                        let (center, axis) = if name.faces.len() == 1 {
-                            let i = mesh.face_index(name, "Pattern", axis_help)?;
-                            let round = mesh.round_face(i).ok_or_else(|| BuildError::new(format!("{} has no cylindrical axis.", name.description)))?;
-                            (round.center, round.axis)
+                        let part = if name.faces.len() == 1 {
+                            crate::MeshPart::Face(mesh.face_index(name, "Pattern", axis_help)? as u32)
                         } else {
-                            let i = mesh.build_edge_index(name, "Pattern", axis_help)?;
-                            if let Some(rim) = mesh.round_edge(i) {
-                                (rim.center, rim.axis)
-                            } else {
-                                // Older documents can turn about a named straight edge.
-                                let direction = mesh.straight_edges.get(i).copied().flatten()
-                                    .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
-                                (mesh.edge_info[i].middle, direction)
-                            }
+                            crate::MeshPart::Edge(mesh.build_edge_index(name, "Pattern", axis_help)? as u32)
                         };
+                        if let (Some(id), crate::MeshPart::Edge(edge)) = (*owner, part) {
+                            self.edge_pattern_axes.push((id, mesh.round_edge(edge as usize).is_some()));
+                        }
+                        let (center, axis) = mesh.pattern_axis(part).ok_or_else(||
+                            BuildError::new(format!("{} has no unique pattern axis. {axis_help}", name.description)))?;
                         let degrees = angle / f64::from(if *angle == 360. { *count } else { count - 1 });
-                        Pattern { step: crate::PatternStep::About { center: place(center), axis: turn(axis), degrees }, count: *count }
+                        Pattern { step: crate::PatternStep::About { center, axis, degrees }, count: *count }
                     }
                     operation => operation.clone(),
                 };
+                if local_pose.is_some() { repeat.position = [0.; 3]; repeat.rotation = [0.; 3]; }
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
                 *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
                 // Every copied drill lands on the part by itself (`hole_copies`): a copy can
@@ -791,6 +794,10 @@ impl Bindings {
                     self.left_out.extend(hole_to_next(s, "Hole", stop, build)?);
                 } else {
                     self.left_out.extend(land(s, false, stop, build)?);
+                }
+                if let Some((position, rotation)) = local_pose {
+                    let local = std::mem::replace(s, Solid::Invalid("Missing repeat result.".into()));
+                    *s = Solid::Placed { solid: Box::new(local), position, rotation };
                 }
             }
             Solid::Boolean { a, tools, .. } => {

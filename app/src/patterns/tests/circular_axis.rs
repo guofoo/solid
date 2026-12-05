@@ -8,12 +8,14 @@ use std::f64::consts::PI;
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Seed { Body, FlatHole, RadialHole, Cut, Counterbore }
 #[derive(Clone, Copy, Debug)]
-enum Given { Before(bool), After(bool), World(Axis), None, Escape }
+enum Reference { Wall, Rim, Straight }
+#[derive(Clone, Copy, Debug)]
+enum Given { Before(Reference), After(Reference), World(Axis), None, Escape }
 
 const SEEDS: [Seed; 5] = [Seed::Body, Seed::FlatHole, Seed::RadialHole, Seed::Cut, Seed::Counterbore];
 const PLANES: [(Plane, bool); 4] = [(Plane::Xz, false), (Plane::Xy, false), (Plane::Yz, false), (Plane::Xy, true)];
-const ROUTES: [Given; 9] = [Given::Before(false), Given::Before(true), Given::After(false), Given::After(true),
-    Given::World(Axis::X), Given::World(Axis::Y), Given::World(Axis::Z), Given::None, Given::Escape];
+const ROUTES: [Given; 11] = [Given::Before(Reference::Wall), Given::Before(Reference::Rim), Given::After(Reference::Wall), Given::After(Reference::Rim),
+    Given::Before(Reference::Straight), Given::After(Reference::Straight), Given::World(Axis::X), Given::World(Axis::Y), Given::World(Axis::Z), Given::None, Given::Escape];
 
 const R: f64 = 20.;
 const HEIGHT: f64 = 4.;
@@ -24,10 +26,14 @@ fn exact(doc: &Document, row: ItemId) -> Arc<Mesh> {
     mesh
 }
 
-fn document(seed: Seed, plane: Plane) -> (Document, ItemId) {
+fn document(seed: Seed, plane: Plane, with_straight_edge: bool) -> (Document, ItemId) {
     let mut d = Document::new();
     let sketch = d.add_sketch(plane);
     d.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: R }).unwrap();
+    if with_straight_edge {
+        // One axial edge of a square through-opening lies on the centreline.
+        d.sketch_add(sketch, Outline::Rect { center: [-2., -2.], size: [4., 4.] }).unwrap();
+    }
     let disk = d.extrude(sketch, HEIGHT).unwrap();
     let (u, v, n) = solid_engine::plane_axes(plane);
     let radial: [f64; 3] = std::array::from_fn(|i| (u[i] + v[i]) / 2_f64.sqrt());
@@ -87,6 +93,22 @@ fn round(mesh: &Mesh, body: ItemId, edge: bool, diameter: f64) -> PickedPart {
     }
 }
 
+fn axis_pick(mesh: &Mesh, row: ItemId, reference: Reference) -> PickedPart {
+    match reference {
+        Reference::Wall | Reference::Rim => round(mesh, row, matches!(reference, Reference::Rim), 2. * R),
+        Reference::Straight => {
+            let i = (0..mesh.edge_info.len()).find(|&i| mesh.straight_edge(i).is_some_and(|ends|
+                ends.iter().any(|point| point.iter().all(|x| x.abs() < 1e-6)) &&
+                (mesh.edge_info[i].length - HEIGHT).abs() < 1e-6 &&
+                mesh.edge_info[i].middle.iter().filter(|x| x.abs() > 1e-6).count() == 1 &&
+                // A cap edge also starts at the origin. Only the vertical edge has
+                // two side faces; the cap's id has no generating curve.
+                mesh.edge_name_at(i, mesh.edge_info[i].middle).is_some_and(|n| n.faces.iter().all(|f| f.curve.is_some())))).unwrap();
+            PickedPart { body: row, part: Part::Edge(i as u32), point: mesh.edge_info[i].middle, normal: [0.; 3] }
+        }
+    }
+}
+
 fn drain(cx: &mut Cx, app: &mut App) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_pattern.is_some() {
@@ -130,7 +152,7 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
     }
     app.pick_tree_row(&mut cx, row, false, false, false);
     if let Given::Before(edge) = route {
-        app.accept_pointer_part(&mut cx, round(&mesh, row, edge, R * 2.), true);
+        app.accept_pointer_part(&mut cx, axis_pick(&mesh, row, edge), true);
     }
     let selection = app.s.selected_value();
     if pair {
@@ -140,7 +162,7 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
     }
     let automatic = seed == Seed::RadialHole;
     let waits = !automatic && !matches!(route, Given::Before(_));
-    let words = format!("Circular Pattern of {}: click a round face or a round edge to turn about its axis, or choose X, Y or Z",
+    let words = format!("Circular Pattern of {}: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z",
         app.s.doc.item(row).unwrap().name);
     if waits {
         let status = app.ui.label(&cx, ids!(status)).text();
@@ -151,7 +173,7 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
         app.s.doc.save(&path).unwrap();
         assert_eq!(std::fs::read(&path).unwrap(), json.as_bytes());
         match route {
-            Given::After(edge) => app.accept_pointer_part(&mut cx, round(&mesh, row, edge, R * 2.), false),
+            Given::After(edge) => app.accept_pointer_part(&mut cx, axis_pick(&mesh, row, edge), false),
             Given::World(axis) => {
                 let button = app.ui.button(&cx, ids!(choose_circular_axis)).widget_uid();
                 let actions = cx.capture_actions(|cx| cx.widget_action(button, ButtonAction::Clicked(Default::default())));
@@ -163,12 +185,6 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
                 let flat = mesh.face_info.iter().position(|f| f.normal.is_some()).unwrap();
                 let f = &mesh.face_info[flat];
                 app.accept_pointer_part(&mut cx, PickedPart { body: row, part: Part::Face(flat as u32), point: f.middle, normal: f.normal.unwrap() }, false);
-                if let Some(i) = (0..mesh.edge_info.len()).find(|&i| mesh.straight_edge(i).is_some()) {
-                    app.accept_pointer_part(&mut cx, PickedPart { body: row, part: Part::Edge(i as u32),
-                        point: mesh.edge_info[i].middle, normal: [0.; 3] }, false);
-                    assert!(app.s.circular_waiting());
-                    assert!(app.ui.label(&cx, ids!(status)).text().contains("round edge"));
-                }
                 app.view_pick(&mut cx, None, false, false);
                 if !app.s.circular_waiting() || !app.ui.label(&cx, ids!(status)).text().contains("round edge") {
                     return Err("a flat face or empty click ended the question".into());
@@ -198,7 +214,7 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
             Given::After(edge) => {
                 app.choose_field_value(&mut cx, id, live_id!(param0), "Use Pick".into());
                 app.s.accept_body(row, Ok(mesh));
-                app.accept_pointer_part(&mut cx, round(&app.s.bodies[&row].mesh, row, edge, R * 2.), false);
+                app.accept_pointer_part(&mut cx, axis_pick(&app.s.bodies[&row].mesh, row, edge), false);
                 if app.s.visit.is_some() { return Err(app.ui.label(&cx, ids!(status)).text()); }
             }
             _ => {}
@@ -217,7 +233,7 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
         (Given::World(_), _) => return Err(format!("wrong world axis {pattern:?}")),
         (_, PatternKind::CircularPick { .. }) => {
             let name = item.pick_names[0].as_ref().unwrap();
-            let edge = matches!(route, Given::Before(true) | Given::After(true));
+            let edge = matches!(route, Given::Before(Reference::Rim | Reference::Straight) | Given::After(Reference::Rim | Reference::Straight));
             if name.faces.len() != if edge { 2 } else { 1 } { return Err(format!("wrong reference {name:?}")); }
             true
         }
@@ -227,7 +243,9 @@ fn cell(seed: Seed, plane: Plane, turned: bool, route: Given, json: &str, row: I
         .map_err(|e| e.message)?;
     if !built.exact { return Err("saved body did not build exactly".into()); }
     let effective = if aligned { count } else { 2 };
-    let stock = PI * R * R * HEIGHT;
+    let straight = matches!(route, Given::Before(Reference::Straight) | Given::After(Reference::Straight));
+    // The union of the rotated disks fills the square opening; a feature leaves it alone.
+    let stock = (PI * R * R - if straight && seed != Seed::Body { 16. } else { 0. }) * HEIGHT;
     let expected = if seed == Seed::Body { stock * if aligned { 1. } else { f64::from(count) } }
         else { stock - f64::from(effective) * volume_removed(seed) };
     let observed = match seed {
@@ -250,11 +268,16 @@ fn every_seed_on_every_plane_builds_only_about_its_given_axis() {
     let mut cells = 0;
     for seed in SEEDS {
         for (plane, turned) in PLANES {
-            let (mut doc, row) = document(seed, plane);
-            let mesh = exact(&doc, row);
+            let (mut disk, row) = document(seed, plane, false);
+            let (mut keyed, keyed_row) = document(seed, plane, true);
+            assert_eq!(row, keyed_row);
+            let meshes = [exact(&disk, row), exact(&keyed, row)];
             for route in ROUTES {
                 cells += 1;
-                place(&mut doc, row, seed, plane, turned, route);
+                let keyed_edge = matches!(route, Given::Before(Reference::Straight) | Given::After(Reference::Straight))
+                    || seed == Seed::Body && matches!(route, Given::Before(_) | Given::After(_));
+                let (doc, mesh) = if keyed_edge { (&mut keyed, &meshes[1]) } else { (&mut disk, &meshes[0]) };
+                place(doc, row, seed, plane, turned, route);
                 if let Err(reason) = cell(seed, plane, turned, route, &doc.to_json(), row, mesh.clone()) {
                     let failure = format!("{seed:?}/{plane:?}/{turned}/{route:?}: {reason}");
                     eprintln!("{failure}");
@@ -358,4 +381,88 @@ fn designers_bushing_keeps_its_saved_axis_and_a_new_bolt_circle_waits_for_the_bo
     app.document_changed(&mut cx);
     let axis = app.ui.text_input(&cx, ids!(param0)).text();
     assert!(axis.contains("Bushing along Line 8"), "{axis}");
+}
+
+mod reference_kinds;
+
+#[test]
+fn coincident_hole_axes_are_refused_before_or_after_the_question() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 60., height: 10., depth: 60. });
+    doc.set_position(stock, [0.; 3]);
+    let face = |y| FacePick { point: [8., y, 5.], normal: [0., 1., 0.] };
+    let seat = doc.hole(stock, 8., Some(2.), face(5.)).unwrap();
+    let drill = doc.hole(seat, 4., Some(2.), face(3.)).unwrap();
+    let mesh = exact(&doc, drill);
+    let bytes = doc.to_json();
+    for diameter in [4., 8.] {
+        for rim in [false, true] {
+            for before in [false, true] {
+                let (mut cx, mut app) = widget_tree_without_a_window();
+                app.s.doc = Document::from_json(&bytes).unwrap();
+                app.s.accept_body(drill, Ok(mesh.clone()));
+                app.pick_tree_row(&mut cx, drill, false, false, false);
+                let hit = round(&mesh, drill, rim, diameter);
+                if before { app.accept_pointer_part(&mut cx, hit, true); }
+                app.command(&mut cx, Command::Pattern(PatternTool::Circular));
+                if !before { app.accept_pointer_part(&mut cx, hit, false); }
+                drain(&mut cx, &mut app);
+                let why = app.ui.label(&cx, ids!(status)).text();
+                assert!(why.contains("Hole 2 turns about its own axis there: every copy would land on it"), "{why}");
+                assert!(app.s.circular_waiting());
+                assert_eq!(app.s.doc.to_json(), bytes);
+            }
+        }
+    }
+}
+
+#[test]
+fn two_references_ask_for_one_axis_and_the_next_click_finishes() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let (doc, row) = document(Seed::FlatHole, Plane::Xy, false);
+    app.s.doc = doc;
+    let mesh = exact(&app.s.doc, row);
+    app.s.accept_body(row, Ok(mesh.clone()));
+    app.pick_tree_row(&mut cx, row, false, false, false);
+    let wall = round(&mesh, row, false, 2.*R);
+    let rim = round(&mesh, row, true, 2.*R);
+    for hit in [wall, rim] { app.accept_pointer_part(&mut cx, hit, true); }
+    let before = app.s.doc.to_json();
+    app.command(&mut cx, Command::Pattern(PatternTool::Circular));
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Pick one round face or one round or straight edge for the axis"));
+    assert!(app.s.circular_waiting());
+    assert_eq!(app.s.doc.to_json(), before);
+    app.accept_pointer_part(&mut cx, rim, false);
+    drain(&mut cx, &mut app);
+    let result = exact(&app.s.doc, app.s.doc.roots()[0].id);
+    assert!((result.volume - (R*R*HEIGHT - 9.)*PI).abs() < 0.001);
+}
+
+#[test]
+fn a_body_and_a_circular_cut_cannot_turn_about_their_own_axis() {
+    for whole in [false, true] {
+        let mut doc = Document::new();
+        let cylinder = doc.add(ShapeKind::Cylinder);
+        doc.set_shape(cylinder, Shape::Cylinder { radius: 4., height: 30. });
+        doc.set_position(cylinder, [0.; 3]);
+        let row = if whole { cylinder } else {
+            let plate = doc.add(ShapeKind::Box);
+            doc.set_position(plate, [0.; 3]);
+            doc.combine(CombineMode::Cut, &[plate, cylinder]).unwrap()
+        };
+        let mesh = exact(&doc, row);
+        let hit = round(&mesh, row, false, 8.);
+        let bytes = doc.to_json();
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.doc = doc;
+        app.s.accept_body(row, Ok(mesh));
+        app.pick_tree_row(&mut cx, row, false, false, false);
+        app.command(&mut cx, Command::Pattern(PatternTool::Circular));
+        app.accept_pointer_part(&mut cx, hit, false);
+        drain(&mut cx, &mut app);
+        let reason = app.ui.label(&cx, ids!(status)).text();
+        assert!(app.s.circular_waiting() && reason.contains("every copy would land on it"), "{reason}");
+        assert_eq!(app.s.doc.to_json(), bytes);
+    }
 }

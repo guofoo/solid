@@ -37,7 +37,7 @@ impl RepeatReferenceKind {
     pub fn candidate(self, mesh: Option<&Mesh>, part: MeshPart) -> Result<(), String> {
         if self == Self::CircularAxis {
             return mesh.filter(|m| m.exact).ok_or("Wait for the exact part before picking its axis")?
-                .round_reference(part).map(|_| ()).ok_or_else(|| "Click a round face or a round edge for the pattern axis".into());
+                .pattern_axis(part).map(|_| ()).ok_or_else(|| "Click a round face, a round edge or a straight edge for the pattern axis".into());
         }
         let (Self::LinearDirection, MeshPart::Edge(edge), Some(mesh)) = (self, part, mesh) else {
             return Ok(());
@@ -77,7 +77,8 @@ impl RepeatReferenceKind {
         displayed: &Mesh,
         seed: &Solid,
         hit: MeshHit,
-        whole_body: bool,
+        seed_label: &str,
+        feature_owners: Option<&[u64]>,
         stop: &dyn Fn() -> bool,
     ) -> Result<RepeatReference, BuildError> {
         let rebuilt;
@@ -100,11 +101,13 @@ impl RepeatReferenceKind {
         match (self, part) {
             (Self::MirrorPlane, _) if mesh.flat_face_normal(part).is_some() =>
                 Ok(RepeatReference::AcrossFace(name)),
-            (Self::CircularAxis, _) if mesh.round_reference(part).is_some() =>
-                Ok(RepeatReference::AboutAxis(name)),
+            (Self::CircularAxis, _) if mesh.pattern_axis(part).is_some() => {
+                mesh.check_seed_axis(seed_label, feature_owners, part).map_err(BuildError::new)?;
+                Ok(RepeatReference::AboutAxis(name))
+            }
             (Self::LinearDirection, MeshPart::Edge(i)) if mesh.straight_edge(i as usize).is_some() => {
                 // The named recipe checks straightness again on its evaluated input.
-                let spacing = if whole_body {
+                let spacing = if feature_owners.is_none() {
                     let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
                     (span.map(|width| width * width).sum::<f64>().sqrt() + 10.).ceil()
                 } else {
@@ -113,7 +116,7 @@ impl RepeatReferenceKind {
                 Ok(RepeatReference::AlongEdge { edge: StraightEdge(name), spacing })
             }
             (Self::MirrorPlane, _) => Err(BuildError::new("Pick a flat face to set the mirror plane.")),
-            (Self::CircularAxis, _) => Err(BuildError::new("Click a round face or a round edge for the pattern axis.")),
+            (Self::CircularAxis, _) => Err(BuildError::new("Click a round face, a round edge or a straight edge for the pattern axis.")),
             (Self::LinearDirection, MeshPart::Edge(_)) =>
                 Err(BuildError::new(format!("{} is not a straight edge. Pick a straight edge for the pattern direction.", name.description))),
             (Self::LinearDirection, _) => Err(BuildError::new("Pick a straight edge for the pattern direction.")),
@@ -254,7 +257,16 @@ impl Repeat {
             }),
             Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at], &[]),
             Solid::Holes { solid, shape, diameter, depth, seed, picks, ends } => self.holes(*solid, shape, diameter, depth, seed, &picks, &ends),
-            passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),
+            Solid::Placed { solid, position, rotation } => {
+                let mut core = solid.as_ref();
+                while let Solid::Placed { solid, .. } | Solid::Tagged { solid, .. } = core { core = solid; }
+                if matches!(core, Solid::Holes { .. } | Solid::Hole { .. } | Solid::Boolean { .. } | Solid::Rib { .. }) {
+                    let (position, rotation) = crate::compose_placements((self.position, self.rotation), (position, rotation));
+                    Self { position, rotation, ..self.clone() }.feature(*solid, owner)
+                } else {
+                    Some(self.place(Solid::Placed { solid, position, rotation }))
+                }
+            }
             error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
@@ -437,19 +449,52 @@ pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a m
 }
 
 impl crate::Mesh {
-    fn round_reference(&self, part: MeshPart) -> Option<crate::RoundGeometry> {
+    /// The actual line supplied by a selectable face, rim or straight edge, in mesh coordinates.
+    pub fn pattern_axis(&self, part: MeshPart) -> Option<(P3, P3)> {
         match part {
-            MeshPart::Edge(i) => self.round_edge(i as usize),
-            MeshPart::Face(i) => self.round_face(i as usize),
+            MeshPart::Face(i) => self.round_face(i as usize).map(|g| (g.center, g.axis))
+                .or_else(|| self.surface_axes.get(&(i as usize)).copied()),
+            MeshPart::Edge(i) => self.round_edge(i as usize).map(|g| (g.center, g.axis)).or_else(|| {
+                Some((self.edge_info.get(i as usize)?.middle, self.straight_edges.get(i as usize).copied().flatten()?))
+            }),
         }
     }
 
-    pub fn round_axis_name(&self, hit: MeshHit) -> Result<PickName, String> {
+    /// A rotation around this line must preserve every face of the seed. Planar
+    /// caps may be at different heights. Curved walls must have the very same line.
+    /// For feature repeats inspect the generators of the tools, excluding the stock.
+    pub fn check_seed_axis(&self, label: &str, owners: Option<&[u64]>, part: MeshPart) -> Result<(), String> {
+        use crate::display::{cross, dot, sub};
+        let Some((origin, direction)) = self.pattern_axis(part) else { return Ok(()) };
+        let parallel = |v| { let c = cross(direction, v); dot(c,c) < 1e-18 };
+        let mut saw_wall = false;
+        let invariant = |i: usize, saw_wall: &mut bool| {
+            if let Some(n) = self.face_info[i].normal { return parallel(n); }
+            let Some((center, axis)) = self.pattern_axis(MeshPart::Face(i as u32)) else { return false };
+            let apart = cross(direction, sub(center, origin));
+            let scale = center.into_iter().chain(origin).map(f64::abs).fold(1., f64::max);
+            *saw_wall = true;
+            parallel(axis) && dot(apart, apart) < (1e-9 + 64. * f64::EPSILON * scale).powi(2)
+        };
+        let same = match owners {
+            None => (0..self.face_info.len()).all(|i| invariant(i, &mut saw_wall)),
+            Some(ids) => !ids.is_empty() && ids.iter().all(|id| {
+                let mut faces = self.faces_made_by(|owner| owner == *id).peekable();
+                faces.peek().is_some() && faces.all(|i| invariant(i as usize, &mut saw_wall))
+            }),
+        };
+        if saw_wall && same {
+            return Err(format!("{label} turns about its own axis there: every copy would land on it"));
+        }
+        Ok(())
+    }
+
+    pub fn pattern_axis_name(&self, hit: MeshHit) -> Result<PickName, String> {
         RepeatReferenceKind::CircularAxis.candidate(Some(self), hit.part)?;
         match hit.part {
             MeshPart::Edge(i) => self.edge_name_at(i as usize, hit.point),
             MeshPart::Face(i) => self.face_name(i as usize).cloned(),
-        }.ok_or_else(|| "Pick a round face or a round edge with a unique name".into())
+        }.ok_or_else(|| "Pick a face or edge with a unique name for the axis".into())
     }
 
     pub fn straight_edge(&self, edge: usize) -> Option<[P3; 2]> {

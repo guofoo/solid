@@ -17,7 +17,7 @@ impl Reference {
 
     fn target(&self) -> &'static str {
         match self {
-            Self::CircularAxis => "a round face or a round edge for the pattern axis",
+            Self::CircularAxis => "a round face, a round edge or a straight edge for the pattern axis",
             Self::Face => "the new flat face", Self::NamedFace => "the new named flat face",
             Self::Cylinder => "the new cylindrical face", Self::Edges => "the new edges",
             Self::Openings => "the new opening faces", Self::PlaneFaces => "the replacement parallel faces",
@@ -126,10 +126,16 @@ impl App {
         let Some(reference) = self.s.repair_reference(id) else { return };
         if matches!(reference, Reference::CircularAxis) {
             let result = self.s.bodies.get(&hit.body).filter(|b| b.current && self.s.repair_input() == Some(hit.body))
-                .ok_or_else(|| reference.instruction(false)).and_then(|b| b.mesh.round_axis_name(hit.mesh_hit()));
+                .ok_or_else(|| reference.instruction(false)).and_then(|b| {
+                    let seed = self.s.doc.item(hit.body).ok_or("The seed is gone")?;
+                    let whole = self.s.doc.item(id).and_then(|i| i.kind.whole_body()).unwrap_or(true);
+                    b.mesh.check_seed_axis(&seed.name, patterns::circular_seed_faces(seed, whole), hit.mesh_hit().part)?;
+                    b.mesh.pattern_axis_name(hit.mesh_hit())
+                });
             match result {
                 Ok(name) => {
-                    let words = format!("Axis of {}", name.description);
+                    let straight = matches!(hit.part, Part::Edge(i) if self.s.bodies[&hit.body].mesh.straight_edge(i as usize).is_some());
+                    let words = format!("{} {}", if straight { "About" } else { "Axis of" }, self.s.doc.pick_description(&name));
                     self.s.doc.set_pattern_axis_pick(id, name);
                     self.complete_visit(cx);
                     self.status(cx, &words);

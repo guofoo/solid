@@ -218,7 +218,7 @@ fn a_named_edge_turns_through_vertical_without_reversing_a_row_or_partial_turn()
 /// extrusion (two arcs, open edges) and a cylinder cut on a slant (a slanted rim), the engine checks a row's straight direction and
 /// a ring's circular rim independently.
 #[test]
-fn linear_directions_take_straight_edges_and_circular_axes_take_round_edges() {
+fn linear_directions_take_straight_edges_and_circular_axes_also_take_round_edges() {
     let mut doc = Document::new();
     let block = doc.add(ShapeKind::Box);
     let cylinder = doc.add(ShapeKind::Cylinder);
@@ -246,12 +246,12 @@ fn linear_directions_take_straight_edges_and_circular_axes_take_round_edges() {
             for kind in [RepeatReferenceKind::LinearDirection, RepeatReferenceKind::CircularAxis] {
                 let answer = kind.candidate(Some(&mesh), part);
                 let linear = kind == RepeatReferenceKind::LinearDirection;
-                let takes = if linear { straight } else { mesh.round_edge(edge).is_some() };
+                let takes = straight || !linear && mesh.round_edge(edge).is_some();
                 assert_eq!(answer.is_ok(), takes, "{body:?} edge {edge}: {answer:?}");
                 if let Err(reason) = answer {
                     let middle = mesh.edge_info[edge].middle;
                     let what = mesh.edge_name_at(edge, middle).map_or("That edge".into(), |n| n.description);
-                    assert_eq!(reason, if linear { format!("{what} is not a straight edge.") } else { "Click a round face or a round edge for the pattern axis".into() });
+                    assert_eq!(reason, if linear { format!("{what} is not a straight edge.") } else { "Click a round face, a round edge or a straight edge for the pattern axis".into() });
                 }
             }
             // An edge without a unique name cannot be stored as a direction either.

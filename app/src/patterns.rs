@@ -18,6 +18,9 @@ pub(super) enum PatternTool {
 }
 
 impl PatternTool {
+    #[cfg(test)]
+    pub(crate) const ALL: [Self; 3] = [Self::Linear, Self::Circular, Self::Mirror];
+
     pub(crate) fn reference_kind(self) -> RepeatReferenceKind {
         match self {
             Self::Linear => RepeatReferenceKind::LinearDirection,
@@ -424,7 +427,7 @@ impl State {
     pub(super) fn circular_prompt(&self) -> Option<String> {
         let pick = self.pattern_pick.filter(|_| self.circular_waiting())?;
         let name = &self.doc.item(pick.seed)?.name;
-        Some(format!("Circular Pattern of {name}: click a round face or a round edge to turn about its axis, or choose X, Y or Z"))
+        Some(format!("Circular Pattern of {name}: click a round face or a round edge to turn about its axis, a straight edge to turn about it, or choose X, Y or Z"))
     }
 
     pub(super) fn pattern_waiting(&self) -> bool {
@@ -475,7 +478,8 @@ impl State {
             let (_, seed) = job.bodies.into_iter().next().unwrap();
             self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
                 let result = (|| {
-                    let reference = tool.reference_kind().resolve(&displayed, &seed, hit.mesh_hit(), whole_body, stop)?;
+                    let faces = circular_seed_faces(&item, whole_body);
+                    let reference = tool.reference_kind().resolve(&displayed, &seed, hit.mesh_hit(), &item.name, faces, stop)?;
                     let creation = match reference {
                         RepeatReference::AcrossFace(name) => Creation::OnFace(name),
                         RepeatReference::AboutAxis(name) =>
@@ -586,7 +590,13 @@ impl State {
         let mut candidates = self.inputs().parts().iter().filter(|p| p.body == shown
             && Some(**p) != selector && tool.reference_kind().takes(p.mesh_hit().part));
         if let Some(hit) = axis_click.or_else(|| candidates.next().copied()).filter(|_| world.is_none()) {
-            if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
+            if candidates.next().is_some() {
+                if tool == PatternTool::Circular {
+                    let question = self.ask_pattern_reference(pick);
+                    return Err(format!("Pick one round face or one round or straight edge for the axis. {question}"));
+                }
+                return Err("Pick one part to set the plane or direction".into());
+            }
             return match self.reference_job(pick, hit) {
                 Err(reason) if tool == PatternTool::Circular => {
                     let question = self.ask_pattern_reference(pick);
@@ -893,6 +903,15 @@ impl State {
             }
         })
     }
+}
+
+pub(crate) fn circular_seed_faces(item: &Item, whole_body: bool) -> Option<&[ItemId]> {
+    if whole_body { return None; }
+    Some(match &item.kind {
+        Kind::Hole { .. } => std::slice::from_ref(&item.id),
+        Kind::Combine { inputs, .. } => &inputs[1..],
+        _ => &[],
+    })
 }
 
 fn axis_name(axis: Axis) -> &'static str {

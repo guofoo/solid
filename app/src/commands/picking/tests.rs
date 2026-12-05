@@ -514,13 +514,16 @@ fn a_linear_direction_and_a_circular_axis_take_their_own_kind_of_edge() {
     let at = |point: [f64; 3]| PickedPart { body: hole, part: Part::Edge(mesh.edge_at(point).unwrap()), point, normal: [0.; 3] };
     let (rim, straight) = (at([28., 15., 0.]), at([50., 5., 0.]));
     let rim_name = mesh.edge_name_at(mesh.edge_at([28., 15., 0.]).unwrap() as usize, [28., 15., 0.]).unwrap().description;
+    let point = [0., 5., 0.];
+    let normal = [0., 1., 0.];
+    let flat = PickedPart { body: hole, part: Part::Face(mesh.face_at(point, normal).unwrap()), point, normal };
     let before = app.s.doc.to_json();
     for tool in [PatternTool::Linear, PatternTool::Circular] {
         app.command(&mut cx, Command::Pattern(tool));
         let (refused, accepted, reason) = if tool == PatternTool::Linear {
             (rim, straight, format!("{rim_name} is not a straight edge."))
         } else {
-            (straight, rim, String::new())
+            (flat, rim, String::new())
         };
         app.s.set_input_rows(vec![hole]);
         app.command(&mut cx, Command::Part(Some(refused), false));
