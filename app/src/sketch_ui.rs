@@ -445,7 +445,12 @@ impl App {
             }
             Effect::Trim(at, reach) => {
                 let answer = self.s.trim_at(at, reach);
-                format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+                // A refusal that already says what to click is not told twice.
+                if answer.trim_end_matches('.').ends_with("to trim") {
+                    answer
+                } else {
+                    format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+                }
             }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
