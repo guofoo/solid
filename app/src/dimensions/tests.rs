@@ -418,22 +418,18 @@ fn the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_comman
 }
 
 #[test]
-fn switching_to_move_or_rotate_drops_picked_faces_and_edges() {
+fn switching_to_move_rotate_or_measure_keeps_the_selected_face_and_edge() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let body = app.s.doc.add(ShapeKind::Box);
     app.s.set_input_rows(vec![body]);
+    app.s.set_input_parts([solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
+        .map(|part| PickedPart { body, part, point: [0.; 3], normal: [0., 1., 0.] }).to_vec());
     app.document_changed(&mut cx);
-    for tool in [Tool::Move, Tool::Rotate] {
-        app.s.set_input_parts([solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
-            .map(|part| PickedPart {
-                body,
-                part,
-                point: [0.; 3],
-                normal: [0., 1., 0.],
-            })
-            .to_vec());
+    let before = app.s.selected_value();
+    for tool in [Tool::Move, Tool::Rotate, Tool::Measure] {
         app.set_tool(&mut cx, tool);
-        assert!(app.s.inputs().parts().is_empty());
+        assert_eq!(app.s.selected_value(), before);
+        assert_eq!(app.s.properties_row(), Some((body, false)));
     }
 }
 
@@ -1333,7 +1329,7 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     s.set_input_rows(vec![body, id]);
     let revision = s.doc.revision();
     s.pending_extrusion = Some(crate::features::PendingExtrusion {
-        revision, input_rows: vec![body, id], mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
+        revision, pick_intent: s.pick_intent, mode: CombineMode::Cut, feature: crate::features::Feature::Cut,
         rollback: None, omitted: Default::default(),
     });
     let result = Err(solid_engine::BuildError::new("Invalid cut"));
@@ -1466,12 +1462,12 @@ fn a_point_to_line_dimension_names_the_point_and_actual_line_in_the_panel() {
 fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
     let (mut s, _) = rectangle();
     s.finish_sketch();
-    assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
-    assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
     let sketch = s.inputs().rows()[0];
-    *s.inputs_mut().rows_mut() = vec![s.doc.add(ShapeKind::Box)];
-    assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
-    assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+    for id in [sketch, s.doc.add(ShapeKind::Box)] {
+        s.set_input_rows(vec![id]);
+        assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
+        assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+    }
     s.set_input_rows(vec![sketch]);
     s.edit_sketch();
     let before = s.doc.to_json();

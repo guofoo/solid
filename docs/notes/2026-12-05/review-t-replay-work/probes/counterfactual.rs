@@ -1,0 +1,3 @@
+include!("replay_edges_helpers.inc");
+#[test]fn pivot(){for lab in ["before","after","after-unconfined"]{let file=if lab=="before"{"before"}else{"after"};let mut d=Document::open(&out().join(format!("independent-{file}.solid"))).unwrap();let s=1;let (a,b)=cv(&d,s,2).ends().unwrap();let freeze=d.sketch_constrain(s,Fix(a));if lab=="after-unconfined"{let h=d.sketch_geometry(s).unwrap().constraints.into_iter().find(|r|r.1==Horizontal(2)).unwrap().0;assert!(d.sketch_unconstrain(s,h));}let moveit=d.sketch_move_point(s,b,[17.,4.]);eprintln!("PIVOT {lab} fix={freeze:?} drag={moveit:?} start={:?} tip={:?}",pt(&d,s,a),pt(&d,s,b));}}
+

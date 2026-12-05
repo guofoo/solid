@@ -1,0 +1,10 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/centreline-editor.png","w":0,"sz":[1320,820],"capture_ms":15.953,"encode_ms":17.068,"capture_kind":"pixels","frame":19,"patch":0}
+
+#1cc static_text "Click a drawing curve to trim. Click the next piece to trim." 11,789 349x22
+#131 static_text "Under-constrained: 8 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,326 217x19
+#1cc static_text "Trimmed Line 1 between its end and Line 2. Every relation and dimension stays. Click the next piece to trim." 11,789 653x22
+#131 static_text "Under-constrained: 7 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,358 217x19
+{"ok":1}
+quit confirmed for 94864

@@ -136,8 +136,7 @@ fn a_line_picked_last_in_the_sketch_is_the_axis_and_a_stale_choice_is_refused() 
     s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(edge)];
     assert!(!s.blocks_in_sketch(Command::Sketch(SketchCommand::Feature(Feature::Revolve))));
     assert!(s.make_feature(Feature::Revolve).starts_with("Revolve needs an axis"));
-    assert!(s.editor.is_none() && s.revolve_waiting());
-    s.enter_editor(id, SketchTool::Pick, Vec::new());
+    assert!(s.editor.is_some() && s.revolve_waiting());
     s.editor.as_mut().unwrap().picked = vec![dimensions::Pick::Curve(edge), dimensions::Pick::Datum(SketchDatum::VerticalAxis)];
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert_eq!(build(&mut s), "Created Revolve 1 about Vertical axis");
@@ -172,7 +171,7 @@ fn revolve_first_waits_for_one_closed_sketch_then_asks_the_same_axis_question() 
     let body = app.s.doc.add(solid_model::ShapeKind::Box);
     let open = app.s.doc.add_sketch(Plane::Xy);
     let profile = knob(&mut app.s);
-    app.s.inputs_mut().rows_mut().clear();
+    app.s.set_input_rows(Vec::new());
     let before = app.s.doc.revision();
     let revolve = Command::Sketch(SketchCommand::Feature(Feature::Revolve));
     app.command(&mut cx, revolve);
@@ -191,6 +190,6 @@ fn revolve_first_waits_for_one_closed_sketch_then_asks_the_same_axis_question() 
     assert!(app.s.revolve_waiting());
     assert_eq!(app.s.doc.revision(), before);
     let (choices, prompt) = app.s.revolve_question(profile);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), prompt);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Picked: {}. {prompt}", app.s.doc.item(profile).unwrap().name));
     assert_eq!(app.s.revolve_ask.as_ref().unwrap().choices, choices);
 }

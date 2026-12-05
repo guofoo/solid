@@ -222,44 +222,8 @@ fn typed_for(caption: &str) -> &'static str {
 
 /// The entries of a row's list, as its list shows them; at most four, so that a list of screw
 /// sizes does not make the table a hundred rows longer.
-fn list_labels(app: &App, key: LiveId) -> Vec<String> {
-    let Some(id) = app.s.props_item else { return Vec::new() };
-    let Some((_, field, shown)) = app.s.shown_fields.iter().find(|(k, _, _)| *k == key) else { return Vec::new() };
-    let Some(kind) = field_choices::field_kind(&app.s.doc, id) else { return Vec::new() };
-    let Some(choices) = field_choices::Choices::for_field(kind, *field) else { return Vec::new() };
-    // Every End, depth rule, kind and Measure as; of a longer list (screw sizes, axes, planes),
-    // the first two that differ from what is shown.
-    use field_choices::Choices;
-    let whole = matches!(choices, Choices::End(_) | Choices::HoleDepth | Choices::HoleKind | Choices::AxisMeasure);
-    choices.labels(&app.s.doc, shown).into_iter().take(if whole { 5 } else { 3 }).collect()
-}
-
-/// Change the control as its widget does, leaving the focus in the typed row. Answers the
-/// value the control took, or None when the document refused it.
-fn change(app: &mut App, cx: &mut Cx, id: ItemId, control: Control) -> Option<String> {
-    let before = app.s.doc.to_json();
-    match control {
-        Control::List(key, n) => {
-            let label = list_labels(app, key).get(n)?.clone();
-            app.choose_field_value(cx, id, key, label.clone());
-            (app.s.doc.to_json() != before).then_some(label)
-        }
-        Control::Toggle(key) => {
-            let check = app.ui.check_box(cx, &[key]);
-            let value = !check.active(cx);
-            let actions = cx.capture_actions(|cx| cx.widget_action(check.widget_uid(), CheckBoxAction::Change(value)));
-            app.handle_actions(cx, &actions);
-            (app.s.doc.to_json() != before).then(|| value.to_string())
-        }
-        Control::OtherEnd => {
-            let button = app.ui.button(cx, ids!(cylinder_other_end));
-            let actions = cx.capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
-            app.handle_actions(cx, &actions);
-            round(app, cx);
-            (app.s.doc.to_json() != before).then(|| "the other end".to_owned())
-        }
-    }
-}
+mod controls;
+use controls::{change, list_labels};
 
 enum Outcome {
     /// The control's value, which stands in the file, and whether the typed value was taken.
@@ -300,7 +264,7 @@ impl Bench {
             round(app, cx);
         }
         // A draft left by a refused control is not carried into the next run.
-        app.pick(cx, None, false);
+        app.command(cx, Command::Pick(None, false));
         app.refresh_panels(cx);
         app.s.doc.to_json() == self.base
     }

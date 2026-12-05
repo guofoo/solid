@@ -1,0 +1,81 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4.52s
+     Running tests/sketch_more.rs (target/release/build/solid-model/8568a2cc66e24ae2/out/sketch_more-8568a2cc66e24ae2)
+
+running 35 tests
+test mirroring_a_semicircle_about_its_diameter_closes_it ... ok
+test mirror_about_a_drawing_line_follows_the_seed_and_preserves_the_axis ... ok
+test a_mirrored_half_chain_shares_its_axis_endpoints_and_flips_its_arc ... ok
+test a_corner_angle_follows_the_short_piece_when_a_long_side_is_split ... ok
+test editable_patterns::a_fixed_copy_keeps_its_position_when_count_changes_and_refuses_a_move ... ok
+test a_circle_field_edit_propagates_its_full_size_through_mirror_and_offset ... ok
+test midpoint_on_a_sloped_line_works_in_a_regular_sketch_and_rejects_a_round ... ok
+test editable_patterns::a_legacy_row_reopens_with_the_same_links_and_geometry ... ok
+test editable_patterns::point_rows_and_mixed_rings_keep_points_separate_from_curve_centres_and_guides ... ok
+test diameter_is_a_driver_and_a_legacy_radius_stays_a_radius ... ok
+test editable_patterns::a_line_directed_grid_keeps_the_perpendicular_step_when_its_direction_moves ... ok
+test centre_rectangle_preserves_its_centre_on_width_height_and_field_edits ... ok
+test a_row_spacing_too_small_to_tell_the_copies_apart_is_refused_like_zero ... ok
+test editable_patterns::editing_a_ring_keeps_the_origin_anchor_used_by_a_second_ring ... ok
+test offset_accepts_a_slot_and_an_open_arc_and_refuses_a_collapsed_arc ... ok
+test editable_patterns::a_saved_grid_grows_and_shrinks_with_stable_copy_and_cap_ids ... ok
+test editable_patterns::a_ring_count_changes_across_even_and_odd_counts_and_keeps_surviving_copies ... ok
+test offset_rounds_share_a_centre_and_keep_their_signed_gap_after_resizing ... ok
+test offset_polygons_and_open_chains_keep_mitres_and_square_ends ... ok
+test pattern_direction::rows_directed_by_their_own_seed_side_keep_the_corner_angle_at_both_ends ... ok
+test sketch_more_on_a_reference_plane_writes_the_lowest_sufficient_file_version ... ok
+test split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest ... ok
+test pattern_direction::a_row_follows_an_obtuse_turn_of_its_driving_angle_in_one_edit ... ok
+test sweep_uses_the_drawn_rail_even_beside_construction_guides_after_reopen ... ok
+test pattern_direction::five_ring_instances_keep_their_signed_angles_after_a_fourfold_seed_edit ... ok
+test trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines ... ok
+test trimming_a_line_welds_independently_drawn_endpoints_at_the_boundary ... ok
+test two_mirrors_produce_four_bosses_that_follow_a_move_and_diameter_edit ... ok
+test row_directions_and_even_and_odd_rings_use_the_picked_geometry ... ok
+test trim_two_intersecting_circles_into_one_extrudable_outline ... ok
+test pattern_direction::an_older_row_keeps_its_saved_side_after_a_large_turn ... ok
+test trim_builds_the_keyhole_in_either_order_and_preserves_the_larger_piece ... ok
+test pattern_direction::row_instances_keep_their_signed_spacing_when_the_picked_line_turns_through_vertical ... ok
+test a_trimmed_side_keeps_its_named_face_on_the_longer_survivor ... ok
+test patterned_slots_share_each_instances_ends_and_follow_the_seed ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 15 tests
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test review_t::the_cutter_stays_one_curve_with_its_length_and_relations ... ok
+test review_t::a_coincident_welded_by_the_cut_is_named_for_what_happened ... ok
+test review_t::the_receipt_names_a_row_or_ring_the_cut_ends ... ok
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes ... FAILED
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... ok
+test review_t::a_centreline_cuts_and_is_not_cut ... ok
+test review_t::a_tangent_at_a_point_is_saved_under_its_own_file_version ... ok
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... ok
+test review_t::a_later_cut_takes_nothing_from_a_surviving_piece ... ok
+test review_t::a_relation_beyond_a_curve_makes_no_meeting_and_one_on_it_does ... ok
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... ok
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... ok
+
+failures:
+
+---- review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes stdout ----
+
+thread 'review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes' (18768158) panicked at crates/model/tests/trim_meetings/review_t.rs:122:5:
+assertion `left == right` failed
+  left: "Trimmed Arc 1 between Line 1 and its end. Removed Point on: Point 4, Arc 1 (support lost)."
+ right: "Trimmed Arc 1 between Line 1 and its end. Every relation and dimension stays."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`
+error: 1 target failed:
+    `-p solid-model --test trim_meetings`

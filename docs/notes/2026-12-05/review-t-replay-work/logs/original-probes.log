@@ -1,0 +1,346 @@
+   Compiling makepad-micro-proc-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_proc_macro)
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/thread_local)
+   Compiling bytemuck v1.25.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/bytemuck)
+   Compiling relax-session v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/session)
+   Compiling relax-lex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/lex)
+   Compiling relax-base v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/base)
+   Compiling relax-api-macro-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/macro_impl)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-live-id-macros-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id/id_macros_impl)
+   Compiling makepad-micro-serde-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde/derive_impl)
+   Compiling makepad-live-id-macros v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id/id_macros)
+   Compiling makepad-micro-serde-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde/derive)
+   Compiling relax-api-macro v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api/macro)
+   Compiling makepad-script-derive-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/derive_impl)
+   Compiling relax-backend v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/backend)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax_api)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/live_id)
+   Compiling makepad-cpu-budget v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/cpu_budget)
+   Compiling relax-attr v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/relax/attr)
+   Compiling makepad-stack-budget v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/stack_budget)
+   Compiling makepad-script-derive v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/derive)
+   Compiling makepad-micro-serde v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/micro_serde)
+   Compiling makepad-csg-math v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_math)
+   Compiling makepad-shader v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/shader)
+   Compiling makepad-csg-mesh v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_mesh)
+   Compiling makepad-html v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/html)
+   Compiling makepad-error-log v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/error_log)
+   Compiling makepad-key-code v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/key_code)
+   Compiling makepad-math v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/math)
+   Compiling makepad-regex v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/regex)
+   Compiling ttf-parser v0.24.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/ttf-parser)
+   Compiling makepad-core-util v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/core_util)
+   Compiling makepad-script v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script)
+   Compiling makepad-objc-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/objc-sys)
+   Compiling simd-adler32 v0.3.9 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/simd-adler32)
+   Compiling makepad-zune-inflate v0.2.54 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-inflate)
+   Compiling makepad-apple-sys v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/apple_sys)
+   Compiling makepad-csg-exact v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_exact)
+   Compiling byteorder v1.5.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/byteorder)
+   Compiling makepad-base64 v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/base64)
+   Compiling unicode-script v0.5.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-script)
+   Compiling unicode-properties v0.1.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-properties)
+   Compiling unicode-ccc v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-ccc)
+   Compiling makepad-script-compute v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/compute)
+   Compiling unicode-bidi-mirroring v0.3.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/unicode/unicode-bidi-mirroring)
+   Compiling smallvec v1.15.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/smallvec)
+   Compiling bitflags v2.10.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/bitflags)
+   Compiling makepad-civil-time v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/civil_time)
+   Compiling makepad-zune-core v0.5.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-core)
+   Compiling makepad-fast-inflate v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/fast_inflate)
+   Compiling makepad-script-compute-sched v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/script/compute_sched)
+   Compiling makepad-zune-png v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/zune/zune-png)
+   Compiling makepad-network v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/network)
+   Compiling rustybuzz v0.18.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/rustybuzz)
+   Compiling makepad-csg-boolean v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_boolean)
+   Compiling fxhash v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/fxhash)
+   Compiling makepad-toml-parser v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/toml_parser)
+   Compiling sdfer v0.2.1 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/sdfer)
+   Compiling makepad-strict-json v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/strict_json)
+   Compiling makepad-shared-bytes v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/shared_bytes)
+   Compiling ab_glyph_rasterizer v0.1.8 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/ab_glyph_rasterizer)
+   Compiling makepad-font-core v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/font_core)
+   Compiling makepad-remote v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/remote)
+   Compiling makepad-csg-cad v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_cad)
+   Compiling makepad-csg-sdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_sdf)
+   Compiling makepad-csg-primitives v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_primitives)
+   Compiling makepad-a11y v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/a11y)
+   Compiling makepad-lock-free v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/lock_free)
+   Compiling makepad-gpu-trace v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/gpu_trace)
+   Compiling makepad-csg-graph v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/csg/csg_graph)
+   Compiling makepad-jobs v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/libs/jobs)
+   Compiling makepad-hal v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mp/makepad/platform/hal)
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/vendor/csg_brep)
+   Compiling solid-worker v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/worker)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_side.rs:1:40
+  |
+1 | use solid_model::{Document,Kind,ItemId,DrawRelation,SketchDatum,SketchRowDirection,LooseCurve,SketchPoint::At};
+  |                                        ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `ItemId`
+ --> crates/model/tests/replay_extra.rs:1:57
+  |
+1 | use solid_model::{Document,Shape,ShapeKind,DrawRelation,ItemId};
+  |                                                         ^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Curve`
+ --> crates/model/tests/replay_extra.rs:2:73
+  |
+2 | use solid_engine::{Constraint::*,Engine,MeshEngine,ProjectedCurve,Plane,Curve,Outline,Segment,P2,DisplayWorker,Job};
+  |                                                                         ^^^^^
+
+warning: `solid-model` (test "replay_side") generated 1 warning (run `cargo fix --test "replay_side" -p solid-model` to apply 1 suggestion)
+warning: `solid-model` (test "replay_extra") generated 2 warnings (run `cargo fix --test "replay_extra" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 35s
+     Running tests/replay_close_saved_lever.rs (target/release/build/solid-model/3459c26528b6aa55/out/replay_close_saved_lever-3459c26528b6aa55)
+
+running 1 test
+test add_the_two_missing_coincidences_by_hand ... Coincident 7 10 Ok(23) remaining distance 0.0000000019664566006887184 freedom 2 redundant [13, 15, 19]
+Coincident 9 11 Ok(24) remaining distance 0.0000000019684282835526487 freedom 2 redundant [13, 15, 19, 21]
+extrude after manual coincidences None
+Coincident 9 11 Ok(23) remaining distance 0.0000000019683396917316794 freedom 2 redundant [13, 15, 21]
+Coincident 7 10 Ok(24) remaining distance 0.0000000019669292641955237 freedom 2 redundant [13, 15, 19, 21]
+extrude after manual coincidences None
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_coarc_edit.rs (target/release/build/solid-model/365324801762093a/out/replay_coarc_edit-365324801762093a)
+
+running 1 test
+test restore_the_only_tangent ... 7 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+WITHOUT TANGENT 8 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+manual Tango Ok(2)
+7 freedoms, redundant [], points [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [-10.0, 0.0]), (4, [-1.7763568394002505e-15, -2.744643054908347e-15]), (5, [2.744643054908347e-15, -1.7763568394002505e-15])], radii [(1, 10.000000000000002), (2, 10.000000000000002)]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_extra.rs (target/release/build/solid-model/ccf56dd818d54c19/out/replay_extra-ccf56dd818d54c19)
+
+running 5 tests
+test converted_and_attached ... REFERENCE RECEIPT Use Release Reference before trimming a converted edge.
+ATTACHED Trimmed Line 3 between Line 1 and its end. Every relation and dimension stays.
+STATE Some((5, [])) points [(1, [-40.0, 30.0]), (2, [40.0, 30.0]), (3, [-35.0, 34.0]), (4, [-24.0, 12.0]), (6, [-24.0, 30.0])] constraints [(1, PointOn(6, 1))]
+MOVED end [-24.0, 36.0] shared part point [-40.0, 36.0]
+ok
+test fixed_cutter_points ... STATE Some((0, [])) points [(1, [0.0, 0.0]), (2, [0.0, 10.0]), (3, [5.0, 13.0]), (4, [0.0, -10.0]), (5, [5.0, -13.0])] constraints [(1, Fix(1)), (2, Diameter(1, 20.0)), (3, Fix(2)), (4, Fix(3)), (5, Fix(4)), (6, Fix(5))]
+FIXED Ok("Trimmed Circle 1 between Line 2 and Line 1. Every relation and dimension stays.")
+STATE Some((0, [])) points [(1, [0.0, 0.0]), (2, [0.0, 10.0]), (3, [5.0, 13.0]), (4, [0.0, -10.0]), (5, [5.0, -13.0])] constraints [(1, Fix(1)), (2, Diameter(1, 20.0)), (3, Fix(2)), (4, Fix(3)), (5, Fix(4)), (6, Fix(5))]
+ok
+test later_tangency_at_geometric_touch ... GEOMETRIC Ok("Trimmed Circle 1 between Line 2 and Line 1. Every relation and dimension stays.")
+STATE Some((11, [])) points [(1, [0.0, 0.0]), (2, [-15.0, 10.0]), (3, [15.0, 10.0]), (4, [-15.0, -10.0]), (5, [15.0, -10.0]), (6, [0.0, -10.0]), (7, [0.0, 10.0])] constraints [(1, PointOn(6, 3)), (2, PointOn(7, 2))]
+NEW TANGENT Err("The relation is redundant. The sketch already holds it.")
+STATE Some((11, [])) points [(1, [0.0, 0.0]), (2, [-15.0, 10.0]), (3, [15.0, 10.0]), (4, [-15.0, -10.0]), (5, [15.0, -10.0]), (6, [0.0, -10.0]), (7, [0.0, 10.0])] constraints [(1, PointOn(6, 3)), (2, PointOn(7, 2))]
+ok
+test trim_during_the_final_display_build ... 
+thread 'trim_during_the_final_display_build' (18712094) panicked at crates/model/tests/replay_extra.rs:44:119:
+called `Result::unwrap()` on an `Err` value: "Could not open \"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/inputs/crates/model/tests/fixtures/by-hand-5/cap.solid\". No such file or directory (os error 2)."
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test weld_receipt ... STATE Some((10, [])) points [(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [0.0, 5.0]), (5, [0.0, 0.0]), (6, [3.0, 5.0])] constraints [(1, Coincident(3, 5))]
+WELD Ok("Trimmed Line 1 between its end and Line 2 and Line 3. Removed Coincident: Point 3, Point 5 (Point 5 and Point 3 met where the cut is and are now one point).")
+STATE Some((8, [])) points [(2, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [0.0, 5.0]), (6, [3.0, 5.0])] constraints []
+ok
+
+failures:
+
+failures:
+    trim_during_the_final_display_build
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+error: test failed, to rerun pass `-p solid-model --test replay_extra`
+     Running tests/replay_redundancy.rs (target/release/build/solid-model/fcc452093c6341b9/out/replay_redundancy-fcc452093c6341b9)
+
+running 1 test
+test check_the_claim_against_readding_by_hand ... diagnostics Some((0, []))
+change to 22 Err("Refused: the constraints cannot all hold. Conflicts with Diameter 1 = 22 mm, Fix: Point 2, Fix: Point 4.")
+diagnostics Some((0, []))
+restore original diameter by hand Err("The driving dimension is redundant.")
+diagnostics Some((0, []))
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_side.rs (target/release/build/solid-model/4661a977d518287c/out/replay_side-4661a977d518287c)
+
+running 9 tests
+test copies_and_sources ... CASE mirror-source Ok("Trimmed Circle 1 between Line 2 and Line 2. Every relation and dimension stays.")
+AFTER mirror-source state=Some((6, [])) curves=[(1, Arc { center: 1, start: 8, end: 7, clockwise: false }), (2, Line { a: 2, b: 3 }), (3, Circle { center: 4, radius: 4.0 }), (4, Line { a: 5, b: 6 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3)), (6, PointOn(7, 4)), (7, PointOn(8, 4))] points=[(1, [15.0, 0.0]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [18.2, -4.2]), (6, [18.2, 4.2]), (7, [18.2, -2.400000000000001]), (8, [18.2, 2.400000000000001])]
+REOPEN mirror-source: Ok((true, [], Some((6, []))))
+COPY mirror-source editable false -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Arc { center: 1, start: 8, end: 7, clockwise: false }), (2, Line { a: 2, b: 3 }), (3, Circle { center: 4, radius: 5.0 }), (4, Line { a: 5, b: 6 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3)), (6, PointOn(7, 4)), (7, PointOn(8, 4))] points=[(1, [15.000000000000002, -7.893303268943881e-23]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [18.2, -4.2]), (6, [18.2, 4.2]), (7, [18.2, -3.841874542459718]), (8, [18.2, 3.841874542459718])]
+CASE mirror-copy Ok("Trimmed Circle 2 between Line 2 and Line 2. Every relation and dimension stays.")
+AFTER mirror-copy state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Line { a: 2, b: 3 }), (3, Arc { center: 4, start: 8, end: 7, clockwise: false }), (4, Line { a: 5, b: 6 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3)), (6, PointOn(7, 4)), (7, PointOn(8, 4))] points=[(1, [15.0, 0.0]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.0, 0.0]), (5, [-11.8, -4.2]), (6, [-11.8, 4.2]), (7, [-11.8, -2.400000000000001]), (8, [-11.8, 2.400000000000001])]
+REOPEN mirror-copy: Ok((true, [], Some((6, []))))
+COPY mirror-copy editable false -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 4.9999999999992575 }), (2, Line { a: 2, b: 3 }), (3, Arc { center: 4, start: 8, end: 7, clockwise: false }), (4, Line { a: 5, b: 6 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Fix(3)), (4, Symmetric(1, 4, 2)), (5, Equal(1, 3)), (6, PointOn(7, 4)), (7, PointOn(8, 4))] points=[(1, [15.799999999998027, -9.965284888619221e-17]), (2, [0.0, -1.0]), (3, [0.0, 1.0]), (4, [-15.79999999999925, -9.96556976686392e-17]), (5, [-11.8, -4.2]), (6, [-11.8, 4.2]), (7, [-11.799999999999516, -2.99999999999778]), (8, [-11.799999999999516, 2.99999999999778])]
+CASE row-source Ok("Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays. Sketch Row 1 is no longer a row that can be edited: its curves keep their equal sizes and spacing.")
+AFTER row-source state=Some((6, [])) curves=[(1, Arc { center: 1, start: 7, end: 6, clockwise: false }), (2, Circle { center: 2, radius: 4.0 }), (3, Circle { center: 3, radius: 4.0 }), (4, Line { a: 4, b: 5 })] relations=[(1, Diameter(1, 8.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3)), (8, PointOn(6, 4)), (9, PointOn(7, 4))] points=[(1, [15.0, 0.0]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [18.2, -4.2]), (5, [18.2, 4.2]), (6, [18.2, -2.400000000000001]), (7, [18.2, 2.400000000000001])]
+REOPEN row-source: Ok((true, [], Some((6, []))))
+COPY row-source editable true -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Arc { center: 1, start: 7, end: 6, clockwise: false }), (2, Circle { center: 2, radius: 5.0 }), (3, Circle { center: 3, radius: 5.0 }), (4, Line { a: 4, b: 5 })] relations=[(1, Diameter(1, 10.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3)), (8, PointOn(6, 4)), (9, PointOn(7, 4))] points=[(1, [15.000000000000002, -1.2989396287143664e-23]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [18.2, -4.2]), (5, [18.2, 4.2]), (6, [18.2, -3.841874542459717]), (7, [18.2, 3.8418745424597174])]
+CASE row-copy Ok("Trimmed Circle 2 between Line 1 and Line 1. Every relation and dimension stays. Sketch Row 1 is no longer a row that can be edited: its curves keep their equal sizes and spacing.")
+AFTER row-copy state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Arc { center: 2, start: 7, end: 6, clockwise: false }), (3, Circle { center: 3, radius: 4.0 }), (4, Line { a: 4, b: 5 })] relations=[(1, Diameter(1, 8.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3)), (8, PointOn(6, 4)), (9, PointOn(7, 4))] points=[(1, [15.0, 0.0]), (2, [35.0, 0.0]), (3, [55.0, 0.0]), (4, [38.2, -4.2]), (5, [38.2, 4.2]), (6, [38.2, -2.3999999999999964]), (7, [38.2, 2.3999999999999964])]
+REOPEN row-copy: Ok((true, [], Some((6, []))))
+COPY row-copy editable true -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 5.0 }), (2, Arc { center: 2, start: 7, end: 6, clockwise: false }), (3, Circle { center: 3, radius: 5.0 }), (4, Line { a: 4, b: 5 })] relations=[(1, Diameter(1, 10.0)), (2, TranslationX(1, 2, 20.0)), (3, TranslationY(1, 2, 0.0)), (4, Equal(1, 2)), (5, TranslationX(1, 3, 40.0)), (6, TranslationY(1, 3, 0.0)), (7, Equal(1, 3)), (8, PointOn(6, 4)), (9, PointOn(7, 4))] points=[(1, [14.999999999999996, -3.984848755515587e-25]), (2, [35.0, 1.9149901970716271e-22]), (3, [55.0, 0.0]), (4, [38.2, -4.2]), (5, [38.2, 4.2]), (6, [38.2, -3.8418745424597094]), (7, [38.2, 3.8418745424597094])]
+CASE ring-source Ok("Trimmed Circle 1 between Line 4 and Line 4. Every relation and dimension stays. Sketch Ring 1 is no longer a ring that can be edited: its curves keep their equal sizes and spacing.")
+AFTER ring-source state=Some((6, [])) curves=[(1, Arc { center: 1, start: 9, end: 8, clockwise: false }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Circle { center: 4, radius: 4.0 }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 4.0 }), (7, Line { a: 6, b: 7 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6)), (10, PointOn(8, 7)), (11, PointOn(9, 7))] points=[(1, [15.0, 0.0]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [18.2, -4.2]), (7, [18.2, 4.2]), (8, [18.2, -2.400000000000001]), (9, [18.2, 2.400000000000001])]
+REOPEN ring-source: Ok((true, [], Some((6, []))))
+COPY ring-source editable true -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Arc { center: 1, start: 9, end: 8, clockwise: false }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Circle { center: 4, radius: 5.0 }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 5.0 }), (7, Line { a: 6, b: 7 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6)), (10, PointOn(8, 7)), (11, PointOn(9, 7))] points=[(1, [15.0, -8.510766825444924e-16]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [18.2, -4.2]), (7, [18.2, 4.2]), (8, [18.2, -3.841874542459716]), (9, [18.2, 3.841874542459714])]
+CASE ring-copy Ok("Trimmed Circle 2 between Line 4 and Line 4. Every relation and dimension stays. Sketch Ring 1 is no longer a ring that can be edited: its curves keep their equal sizes and spacing.")
+AFTER ring-copy state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 4, start: 9, end: 8, clockwise: false }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 4.0 }), (7, Line { a: 6, b: 7 })] relations=[(1, Diameter(1, 8.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6)), (10, PointOn(8, 7)), (11, PointOn(9, 7))] points=[(1, [15.0, 0.0]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999997, 12.99038105676658]), (5, [-7.500000000000007, -12.990381056766577]), (6, [-4.299999999999997, 8.79038105676658]), (7, [-4.299999999999997, 17.19038105676658]), (8, [-4.299999999999997, 10.59038105676658]), (9, [-4.299999999999997, 15.39038105676658])]
+REOPEN ring-copy: Ok((true, [], Some((6, []))))
+COPY ring-copy editable true -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 5.0 }), (2, Line { a: 3, b: 1 }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 4, start: 9, end: 8, clockwise: false }), (5, Line { a: 3, b: 5 }), (6, Circle { center: 5, radius: 5.0 }), (7, Line { a: 6, b: 7 })] relations=[(1, Diameter(1, 10.0)), (2, Fix(2)), (3, Coincident(3, 2)), (4, Equal(2, 3)), (5, Angle(2, 3, 119.99999999999999)), (6, Equal(1, 4)), (7, Equal(2, 5)), (8, Angle(2, 5, 120.00000000000003)), (9, Equal(1, 6)), (10, PointOn(8, 7)), (11, PointOn(9, 7))] points=[(1, [15.0, 5.320371701590687e-16]), (2, [0.0, 0.0]), (3, [0.0, 0.0]), (4, [-7.499999999999996, 12.990381056766582]), (5, [-7.500000000000007, -12.990381056766577]), (6, [-4.299999999999997, 8.79038105676658]), (7, [-4.299999999999997, 17.19038105676658]), (8, [-4.299999999999997, 9.148506514306867]), (9, [-4.299999999999997, 16.832255599226297])]
+CASE offset-source Ok("Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays.")
+AFTER offset-source state=Some((6, [])) curves=[(1, Arc { center: 1, start: 5, end: 4, clockwise: false }), (2, Circle { center: 1, radius: 7.0 }), (3, Line { a: 2, b: 3 })] relations=[(1, Diameter(1, 8.0)), (2, OffsetRadius(1, 2, 3.0)), (3, PointOn(4, 3)), (4, PointOn(5, 3))] points=[(1, [15.0, 0.0]), (2, [18.2, -4.2]), (3, [18.2, 4.2]), (4, [18.2, -2.400000000000001]), (5, [18.2, 2.400000000000001])]
+REOPEN offset-source: Ok((true, [], Some((6, []))))
+COPY offset-source editable false -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Arc { center: 1, start: 5, end: 4, clockwise: false }), (2, Circle { center: 1, radius: 8.0 }), (3, Line { a: 2, b: 3 })] relations=[(1, Diameter(1, 10.0)), (2, OffsetRadius(1, 2, 3.0)), (3, PointOn(4, 3)), (4, PointOn(5, 3))] points=[(1, [14.023693905696051, 7.15346982518927e-17]), (2, [18.2, -4.2]), (3, [18.2, 4.2]), (4, [18.2, -2.749266703446523]), (5, [18.2, 2.749266703446523])]
+CASE offset-copy Ok("Trimmed Circle 2 between Line 1 and Line 1. Every relation and dimension stays.")
+AFTER offset-copy state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 4.0 }), (2, Arc { center: 1, start: 5, end: 4, clockwise: false }), (3, Line { a: 2, b: 3 })] relations=[(1, Diameter(1, 8.0)), (2, OffsetRadius(1, 2, 3.0)), (3, PointOn(4, 3)), (4, PointOn(5, 3))] points=[(1, [15.0, 0.0]), (2, [20.6, -7.3500000000000005]), (3, [20.6, 7.3500000000000005]), (4, [20.6, -4.1999999999999975]), (5, [20.6, 4.1999999999999975])]
+REOPEN offset-copy: Ok((true, [], Some((6, []))))
+COPY offset-copy editable false -> false, resized Ok(()), state=Some((6, [])) curves=[(1, Circle { center: 1, radius: 5.000000000000002 }), (2, Arc { center: 1, start: 5, end: 4, clockwise: false }), (3, Line { a: 2, b: 3 })] relations=[(1, Diameter(1, 10.0)), (2, OffsetRadius(1, 2, 3.0)), (3, PointOn(4, 3)), (4, PointOn(5, 3))] points=[(1, [13.791182187756945, -6.384510632233629e-16]), (2, [20.6, -7.3500000000000005]), (3, [20.6, 7.3500000000000005]), (4, [20.6, -4.1999999999999975]), (5, [20.6, 4.1999999999999975])]
+ok
+test dimensions ... ADD Length(1, 20.0) Ok(1)
+ADD Distance(3, 1, 8.0) Ok(2)
+ADD Distance(3, 2, 21.540659228538015) Ok(3)
+ADD Midpoint(4, 1) Ok(4)
+CASE four-dimensions Ok("Trimmed Line 1 between its end and Line 2. Removed Length 1 = 20 mm (the length of Line 1, which was cut); Distance 1 = 8 mm (it named a point the trim removed); Midpoint: Point 4, Line 1 (the midpoint of Line 1, which was cut).")
+AFTER four-dimensions state=Some((10, [])) curves=[(1, Line { a: 7, b: 2 }), (2, Line { a: 5, b: 6 })] relations=[(3, Distance(3, 2, 21.540659228538015)), (5, PointOn(7, 2))] points=[(2, [20.0, 0.0]), (3, [0.0, 8.0]), (4, [10.0, 0.0]), (5, [4.0, -4.0]), (6, [4.0, 5.0]), (7, [4.0, 0.0])]
+REOPEN four-dimensions: Ok((true, [], Some((10, []))))
+CASE diameter Ok("Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays.")
+AFTER diameter state=Some((6, [])) curves=[(1, Arc { center: 1, start: 5, end: 4, clockwise: false }), (2, Line { a: 2, b: 3 })] relations=[(1, Diameter(1, 20.0)), (2, PointOn(4, 2)), (3, PointOn(5, 2))] points=[(1, [0.0, 0.0]), (2, [6.0, -20.0]), (3, [6.0, 20.0]), (4, [6.0, -8.0]), (5, [6.0, 8.0])]
+REOPEN diameter: Ok((true, [], Some((6, []))))
+ok
+test extended_line_and_guides ... CASE disjoint-extended-target Err("Line 1 meets no other curve, so Trim has no place to cut it.")
+AFTER disjoint-extended-target state=Some((7, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[(1, PointOn(3, 1))] points=[(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [20.0, 0.0]), (4, [20.0, 8.0])]
+REOPEN disjoint-extended-target: Ok((true, [], Some((7, []))))
+CASE disjoint-extended-cutter Err("Line 2 meets no other curve, so Trim has no place to cut it.")
+AFTER disjoint-extended-cutter state=Some((7, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[(1, PointOn(3, 1))] points=[(1, [0.0, 0.0]), (2, [10.0, 0.0]), (3, [20.0, 0.0]), (4, [20.0, 8.0])]
+REOPEN disjoint-extended-cutter: Ok((true, [], Some((7, []))))
+CASE trim-centreline Err("Line 2 is construction geometry: it marks where Trim cuts and is not cut itself. Click a drawing curve to trim.")
+AFTER trim-centreline state=Some((8, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[] points=[(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, -10.0]), (4, [0.0, 10.0])]
+REOPEN trim-centreline: Ok((true, [], Some((8, []))))
+CASE cut-by-centreline Ok("Trimmed Line 1 between Line 2 and its end. Every relation and dimension stays.")
+AFTER cut-by-centreline state=Some((7, [])) curves=[(1, Line { a: 1, b: 5 }), (2, Line { a: 3, b: 4 })] relations=[(1, PointOn(5, 2))] points=[(1, [-10.0, 0.0]), (3, [0.0, -10.0]), (4, [0.0, 10.0]), (5, [0.0, 0.0])]
+REOPEN cut-by-centreline: Ok((true, [], Some((7, []))))
+ok
+test later_loss_of_straightness ... CASE split-oblique Ok("Trimmed Line 1 between Line 2 and Line 3. Every relation and dimension stays.")
+AFTER split-oblique state=Some((12, [])) curves=[(1, Line { a: 8, b: 2 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 1, b: 7 })] relations=[(1, PointOn(7, 2)), (2, PointOn(8, 3)), (3, PointOn(1, 1)), (4, PointOn(7, 1))] points=[(1, [0.0, 0.0]), (2, [40.0, 20.0]), (3, [10.0, -10.0]), (4, [10.0, 20.0]), (5, [20.0, -10.0]), (6, [20.0, 30.0]), (7, [10.0, 5.0]), (8, [20.0, 10.0])]
+REOPEN split-oblique: Ok((true, [], Some((12, []))))
+CASE remove-identity-line Ok("Trimmed Line 1 between Line 3 and Line 5. Removed Point on: Point 8, Line 3 (it named the piece the trim removed); Point on: Point 1, Line 1 (Line 1 went whole, and Line 4 holds what was true of both); Point on: Point 7, Line 1 (Line 1 went whole, and Line 4 holds what was true of both).")
+AFTER remove-identity-line state=Some((15, [])) curves=[(2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 }), (4, Line { a: 1, b: 7 }), (5, Line { a: 2, b: 10 })] relations=[(1, PointOn(7, 2))] points=[(1, [0.0, 0.0]), (2, [40.0, 20.0]), (3, [10.0, -10.0]), (4, [10.0, 20.0]), (5, [20.0, -10.0]), (6, [20.0, 30.0]), (7, [10.0, 5.0]), (10, [40.0, 30.0])]
+REOPEN remove-identity-line: Ok((true, [], Some((15, []))))
+forward cutter names 2 3
+ok
+test lost_cutter_length ... CASE untouched-cutter-length Ok("Trimmed Line 1 between its end and Line 2. Every relation and dimension stays.")
+AFTER untouched-cutter-length state=Some((6, [])) curves=[(1, Line { a: 5, b: 2 }), (2, Line { a: 3, b: 4 })] relations=[(1, Length(2, 10.0)), (2, PointOn(5, 2))] points=[(2, [20.0, 0.0]), (3, [5.0, -4.0]), (4, [5.0, 6.0]), (5, [5.0, 0.0])]
+REOPEN untouched-cutter-length: Ok((true, [], Some((6, []))))
+ok
+test manual_and_drag ... DRAG 1 Ok(()) delta=[0.0, 0.0]
+DRAG 2 Ok(()) delta=[0.0, 0.0]
+DRAG 3 Ok(()) delta=[0.0, 0.0]
+DRAG 4 Ok(()) delta=[0.0, 0.0]
+DRAG 5 Ok(()) delta=[0.0, 0.0]
+DRAG 6 Ok(()) delta=[0.0, 0.0]
+DRAG 7 Ok(()) delta=[0.0, 0.0]
+DRAG 8 Ok(()) delta=[0.0, 0.0]
+DRAG 9 Ok(()) delta=[0.0, 0.0]
+MANUAL Tangent(4, 1) Err("The relation is redundant. The sketch already holds it.")
+MANUAL PointOn(6, 1) Err("The relation is redundant. The sketch already holds it.")
+MANUAL Coincident(6, 6) Err("The relation is redundant. The sketch already holds it.")
+minus tangent state=Some((1, [])) curves=[(1, Arc { center: 1, start: 6, end: 8, clockwise: false }), (2, Arc { center: 3, start: 9, end: 7, clockwise: false }), (3, Line { a: 4, b: 5 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 8, b: 9 })] relations=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 30.0)), (4, Diameter(2, 20.0)), (5, Fix(4)), (6, Fix(5)), (7, PointOn(3, 3)), (13, Tangent(4, 2)), (14, Tangent(5, 1)), (15, Tangent(5, 2)), (16, Distance(1, 3, 80.0))] points=[(1, [9.867116973878926e-13, -7.627948913579695e-21]), (2, [0.0, 0.0]), (3, [80.00000000000428, 4.068441723573311e-16]), (4, [-1.0, 0.0]), (5, [1.0, 0.0]), (6, [0.9374999999989336, 14.970674458760827]), (7, [80.62500000000489, 9.980449639175001]), (8, [0.9374999999989343, -14.970674458760827]), (9, [80.62500000000489, -9.980449639175001])]
+manual restore Ok(17)
+restored state=Some((0, [])) curves=[(1, Arc { center: 1, start: 6, end: 8, clockwise: false }), (2, Arc { center: 3, start: 9, end: 7, clockwise: false }), (3, Line { a: 4, b: 5 }), (4, Line { a: 7, b: 6 }), (5, Line { a: 8, b: 9 })] relations=[(1, Fix(2)), (2, Coincident(1, 2)), (3, Diameter(1, 30.0)), (4, Diameter(2, 20.0)), (5, Fix(4)), (6, Fix(5)), (7, PointOn(3, 3)), (13, Tangent(4, 2)), (14, Tangent(5, 1)), (15, Tangent(5, 2)), (16, Distance(1, 3, 80.0)), (17, Tangent(4, 1))] points=[(1, [9.867116973878926e-13, -7.627948913579695e-21]), (2, [0.0, 0.0]), (3, [80.00000000000428, 4.068441723573311e-16]), (4, [-1.0, 0.0]), (5, [1.0, 0.0]), (6, [0.9374999999989336, 14.970674458760827]), (7, [80.62500000000489, 9.980449639175001]), (8, [0.9374999999989343, -14.970674458760827]), (9, [80.62500000000489, -9.980449639175001])]
+ok
+test meetings ... CASE arc-innerfalse-relatedfalse Ok("Trimmed Arc 1 between Arc 2 and its end. Every relation and dimension stays.")
+AFTER arc-innerfalse-relatedfalse state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 7, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, PointOn(7, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [13.705904774487395, 4.8296291314453415]), (5, [13.705904774487397, -4.8296291314453415]), (6, [15.0, -8.881784197001252e-16]), (7, [10.0, -5.921189464667501e-16])]
+REOPEN arc-innerfalse-relatedfalse: Ok((true, [], Some((9, []))))
+CASE arc-innerfalse-relatedtrue Ok("Trimmed Arc 1 between Arc 2 and its end. Every relation and dimension stays.")
+AFTER arc-innerfalse-relatedtrue state=Some((8, [])) curves=[(1, Arc { center: 3, start: 1, end: 7, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, TangentAt(1, 2, 7)), (2, PointOn(7, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [13.705904774487395, 4.8296291314453415]), (5, [13.705904774487397, -4.8296291314453415]), (6, [15.0, -8.881784197001252e-16]), (7, [10.0, -5.921189464667501e-16])]
+REOPEN arc-innerfalse-relatedtrue: Ok((true, [], Some((8, []))))
+CASE arc-innertrue-relatedfalse Ok("Trimmed Arc 1 between Arc 2 and its end. Every relation and dimension stays.")
+AFTER arc-innertrue-relatedfalse state=Some((9, [])) curves=[(1, Arc { center: 3, start: 1, end: 7, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, PointOn(7, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [7.113091308703497, -4.531538935183249]), (5, [7.113091308703497, 4.531538935183249]), (6, [5.000000000000002, 0.0]), (7, [10.000000000000002, 0.0])]
+REOPEN arc-innertrue-relatedfalse: Ok((true, [], Some((9, []))))
+CASE arc-innertrue-relatedtrue Ok("Trimmed Arc 1 between Arc 2 and its end. Every relation and dimension stays.")
+AFTER arc-innertrue-relatedtrue state=Some((8, [])) curves=[(1, Arc { center: 3, start: 1, end: 7, clockwise: false }), (2, Arc { center: 6, start: 4, end: 5, clockwise: false })] relations=[(1, TangentAt(1, 2, 7)), (2, PointOn(7, 2))] points=[(1, [6.123233995736766e-16, -10.0]), (3, [6.123233995736766e-16, 0.0]), (4, [7.113091308703497, -4.531538935183249]), (5, [7.113091308703497, 4.531538935183249]), (6, [5.000000000000002, 0.0]), (7, [10.0, 0.0])]
+REOPEN arc-innertrue-relatedtrue: Ok((true, [], Some((8, []))))
+CASE line-tangent-arc-end-true Ok("Trimmed Arc 1 between its end and Line 1. Every relation and dimension stays.")
+AFTER line-tangent-arc-end-true state=Some((4, [])) curves=[(2, Line { a: 4, b: 5 })] relations=[] points=[(4, [-10.0, 10.0]), (5, [10.0, 10.0])]
+REOPEN line-tangent-arc-end-true: Ok((true, [], Some((4, []))))
+CASE line-tangent-arc-end-false Ok("Trimmed Line 1 between Arc 1 and its end. Every relation and dimension stays.")
+AFTER line-tangent-arc-end-false state=Some((7, [])) curves=[(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 2 })] relations=[] points=[(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 10.0])]
+REOPEN line-tangent-arc-end-false: Ok((true, [], Some((7, []))))
+CASE exactly-on-junction Err("Click inside a piece, away from the place where the curves meet.")
+AFTER exactly-on-junction state=Some((12, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 })] relations=[] points=[(1, [-10.0, 0.0]), (2, [10.0, 0.0]), (3, [0.0, -5.0]), (4, [0.0, 5.0]), (5, [-5.0, -5.0]), (6, [5.0, 5.0])]
+REOPEN exactly-on-junction: Ok((true, [], Some((12, []))))
+CASE three-at-junction Ok("Trimmed Line 1 between Line 2 and Line 3 and its end. Every relation and dimension stays.")
+AFTER three-at-junction state=Some((10, [])) curves=[(1, Line { a: 1, b: 7 }), (2, Line { a: 3, b: 4 }), (3, Line { a: 5, b: 6 })] relations=[(1, PointOn(7, 2)), (2, PointOn(7, 3))] points=[(1, [-10.0, 0.0]), (3, [0.0, -5.0]), (4, [0.0, 5.0]), (5, [-5.0, -5.0]), (6, [5.0, 5.0]), (7, [0.0, 0.0])]
+REOPEN three-at-junction: Ok((true, [], Some((10, []))))
+CASE single-touch Err("Circle 1 meets Line 1 at one place only. Trim cuts a circle between two places where it meets other curves.")
+AFTER single-touch state=Some((7, [])) curves=[(1, Circle { center: 1, radius: 10.0 }), (2, Line { a: 2, b: 3 })] relations=[] points=[(1, [0.0, 0.0]), (2, [-20.0, 10.0]), (3, [20.0, 10.0])]
+REOPEN single-touch: Ok((true, [], Some((7, []))))
+ok
+test rectangle_fillet_and_slot ... FILLET 5 state=Some((4, [])) curves=[(1, Line { a: 1, b: 6 }), (2, Line { a: 7, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Arc { center: 5, start: 6, end: 7, clockwise: false })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Tangent(1, 5)), (6, Tangent(5, 2)), (7, Radius(5, 3.0)), (8, FilletCorner(2, 1, 6)), (9, FilletCorner(2, 2, 7))] points=[(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0])]
+CASE fillet-adjacent Ok("Trimmed Line 1 between Line 5 and Arc 1. Removed Corner: Point 2 on Line 1 (its corner on Line 1 was cut away).")
+AFTER fillet-adjacent state=Some((10, [])) curves=[(1, Line { a: 1, b: 10 }), (2, Line { a: 7, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Arc { center: 5, start: 6, end: 7, clockwise: false }), (6, Line { a: 8, b: 9 })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (5, Tangent(1, 5)), (6, Tangent(5, 2)), (7, Radius(5, 3.0)), (9, FilletCorner(2, 2, 7)), (10, PointOn(10, 6))] points=[(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0]), (8, [7.0, -15.0]), (9, [7.0, -5.0]), (10, [7.0, -10.0])]
+REOPEN fillet-adjacent: Ok((true, [], Some((10, []))))
+square equal: Ok(5)
+CASE rectangle-equal Ok("Trimmed Line 1 between Line 4 and Line 5. Removed Equal: Line 1, Line 2 (an equal length with Line 1, which was cut).")
+AFTER rectangle-equal state=Some((9, [])) curves=[(1, Line { a: 7, b: 2 }), (2, Line { a: 2, b: 3 }), (3, Line { a: 3, b: 4 }), (4, Line { a: 4, b: 1 }), (5, Line { a: 5, b: 6 })] relations=[(1, Horizontal(1)), (2, Vertical(2)), (3, Horizontal(3)), (4, Vertical(4)), (6, PointOn(7, 5))] points=[(1, [-15.0, -20.0]), (2, [15.0, -20.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [0.0, -25.0]), (6, [0.0, -15.0]), (7, [0.0, -20.0])]
+REOPEN rectangle-equal: Ok((true, [], Some((9, []))))
+CASE slot-arc Ok("Trimmed Arc 1 between Line 3 and Line 2. Every relation and dimension stays.")
+AFTER slot-arc state=Some((10, [])) curves=[(1, Line { a: 1, b: 2 }), (2, Arc { center: 5, start: 2, end: 9, clockwise: false }), (3, Line { a: 3, b: 4 }), (4, Arc { center: 6, start: 4, end: 1, clockwise: false }), (5, Line { a: 7, b: 8 })] relations=[(1, Tangent(1, 2)), (2, Tangent(2, 3)), (3, Tangent(3, 4)), (4, Tangent(4, 1)), (5, Parallel(1, 3)), (6, PointOn(9, 5))] points=[(1, [-10.0, -4.0]), (2, [10.0, -4.0]), (3, [10.0, 4.0]), (4, [-10.0, 4.0]), (5, [10.0, 0.0]), (6, [-10.0, 0.0]), (7, [5.0, 0.0]), (8, [20.0, 0.0]), (9, [14.0, 0.0])]
+REOPEN slot-arc: Ok((true, [], Some((10, []))))
+ok
+test round_loses_dimension_later ... CASE split-sized-round Ok("Trimmed Arc 1 between Line 1 and Line 2. Every relation and dimension stays.")
+AFTER split-sized-round state=Some((12, [])) curves=[(1, Arc { center: 3, start: 9, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 }), (3, Line { a: 6, b: 7 }), (4, Arc { center: 3, start: 1, end: 8, clockwise: false })] relations=[(1, Diameter(1, 20.0)), (2, PointOn(8, 2)), (3, PointOn(9, 3)), (4, Equal(1, 4))] points=[(1, [10.0, 0.0]), (2, [-10.0, 1.2246467991473533e-15]), (3, [1.7763568394002505e-15, 0.0]), (4, [6.0, 2.0]), (5, [6.0, 13.0]), (6, [-4.0, 2.0]), (7, [-4.0, 13.0]), (8, [6.0, 7.999999999999999]), (9, [-4.0, 9.165151389911676])]
+REOPEN split-sized-round: Ok((true, [], Some((12, []))))
+CASE remove-identity-round Ok("Trimmed Arc 1 between Line 2 and its end. Removed Point on: Point 9, Line 2 (it named the piece the trim removed); Equal: Arc 1, Arc 2 (Arc 1 went whole, and Arc 2 holds what was true of both).")
+AFTER remove-identity-round state=Some((11, [])) curves=[(2, Line { a: 4, b: 5 }), (3, Line { a: 6, b: 7 }), (4, Arc { center: 3, start: 1, end: 8, clockwise: false })] relations=[(1, Diameter(4, 20.0)), (2, PointOn(8, 2))] points=[(1, [10.0, 0.0]), (3, [1.7763568394002505e-15, 0.0]), (4, [6.0, 2.0]), (5, [6.0, 13.0]), (6, [-4.0, 2.0]), (7, [-4.0, 13.0]), (8, [6.0, 7.999999999999999])]
+REOPEN remove-identity-round: Ok((true, [], Some((11, []))))
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/replay_support.rs (target/release/build/solid-model/b38843ae6a4eb3af/out/replay_support-b38843ae6a4eb3af)
+
+running 1 test
+test distant_point_on_the_extended_circle ... BEFORE tie 1 Some("Point on: Point 4, Arc 1") points [(1, [10.0, 0.0]), (2, [6.123233995736766e-16, 10.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0])]
+RECEIPT Trimmed Arc 1 between Line 1 and its end. Every relation and dimension stays.
+AFTER tie Some("Point on: Point 4, Arc 1"), points [(1, [10.0, 0.0]), (3, [0.0, 0.0]), (4, [-10.0, 1.2246467991473533e-15]), (5, [7.0710678118654755, 3.0]), (6, [7.0710678118654755, 12.0]), (7, [7.0710678118654755, 7.071067811865475])]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_three_pieces.rs (target/release/build/solid-model/a4aeac82476c0b30/out/replay_three_pieces-a4aeac82476c0b30)
+
+running 1 test
+test two_surviving_overhangs ... FIRST Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays.
+FIRST geometry [(1, Arc { center: 1, start: 7, end: 6, clockwise: false }), (2, Line { a: 2, b: 3 }), (3, Line { a: 4, b: 5 })]
+SECOND Trimmed Line 1 between Arc 1 and Arc 1. Removed Length 1 = 33.541 mm (the length of Line 1, which was cut); Point on: Point 6, Line 1 (Point 6 is now an end of the piece it lay on, which holds it there); Point on: Point 7, Line 1 (Point 7 is now an end of the piece it lay on, which holds it there).
+angle before drag 0
+angle after moving one outside end up 4 mm 0
+
+thread 'two_surviving_overhangs' (18712773) panicked at crates/model/tests/replay_three_pieces.rs:22:91:
+assertion failed: angle > 1.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    two_surviving_overhangs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p solid-model --test replay_three_pieces`
+error: 2 targets failed:
+    `-p solid-model --test replay_extra`
+    `-p solid-model --test replay_three_pieces`

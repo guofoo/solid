@@ -1,0 +1,11 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.11s
+     Running tests/replay_split_rounds.rs (target/release/build/solid-model/7669e078a58218ae/out/replay_split_rounds-7669e078a58218ae)
+
+running 1 test
+REFUSED Click inside a piece, away from the place where the curves meet.
+ACCEPTED Trimmed Circle 1 between Line 1 and Line 2. Removed Point on: Point 3, Circle 1 (Point 3 is now an end of the piece it lay on, which holds it there).
+test split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s
+

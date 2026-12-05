@@ -154,7 +154,9 @@ impl App {
             .filter(|_| matches!(command, SketchCommand::Finish))
             .map(|e| e.id);
         let revision = self.s.doc.revision();
-        let was_editing = self.s.editor.is_some();
+        if let SketchCommand::Sections(tool) = command {
+            if self.ask_for_section_sketches(cx, tool) { return; }
+        }
         if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
             if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
         }
@@ -196,12 +198,6 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if was_editing && self.s.editor.is_none() && self.s.inputs().rows().len() == 1 {
-            if let SketchCommand::Sections(tool @ (sections::Sections::Sweep | sections::Sections::Loft)) = command {
-                self.begin_feature_pick(cx, crate::commands::picking::FeaturePicker::Sections(tool));
-                return;
-            }
-        }
         if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
             if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
@@ -477,7 +473,7 @@ impl App {
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
         if self.hold_input(deferred_input::After::SketchKey(key, alt)) { return true; }
-        if self.s.editor.is_none() && self.feature_pick_key(cx, key) { return true; }
+        if self.s.feature_pick.is_some() && self.feature_pick_key(cx, key) { return true; }
         if key == KeyCode::Escape && (self.cancel_sketch_picks(cx) || self.cancel_sketch_pattern(cx)) { return true; }
         if matches!(key, KeyCode::ReturnKey | KeyCode::NumpadEnter) {
             if self.apply_sketch_picks(cx) { return true; }

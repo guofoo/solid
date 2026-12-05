@@ -1,0 +1,7 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/separate-actual-editor.png","w":0,"sz":[1320,820],"capture_ms":23.690,"encode_ms":15.782,"capture_kind":"pixels","frame":14,"patch":0}
+
+#1cc static_text "Trimmed Line 1 between its end and Line 2. Removed Point on: Point 3, Line 1 (Line 1 went whole, and Line 2 holds what was true of both). Click the next piece to trim." 11,789 1006x22
+#131 static_text "Under-constrained: 3 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,358 217x19
+{"ok":1}
+quit confirmed for 80062

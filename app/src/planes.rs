@@ -18,8 +18,8 @@ pub(super) struct PendingPlane {
     intent: u64,
     replace: Option<ItemId>,
     ready: std::sync::mpsc::Receiver<Result<Vec<Captured>, String>>,
-    /// What was selected before Plane's click: put back if the faces are refused.
-    before: Option<crate::visit::PickState>,
+    /// The tool operands to keep if the worker refuses this face.
+    before: Option<crate::selection::Selection>,
 }
 
 fn plane_name(plane: Plane) -> &'static str {
@@ -48,7 +48,7 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> 
     };
     if index == 0 {
         let PlaneSupport::Base(_) = plane.support else {
-            return "Pick replacement faces and press Use Pick".into();
+            return crate::commands::plane_repair_order(plane);
         };
         let base = match text.trim().to_ascii_lowercase().as_str() {
             "front" => Plane::Xy,
@@ -194,7 +194,7 @@ pub(super) const CHOOSE_PLANE: &str = "Plane: click a flat face, Shift-click two
 
 impl State {
     pub(super) fn plane_waiting(&self) -> bool {
-        self.plane_pick == Some(self.doc.revision()) && self.editor.is_none()
+        self.plane_pick == Some(self.doc.revision())
     }
 }
 
@@ -203,9 +203,9 @@ impl App {
         self.ui.view(cx, ids!(plane_choice)).set_visible(cx, self.s.plane_waiting());
     }
 
-    /// A face Plane refused selects nothing: the selection is put back and Plane waits again.
-    fn refuse_plane_pick(&mut self, cx: &mut Cx, before: crate::visit::PickState, waiting: Option<u64>) {
-        self.s.restore_pick_state(before);
+    /// Plane keeps its previous operands when it refuses a face.
+    fn refuse_plane_pick(&mut self, cx: &mut Cx, before: crate::selection::Selection, waiting: Option<u64>) {
+        if let Some(visit) = &mut self.s.visit { visit.refuse(before); }
         if waiting.is_some() {
             self.s.plane_pick = Some(self.s.doc.revision());
             self.sync_plane_pick(cx);
@@ -228,7 +228,7 @@ impl App {
         for (button, base) in [(ids!(plane_front), Plane::Xy), (ids!(plane_top), Plane::Xz), (ids!(plane_right), Plane::Yz)] {
             if self.ui.button(cx, button).clicked(actions) {
                 self.cancel_plane_pick(cx);
-                self.s.inputs_mut().parts_mut().clear();
+                self.s.set_tool_parts(Vec::new());
                 self.finish_plane(cx, None, ReferencePlane { support: PlaneSupport::Base(base), offset: 0. }, vec![]);
                 return true;
             }
@@ -242,8 +242,7 @@ impl App {
 
     /// Cancel Plane pressed.
     pub(crate) fn cancel_plane(&mut self, cx: &mut Cx) {
-        if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
-        self.status(cx, "Plane cancelled");
+        self.end_visit(cx);
     }
 
     /// Escape leaves the wait; Return makes the plane on the one face Shift-picked so far.
@@ -252,9 +251,7 @@ impl App {
         if key == KeyCode::Escape {
             // The visit ends: what Plane picked goes, and the selection is as it was before
             // (review I3, finding 1).
-            if !self.end_visit(cx) { self.cancel_plane_pick(cx); }
-            self.status(cx, "Plane cancelled");
-            self.document_changed(cx);
+            self.end_visit(cx);
         } else if self.s.inputs().parts().is_empty() {
             self.status(cx, CHOOSE_PLANE);
         } else {
@@ -275,9 +272,9 @@ impl App {
             self.status(cx, &format!("{why}. {CHOOSE_PLANE}"));
             return;
         }
-        let before = self.s.pick_state();
-        if !additive { self.s.inputs_mut().parts_mut().clear(); }
-        let picked = self.s.pick_part(Some(hit), additive);
+        let before = self.s.inputs().clone();
+        if !additive { self.s.set_tool_parts(Vec::new()); }
+        let picked = self.s.take_tool_part(Some(hit), additive);
         let faces = self.s.inputs().parts().iter().filter(|p| matches!(p.part, Part::Face(_))).count();
         if !additive || faces >= 2 {
             let waiting = self.s.plane_pick;
@@ -289,7 +286,6 @@ impl App {
                 None => self.refuse_plane_pick(cx, before, waiting),
             }
         } else {
-            let picked = self.s.held_words(picked);
             self.status(cx, &format!("{picked}. Shift-click a parallel face for a plane midway between them, or press Return for a plane on this face"));
             self.document_changed(cx);
         }
@@ -297,25 +293,14 @@ impl App {
 
     pub(super) fn start_plane(&mut self, cx: &mut Cx, replace: Option<ItemId>) {
         if self.s.inputs().parts().is_empty() {
-            if let Some(id) = replace {
-                self.begin_visit(true);
-                self.s.sketch_pick_target = Some(id);
-                if !self.s.nested_plane_supports(id).is_empty() {
-                    self.s.repair_view = Some(id);
-                    self.document_changed(cx);
-                }
-                self.status(
-                    cx,
-                    "Pick the replacement flat face or faces, then press Use Pick",
-                );
-            } else if self.cancel_plane_pick(cx) {
-                // The command pressed again leaves it.
-                self.status(cx, "Plane cancelled");
+            if self.s.plane_waiting() {
+                self.end_visit(cx);
             } else {
                 // With nothing picked, Plane asks for its reference and waits (N-087, N-090):
                 // a visit, whose picks are not the next command's.
                 self.begin_visit(false);
                 self.s.plane_pick = Some(self.s.doc.revision());
+                self.refresh_selection_panels(cx);
                 self.status(cx, CHOOSE_PLANE);
                 self.sync_plane_pick(cx);
                 self.sync_section(cx);
@@ -367,6 +352,7 @@ impl App {
             ready,
             before: None,
         });
+        self.refresh_selection_panels(cx);
         self.status(cx, "Finding the plane faces");
         self.ui
             .solid_viewport(cx, ids!(viewport))
@@ -492,10 +478,8 @@ impl App {
                     self.s.failures.remove(&id);
                 }
                 self.s.repair_view = None;
-                self.s.inputs_mut().parts_mut().clear();
-                self.s.inputs_mut().subpart_owners_mut().clear();
-                self.s.set_input_rows(vec![id]);
-                self.s.sketch_pick_target = Some(id);
+                if replace.is_none() { self.s.select_finished_feature(id); }
+                self.s.sketch_pick_target = None;
                 let verb = if replace.is_some() {
                     "Updated"
                 } else {
@@ -521,8 +505,7 @@ impl App {
         };
         if self.s.rollback.is_some() { self.s.rollback_sketches.push(id); }
         self.s.sketch_frames.insert(id, frame);
-        self.s.set_input_rows(vec![id]);
-        self.s.inputs_mut().parts_mut().clear();
+        self.s.select_finished_feature(id);
         let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
         self.publish_panel_text(cx, ids!(sketch_size), None, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);

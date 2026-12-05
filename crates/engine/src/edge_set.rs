@@ -48,7 +48,7 @@ pub fn same_edge_name(a: Option<&PickName>, b: Option<&PickName>) -> bool {
 impl Mesh {
     /// The one answer to "is this named edge found on this body" (see [`NamedEdge`]).
     pub fn named_edge(&self, name: &PickName, label: &str) -> NamedEdge {
-        self.named_edge_with(name, label, "Pick the piece you want on the input, then press Use Pick.")
+        self.named_edge_with(name, label, "The saved pick needs a replacement.")
     }
 
     /// [`Mesh::named_edge`], with the help a refusal gives for this use.

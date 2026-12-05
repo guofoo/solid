@@ -953,7 +953,7 @@ impl App {
         files.observed = Some((self.s.doc.revision(), None));
         files.showing_recent = false;
         self.s.path = path;
-        self.s.inputs_mut().rows_mut().clear();
+        self.s.select_result(Vec::new());
         self.s.added.clear();
         self.s.clear_builds();
         self.ui

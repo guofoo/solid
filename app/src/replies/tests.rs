@@ -47,7 +47,7 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     name.set_text(&mut cx, "Base plate");
     app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
     app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
-    assert!(app.s.props_item.is_none());
+    assert_eq!(app.s.props_item, Some(id));
     name.set_text(&mut cx, "Typed after Mirror");
     let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_pattern.is_some() {

@@ -1,0 +1,13 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.27s
+     Running tests/replay_final.rs (target/release/build/solid-model/e3260b7452f6f92a/out/replay_final-e3260b7452f6f92a)
+
+running 1 test
+FINAL=true exact=true volume=191555.39784581415 reason=None
+test final_exact ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.10s
+

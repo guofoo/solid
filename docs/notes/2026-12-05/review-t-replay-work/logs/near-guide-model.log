@@ -1,0 +1,58 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Constraint::*`
+ --> crates/model/tests/replay_edges_helpers.inc:1:66
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                                                  ^^^^^^^^^^^^^
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `circ` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:6:4
+  |
+6 | fn circ(d:&mut Document,s:u64,c:P2,r:f64)->u32{let k=d.try_sketch_add(s,Outline::Circle{center:c,radius:r}).unwrap();let Kind::Sketch...
+  |    ^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cv` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:7:4
+  |
+7 | fn cv(d:&Document,s:u64,k:u32)->Curve{d.sketch_geometry(s).unwrap().curves.into_iter().find(|r|r.0==k).unwrap().1}
+  |    ^^
+
+warning: function `pt` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:8:4
+  |
+8 | fn pt(d:&Document,s:u64,p:u32)->P2{d.sketch_state(s).unwrap().points.iter().find(|r|r.0==p).unwrap().1}
+  |    ^^
+
+warning: function `state` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:9:4
+  |
+9 | fn state(d:&Document,s:u64)->String{let g=d.sketch_geometry(s).unwrap();let t=d.sketch_state(s).unwrap();format!("DOF {} red {:?} poi...
+  |    ^^^^^
+
+warning: `solid-model` (test "replay_near_guide") generated 7 warnings (run `cargo fix --test "replay_near_guide" -p solid-model` to apply 3 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.09s
+     Running tests/replay_near_guide.rs (target/release/build/solid-model/3ae2319d5174b67d/out/replay_near_guide-3ae2319d5174b67d)
+
+running 1 test
+GUIDE thin Err("Line 2 is construction geometry: it marks where Trim cuts and is not cut itself. Click a drawing curve to trim.") unchanged=true
+GUIDE clear Err("Line 2 is construction geometry: it marks where Trim cuts and is not cut itself. Click a drawing curve to trim.") unchanged=true
+test make_guides ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

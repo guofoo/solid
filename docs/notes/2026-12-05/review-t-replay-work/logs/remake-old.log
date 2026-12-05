@@ -1,0 +1,79 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.54s
+     Running tests/replay_make_old.rs (target/release/build/solid-model/024a38442ec528ca/out/replay_make_old-024a38442ec528ca)
+
+running 1 test
+end-on-circle Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Under, freedom: 5, free_points: [1, 2, 3], free_radii: [1], redundant: [] })
+actual-fillet Some(Solved { points: [(1, [-15.0, -10.0]), (2, [15.0, -10.0]), (3, [15.0, 10.0]), (4, [-15.0, 10.0]), (5, [12.0, -7.0]), (6, [12.0, -10.0]), (7, [15.0, -7.0])], radii: [(5, 3.0)], state: Under, freedom: 4, free_points: [1, 2, 3, 4, 5, 6, 7], free_radii: [], redundant: [] })
+two-arc-chain Some(Solved { points: [(1, [-10.037725459944324, 0.0003291729449528743]), (2, [9.892694591827588, -0.7291924790021418]), (3, [30.1247104089032, 0.02661650172073059]), (4, [-0.04510469022120689, 0.3844257240524821]), (5, [20.065425149434738, -1.869678919716024])], radii: [(1, 10.000000000403727), (2, 10.236462099725983)], state: Under, freedom: 7, free_points: [1, 2, 3, 4, 5], free_radii: [1, 2], redundant: [] })
+test make_valid_old_sketches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.57s
+     Running tests/replay_false_arc_meeting.rs (target/release/build/solid-model/cafd4bcbbbbed681/out/replay_false_arc_meeting-cafd4bcbbbbed681)
+
+running 1 test
+POINTS BEFORE [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [1.7763568394002505e-15, 1.3723215274541728e-15]), (4, [-10.0, 0.0]), (5, [-10.0, 5.0])]
+tangent false trim result Err("Arc 1 meets no other curve, so Trim has no place to cut it."), survivors [(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })]
+add tangent Err("The relation is redundant. The sketch already holds it.")
+POINTS BEFORE [(1, [10.0, 0.0]), (2, [0.0, 10.0]), (3, [1.7763568394002505e-15, 1.3723215274541728e-15]), (4, [-10.0, 0.0]), (5, [-10.0, 5.0])]
+tangent true trim result Err("Arc 1 meets no other curve, so Trim has no place to cut it."), survivors [(1, Arc { center: 3, start: 1, end: 2, clockwise: false }), (2, Line { a: 4, b: 5 })]
+test off_arc_end_is_not_a_meeting_of_the_trimmed_curves ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_locked.rs (target/release/build/solid-model/93d5f81b2c583903/out/replay_locked-93d5f81b2c583903)
+
+running 1 test
+locked-123.solid Fix1 Ok(3)
+locked-123.solid Fix2 Ok(4)
+locked-123.solid Fix3 Ok(5)
+OLD locked-123.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+locked-312.solid Fix3 Ok(3)
+locked-312.solid Fix1 Ok(4)
+locked-312.solid Fix2 Ok(5)
+OLD locked-312.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+locked-231.solid Fix2 Ok(3)
+locked-231.solid Fix3 Ok(4)
+locked-231.solid Fix1 Ok(5)
+OLD locked-231.solid 2 Some(Solved { points: [(1, [1.1248832795733237, -0.049282682088195806]), (2, [1.0000007811682445, 9.949937506537035]), (3, [21.0, 10.2])], radii: [(1, 10.0)], state: Full, freedom: 0, free_points: [], free_radii: [], redundant: [] })
+old open notes []
+test freeze_the_previous_solved_pose ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.56s
+     Running tests/replay_pythagorean_arcs.rs (target/release/build/solid-model/eb3cf7b82e560ee8/out/replay_pythagorean_arcs-eb3cf7b82e560ee8)
+
+running 1 test
+three-four-five Ok(1)
+five-twelve-thirteen Ok(1)
+seven-twentyfour-twentyfive Ok(1)
+test integer_points_on_a_common_support ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.99s
+     Running tests/replay_old_body.rs (target/release/build/solid-model/e0b9c2bf6016ac1c/out/replay_old_body-e0b9c2bf6016ac1c)
+
+running 1 test
+
+thread 'extrude_the_old_tangent_circle' (19203820) panicked at crates/model/tests/replay_old_body.rs:4:59:
+called `Result::unwrap()` on an `Err` value: NotPresent
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test extrude_the_old_tangent_circle ... FAILED
+
+failures:
+
+failures:
+    extrude_the_old_tangent_circle
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test replay_old_body`

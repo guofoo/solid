@@ -279,10 +279,7 @@ impl FieldExit {
             }
         }
         if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| {
-                let face = state.extrusion_end_face(id);
-                extrusion_ends::edit_end(&mut state.doc, id, text, face)
-            });
+            return (shown != text).then(|| extrusion_ends::edit_end(&mut state.doc, id, text, None));
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if state.doc.cylinder_hole(id).is_some() && text != shown {
@@ -329,7 +326,7 @@ impl FieldExit {
                     return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
                 let Some(face) = face else {
-                    return Some("Pick a flat face on the input and press Use Pick to place the hole".into());
+                    return Some("Press Use Pick, then click the new flat face on the input to place the hole".into());
                 };
                 let value = match read_value(text.trim(), Quantity::Length) {
                     Ok(value) => value,

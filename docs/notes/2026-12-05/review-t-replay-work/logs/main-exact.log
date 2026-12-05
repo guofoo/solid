@@ -1,0 +1,36 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/base/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.80s
+     Running tests/exact_profiles.rs (target/release/build/solid-model/284db99886ea672c/out/exact_profiles-284db99886ea672c)
+
+running 9 tests
+test a_profile_that_crosses_its_axis_is_refused_in_words ... ok
+test a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_stay_exact ... ok
+test an_older_file_opened_and_resized_stays_exact ... ok
+test the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact ... FAILED
+test the_pillow_block_boss_raised_from_45_to_80_stays_exact_and_survives_undo_and_redo ... ok
+test the_repaired_parts_export_to_step_and_read_back_to_the_same_volume ... ok
+test the_testers_knob_revolves_exactly_and_takes_a_fillet_and_a_hole_down_its_axis ... ok
+test the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them ... FAILED
+test turned_profiles_that_touch_the_axis_are_exact_even_a_hair_off_it ... ok
+
+failures:
+
+---- the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact stdout ----
+
+thread 'the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact' (18755276) panicked at crates/model/tests/exact_profiles.rs:93:33:
+base 110 centred: about 185597.1503846848
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them stdout ----
+
+thread 'the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them' (18782965) panicked at crates/model/tests/exact_profiles.rs:20:5:
+v1: about 191560.50124882013 (Some("the exact build timed out"))
+
+
+failures:
+    the_pillow_block_base_resized_every_10_mm_centred_and_off_centre_stays_exact
+    the_testers_resized_pillow_blocks_are_exact_with_every_feature_after_them
+
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 107.92s
+
+error: test failed, to rerun pass `-p solid-model --test exact_profiles`

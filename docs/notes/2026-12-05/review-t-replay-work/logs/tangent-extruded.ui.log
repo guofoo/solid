@@ -1,0 +1,6 @@
+  #180 static_text "20 x 20 x 10 mm, volume 3141.593 mm3" 1083,414 217x38
+#1cc static_text "Pick: click an outline to edit it" 11,789 183x22
+#131 static_text "Under-constrained: 5 degrees of freedom. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "1 closed outline, area 314.159 mm2" 1083,386 217x19
+{"ok":1}
+quit confirmed for 93315

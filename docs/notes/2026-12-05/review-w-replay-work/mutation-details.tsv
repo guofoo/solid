@@ -1,0 +1,354 @@
+1	a frustum of radii 20 and 20 + 1e-3, 40 high	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a frustum of radii 20 and 20 + 1e-5, 40 high	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a frustum of radii 20 and 20 + 1e-7, 40 high	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cone (frustum 6/2, 15)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a torus by a Revolve of a D (20/5)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a torus by a Revolve of a D (20/5), a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, four edges filleted 5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, four edges filleted 5, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a drafted Extrude up	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along X through a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along X through a block, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along Z through a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along Z through a block, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a block with a round boss, mirrored and kept	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a round cut and its mirror image in a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a round cut and its mirror image in a block, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a hole 7 deep from each side of a plate	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a hole 7 deep from each side of a plate, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cylinder shelled 2, its top open	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cylinder shelled 2, its top open, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a Sweep of a D along 25	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the slit	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the slit, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the slit	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the slit, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the chamfer	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the chamfer, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the slot	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the slot, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the Revolve	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the Revolve, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the keyway (hand, 4 decimals)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the keyway (hand, 4 decimals), a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals), a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-3 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-3 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 2e-4 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 2e-4 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 3e-5 apart	figure	volume written 164290 where the kernel's figure writes 164292, with no more decimals
+1	N3: plate 30x200x30 bored 10, patterned 3e-5 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 3e-5 apart, a million out	figure	volume written 164290 where the kernel's figure writes 164292, with no more decimals
+1	N3: plate 30x200x30 bored 10, patterned 3e-5 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a frustum	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a plate with four holes	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a plate with four holes, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with one edge filleted 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with one edge filleted 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with every edge filleted 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with every edge filleted 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with four edges filleted 5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with four edges filleted 5, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone r1 h50	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone r1 h50, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus 50/1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus 50/1, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a long thin rod	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a long thin rod, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a filleted and shelled box	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with one tiny fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with one tiny fillet, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 0.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 0.3, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 0.3, its top open	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 0.3, its top open, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 0.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 0.3, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 1, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 1, its top open	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 1, its top open, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 1, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball shelled 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 2, its top open	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 2, its top open, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus shelled 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with a blind bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cylinder	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cylinder, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a ball r 10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a ball r 10, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, one edge filleted 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, one edge filleted 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, one edge chamfered 3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box, one edge chamfered 3, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a drafted Extrude down	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along Y through a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore along Y through a block, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore at 45 degrees through a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a bore at 45 degrees through a block, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a cylinder r 10 drilled r 2 along X	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a round boss and its mirror image on a block	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a hole 5 deep from each side of a plate	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a box shelled 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	a Loft of two circles (10, 5, 20)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the bore, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the cross hole	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp-built.solid: the cross hole, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the bore, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the cross hole	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	clamp.solid: the cross hole, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the L and gussets	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the L and gussets, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the holes	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the holes, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	bracket.solid: the fillet, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the groove (hand, 4 decimals)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the groove (hand, 4 decimals), a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the lightening holes (hand, 4 decimals)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sheave-built.solid: the lightening holes (hand, 4 decimals), a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 5e-4 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 5e-4 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-4 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-4 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-5 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 30x200x30 bored 10, patterned 1e-5 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 300x1000x300 bored 100, patterned 1e-5 apart, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	placement	writes ["82146020", "1678451.3", "0", "0", "0"] at the origin, ["82146020", "1678451", "1000000", "0", "0"] a million out
+1	(facets' table) a cone	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with a round boss	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a shelled box	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a shelled box, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with four edges filleted 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with four edges filleted 2, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with one edge filleted 5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with one edge filleted 5, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a box with every edge filleted 5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball r0.7	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus 10/9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a torus 10/9, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball moved and turned	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ball moved and turned, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a thin washer	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a thin washer, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a needle (a cone's tip)	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder cut short, the cut's edge chamfered 0.1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 0.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone shelled 0.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a rounded box shelled 0.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone shelled 1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a rounded box shelled 1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cylinder shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a cone shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a rounded box shelled 2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with a through bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a block with a through bore, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ring	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	(facets' table) a ring, a million out	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	replay-box	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	cone-apex-bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	conical-tool	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	grazing	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-revolved-bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	torus-arcs-bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	torus-revolved-arcs	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	draft-pocket	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	round-rim-chamfer	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	shelled-fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-2.75	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-3.2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-3.3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-4	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	parted	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	placed-zero	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-1000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-1000000-plus	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-million-fraction	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-size-twin	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	two-roots #2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	import-hand-bracket	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	mirror-fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	mirror-round	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	pattern-fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	pattern-round	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	boolean-3e-5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0004-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0004-world-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0009	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0009-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0009-world-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0011-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0011-world-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.002	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.002-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.002-world-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.02-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.02-world-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.2	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.2-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-intersection1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-opposed-through-100	figure	volume written 164292 where the kernel's figure writes 164291.974, with no more decimals
+1	coax-opposed-through-100	figure	area writes 31926.1, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 31926.118: has the kernel been repaired?
+1	coax-opposed-through-100	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-opposed-through-50	figure	volume written 164292 where the kernel's figure writes 164291.974, with no more decimals
+1	coax-opposed-through-50	figure	area writes 31926.1, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 31926.118: has the kernel been repaired?
+1	coax-opposed-through-50	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	concentric-blind	figure	volume writes 164292, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 164292.008: has the kernel been repaired?
+1	concentric-blind	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.009	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.012	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.018	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-stock	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	inclined-30-0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	opposed-blind	figure	volume writes 164292, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 164292.037: has the kernel been repaired?
+1	opposed-blind	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	same-pattern-1e-5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	seat-0.002	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	seat-1e-05	figure	volume written 17352.8 where the kernel's figure writes 17352.832, with no more decimals
+1	seat-1e-05	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	shallow-1e-05	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x-10	figure	area writes 289.027, where the kernel's own fault (the kernel's integral of a ball cut by a plane misses by more than its own bound) wrote 289.026: has the kernel been repaired?
+1	sphere-plane-x-10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x-3	figure	volume writes 2290.22, where the kernel's own fault (the kernel's integral of a ball cut by a plane misses by more than its own bound) wrote 2290.222: has the kernel been repaired?
+1	sphere-plane-x-3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y-11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z-10	figure	volume writes 142.42, where the kernel's own fault (the kernel's integral of a ball cut by a plane misses by more than its own bound) wrote 142.418: has the kernel been repaired?
+1	sphere-plane-z-10	figure	area writes 289.027, where the kernel's own fault (the kernel's integral of a ball cut by a plane misses by more than its own bound) wrote 289.026: has the kernel been repaired?
+1	sphere-plane-z-10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z-3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z10	figure	volume writes 7095.81, where the kernel's own fault (the kernel's integral of a ball cut by a plane misses by more than its own bound) wrote 7095.811: has the kernel been repaired?
+1	sphere-plane-z10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-void-45	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	torus-plane-x0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	wall-near-inside	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	replay-ball	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	replay-cone	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	replay-fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	breakout	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	frustum-bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	all-corner	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	fillet-axial-bore	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	quarter-1mm	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	rib	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	round-rim-fillet	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	trihedral-ball-patch	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	nurbs-loft	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-1.5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-2.5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-3.1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-3.25	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-3.5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-4.5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	million-radius-5.5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	placed-million	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-100000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	translate-case-minus-million	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	two-roots #1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	import-export-ball	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	import-export-frustum	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	boolean-1e-5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0004	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0004-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0004-world-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0009-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0009-world-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0011	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0011-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.0011-world-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.002-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.002-world-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.02	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.02-at-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.02-world-10000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	chart-0.2-at-1000000	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-opposed-through-1	figure	volume written 164292 where the kernel's figure writes 164291.974, with no more decimals
+1	coax-opposed-through-1	figure	area writes 31926.1, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 31926.118: has the kernel been repaired?
+1	coax-opposed-through-1	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-opposed-through-199	figure	volume written 164292 where the kernel's figure writes 164291.974, with no more decimals
+1	coax-opposed-through-199	figure	area writes 31926.1, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 31926.118: has the kernel been repaired?
+1	coax-opposed-through-199	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	coax-union0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	concentric-tools	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	cross-near-touch	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.01	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.015	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	decision-0.023	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	same-pattern-3e-5	figure	volume written 164290 where the kernel's figure writes 164292, with no more decimals
+1	same-pattern-3e-5	figure	area writes 31926.1, where the kernel's own fault (two tools or two faces closer than the kernel keeps apart (review W, findings 5 to 7: the kernel's fault 5)) wrote 31926.105: has the kernel been repaired?
+1	same-pattern-3e-5	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	seat-0.02	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	shallow-0.001	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	shallow-1e-07	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x-11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-x11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y-10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y-3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y10	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-y3	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z-11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-plane-z11.9	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	sphere-void-0	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	step-near	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+1	wall-near-outside	route	written by measure: volume, area, centre x, centre y, centre z where the table records the kernel, the measure checked and refining nothing
+2	(facets' table) a filleted and shelled box, a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: its n dA sums to # # in y, beyond its bound #
+2	(facets' table) a filleted and shelled box, a million out	figure	the measure 7826.435375341028 +- 5.776e-5 offered itself, 4.988e-3 from 7826.430387515271
+2	(facets' table) a box with every edge filleted 5, a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: its n dA sums to # # in y, beyond its bound #
+2	(facets' table) a box with every edge filleted 5, a million out	figure	the measure 22235.99216471354 +- 4.707e-5 offered itself, 4.409e-3 from 22235.98775598299
+2	(facets' table) a rounded box shelled 0.3, a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: its n dA sums to # # in y, beyond its bound #
+2	(facets' table) a rounded box shelled 0.3, a million out	figure	the measure 1297.2343051530527 +- 6.055e-5 offered itself, 6.218e-3 from 1297.2280874835415
+2	(facets' table) a rounded box shelled 1, a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: its n dA sums to # # in y, beyond its bound #
+2	(facets' table) a rounded box shelled 1, a million out	figure	the measure 4151.9830126157185 +- 7.462e-5 offered itself, 6.777e-3 from 4151.9762354304585
+2	(facets' table) a rounded box shelled 2, a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: its n dA sums to # # in y, beyond its bound #
+2	(facets' table) a rounded box shelled 2, a million out	figure	the measure 7826.435375341028 +- 5.776e-5 offered itself, 4.988e-3 from 7826.430387515271
+3	ball-trim-oblique	route	written by kernel: a volume of -30.92438273196855 mm3 and an area of 209.94026535720633 mm2 where the table records measure
+3	ball-trim-transverse	route	written by kernel: a volume of -14.382151991960768 mm3 and an area of 209.94026535720576 mm2 where the table records measure
+3	sphere-plane-x10	route	written by kernel: its n dA sums to 2.765e2 mm2 in x, beyond its bound 3.081e-10 where the table records the kernel, the measure checked and refining nothing
+3	sphere-plane-z10	route	written by kernel: its n dA sums to 2.765e2 mm2 in z, beyond its bound 3.078e-10 where the table records the kernel, the measure checked and refining nothing
+3	sphere-plane-z3	route	written by kernel: its n dA sums to 8.482e2 mm2 in z, beyond its bound 4.350e-10 where the table records the kernel, the measure checked and refining nothing
+3	mirror-pole	route	written by kernel: its n dA sums to 9.287e1 mm2 in y, beyond its bound 1.340e-10 where the table records measure
+3	pattern-pole	route	written by kernel: its n dA sums to 1.393e2 mm2 in y, beyond its bound 2.341e-10 where the table records measure
+3	ball-trim-axial	route	written by kernel: a volume of -35.059940416971244 mm3 and an area of 209.94026535720553 mm2 where the table records measure
+3	ball-trim-pole	route	written by kernel: its n dA sums to 4.643e1 mm2 in y, beyond its bound 4.574e-11 where the table records measure
+3	sphere-plane-x11.9	route	written by kernel: its n dA sums to 1.502e1 mm2 in x, beyond its bound 9.119e-12 where the table records the kernel, the measure checked and refining nothing
+3	sphere-plane-z11.9	route	written by kernel: its n dA sums to 1.502e1 mm2 in z, beyond its bound 9.097e-12 where the table records the kernel, the measure checked and refining nothing
+5	bores 16 and 16 crossing in a block, 0 apart	placement	writes ["1364825.881", "100014.441", "0", "0", "0"] at the origin, ["1364825.88", "100014.441", "1000000", "0", "0"] a million out
+5	bores 16 and 8 crossing in a block, 4 apart	placement	writes ["1397232.187", "99422.926", "0", "0", "-0.03"] at the origin, ["1397232.2", "99422.926", "1000000", "0", "-0.03"] a million out
+5	clamp-built.solid: the chamfer on the slit rims	placement	writes ["42349.601", "11312.907", "-0.158", "18.284", "0"] at the origin, ["42349.6", "11312.907", "999999.842", "18.284", "0"] a million out
+5	clamp.solid: the chamfer on the slit rims	placement	writes ["51127.749", "13093.929", "-0.149", "21.078", "0"] at the origin, ["51127.75", "13093.929", "999999.851", "21.078", "0"] a million out
+5	bores 16 and 12 crossing in a block, 0 apart	placement	writes ["1384499.158", "99790.381", "0", "0", "0"] at the origin, ["1384499.2", "99790.381", "1000000", "0", "0"] a million out
+5	sheave-built.solid: the second set screw (hand, 4 decimals), a million out	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records measure
+5	sheave-built.solid: the second set screw (hand, 4 decimals)	placement	writes ["53926.874", "20503.284", "10.244", "-0.042", "-0.015"] at the origin, ["53926.87", "20503.284", "1000010.244", "-0.042", "-0.015"] a million out
+4	cross-near-axis	route	written by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8 where the table records kernel: it could not walk the body: an edge's end did not settle on its vertex in thirty steps (last
+4	near-cross--1e-05	route	written by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8 where the table records kernel: it could not walk the body: an edge's end did not settle on its vertex in thirty steps (last
+4	saddle-0.0001	route	written by measure: volume where the table records kernel: it does not know face # an edge's point moved # mm from the kernel's curve onto its surfaces
+4	sphere-plane-x3	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: it does not know face # the nearest point of a surface to # # # did not settle in fifty step
+4	inclined-45-11.98	route	written by kernel: the measure checked itself; no figure refines the kernel's where the table records kernel: it does not know face # an edge's point moved # mm from the kernel's curve onto its surfaces
+4	saddle-0.001	route	written by measure: volume where the table records kernel: it does not know face # an edge's point moved # mm from the kernel's curve onto its surfaces

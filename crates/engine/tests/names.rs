@@ -898,7 +898,7 @@ fn a_piece_that_a_widened_slot_removes_whole_is_gone_not_split() {
     let widened = engine.build(&plate(slot(2, "Box 2", -1.5, 21.), slot(3, "Box 3", 10., 4.))).unwrap();
     let err = widened.named_face_index(&middle).unwrap_err();
     assert_eq!(err.message, format!("Face: {} is gone: a cut or a change of size removed all of it. \
-        Pick the piece you want on the input, then press Use Pick.", middle.description));
+        The saved pick needs a replacement.", middle.description));
     assert!(err.is_missing_pick());
     // A third slot through the middle piece divides it: that piece has split.
     let divided = Solid::Boolean {

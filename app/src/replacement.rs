@@ -125,12 +125,9 @@ impl State {
     }
 
     pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>, measure: Option<measurement::ReboundMeasure>) -> Option<String> {
-        let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
-            self.inputs_mut().parts_mut().retain(|p| p.body != id);
-            None
-        };
         self.remember_hole_entries(&mesh);
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
+        let picks = self.update_body_picks(id, rebound.as_ref());
         self.record_body_status(id);
         match (picks, measure.and_then(|m| m.apply(self, id))) {
             (Some(a), Some(b)) => Some(format!("{a}. {b}")),
@@ -141,7 +138,7 @@ impl State {
 
 impl App {
     pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx) {
-        if !self.s.inputs().heading_ids().is_empty() { self.pending_hole_fields = None; self.s.shown_hole_face = None; return; }
+        if self.s.properties_row().is_some_and(|(_, heading)| heading) { self.pending_hole_fields = None; self.s.shown_hole_face = None; return; }
         if self.pending_hole_fields.as_ref().is_some_and(|p| p.current(&self.s)) { return; }
         self.pending_hole_fields = None;
         self.s.shown_hole_face = None;
@@ -250,7 +247,7 @@ impl App {
             previous, mesh,
             matrix: self.s.scene_matrix(item), color: item.color,
             hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
-            section: self.s.view_section(), previous_hits: self.s.inputs().parts().iter().copied().filter(|p| p.body == id).collect(),
+            section: self.s.view_section(), previous_hits: self.s.body_picks(id),
         };
         let send = self.replacements.as_ref().unwrap().send.clone();
         viewport.prepare_body_replacement(id, generation, move || {
@@ -276,7 +273,7 @@ impl App {
             || self.s.scene_matrix(item) != ready.body.matrix
             || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
-            || !self.s.inputs().parts().iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
+            || self.s.body_picks(id) != ready.rebound.before {
             self.prepare_replacement(cx, id, ready.mesh.clone(), ready.final_answer, ready.generation, Some(ready));
             return false;
         }

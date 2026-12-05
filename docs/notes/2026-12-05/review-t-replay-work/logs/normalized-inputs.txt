@@ -1,0 +1,9 @@
+crates/model/tests/fixtures/nested-save-window.solid
+crates/model/tests/fixtures/pattern-checkpoint.solid
+docs/notes/2026-12-04/by-hand-9/parts/hf.solid
+docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid
+docs/notes/2026-12-04/by-hand-9/parts/plate.solid
+docs/notes/2026-12-05/review-t-work/empty-named.solid
+samples/flange.solid
+samples/handle-and-funnel.solid
+samples/plate.solid

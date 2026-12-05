@@ -1,0 +1,3 @@
+include!("replay_edges_helpers.inc");
+#[test]fn round_release(){let(mut d,s)=simple();let a=circ(&mut d,s,[0.,0.],10.);let b=circ(&mut d,s,[15.,0.],5.);let p=d.sketch_add_point(s,[10.,0.],&[]).unwrap();let mut rid=0;for c in [PointOn(p,a),PointOn(p,b),TangentAt(a,b,p),Diameter(a,20.),Diameter(b,10.),Fix(1),Fix(2)]{let ans=d.sketch_constrain(s,c);if c==PointOn(p,b){rid=ans.clone().unwrap();}eprintln!("SET {c:?} {ans:?}");}let size=d.sketch_geometry(s).unwrap().constraints.into_iter().find_map(|(k,c)|matches!(c,Diameter(q,_) if q==b).then_some(k)).unwrap();save(&mut d,"round-release-before");assert!(d.sketch_unconstrain(s,rid));let resize=d.sketch_set_dimension(s,size,6.);eprintln!("ROUND after {resize:?} {}",state(&d,s));save(&mut d,"round-release-after");}
+

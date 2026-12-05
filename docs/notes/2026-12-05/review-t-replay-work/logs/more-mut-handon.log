@@ -1,0 +1,67 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/model)
+warning: method `hand_on` is never used
+   --> crates/model/src/document/sketch/trim.rs:570:8
+    |
+ 49 | impl Sketch {
+    | ----------- method in this implementation
+...
+570 |     fn hand_on(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) {
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.22s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 1 test
+test review_t::expanded_diameter ... FAILED
+
+failures:
+
+---- review_t::expanded_diameter stdout ----
+
+thread 'review_t::expanded_diameter' (19349137) panicked at crates/model/tests/trim_meetings/review_t.rs:432:5:
+Trimmed Arc 1 between Line 2 and its end. Removed Diameter 1 = 20 mm (Arc 1 went whole: it met nothing between its ends); Point on: Point 9, Line 2 (it named the piece the trim removed); Equal: Arc 1, Arc 2 (Arc 1 went whole: it met nothing between its ends).
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review_t::expanded_diameter
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`
+warning: method `hand_on` is never used
+   --> crates/model/src/document/sketch/trim.rs:570:8
+    |
+ 49 | impl Sketch {
+    | ----------- method in this implementation
+...
+570 |     fn hand_on(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) {
+    |        ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-model` (lib) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.16s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 1 test
+test review_t::expanded_parallel ... FAILED
+
+failures:
+
+---- review_t::expanded_parallel stdout ----
+
+thread 'review_t::expanded_parallel' (19349871) panicked at crates/model/tests/trim_meetings/review_t.rs:461:5:
+the surviving piece keeps Parallel: [(2, PointOn(9, 3))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review_t::expanded_parallel
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 20 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`

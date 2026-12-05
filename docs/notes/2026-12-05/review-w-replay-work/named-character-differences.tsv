@@ -1,0 +1,495 @@
+group	document	quantity	branch	frozen/main	reference	branch bound holds	branch digit right	main digit right	step class	printed-decimal class
+E	E/(facets' table) a ball r500	area	area 3141592.654 mm2	area 3141592.65 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/(facets' table) a ball r500	face0	3141592.654 mm2	3141592.65 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/(facets' table) a ball r500	v	volume 523598775.598 mm3	volume 523598776 mm3	523598775.59829885	yes	yes	yes	finer-inside	more
+E	E/(facets' table) a ball r500, a million out	area	area 3141592.654 mm2	area 3141592.65 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/(facets' table) a ball r500, a million out	face0	3141592.654 mm2	3141592.65 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/(facets' table) a ball r500, a million out	v	volume 523598775.598 mm3	volume 523598776 mm3	523598775.59829885	yes	yes	yes	finer-inside	more
+E	E/(facets' table) two bores crossed (edges the kernel fits)	v	volume 666.667 mm3	volume 666.67 mm3	666.6666666666666	yes	yes	yes	finer-inside	more
+E	E/(facets' table) two bores crossed (edges the kernel fits), a million out	v	volume 666.667 mm3	volume 666.67 mm3	666.6666666666666	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	area	area 1678453.102 mm2	area 1678453.1 mm2	1678453.1020910305	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	face4	82145.918 mm2	82145.92 mm2	82145.91836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	face5	82145.918 mm2	82145.92 mm2	82145.91836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	face6	157080.633 mm2	157080.63 mm2	157080.63267948967	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	face7	78540.316 mm2	78540.32 mm2	78540.31633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	face8	78540.316 mm2	78540.32 mm2	78540.31633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	v	volume 82145918.366 mm3	volume 82145918.4 mm3	82145918.36602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	area	area 1678453.102 mm2	area 1678453.1 mm2	1678453.1020910305	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	face4	82145.918 mm2	82145.92 mm2	82145.91836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	face5	82145.918 mm2	82145.92 mm2	82145.91836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	face6	157080.633 mm2	157080.63 mm2	157080.63267948967	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	face7	78540.316 mm2	78540.32 mm2	78540.31633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	face8	78540.316 mm2	78540.32 mm2	78540.31633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart, a million out	v	volume 82145918.37 mm3	volume 82145918.4 mm3	82145918.36602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	area	area 1678451.482 mm2	area 1678451.48 mm2	1678451.4820910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	face4	82146.008 mm2	82146.01 mm2	82146.00836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	face5	82146.008 mm2	82146.01 mm2	82146.00836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	face6	157079.733 mm2	157079.73 mm2	157079.73267948968	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	face7	78539.866 mm2	78539.87 mm2	78539.86633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	face8	78539.866 mm2	78539.87 mm2	78539.86633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	v	volume 82146000 mm3	volume 82146008.4 mm3	82146008.36602552	yes	yes	yes	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	area	area 1678451.482 mm2	area 1678451.48 mm2	1678451.4820910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	face4	82146.008 mm2	82146.01 mm2	82146.00836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	face5	82146.008 mm2	82146.01 mm2	82146.00836602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	face6	157079.733 mm2	157079.73 mm2	157079.73267948968	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	face7	78539.866 mm2	78539.87 mm2	78539.86633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	face8	78539.866 mm2	78539.87 mm2	78539.86633974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart, a million out	v	volume 82146000 mm3	volume 82146008.4 mm3	82146008.36602552	yes	yes	yes	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	v	volume 82146020 mm3	volume 82146018.5 mm3	82146017.3660255	no	yes	no	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart, a million out	v	volume 82146020 mm3	volume 82146018.5 mm3	82146017.3660255	no	yes	no	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	area	area 1678451.662 mm2	area 1678451.66 mm2	1678451.6620910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	face4	82145.998 mm2	82146 mm2	82145.99836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	face5	82145.998 mm2	82146 mm2	82145.99836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	face6	157079.833 mm2	157079.83 mm2	157079.83267948966	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	face7	78539.916 mm2	78539.92 mm2	78539.91633974483	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	face8	78539.916 mm2	78539.92 mm2	78539.91633974483	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	v	volume 82145998.366 mm3	volume 82145998.4 mm3	82145998.3660255	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	area	area 1678451.662 mm2	area 1678451.66 mm2	1678451.6620910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	face4	82145.998 mm2	82146 mm2	82145.99836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	face5	82145.998 mm2	82146 mm2	82145.99836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	face6	157079.833 mm2	157079.83 mm2	157079.83267948966	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	face7	78539.916 mm2	78539.92 mm2	78539.91633974483	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	face8	78539.916 mm2	78539.92 mm2	78539.91633974483	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart, a million out	v	volume 82145998.37 mm3	volume 82145998.4 mm3	82145998.3660255	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	area	area 1678451.356 mm2	area 1678451.36 mm2	1678451.3560910304	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	face4	82146.015 mm2	82146.02 mm2	82146.01536602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	face5	82146.015 mm2	82146.02 mm2	82146.01536602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	face6	157079.663 mm2	157079.66 mm2	157079.66267948967	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	face7	78539.831 mm2	78539.83 mm2	78539.83133974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	face8	78539.831 mm2	78539.83 mm2	78539.83133974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	v	volume 82146020 mm3	volume 82146015.4 mm3	82146015.36602552	yes	yes	yes	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	area	area 1678451.356 mm2	area 1678451.36 mm2	1678451.3560910304	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	face4	82146.015 mm2	82146.02 mm2	82146.01536602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	face5	82146.015 mm2	82146.02 mm2	82146.01536602552	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	face6	157079.663 mm2	157079.66 mm2	157079.66267948967	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	face7	78539.831 mm2	78539.83 mm2	78539.83133974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	face8	78539.831 mm2	78539.83 mm2	78539.83133974484	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart, a million out	v	volume 82146020 mm3	volume 82146015.4 mm3	82146015.36602552	yes	yes	yes	coarser	fewer
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	area	area 1678452.202 mm2	area 1678452.2 mm2	1678452.2020910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	face4	82145.968 mm2	82145.97 mm2	82145.96836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	face5	82145.968 mm2	82145.97 mm2	82145.96836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	face6	157080.133 mm2	157080.13 mm2	157080.13267948964	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	face7	78540.066 mm2	78540.07 mm2	78540.06633974482	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	face8	78540.066 mm2	78540.07 mm2	78540.06633974482	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	v	volume 82145968.366 mm3	volume 82145968.4 mm3	82145968.3660255	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	area	area 1678452.202 mm2	area 1678452.2 mm2	1678452.2020910303	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	face4	82145.968 mm2	82145.97 mm2	82145.96836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	face5	82145.968 mm2	82145.97 mm2	82145.96836602551	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	face6	157080.133 mm2	157080.13 mm2	157080.13267948964	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	face7	78540.066 mm2	78540.07 mm2	78540.06633974482	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	face8	78540.066 mm2	78540.07 mm2	78540.06633974482	yes	yes	yes	finer-inside	more
+E	E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart, a million out	v	volume 82145968.37 mm3	volume 82145968.4 mm3	82145968.3660255	yes	yes	yes	finer-inside	more
+E	E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	v	volume 164292 mm3	volume 164291.837 mm3	164291.83673205104	yes	yes	yes	coarser	fewer
+E	E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart, a million out	v	volume 164292 mm3	volume 164291.837 mm3	164291.83673205104	yes	yes	yes	coarser	fewer
+E	E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	v	volume 164292 mm3	volume 164292.037 mm3	164292.01673205104	yes	yes	no	coarser	fewer
+E	E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart, a million out	v	volume 164292 mm3	volume 164292.037 mm3	164292.01673205104	yes	yes	no	coarser	fewer
+E	E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	v	volume 164292 mm3	volume 164292.037 mm3	164291.97673205103	yes	yes	no	coarser	fewer
+E	E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart, a million out	v	volume 164292 mm3	volume 164292.037 mm3	164291.97673205103	yes	yes	no	coarser	fewer
+E	E/a cylinder r 10 drilled r 2 along 45 degrees	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262558	yes	yes	yes	finer-inside	more
+E	E/a cylinder r 10 drilled r 2 along Z	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262558	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	area	area 6914645.038 mm2	area 6914645 mm2	6914645.037802963	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	face0	628318.138 mm2	628318.1 mm2	628318.1380188739	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	face1	3141592.654 mm2	3141592.7 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	face2	3141592.654 mm2	3141592.7 mm2	3141592.653589793	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	face3	3141.593 mm2	3141.6 mm2	3141.5926045024075	yes	yes	yes	finer-inside	more
+E	E/a hole of 0.5 through a cylinder r 1000	v	volume 314158872.66 mm3	volume 314158873 mm3	314158872.65990067	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	area	area 99790.381 mm2	area 99790.38 mm2	99790.38096690127	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face4	18747.611 mm2	18747.61 mm2	18747.61065788307	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face5	18747.611 mm2	18747.61 mm2	18747.61065788307	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face7	2003.342 mm2	2003.34 mm2	2003.3423685063553	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	face8	2003.342 mm2	2003.34 mm2	2003.3423685063553	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart	v	volume 1384499.158 mm3	volume 1384499.2 mm3	1384499.1583504297	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	area	area 99790.381 mm2	area 99790.38 mm2	99790.38096690127	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face4	18747.611 mm2	18747.61 mm2	18747.61065788307	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face5	18747.611 mm2	18747.61 mm2	18747.61065788307	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face7	2003.342 mm2	2003.34 mm2	2003.3423685063553	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	face8	2003.342 mm2	2003.34 mm2	2003.3423685063553	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 12 crossing in a block, 0 apart, a million out	v	volume 1384499.158 mm3	volume 1384499.2 mm3	1384499.1583504297	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	area	area 100014.441 mm2	area 100014.44 mm2	100014.44070229366	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face4	18395.752 mm2	18395.75 mm2	18395.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face5	18395.752 mm2	18395.75 mm2	18395.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face6	7018.477 mm2	7018.48 mm2	7018.47719318987	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face7	7018.477 mm2	7018.48 mm2	7018.47719318987	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face8	2997.239 mm2	2997.24 mm2	2997.238596594935	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	face9	2997.239 mm2	2997.24 mm2	2997.238596594935	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart	v	volume 1364825.881 mm3	volume 1364825.9 mm3	1364825.8806967763	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	area	area 100014.441 mm2	area 100014.44 mm2	100014.44070229366	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face4	18395.752 mm2	18395.75 mm2	18395.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face5	18395.752 mm2	18395.75 mm2	18395.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face6	7018.477 mm2	7018.48 mm2	7018.47719318987	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face7	7018.477 mm2	7018.48 mm2	7018.47719318987	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face8	2997.239 mm2	2997.24 mm2	2997.238596594935	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	face9	2997.239 mm2	2997.24 mm2	2997.238596594935	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 16 crossing in a block, 0 apart, a million out	v	volume 1364825.881 mm3	volume 1364825.9 mm3	1364825.8806967763	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	area	area 99422.926 mm2	area 99422.93 mm2	99422.92608344965	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face4	18998.938 mm2	18998.94 mm2	18998.938070170254	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face5	18998.938 mm2	18998.94 mm2	18998.938070170254	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face6	15649.935 mm2	15649.93 mm2	15649.934702653996	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face7	1291.805 mm2	1291.81 mm2	1291.8053395465597	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	face8	1291.805 mm2	1291.81 mm2	1291.8053395465597	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart	v	volume 1397232.187 mm3	volume 1397232.2 mm3	1397232.1872258277	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	area	area 99422.926 mm2	area 99422.93 mm2	99422.92608344965	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face2	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face3	8795.752 mm2	8795.75 mm2	8795.752280681012	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face4	18998.938 mm2	18998.94 mm2	18998.938070170254	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face5	18998.938 mm2	18998.94 mm2	18998.938070170254	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face6	15649.935 mm2	15649.93 mm2	15649.934702653996	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face7	1291.805 mm2	1291.81 mm2	1291.8053395465597	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	face8	1291.805 mm2	1291.81 mm2	1291.8053395465597	yes	yes	yes	finer-inside	more
+E	E/bores 16 and 8 crossing in a block, 4 apart, a million out	v	volume 1397232.187 mm3	volume 1397232.2 mm3	1397232.1872258277	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	area	area 11312.907 mm2	area 11312.91 mm2	11312.90744178589	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face1	1056.242 mm2	1056.24 mm2	1056.2417055572282	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face11	319.657 mm2	319.66 mm2	319.6570525027618	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face12	1291.422 mm2	1291.42 mm2	1291.4220365824756	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face13	1397.837 mm2	1397.84 mm2	1397.8369482082649	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face14	411.776 mm2	411.78 mm2	411.77609357733473	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face15	68.559 mm2	68.56 mm2	68.5590411252831	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face16	21.909 mm2	21.91 mm2	21.90877027462025	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face17	68.559 mm2	68.56 mm2	68.5590411252831	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face18	21.909 mm2	21.91 mm2	21.90877027462025	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face4	1397.837 mm2	1397.84 mm2	1397.8369482082649	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face6	336.741 mm2	336.74 mm2	336.7407512856173	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face7	336.741 mm2	336.74 mm2	336.7407512856173	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face8	172.788 mm2	172.79 mm2	172.7875959474386	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	face9	54.782 mm2	54.78 mm2	54.781521896972016	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims	v	volume 42349.601 mm3	volume 42349.6 mm3	42349.6009218312	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	area	area 11312.907 mm2	area 11312.91 mm2	11312.90744178589	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face1	1056.242 mm2	1056.24 mm2	1056.2417055572282	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face11	319.657 mm2	319.66 mm2	319.6570525027618	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face12	1291.422 mm2	1291.42 mm2	1291.4220365824756	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face13	1397.837 mm2	1397.84 mm2	1397.8369482082649	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face14	411.776 mm2	411.78 mm2	411.77609357733473	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face15	68.559 mm2	68.56 mm2	68.5590411252831	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face16	21.909 mm2	21.91 mm2	21.90877027462025	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face17	68.559 mm2	68.56 mm2	68.5590411252831	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face18	21.909 mm2	21.91 mm2	21.90877027462025	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face4	1397.837 mm2	1397.84 mm2	1397.8369482082649	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face6	336.741 mm2	336.74 mm2	336.7407512856173	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face7	336.741 mm2	336.74 mm2	336.7407512856173	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face8	172.788 mm2	172.79 mm2	172.7875959474386	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	face9	54.782 mm2	54.78 mm2	54.781521896972016	yes	yes	yes	finer-inside	more
+E	E/clamp-built.solid: the chamfer on the slit rims, a million out	v	volume 42349.601 mm3	volume 42349.6 mm3	42349.6009218312	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	area	area 13093.929 mm2	area 13093.93 mm2	13093.928831878313	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face1	1176.242 mm2	1176.24 mm2	1176.2417055572269	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face10	466.527 mm2	466.53 mm2	466.5265090580841	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face11	371.493 mm2	371.49 mm2	371.49333128694855	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face13	1683.045 mm2	1683.05 mm2	1683.0451777111095	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face14	499.755 mm2	499.76 mm2	499.75505670184685	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face15	81.888 mm2	81.89 mm2	81.88832623479917	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face16	26.352 mm2	26.35 mm2	26.352289507815676	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face17	81.888 mm2	81.89 mm2	81.88832623479917	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face18	26.352 mm2	26.35 mm2	26.352289507815676	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face4	1683.045 mm2	1683.05 mm2	1683.0451777111095	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face6	396.491 mm2	396.49 mm2	396.49057628320884	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face7	396.491 mm2	396.49 mm2	396.49057628320884	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face8	172.788 mm2	172.79 mm2	172.7875959474386	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	face9	54.782 mm2	54.78 mm2	54.781521896972016	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims	v	volume 51127.749 mm3	volume 51127.8 mm3	51127.74884409361	yes	yes	no	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	area	area 13093.929 mm2	area 13093.93 mm2	13093.928831878313	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face1	1176.242 mm2	1176.24 mm2	1176.2417055572269	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face10	466.527 mm2	466.53 mm2	466.5265090580841	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face11	371.493 mm2	371.49 mm2	371.49333128694855	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face13	1683.045 mm2	1683.05 mm2	1683.0451777111095	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face14	499.755 mm2	499.76 mm2	499.75505670184685	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face15	81.888 mm2	81.89 mm2	81.88832623479917	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face16	26.352 mm2	26.35 mm2	26.352289507815676	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face17	81.888 mm2	81.89 mm2	81.88832623479917	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face18	26.352 mm2	26.35 mm2	26.352289507815676	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face4	1683.045 mm2	1683.05 mm2	1683.04517771111	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face6	396.491 mm2	396.49 mm2	396.49057628320884	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face7	396.491 mm2	396.49 mm2	396.49057628320884	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face8	172.788 mm2	172.79 mm2	172.7875959474386	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	face9	54.782 mm2	54.78 mm2	54.781521896972016	yes	yes	yes	finer-inside	more
+E	E/clamp.solid: the chamfer on the slit rims, a million out	v	volume 51127.749 mm3	volume 51127.8 mm3	51127.74884409361	yes	yes	no	finer-inside	more
+E	E/sheave-built.solid: the second set screw (hand, 4 decimals)	v	volume 53926.874 mm3	volume 53926.87 mm3	53926.87424675518	yes	yes	yes	finer-inside	more
+E	E/sheave-built.solid: the second set screw (hand, 4 decimals), a million out	v	volume 53926.874 mm3	volume 53926.87 mm3	53926.87424675518	yes	yes	yes	finer-inside	more
+E	E/two equal cylinders r 5 crossed (Steinmetz)	v	volume 666.667 mm3	volume 666.67 mm3	666.6666666666666	yes	yes	yes	finer-inside	more
+E	E/two equal cylinders r 5 crossed (Steinmetz), a million out	v	volume 666.667 mm3	volume 666.67 mm3	666.6666666666666	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	area	area 5722.127 mm2	area 5722.1 mm2	5722.1271890663775	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face0	463.725 mm2	463.7 mm2	463.72490714426715	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face1	462.667 mm2	462.7 mm2	462.66716080105596	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face10	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face11	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face12	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face13	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face14	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face15	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face16	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face17	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face18	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face19	412.104 mm2	412.1 mm2	412.1035362123702	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face2	804.248 mm2	804.2 mm2	804.247719318987	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face20	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face21	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face22	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face23	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face24	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face25	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face26	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face27	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face28	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face29	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face3	205.776 mm2	205.8 mm2	205.7759830594468	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face30	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face31	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face32	100.428 mm2	100.4 mm2	100.42832108716028	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face4	27.149 mm2	27.1 mm2	27.14894497913803	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face5	46.433 mm2	46.4 mm2	46.4327470649756	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face6	601.52 mm2	601.5 mm2	601.5202490249169	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face7	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face8	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	face9	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	v	volume 21954.235 mm3	volume 21954 mm3	21954.234888208593	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	x	0.031	0.03	0.030621743326750515	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	y	13.502	13.5	13.502265828343173	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	area	area 5639.191 mm2	area 5639.2 mm2	5639.190819408325	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face0	471.239 mm2	471.2 mm2	471.23889803846896	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face1	463.725 mm2	463.7 mm2	463.72490714426715	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face10	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face11	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face12	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face13	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face14	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face15	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face16	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face17	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face18	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face19	412.104 mm2	412.1 mm2	412.1035362123702	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face2	804.248 mm2	804.2 mm2	804.247719318987	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face20	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face21	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face22	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face23	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face24	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face25	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face26	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face27	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face28	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face29	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face3	214.696 mm2	214.7 mm2	214.69619725114194	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face30	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face31	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face4	27.149 mm2	27.1 mm2	27.14894497913803	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face5	46.433 mm2	46.4 mm2	46.4327470649756	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face6	601.52 mm2	601.5 mm2	601.5202490249169	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face7	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face8	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	face9	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	v	volume 22036.266 mm3	volume 22036 mm3	22036.26582243739	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	x	0.002	0	0.0019315137972645583	yes	yes	yes	finer-inside	more
+G	G/crates/model/tests/fixtures/knob2.solid	y	13.463	13.46	13.463170698326136	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face0	7839.078 mm2	7839.08 mm2	7839.077602191599	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face1	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face10	1095.551 mm2	1095.55 mm2	1095.5507248036524	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face11	1095.551 mm2	1095.55 mm2	1095.5507248036524	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face12	378.434 mm2	378.43 mm2	378.43359020808106	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face13	378.434 mm2	378.43 mm2	378.43359020808106	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face14	162.144 mm2	162.14 mm2	162.14446359388035	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face16	162.144 mm2	162.14 mm2	162.14446359388035	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face17	162.144 mm2	162.14 mm2	162.14446359388035	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face19	162.144 mm2	162.14 mm2	162.14446359388035	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face2	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face3	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face4	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face5	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face6	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face7	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face8	314.159 mm2	314.16 mm2	314.1592653589793	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	face9	7303.892 mm2	7303.89 mm2	7303.8916864617895	yes	yes	yes	finer-inside	more
+G	G/samples/flange.solid	v	volume 77851.393 mm3	volume 77851.4 mm3	77851.39346223607	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/flange.solid	v	volume 255840.376 mm3	volume 255840.38 mm3	255840.37600864694	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	area	area 5639.191 mm2	area 5639.2 mm2	5639.190819408325	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face0	471.239 mm2	471.2 mm2	471.23889803846896	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face1	463.725 mm2	463.7 mm2	463.72490714426715	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face10	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face11	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face12	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face13	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face14	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face15	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face16	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face17	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face18	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face19	412.104 mm2	412.1 mm2	412.1035362123702	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face2	804.248 mm2	804.2 mm2	804.247719318987	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face20	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face21	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face22	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face23	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face24	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face25	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face26	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face27	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face28	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face29	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face3	214.696 mm2	214.7 mm2	214.69619725114194	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face30	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face31	153.978 mm2	154 mm2	153.97776120290376	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face4	27.149 mm2	27.1 mm2	27.14894497913803	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face5	46.433 mm2	46.4 mm2	46.4327470649756	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face6	601.52 mm2	601.5 mm2	601.5202490249169	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face7	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face8	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	face9	62.529 mm2	62.5 mm2	62.52870716160121	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	v	volume 22036.266 mm3	volume 22036 mm3	22036.26582243739	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	x	0.002	0	0.0019315137972645583	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/knob2.solid	y	13.463	13.46	13.463170698326136	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/pb2.solid	v	volume 248503.239 mm3	volume 248503.24 mm3	248503.23891154383	yes	yes	yes	finer-inside	more
+G	G/tools/gate/parts/pillow-v1.solid	v	volume 191555.398 mm3	volume 191555.4 mm3	191555.39785027574	yes	yes	yes	finer-inside	more
+W	W/ball-trim-axial	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	yes	yes	yes	finer-inside	more
+W	W/ball-trim-axial	face0	1793.103 mm2	1793.1 mm2	1793.102757368469	yes	yes	yes	finer-inside	more
+W	W/ball-trim-axial	face1	193.486 mm2	193.49 mm2	193.48565425795377	yes	yes	yes	finer-inside	more
+W	W/ball-trim-axial	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	yes	yes	yes	finer-inside	more
+W	W/ball-trim-oblique	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	yes	yes	yes	finer-inside	more
+W	W/ball-trim-oblique	face0	1793.103 mm2	1793.1 mm2	1793.102757368469	yes	yes	yes	finer-inside	more
+W	W/ball-trim-oblique	face1	193.486 mm2	193.49 mm2	193.48565425795377	yes	yes	yes	finer-inside	more
+W	W/ball-trim-oblique	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	yes	yes	yes	finer-inside	more
+W	W/ball-trim-pole	area	area 1899.351 mm2	area 1899.4 mm2	1899.3505194792606	yes	yes	yes	finer-inside	more
+W	W/ball-trim-pole	face0	1782.116 mm2	1782.1 mm2	1782.1162042806718	yes	yes	yes	finer-inside	more
+W	W/ball-trim-pole	face1	117.234 mm2	117.2 mm2	117.23431519858882	yes	yes	yes	finer-inside	more
+W	W/ball-trim-pole	v	volume 7147.238 mm3	volume 7147.2 mm3	7147.237520722432	yes	yes	yes	finer-inside	more
+W	W/ball-trim-pole	y	-0.126	-0.13	-0.125540461037376	yes	yes	yes	finer-inside	more
+W	W/ball-trim-transverse	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	yes	yes	yes	finer-inside	more
+W	W/ball-trim-transverse	face0	1793.103 mm2	1793.1 mm2	1793.102757368469	yes	yes	yes	finer-inside	more
+W	W/ball-trim-transverse	face1	193.486 mm2	193.49 mm2	193.48565425795377	yes	yes	yes	finer-inside	more
+W	W/ball-trim-transverse	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	yes	yes	yes	finer-inside	more
+W	W/ball-trim-transverse	y	-0.123	-0.12	-0.12287881946350454	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	area	area 1117.657 mm2	area 1117.7 mm2	1117.6565555155605	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	face0	254.469 mm2	254.5 mm2	254.46900494077323	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	face1	28.274 mm2	28.3 mm2	28.274333882308138	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	face2	688.411 mm2	688.4 mm2	688.411333733876	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	face3	146.502 mm2	146.5 mm2	146.50188295860312	yes	yes	yes	finer-inside	more
+W	W/cone-cross-0	v	volume 2056.731 mm3	volume 2056.7 mm3	2056.7307635008547	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	area	area 1103.491 mm2	area 1103.5 mm2	1103.490823681726	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	face0	686.033 mm2	686 mm2	686.0333924374906	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	face1	254.469 mm2	254.5 mm2	254.46900494077323	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	face2	28.274 mm2	28.3 mm2	28.274333882308138	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	face3	134.714 mm2	134.7 mm2	134.71409242115385	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	v	volume 2067.84 mm3	volume 2067.8 mm3	2067.840362343518	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	y	-2.949	-2.95	-2.9490147781242255	yes	yes	yes	finer-inside	more
+W	W/cone-cross-2.2	z	-0.141	-0.14	-0.14134745126943007	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	area	area 1835.59 mm2	area 1835.6 mm2	1835.5896731329171	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	face0	254.469 mm2	254.5 mm2	254.46900494077323	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	face1	254.469 mm2	254.5 mm2	254.46900494077323	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	face2	1103.509 mm2	1103.5 mm2	1103.5090882666168	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	face3	223.143 mm2	223.1 mm2	223.142574984754	yes	yes	yes	finer-inside	more
+W	W/conical-tool-cross	v	volume 4858.555 mm3	volume 4858.6 mm3	4858.55506480072	yes	yes	yes	finer-inside	more
+W	W/cross-block	v	volume 45317.534 mm3	volume 45317.53 mm3	45317.53369608988	yes	yes	yes	finer-inside	more
+W	W/hundred-metres	area	area 20001600011 mm2	area 20001600000 mm2	20001600010.995575	yes	yes	yes	finer-inside	different
+W	W/hundred-metres	face4	9999999999.21 mm2	10000000000 mm2	9999999999.214602	yes	yes	yes	finer-inside	more
+W	W/hundred-metres	face5	9999999999.21 mm2	10000000000 mm2	9999999999.214602	yes	yes	yes	finer-inside	more
+W	W/hundred-metres	face6	12.57 mm2	0 mm2	12.566370614359172	yes	yes	yes	finer-inside	more
+W	W/import-export-cross	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262556	yes	yes	yes	finer-inside	more
+W	W/inclined-30-4	v	volume 37241.725 mm3	volume 37241.72 mm3	37241.724903518574	yes	yes	yes	finer-inside	more
+W	W/inclined-67-6	v	volume 37483.439 mm3	volume 37483.44 mm3	37483.43899679542	yes	yes	yes	finer-inside	more
+W	W/inclined-90-9.25	v	volume 37617.015 mm3	volume 37617.01 mm3	37617.01499343324	yes	yes	yes	finer-inside	more
+W	W/mirror-cross	v	volume 24632.612 mm3	volume 24632.61 mm3	24632.612404525113	yes	yes	yes	finer-inside	more
+W	W/near-cross-0.0001	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.056010307584	yes	yes	yes	finer-inside	more
+W	W/near-cross-0.001	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.0560009221	yes	yes	yes	finer-inside	more
+W	W/near-cross-0.01	v	volume 45350.055 mm3	volume 45350.06 mm3	45350.05506236878	yes	yes	yes	finer-inside	more
+W	W/near-cross-0.1	v	volume 45349.961 mm3	volume 45349.96 mm3	45349.96115416856	yes	yes	yes	finer-inside	more
+W	W/near-cross-1e-06	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.056010402375	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	area	area 946.073 mm2	area 946.07 mm2	946.0726271422315	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face0	170.366 mm2	170.37 mm2	170.36643635406634	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face1	181.688 mm2	181.69 mm2	181.68751393238784	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face2	181.688 mm2	181.69 mm2	181.68751393238784	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face3	181.688 mm2	181.69 mm2	181.68751393238784	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face4	50.265 mm2	50.27 mm2	50.26548245743669	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face5	142.869 mm2	142.87 mm2	142.86902664470767	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	face6	37.509 mm2	37.51 mm2	37.50913988885699	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	v	volume 1865.526 mm3	volume 1865.5 mm3	1865.5259843731403	yes	yes	yes	finer-inside	more
+W	W/nurbs-loft-hole	z	11.647	11.65	11.647255247735318	yes	yes	yes	finer-inside	more
+W	W/pattern-cross	v	volume 36948.919 mm3	volume 36948.92 mm3	36948.91860678767	yes	yes	yes	finer-inside	more
+W	W/ph-spline	face2	462.832 mm2	462.8 mm2	462.83185307179576	yes	yes	yes	finer-inside	more
+W	W/ph-spline	face3	337.168 mm2	337.2 mm2	337.168146928204	yes	yes	yes	finer-inside	more
+W	W/ph-spline	x	13.883	13.88	13.883333333333344	yes	yes	yes	finer-inside	more
+W	W/ph-spline	y	11.867	11.87	11.86666666666668	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	area	area 1644.004 mm2	area 1644 mm2	1644.0043429141217	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	face2	459.69 mm2	459.7 mm2	459.6897384240026	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	face3	334.026 mm2	334 mm2	334.02551258878293	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	face6	50.289 mm2	50.3 mm2	50.28909190133608	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	v	volume 3174.861 mm3	volume 3175 mm3	3174.8613603117983	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	x	13.884	13.88	13.884423914209815	yes	yes	yes	finer-inside	more
+W	W/ph-spline-cut	y	11.901	11.9	11.901215973801097	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	area	area 1665.637 mm2	area 1665.6 mm2	1665.6365202482843	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	face0	76.858 mm2	76.9 mm2	76.8584073464102	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	face2	457.497 mm2	457.5 mm2	457.4969409699201	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	face3	337.168 mm2	337.2 mm2	337.1681469282041	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	face6	74.113 mm2	74.1 mm2	74.11302500375001	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	v	volume 3162.857 mm3	volume 3163 mm3	3162.857418861681	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	x	13.977	13.98	13.976717701385166	yes	yes	yes	finer-inside	more
+W	W/ph-spline-end-hole	y	12.006	12.01	12.005681599355599	yes	yes	yes	finer-inside	more
+W	W/replay-cross	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262558	yes	yes	yes	finer-inside	more
+W	W/saddle-0.01	v	volume 44822.744 mm3	volume 44822.74 mm3	44822.7435045892	yes	yes	yes	finer-inside	more
+W	W/saddle-0.1	v	volume 44822.328 mm3	volume 44822.33 mm3	44822.32810503688	yes	yes	yes	finer-inside	more
+W	W/saddle-1.0	v	volume 44799.082 mm3	volume 44799.08 mm3	44799.08181826825	yes	yes	yes	finer-inside	more
+W	W/same-pattern-1e-5	v	volume 164292 mm3	volume 164292.037 mm3	164292.01673205104	yes	yes	no	coarser	fewer
+W	W/same-pattern-3e-5	v	volume 164292 mm3	volume 164292.037 mm3	164291.97673205103	yes	yes	no	coarser	fewer
+W	W/torus-plane-x-3	area	area 654.675 mm2	area 654.7 mm2	654.6754704416807	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	face0	354.851 mm2	354.9 mm2	354.85130829808367	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	face1	241.317 mm2	241.3 mm2	241.31712249336266	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	face2	29.254 mm2	29.3 mm2	29.253519825117145	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	face3	29.254 mm2	29.3 mm2	29.253519825117145	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	v	volume 894.356 mm3	volume 894 mm3	894.3555880126459	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x-3	x	-8.958	-9	-8.957787971335671	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	area	area 1295.454 mm2	area 1295.5 mm2	1295.453782475126	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	face0	622.93 mm2	622.9 mm2	622.9301766007248	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	face1	559.35 mm2	559.3 mm2	559.3496988477826	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	face2	113.174 mm2	113.2 mm2	113.1739070266186	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	v	volume 1761.182 mm3	volume 1761 mm3	1761.182360114146	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x10	x	-2.494	-2.49	-2.4943483640456288	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	area	area 1380.313 mm2	area 1380.3 mm2	1380.312816825646	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	face0	597.514 mm2	597.5 mm2	597.5141813492013	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	face1	689.346 mm2	689.3 mm2	689.3457663386274	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	face2	93.453 mm2	93.5 mm2	93.45286913781723	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	v	volume 1974.728 mm3	volume 1975 mm3	1974.728065700057	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x12	x	-1.038	-1.04	-1.038471254395909	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	area	area 1416.922 mm2	area 1416.9 mm2	1416.9220155760556	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	face0	597.514 mm2	597.5 mm2	597.5141813492012	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	face1	780.81 mm2	780.8 mm2	780.8104752535103	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	face2	38.597 mm2	38.6 mm2	38.59735897334416	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	v	volume 2111.94 mm3	volume 2111.9 mm3	2111.9404736249353	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14	x	-0.135	-0.14	-0.13506408482763418	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14.99	area	area 1421.223 mm2	area 1421.22 mm2	1421.2226121897993	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14.99	face0	597.514 mm2	597.51 mm2	597.5141813492012	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14.99	face1	823.287 mm2	823.29 mm2	823.2872932326907	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x14.99	face2	0.421 mm2	0.42 mm2	0.42113760790739246	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	area	area 883.562 mm2	area 883.6 mm2	883.5616426156557	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	face0	468.858 mm2	468.9 mm2	468.85754410958276	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	face1	356.197 mm2	356.2 mm2	356.19705885583863	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	face2	29.254 mm2	29.3 mm2	29.253519825117145	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	face3	29.254 mm2	29.3 mm2	29.253519825117145	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	v	volume 1237.479 mm3	volume 1237 mm3	1237.4789626226548	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x3	x	-6.474	-6.5	-6.4740072117407435	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	area	area 1212.709 mm2	area 1212.7 mm2	1212.7086693635526	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	face0	596.747 mm2	596.7 mm2	596.7466340969828	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	face1	517.343 mm2	517.3 mm2	517.3431663489615	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	face2	49.309 mm2	49.3 mm2	49.309434458804134	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	face3	49.309 mm2	49.3 mm2	49.309434458804134	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	v	volume 1652.277 mm3	volume 1652 mm3	1652.2768809217619	yes	yes	yes	finer-inside	more
+W	W/torus-plane-x9	x	-3.286	-3.3	-3.2855704561905186	yes	yes	yes	finer-inside	more
+W	W/torus-side-inner	area	area 1448.761 mm2	area 1448.76 mm2	1448.7607812013448	yes	yes	yes	finer-inside	more
+W	W/torus-side-inner	face0	823.709 mm2	823.71 mm2	823.7088524076663	yes	yes	yes	finer-inside	more
+W	W/torus-side-inner	face1	590.704 mm2	590.7 mm2	590.70380774952	yes	yes	yes	finer-inside	more
+W	W/torus-side-inner	face2	34.348 mm2	34.35 mm2	34.348121044158454	yes	yes	yes	finer-inside	more
+W	W/torus-side-inner	v	volume 2114.358 mm3	volume 2114.36 mm3	2114.3576732273996	yes	yes	yes	finer-inside	more
+W	W/torus-side-outer	area	area 1451.478 mm2	area 1451.48 mm2	1451.4782372353202	yes	yes	yes	finer-inside	more
+W	W/torus-side-outer	face0	820.465 mm2	820.46 mm2	820.4648460469933	yes	yes	yes	finer-inside	more
+W	W/torus-side-outer	face1	594.384 mm2	594.38 mm2	594.383900909546	yes	yes	yes	finer-inside	more
+W	W/torus-side-outer	face2	36.629 mm2	36.63 mm2	36.62949027878053	yes	yes	yes	finer-inside	more
+W	W/torus-side-seam	area	area 1450.749 mm2	area 1450.75 mm2	1450.7493080685722	yes	yes	yes	finer-inside	more
+W	W/torus-side-seam	face0	818.426 mm2	818.43 mm2	818.4255752821476	yes	yes	yes	finer-inside	more
+W	W/torus-side-seam	face1	596.317 mm2	596.32 mm2	596.316856441252	yes	yes	yes	finer-inside	more
+W	W/torus-side-seam	face2	36.007 mm2	36.01 mm2	36.006876345172394	yes	yes	yes	finer-inside	more
+W	W/torus-side-seam	v	volume 2113.537 mm3	volume 2113.54 mm3	2113.53728734367	yes	yes	yes	finer-inside	more
+W	W/two-radii-chain	v	volume 23781.191 mm3	volume 23781.19 mm3	23781.19107554589	yes	yes	yes	finer-inside	more
