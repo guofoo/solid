@@ -1,0 +1,14 @@
+#1cc static_text "Trimmed Circle 1 between Line 3 and Line 4 and Line 2 and Line 4. Removed Point on: Point 6, Circle 1 (Point 6 is now an end of the piece it lay on, which holds it there); Point on: Point 8, Circle 1 (Point 8 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Fully constrained. Lines branch at a point. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 695.695 mm2" 1083,778 217x1
+#1cc static_text "Trimmed Circle 2 between Line 5 and Line 5. Removed Point on: Point 10, Circle 2 (Point 10 is now an end of the piece it lay on, which holds it there); Point on: Point 11, Circle 2 (Point 11 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Fully constrained. Lines branch at a point. The outline is open at 2 points" 1083,174 224x60
+#180 static_text "2 closed outlines, area 526.131 mm2" 1083,722 217x38
+#1cc static_text "Trimmed Line 4 between Arc 1 and Line 3 and Arc 1 and Line 2. Removed Vertical: Line 4 (Line 4 went whole: it met nothing between its ends). Click the next piece to trim." 11,789 1027x22
+#131 static_text "Fully constrained. The outline is open at 2 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,675 217x19
+#1cc static_text "Trimmed Line 5 between Arc 2 and Line 3 and Arc 2 and Line 2. Every relation and dimension stays. Click the next piece to trim." 11,789 769x22
+#131 static_text "Fully constrained. The outline is open at 4 points" 1083,174 224x41
+#180 static_text "0 closed outlines, area 0 mm2" 1083,675 217x19
+{"ok":1}
+quit confirmed for 93663

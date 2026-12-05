@@ -1,0 +1,1869 @@
+document	quantity	branch panel	frozen main panel	independent reference	source when the operation failed	branch status	main status
+C/cusp-mirror-cross-2.7	area	area 6856.76 mm2	area 6856.76 mm2	6856.7603778349785	requested root		
+C/cusp-mirror-cross-2.7	mass-g	Mass 47.974 g	Mass 47.975 g	47.97450000000002264346968826955321667050644167194359303974765427031259027471	requested root		
+C/cusp-mirror-cross-2.7	v	volume 24225.079 mm3	volume 24225.08 mm3	24225.078526921163	requested root		
+C/cusp-mirror-cross-2.7	x	37	37	37	requested root		
+C/cusp-mirror-cross-2.7	y	0.375	0.375	0.3746789513142353	requested root		
+C/cusp-mirror-cross-2.7	z	0	0	0	requested root		
+C/cusp-pattern-cross-2.7	area	area 13713.521 mm2	area 13713.52 mm2	13713.520755669957	requested root		
+C/cusp-pattern-cross-2.7	mass-g	Mass 47.474 g	Mass 47.475 g	47.47450000000001464857724133179357637448459649501649074471481248551032773242	requested root		
+C/cusp-pattern-cross-2.7	v	volume 48450.157 mm3	volume 48450.2 mm3	48450.157053842326	requested root		
+C/cusp-pattern-cross-2.7	x	0	0	0	requested root		
+C/cusp-pattern-cross-2.7	y	0.375	0.375	0.3746789513142353	requested root		
+C/cusp-pattern-cross-2.7	z	58.5	58.5	58.5	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1.1e-6 apart	no measurement				requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	area	area 1678453.102 mm2	area 1678453.1 mm2	1678453.1020910305	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.14591836602553	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	v	volume 82145918.366 mm3	volume 82145918.4 mm3	82145918.36602552	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	x	0	0	-4.7805671847128726e-05	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-3 apart	z	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	area	area 1678451.482 mm2	area 1678451.48 mm2	1678451.4820910303	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.14600836602553	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	v	volume 82146000 mm3	volume 82146008.4 mm3	82146008.36602552	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	x	0	0	-4.780507166567809e-06	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-4 apart	z	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	area	area 1678451.3 mm2	area 1678451.3 mm2	1678451.3200910303	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.1460173660255	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	v	volume 82146020 mm3	volume 82146018.5 mm3	82146017.3660255	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	x	0	0	-4.780501164760536e-07	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-5 apart	z	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	area	area 1678451.302 mm2	area 1678451.3 mm2	1678451.3020910304	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.1460183660255	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	v	volume 82146018.366 mm3	volume 82146018.4 mm3	82146018.3660255	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	x	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	y	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 1e-6 apart	z	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	area	area 1678451.662 mm2	area 1678451.66 mm2	1678451.6620910303	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.14599836602551	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	v	volume 82145998.366 mm3	volume 82145998.4 mm3	82145998.3660255	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	x	0	0	-9.5610276704882e-06	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 2e-4 apart	z	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	area	area 1678451.356 mm2	area 1678451.36 mm2	1678451.3560910304	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.14601536602552	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	v	volume 82146020 mm3	volume 82146015.4 mm3	82146015.36602552	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	x	0	0	-1.4341507495486115e-06	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 3e-5 apart	z	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	area	area 1678452.202 mm2	area 1678452.2 mm2	1678452.2020910303	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	mass-kg	Mass 82.146 kg	Mass 82.146 kg	82.14596836602551	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	v	volume 82145968.366 mm3	volume 82145968.4 mm3	82145968.3660255	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	x	0	0	-2.3902669206413567e-05	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	y	0	0	0	requested root		
+E/N3: plate 300x1000x300 bored 100, patterned 5e-4 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1.1e-6 apart	no measurement				requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	area	area 31926.486 mm2	area 31926.486 mm2	31926.4856745008	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	mass-g	Mass 164.29 g	Mass 164.29 g	164.29003673205438	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	v	volume 164290.037 mm3	volume 164290.037 mm3	164290.03673205437	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	x	0	0	-4.781167373395713e-05	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-3 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	area	area 31926.144 mm2	area 31926.144 mm2	31926.1436745001	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	mass-g	Mass 164.292 g	Mass 164.292 g	164.29183673205105	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	v	volume 164292 mm3	volume 164291.837 mm3	164291.83673205104	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	x	0	0	-4.780567184712872e-06	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-4 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	area	area 31926.106 mm2	area 31926.106 mm2	31926.1094745001	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	mass-g	Mass 164.292 g	Mass 164.292 g	164.29201673205102	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	v	volume 164292 mm3	volume 164292.037 mm3	164292.01673205104	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	x	0	0	-4.78050716656781e-07	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-5 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	area	area 31926.106 mm2	area 31926.106 mm2	31926.105674500097	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	mass-g	Mass 164.292 g	Mass 164.292 g	164.29203673205106	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03673205106	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	x	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	y	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 1e-6 apart	z	0	0	0	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2	Feature 3 failed. makes nothing: its copy, Hole copy 2, lands where Feature 2 has already cut, and removes nothing more. Showing Feature 2
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	area	area 31926.182 mm2	area 31926.182 mm2	31926.1816745001	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	mass-g	Mass 164.292 g	Mass 164.292 g	164.29163673205107	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	v	volume 164291.637 mm3	volume 164291.637 mm3	164291.63673205106	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	x	0	0	-9.561267743389919e-06	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 2e-4 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	area	area 31926.105 mm2	area 31926.105 mm2	31926.117074500096	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197673205104	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	v	volume 164292 mm3	volume 164292.037 mm3	164291.97673205103	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	x	0	0	-1.4341561511766043e-06	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 3e-5 apart	z	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	area	area 31926.296 mm2	area 31926.296 mm2	31926.295674500183	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	mass-g	Mass 164.291 g	Mass 164.291 g	164.29103673205145	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	v	volume 164291.037 mm3	volume 164291.037 mm3	164291.03673205146	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	x	0	0	-2.390416966807644e-05	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	y	0	0	0	requested root		
+E/N3: plate 30x200x30 bored 10, patterned 5e-4 apart	z	0	0	0	requested root		
+E/bracket.solid: the L and gussets	area	area 26251.176 mm2	area 26251.176 mm2	26251.175756957356	requested root		
+E/bracket.solid: the L and gussets	mass-g	Mass 98.704 g	Mass 98.704 g	98.704	requested root		
+E/bracket.solid: the L and gussets	v	volume 98704 mm3	volume 98704 mm3	98704.0	requested root		
+E/bracket.solid: the L and gussets	x	0	0	-6.634342937231607e-15	requested root		
+E/bracket.solid: the L and gussets	y	20.171	20.171	20.17085427135679	requested root		
+E/bracket.solid: the L and gussets	z	-9.727	-9.727	-9.726698006159829	requested root		
+E/bracket.solid: the chamfer	area	area 26191.597 mm2	area 26191.597 mm2	26191.597113194664	requested root		
+E/bracket.solid: the chamfer	mass-g	Mass 98.654 g	Mass 98.654 g	98.654	requested root		
+E/bracket.solid: the chamfer	v	volume 98654 mm3	volume 98654 mm3	98654.0	requested root		
+E/bracket.solid: the chamfer	x	0	0	2.3508539841475943e-14	requested root		
+E/bracket.solid: the chamfer	y	20.176	20.176	20.17617802285429	requested root		
+E/bracket.solid: the chamfer	z	-9.744	-9.744	-9.744129313898407	requested root		
+E/bracket.solid: the fillet	area	area 26732.822 mm2	area 26732.822 mm2	26732.821807956956	requested root		
+E/bracket.solid: the fillet	mass-g	Mass 96.116 g	Mass 96.116 g	96.11592055421549	requested root		
+E/bracket.solid: the fillet	v	volume 96115.921 mm3	volume 96115.921 mm3	96115.9205542155	requested root		
+E/bracket.solid: the fillet	x	0	0	6.812983546332813e-15	requested root		
+E/bracket.solid: the fillet	y	20.219	20.219	20.21922718481103	requested root		
+E/bracket.solid: the fillet	z	-9.825	-9.825	-9.824940600642698	requested root		
+E/bracket.solid: the holes	area	area 26747.282 mm2	area 26747.282 mm2	26747.28202176164	requested root		
+E/bracket.solid: the holes	mass-g	Mass 97.286 g	Mass 97.286 g	97.28552224009628	requested root		
+E/bracket.solid: the holes	v	volume 97285.522 mm3	volume 97285.522 mm3	97285.52224009628	requested root		
+E/bracket.solid: the holes	x	0	0	-3.421629993693934e-15	requested root		
+E/bracket.solid: the holes	y	20.39	20.39	20.389655440936707	requested root		
+E/bracket.solid: the holes	z	-9.966	-9.966	-9.96559588280826	requested root		
+E/bracket.solid: the slot	area	area 26824.242 mm2	area 26824.242 mm2	26824.242190349705	requested root		
+E/bracket.solid: the slot	mass-g	Mass 95.985 g	Mass 95.985 g	95.98458423021474	requested root		
+E/bracket.solid: the slot	v	volume 95984.584 mm3	volume 95984.584 mm3	95984.58423021474	requested root		
+E/bracket.solid: the slot	x	0	0	6.20071793417064e-14	requested root		
+E/bracket.solid: the slot	y	20.232	20.232	20.232293311738157	requested root		
+E/bracket.solid: the slot	z	-9.816	-9.816	-9.816039828077505	requested root		
+E/clamp-built.solid: the bore	area	area 10016.637 mm2	area 10016.637 mm2	10016.637061435917	requested root		
+E/clamp-built.solid: the bore	mass-g	Mass 44.575 g	Mass 44.575 g	44.57522203923062	requested root		
+E/clamp-built.solid: the bore	v	volume 44575.222 mm3	volume 44575.222 mm3	44575.22203923062	requested root		
+E/clamp-built.solid: the bore	x	0	0	-4.570404899337037e-15	requested root		
+E/clamp-built.solid: the bore	y	18.846	18.846	18.845741425805986	requested root		
+E/clamp-built.solid: the bore	z	0	0	-4.896862392146825e-15	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	area	area 11312.907 mm2	area 11312.91 mm2	11312.90744178589	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	mass-g	Mass 42.35 g	Mass 42.35 g	42.349600921831204	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	v	volume 42349.601 mm3	volume 42349.6 mm3	42349.6009218312	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	x	-0.158	-0.158	-0.1582987467931522	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	y	18.284	18.284	18.283948812912847	requested root		
+E/clamp-built.solid: the chamfer on the slit rims	z	0	0	-1.296750222633258e-10	requested root		
+E/clamp-built.solid: the cross hole	area	area 11383.579 mm2	area 11383.579 mm2	11383.579080402416	requested root		
+E/clamp-built.solid: the cross hole	mass-g	Mass 42.413 g	Mass 42.413 g	42.412524030160846	requested root		
+E/clamp-built.solid: the cross hole	v	volume 42412.524 mm3	volume 42412.524 mm3	42412.52403016084	requested root		
+E/clamp-built.solid: the cross hole	x	-0.158	-0.158	-0.15806389493290868	requested root		
+E/clamp-built.solid: the cross hole	y	18.277	18.277	18.277105880612424	requested root		
+E/clamp-built.solid: the cross hole	z	0	0	4.503242656260998e-16	requested root		
+E/clamp-built.solid: the slit	area	area 10571.477 mm2	area 10571.477 mm2	10571.477379449454	requested root		
+E/clamp-built.solid: the slit	mass-g	Mass 43.854 g	Mass 43.854 g	43.85422053384728	requested root		
+E/clamp-built.solid: the slit	v	volume 43854.221 mm3	volume 43854.221 mm3	43854.220533847285	requested root		
+E/clamp-built.solid: the slit	x	0	0	-3.4841597464928745e-15	requested root		
+E/clamp-built.solid: the slit	y	18.662	18.662	18.662493085293516	requested root		
+E/clamp-built.solid: the slit	z	0	0	6.636494755224523e-16	requested root		
+E/clamp.solid: the bore	area	area 11597.168 mm2	area 11597.168 mm2	11597.16802635079	requested root		
+E/clamp.solid: the bore	mass-g	Mass 53.628 g	Mass 53.628 g	53.628319736492095	requested root		
+E/clamp.solid: the bore	v	volume 53628.32 mm3	volume 53628.32 mm3	53628.31973649209	requested root		
+E/clamp.solid: the bore	x	0	0	1.0311208357730123e-14	requested root		
+E/clamp.solid: the bore	y	21.518	21.518	21.518415680020606	requested root		
+E/clamp.solid: the bore	z	0	0	-2.170780706890552e-15	requested root		
+E/clamp.solid: the chamfer on the slit rims	area	area 13093.929 mm2	area 13093.93 mm2	13093.928831878313	requested root		
+E/clamp.solid: the chamfer on the slit rims	mass-g	Mass 51.128 g	Mass 51.128 g	51.12774884409361	requested root		
+E/clamp.solid: the chamfer on the slit rims	v	volume 51127.749 mm3	volume 51127.8 mm3	51127.74884409361	requested root		
+E/clamp.solid: the chamfer on the slit rims	x	-0.149	-0.149	-0.1487995077147407	requested root		
+E/clamp.solid: the chamfer on the slit rims	y	21.078	21.078	21.078479583365944	requested root		
+E/clamp.solid: the chamfer on the slit rims	z	0	0	-3.74258339012618e-11	requested root		
+E/clamp.solid: the cross hole	area	area 13179.321 mm2	area 13179.321 mm2	13179.321364356549	requested root		
+E/clamp.solid: the cross hole	mass-g	Mass 51.203 g	Mass 51.203 g	51.20323926259991	requested root		
+E/clamp.solid: the cross hole	v	volume 51203.239 mm3	volume 51203.239 mm3	51203.239262599905	requested root		
+E/clamp.solid: the cross hole	x	-0.149	-0.149	-0.14858012819124072	requested root		
+E/clamp.solid: the cross hole	y	21.068	21.068	21.067561835659607	requested root		
+E/clamp.solid: the cross hole	z	0	0	-2.4689798021973904e-15	requested root		
+E/clamp.solid: the slit	area	area 12263.547 mm2	area 12263.547 mm2	12263.547105835123	requested root		
+E/clamp.solid: the slit	mass-g	Mass 52.787 g	Mass 52.787 g	52.78748553294299	requested root		
+E/clamp.solid: the slit	v	volume 52787.486 mm3	volume 52787.486 mm3	52787.485532942985	requested root		
+E/clamp.solid: the slit	x	0	0	-2.89453283018189e-14	requested root		
+E/clamp.solid: the slit	y	21.336	21.336	21.33564018233695	requested root		
+E/clamp.solid: the slit	z	0	0	2.20535834680525e-15	requested root		
+E/sheave-built.solid: the Revolve	area	area 19251.68 mm2	area 19251.68 mm2	19251.679781198247	requested root		
+E/sheave-built.solid: the Revolve	mass-g	Mass 61.827 g	Mass 61.827 g	61.82654342264713	requested root		
+E/sheave-built.solid: the Revolve	v	volume 61826.543 mm3	volume 61826.543 mm3	61826.543422647126	requested root		
+E/sheave-built.solid: the Revolve	x	10.017	10.017	10.016768292682931	requested root		
+E/sheave-built.solid: the Revolve	y	0	0	-3.765868683006198e-15	requested root		
+E/sheave-built.solid: the Revolve	z	0	0	9.136088324610122e-15	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	area	area 20426.459 mm2	area 20426.459 mm2	20426.458453705327	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	mass-g	Mass 54.004 g	Mass 54.004 g	54.00414659290545	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	v	volume 54004.147 mm3	volume 54004.147 mm3	54004.14659290545	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	x	10.262	10.262	10.262086544831362	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	y	-0.042	-0.042	-0.042024863938748554	requested root		
+E/sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals)	z	0	0	3.819210498003555e-14	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	area	area 20258.462 mm2	area 20258.462 mm2	20258.461692552046	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	mass-g	Mass 57.009 g	Mass 57.009 g	57.00943468714278	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	v	volume 57009.435 mm3	volume 57009.435 mm3	57009.43468714278	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	x	10.187	10.187	10.187178545187367	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	y	0	0	4.594581152190882e-15	requested root		
+E/sheave-built.solid: the groove (hand, 4 decimals)	z	0	0	1.5209546927618524e-14	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	area	area 20369.405 mm2	area 20369.405 mm2	20369.404824657682	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	mass-g	Mass 56.78 g	Mass 56.78 g	56.77986980432277	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	v	volume 56779.87 mm3	volume 56779.87 mm3	56779.86980432277	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	x	10.168	10.168	10.16771998008119	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	y	-0.028	-0.028	-0.027657689343278093	requested root		
+E/sheave-built.solid: the keyway (hand, 4 decimals)	z	0	0	1.530861452316803e-14	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	area	area 20369.405 mm2	area 20369.405 mm2	20369.404824657693	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	mass-g	Mass 54.066 g	Mass 54.066 g	54.06553375162119	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	v	volume 54065.534 mm3	volume 54065.534 mm3	54065.53375162119	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	x	10.277	10.277	10.27654939663937	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	y	-0.029	-0.029	-0.02904623132390735	requested root		
+E/sheave-built.solid: the lightening holes (hand, 4 decimals)	z	0	0	1.7259453468191145e-14	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	area	area 20503.284 mm2	area 20503.284 mm2	20503.283229151446	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	mass-g	Mass 53.927 g	Mass 53.927 g	53.926874246755176	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	v	volume 53926.874 mm3	volume 53926.87 mm3	53926.87424675518	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	x	10.244	10.244	10.243834304063322	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	y	-0.042	-0.042	-0.04208505841339685	requested root		
+E/sheave-built.solid: the second set screw (hand, 4 decimals)	z	-0.015	-0.015	-0.014987984907673054	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	area	area 34806.031 mm2	area 34806.031 mm2	34806.03088955398	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	mass-g	Mass 94.2 g	Mass 94.2 g	94.20039849498532	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	v	volume 94200.398 mm3	volume 94200.398 mm3	94200.39849498532	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	x	14.479	14.479	14.479232051139943	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	y	25.652	25.652	25.652244344720597	requested root		
+G/crates/model/tests/fixtures/bracket-slots.solid	z	0	0	-1.0852098941462445e-13	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	area	area 24683.324 mm2	area 24683.324 mm2	24683.324180583815	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	mass-g	Mass 85.878 g	Mass 85.878 g	85.87794233713001	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	v	volume 85877.942 mm3	volume 85877.942 mm3	85877.94233713	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	x	-0.029	-0.029	-0.029192449880955103	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	y	11.864	11.864	11.863854325295978	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cap.solid	z	0	0	-4.8896453804983764e-14	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	area	area 30627.98 mm2	area 30627.98 mm2	30627.980485627533	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	mass-g	Mass 50.775 g	Mass 50.775 g	50.77497757762618	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	v	volume 50774.978 mm3	volume 50774.978 mm3	50774.97757762618	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	x	-1.918	-1.918	-1.917992417317149	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	y	2.187	2.187	2.186633611925224	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid	z	0	0	-3.7818651362706456e-12	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2	Mirror 3 failed. makes nothing: none of its 4 copies cuts: the first, Hole copy 5, lands in the opening bounded by the side of Extrude 2 along Arc 6 and removes nothing (under 0.0005 mm3, measured with the drill that cuts). Showing Mirror 2
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	area	area 36645.777 mm2	area 36645.777 mm2	36645.77678518867	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	mass-g	Mass 61.756 g	Mass 61.756 g	61.755921457136935	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	v	volume 61755.921 mm3	volume 61755.921 mm3	61755.92145713694	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	x	-1.524	-1.524	-1.5235356784832206	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	y	2.172	2.172	2.1721830937401507	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid	z	-0.042	-0.042	-0.041968670829477875	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	area	area 36645.777 mm2	area 36645.777 mm2	36645.77678518867	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	mass-g	Mass 61.756 g	Mass 61.756 g	61.755921457136935	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	v	volume 61755.921 mm3	volume 61755.921 mm3	61755.92145713694	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	x	-1.524	-1.524	-1.5235356784832206	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	y	2.172	2.172	2.1721830937401507	requested root		
+G/crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid	z	-0.042	-0.042	-0.041968670829477875	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	area	area 5722.127 mm2	area 5722.1 mm2	5722.1271890663775	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	mass-g	Mass 21.954 g	Mass 21.954 g	21.954234888208592	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	v	volume 21954.235 mm3	volume 21954 mm3	21954.234888208593	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	x	0.031	0.03	0.030621743326750515	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	y	13.502	13.5	13.502265828343173	requested root		
+G/crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	z	0	0	0	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	area	area 6917.81 mm2	area 6917.81 mm2	6917.809724509618	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	mass-g	Mass 23.804 g	Mass 23.804 g	23.80365045915064	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	v	volume 23803.65 mm3	volume 23803.65 mm3	23803.65045915064	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	x	6	6	6.000000000000003	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	y	0	0	2.80830289854187e-15	requested root		
+G/crates/model/tests/fixtures/coincident-label.solid	z	0	0	5.6548139997849906e-15	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	area	area 38887.538 mm2	area 38887.538 mm2	38887.537914473054	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	mass-g	Mass 90.937 g	Mass 90.937 g	90.9366812056144	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	v	volume 90936.68 mm3	volume 90936.68 mm3	90936.68120561441	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	x	-1.425	-1.425	-1.4250099065924402	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	y	3.151	3.151	3.150933702472794	requested root		
+G/crates/model/tests/fixtures/cover-6x4.solid	z	0	0	3.2355624726101274e-11	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	area	area 30627.98 mm2	area 30627.98 mm2	30627.980485627533	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	mass-g	Mass 50.775 g	Mass 50.775 g	50.77497757762587	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	v	volume 50774.978 mm3	volume 50774.978 mm3	50774.97757762587	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	x	-1.918	-1.918	-1.917992417317149	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	y	2.187	2.187	2.186633611925224	requested root		
+G/crates/model/tests/fixtures/cover-v1.solid	z	0	0	-3.7818651362706456e-12	requested root		
+G/crates/model/tests/fixtures/knob2.solid	area	area 5639.191 mm2	area 5639.2 mm2	5639.190819408325	requested root		
+G/crates/model/tests/fixtures/knob2.solid	mass-g	Mass 22.036 g	Mass 22.036 g	22.036265822437393	requested root		
+G/crates/model/tests/fixtures/knob2.solid	v	volume 22036.266 mm3	volume 22036 mm3	22036.26582243739	requested root		
+G/crates/model/tests/fixtures/knob2.solid	x	0.002	0	0.0019315137972645583	requested root		
+G/crates/model/tests/fixtures/knob2.solid	y	13.463	13.46	13.463170698326136	requested root		
+G/crates/model/tests/fixtures/knob2.solid	z	0	0	0	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	area	area 5439.898 mm2	area 5439.898 mm2	5439.897785877646	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	mass-g	Mass 23.649 g	Mass 23.649 g	23.649213429491592	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	v	volume 23649.213 mm3	volume 23649.213 mm3	23649.213429491592	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	x	0	0	-6.614726919833403e-15	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	y	9.987	9.987	9.987000404456122	requested root		
+G/crates/model/tests/fixtures/m4-countersink-v0.30.6.solid	z	0	0	-4.538010328722916e-15	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	area	area 6917.81 mm2	area 6917.81 mm2	6917.809724509618	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	mass-g	Mass 23.804 g	Mass 23.804 g	23.80365045915064	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	v	volume 23803.65 mm3	volume 23803.65 mm3	23803.65045915064	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	x	19.984	19.984	19.983502568970557	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	y	0	0	3.0709842921129624e-15	requested root		
+G/crates/model/tests/fixtures/mirror-touch.solid	z	0.049	0.049	0.049492293088325125	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	area	area 10425.133 mm2	area 10425.133 mm2	10425.132741228716	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	mass-g	Mass 47.987 g	Mass 47.987 g	47.98743362938564	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	v	volume 47987.434 mm3	volume 47987.434 mm3	47987.43362938564	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	x	40.011	40.011	40.011391255593	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	y	9.998	9.998	9.997643188498	requested root		
+G/crates/model/tests/fixtures/nested-save-window.solid	z	0	0	-3.6410044361367026e-15	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	area	area 5237.699 mm2	area 5237.699 mm2	5237.699111843076	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	mass-g	Mass 23.981 g	Mass 23.981 g	23.981150444078462	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	v	volume 23981.15 mm3	volume 23981.15 mm3	23981.150444078463	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	x	-0.002	-0.002	-0.0015720309970551913	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	y	9.993	9.993	9.992925860513262	requested root		
+G/crates/model/tests/fixtures/pattern-checkpoint.solid	z	0	0	-3.640393876546547e-15	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	area	area 40436.236 mm2	area 40436.236 mm2	40436.23638392069	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	mass-g	Mass 163.441 g	Mass 163.441 g	163.44127343180043	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	v	volume 163441.273 mm3	volume 163441.273 mm3	163441.27343180042	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	x	-47.258	-47.258	-47.25764806180064	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	y	5.628	5.628	5.627952079048872	requested root		
+G/crates/model/tests/fixtures/recheck-border.solid	z	-9.637	-9.637	-9.637353990689324	requested root		
+G/crates/model/tests/fixtures/review-missing-line.solid	area	area 6800 mm2	area 6800 mm2	6799.999999999999	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/crates/model/tests/fixtures/review-missing-line.solid	mass-g	Mass 24 g	Mass 24 g	23.999999999999996	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/crates/model/tests/fixtures/review-missing-line.solid	v	volume 24000 mm3	volume 24000 mm3	23999.999999999996	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/crates/model/tests/fixtures/review-missing-line.solid	x	100	100	99.99999999999997	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/crates/model/tests/fixtures/review-missing-line.solid	y	5	5	4.999999999999999	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/crates/model/tests/fixtures/review-missing-line.solid	z	0	0	0.0	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1	Fillet 1 failed. Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick. Showing Extrude 1
+G/samples/bracket.solid	area	area 27622.663 mm2	area 27622.663 mm2	27622.662847418076	requested root		
+G/samples/bracket.solid	mass-g	Mass 116.587 g	Mass 116.587 g	116.5865676296504	requested root		
+G/samples/bracket.solid	v	volume 116586.568 mm3	volume 116586.568 mm3	116586.56762965041	requested root		
+G/samples/bracket.solid	x	0	0	-8.986780533505911e-15	requested root		
+G/samples/bracket.solid	y	8.923	8.923	8.922736469182036	requested root		
+G/samples/bracket.solid	z	0	0	-1.672539710402489e-14	requested root		
+G/samples/flange.solid	area	area 21652.79 mm2	area 21652.79 mm2	21652.78989592421	requested root		
+G/samples/flange.solid	mass-g	Mass 77.851 g	Mass 77.851 g	77.85139346223608	requested root		
+G/samples/flange.solid	v	volume 77851.393 mm3	volume 77851.4 mm3	77851.39346223607	requested root		
+G/samples/flange.solid	x	0	0	-4.096888011313061e-09	requested root		
+G/samples/flange.solid	y	4.97	4.97	4.969995070177115	requested root		
+G/samples/flange.solid	z	0	0	-9.02401777162445e-10	requested root		
+G/samples/handle-and-funnel.solid#3	area	about 1970 mm2	about 1970 mm2	1970.4073564816817	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#3	mass-g	Mass about 2.87 g	Mass about 2.87 g	2.870788033075598	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#3	v	about 2870 mm3	about 2870 mm3	2870.788033075598	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#3	x	36	36	36.0259758898386	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#3	y	21.8	21.8	21.77415697794947	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#3	z	0	0	0	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+G/samples/handle-and-funnel.solid#6	area	about 2900 mm2	about 2900 mm2	2852.923532826515	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#6	mass-g	Mass about 9.7 g	Mass about 9.7 g	9.72231001875918	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#6	v	about 9700 mm3	about 9700 mm3	9722.310018759179	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#6	x	-42	-42	-41.79509721857993	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#6	y	16	16	16.06537041893419	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#6	z	-10	-10	-10	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+G/samples/handle-and-funnel.solid#8	area	area 1679.071 mm2	area 1679.071 mm2	1679.0714234794498	requested root		
+G/samples/handle-and-funnel.solid#8	mass-g	Mass 5.248 g	Mass 5.248 g	5.247894567706252	requested root		
+G/samples/handle-and-funnel.solid#8	v	volume 5247.895 mm3	volume 5247.895 mm3	5247.894567706252	requested root		
+G/samples/handle-and-funnel.solid#8	x	-100	-100	-100.00000000000001	requested root		
+G/samples/handle-and-funnel.solid#8	y	9.363	9.363	9.36277389528579	requested root		
+G/samples/handle-and-funnel.solid#8	z	-9	-9	-8.999999999999998	requested root		
+G/samples/plate.solid	area	area 13698.761 mm2	area 13698.761 mm2	13698.760921095323	requested root		
+G/samples/plate.solid	mass-g	Mass 39.001 g	Mass 39.001 g	39.00115032350077	requested root		
+G/samples/plate.solid	v	volume 39001.15 mm3	volume 39001.15 mm3	39001.15032350077	requested root		
+G/samples/plate.solid	x	10.883	10.883	10.882747511518645	requested root		
+G/samples/plate.solid	y	4.507	4.507	4.507473075882323	requested root		
+G/samples/plate.solid	z	-0.128	-0.128	-0.12804552233065383	requested root		
+G/tools/gate/parts/bracket-session8.solid	area	area 26732.822 mm2	area 26732.822 mm2	26732.821807956956	requested root		
+G/tools/gate/parts/bracket-session8.solid	mass-g	Mass 96.116 g	Mass 96.116 g	96.11592055421549	requested root		
+G/tools/gate/parts/bracket-session8.solid	v	volume 96115.921 mm3	volume 96115.921 mm3	96115.9205542155	requested root		
+G/tools/gate/parts/bracket-session8.solid	x	0	0	6.812983546332813e-15	requested root		
+G/tools/gate/parts/bracket-session8.solid	y	20.219	20.219	20.21922718481103	requested root		
+G/tools/gate/parts/bracket-session8.solid	z	-9.825	-9.825	-9.824940600642698	requested root		
+G/tools/gate/parts/bracket.solid	area	area 36509.396 mm2	area 36509.396 mm2	36509.39555161599	requested root		
+G/tools/gate/parts/bracket.solid	mass-g	Mass 99.074 g	Mass 99.074 g	99.07420382392687	requested root		
+G/tools/gate/parts/bracket.solid	v	volume 99074.204 mm3	volume 99074.204 mm3	99074.20382392686	requested root		
+G/tools/gate/parts/bracket.solid	x	14.62	14.62	14.620413233620194	requested root		
+G/tools/gate/parts/bracket.solid	y	24.955	24.955	24.95478580975405	requested root		
+G/tools/gate/parts/bracket.solid	z	0	0	-8.048966569862221e-14	requested root		
+G/tools/gate/parts/cover-6x4.solid	area	area 38887.538 mm2	area 38887.538 mm2	38887.537914473054	requested root		
+G/tools/gate/parts/cover-6x4.solid	mass-g	Mass 90.937 g	Mass 90.937 g	90.9366812056144	requested root		
+G/tools/gate/parts/cover-6x4.solid	v	volume 90936.68 mm3	volume 90936.68 mm3	90936.68120561441	requested root		
+G/tools/gate/parts/cover-6x4.solid	x	-1.425	-1.425	-1.4250099065924402	requested root		
+G/tools/gate/parts/cover-6x4.solid	y	3.151	3.151	3.150933702472794	requested root		
+G/tools/gate/parts/cover-6x4.solid	z	0	0	3.2355624726101274e-11	requested root		
+G/tools/gate/parts/cover-v1.solid	area	area 30627.98 mm2	area 30627.98 mm2	30627.980485627533	requested root		
+G/tools/gate/parts/cover-v1.solid	mass-g	Mass 50.775 g	Mass 50.775 g	50.77497757762587	requested root		
+G/tools/gate/parts/cover-v1.solid	v	volume 50774.978 mm3	volume 50774.978 mm3	50774.97757762587	requested root		
+G/tools/gate/parts/cover-v1.solid	x	-1.918	-1.918	-1.917992417317149	requested root		
+G/tools/gate/parts/cover-v1.solid	y	2.187	2.187	2.186633611925224	requested root		
+G/tools/gate/parts/cover-v1.solid	z	0	0	-3.7818651362706456e-12	requested root		
+G/tools/gate/parts/cover.solid	area	area 38887.538 mm2	area 38887.538 mm2	38887.537914473054	requested root		
+G/tools/gate/parts/cover.solid	mass-g	Mass 90.937 g	Mass 90.937 g	90.9366812056144	requested root		
+G/tools/gate/parts/cover.solid	v	volume 90936.68 mm3	volume 90936.68 mm3	90936.68120561441	requested root		
+G/tools/gate/parts/cover.solid	x	-1.425	-1.425	-1.4250099065924402	requested root		
+G/tools/gate/parts/cover.solid	y	3.151	3.151	3.150933702472794	requested root		
+G/tools/gate/parts/cover.solid	z	0	0	3.2355624726101274e-11	requested root		
+G/tools/gate/parts/enclosure.solid	area	area 53416.5 mm2	area 53416.5 mm2	53416.50003690714	requested root		
+G/tools/gate/parts/enclosure.solid	mass-g	Mass 77.974 g	Mass 77.974 g	77.97377429277184	requested root		
+G/tools/gate/parts/enclosure.solid	v	volume 77973.774 mm3	volume 77973.774 mm3	77973.77429277184	requested root		
+G/tools/gate/parts/enclosure.solid	x	-0.317	-0.317	-0.3174625087028335	requested root		
+G/tools/gate/parts/enclosure.solid	y	-6.267	-6.267	-6.2671009087664356	requested root		
+G/tools/gate/parts/enclosure.solid	z	0.067	0.067	0.06746652315779851	requested root		
+G/tools/gate/parts/f1.solid	area	area 20986.711 mm2	area 20986.711 mm2	20986.710854657453	requested root		
+G/tools/gate/parts/f1.solid	mass-g	Mass 61.265 g	Mass 61.265 g	61.26537678844411	requested root		
+G/tools/gate/parts/f1.solid	v	volume 61265.377 mm3	volume 61265.377 mm3	61265.37678844411	requested root		
+G/tools/gate/parts/f1.solid	x	16.757	16.757	16.757374635151727	requested root		
+G/tools/gate/parts/f1.solid	y	16.848	16.848	16.847752877189997	requested root		
+G/tools/gate/parts/f1.solid	z	2.1	2.1	2.1002799707873807	requested root		
+G/tools/gate/parts/f9.solid	area	area 15200 mm2	area 15200 mm2	15199.999999999996	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/f9.solid	mass-g	Mass 60 g	Mass 60 g	60.0	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/f9.solid	v	volume 60000 mm3	volume 60000 mm3	60000	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/f9.solid	x	0	0	3.880510727564495e-15	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/f9.solid	y	5	5	5.0	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/f9.solid	z	0	0	-3.880510727564495e-15	requested root	Selected Cut 1. The cut removes no material / The cut removes no material	Selected Cut 1. The cut removes no material / The cut removes no material
+G/tools/gate/parts/flange.solid	area	area 45479.378 mm2	area 45479.378 mm2	45479.37757992119	requested root		
+G/tools/gate/parts/flange.solid	mass-g	Mass 255.84 g	Mass 255.84 g	255.84037600864693	requested root		
+G/tools/gate/parts/flange.solid	v	volume 255840.376 mm3	volume 255840.38 mm3	255840.37600864694	requested root		
+G/tools/gate/parts/flange.solid	x	0	0	-1.2991137247416518e-13	requested root		
+G/tools/gate/parts/flange.solid	y	17.44	17.44	17.440027174537363	requested root		
+G/tools/gate/parts/flange.solid	z	0	0	-7.662617580457344e-14	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	area	area 5246.46 mm2	area 5246.46 mm2	5246.459731510033	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	mass-g	Mass 25.565 g	Mass 25.565 g	25.564710218586942	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	v	volume 25564.71 mm3	volume 25564.71 mm3	25564.71021858694	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	x	0	0	-4.5537508866983435e-15	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	y	13.618	13.618	13.617511520659038	requested root		
+G/tools/gate/parts/knob-revolve-approx.solid	z	0	0	9.825876374750873e-16	requested root		
+G/tools/gate/parts/knob.solid	area	area 5246.46 mm2	area 5246.46 mm2	5246.459731510033	requested root		
+G/tools/gate/parts/knob.solid	mass-g	Mass 25.565 g	Mass 25.565 g	25.564710218586942	requested root		
+G/tools/gate/parts/knob.solid	v	volume 25564.71 mm3	volume 25564.71 mm3	25564.71021858694	requested root		
+G/tools/gate/parts/knob.solid	x	0	0	-4.5537508866983435e-15	requested root		
+G/tools/gate/parts/knob.solid	y	13.618	13.618	13.617511520659038	requested root		
+G/tools/gate/parts/knob.solid	z	0	0	9.825876374750873e-16	requested root		
+G/tools/gate/parts/knob2.solid	area	area 5639.191 mm2	area 5639.2 mm2	5639.190819408325	requested root		
+G/tools/gate/parts/knob2.solid	mass-g	Mass 22.036 g	Mass 22.036 g	22.036265822437393	requested root		
+G/tools/gate/parts/knob2.solid	v	volume 22036.266 mm3	volume 22036 mm3	22036.26582243739	requested root		
+G/tools/gate/parts/knob2.solid	x	0.002	0	0.0019315137972645583	requested root		
+G/tools/gate/parts/knob2.solid	y	13.463	13.46	13.463170698326136	requested root		
+G/tools/gate/parts/knob2.solid	z	0	0	0	requested root		
+G/tools/gate/parts/pb2.solid	area	area 42856.952 mm2	area 42856.952 mm2	42856.95218132497	requested root		
+G/tools/gate/parts/pb2.solid	mass-g	Mass 248.503 g	Mass 248.503 g	248.50323891154383	requested root		
+G/tools/gate/parts/pb2.solid	v	volume 248503.239 mm3	volume 248503.24 mm3	248503.23891154383	requested root		
+G/tools/gate/parts/pb2.solid	x	0	0	-3.001504560922716e-08	requested root		
+G/tools/gate/parts/pb2.solid	y	25.422	25.422	25.421715693035612	requested root		
+G/tools/gate/parts/pb2.solid	z	0	0	-1.570170284439648e-08	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	area	area 37939.69 mm2	area 37939.69 mm2	37939.686867941324	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	mass-g	Mass 215.555 g	Mass 215.555 g	215.55539785027574	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	v	volume 215555.4 mm3	volume 215555.4 mm3	215555.39785027574	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	x	0	0	-4.965562353707667e-08	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	y	24.664	24.664	24.664184927671176	requested root		
+G/tools/gate/parts/pillow-160-approx.solid	z	0	0	1.1889533949414059e-09	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	area	area 36277.68 mm2	area 36277.68 mm2	36277.68253656856	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	mass-g	Mass 222.168 g	Mass 222.168 g	222.1676662544626	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	v	volume 222167.7 mm3	volume 222167.7 mm3	222167.66625446262	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	x	0	0	6.447921349909206e-12	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	y	31.561	31.561	31.561017073539663	requested root		
+G/tools/gate/parts/pillow-h60-approx.solid	z	0	0	-7.128495970358116e-13	requested root		
+G/tools/gate/parts/pillow-v1.solid	area	area 32979.687 mm2	area 32979.687 mm2	32979.68685381752	requested root		
+G/tools/gate/parts/pillow-v1.solid	mass-g	Mass 191.555 g	Mass 191.555 g	191.55539785027574	requested root		
+G/tools/gate/parts/pillow-v1.solid	v	volume 191555.398 mm3	volume 191555.4 mm3	191555.39785027574	requested root		
+G/tools/gate/parts/pillow-v1.solid	x	0	0	-3.3030604232020085e-08	requested root		
+G/tools/gate/parts/pillow-v1.solid	y	27.003	27.003	27.00262296309647	requested root		
+G/tools/gate/parts/pillow-v1.solid	z	0	0	-1.2530353397807912e-08	requested root		
+G/tools/gate/parts/pillow.solid	area	area 37939.69 mm2	area 37939.69 mm2	37939.686867941324	requested root		
+G/tools/gate/parts/pillow.solid	mass-g	Mass 215.555 g	Mass 215.555 g	215.55539785027574	requested root		
+G/tools/gate/parts/pillow.solid	v	volume 215555.4 mm3	volume 215555.4 mm3	215555.39785027574	requested root		
+G/tools/gate/parts/pillow.solid	x	0	0	-4.965562353707667e-08	requested root		
+G/tools/gate/parts/pillow.solid	y	24.664	24.664	24.664184927671176	requested root		
+G/tools/gate/parts/pillow.solid	z	0	0	1.1889533949414059e-09	requested root		
+S/chamfer-after-drill	area	area 5396.606 mm2	area 5396.606 mm2	5396.606121593606	requested root		
+S/chamfer-after-drill	mass-g	Mass 23.562 g	Mass 23.562 g	23.5618194972502	requested root		
+S/chamfer-after-drill	v	volume 23561.819 mm3	volume 23561.819 mm3	23561.819497250202	requested root		
+S/chamfer-after-drill	x	0	0	0	requested root		
+S/chamfer-after-drill	y	-0.041	-0.041	-0.041460578491430804	requested root		
+S/chamfer-after-drill	z	-0.064	-0.064	-0.06391215529184459	requested root		
+S/far-y-turned	area	area 3365.127 mm2	area 3365.127 mm2	3365.127290839374	requested root		
+S/far-y-turned	mass-g	Mass 12.316 g	Mass 12.316 g	12.316306202262554	requested root		
+S/far-y-turned	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262555	requested root		
+S/far-y-turned	x	0.104	0.104	0.1040088624973862	requested root		
+S/far-y-turned	y	1000000.167	1000000.167	1000000.1667824562	requested root		
+S/far-y-turned	z	0.051	0.051	0.050882957613619544	requested root		
+S/far-z-turned	area	area 3365.127 mm2	area 3365.127 mm2	3365.127290839374	requested root		
+S/far-z-turned	mass-g	Mass 12.316 g	Mass 12.316 g	12.316306202262554	requested root		
+S/far-z-turned	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262555	requested root		
+S/far-z-turned	x	0.104	0.104	0.1040088624973862	requested root		
+S/far-z-turned	y	0.167	0.167	0.16678245619488155	requested root		
+S/far-z-turned	z	1000000.051	1000000.051	1000000.0508829576	requested root		
+S/fillet-after-drill	area	area 5414.031 mm2	area 5414.031 mm2	5414.0312484891565	requested root		
+S/fillet-after-drill	mass-g	Mass 23.622 g	Mass 23.622 g	23.6222097486251	requested root		
+S/fillet-after-drill	v	volume 23622.21 mm3	volume 23622.21 mm3	23622.2097486251	requested root		
+S/fillet-after-drill	x	0	0	0	requested root		
+S/fillet-after-drill	y	-0.018	-0.018	-0.01823573672110312	requested root		
+S/fillet-after-drill	z	-0.028	-0.028	-0.02784740072466717	requested root		
+S/metre-plate	area	area 5661686.535 mm2	area 5661686.5 mm2	5661686.534512719	requested root		
+S/metre-plate	mass-kg	Mass 8.4 kg	Mass 8.4 kg	8.399998492035527	requested root		
+S/metre-plate	v	volume 8399998.492 mm3	volume 8400000 mm3	8399998.492035527	requested root		
+S/metre-plate	x	0	0	0	requested root		
+S/metre-plate	y	0	0	0	requested root		
+S/metre-plate	z	0	0	0	requested root		
+S/mirror-cross-2.7	area	area 6856.76 mm2	area 6856.76 mm2	6856.7603778349785	requested root		
+S/mirror-cross-2.7	mass-g	Mass 24.225 g	Mass 24.225 g	24.225078526921152	requested root		
+S/mirror-cross-2.7	v	volume 24225.079 mm3	volume 24225.08 mm3	24225.078526921152	requested root		
+S/mirror-cross-2.7	x	37	37	37	requested root		
+S/mirror-cross-2.7	y	0.375	0.375	0.3746789513142353	requested root		
+S/mirror-cross-2.7	z	0	0	0	requested root		
+S/pattern-cross-2.7	area	area 13713.521 mm2	area 13713.52 mm2	13713.520755669957	requested root		
+S/pattern-cross-2.7	mass-g	Mass 48.45 g	Mass 48.45 g	48.450157053842304	requested root		
+S/pattern-cross-2.7	v	volume 48450.157 mm3	volume 48450.2 mm3	48450.157053842304	requested root		
+S/pattern-cross-2.7	x	0	0	0	requested root		
+S/pattern-cross-2.7	y	0.375	0.375	0.3746789513142353	requested root		
+S/pattern-cross-2.7	z	58.5	58.5	58.5	requested root		
+S/shell-1.3	area	area 5098.16 mm2	area 5098.16 mm2	5098.160000000001	requested root		
+S/shell-1.3	mass-g	Mass 3.305 g	Mass 3.305 g	3.3050160000000015	requested root		
+S/shell-1.3	v	volume 3305.016 mm3	volume 3305.016 mm3	3305.0160000000014	requested root		
+S/shell-1.3	x	0	0	0	requested root		
+S/shell-1.3	y	0	0	0	requested root		
+S/shell-1.3	z	0	0	0	requested root		
+S/spacing-0.0001	area	area 31926.144 mm2	area 31926.144 mm2	31926.143674500097	requested root		
+S/spacing-0.0001	mass-g	Mass 164.292 g	Mass 164.292 g	164.29183673205105	requested root		
+S/spacing-0.0001	v	volume 164292 mm3	volume 164291.837 mm3	164291.83673205104	requested root		
+S/spacing-0.0001	x	0	0	-4.780567184712872e-06	requested root		
+S/spacing-0.0001	y	0	0	0	requested root		
+S/spacing-0.0001	z	0	0	0	requested root		
+S/spacing-0.00012	area	area 31926.151 mm2	area 31926.151 mm2	31926.1512745001	requested root		
+S/spacing-0.00012	mass-g	Mass 164.292 g	Mass 164.292 g	164.29179673205104	requested root		
+S/spacing-0.00012	v	volume 164292 mm3	volume 164291.797 mm3	164291.79673205104	requested root		
+S/spacing-0.00012	x	0	0	-5.7366966265155634e-06	requested root		
+S/spacing-0.00012	y	0	0	0	requested root		
+S/spacing-0.00012	z	0	0	0	requested root		
+S/spacing-0.00015	area	area 31926.163 mm2	area 31926.163 mm2	31926.162674500098	requested root		
+S/spacing-0.00015	mass-g	Mass 164.292 g	Mass 164.292 g	164.29173673205105	requested root		
+S/spacing-0.00015	v	volume 164292 mm3	volume 164291.737 mm3	164291.73673205104	requested root		
+S/spacing-0.00015	x	0	0	-7.170900792275431e-06	requested root		
+S/spacing-0.00015	y	0	0	0	requested root		
+S/spacing-0.00015	z	0	0	0	requested root		
+S/spacing-0.000175	area	area 31926.172 mm2	area 31926.172 mm2	31926.172174500098	requested root		
+S/spacing-0.000175	mass-g	Mass 164.292 g	Mass 164.292 g	164.29168673205106	requested root		
+S/spacing-0.000175	v	volume 164292 mm3	volume 164291.687 mm3	164291.68673205105	requested root		
+S/spacing-0.000175	x	0	0	-8.366080099884881e-06	requested root		
+S/spacing-0.000175	y	0	0	0	requested root		
+S/spacing-0.000175	z	0	0	0	requested root		
+S/spacing-0.00019	area	area 31926.178 mm2	area 31926.178 mm2	31926.1778745001	requested root		
+S/spacing-0.00019	mass-g	Mass 164.292 g	Mass 164.292 g	164.29165673205105	requested root		
+S/spacing-0.00019	v	volume 164292 mm3	volume 164291.657 mm3	164291.65673205105	requested root		
+S/spacing-0.00019	x	0	0	-9.083191685679947e-06	requested root		
+S/spacing-0.00019	y	0	0	0	requested root		
+S/spacing-0.00019	z	0	0	0	requested root		
+S/spacing-0.000199	area	area 31926.181 mm2	area 31926.181 mm2	31926.1812945001	requested root		
+S/spacing-0.000199	mass-g	Mass 164.292 g	Mass 164.292 g	164.29163873205107	requested root		
+S/spacing-0.000199	v	volume 164292 mm3	volume 164291.639 mm3	164291.63873205107	requested root		
+S/spacing-0.000199	x	0	0	-9.513460077600426e-06	requested root		
+S/spacing-0.000199	y	0	0	0	requested root		
+S/spacing-0.000199	z	0	0	0	requested root		
+S/spacing-0.000201	area	area 31926.182 mm2	area 31926.182 mm2	31926.182054500103	requested root		
+S/spacing-0.000201	mass-g	Mass 164.292 g	Mass 164.292 g	164.29163473205105	requested root		
+S/spacing-0.000201	v	volume 164291.635 mm3	volume 164291.635 mm3	164291.63473205105	requested root		
+S/spacing-0.000201	x	0	0	-9.609075422516855e-06	requested root		
+S/spacing-0.000201	y	0	0	0	requested root		
+S/spacing-0.000201	z	0	0	0	requested root		
+S/spacing-8e-05	area	area 31926.136 mm2	area 31926.136 mm2	31926.136074500093	requested root		
+S/spacing-8e-05	mass-g	Mass 164.292 g	Mass 164.292 g	164.29187673205104	requested root		
+S/spacing-8e-05	v	volume 164292 mm3	volume 164291.877 mm3	164291.87673205102	requested root		
+S/spacing-8e-05	x	0	0	-3.8244430778687505e-06	requested root		
+S/spacing-8e-05	y	0	0	0	requested root		
+S/spacing-8e-05	z	0	0	0	requested root		
+S/tiny-prism	area	about 0.001 mm2	about 0.001 mm2	0.0008560000000000001	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/tiny-prism	mass-g	Mass about 0 g	Mass about 0 g	1.68e-09	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/tiny-prism	v	about 0 mm3	about 0 mm3	1.68e-06	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/tiny-prism	x	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/tiny-prism	y	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/tiny-prism	z	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+S/torus-cut-r13.2	area	area 1084.185 mm2	area 1084.185 mm2	1084.1849506532978	requested root		
+S/torus-cut-r13.2	mass-g	Mass 0.625 g	Mass 0.625 g	0.62496606692421	requested root		
+S/torus-cut-r13.2	v	volume 624.966 mm3	volume 624.966 mm3	624.9660669242099	requested root		
+S/torus-cut-r13.2	x	0	0	0	requested root		
+S/torus-cut-r13.2	y	0	0	0	requested root		
+S/torus-cut-r13.2	z	0	0	0	requested root		
+S/torus-cut-x4.25	area	area 935.532 mm2	area 935.5 mm2	935.5318788785074	requested root		
+S/torus-cut-x4.25	mass-g	Mass 1.312 g	Mass 1.312 g	1.3118884291924484	requested root		
+S/torus-cut-x4.25	v	volume 1311.888 mm3	volume 1312 mm3	1311.8884291924485	requested root		
+S/torus-cut-x4.25	x	-5.901	-5.9	-5.900978991996365	requested root		
+S/torus-cut-x4.25	y	0	0	0	requested root		
+S/torus-cut-x4.25	z	0	0	0	requested root		
+S/two-new-roots#1	area	area 770 mm2	area 770 mm2	770	requested root		
+S/two-new-roots#1	mass-g	Mass 1.452 g	Mass 1.452 g	1.452	requested root		
+S/two-new-roots#1	v	volume 1452 mm3	volume 1452 mm3	1452	requested root		
+S/two-new-roots#1	x	0	0	0.0	requested root		
+S/two-new-roots#1	y	0	0	0.0	requested root		
+S/two-new-roots#1	z	0	0	0.0	requested root		
+S/two-new-roots#2	area	area 286.262 mm2	area 286.262 mm2	286.26192259510196	requested root		
+S/two-new-roots#2	mass-g	Mass 0.363 g	Mass 0.363 g	0.36316811075498	requested root		
+S/two-new-roots#2	v	volume 363.168 mm3	volume 363.168 mm3	363.16811075498003	requested root		
+S/two-new-roots#2	x	25	25	25.0	requested root		
+S/two-new-roots#2	y	0	0	0.0	requested root		
+S/two-new-roots#2	z	0	0	0.0	requested root		
+T/mixed-centre	area	area 10053.096 mm2	area 10053.096 mm2	10053.096491183233	requested root		
+T/mixed-centre	mass-g	Mass 0.001 g	Mass 0.001 g	0.00110583453194023	requested root		
+T/mixed-centre	v	volume 1.106 mm3	volume 1.106 mm3	1.1058345319402298	requested root		
+T/mixed-centre	x	-2.346	-2.35	-2.345631296515957	requested root		
+T/mixed-centre	y	0	0	0	requested root		
+T/mixed-centre	z	0	0	0	requested root		
+T/tube-0.00016	area	area 10053.096 mm2	area 10053.096 mm2	10053.096491326489	requested root		
+T/tube-0.00016	mass-g	Mass 0.001 g	Mass 0.001 g	0.0008042445023281098	requested root		
+T/tube-0.00016	v	volume 0.804 mm3	volume 0.804 mm3	0.8042445023281098	requested root		
+T/tube-0.00016	x	-2.3	-2.3	-2.2999724000368	requested root		
+T/tube-0.00016	y	0	0	0	requested root		
+T/tube-0.00016	z	0	0	0	requested root		
+T/tube-0.00022	area	area 10053.096 mm2	area 10053.096 mm2	10053.096491183233	requested root		
+T/tube-0.00022	mass-g	Mass 0.001 g	Mass 0.001 g	0.00110583453194023	requested root		
+T/tube-0.00022	v	volume 1.106 mm3	volume 1.106 mm3	1.1058345319402298	requested root		
+T/tube-0.00022	x	-2.3	-2.3	-2.2999620500695754	requested root		
+T/tube-0.00022	y	0	0	0	requested root		
+T/tube-0.00022	z	0	0	0	requested root		
+T/tube-0.0003	area	area 10053.096 mm2	area 10053.096 mm2	10053.096490921853	requested root		
+T/tube-0.0003	mass-g	Mass 0.002 g	Mass 0.002 g	0.0015079531639895474	requested root		
+T/tube-0.0003	v	volume 1.508 mm3	volume 1.508 mm3	1.5079531639895474	requested root		
+T/tube-0.0003	x	-2.3	-2.3	-2.2999482501293764	requested root		
+T/tube-0.0003	y	0	0	0	requested root		
+T/tube-0.0003	z	0	0	0	requested root		
+T/tube-0.0004	area	area 10053.096 mm2	area 10053.096 mm2	10053.096490482028	requested root		
+T/tube-0.0004	mass-g	Mass 0.002 g	Mass 0.002 g	0.0020105991921044847	requested root		
+T/tube-0.0004	v	volume 2.011 mm3	volume 2.011 mm3	2.010599192104485	requested root		
+T/tube-0.0004	x	-2.3	-2.3	-2.2999310002300026	requested root		
+T/tube-0.0004	y	0	0	0	requested root		
+T/tube-0.0004	z	0	0	0	requested root		
+T/tube-0.001	area	area 10053.096 mm2	area 10053.096 mm2	10053.096485204152	requested root		
+T/tube-0.001	mass-g	Mass 0.005 g	Mass 0.005 g	0.005026422582037526	requested root		
+T/tube-0.001	v	volume 5.026 mm3	volume 5.026 mm3	5.026422582037526	requested root		
+T/tube-0.001	x	-2.3	-2.3	-2.299827501437536	requested root		
+T/tube-0.001	y	0	0	0	requested root		
+T/tube-0.001	z	0	0	0	requested root		
+T/tube-0.003	area	area 10053.096 mm2	area 10053.096 mm2	10053.09643493867	requested root		
+T/tube-0.003	mass-g	Mass 0.015 g	Mass 0.015 g	0.015078513763875716	requested root		
+T/tube-0.003	v	volume 15.079 mm3	volume 15.079 mm3	15.078513763875716	requested root		
+T/tube-0.003	x	-2.299	-2.299	-2.29948251293847	requested root		
+T/tube-0.003	y	0	0	0	requested root		
+T/tube-0.003	z	0	0	0	requested root		
+W/all-corner	area	area 2521.876 mm2	area 2521.876 mm2	2521.876019763093	requested root		
+W/all-corner	mass-g	Mass 9.822 g	Mass 9.822 g	9.822265361880023	requested root		
+W/all-corner	v	volume 9822.265 mm3	volume 9822.265 mm3	9822.265361880023	requested root		
+W/all-corner	x	0	0	0	requested root		
+W/all-corner	y	0	0	0	requested root		
+W/all-corner	z	0	0	0	requested root		
+W/arc-sweep	area	about 890 mm2	about 890 mm2	890.0993170020221	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep	mass-g	Mass about 1.58 g	Mass about 1.58 g	1.5791367041742974	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep	v	about 1580 mm3	about 1580 mm3	1579.1367041742974	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep	x	12.9	12.9	12.859719401825144	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep	y	7.1	7.1	7.140280598174856	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep	z	0	0	0	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	area	about 960 mm2	about 960 mm2	963.4152549967122	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	mass-g	Mass about 1.54 g	Mass about 1.54 g	1.5377367568304976	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	v	about 1540 mm3	about 1540 mm3	1537.7367568304976	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	x	13	13	13.0279511182639	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	y	7.3	7.3	7.331739988461098	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/arc-sweep-hole	z	0	0	0	requested root	approximate: this sweep needs a straight path for an exact build	approximate: this sweep needs a straight path for an exact build
+W/ball-bore	area	about 2270 mm2	about 2270 mm2	2274.7560643370834	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-bore	mass-g	Mass about 6.07 g	Mass about 6.07 g	6.066016171565556	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-bore	v	about 6070 mm3	about 6070 mm3	6066.016171565556	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-bore	x	0	0	0	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-bore	y	0	0	0	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-bore	z	0	0	0	requested root	approximate: a ball inside a combination is built from triangles	approximate: a ball inside a combination is built from triangles
+W/ball-trim-axial	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	requested root		
+W/ball-trim-axial	mass-g	Mass 7.092 g	Mass 7.092 g	7.092210433084907	requested root		
+W/ball-trim-axial	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	requested root		
+W/ball-trim-axial	x	-0.123	-0.123	-0.12287881946350454	requested root		
+W/ball-trim-axial	y	0	0	0	requested root		
+W/ball-trim-axial	z	0	0	0	requested root		
+W/ball-trim-oblique	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	requested root		
+W/ball-trim-oblique	mass-g	Mass 7.092 g	Mass 7.092 g	7.092210433084907	requested root		
+W/ball-trim-oblique	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	requested root		
+W/ball-trim-oblique	x	0	0	0	requested root		
+W/ball-trim-oblique	y	0	0	0	requested root		
+W/ball-trim-oblique	z	-0.123	-0.123	-0.12287881946350454	requested root		
+W/ball-trim-pole	area	area 1899.351 mm2	area 1899.4 mm2	1899.3505194792606	requested root		
+W/ball-trim-pole	mass-g	Mass 7.147 g	Mass 7.147 g	7.147237520722432	requested root		
+W/ball-trim-pole	v	volume 7147.238 mm3	volume 7147.2 mm3	7147.237520722432	requested root		
+W/ball-trim-pole	x	0	0	0	requested root		
+W/ball-trim-pole	y	-0.126	-0.13	-0.125540461037376	requested root		
+W/ball-trim-pole	z	0	0	0	requested root		
+W/ball-trim-transverse	area	area 1986.588 mm2	area 1986.59 mm2	1986.5884116264226	requested root		
+W/ball-trim-transverse	mass-g	Mass 7.092 g	Mass 7.092 g	7.092210433084907	requested root		
+W/ball-trim-transverse	v	volume 7092.21 mm3	volume 7092.2 mm3	7092.210433084907	requested root		
+W/ball-trim-transverse	x	0	0	0	requested root		
+W/ball-trim-transverse	y	-0.123	-0.12	-0.12287881946350454	requested root		
+W/ball-trim-transverse	z	0	0	0	requested root		
+W/boolean-1e-5	area	area 31926.106 mm2	area 31926.106 mm2	31926.109474500096	requested root		
+W/boolean-1e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29201673205102	requested root		
+W/boolean-1e-5	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.01673205104	requested root		
+W/boolean-1e-5	x	0	0	-4.78050716656781e-07	requested root		
+W/boolean-1e-5	y	0	0	0	requested root		
+W/boolean-1e-5	z	0	0	0	requested root		
+W/boolean-3e-5	area	area 31926.106 mm2	area 31926.106 mm2	31926.117074500096	requested root		
+W/boolean-3e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197673205104	requested root		
+W/boolean-3e-5	v	volume 164292.037 mm3	volume 164292.037 mm3	164291.97673205103	requested root		
+W/boolean-3e-5	x	0	0	-1.4341561511766043e-06	requested root		
+W/boolean-3e-5	y	0	0	0	requested root		
+W/boolean-3e-5	z	0	0	0	requested root		
+W/breakout	area	area 5260.066 mm2	area 5260.066 mm2	5260.065998743997	requested root		
+W/breakout	mass-g	Mass 23.016 g	Mass 23.016 g	23.015943286496057	requested root		
+W/breakout	v	volume 23015.943 mm3	volume 23015.943 mm3	23015.943286496058	requested root		
+W/breakout	x	-0.744	-0.744	-0.7442408033410399	requested root		
+W/breakout	y	0	0	0	requested root		
+W/breakout	z	0	0	0	requested root		
+W/chart-0.0004	area	area 400.024 mm2	area 400.024 mm2	400.024	requested root		
+W/chart-0.0004	mass-g	Mass 0 g	Mass 0 g	8e-05	requested root		
+W/chart-0.0004	v	volume 0.08 mm3	volume 0.08 mm3	0.08	requested root		
+W/chart-0.0004	x	10	10	10.0	requested root		
+W/chart-0.0004	y	5	5	5	requested root		
+W/chart-0.0004	z	0	0	0.0002	requested root		
+W/chart-0.0004-at-1000000	area	area 400.024 mm2	area 400.024 mm2	400.024	requested root		
+W/chart-0.0004-at-1000000	mass-g	Mass 0 g	Mass 0 g	8e-05	requested root		
+W/chart-0.0004-at-1000000	v	volume 0.08 mm3	volume 0.08 mm3	0.08	requested root		
+W/chart-0.0004-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0004-at-1000000	y	5	5	5	requested root		
+W/chart-0.0004-at-1000000	z	0	0	0.0002	requested root		
+W/chart-0.0004-at-10000000	area	area 400.024 mm2	area 400.024 mm2	400.024	requested root		
+W/chart-0.0004-at-10000000	mass-g	Mass 0 g	Mass 0 g	8e-05	requested root		
+W/chart-0.0004-at-10000000	v	volume 0.08 mm3	volume 0.08 mm3	0.08	requested root		
+W/chart-0.0004-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0004-at-10000000	y	5	5	5	requested root		
+W/chart-0.0004-at-10000000	z	0	0	0.0002	requested root		
+W/chart-0.0004-world-1000000	area	area 400.024 mm2	area 400.024 mm2	400.024	requested root		
+W/chart-0.0004-world-1000000	mass-g	Mass 0 g	Mass 0 g	8e-05	requested root		
+W/chart-0.0004-world-1000000	v	volume 0.08 mm3	volume 0.08 mm3	0.08	requested root		
+W/chart-0.0004-world-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0004-world-1000000	y	5	5	5	requested root		
+W/chart-0.0004-world-1000000	z	0	0	0.0002	requested root		
+W/chart-0.0004-world-10000000	area	area 400.024 mm2	area 400.024 mm2	400.024	requested root		
+W/chart-0.0004-world-10000000	mass-g	Mass 0 g	Mass 0 g	8e-05	requested root		
+W/chart-0.0004-world-10000000	v	volume 0.08 mm3	volume 0.08 mm3	0.08	requested root		
+W/chart-0.0004-world-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0004-world-10000000	y	5	5	5	requested root		
+W/chart-0.0004-world-10000000	z	0	0	0.0002	requested root		
+W/chart-0.0009	area	area 400.054 mm2	area 400.054 mm2	400.054	requested root		
+W/chart-0.0009	mass-g	Mass 0 g	Mass 0 g	0.00017999999999999998	requested root		
+W/chart-0.0009	v	volume 0.18 mm3	volume 0.18 mm3	0.18	requested root		
+W/chart-0.0009	x	10	10	10.0	requested root		
+W/chart-0.0009	y	5	5	5	requested root		
+W/chart-0.0009	z	0	0	0.00045	requested root		
+W/chart-0.0009-at-1000000	area	area 400.054 mm2	area 400.054 mm2	400.054	requested root		
+W/chart-0.0009-at-1000000	mass-g	Mass 0 g	Mass 0 g	0.00017999999999999998	requested root		
+W/chart-0.0009-at-1000000	v	volume 0.18 mm3	volume 0.18 mm3	0.18	requested root		
+W/chart-0.0009-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0009-at-1000000	y	5	5	5	requested root		
+W/chart-0.0009-at-1000000	z	0	0	0.00045	requested root		
+W/chart-0.0009-at-10000000	area	area 400.054 mm2	area 400.054 mm2	400.054	requested root		
+W/chart-0.0009-at-10000000	mass-g	Mass 0 g	Mass 0 g	0.00017999999999999998	requested root		
+W/chart-0.0009-at-10000000	v	volume 0.18 mm3	volume 0.18 mm3	0.18	requested root		
+W/chart-0.0009-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0009-at-10000000	y	5	5	5	requested root		
+W/chart-0.0009-at-10000000	z	0	0	0.00045	requested root		
+W/chart-0.0009-world-1000000	area	area 400.054 mm2	area 400.054 mm2	400.054	requested root		
+W/chart-0.0009-world-1000000	mass-g	Mass 0 g	Mass 0 g	0.00017999999999999998	requested root		
+W/chart-0.0009-world-1000000	v	volume 0.18 mm3	volume 0.18 mm3	0.18	requested root		
+W/chart-0.0009-world-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0009-world-1000000	y	5	5	5	requested root		
+W/chart-0.0009-world-1000000	z	0	0	0.00045	requested root		
+W/chart-0.0009-world-10000000	area	area 400.054 mm2	area 400.054 mm2	400.054	requested root		
+W/chart-0.0009-world-10000000	mass-g	Mass 0 g	Mass 0 g	0.00017999999999999998	requested root		
+W/chart-0.0009-world-10000000	v	volume 0.18 mm3	volume 0.18 mm3	0.18	requested root		
+W/chart-0.0009-world-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0009-world-10000000	y	5	5	5	requested root		
+W/chart-0.0009-world-10000000	z	0	0	0.00045	requested root		
+W/chart-0.0011	area	area 400.066 mm2	area 400.066 mm2	400.066	requested root		
+W/chart-0.0011	mass-g	Mass 0 g	Mass 0 g	0.00022	requested root		
+W/chart-0.0011	v	volume 0.22 mm3	volume 0.22 mm3	0.22	requested root		
+W/chart-0.0011	x	10	10	10.0	requested root		
+W/chart-0.0011	y	5	5	5	requested root		
+W/chart-0.0011	z	0.001	0.001	0.00055	requested root		
+W/chart-0.0011-at-1000000	area	area 400.066 mm2	area 400.066 mm2	400.066	requested root		
+W/chart-0.0011-at-1000000	mass-g	Mass 0 g	Mass 0 g	0.00022	requested root		
+W/chart-0.0011-at-1000000	v	volume 0.22 mm3	volume 0.22 mm3	0.22	requested root		
+W/chart-0.0011-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0011-at-1000000	y	5	5	5	requested root		
+W/chart-0.0011-at-1000000	z	0.001	0.001	0.00055	requested root		
+W/chart-0.0011-at-10000000	area	area 400.066 mm2	area 400.066 mm2	400.066	requested root		
+W/chart-0.0011-at-10000000	mass-g	Mass 0 g	Mass 0 g	0.00022	requested root		
+W/chart-0.0011-at-10000000	v	volume 0.22 mm3	volume 0.22 mm3	0.22	requested root		
+W/chart-0.0011-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0011-at-10000000	y	5	5	5	requested root		
+W/chart-0.0011-at-10000000	z	0.001	0.001	0.00055	requested root		
+W/chart-0.0011-world-1000000	area	area 400.066 mm2	area 400.066 mm2	400.066	requested root		
+W/chart-0.0011-world-1000000	mass-g	Mass 0 g	Mass 0 g	0.00022	requested root		
+W/chart-0.0011-world-1000000	v	volume 0.22 mm3	volume 0.22 mm3	0.22	requested root		
+W/chart-0.0011-world-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.0011-world-1000000	y	5	5	5	requested root		
+W/chart-0.0011-world-1000000	z	0.001	0.001	0.00055	requested root		
+W/chart-0.0011-world-10000000	area	area 400.066 mm2	area 400.066 mm2	400.066	requested root		
+W/chart-0.0011-world-10000000	mass-g	Mass 0 g	Mass 0 g	0.00022	requested root		
+W/chart-0.0011-world-10000000	v	volume 0.22 mm3	volume 0.22 mm3	0.22	requested root		
+W/chart-0.0011-world-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.0011-world-10000000	y	5	5	5	requested root		
+W/chart-0.0011-world-10000000	z	0.001	0.001	0.00055	requested root		
+W/chart-0.002	area	area 400.12 mm2	area 400.12 mm2	400.12	requested root		
+W/chart-0.002	mass-g	Mass 0 g	Mass 0 g	0.0004	requested root		
+W/chart-0.002	v	volume 0.4 mm3	volume 0.4 mm3	0.4	requested root		
+W/chart-0.002	x	10	10	10.0	requested root		
+W/chart-0.002	y	5	5	5	requested root		
+W/chart-0.002	z	0.001	0.001	0.001	requested root		
+W/chart-0.002-at-1000000	area	area 400.12 mm2	area 400.12 mm2	400.12	requested root		
+W/chart-0.002-at-1000000	mass-g	Mass 0 g	Mass 0 g	0.0004	requested root		
+W/chart-0.002-at-1000000	v	volume 0.4 mm3	volume 0.4 mm3	0.4	requested root		
+W/chart-0.002-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.002-at-1000000	y	5	5	5	requested root		
+W/chart-0.002-at-1000000	z	0.001	0.001	0.001	requested root		
+W/chart-0.002-at-10000000	area	area 400.12 mm2	area 400.12 mm2	400.12	requested root		
+W/chart-0.002-at-10000000	mass-g	Mass 0 g	Mass 0 g	0.0004	requested root		
+W/chart-0.002-at-10000000	v	volume 0.4 mm3	volume 0.4 mm3	0.4	requested root		
+W/chart-0.002-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.002-at-10000000	y	5	5	5	requested root		
+W/chart-0.002-at-10000000	z	0.001	0.001	0.001	requested root		
+W/chart-0.002-world-1000000	area	area 400.12 mm2	area 400.12 mm2	400.12	requested root		
+W/chart-0.002-world-1000000	mass-g	Mass 0 g	Mass 0 g	0.0004	requested root		
+W/chart-0.002-world-1000000	v	volume 0.4 mm3	volume 0.4 mm3	0.4	requested root		
+W/chart-0.002-world-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.002-world-1000000	y	5	5	5	requested root		
+W/chart-0.002-world-1000000	z	0.001	0.001	0.001	requested root		
+W/chart-0.002-world-10000000	area	area 400.12 mm2	area 400.12 mm2	400.12	requested root		
+W/chart-0.002-world-10000000	mass-g	Mass 0 g	Mass 0 g	0.0004	requested root		
+W/chart-0.002-world-10000000	v	volume 0.4 mm3	volume 0.4 mm3	0.4	requested root		
+W/chart-0.002-world-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.002-world-10000000	y	5	5	5	requested root		
+W/chart-0.002-world-10000000	z	0.001	0.001	0.001	requested root		
+W/chart-0.02	area	area 401.2 mm2	area 401.2 mm2	401.2	requested root		
+W/chart-0.02	mass-g	Mass 0.004 g	Mass 0.004 g	0.004	requested root		
+W/chart-0.02	v	volume 4 mm3	volume 4 mm3	4.0	requested root		
+W/chart-0.02	x	10	10	10.0	requested root		
+W/chart-0.02	y	5	5	5	requested root		
+W/chart-0.02	z	0.01	0.01	0.01	requested root		
+W/chart-0.02-at-1000000	area	area 401.2 mm2	area 401.2 mm2	401.2	requested root		
+W/chart-0.02-at-1000000	mass-g	Mass 0.004 g	Mass 0.004 g	0.004	requested root		
+W/chart-0.02-at-1000000	v	volume 4 mm3	volume 4 mm3	4.0	requested root		
+W/chart-0.02-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.02-at-1000000	y	5	5	5	requested root		
+W/chart-0.02-at-1000000	z	0.01	0.01	0.01	requested root		
+W/chart-0.02-at-10000000	area	area 401.2 mm2	area 401.2 mm2	401.2	requested root		
+W/chart-0.02-at-10000000	mass-g	Mass 0.004 g	Mass 0.004 g	0.004	requested root		
+W/chart-0.02-at-10000000	v	volume 4 mm3	volume 4 mm3	4.0	requested root		
+W/chart-0.02-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.02-at-10000000	y	5	5	5	requested root		
+W/chart-0.02-at-10000000	z	0.01	0.01	0.01	requested root		
+W/chart-0.02-world-1000000	area	area 401.2 mm2	area 401.2 mm2	401.2	requested root		
+W/chart-0.02-world-1000000	mass-g	Mass 0.004 g	Mass 0.004 g	0.004	requested root		
+W/chart-0.02-world-1000000	v	volume 4 mm3	volume 4 mm3	4.0	requested root		
+W/chart-0.02-world-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.02-world-1000000	y	5	5	5	requested root		
+W/chart-0.02-world-1000000	z	0.01	0.01	0.01	requested root		
+W/chart-0.02-world-10000000	area	area 401.2 mm2	area 401.2 mm2	401.2	requested root		
+W/chart-0.02-world-10000000	mass-g	Mass 0.004 g	Mass 0.004 g	0.004	requested root		
+W/chart-0.02-world-10000000	v	volume 4 mm3	volume 4 mm3	4.0	requested root		
+W/chart-0.02-world-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.02-world-10000000	y	5	5	5	requested root		
+W/chart-0.02-world-10000000	z	0.01	0.01	0.01	requested root		
+W/chart-0.2	area	area 412 mm2	area 412 mm2	412.0	requested root		
+W/chart-0.2	mass-g	Mass 0.04 g	Mass 0.04 g	0.04	requested root		
+W/chart-0.2	v	volume 40 mm3	volume 40 mm3	40.0	requested root		
+W/chart-0.2	x	10	10	10.0	requested root		
+W/chart-0.2	y	5	5	5	requested root		
+W/chart-0.2	z	0.1	0.1	0.1	requested root		
+W/chart-0.2-at-1000000	area	area 412 mm2	area 412 mm2	412.0	requested root		
+W/chart-0.2-at-1000000	mass-g	Mass 0.04 g	Mass 0.04 g	0.04	requested root		
+W/chart-0.2-at-1000000	v	volume 40 mm3	volume 40 mm3	40.0	requested root		
+W/chart-0.2-at-1000000	x	1000010	1000010	1000010.0	requested root		
+W/chart-0.2-at-1000000	y	5	5	5	requested root		
+W/chart-0.2-at-1000000	z	0.1	0.1	0.1	requested root		
+W/chart-0.2-at-10000000	area	area 412 mm2	area 412 mm2	412.0	requested root		
+W/chart-0.2-at-10000000	mass-g	Mass 0.04 g	Mass 0.04 g	0.04	requested root		
+W/chart-0.2-at-10000000	v	volume 40 mm3	volume 40 mm3	40.0	requested root		
+W/chart-0.2-at-10000000	x	10000010	10000010	10000010.0	requested root		
+W/chart-0.2-at-10000000	y	5	5	5	requested root		
+W/chart-0.2-at-10000000	z	0.1	0.1	0.1	requested root		
+W/circle-square-loft	area	about 920 mm2	about 920 mm2	920.5672146210775	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft	mass-g	Mass about 1.9 g	Mass about 1.9 g	1.8713056587234604	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft	v	about 1900 mm3	about 1900 mm3	1871.3056587234605	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft	x	0	0	0	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft	y	0	0	0	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft	z	12	12	11.669681221515068	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	area	about 1040 mm2	about 1040 mm2	1039.9477354574897	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	mass-g	Mass about 1.8 g	Mass about 1.8 g	1.8084738056516647	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	v	about 1800 mm3	about 1800 mm3	1808.4738056516646	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	x	0	0	0	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	y	0	0	0	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/circle-square-loft-hole	z	12	12	11.727691000179885	requested root	approximate: a loft between a round and a straight-sided section uses triangles	approximate: a loft between a round and a straight-sided section uses triangles
+W/coax-intersection0	area	about 31930 mm2	about 31930 mm2	31926.11761255155	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection0	mass-g	Mass about 164.3 g	Mass about 164.3 g	164.29197390013513	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection0	v	about 164300 mm3	about 164300 mm3	164291.97390013514	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection0	x	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection0	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection0	z	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-intersection1	area	area 31926.118 mm2	area 31926.118 mm2	31926.11761255155	requested root		
+W/coax-intersection1	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/coax-intersection1	v	volume 164291.974 mm3	volume 164291.974 mm3	164291.97390013514	requested root		
+W/coax-intersection1	x	0	0	0	requested root		
+W/coax-intersection1	y	0	0	0	requested root		
+W/coax-intersection1	z	0	0	0	requested root		
+W/coax-opposed-through-1	area	area 31926.118 mm2	area 31926.118 mm2	31926.11761255155	requested root		
+W/coax-opposed-through-1	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/coax-opposed-through-1	v	volume 164291.974 mm3	volume 164291.974 mm3	164291.97390013514	requested root		
+W/coax-opposed-through-1	x	0	0	0	requested root		
+W/coax-opposed-through-1	y	0	0	0	requested root		
+W/coax-opposed-through-1	z	0	0	0	requested root		
+W/coax-opposed-through-100	area	area 31926.118 mm2	area 31926.118 mm2	31926.11761255155	requested root		
+W/coax-opposed-through-100	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/coax-opposed-through-100	v	volume 164291.974 mm3	volume 164291.974 mm3	164291.97390013514	requested root		
+W/coax-opposed-through-100	x	0	0	0	requested root		
+W/coax-opposed-through-100	y	0	0	0	requested root		
+W/coax-opposed-through-100	z	0	0	0	requested root		
+W/coax-opposed-through-199	area	area 31926.118 mm2	area 31926.118 mm2	31926.11761255155	requested root		
+W/coax-opposed-through-199	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/coax-opposed-through-199	v	volume 164291.974 mm3	volume 164291.974 mm3	164291.97390013514	requested root		
+W/coax-opposed-through-199	x	0	0	0	requested root		
+W/coax-opposed-through-199	y	0	0	0	requested root		
+W/coax-opposed-through-199	z	0	0	0	requested root		
+W/coax-opposed-through-50	area	area 31926.118 mm2	area 31926.118 mm2	31926.11761255155	requested root		
+W/coax-opposed-through-50	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/coax-opposed-through-50	v	volume 164291.974 mm3	volume 164291.974 mm3	164291.97390013514	requested root		
+W/coax-opposed-through-50	x	0	0	0	requested root		
+W/coax-opposed-through-50	y	0	0	0	requested root		
+W/coax-opposed-through-50	z	0	0	0	requested root		
+W/coax-union0	area	area 31926.106 mm2	area 31926.106 mm2	31926.105674500097	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union0	mass-g	Mass 164.292 g	Mass 164.292 g	164.29203673205103	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union0	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03673205103	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union0	x	0	0	0	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union0	y	0	0	0	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union0	z	0	0	0	requested root	Selected Feature 5. The tool adds no material / The tool adds no material	Selected Feature 5. The tool adds no material / The tool adds no material
+W/coax-union1	area	about 31900 mm2	about 31900 mm2	31926.105674500097	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-union1	mass-g	Mass about 164.3 g	Mass about 164.3 g	164.29203673205103	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-union1	v	about 164300 mm3	about 164300 mm3	164292.03673205103	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-union1	x	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-union1	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/coax-union1	z	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/concentric	area	area 31926.106 mm2	area 31926.106 mm2	31926.105674500097	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric	mass-g	Mass 164.292 g	Mass 164.292 g	164.29203673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric	x	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric	y	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric	z	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/concentric-blind	area	area 31926.111 mm2	area 31926.111 mm2	31926.112586003932	requested root		
+W/concentric-blind	mass-g	Mass 164.292 g	Mass 164.292 g	164.2920021744973	requested root		
+W/concentric-blind	v	volume 164292.008 mm3	volume 164292.008 mm3	164292.0021744973	requested root		
+W/concentric-blind	x	0	0	-0.0	requested root		
+W/concentric-blind	y	0	0	9.465402441730077e-06	requested root		
+W/concentric-blind	z	0	0	0	requested root		
+W/concentric-tools	area	area 31926.106 mm2	area 31926.106 mm2	31926.11761255155	requested root		
+W/concentric-tools	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197390013513	requested root		
+W/concentric-tools	v	volume 164292.037 mm3	volume 164292.037 mm3	164291.97390013514	requested root		
+W/concentric-tools	x	0	0	0	requested root		
+W/concentric-tools	y	0	0	0	requested root		
+W/concentric-tools	z	0	0	0	requested root		
+W/cone-apex-bore	area	area 958.743 mm2	area 958.743 mm2	958.7425572175785	requested root		
+W/cone-apex-bore	mass-g	Mass 1.334 g	Mass 1.334 g	1.3341296802244653	requested root		
+W/cone-apex-bore	v	volume 1334.13 mm3	volume 1334.13 mm3	1334.1296802244653	requested root		
+W/cone-apex-bore	x	0	0	0	requested root		
+W/cone-apex-bore	y	-4.962	-4.962	-4.961538461538466	requested root		
+W/cone-apex-bore	z	0	0	0	requested root		
+W/cone-bore	area	about 960 mm2	about 960 mm2	958.7425572175785	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-bore	mass-g	Mass about 1.33 g	Mass about 1.33 g	1.3341296802244653	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-bore	v	about 1330 mm3	about 1330 mm3	1334.1296802244653	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-bore	x	0	0	0	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-bore	y	-5	-5	-4.961538461538466	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-bore	z	0	0	0	requested root	approximate: a pointed cone inside a combination is built from triangles	approximate: a pointed cone inside a combination is built from triangles
+W/cone-cross-0	area	area 1117.657 mm2	area 1117.7 mm2	1117.6565555155605	requested root		
+W/cone-cross-0	mass-g	Mass 2.057 g	Mass 2.057 g	2.0567307635008545	requested root		
+W/cone-cross-0	v	volume 2056.731 mm3	volume 2056.7 mm3	2056.7307635008547	requested root		
+W/cone-cross-0	x	0	0	0	requested root		
+W/cone-cross-0	y	-2.965	-2.965	-2.96528750326227	requested root		
+W/cone-cross-0	z	0	0	-5.631463793342303e-19	requested root		
+W/cone-cross-2.2	area	area 1103.491 mm2	area 1103.5 mm2	1103.490823681726	requested root		
+W/cone-cross-2.2	mass-g	Mass 2.068 g	Mass 2.068 g	2.0678403623435178	requested root		
+W/cone-cross-2.2	v	volume 2067.84 mm3	volume 2067.8 mm3	2067.840362343518	requested root		
+W/cone-cross-2.2	x	0	0	0	requested root		
+W/cone-cross-2.2	y	-2.949	-2.95	-2.9490147781242255	requested root		
+W/cone-cross-2.2	z	-0.141	-0.14	-0.14134745126943007	requested root		
+W/conical-tool	area	area 2271.901 mm2	area 2271.901 mm2	2271.901237831535	requested root		
+W/conical-tool	mass-g	Mass 5.194 g	Mass 5.194 g	5.194099853935124	requested root		
+W/conical-tool	v	volume 5194.1 mm3	volume 5194.1 mm3	5194.099853935124	requested root		
+W/conical-tool	x	0	0	0	requested root		
+W/conical-tool	y	0.645	0.645	0.6451612903225816	requested root		
+W/conical-tool	z	0	0	0	requested root		
+W/conical-tool-cross	area	area 1835.59 mm2	area 1835.6 mm2	1835.5896731329171	requested root		
+W/conical-tool-cross	mass-g	Mass 4.859 g	Mass 4.859 g	4.85855506480072	requested root		
+W/conical-tool-cross	v	volume 4858.555 mm3	volume 4858.6 mm3	4858.55506480072	requested root		
+W/conical-tool-cross	x	-0.08	-0.08	-0.08047307545285472	requested root		
+W/conical-tool-cross	y	0	0	0	requested root		
+W/conical-tool-cross	z	0	0	0	requested root		
+W/cross-block	area	area 9240.478 mm2	area 9240.478 mm2	9240.477811954479	requested root		
+W/cross-block	mass-g	Mass 45.318 g	Mass 45.318 g	45.31753369608988	requested root		
+W/cross-block	v	volume 45317.534 mm3	volume 45317.53 mm3	45317.53369608988	requested root		
+W/cross-block	x	0	0	0	requested root		
+W/cross-block	y	0	0	0	requested root		
+W/cross-block	z	-0.027	-0.027	-0.027023120120237807	requested root		
+W/cross-near-axis	area	area 9225.394 mm2	area 9225.394 mm2	9225.394369647176	requested root		
+W/cross-near-axis	mass-g	Mass 45.35 g	Mass 45.35 g	45.35005601040144	requested root		
+W/cross-near-axis	v	volume 45350.06 mm3	volume 45350.06 mm3	45350.05601040144	requested root		
+W/cross-near-axis	x	0	0	0	requested root		
+W/cross-near-axis	y	0	0	0	requested root		
+W/cross-near-axis	z	0	0	-1.4937476028284948e-07	requested root		
+W/cross-near-touch	area	area 9413.717 mm2	area 9413.717 mm2	9413.716258803719	requested root		
+W/cross-near-touch	mass-g	Mass 45.141 g	Mass 45.141 g	45.14115068523438	requested root		
+W/cross-near-touch	v	volume 45141.151 mm3	volume 45141.151 mm3	45141.15068523438	requested root		
+W/cross-near-touch	x	0	0	0	requested root		
+W/cross-near-touch	y	0	0	0	requested root		
+W/cross-near-touch	z	-0.132	-0.132	-0.13153412225538091	requested root		
+W/decision-0.009	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.009	mass-kg	Mass 1 kg	Mass 1 kg	1.000000000388	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.009	v	volume 1000000 mm3	volume 1000000 mm3	1000000.000388	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.009	x	0	0	-8.099270996858096e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.009	y	0	0	-8.099270996858096e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.009	z	0	0	-7.938000001375657e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	mass-kg	Mass 1 kg	Mass 1 kg	1.00000000035	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	v	volume 1000000 mm3	volume 1000000 mm3	1000000.00035	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	x	0	0	-9.998999996496373e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	y	0	0	-9.998999996496373e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.01	z	0	0	-9.800000002066102e-09	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	mass-kg	Mass 1 kg	Mass 1 kg	1.000000000262	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	v	volume 1000000 mm3	volume 1000000 mm3	1000000.000262	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	x	0	0	-1.4398271996228746e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	y	0	0	-1.4398271996228746e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.012	z	0	0	-1.4112000004223727e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/decision-0.015	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.015	mass-kg	Mass 1 kg	Mass 1 kg	1.0000000001	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.015	v	volume 1000000 mm3	volume 1000000 mm3	1000000.0001	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.015	x	0	0	-2.249662499775204e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.015	y	0	0	-2.249662499775204e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.015	z	0	0	-2.205000001017167e-08	requested root	Selected Feature 3. The cut removes no material / The cut removes no material	The cut removes no material
+W/decision-0.018	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root		
+W/decision-0.018	mass-g	Mass 1000 g	Mass 1000 g	999.9999999019999	requested root		
+W/decision-0.018	v	volume 1000000 mm3	volume 1000000 mm3	999999.999902	requested root		
+W/decision-0.018	x	0	0	-3.239416800317709e-08	requested root		
+W/decision-0.018	y	0	0	-3.239416800317709e-08	requested root		
+W/decision-0.018	z	0	0	-3.17520000209341e-08	requested root		
+W/decision-0.023	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root		
+W/decision-0.023	mass-g	Mass 1000 g	Mass 1000 g	999.999999492	requested root		
+W/decision-0.023	v	volume 999999.999 mm3	volume 999999.999 mm3	999999.999492	requested root		
+W/decision-0.023	x	0	0	-5.288783302688192e-08	requested root		
+W/decision-0.023	y	0	0	-5.288783302688192e-08	requested root		
+W/decision-0.023	z	0	0	-5.184200005544534e-08	requested root		
+W/decision-stock	area	area 60000 mm2	area 60000 mm2	60000.00002199999	requested root		
+W/decision-stock	mass-kg	Mass 1 kg	Mass 1 kg	1.00000000055	requested root		
+W/decision-stock	v	volume 1000000.001 mm3	volume 1000000.001 mm3	1000000.00055	requested root		
+W/decision-stock	x	0	0	0	requested root		
+W/decision-stock	y	0	0	0	requested root		
+W/decision-stock	z	0	0	0	requested root		
+W/draft-pocket	area	area 4354.481 mm2	area 4354.481 mm2	4354.48095172372	requested root		
+W/draft-pocket	mass-g	Mass 17.595 g	Mass 17.595 g	17.594784013564936	requested root		
+W/draft-pocket	v	volume 17594.784 mm3	volume 17594.784 mm3	17594.784013564935	requested root		
+W/draft-pocket	x	0	0	0	requested root		
+W/draft-pocket	y	0	0	0	requested root		
+W/draft-pocket	z	-0.165	-0.165	-0.16486873345580771	requested root		
+W/fillet-axial-bore	area	area 5360.68 mm2	area 5360.68 mm2	5360.680169476398	requested root		
+W/fillet-axial-bore	mass-g	Mass 23.188 g	Mass 23.188 g	23.188333004660127	requested root		
+W/fillet-axial-bore	v	volume 23188.333 mm3	volume 23188.333 mm3	23188.333004660126	requested root		
+W/fillet-axial-bore	x	0	0	-7.922860592057651e-15	requested root		
+W/fillet-axial-bore	y	-0.266	-0.266	-0.26616968040904243	requested root		
+W/fillet-axial-bore	z	-0.444	-0.444	-0.44388236342252085	requested root		
+W/fillet-with-bore	area	about 5333 mm2	about 5333 mm2	5332.634227910258	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/fillet-with-bore	mass-g	Mass about 23.62 g	Mass about 23.62 g	23.620931631262334	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/fillet-with-bore	v	about 23620 mm3	about 23620 mm3	23620.931631262334	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/fillet-with-bore	x	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/fillet-with-bore	y	-0.05	-0.05	-0.049180806962589974	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/fillet-with-bore	z	-0.21	-0.21	-0.21469725808557488	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/frustum-bore	area	area 1042.775 mm2	area 1042.775 mm2	1042.774807124314	requested root		
+W/frustum-bore	mass-g	Mass 1.394 g	Mass 1.394 g	1.393689040948772	requested root		
+W/frustum-bore	v	volume 1393.689 mm3	volume 1393.689 mm3	1393.6890409487721	requested root		
+W/frustum-bore	x	0	0	0	requested root		
+W/frustum-bore	y	-4.691	-4.691	-4.690848214285718	requested root		
+W/frustum-bore	z	0	0	0	requested root		
+W/grazing	area	area 5200 mm2	area 5200 mm2	5200.000005061453	requested root		
+W/grazing	mass-g	Mass 24 g	Mass 24 g	23.99991569789847	requested root		
+W/grazing	v	volume 23999.916 mm3	volume 23999.916 mm3	23999.91569789847	requested root		
+W/grazing	x	0	0	-7.023794643722132e-05	requested root		
+W/grazing	y	0	0	0	requested root		
+W/grazing	z	0	0	0	requested root		
+W/hundred-metres	area	area 20001600011 mm2	area 20001600000 mm2	20001600010.995575	requested root		
+W/hundred-metres	mass-kg	Mass 40000 kg	Mass 40000 kg	39999.99999685841	requested root		
+W/hundred-metres	v	volume 40000000000 mm3	volume 40000000000 mm3	39999999996.858406	requested root		
+W/hundred-metres	x	0	0	0	requested root		
+W/hundred-metres	y	0	0	0	requested root		
+W/hundred-metres	z	0	0	0	requested root		
+W/import-export-ball	area	area 1256.637 mm2	area 1256.637 mm2	1256.6370614359173	requested root		
+W/import-export-ball	mass-g	Mass 4.189 g	Mass 4.189 g	4.1887902047863905	requested root		
+W/import-export-ball	v	volume 4188.79 mm3	volume 4188.79 mm3	4188.790204786391	requested root		
+W/import-export-ball	x	0	0	0	requested root		
+W/import-export-ball	y	0	0	0	requested root		
+W/import-export-ball	z	0	0	0	requested root		
+W/import-export-cross	area	area 3365.127 mm2	area 3365.127 mm2	3365.127175649316	requested root		
+W/import-export-cross	mass-g	Mass 12.316 g	Mass 12.316 g	12.316306202262556	requested root		
+W/import-export-cross	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262556	requested root		
+W/import-export-cross	x	0	0	4.82853066694412e-08	requested root		
+W/import-export-cross	y	0.203	0.203	0.20303503537970943	requested root		
+W/import-export-cross	z	0	0	1.0959623703173738e-16	requested root		
+W/import-export-frustum	area	area 515.829 mm2	area 515.829 mm2	515.828771574111	requested root		
+W/import-export-frustum	mass-g	Mass 0.817 g	Mass 0.817 g	0.8168140899333461	requested root		
+W/import-export-frustum	v	volume 816.814 mm3	volume 816.814 mm3	816.8140899333462	requested root		
+W/import-export-frustum	x	0	0	6.263246141958925e-16	requested root		
+W/import-export-frustum	y	-2.308	-2.308	-2.3076923076923133	requested root		
+W/import-export-frustum	z	0	0	-6.8174011502838e-17	requested root		
+W/import-hand-bracket	area	area 26732.822 mm2	area 26732.822 mm2	26732.825905413403	requested root		
+W/import-hand-bracket	mass-g	Mass 96.116 g	Mass 96.116 g	96.11592055421549	requested root		
+W/import-hand-bracket	v	volume 96115.921 mm3	volume 96115.921 mm3	96115.9205542155	requested root		
+W/import-hand-bracket	x	0	0	-1.2871968058217802e-06	requested root		
+W/import-hand-bracket	y	20.219	20.219	20.219228081283635	requested root		
+W/import-hand-bracket	z	-9.825	-9.825	-9.824941030569283	requested root		
+W/inclined-15-2	area	about 9000 mm2	about 9000 mm2	9009.45213071474	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-15-2	mass-g	Mass about 40 g	Mass about 40 g	36.75287151025869	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-15-2	v	about 40000 mm3	about 40000 mm3	36752.871510258694	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-15-2	x	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-15-2	y	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-15-2	z	0	0	-0.050946747846672746	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-0	area	area 8615.21 mm2	area 8615.21 mm2	8615.210173832624	requested root		
+W/inclined-30-0	mass-g	Mass 37.199 g	Mass 37.199 g	37.198983018884284	requested root		
+W/inclined-30-0	v	volume 37198.983 mm3	volume 37198.983 mm3	37198.98301888428	requested root		
+W/inclined-30-0	x	0	0	0	requested root		
+W/inclined-30-0	y	0	0	0	requested root		
+W/inclined-30-0	z	0	0	-1.9101133366989874e-19	requested root		
+W/inclined-30-4	area	area 8566.806 mm2	area 8566.806 mm2	8566.805603720288	requested root		
+W/inclined-30-4	mass-g	Mass 37.242 g	Mass 37.242 g	37.24172490351857	requested root		
+W/inclined-30-4	v	volume 37241.725 mm3	volume 37241.72 mm3	37241.724903518574	requested root		
+W/inclined-30-4	x	0	0	0	requested root		
+W/inclined-30-4	y	0	0	0	requested root		
+W/inclined-30-4	z	-0.049	-0.049	-0.0485285976674783	requested root		
+W/inclined-30-7.99999	area	about 8300 mm2	about 8300 mm2	8334.853980981536	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-7.99999	mass-g	Mass about 38 g	Mass about 38 g	37.4118871833562	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-7.99999	v	about 38000 mm3	about 38000 mm3	37411.8871833562	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-7.99999	x	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-7.99999	y	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-30-7.99999	z	0	0	-0.05941365688363309	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-45-11.98	area	area 8168.142 mm2	area 8168.142 mm2	8168.142491257615	requested root		
+W/inclined-45-11.98	mass-g	Mass 37.699 g	Mass 37.699 g	37.69910390733463	requested root		
+W/inclined-45-11.98	v	volume 37699.104 mm3	volume 37699.104 mm3	37699.10390733463	requested root		
+W/inclined-45-11.98	x	0	0	0	requested root		
+W/inclined-45-11.98	y	0	0	0	requested root		
+W/inclined-45-11.98	z	0	0	-2.102916072480829e-06	requested root		
+W/inclined-45-8	area	about 8300 mm2	about 8300 mm2	8286.021229070835	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-45-8	mass-g	Mass about 37.5 g	Mass about 37.5 g	37.49601392785775	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-45-8	v	about 37500 mm3	about 37500 mm3	37496.013927857755	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-45-8	x	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-45-8	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-45-8	z	0	0	-0.041917461756219014	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/inclined-67-6	area	area 8346.046 mm2	area 8346.046 mm2	8346.046351973655	requested root		
+W/inclined-67-6	mass-g	Mass 37.483 g	Mass 37.483 g	37.48343899679542	requested root		
+W/inclined-67-6	v	volume 37483.439 mm3	volume 37483.44 mm3	37483.43899679542	requested root		
+W/inclined-67-6	x	0	0	0	requested root		
+W/inclined-67-6	y	0	0	0	requested root		
+W/inclined-67-6	z	-0.034	-0.034	-0.033962249280920474	requested root		
+W/inclined-67-8.00001	area	about 8300 mm2	about 8300 mm2	8258.690579670621	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-67-8.00001	mass-g	Mass about 37.5 g	Mass about 37.5 g	37.543098003734656	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-67-8.00001	v	about 37500 mm3	about 37500 mm3	37543.09800373465	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-67-8.00001	x	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-67-8.00001	y	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-67-8.00001	z	0	0	-0.0321594096229317	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/inclined-90-9.25	area	area 8196.338 mm2	area 8196.338 mm2	8196.338049472017	requested root		
+W/inclined-90-9.25	mass-g	Mass 37.617 g	Mass 37.617 g	37.61701499343324	requested root		
+W/inclined-90-9.25	v	volume 37617.015 mm3	volume 37617.01 mm3	37617.01499343324	requested root		
+W/inclined-90-9.25	x	0	0	0	requested root		
+W/inclined-90-9.25	y	0	0	0	requested root		
+W/inclined-90-9.25	z	-0.019	-0.019	-0.018648634751961747	requested root		
+W/million-radius-1	area	area 5319.381 mm2	area 5319.381 mm2	5319.380520836411	requested root		
+W/million-radius-1	mass-g	Mass 23.937 g	Mass 23.937 g	23.937168146928204	requested root		
+W/million-radius-1	v	volume 23937.168 mm3	volume 23937.168 mm3	23937.168146928205	requested root		
+W/million-radius-1	x	999999.987	999999.987	999999.9868756712	requested root		
+W/million-radius-1	y	0	0	0	requested root		
+W/million-radius-1	z	0	0	0	requested root		
+W/million-radius-1.5	area	area 5374.358 mm2	area 5374.358 mm2	5374.358392274233	requested root		
+W/million-radius-1.5	mass-g	Mass 23.859 g	Mass 23.859 g	23.85862833058846	requested root		
+W/million-radius-1.5	v	volume 23858.628 mm3	volume 23858.628 mm3	23858.62833058846	requested root		
+W/million-radius-1.5	x	999999.97	999999.97	999999.9703730517	requested root		
+W/million-radius-1.5	y	0	0	0	requested root		
+W/million-radius-1.5	z	0	0	0	requested root		
+W/million-radius-2	area	area 5426.195 mm2	area 5426.195 mm2	5426.194671058465	requested root		
+W/million-radius-2	mass-g	Mass 23.749 g	Mass 23.749 g	23.748672587712814	requested root		
+W/million-radius-2	v	volume 23748.673 mm3	volume 23748.673 mm3	23748.672587712816	requested root		
+W/million-radius-2	x	999999.947	999999.947	999999.9470860084	requested root		
+W/million-radius-2	y	0	0	0	requested root		
+W/million-radius-2	z	0	0	0	requested root		
+W/million-radius-2.5	area	area 5474.889 mm2	area 5474.889 mm2	5474.889357189108	requested root		
+W/million-radius-2.5	mass-g	Mass 23.607 g	Mass 23.607 g	23.607300918301277	requested root		
+W/million-radius-2.5	v	volume 23607.301 mm3	volume 23607.301 mm3	23607.300918301276	requested root		
+W/million-radius-2.5	x	999999.917	999999.917	999999.9168267725	requested root		
+W/million-radius-2.5	y	0	0	0	requested root		
+W/million-radius-2.5	z	0	0	0	requested root		
+W/million-radius-2.75	area	area 5498.059 mm2	area 5498.059 mm2	5498.058603009331	requested root		
+W/million-radius-2.75	mass-g	Mass 23.525 g	Mass 23.525 g	23.524834111144543	requested root		
+W/million-radius-2.75	v	volume 23524.834 mm3	volume 23524.834 mm3	23524.834111144544	requested root		
+W/million-radius-2.75	x	999999.899	999999.899	999999.8990076005	requested root		
+W/million-radius-2.75	y	0	0	0	requested root		
+W/million-radius-2.75	z	0	0	0	requested root		
+W/million-radius-3.1	area	area 5529.176 mm2	area 5529.176 mm2	5529.176078243138	requested root		
+W/million-radius-3.1	mass-g	Mass 23.396 g	Mass 23.396 g	23.396185891980043	requested root		
+W/million-radius-3.1	v	volume 23396.186 mm3	volume 23396.186 mm3	23396.185891980043	requested root		
+W/million-radius-3.1	x	999999.871	999999.871	999999.8709588583	requested root		
+W/million-radius-3.1	y	0	0	0	requested root		
+W/million-radius-3.1	z	0	0	0	requested root		
+W/million-radius-3.2	area	area 5537.784 mm2	area 5537.784 mm2	5537.784042113975	requested root		
+W/million-radius-3.2	mass-g	Mass 23.357 g	Mass 23.357 g	23.35660182454481	requested root		
+W/million-radius-3.2	v	volume 23356.602 mm3	volume 23356.602 mm3	23356.60182454481	requested root		
+W/million-radius-3.2	x	999999.862	999999.862	999999.8622663133	requested root		
+W/million-radius-3.2	y	0	0	0	requested root		
+W/million-radius-3.2	z	0	0	0	requested root		
+W/million-radius-3.25	area	area 5542.041 mm2	area 5542.041 mm2	5542.040900159589	requested root		
+W/million-radius-3.25	mass-g	Mass 23.336 g	Mass 23.336 g	23.336338551929156	requested root		
+W/million-radius-3.25	v	volume 23336.339 mm3	volume 23336.339 mm3	23336.338551929155	requested root		
+W/million-radius-3.25	x	999999.858	999999.858	999999.8578051466	requested root		
+W/million-radius-3.25	y	0	0	0	requested root		
+W/million-radius-3.25	z	0	0	0	requested root		
+W/million-radius-3.3	area	area 5546.266 mm2	area 5546.266 mm2	5546.266342278666	requested root		
+W/million-radius-3.3	mass-g	Mass 23.316 g	Mass 23.316 g	23.315761120048144	requested root		
+W/million-radius-3.3	v	volume 23315.761 mm3	volume 23315.761 mm3	23315.761120048144	requested root		
+W/million-radius-3.3	x	999999.853	999999.853	999999.8532668789	requested root		
+W/million-radius-3.3	y	0	0	0	requested root		
+W/million-radius-3.3	z	0	0	0	requested root		
+W/million-radius-3.5	area	area 5562.854 mm2	area 5562.854 mm2	5562.853951489621	requested root		
+W/million-radius-3.5	mass-g	Mass 23.23 g	Mass 23.23 g	23.2303097998705	requested root		
+W/million-radius-3.5	v	volume 23230.31 mm3	volume 23230.31 mm3	23230.3097998705	requested root		
+W/million-radius-3.5	x	999999.834	999999.834	999999.8343349256	requested root		
+W/million-radius-3.5	y	0	0	0	requested root		
+W/million-radius-3.5	z	0	0	0	requested root		
+W/million-radius-4	area	area 5602.124 mm2	area 5602.124 mm2	5602.123859659494	requested root		
+W/million-radius-4	mass-g	Mass 22.995 g	Mass 22.995 g	22.994690350851265	requested root		
+W/million-radius-4	v	volume 22994.69 mm3	volume 22994.69 mm3	22994.690350851266	requested root		
+W/million-radius-4	x	999999.781	999999.781	999999.7814039603	requested root		
+W/million-radius-4	y	0	0	0	requested root		
+W/million-radius-4	z	0	0	0	requested root		
+W/million-radius-4.5	area	area 5638.252 mm2	area 5638.252 mm2	5638.252175175777	requested root		
+W/million-radius-4.5	mass-g	Mass 22.728 g	Mass 22.728 g	22.727654975296133	requested root		
+W/million-radius-4.5	v	volume 22727.655 mm3	volume 22727.655 mm3	22727.654975296133	requested root		
+W/million-radius-4.5	x	999999.72	999999.72	999999.7200888024	requested root		
+W/million-radius-4.5	y	0	0	0	requested root		
+W/million-radius-4.5	z	0	0	0	requested root		
+W/million-radius-5	area	area 5671.239 mm2	area 5671.239 mm2	5671.2388980384685	requested root		
+W/million-radius-5	mass-g	Mass 22.429 g	Mass 22.429 g	22.4292036732051	requested root		
+W/million-radius-5	v	volume 22429.204 mm3	volume 22429.204 mm3	22429.203673205102	requested root		
+W/million-radius-5	x	999999.65	999999.65	999999.6498323459	requested root		
+W/million-radius-5	y	0	0	0	requested root		
+W/million-radius-5	z	0	0	0	requested root		
+W/million-radius-5.5	area	area 5701.084 mm2	area 5701.084 mm2	5701.084028247572	requested root		
+W/million-radius-5.5	mass-g	Mass 22.099 g	Mass 22.099 g	22.099336444578178	requested root		
+W/million-radius-5.5	v	volume 22099.336 mm3	volume 22099.336 mm3	22099.336444578177	requested root		
+W/million-radius-5.5	x	999999.57	999999.57	999999.5699727093	requested root		
+W/million-radius-5.5	y	0	0	0	requested root		
+W/million-radius-5.5	z	0	0	0	requested root		
+W/mirror-cross	area	area 6730.255 mm2	area 6730.255 mm2	6730.254581678749	requested root		
+W/mirror-cross	mass-g	Mass 24.633 g	Mass 24.633 g	24.632612404525112	requested root		
+W/mirror-cross	v	volume 24632.612 mm3	volume 24632.61 mm3	24632.612404525113	requested root		
+W/mirror-cross	x	40	40	40	requested root		
+W/mirror-cross	y	0.203	0.203	0.2030352347448765	requested root		
+W/mirror-cross	z	0	0	0	requested root		
+W/mirror-fillet	area	area 3658.482 mm2	area 3658.482 mm2	3658.4819242543995	requested root		
+W/mirror-fillet	mass-g	Mass 12.463 g	Mass 12.463 g	12.463318934715392	requested root		
+W/mirror-fillet	v	volume 12463.319 mm3	volume 12463.319 mm3	12463.318934715393	requested root		
+W/mirror-fillet	x	40	40	40	requested root		
+W/mirror-fillet	y	-0.079	-0.079	-0.07891858260903761	requested root		
+W/mirror-fillet	z	0	0	0	requested root		
+W/mirror-pole	area	about 3800 mm2	about 3800 mm2	3798.701038958521	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-pole	mass-g	Mass about 14.29 g	Mass about 14.29 g	14.294475041444864	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-pole	v	about 14290 mm3	about 14290 mm3	14294.475041444864	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-pole	x	40	40	40	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-pole	y	-0.1	-0.1	-0.125540461037376	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-pole	z	0	0	0	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/mirror-round	area	area 2199.115 mm2	area 2199.115 mm2	2199.114857512855	requested root		
+W/mirror-round	mass-g	Mass 5.542 g	Mass 5.542 g	5.541769440932395	requested root		
+W/mirror-round	v	volume 5541.769 mm3	volume 5541.769 mm3	5541.769440932395	requested root		
+W/mirror-round	x	0	0	0	requested root		
+W/mirror-round	y	0	0	0	requested root		
+W/mirror-round	z	0	0	0	requested root		
+W/near-cross--1e-05	area	area 9225.394 mm2	area 9225.394 mm2	9225.394369647176	requested root		
+W/near-cross--1e-05	mass-g	Mass 45.35 g	Mass 45.35 g	45.35005601040144	requested root		
+W/near-cross--1e-05	v	volume 45350.06 mm3	volume 45350.06 mm3	45350.05601040144	requested root		
+W/near-cross--1e-05	x	0	0	0	requested root		
+W/near-cross--1e-05	y	0	0	0	requested root		
+W/near-cross--1e-05	z	0	0	1.4937476028338808e-07	requested root		
+W/near-cross-0.0001	area	area 9225.394 mm2	area 9225.394 mm2	9225.394369693016	requested root		
+W/near-cross-0.0001	mass-g	Mass 45.35 g	Mass 45.35 g	45.35005601030758	requested root		
+W/near-cross-0.0001	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.056010307584	requested root		
+W/near-cross-0.0001	x	0	0	0	requested root		
+W/near-cross-0.0001	y	0	0	0	requested root		
+W/near-cross-0.0001	z	0	0	-1.4937476030970013e-06	requested root		
+W/near-cross-0.001	area	area 9225.394 mm2	area 9225.394 mm2	9225.394374277024	requested root		
+W/near-cross-0.001	mass-g	Mass 45.35 g	Mass 45.35 g	45.3500560009221	requested root		
+W/near-cross-0.001	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.0560009221	requested root		
+W/near-cross-0.001	x	0	0	0	requested root		
+W/near-cross-0.001	y	0	0	0	requested root		
+W/near-cross-0.001	z	0	0	-1.4937476300430264e-05	requested root		
+W/near-cross-0.01	area	area 9225.395 mm2	area 9225.395 mm2	9225.39483267933	requested root		
+W/near-cross-0.01	mass-g	Mass 45.35 g	Mass 45.35 g	45.35005506236878	requested root		
+W/near-cross-0.01	v	volume 45350.055 mm3	volume 45350.06 mm3	45350.05506236878	requested root		
+W/near-cross-0.01	x	0	0	0	requested root		
+W/near-cross-0.01	y	0	0	0	requested root		
+W/near-cross-0.01	z	0	0	-0.00014937503244912578	requested root		
+W/near-cross-0.1	area	area 9225.441 mm2	area 9225.441 mm2	9225.440690355728	requested root		
+W/near-cross-0.1	mass-g	Mass 45.35 g	Mass 45.35 g	45.34996115416856	requested root		
+W/near-cross-0.1	v	volume 45349.961 mm3	volume 45349.96 mm3	45349.96115416856	requested root		
+W/near-cross-0.1	x	0	0	0	requested root		
+W/near-cross-0.1	y	0	0	0	requested root		
+W/near-cross-0.1	z	-0.001	-0.001	-0.001494020003990214	requested root		
+W/near-cross-1e-06	area	area 9225.394 mm2	area 9225.394 mm2	9225.394369646718	requested root		
+W/near-cross-1e-06	mass-g	Mass 45.35 g	Mass 45.35 g	45.350056010402376	requested root		
+W/near-cross-1e-06	v	volume 45350.056 mm3	volume 45350.06 mm3	45350.056010402375	requested root		
+W/near-cross-1e-06	x	0	0	0	requested root		
+W/near-cross-1e-06	y	0	0	0	requested root		
+W/near-cross-1e-06	z	0	0	-1.4937476028248406e-08	requested root		
+W/nurbs-loft	area	area 921.016 mm2	area 921.016 mm2	921.0155381869881	requested root		
+W/nurbs-loft	mass-g	Mass 1.877 g	Mass 1.877 g	1.8768080214152771	requested root		
+W/nurbs-loft	v	volume 1876.808 mm3	volume 1876.808 mm3	1876.8080214152772	requested root		
+W/nurbs-loft	x	0	0	0.0	requested root		
+W/nurbs-loft	y	0	0	0	requested root		
+W/nurbs-loft	z	11.665	11.665	11.66478610621523	requested root		
+W/nurbs-loft-hole	area	area 946.073 mm2	area 946.07 mm2	946.0726271422315	requested root		
+W/nurbs-loft-hole	mass-g	Mass 1.866 g	Mass 1.866 g	1.8655259843731402	requested root		
+W/nurbs-loft-hole	v	volume 1865.526 mm3	volume 1865.5 mm3	1865.5259843731403	requested root		
+W/nurbs-loft-hole	x	-0.03	-0.03	-0.029694091625806933	requested root		
+W/nurbs-loft-hole	y	0	0	0	requested root		
+W/nurbs-loft-hole	z	11.647	11.65	11.647255247735318	requested root		
+W/opposed-1e-5	area	area 31926.106 mm2	area 31926.106 mm2	31926.105674500097	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-1e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29203673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-1e-5	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-1e-5	x	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-1e-5	y	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-1e-5	z	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	area	area 31926.106 mm2	area 31926.106 mm2	31926.105674500097	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29203673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03673205106	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	x	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	y	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-3e-5	z	0	0	0	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2	Feature 3 failed. The hole axis no longer meets the body. Showing Feature 2
+W/opposed-blind	area	area 31926.106 mm2	area 31926.106 mm2	31926.106274500096	requested root		
+W/opposed-blind	mass-g	Mass 164.292 g	Mass 164.292 g	164.292034732051	requested root		
+W/opposed-blind	v	volume 164292.037 mm3	volume 164292.037 mm3	164292.03473205102	requested root		
+W/opposed-blind	x	0	0	-4.780501164760536e-07	requested root		
+W/opposed-blind	y	0	0	-0.0	requested root		
+W/opposed-blind	z	0	0	0	requested root		
+W/parted	area	area 6000 mm2	area 6000 mm2	6000	requested root		
+W/parted	mass-g	Mass 21.6 g	Mass 21.6 g	21.6	requested root		
+W/parted	v	volume 21600 mm3	volume 21600 mm3	21600	requested root		
+W/parted	x	0	0	0	requested root		
+W/parted	y	0	0	0	requested root		
+W/parted	z	0	0	0	requested root		
+W/pattern-cross	area	area 10095.382 mm2	area 10095.382 mm2	10095.381872518123	requested root		
+W/pattern-cross	mass-g	Mass 36.949 g	Mass 36.949 g	36.94891860678767	requested root		
+W/pattern-cross	v	volume 36948.919 mm3	volume 36948.92 mm3	36948.91860678767	requested root		
+W/pattern-cross	x	60	60	60.0	requested root		
+W/pattern-cross	y	0.203	0.203	0.2030352347448765	requested root		
+W/pattern-cross	z	0	0	0	requested root		
+W/pattern-fillet	area	area 5487.723 mm2	area 5487.723 mm2	5487.722886381599	requested root		
+W/pattern-fillet	mass-g	Mass 18.695 g	Mass 18.695 g	18.694978402073087	requested root		
+W/pattern-fillet	v	volume 18694.978 mm3	volume 18694.978 mm3	18694.978402073088	requested root		
+W/pattern-fillet	x	60	60	60.0	requested root		
+W/pattern-fillet	y	-0.079	-0.079	-0.07891858260903761	requested root		
+W/pattern-fillet	z	0	0	0	requested root		
+W/pattern-pole	area	about 5700 mm2	about 5700 mm2	5698.051558437782	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-pole	mass-g	Mass about 21.44 g	Mass about 21.44 g	21.441712562167297	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-pole	v	about 21440 mm3	about 21440 mm3	21441.712562167297	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-pole	x	60	60	60.0	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-pole	y	0	0	-0.125540461037376	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-pole	z	0	0	0	requested root	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again	approximate: the exact build stopped at its elapsed time limit. Choose Rebuild in the row's menu (right button) to try again
+W/pattern-round	area	area 2375.044 mm2	area 2375.044 mm2	2375.0440461138837	requested root		
+W/pattern-round	mass-g	Mass 5.089 g	Mass 5.089 g	5.0893800988154645	requested root		
+W/pattern-round	v	volume 5089.38 mm3	volume 5089.38 mm3	5089.380098815464	requested root		
+W/pattern-round	x	24	24	24	requested root		
+W/pattern-round	y	0	0	0	requested root		
+W/pattern-round	z	0	0	0	requested root		
+W/ph-spline	area	area 1600 mm2	area 1600 mm2	1600	requested root		
+W/ph-spline	mass-g	Mass 3.2 g	Mass 3.2 g	3.2	requested root		
+W/ph-spline	v	volume 3200 mm3	volume 3200 mm3	3200	requested root		
+W/ph-spline	x	13.883	13.88	13.883333333333344	requested root		
+W/ph-spline	y	11.867	11.87	11.86666666666668	requested root		
+W/ph-spline	z	0	0	0	requested root		
+W/ph-spline-cut	area	area 1644.004 mm2	area 1644 mm2	1644.0043429141217	requested root		
+W/ph-spline-cut	mass-g	Mass 3.175 g	Mass 3.175 g	3.174861360311798	requested root		
+W/ph-spline-cut	v	volume 3174.861 mm3	volume 3175 mm3	3174.8613603117983	requested root		
+W/ph-spline-cut	x	13.884	13.88	13.884423914209815	requested root		
+W/ph-spline-cut	y	11.901	11.9	11.901215973801097	requested root		
+W/ph-spline-cut	z	0	0	0	requested root		
+W/ph-spline-end-hole	area	area 1665.637 mm2	area 1665.6 mm2	1665.6365202482843	requested root		
+W/ph-spline-end-hole	mass-g	Mass 3.163 g	Mass 3.163 g	3.1628574188616807	requested root		
+W/ph-spline-end-hole	v	volume 3162.857 mm3	volume 3163 mm3	3162.857418861681	requested root		
+W/ph-spline-end-hole	x	13.977	13.98	13.976717701385166	requested root		
+W/ph-spline-end-hole	y	12.006	12.01	12.005681599355599	requested root		
+W/ph-spline-end-hole	z	0	0	0	requested root		
+W/ph-spline-hole	area	about 1640 mm2	about 1640 mm2	1644.0043429141217	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/ph-spline-hole	mass-g	Mass about 3.2 g	Mass about 3.2 g	3.174861360311798	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/ph-spline-hole	v	about 3200 mm3	about 3200 mm3	3174.8613603117983	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/ph-spline-hole	x	14	14	13.884423914209815	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/ph-spline-hole	y	12	12	11.901215973801097	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/ph-spline-hole	z	0	0	0	requested root	approximate: a hole on a curved face needs a flat entry for an exact cut	approximate: a hole on a curved face needs a flat entry for an exact cut
+W/placed-million	area	area 5520.442 mm2	area 5520.442 mm2	5520.442450666158	requested root		
+W/placed-million	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513322353837	requested root		
+W/placed-million	v	volume 23434.513 mm3	volume 23434.513 mm3	23434.513322353836	requested root		
+W/placed-million	x	999999.879	999999.879	999999.8793474672	requested root		
+W/placed-million	y	0	0	0	requested root		
+W/placed-million	z	0	0	0	requested root		
+W/placed-zero	area	area 5520.442 mm2	area 5520.442 mm2	5520.442450666158	requested root		
+W/placed-zero	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513322353837	requested root		
+W/placed-zero	v	volume 23434.513 mm3	volume 23434.513 mm3	23434.513322353836	requested root		
+W/placed-zero	x	-0.121	-0.121	-0.12065253284068703	requested root		
+W/placed-zero	y	0	0	0	requested root		
+W/placed-zero	z	0	0	0	requested root		
+W/primitive-torus-bore	area	about 1280 mm2	about 1280 mm2	1276.0981945245965	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/primitive-torus-bore	mass-g	Mass about 1.2 g	Mass about 1.2 g	1.1790146108468833	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/primitive-torus-bore	v	about 1200 mm3	about 1200 mm3	1179.0146108468832	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/primitive-torus-bore	x	0	0	0	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/primitive-torus-bore	y	0	0	0	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/primitive-torus-bore	z	0	0	0	requested root	approximate: a torus inside a combination is built from triangles	approximate: a torus inside a combination is built from triangles
+W/quarter-1mm	area	area 1520.841 mm2	area 1520.841 mm2	1520.8405839192537	requested root		
+W/quarter-1mm	mass-g	Mass 0.707 g	Mass 0.707 g	0.7068583470577035	requested root		
+W/quarter-1mm	v	volume 706.858 mm3	volume 706.858 mm3	706.8583470577034	requested root		
+W/quarter-1mm	x	12.732	12.732	12.732395447351628	requested root		
+W/quarter-1mm	y	0.5	0.5	0.5	requested root		
+W/quarter-1mm	z	-12.732	-12.732	-12.732395447351628	requested root		
+W/quarter-thin	area	about 1416 mm2	about 1416 mm2	1415.8591719114838	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/quarter-thin	mass-g	Mass about 0.014 g	Mass about 0.014 g	0.01413716694115407	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/quarter-thin	v	about 14.1 mm3	about 14.1 mm3	14.137166941154069	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/quarter-thin	x	13	13	12.732395447351628	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/quarter-thin	y	0	0	0.01	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/quarter-thin	z	-13	-13	-12.732395447351628	requested root	approximate: a sketch detail is smaller than the exact surface tolerance	approximate: a sketch detail is smaller than the exact surface tolerance
+W/replay-ball	area	area 1256.637 mm2	area 1256.637 mm2	1256.6370614359173	requested root		
+W/replay-ball	mass-g	Mass 4.189 g	Mass 4.189 g	4.1887902047863905	requested root		
+W/replay-ball	v	volume 4188.79 mm3	volume 4188.79 mm3	4188.790204786391	requested root		
+W/replay-ball	x	0	0	0	requested root		
+W/replay-ball	y	0	0	0	requested root		
+W/replay-ball	z	0	0	0	requested root		
+W/replay-box	area	area 2200 mm2	area 2200 mm2	2200	requested root		
+W/replay-box	mass-g	Mass 6 g	Mass 6 g	6.0	requested root		
+W/replay-box	v	volume 6000 mm3	volume 6000 mm3	6000	requested root		
+W/replay-box	x	0	0	0	requested root		
+W/replay-box	y	0	0	0	requested root		
+W/replay-box	z	0	0	0	requested root		
+W/replay-cone	area	area 515.829 mm2	area 515.829 mm2	515.8287715741121	requested root		
+W/replay-cone	mass-g	Mass 0.817 g	Mass 0.817 g	0.8168140899333461	requested root		
+W/replay-cone	v	volume 816.814 mm3	volume 816.814 mm3	816.8140899333462	requested root		
+W/replay-cone	x	0	0	0	requested root		
+W/replay-cone	y	-2.308	-2.308	-2.3076923076923075	requested root		
+W/replay-cone	z	0	0	0	requested root		
+W/replay-cross	area	area 3365.127 mm2	area 3365.127 mm2	3365.1272908393744	requested root		
+W/replay-cross	mass-g	Mass 12.316 g	Mass 12.316 g	12.316306202262558	requested root		
+W/replay-cross	v	volume 12316.306 mm3	volume 12316.31 mm3	12316.306202262558	requested root		
+W/replay-cross	x	0	0	0	requested root		
+W/replay-cross	y	0.203	0.203	0.2030352347448765	requested root		
+W/replay-cross	z	0	0	0	requested root		
+W/replay-fillet	area	area 5163.947 mm2	area 5163.947 mm2	5163.946891450772	requested root		
+W/replay-fillet	mass-g	Mass 23.966 g	Mass 23.966 g	23.96566370614359	requested root		
+W/replay-fillet	v	volume 23965.664 mm3	volume 23965.664 mm3	23965.66370614359	requested root		
+W/replay-fillet	x	0	0	0	requested root		
+W/replay-fillet	y	-0.014	-0.014	-0.013687235546934209	requested root		
+W/replay-fillet	z	-0.021	-0.021	-0.020850878973927255	requested root		
+W/rib	area	area 36605.06 mm2	area 36605.06 mm2	36605.06080625515	requested root		
+W/rib	mass-g	Mass 219.358 g	Mass 219.358 g	219.35788751838354	requested root		
+W/rib	v	volume 219357.9 mm3	volume 219357.9 mm3	219357.88751838353	requested root		
+W/rib	x	0.265	0.265	0.2652868198378543	requested root		
+W/rib	y	24.37	24.37	24.369886835606188	requested root		
+W/rib	z	0	0	-7.14136013932959e-14	requested root		
+W/round-rim-chamfer	area	area 1806.138 mm2	area 1806.138 mm2	1806.1383362547529	requested root		
+W/round-rim-chamfer	mass-g	Mass 6.166 g	Mass 6.166 g	6.1658991814455675	requested root		
+W/round-rim-chamfer	v	volume 6165.899 mm3	volume 6165.899 mm3	6165.899181445568	requested root		
+W/round-rim-chamfer	x	0	0	0	requested root		
+W/round-rim-chamfer	y	-0.177	-0.177	-0.1773097826086954	requested root		
+W/round-rim-chamfer	z	0	0	0	requested root		
+W/round-rim-fillet	area	area 1829.241 mm2	area 1829.241 mm2	1829.2409621271997	requested root		
+W/round-rim-fillet	mass-g	Mass 6.232 g	Mass 6.232 g	6.231659467357696	requested root		
+W/round-rim-fillet	v	volume 6231.659 mm3	volume 6231.659 mm3	6231.6594673576965	requested root		
+W/round-rim-fillet	x	0	0	0	requested root		
+W/round-rim-fillet	y	-0.079	-0.079	-0.07891858260903761	requested root		
+W/round-rim-fillet	z	0	0	0	requested root		
+W/saddle-0	area	area 9302.23 mm2	area 9302.23 mm2	9302.229956180536	requested root		
+W/saddle-0	mass-g	Mass 44.823 g	Mass 44.823 g	44.82274956131277	requested root		
+W/saddle-0	v	volume 44822.75 mm3	volume 44822.75 mm3	44822.74956131277	requested root		
+W/saddle-0	x	0	0	0	requested root		
+W/saddle-0	y	0	0	0	requested root		
+W/saddle-0	z	0	0	0.0	requested root		
+W/saddle-0.0001	area	area 9302.23 mm2	area 9302.23 mm2	9302.22995644406	requested root		
+W/saddle-0.0001	mass-g	Mass 44.823 g	Mass 44.823 g	44.82274956033868	requested root		
+W/saddle-0.0001	v	volume 44822.75 mm3	volume 44822.75 mm3	44822.74956033868	requested root		
+W/saddle-0.0001	x	0	0	0	requested root		
+W/saddle-0.0001	y	0	0	0	requested root		
+W/saddle-0.0001	z	0	0	-2.98352470711992e-06	requested root		
+W/saddle-0.001	area	area 9302.23 mm2	area 9302.23 mm2	9302.229977927518	requested root		
+W/saddle-0.001	mass-g	Mass 44.823 g	Mass 44.823 g	44.82274948232484	requested root		
+W/saddle-0.001	v	volume 44822.75 mm3	volume 44822.75 mm3	44822.749482324834	requested root		
+W/saddle-0.001	x	0	0	0	requested root		
+W/saddle-0.001	y	0	0	0	requested root		
+W/saddle-0.001	z	0	0	-2.9835247993383578e-05	requested root		
+W/saddle-0.01	area	area 9302.232 mm2	area 9302.232 mm2	9302.23167036204	requested root		
+W/saddle-0.01	mass-g	Mass 44.823 g	Mass 44.823 g	44.8227435045892	requested root		
+W/saddle-0.01	v	volume 44822.744 mm3	volume 44822.74 mm3	44822.7435045892	requested root		
+W/saddle-0.01	x	0	0	0	requested root		
+W/saddle-0.01	y	0	0	0	requested root		
+W/saddle-0.01	z	0	0	-0.0002983531865427437	requested root		
+W/saddle-0.1	area	area 9302.355 mm2	area 9302.355 mm2	9302.355324560844	requested root		
+W/saddle-0.1	mass-g	Mass 44.822 g	Mass 44.822 g	44.82232810503688	requested root		
+W/saddle-0.1	v	volume 44822.328 mm3	volume 44822.33 mm3	44822.32810503688	requested root		
+W/saddle-0.1	x	0	0	0	requested root		
+W/saddle-0.1	y	0	0	0	requested root		
+W/saddle-0.1	z	-0.003	-0.003	-0.002984022900506304	requested root		
+W/saddle-1.0	area	area 9310.172 mm2	area 9310.172 mm2	9310.172093208961	requested root		
+W/saddle-1.0	mass-g	Mass 44.799 g	Mass 44.799 g	44.79908181826825	requested root		
+W/saddle-1.0	v	volume 44799.082 mm3	volume 44799.08 mm3	44799.08181826825	requested root		
+W/saddle-1.0	x	0	0	0	requested root		
+W/saddle-1.0	y	0	0	0	requested root		
+W/saddle-1.0	z	-0.03	-0.03	-0.030115163610976953	requested root		
+W/saddle-1e-05	area	about 9300 mm2	about 9300 mm2	9302.229956183632	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/saddle-1e-05	mass-g	Mass about 45 g	Mass about 45 g	44.82274956130119	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/saddle-1e-05	v	about 45000 mm3	about 45000 mm3	44822.749561301185	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/saddle-1e-05	x	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/saddle-1e-05	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/saddle-1e-05	z	0	0	-2.9835247059946733e-07	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/same-pattern-1e-5	area	area 31926.106 mm2	area 31926.106 mm2	31926.109474500096	requested root		
+W/same-pattern-1e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29201673205102	requested root		
+W/same-pattern-1e-5	v	volume 164292 mm3	volume 164292.037 mm3	164292.01673205104	requested root		
+W/same-pattern-1e-5	x	0	0	-4.78050716656781e-07	requested root		
+W/same-pattern-1e-5	y	0	0	0	requested root		
+W/same-pattern-1e-5	z	0	0	0	requested root		
+W/same-pattern-3e-5	area	area 31926.105 mm2	area 31926.105 mm2	31926.117074500096	requested root		
+W/same-pattern-3e-5	mass-g	Mass 164.292 g	Mass 164.292 g	164.29197673205104	requested root		
+W/same-pattern-3e-5	v	volume 164292 mm3	volume 164292.037 mm3	164291.97673205103	requested root		
+W/same-pattern-3e-5	x	0	0	-1.4341561511766043e-06	requested root		
+W/same-pattern-3e-5	y	0	0	0	requested root		
+W/same-pattern-3e-5	z	0	0	0	requested root		
+W/seat-0.002	area	area 4535.898 mm2	area 4535.898 mm2	4535.898007178482	requested root		
+W/seat-0.002	mass-g	Mass 17.353 g	Mass 17.353 g	17.352834175966432	requested root		
+W/seat-0.002	v	volume 17352.834 mm3	volume 17352.834 mm3	17352.834175966433	requested root		
+W/seat-0.002	x	-0.373	-0.373	-0.37301925414778425	requested root		
+W/seat-0.002	y	-0.16	-0.16	-0.1596781744196184	requested root		
+W/seat-0.002	z	0	0	0	requested root		
+W/seat-0.02	area	area 4528.562 mm2	area 4528.562 mm2	4528.562459078543	requested root		
+W/seat-0.02	mass-g	Mass 17.353 g	Mass 17.353 g	17.352903424587932	requested root		
+W/seat-0.02	v	volume 17352.903 mm3	volume 17352.903 mm3	17352.903424587934	requested root		
+W/seat-0.02	x	-0.374	-0.374	-0.37362917483546537	requested root		
+W/seat-0.02	y	-0.16	-0.16	-0.15964960295628308	requested root		
+W/seat-0.02	z	0	0	0	requested root		
+W/seat-1e-05	area	area 4539.052 mm2	area 4539.052 mm2	4539.052006627701	requested root		
+W/seat-1e-05	mass-g	Mass 17.353 g	Mass 17.353 g	17.352831914160504	requested root		
+W/seat-1e-05	v	volume 17352.832 mm3	volume 17352.832 mm3	17352.831914160502	requested root		
+W/seat-1e-05	x	-0.373	-0.373	-0.3729470416177277	requested root		
+W/seat-1e-05	y	-0.16	-0.16	-0.159679107627676	requested root		
+W/seat-1e-05	z	0	0	0	requested root		
+W/shallow-0.001	area	area 7540.074 mm2	area 7540.074 mm2	7540.07370074022	requested root		
+W/shallow-0.001	mass-g	Mass 50.268 g	Mass 50.268 g	50.26799577344747	requested root		
+W/shallow-0.001	v	volume 50267.996 mm3	volume 50267.996 mm3	50267.99577344747	requested root		
+W/shallow-0.001	x	0	0	0	requested root		
+W/shallow-0.001	y	0	0	0.0003333250001392963	requested root		
+W/shallow-0.001	z	0	0	0	requested root		
+W/shallow-1e-05	area	area 7539.825 mm2	area 7539.825 mm2	7539.8248818900975	requested root		
+W/shallow-1e-05	mass-g	Mass 50.266 g	Mass 50.266 g	50.265507590182104	requested root		
+W/shallow-1e-05	v	volume 50265.508 mm3	volume 50265.508 mm3	50265.507590182104	requested root		
+W/shallow-1e-05	x	0	0	0	requested root		
+W/shallow-1e-05	y	0	0	3.333332499873947e-06	requested root		
+W/shallow-1e-05	z	0	0	0	requested root		
+W/shallow-1e-07	area	area 7539.822 mm2	area 7539.822 mm2	7539.822393748244	requested root		
+W/shallow-1e-07	mass-g	Mass 50.265 g	Mass 50.265 g	50.2654827087641	requested root		
+W/shallow-1e-07	v	volume 50265.483 mm3	volume 50265.483 mm3	50265.482708764095	requested root		
+W/shallow-1e-07	x	0	0	0	requested root		
+W/shallow-1e-07	y	0	0	3.3333333639536585e-08	requested root		
+W/shallow-1e-07	z	0	0	0	requested root		
+W/shelled-fillet	area	area 4679.327 mm2	area 4679.327 mm2	4679.327291709769	requested root		
+W/shelled-fillet	mass-g	Mass 2.338 g	Mass 2.338 g	2.337569250752492	requested root		
+W/shelled-fillet	v	volume 2337.569 mm3	volume 2337.569 mm3	2337.569250752492	requested root		
+W/shelled-fillet	x	0	0	0	requested root		
+W/shelled-fillet	y	0	0	0	requested root		
+W/shelled-fillet	z	0	0	0	requested root		
+W/sphere-plane-x-10	area	area 289.026 mm2	area 289.026 mm2	289.02652413026095	requested root		
+W/sphere-plane-x-10	mass-g	Mass 0.142 g	Mass 0.142 g	0.14241886696273728	requested root		
+W/sphere-plane-x-10	v	volume 142.419 mm3	volume 142.419 mm3	142.4188669627373	requested root		
+W/sphere-plane-x-10	x	-10.676	-10.676	-10.676470588235293	requested root		
+W/sphere-plane-x-10	y	0	0	0	requested root		
+W/sphere-plane-x-10	z	0	0	0	requested root		
+W/sphere-plane-x-11.9	area	area 15.048 mm2	area 15.048 mm2	15.048228810695054	requested root		
+W/sphere-plane-x-11.9	mass-g	Mass 0 g	Mass 0 g	0.00037594392087957594	requested root		
+W/sphere-plane-x-11.9	v	volume 0.376 mm3	volume 0.376 mm3	0.37594392087957595	requested root		
+W/sphere-plane-x-11.9	x	-11.933	-11.933	-11.933356545961002	requested root		
+W/sphere-plane-x-11.9	y	0	0	0	requested root		
+W/sphere-plane-x-11.9	z	0	0	0	requested root		
+W/sphere-plane-x-3	area	area 1102.699 mm2	area 1102.699 mm2	1102.6990214100174	requested root		
+W/sphere-plane-x-3	mass-g	Mass 2.29 g	Mass 2.29 g	2.290221044466959	requested root		
+W/sphere-plane-x-3	v	volume 2290.222 mm3	volume 2290.222 mm3	2290.221044466959	requested root		
+W/sphere-plane-x-3	x	-6.25	-6.25	-6.25	requested root		
+W/sphere-plane-x-3	y	0	0	0	requested root		
+W/sphere-plane-x-3	z	0	0	0	requested root		
+W/sphere-plane-x0	area	area 1357.168 mm2	area 1357.168 mm2	1357.1680263507906	requested root		
+W/sphere-plane-x0	mass-g	Mass 3.619 g	Mass 3.619 g	3.6191147369354417	requested root		
+W/sphere-plane-x0	v	volume 3619.115 mm3	volume 3619.115 mm3	3619.1147369354417	requested root		
+W/sphere-plane-x0	x	-4.5	-4.5	-4.5	requested root		
+W/sphere-plane-x0	y	0	0	0	requested root		
+W/sphere-plane-x0	z	0	0	0	requested root		
+W/sphere-plane-x10	area	area 1796.991 mm2	area 1796.991 mm2	1796.9909978533617	requested root		
+W/sphere-plane-x10	mass-g	Mass 7.096 g	Mass 7.096 g	7.095810606908146	requested root		
+W/sphere-plane-x10	v	volume 7095.811 mm3	volume 7095.811 mm3	7095.810606908146	requested root		
+W/sphere-plane-x10	x	-0.214	-0.214	-0.21428571428571352	requested root		
+W/sphere-plane-x10	y	0	0	0	requested root		
+W/sphere-plane-x10	z	0	0	0	requested root		
+W/sphere-plane-x11.9	area	area 1809.526 mm2	area 1809.526 mm2	1809.5259525411848	requested root		
+W/sphere-plane-x11.9	mass-g	Mass 7.238 g	Mass 7.238 g	7.237853529950004	requested root		
+W/sphere-plane-x11.9	v	volume 7237.854 mm3	volume 7237.854 mm3	7237.8535299500045	requested root		
+W/sphere-plane-x11.9	x	-0.001	-0.001	-0.0006198347107400082	requested root		
+W/sphere-plane-x11.9	y	0	0	0	requested root		
+W/sphere-plane-x11.9	z	0	0	0	requested root		
+W/sphere-plane-x3	area	area 1555.088 mm2	area 1555.088 mm2	1555.0883635269477	requested root		
+W/sphere-plane-x3	mass-g	Mass 4.948 g	Mass 4.948 g	4.948008429403925	requested root		
+W/sphere-plane-x3	v	volume 4948.008 mm3	volume 4948.008 mm3	4948.008429403924	requested root		
+W/sphere-plane-x3	x	-2.893	-2.893	-2.8928571428571423	requested root		
+W/sphere-plane-x3	y	0	0	0	requested root		
+W/sphere-plane-x3	z	0	0	0	requested root		
+W/sphere-plane-y-10	area	area 289.027 mm2	area 289.027 mm2	289.02652413026095	requested root		
+W/sphere-plane-y-10	mass-g	Mass 0.142 g	Mass 0.142 g	0.14241886696273728	requested root		
+W/sphere-plane-y-10	v	volume 142.419 mm3	volume 142.419 mm3	142.4188669627373	requested root		
+W/sphere-plane-y-10	x	0	0	0	requested root		
+W/sphere-plane-y-10	y	-10.676	-10.676	-10.676470588235293	requested root		
+W/sphere-plane-y-10	z	0	0	0	requested root		
+W/sphere-plane-y-11.9	area	area 15.048 mm2	area 15.048 mm2	15.048228810695054	requested root		
+W/sphere-plane-y-11.9	mass-g	Mass 0 g	Mass 0 g	0.00037594392087957594	requested root		
+W/sphere-plane-y-11.9	v	volume 0.376 mm3	volume 0.376 mm3	0.37594392087957595	requested root		
+W/sphere-plane-y-11.9	x	0	0	0	requested root		
+W/sphere-plane-y-11.9	y	-11.933	-11.933	-11.933356545961002	requested root		
+W/sphere-plane-y-11.9	z	0	0	0	requested root		
+W/sphere-plane-y-3	area	area 1102.699 mm2	area 1102.699 mm2	1102.6990214100174	requested root		
+W/sphere-plane-y-3	mass-g	Mass 2.29 g	Mass 2.29 g	2.290221044466959	requested root		
+W/sphere-plane-y-3	v	volume 2290.221 mm3	volume 2290.221 mm3	2290.221044466959	requested root		
+W/sphere-plane-y-3	x	0	0	0	requested root		
+W/sphere-plane-y-3	y	-6.25	-6.25	-6.25	requested root		
+W/sphere-plane-y-3	z	0	0	0	requested root		
+W/sphere-plane-y0	area	area 1357.168 mm2	area 1357.168 mm2	1357.1680263507906	requested root		
+W/sphere-plane-y0	mass-g	Mass 3.619 g	Mass 3.619 g	3.6191147369354417	requested root		
+W/sphere-plane-y0	v	volume 3619.115 mm3	volume 3619.115 mm3	3619.1147369354417	requested root		
+W/sphere-plane-y0	x	0	0	0	requested root		
+W/sphere-plane-y0	y	-4.5	-4.5	-4.5	requested root		
+W/sphere-plane-y0	z	0	0	0	requested root		
+W/sphere-plane-y10	area	area 1796.991 mm2	area 1796.991 mm2	1796.9909978533617	requested root		
+W/sphere-plane-y10	mass-g	Mass 7.096 g	Mass 7.096 g	7.095810606908146	requested root		
+W/sphere-plane-y10	v	volume 7095.811 mm3	volume 7095.811 mm3	7095.810606908146	requested root		
+W/sphere-plane-y10	x	0	0	0	requested root		
+W/sphere-plane-y10	y	-0.214	-0.214	-0.21428571428571352	requested root		
+W/sphere-plane-y10	z	0	0	0	requested root		
+W/sphere-plane-y11.9	area	area 1809.526 mm2	area 1809.526 mm2	1809.5259525411848	requested root		
+W/sphere-plane-y11.9	mass-g	Mass 7.238 g	Mass 7.238 g	7.237853529950004	requested root		
+W/sphere-plane-y11.9	v	volume 7237.854 mm3	volume 7237.854 mm3	7237.8535299500045	requested root		
+W/sphere-plane-y11.9	x	0	0	0	requested root		
+W/sphere-plane-y11.9	y	-0.001	-0.001	-0.0006198347107400082	requested root		
+W/sphere-plane-y11.9	z	0	0	0	requested root		
+W/sphere-plane-y3	area	area 1555.088 mm2	area 1555.088 mm2	1555.0883635269477	requested root		
+W/sphere-plane-y3	mass-g	Mass 4.948 g	Mass 4.948 g	4.948008429403925	requested root		
+W/sphere-plane-y3	v	volume 4948.008 mm3	volume 4948.008 mm3	4948.008429403924	requested root		
+W/sphere-plane-y3	x	0	0	0	requested root		
+W/sphere-plane-y3	y	-2.893	-2.893	-2.8928571428571423	requested root		
+W/sphere-plane-y3	z	0	0	0	requested root		
+W/sphere-plane-z-10	area	area 289.026 mm2	area 289.026 mm2	289.02652413026095	requested root		
+W/sphere-plane-z-10	mass-g	Mass 0.142 g	Mass 0.142 g	0.14241886696273728	requested root		
+W/sphere-plane-z-10	v	volume 142.418 mm3	volume 142.418 mm3	142.4188669627373	requested root		
+W/sphere-plane-z-10	x	0	0	0	requested root		
+W/sphere-plane-z-10	y	0	0	0	requested root		
+W/sphere-plane-z-10	z	-10.677	-10.677	-10.676470588235293	requested root		
+W/sphere-plane-z-11.9	area	area 15.048 mm2	area 15.048 mm2	15.048228810695054	requested root		
+W/sphere-plane-z-11.9	mass-g	Mass 0 g	Mass 0 g	0.00037594392087957594	requested root		
+W/sphere-plane-z-11.9	v	volume 0.376 mm3	volume 0.376 mm3	0.37594392087957595	requested root		
+W/sphere-plane-z-11.9	x	0	0	0	requested root		
+W/sphere-plane-z-11.9	y	0	0	0	requested root		
+W/sphere-plane-z-11.9	z	-11.934	-11.934	-11.933356545961002	requested root		
+W/sphere-plane-z-3	area	area 1102.699 mm2	area 1102.699 mm2	1102.6990214100174	requested root		
+W/sphere-plane-z-3	mass-g	Mass 2.29 g	Mass 2.29 g	2.290221044466959	requested root		
+W/sphere-plane-z-3	v	volume 2290.221 mm3	volume 2290.221 mm3	2290.221044466959	requested root		
+W/sphere-plane-z-3	x	0	0	0	requested root		
+W/sphere-plane-z-3	y	0	0	0	requested root		
+W/sphere-plane-z-3	z	-6.25	-6.25	-6.25	requested root		
+W/sphere-plane-z0	area	area 1357.168 mm2	area 1357.168 mm2	1357.1680263507906	requested root		
+W/sphere-plane-z0	mass-g	Mass 3.619 g	Mass 3.619 g	3.6191147369354417	requested root		
+W/sphere-plane-z0	v	volume 3619.115 mm3	volume 3619.115 mm3	3619.1147369354417	requested root		
+W/sphere-plane-z0	x	0	0	0	requested root		
+W/sphere-plane-z0	y	0	0	0	requested root		
+W/sphere-plane-z0	z	-4.5	-4.5	-4.5	requested root		
+W/sphere-plane-z10	area	area 1796.991 mm2	area 1796.991 mm2	1796.9909978533617	requested root		
+W/sphere-plane-z10	mass-g	Mass 7.096 g	Mass 7.096 g	7.095810606908146	requested root		
+W/sphere-plane-z10	v	volume 7095.811 mm3	volume 7095.811 mm3	7095.810606908146	requested root		
+W/sphere-plane-z10	x	0	0	0	requested root		
+W/sphere-plane-z10	y	0	0	0	requested root		
+W/sphere-plane-z10	z	-0.214	-0.214	-0.21428571428571352	requested root		
+W/sphere-plane-z11.9	area	area 1809.526 mm2	area 1809.526 mm2	1809.5259525411848	requested root		
+W/sphere-plane-z11.9	mass-g	Mass 7.238 g	Mass 7.238 g	7.237853529950004	requested root		
+W/sphere-plane-z11.9	v	volume 7237.854 mm3	volume 7237.854 mm3	7237.8535299500045	requested root		
+W/sphere-plane-z11.9	x	0	0	0	requested root		
+W/sphere-plane-z11.9	y	0	0	0	requested root		
+W/sphere-plane-z11.9	z	-0.001	-0.001	-0.0006198347107400082	requested root		
+W/sphere-plane-z3	area	area 1555.088 mm2	area 1555.088 mm2	1555.0883635269477	requested root		
+W/sphere-plane-z3	mass-g	Mass 4.948 g	Mass 4.948 g	4.948008429403925	requested root		
+W/sphere-plane-z3	v	volume 4948.008 mm3	volume 4948.008 mm3	4948.008429403924	requested root		
+W/sphere-plane-z3	x	0	0	0	requested root		
+W/sphere-plane-z3	y	0	0	0	requested root		
+W/sphere-plane-z3	z	-2.893	-2.893	-2.8928571428571423	requested root		
+W/sphere-revolved-bore	area	area 2274.756 mm2	area 2274.756 mm2	2274.7560643370834	requested root		
+W/sphere-revolved-bore	mass-g	Mass 6.066 g	Mass 6.066 g	6.066016171565556	requested root		
+W/sphere-revolved-bore	v	volume 6066.016 mm3	volume 6066.016 mm3	6066.016171565556	requested root		
+W/sphere-revolved-bore	x	0	0	0	requested root		
+W/sphere-revolved-bore	y	0	0	0	requested root		
+W/sphere-revolved-bore	z	0	0	0	requested root		
+W/sphere-void-0	area	area 2123.717 mm2	area 2123.717 mm2	2123.7166338267	requested root		
+W/sphere-void-0	mass-g	Mass 6.715 g	Mass 6.715 g	6.714630698272583	requested root		
+W/sphere-void-0	v	volume 6714.631 mm3	volume 6714.631 mm3	6714.630698272584	requested root		
+W/sphere-void-0	x	-0.156	-0.156	-0.1559575795383656	requested root		
+W/sphere-void-0	y	-0.078	-0.078	-0.0779787897691828	requested root		
+W/sphere-void-0	z	0	0	0	requested root		
+W/sphere-void-45	area	area 2123.717 mm2	area 2123.717 mm2	2123.7166338267	requested root		
+W/sphere-void-45	mass-g	Mass 6.715 g	Mass 6.715 g	6.714630698272583	requested root		
+W/sphere-void-45	v	volume 6714.631 mm3	volume 6714.631 mm3	6714.630698272584	requested root		
+W/sphere-void-45	x	-0.156	-0.156	-0.1559575795383656	requested root		
+W/sphere-void-45	y	-0.078	-0.078	-0.0779787897691828	requested root		
+W/sphere-void-45	z	0	0	0	requested root		
+W/step-near	area	area 4200 mm2	area 4200 mm2	4199.998799999999	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/step-near	mass-g	Mass 18 g	Mass 18 g	17.999991	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/step-near	v	volume 18000 mm3	volume 18000 mm3	17999.991	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/step-near	x	0	0	0	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/step-near	y	0	0	-5e-06	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/step-near	z	0	0	0	requested root	The cut removes no material	Selected Feature 3. The cut removes no material / The cut removes no material
+W/tangent	area	about 5670 mm2	about 5670 mm2	5671.2388980384685	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tangent	mass-g	Mass about 22.43 g	Mass about 22.43 g	22.4292036732051	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tangent	v	about 22430 mm3	about 22430 mm3	22429.203673205102	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tangent	x	-1	-1	-1.0505029623531204	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tangent	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tangent	z	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/tiny	area	about 0.001 mm2	about 0.001 mm2	0.0006000000000000001	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/tiny	mass-g	Mass about 0 g	Mass about 0 g	9.999999999999999e-10	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/tiny	v	about 0 mm3	about 0 mm3	1e-06	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/tiny	x	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/tiny	y	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/tiny	z	0	0	0	requested root	approximate: a dimension is outside the exact size range	approximate: a dimension is outside the exact size range
+W/torus-arcs-bore	area	area 1276.098 mm2	area 1276.098 mm2	1276.0981945245965	requested root		
+W/torus-arcs-bore	mass-g	Mass 1.179 g	Mass 1.179 g	1.1790146108468833	requested root		
+W/torus-arcs-bore	v	volume 1179.015 mm3	volume 1179.015 mm3	1179.0146108468832	requested root		
+W/torus-arcs-bore	x	0	0	0	requested root		
+W/torus-arcs-bore	y	0	0	0	requested root		
+W/torus-arcs-bore	z	0	0	0	requested root		
+W/torus-bore	area	about 1280 mm2	about 1280 mm2	1276.0981945245965	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-bore	mass-g	Mass about 1.18 g	Mass about 1.18 g	1.1790146108468833	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-bore	v	about 1180 mm3	about 1180 mm3	1179.0146108468832	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-bore	x	0	0	0	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-bore	y	0	0	0	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-bore	z	0	0	0	requested root	approximate: revolving a circle uses triangles	approximate: revolving a circle uses triangles
+W/torus-plane-x-12	area	about 227 mm2	about 227 mm2	227.81595520685624	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-12	mass-g	Mass about 0.157 g	Mass about 0.157 g	0.15710648493524396	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-12	v	about 157 mm3	about 157 mm3	157.10648493524397	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-12	x	-13.1	-13.1	-13.052919695349306	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-12	y	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-12	z	0	0	0	requested root	approximate: the exact kernel could not verify this shape	approximate: the exact kernel could not verify this shape
+W/torus-plane-x-3	area	area 654.675 mm2	area 654.7 mm2	654.6754704416807	requested root		
+W/torus-plane-x-3	mass-g	Mass 0.894 g	Mass 0.894 g	0.8943555880126458	requested root		
+W/torus-plane-x-3	v	volume 894.356 mm3	volume 894 mm3	894.3555880126459	requested root		
+W/torus-plane-x-3	x	-8.958	-9	-8.957787971335671	requested root		
+W/torus-plane-x-3	y	0	0	0	requested root		
+W/torus-plane-x-3	z	0	0	0	requested root		
+W/torus-plane-x0	area	area 767.16 mm2	area 767.16 mm2	767.1601846430501	requested root		
+W/torus-plane-x0	mass-g	Mass 1.066 g	Mass 1.066 g	1.0659172753176502	requested root		
+W/torus-plane-x0	v	volume 1065.917 mm3	volume 1065.917 mm3	1065.9172753176501	requested root		
+W/torus-plane-x0	x	-7.759	-7.759	-7.758803475729899	requested root		
+W/torus-plane-x0	y	0	0	0	requested root		
+W/torus-plane-x0	z	0	0	0	requested root		
+W/torus-plane-x10	area	area 1295.454 mm2	area 1295.5 mm2	1295.453782475126	requested root		
+W/torus-plane-x10	mass-g	Mass 1.761 g	Mass 1.761 g	1.7611823601141459	requested root		
+W/torus-plane-x10	v	volume 1761.182 mm3	volume 1761 mm3	1761.182360114146	requested root		
+W/torus-plane-x10	x	-2.494	-2.49	-2.4943483640456288	requested root		
+W/torus-plane-x10	y	0	0	0	requested root		
+W/torus-plane-x10	z	0	0	0	requested root		
+W/torus-plane-x12	area	area 1380.313 mm2	area 1380.3 mm2	1380.312816825646	requested root		
+W/torus-plane-x12	mass-g	Mass 1.975 g	Mass 1.975 g	1.974728065700057	requested root		
+W/torus-plane-x12	v	volume 1974.728 mm3	volume 1975 mm3	1974.728065700057	requested root		
+W/torus-plane-x12	x	-1.038	-1.04	-1.038471254395909	requested root		
+W/torus-plane-x12	y	0	0	0	requested root		
+W/torus-plane-x12	z	0	0	0	requested root		
+W/torus-plane-x14	area	area 1416.922 mm2	area 1416.9 mm2	1416.9220155760556	requested root		
+W/torus-plane-x14	mass-g	Mass 2.112 g	Mass 2.112 g	2.1119404736249354	requested root		
+W/torus-plane-x14	v	volume 2111.94 mm3	volume 2111.9 mm3	2111.9404736249353	requested root		
+W/torus-plane-x14	x	-0.135	-0.14	-0.13506408482763418	requested root		
+W/torus-plane-x14	y	0	0	0	requested root		
+W/torus-plane-x14	z	0	0	0	requested root		
+W/torus-plane-x14.99	area	area 1421.223 mm2	area 1421.22 mm2	1421.2226121897993	requested root		
+W/torus-plane-x14.99	mass-g	Mass 2.132 g	Mass 2.132 g	2.1318324443617716	requested root		
+W/torus-plane-x14.99	v	volume 2131.832 mm3	volume 2131.832 mm3	2131.8324443617716	requested root		
+W/torus-plane-x14.99	x	0	0	-1.4813576071798144e-05	requested root		
+W/torus-plane-x14.99	y	0	0	0	requested root		
+W/torus-plane-x14.99	z	0	0	0	requested root		
+W/torus-plane-x3	area	area 883.562 mm2	area 883.6 mm2	883.5616426156557	requested root		
+W/torus-plane-x3	mass-g	Mass 1.237 g	Mass 1.237 g	1.2374789626226548	requested root		
+W/torus-plane-x3	v	volume 1237.479 mm3	volume 1237 mm3	1237.4789626226548	requested root		
+W/torus-plane-x3	x	-6.474	-6.5	-6.4740072117407435	requested root		
+W/torus-plane-x3	y	0	0	0	requested root		
+W/torus-plane-x3	z	0	0	0	requested root		
+W/torus-plane-x9	area	area 1212.709 mm2	area 1212.7 mm2	1212.7086693635526	requested root		
+W/torus-plane-x9	mass-g	Mass 1.652 g	Mass 1.652 g	1.6522768809217618	requested root		
+W/torus-plane-x9	v	volume 1652.277 mm3	volume 1652 mm3	1652.2768809217619	requested root		
+W/torus-plane-x9	x	-3.286	-3.3	-3.2855704561905186	requested root		
+W/torus-plane-x9	y	0	0	0	requested root		
+W/torus-plane-x9	z	0	0	0	requested root		
+W/torus-revolved-arcs	area	area 1421.223 mm2	area 1421.223 mm2	1421.2230337568676	requested root		
+W/torus-revolved-arcs	mass-g	Mass 2.132 g	Mass 2.132 g	2.1318345506353014	requested root		
+W/torus-revolved-arcs	v	volume 2131.835 mm3	volume 2131.835 mm3	2131.834550635301	requested root		
+W/torus-revolved-arcs	x	0	0	0	requested root		
+W/torus-revolved-arcs	y	0	0	0	requested root		
+W/torus-revolved-arcs	z	0	0	0	requested root		
+W/torus-side-inner	area	area 1448.761 mm2	area 1448.76 mm2	1448.7607812013448	requested root		
+W/torus-side-inner	mass-g	Mass 2.114 g	Mass 2.114 g	2.1143576732273996	requested root		
+W/torus-side-inner	v	volume 2114.358 mm3	volume 2114.36 mm3	2114.3576732273996	requested root		
+W/torus-side-inner	x	-0.091	-0.091	-0.0911940581399239	requested root		
+W/torus-side-inner	y	0	0	0	requested root		
+W/torus-side-inner	z	0	0	0	requested root		
+W/torus-side-outer	area	area 1451.478 mm2	area 1451.48 mm2	1451.4782372353202	requested root		
+W/torus-side-outer	mass-g	Mass 2.113 g	Mass 2.113 g	2.1132504854771588	requested root		
+W/torus-side-outer	v	volume 2113.25 mm3	volume 2113.25 mm3	2113.2504854771587	requested root		
+W/torus-side-outer	x	-0.106	-0.106	-0.10552703799703075	requested root		
+W/torus-side-outer	y	0	0	0	requested root		
+W/torus-side-outer	z	0	0	0	requested root		
+W/torus-side-seam	area	area 1450.749 mm2	area 1450.75 mm2	1450.7493080685722	requested root		
+W/torus-side-seam	mass-g	Mass 2.114 g	Mass 2.114 g	2.1135372873436697	requested root		
+W/torus-side-seam	v	volume 2113.537 mm3	volume 2113.54 mm3	2113.53728734367	requested root		
+W/torus-side-seam	x	-0.108	-0.108	-0.10808345029231659	requested root		
+W/torus-side-seam	y	0	0	0	requested root		
+W/torus-side-seam	z	0	0	0	requested root		
+W/translate-case-1000	area	area 5520.442 mm2	area 5520.442 mm2	5520.442450666158	requested root		
+W/translate-case-1000	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513322353837	requested root		
+W/translate-case-1000	v	volume 23434.513 mm3	volume 23434.513 mm3	23434.513322353836	requested root		
+W/translate-case-1000	x	999.879	999.879	999.8793474671593	requested root		
+W/translate-case-1000	y	0	0	0	requested root		
+W/translate-case-1000	z	0	0	0	requested root		
+W/translate-case-100000	area	area 5520.442 mm2	area 5520.442 mm2	5520.442450666158	requested root		
+W/translate-case-100000	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513322353837	requested root		
+W/translate-case-100000	v	volume 23434.513 mm3	volume 23434.513 mm3	23434.513322353836	requested root		
+W/translate-case-100000	x	99999.879	99999.879	99999.87934746715	requested root		
+W/translate-case-100000	y	0	0	0	requested root		
+W/translate-case-100000	z	0	0	0	requested root		
+W/translate-case-1000000-plus	area	area 5520.443 mm2	area 5520.443 mm2	5520.442510666158	requested root		
+W/translate-case-1000000-plus	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513682353835	requested root		
+W/translate-case-1000000-plus	v	volume 23434.514 mm3	volume 23434.514 mm3	23434.513682353834	requested root		
+W/translate-case-1000000-plus	x	999999.879	999999.879	999999.879347469	requested root		
+W/translate-case-1000000-plus	y	0	0	0	requested root		
+W/translate-case-1000000-plus	z	0	0	0	requested root		
+W/translate-case-10000000	area	about 5521 mm2	about 5521 mm2	5520.442510666158	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-10000000	mass-g	Mass about 23.435 g	Mass about 23.435 g	23.434513682353835	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-10000000	v	about 23435 mm3	about 23435 mm3	23434.513682353834	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-10000000	x	9999999.88	9999999.88	9999999.87934747	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-10000000	y	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-10000000	z	0	0	0	requested root	approximate: the exact surface failed its triangle check	approximate: the exact surface failed its triangle check
+W/translate-case-million-fraction	area	area 5520.443 mm2	area 5520.443 mm2	5520.442510666158	requested root		
+W/translate-case-million-fraction	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513682353835	requested root		
+W/translate-case-million-fraction	v	volume 23434.514 mm3	volume 23434.514 mm3	23434.513682353834	requested root		
+W/translate-case-million-fraction	x	1000000.129	1000000.129	1000000.129347469	requested root		
+W/translate-case-million-fraction	y	0	0	0	requested root		
+W/translate-case-million-fraction	z	0	0	0	requested root		
+W/translate-case-minus-million	area	area 5520.443 mm2	area 5520.443 mm2	5520.442510666158	requested root		
+W/translate-case-minus-million	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513682353835	requested root		
+W/translate-case-minus-million	v	volume 23434.514 mm3	volume 23434.514 mm3	23434.513682353834	requested root		
+W/translate-case-minus-million	x	-1000000.121	-1000000.121	-1000000.120652531	requested root		
+W/translate-case-minus-million	y	0	0	0	requested root		
+W/translate-case-minus-million	z	0	0	0	requested root		
+W/translate-case-size-twin	area	area 5520.443 mm2	area 5520.443 mm2	5520.442510666158	requested root		
+W/translate-case-size-twin	mass-g	Mass 23.435 g	Mass 23.435 g	23.434513682353835	requested root		
+W/translate-case-size-twin	v	volume 23434.514 mm3	volume 23434.514 mm3	23434.513682353834	requested root		
+W/translate-case-size-twin	x	-0.121	-0.121	-0.12065253098722797	requested root		
+W/translate-case-size-twin	y	0	0	0	requested root		
+W/translate-case-size-twin	z	0	0	0	requested root		
+W/trihedral-ball-patch	area	area 5077.046 mm2	area 5077.046 mm2	5077.046424764048	requested root		
+W/trihedral-ball-patch	mass-g	Mass 23.831 g	Mass 23.831 g	23.830692428057894	requested root		
+W/trihedral-ball-patch	v	volume 23830.692 mm3	volume 23830.692 mm3	23830.692428057893	requested root		
+W/trihedral-ball-patch	x	-0.075	-0.075	-0.074641968595202	requested root		
+W/trihedral-ball-patch	y	-0.051	-0.051	-0.05113821203321223	requested root		
+W/trihedral-ball-patch	z	-0.067	-0.067	-0.06694246213524124	requested root		
+W/two-radii-chain	area	area 5037.949 mm2	area 5037.949 mm2	5037.94898539037	requested root		
+W/two-radii-chain	mass-g	Mass 23.781 g	Mass 23.781 g	23.781191075545888	requested root		
+W/two-radii-chain	v	volume 23781.191 mm3	volume 23781.19 mm3	23781.19107554589	requested root		
+W/two-radii-chain	x	-0.067	-0.067	-0.0669581488571896	requested root		
+W/two-radii-chain	y	-0.052	-0.052	-0.05203286728450103	requested root		
+W/two-radii-chain	z	-0.081	-0.081	-0.080634471017645	requested root		
+W/two-roots#1	area	area 724 mm2	area 724 mm2	724	requested root		
+W/two-roots#1	mass-g	Mass 1.32 g	Mass 1.32 g	1.32	requested root		
+W/two-roots#1	v	volume 1320 mm3	volume 1320 mm3	1320	requested root		
+W/two-roots#1	x	0	0	0	requested root		
+W/two-roots#1	y	0	0	0	requested root		
+W/two-roots#1	z	0	0	0	requested root		
+W/two-roots#2	area	area 245.044 mm2	area 245.044 mm2	245.04422698000386	requested root		
+W/two-roots#2	mass-g	Mass 0.283 g	Mass 0.283 g	0.2827433388230814	requested root		
+W/two-roots#2	v	volume 282.743 mm3	volume 282.743 mm3	282.7433388230814	requested root		
+W/two-roots#2	x	25	25	25	requested root		
+W/two-roots#2	y	0	0	0	requested root		
+W/two-roots#2	z	0	0	0	requested root		
+W/wall-near-inside	area	area 5670.439 mm2	area 5670.439 mm2	5670.438898438478	requested root		
+W/wall-near-inside	mass-g	Mass 22.429 g	Mass 22.429 g	22.429203675871772	requested root		
+W/wall-near-inside	v	volume 22429.204 mm3	volume 22429.204 mm3	22429.203675871773	requested root		
+W/wall-near-inside	x	-1.051	-1.051	-1.0505036601856814	requested root		
+W/wall-near-inside	y	0	0	0	requested root		
+W/wall-near-inside	z	0	0	0	requested root		
+W/wall-near-outside	area	area 5200 mm2	area 5200 mm2	5199.999999999999	requested root	The cut removes no material	The cut removes no material
+W/wall-near-outside	mass-g	Mass 24 g	Mass 24 g	23.99999999733333	requested root	The cut removes no material	The cut removes no material
+W/wall-near-outside	v	volume 24000 mm3	volume 24000 mm3	23999.99999733333	requested root	The cut removes no material	The cut removes no material
+W/wall-near-outside	x	0	0	-2.222217563793641e-09	requested root	The cut removes no material	The cut removes no material
+W/wall-near-outside	y	0	0	0	requested root	The cut removes no material	The cut removes no material
+W/wall-near-outside	z	0	0	0	requested root	The cut removes no material	The cut removes no material

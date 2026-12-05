@@ -1,0 +1,59 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/mut/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.12s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 2 tests
+test review_t::expanded_row_source ... FAILED
+test review_t::expanded_row_copy ... FAILED
+
+failures:
+
+---- review_t::expanded_row_source stdout ----
+
+thread 'review_t::expanded_row_source' (19334529) panicked at crates/model/tests/trim_meetings/review_t.rs:327:13:
+Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- review_t::expanded_row_copy stdout ----
+
+thread 'review_t::expanded_row_copy' (19334528) panicked at crates/model/tests/trim_meetings/review_t.rs:355:13:
+Trimmed Circle 2 between Line 1 and Line 1. Every relation and dimension stays.
+
+
+failures:
+    review_t::expanded_row_copy
+    review_t::expanded_row_source
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.22s
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 2 tests
+test review_t::expanded_ring_source ... FAILED
+test review_t::expanded_ring_copy ... FAILED
+
+failures:
+
+---- review_t::expanded_ring_source stdout ----
+
+thread 'review_t::expanded_ring_source' (19335188) panicked at crates/model/tests/trim_meetings/review_t.rs:383:13:
+Trimmed Circle 1 between Line 4 and Line 4. Every relation and dimension stays.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- review_t::expanded_ring_copy stdout ----
+
+thread 'review_t::expanded_ring_copy' (19335187) panicked at crates/model/tests/trim_meetings/review_t.rs:411:13:
+Trimmed Circle 2 between Line 4 and Line 4. Every relation and dimension stays.
+
+
+failures:
+    review_t::expanded_ring_copy
+    review_t::expanded_ring_source
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p solid-model --test trim_meetings`

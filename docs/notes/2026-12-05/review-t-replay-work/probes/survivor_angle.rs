@@ -1,0 +1,3 @@
+include!("replay_edges_helpers.inc");
+#[test]fn angle_after_loss(){for (n,line) in [("explicit-split",6),("explicit-survivor",6)]{let mut d=Document::open(&out().join(format!("{n}.solid"))).unwrap();for p in [1,6,7]{eprintln!("FIX {n} {p} {:?}",d.sketch_constrain(1,Fix(p)));}let (a,b)=cv(&d,1,line).ends().unwrap();let ans=d.sketch_move_point(1,a,[-11.,7.]);let (u,v)=(pt(&d,1,a),pt(&d,1,b));let(center,joint)=(pt(&d,1,1),pt(&d,1,7));let(l,r)=([v[0]-u[0],v[1]-u[1]],[joint[0]-center[0],joint[1]-center[1]]);let dot=(l[0]*r[0]+l[1]*r[1])/l[0].hypot(l[1])/r[0].hypot(r[1]);eprintln!("ANGLE {n} drag {ans:?} error from tangent {} degrees",dot.abs().min(1.).asin().to_degrees());save(&mut d,&format!("{n}-drag"));}}
+

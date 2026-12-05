@@ -319,3 +319,56 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Waiting for a place, in order: `trim2`'s replay (Codex; prompt ready); the
   architect's merged-tree check of `kernel1`; `edges2`, `delete4`, the viewport's
   guard.
+
+## State at 07:34: `picks` merged; `trim2` and `holes6` held by their replays and back with their engineers; `measure` shelved; `kernel1`'s second round accepted
+
+- **`picks` merged at 07:34** (`bb7fa6e8`), after reviewer Q's replay came back Clean
+  at 05:15 (`review-q-replay.md`; three low findings of words, R1 and R2 now in the
+  changelog's known problems, all three for the words piece). The merged-tree check
+  ran from 05:20 to 07:34 under a load of 35 to 50: every target built; 2,061 tests
+  passed, 0 failed, 8 ignored (the app's, the model's, the engine's); 34 of 34
+  demos; 39 of 39 volumes as recorded.
+- **`kernel1`'s second round** handed back at 05:26, head `072e72d9`
+  (`kernel1-handback-2.md`): the kernel's commit `ea8f9d83` read by the architect
+  under N-085 and **accepted**; fault 5 closed at what it reached, no third round
+  (**N-111**). Its merge and merged-tree check are the architect's next.
+- **`fillet2`** handed back at 05:20, head `0c2cf9c6` (`fillet2-handback.md`): the
+  words are true and the picks follow a change of size; the fillet itself still fails
+  at boss radius 18, in the kernel (`calculate_corner_edges`). In review U since 05:29
+  (Claude `a0890269eb4a6412d`, worktree `reviewA`, `review-u-brief.md`). The
+  kernel's part becomes `kernel2` after it merges.
+- **`trim2`'s replay: "Hold merge"** (the Codex reviewer, 05:26 to 06:52;
+  `review-t-replay.md`, evidence in `review-t-replay-work/`). Ruling A is met (537
+  files and 54 of the reviewer's own open as on `main`, to the byte). Three faults of
+  the second round's own making: a Tangent at a point stays in name across a 4 mm gap
+  after one of its Point on relations is deleted; a later Trim deletes a Tangent whose
+  contact survives; a line that lies along a line that goes is given its Horizontal.
+  **Third round started at 06:56** with the same Claude engineer
+  (`a535df2f9f5780dd8`, `.worktrees/fixhist`) from `trim2-round3-brief.md` (rulings F
+  to K; **N-112**). Its hand-back comes by a message to the main session. A replay that
+  is not clean sends Trim to a fresh engineer (N-103).
+- **`holes6`'s replay** (reviewer R, 05:35 to 07:05; `review-r-replay.md`, evidence in
+  `review-r-replay-work/`): no loss of work, no part or number wrong that `main` has
+  right; R0 gone; 52 of 52 close-bore cells right where `main` has six wrong and said
+  as exact. Held by three sentences that are not true (F1 to F3), one sentence without
+  its ending (F4) and a test that checks less (F5). **Back with its Codex engineer at
+  07:07** (session `01a24525-42ef-7441-9e49-3397d7c7863f`, `.worktrees/v017`,
+  `holes6-followup-2.md`), together with the merge of `main` now that it holds
+  `picks`. Reviewer R (Claude `af6e217dc32e0a596`, worktree `tester`) then reads what
+  changed.
+- **`measure` is shelved** (**N-114**; `measure-shelved.md`, `review-w-replay.md`): the
+  replay (05:53 to 07:28) says "Shelve" on N-110's condition (fewer digits where
+  `main` is right; two masses at a rounding tie). The branch stays at `a3951c3a`,
+  unmerged. What `main` has wrong on its own, and where each goes, is in the note.
+- **Two faults of the tests themselves, from the replays**, both on `main`:
+  `exact_profiles` takes a first answer that times out on a busy machine, and a demo
+  fails when `quit` returns 2 after a clean exit. One brief, `finalexact-brief.md`
+  (**N-113**), with the viewport guard's ten minutes; waiting for a place.
+- Places at 07:34, four of five: Codex `holes6`'s follow-up (07:07); Claude review U
+  (05:29), `trim2`'s third round (06:56); the architect's merged-tree check (the next
+  is `kernel1`'s).
+- Waiting for a place, in order: `cpaxis` (Codex; `cpaxis-brief.md`), `edges2`
+  (Codex), `finalexact` (Codex), `delete4` (Claude), `kernel2` (after `fillet2`
+  merges), the words piece (brief not written), the engine's followers of `kernel1`.
+- Free worktrees: `v015` (`picks`, merged), `v018`, `v019` (`measure`, shelved).
+  `reviewB` is kept for the replay of `trim2`'s third round, `tester` for reviewer R.

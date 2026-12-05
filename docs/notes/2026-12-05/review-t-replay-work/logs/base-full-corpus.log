@@ -1,0 +1,65 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.21s
+     Running tests/replay_corpus.rs (target/release/build/solid-model/35380121e32830d7/out/replay_corpus-35380121e32830d7)
+
+running 1 test
+COMPARED 0 arc-arc-coincident.solid
+COMPARED 1 arc-arc-end.solid
+COMPARED 2 arc-arc-fixed.solid
+COMPARED 3 arc-arc-interior.solid
+COMPARED 4 arc-arc-midpoint.solid
+COMPARED 5 arc-arc-overdefined.solid
+COMPARED 6 arc-arc-point_on.solid
+COMPARED 7 arc-circle-coincident.solid
+COMPARED 8 arc-circle-end.solid
+COMPARED 9 arc-circle-fixed.solid
+COMPARED 10 arc-circle-interior.solid
+COMPARED 11 arc-circle-midpoint.solid
+COMPARED 12 arc-circle-overdefined.solid
+COMPARED 13 arc-circle-point_on.solid
+COMPARED 14 circle-circle-coincident.solid
+COMPARED 15 circle-circle-end.solid
+COMPARED 16 circle-circle-fixed.solid
+COMPARED 17 circle-circle-interior.solid
+COMPARED 18 circle-circle-midpoint.solid
+COMPARED 19 circle-circle-overdefined.solid
+COMPARED 20 circle-circle-point_on.solid
+COMPARED 21 line-arc-coincident.solid
+COMPARED 22 line-arc-end.solid
+COMPARED 23 line-arc-fixed.solid
+COMPARED 24 line-arc-interior.solid
+COMPARED 25 line-arc-midpoint.solid
+COMPARED 26 line-arc-overdefined.solid
+COMPARED 27 line-arc-point_on.solid
+COMPARED 28 line-circle-coincident.solid
+COMPARED 29 line-circle-end.solid
+COMPARED 30 line-circle-fixed.solid
+COMPARED 31 line-circle-interior.solid
+COMPARED 32 line-circle-midpoint.solid
+COMPARED 33 line-circle-overdefined.solid
+COMPARED 34 line-circle-point_on.solid
+COMPARED 35 overdefined-saved.solid
+COMPARED 36 window-axis.solid
+COMPARED 37 window-oblique.solid
+COMPARED 38 stored-line-circle-point_on.solid
+COMPARED 39 stored-line-circle-coincident.solid
+COMPARED 40 stored-line-circle-midpoint.solid
+COMPARED 41 stored-line-arc-point_on.solid
+COMPARED 42 stored-line-arc-coincident.solid
+COMPARED 43 stored-line-arc-midpoint.solid
+COMPARED 44 stored-arc-arc-point_on.solid
+COMPARED 45 stored-arc-arc-coincident.solid
+COMPARED 46 stored-arc-arc-midpoint.solid
+COMPARED 47 stored-arc-circle-point_on.solid
+COMPARED 48 stored-arc-circle-coincident.solid
+COMPARED 49 stored-arc-circle-midpoint.solid
+COMPARED 50 stored-circle-circle-point_on.solid
+COMPARED 51 stored-circle-circle-coincident.solid
+COMPARED 52 stored-circle-circle-midpoint.solid
+COMPARED 53 window-main-plain.solid
+test review_corpus ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.20s
+

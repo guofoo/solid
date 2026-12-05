@@ -1,0 +1,241 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/replay/source/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/replay/source/crates/model)
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.17s
+     Running tests/measure_table.rs (target/release/build/solid-model/512efffb1174e7b3/out/measure_table-512efffb1174e7b3)
+
+running 2 tests
+[solid-engine] measure: the kernel's figures are written: a volume of -30.92438273196855 mm3 and an area of 209.94026535720633 mm2
+ROW ball-trim-oblique | kernel 7092.21047189299 +- 3.11e-2 | measure -30.924382732 +- 9.51e1, moved 4.6e-6, misses 4.6e-14 | volumes 0.771966552 0.771966552 -94.317081300, n dA 1.7e1 | written 7092.2 / 1986.59 / 0 / 0 / -0.123 | by kernel: a volume of -30.92438273196855 mm3 and an area of 209.94026535720633 mm2
+[solid-engine] measure: the kernel's figures are written: a volume of -35.059940416971244 mm3 and an area of 209.94026535720553 mm2
+ROW ball-trim-axial | kernel 7092.210434554206 +- 6.20e-3 | measure -35.059940417 +- 2.90e2, moved 2.8e-6, misses 7.8e-15 | volumes -106.723754355 146.019040786 -144.475107682, n dA 1.7e1 | written 7092.2 / 1986.59 / -0.123 / 0 / 0 | by kernel: a volume of -35.059940416971244 mm3 and an area of 209.94026535720553 mm2
+[solid-engine] measure: the kernel's figures are written: a volume of -14.382151991960768 mm3 and an area of 209.94026535720576 mm2
+ROW ball-trim-transverse | kernel 7092.210584223323 +- 4.60e-2 | measure -14.382151992 +- 2.90e2, moved 4.3e-6, misses 6.8e-15 | volumes -144.475107682 -44.690389080 146.019040786, n dA 1.7e1 | written 7092.2 / 1986.59 / 0 / -0.12 / 0 | by kernel: a volume of -14.382151991960768 mm3 and an area of 209.94026535720576 mm2
+TALLY review W's documents, part 1: 2 rows
+TALLY review W's documents, part 1: 2 | kernel: a volume of -
+
+thread 'review_ws_documents_1' (22368733) panicked at crates/model/tests/measure_table.rs:685:5:
+ball-trim-oblique: written by kernel: a volume of -30.92438273196855 mm3 and an area of 209.94026535720633 mm2 where the table records measure
+ball-trim-transverse: written by kernel: a volume of -14.382151991960768 mm3 and an area of 209.94026535720576 mm2 where the table records measure
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_ws_documents_1 ... FAILED
+[solid-engine] measure: the kernel's figures are written: its n dA sums to 4.643e1 mm2 in y, beyond its bound 4.574e-11
+ROW ball-trim-pole | kernel 7147.237500465508 +- 4.93e-2 | measure 128.537360348 +- 4.72e2, moved 1.1e-5, misses 7.9e-15 | volumes -88.461545551 383.081673446 90.991953148, n dA 4.6e1 | written 7147.2 / 1899.4 / 0 / -0.13 / 0 | by kernel: its n dA sums to 4.643e1 mm2 in y, beyond its bound 4.574e-11
+TALLY review W's documents, part 0: 2 rows
+TALLY review W's documents, part 0: 1 | kernel: a volume of -
+TALLY review W's documents, part 0: 1 | kernel: its n dA sums to
+
+thread 'review_ws_documents_0' (22368732) panicked at crates/model/tests/measure_table.rs:685:5:
+ball-trim-axial: written by kernel: a volume of -35.059940416971244 mm3 and an area of 209.94026535720553 mm2 where the table records measure
+ball-trim-pole: written by kernel: its n dA sums to 4.643e1 mm2 in y, beyond its bound 4.574e-11 where the table records measure
+test review_ws_documents_0 ... FAILED
+
+failures:
+
+failures:
+    review_ws_documents_0
+    review_ws_documents_1
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 30.46s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.25s
+     Running tests/measure_table.rs (target/release/build/solid-model/512efffb1174e7b3/out/measure_table-512efffb1174e7b3)
+
+running 2 tests
+TALLY review W's documents, part 0: 0 rows
+test review_ws_documents_0 ... ok
+[solid-engine] measure: the kernel's figures are written: its n dA sums to 8.482e2 mm2 in z, beyond its bound 4.350e-10
+ROW sphere-plane-z3 | kernel 4948.008341849687 +- 5.77e-7 | measure 2714.336052702 +- 1.27e3, moved 3.6e-15, misses 7.3e-15 | volumes 2290.221044467 2290.221044467 3562.566069171, n dA 8.5e2 | written 4948.008 / 1555.088 / 0 / 0 / -2.893 | by kernel: its n dA sums to 8.482e2 mm2 in z, beyond its bound 4.350e-10
+TALLY review W's documents, part 1: 1 rows
+TALLY review W's documents, part 1: 1 | kernel: its n dA sums to
+
+thread 'review_ws_documents_1' (22450189) panicked at crates/model/tests/measure_table.rs:685:5:
+sphere-plane-z3: written by kernel: its n dA sums to 8.482e2 mm2 in z, beyond its bound 4.350e-10 where the table records the kernel, the measure checked and refining nothing
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_ws_documents_1 ... FAILED
+
+failures:
+
+failures:
+    review_ws_documents_1
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 13.93s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.44s
+     Running tests/measure_table.rs (target/release/build/solid-model/512efffb1174e7b3/out/measure_table-512efffb1174e7b3)
+
+running 2 tests
+TALLY review W's documents, part 0: 0 rows
+test review_ws_documents_0 ... ok
+[solid-engine] measure: the kernel's figures are written: its n dA sums to 8.482e2 mm2 in x, beyond its bound 4.822e2
+ROW sphere-plane-x3 | kernel 4948.007720028526 +- 5.77e-7 | measure 2714.336052702 +- 4.95e3, moved 4.4e-15, misses 4.5e0 | volumes 3562.566069171 2290.221044467 2290.221044467, n dA 8.5e2 | written 4948.008 / 1555.088 / -2.893 / 0 / 0 | by kernel: its n dA sums to 8.482e2 mm2 in x, beyond its bound 4.822e2
+TALLY review W's documents, part 1: 1 rows
+TALLY review W's documents, part 1: 1 | kernel: its n dA sums to
+
+thread 'review_ws_documents_1' (22483063) panicked at crates/model/tests/measure_table.rs:685:5:
+sphere-plane-x3: written by kernel: its n dA sums to 8.482e2 mm2 in x, beyond its bound 4.822e2 where the table records kernel: it does not know face # the nearest point of a surface to # # # did not settle in fifty step
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_ws_documents_1 ... FAILED
+
+failures:
+
+failures:
+    review_ws_documents_1
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 14.07s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.53s
+     Running tests/measure_table.rs (target/release/build/solid-model/512efffb1174e7b3/out/measure_table-512efffb1174e7b3)
+
+running 2 tests
+TALLY review W's documents, part 0: 0 rows
+test review_ws_documents_0 ... ok
+[solid-engine] measure: the kernel's figures are written: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8
+ROW cross-near-axis | kernel 45350.0559968979 +- 8.14e-4 | measure 45350.056274539 +- 4.02e-3, moved 6.1e-6, misses 2.3e-14 | volumes 45350.054398006 45350.058415209 45350.056010401, n dA 6.0e-4 | written 45350.06 / 9225.394 / 0 / 0 / 0 | by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8
+TALLY review W's documents, part 1: 1 rows
+TALLY review W's documents, part 1: 1 | kernel: its n dA sums to -
+
+thread 'review_ws_documents_1' (22520457) panicked at crates/model/tests/measure_table.rs:685:5:
+cross-near-axis: written by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8 where the table records kernel: it could not walk the body: an edge's end did not settle on its vertex in thirty steps (last
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_ws_documents_1 ... FAILED
+
+failures:
+
+failures:
+    review_ws_documents_1
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.56s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.58s
+     Running tests/measure_table.rs (target/release/build/solid-model/512efffb1174e7b3/out/measure_table-512efffb1174e7b3)
+
+running 2 tests
+TALLY review W's documents, part 0: 0 rows
+test review_ws_documents_0 ... ok
+[solid-engine] measure: the kernel's figures are written: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8
+ROW near-cross--1e-05 | kernel 45350.05599690151 +- 8.14e-4 | measure 45350.056274539 +- 4.02e-3, moved 6.1e-6, misses 2.3e-14 | volumes 45350.054398006 45350.058415209 45350.056010401, n dA 6.0e-4 | written 45350.06 / 9225.394 / 0 / 0 / 0 | by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8
+TALLY review W's documents, part 1: 1 rows
+TALLY review W's documents, part 1: 1 | kernel: its n dA sums to -
+
+thread 'review_ws_documents_1' (22523931) panicked at crates/model/tests/measure_table.rs:685:5:
+near-cross--1e-05: written by kernel: its n dA sums to -5.375e-4 mm2 in x, beyond its bound 3.185e-8 where the table records kernel: it could not walk the body: an edge's end did not settle on its vertex in thirty steps (last
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test review_ws_documents_1 ... FAILED
+
+failures:
+
+failures:
+    review_ws_documents_1
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.57s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`

@@ -1,0 +1,52 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+warning: unused import: `DrawRelation`
+ --> crates/model/tests/replay_edges_helpers.inc:1:33
+  |
+1 | use solid_model::{Document,Kind,DrawRelation};use solid_engine::{Constraint::*,Curve,Outline,Plane,Segment,P2};
+  |                                 ^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `fs`
+ --> crates/model/tests/replay_edges_helpers.inc:2:11
+  |
+2 | use std::{fs,path::PathBuf};
+  |           ^^
+
+warning: function `l` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:5:4
+  |
+5 | fn l(d:&mut Document,s:u64,a:P2,b:P2)->u32{d.sketch_add_path(s,a,&[Segment::Line{to:b}],&[]).unwrap()[0]}
+  |    ^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cv` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:7:4
+  |
+7 | fn cv(d:&Document,s:u64,k:u32)->Curve{d.sketch_geometry(s).unwrap().curves.into_iter().find(|r|r.0==k).unwrap().1}
+  |    ^^
+
+warning: function `pt` is never used
+ --> crates/model/tests/replay_edges_helpers.inc:8:4
+  |
+8 | fn pt(d:&Document,s:u64,p:u32)->P2{d.sketch_state(s).unwrap().points.iter().find(|r|r.0==p).unwrap().1}
+  |    ^^
+
+warning: `solid-model` (test "replay_round_release") generated 5 warnings (run `cargo fix --test "replay_round_release" -p solid-model` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.30s
+     Running tests/replay_round_release.rs (target/release/build/solid-model/1c57240f7afd38af/out/replay_round_release-1c57240f7afd38af)
+
+running 1 test
+SET PointOn(3, 1) Ok(1)
+SET PointOn(3, 2) Ok(2)
+SET TangentAt(1, 2, 3) Ok(3)
+SET Diameter(1, 20.0) Ok(4)
+SET Diameter(2, 10.0) Ok(5)
+SET Fix(1) Ok(6)
+SET Fix(2) Ok(7)
+ROUND after Ok(()) DOF 0 red [] points [(1, [0.0, 0.0]), (2, [15.0, 0.0]), (3, [10.0, 0.0])] curves [(1, Circle { center: 1, radius: 10.0 }), (2, Circle { center: 2, radius: 3.0 })] relations [(1, PointOn(3, 1)), (3, TangentAt(1, 2, 3)), (4, Diameter(1, 20.0)), (5, Diameter(2, 6.0)), (6, Fix(1)), (7, Fix(2))]
+test round_release ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

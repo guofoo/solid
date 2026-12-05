@@ -1,0 +1,7 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/main-heir-control-editor.png","w":0,"sz":[1320,820],"capture_ms":4.484,"encode_ms":17.330,"capture_kind":"pixels","frame":13,"patch":0}
+
+#1cc static_text "Trim needs two crossings on a circle or a crossing on a line or arc. Click the next piece to trim." 11,789 566x22
+#131 static_text "Under-constrained: 6 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,386 217x19
+{"ok":1}
+quit confirmed for 50228
