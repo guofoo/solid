@@ -459,3 +459,39 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   review of `fillet2`'s second round (reviewer U), `edges2`, `finalexact` (Codex),
   `delete4` (Claude), the words piece and the engine's followers of `kernel1` (not
   briefed).
+
+## State at 11:28: `trim2` handed back and in its second replay; `kernel2` read by the architect and back for one finding
+
+- **`trim2`'s third round handed back "Yes" at 11:27** (`trim2-handback-3.md`, head
+  `64ba9e22`): F (one place every sketch edit passes; 226 cells, all fail with it
+  out), G (one function `fate` with no catch-all; 117 cells), H (a relation moves only
+  if the solver already counts it true; 44 moves), I, J, K; ruling A's 537 files and
+  288 cells the same as on `main`; model 740, engine 442, app 905, 39 volumes, 34
+  demos. **In its second replay since 11:28** with Codex reviewer T (session
+  `01a24553-b4d4-77d2-8dfc-437520c85e39`, `.worktrees/reviewB` at `64ba9e22`,
+  `review-t-replay2-brief.md`; a frozen build of `main` at `bcf42d04` to compare
+  with is in the scratchpad under `main-bin-bcf42d04/`). A fault of the class that
+  held it twice sends the work to a fresh engineer.
+- **`kernel2` handed back "Yes" at 10:57** (`kernel2-handback.md`, head `c01d64a7`).
+  **The architect's review (N-085): repairs A and B accepted as they stand**; the
+  merge is held for one finding in the facade (`narrowest_face_beside` measures a
+  width against a polyline of the neighbouring edge and prints it to the micrometre:
+  suspected by reading, not run). Back with its engineer at 10:58 for the facade's
+  commit, with three facts asked: the designer's own files on the window; a sweep of
+  the boss's offset by decades, along and across the web, against what the sketch
+  solver can leave (0.000001 mm); and why the engine reads the lever at 16.5 0.0054
+  low. The kernel's own tests and the volumes on the merged tree are the architect's,
+  with the merge.
+- Decisions N-115 (a Circular Pattern never guesses its axis; a straight edge gives
+  its line) and N-116 (a part has one body whoever asks; a status is the receipt of
+  the row its command made) are recorded.
+- Places at 11:28, five of five: Codex `fillet2` (08:59), `holes6` (10:39), `cpaxis`
+  (10:39), reviewer T on `trim2` (11:28); Claude `kernel2`'s facade commit (10:58).
+  Four Codex to one Claude for now: the three branches in work are Codex engineers'
+  and their re-reads go to Claude reviewers as they come back.
+- Waiting for a place, in order: the architect's merged-tree check of `kernel2`;
+  reviewer R's fourth read of `holes6`; reviewer Q's read of `cpaxis`' second round;
+  reviewer U's read of `fillet2`'s second round; `delete4` (Claude); `edges2`,
+  `finalexact` (Codex); the words piece (not briefed; it now also holds review X's
+  F2 and F4 and the Fillet's two forms of a length from reviewer R's third read); the
+  engine's followers of `kernel1` (not briefed).
