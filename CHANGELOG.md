@@ -481,6 +481,10 @@ check and one more hour of the reviewer.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
 
+**Patterns of a partly cut Hole row**
+
+- Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
+
 **Known problems**
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on

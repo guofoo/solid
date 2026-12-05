@@ -608,7 +608,7 @@ impl Bindings {
                 self.placed_sketch = true;
                 match &mut usage {
                     SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, stop, build)?,
-                    SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, stop, build)?,
+                    SketchPlaneUse::Mirror { source, repeat, .. } => self.prepare_node(source, hints, !repeat.whole_body, stop, build)?,
                     _ => (),
                 }
                 if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {

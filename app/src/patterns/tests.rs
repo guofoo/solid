@@ -1886,3 +1886,4 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
         The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and its drill fits entirely within that cut");
     assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
 }
+mod source_timing;
