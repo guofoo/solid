@@ -425,3 +425,37 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `crates/engine/src/exact/recipe.rs`, after `holes6` has merged).
 - Put to the next by-hand session, not ruled: a Linear Pattern still chooses its
   direction without asking (three copies along Y on the designer's bushing).
+
+## State at 10:39: review X of `cpaxis` Clean; `holes6` held a third time by its reviewer; both back with their engineers
+
+- **`cpaxis`: review X says "Clean"** (reviewer Q, 08:57 to 10:36; `review-x-cpaxis.md`,
+  probes in `review-x-probes/`): no loss of work, no wrong part or number, no pattern
+  about an axis nobody gave; seven low findings. It does not merge yet: the brief's
+  error on straight edges is corrected first, and `holes6` merges before it (both
+  change `app/src/patterns.rs`). **Second round started at 10:39** with its Codex
+  engineer (session `01a246d8-4cf7-7751-ac61-bb8794951ee3`, `.worktrees/v018`,
+  `cpaxis-round2-brief.md`): a straight edge gives its own line as the axis, as on
+  `main`; an axis through the seed itself is refused at the click; the waiting stage
+  is in the tables by construction; then the merge of `main`.
+- **`holes6`: the third read says "Not clean"** (reviewer R, 09:46 to 10:36;
+  `review-r-replay3.md`; the hand-back it read is `holes6-handback-4.md`): the three
+  repaired commands hold (60 of 60 presses, volumes on their hand figures), but
+  Chamfer on the failed row's part is made 3 times of 6 when pressed at once (`main`
+  5 of 5), and after a pattern of a pattern the status ends on its source's words
+  (new with the last repair). **Back with its Codex engineer at 10:39**
+  (`holes6-followup-4.md`): a part's body is one thing, whoever asks and whenever,
+  decided in one place below the commands and held by a timing table over every tool
+  the visit's tables walk; the settled status after a command is the receipt of the
+  row it made. This is the second round on this class; a third goes to a fresh
+  engineer (N-103).
+- Still out: `trim2`'s third round (it merged `main` again at 09:56 and is on its
+  runs; hand-back by a message); `kernel2` (two kernel commits by 09:24); `fillet2`'s
+  second round (Codex, since 08:59).
+- Places at 10:39, five of five: Codex `fillet2` (08:59), `holes6` (10:39), `cpaxis`
+  (10:39); Claude `trim2` (06:56), `kernel2` (07:40). Nothing is ready to merge, so the
+  architect's merged-tree check holds no place.
+- Waiting for a place, in order: `trim2`'s replay (Codex, when it hands back),
+  reviewer R's fourth read of `holes6`, reviewer Q's read of `cpaxis`' second round,
+  review of `fillet2`'s second round (reviewer U), `edges2`, `finalexact` (Codex),
+  `delete4` (Claude), the words piece and the engine's followers of `kernel1` (not
+  briefed).
