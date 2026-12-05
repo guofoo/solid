@@ -112,3 +112,17 @@ together); this folder holds what begins today.
 - **Written and waiting for a clean review**: `picks-brief.md`, the first structural
   change (N-103, update 1): a tool owns its picks, the selection is only what the person
   selected; three stages, each of which could merge alone.
+
+## State at 22:25: four of five places, two of each kind
+
+- Review N (Codex, `gpt-6.2-astra`; session `01a244dc-d4bd-72d1-981d-ccad015a3349`;
+  `.worktrees/reviewB`), since 22:20. The ninth by-hand session (Claude), since 22:21.
+- **`measure`** (a Claude engineer; `.worktrees/v019`, branch `measure`;
+  `measure-brief.md`), since 22:24: an exact body measured by the engine's own integral;
+  stage 0 is a table of closed forms against three measures and decides whether stage 1
+  is done at all.
+- **`picks`** (a Codex engineer, `gpt-6.2-astra`, high; session
+  `01a244e0-7da6-7491-9093-c07be4fba422`; `.worktrees/v015`, branch `picks`;
+  `picks-brief.md`; its last message will be in the scratch folder under
+  `codex/picks/last.txt`), since 22:24: a tool owns its picks; three stages.
+- Decision N-107 records why these two start before the tag and what waits.
