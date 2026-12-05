@@ -627,3 +627,8 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   are still at work.
 - Places at 15:14, four of five, all Claude: `trim2`; `holes6`; `exact2`; reviewer U on
   `fillet2`. The fifth is kept for the next merged-tree check or review to come due.
+- **`delete4` started at 15:15** in the fifth place (Claude `a158272749f52f249`,
+  `.worktrees/v018` on a new branch `delete4` from `main`; `delete4-brief.md`, its
+  worktree set and its note on neighbouring work brought up to date). It does not hold
+  the tag of v0.34.1: what is not reviewed clean when `holes6` and `fillet2` have
+  merged goes to the next point release.
