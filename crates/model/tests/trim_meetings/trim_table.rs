@@ -371,3 +371,29 @@ fn a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found(
         assert_eq!(d.to_json(), before);
     }
 }
+
+/// A relation of the whole curve stays when the place it concerns is cut away: a round
+/// tangent to a line or an arc that touches only its support (the touch is not on the other
+/// curve, so it is no meeting) is trimmed between two crossings round the touch point. The
+/// piece left is still tangent to it. A whole circle always holds its touch point: skipped.
+#[test]
+fn a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left() {
+    for clicked in [Kind::Circle, Kind::Arc] {
+        for partner in [Kind::Line, Kind::Arc] {
+            let Cell { mut d, s, clicked: id, click, .. } = build(clicked, [Meeting::Crossing, Meeting::Crossing], Kind::Line);
+            let other = match partner {
+                Kind::Line => line(&mut d, s, [3., 10.], [8., 10.]),
+                _ => arc(&mut d, s, [0., 14.], 4., 0., 180., None),
+            };
+            let tangent = d.sketch_constrain(s, Tangent(other, id)).unwrap();
+            let size = d.sketch_constrain(s, Diameter(id, 20.)).unwrap();
+            let receipt = d.sketch_trim(s, id, click).unwrap();
+            let g = geometry(&d, s);
+            assert!(g.constraints.iter().any(|&(k, _)| k == tangent), "{clicked:?} by {partner:?}: {receipt}");
+            assert!(g.constraints.contains(&(size, Diameter(id, 20.))), "{receipt}");
+            assert!(!receipt.contains("Tangent"), "{receipt}");
+            freedom(&d, s);
+            roundtrip(&d);
+        }
+    }
+}
