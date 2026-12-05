@@ -322,6 +322,28 @@ impl Command {
                 })
                 .collect();
         }
+        // Tangent at a point both curves pass through (trim2): the point is tied onto each
+        // curve it is not an end of, and the tangency is held there.
+        if let (Self::Tangent, [P(p), C(a), C(b)]) = (self, picks) {
+            if !(round(*a) || round(*b)) || a == b {
+                return Err(self.need().into());
+            }
+            let mut out = Vec::new();
+            for k in [*a, *b] {
+                let c = curve(k).unwrap();
+                let end = c.ends().is_some_and(|(s, e)| s == *p || e == *p);
+                let tied = g.constraints.iter().any(|(_, r)| matches!(*r, Constraint::PointOn(q, on) if q == *p && on == k));
+                let near = curve_distance(g, c, point(g, *p)).is_some_and(|d| d <= 1e-4);
+                if !end && !near {
+                    return Err("Tangent at a point needs a point both curves pass through".into());
+                }
+                if !end && !tied {
+                    out.push(Constraint::PointOn(*p, k));
+                }
+            }
+            out.push(Constraint::TangentAt(*a, *b, *p));
+            return Ok(out);
+        }
         let c = match (self, picks) {
             (Self::Midpoint, [P(p), C(l)] | [C(l), P(p)]) if line(*l) => Constraint::Midpoint(*p,*l),
             (Self::Parallel, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Parallel(*a, *b),

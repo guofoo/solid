@@ -19,10 +19,16 @@ struct Crossing {
     others: Vec<CurveId>,
     /// A point standing at the meeting already: another curve's end tied to this one.
     point: Option<PointId>,
+    /// The curves met here that a Tangent relation says touch this one here.
+    tangent: Vec<CurveId>,
 }
 
 /// Why each relation or dimension a trim removed went.
 type Reasons = HashMap<ConstraintId, String>;
+
+/// How near a point tied by a relation must lie to a drawn curve to meet it there: the
+/// solved pose of a tangent tie can stand a few millionths of a millimetre off.
+const TIE: f64 = 1e-5;
 
 const MOVES: &str = "The edit requires other points to move.";
 
@@ -47,8 +53,10 @@ impl Sketch {
             return Err("Use Release Reference before trimming a converted edge.".into());
         }
         if self.is_construction(id) {
-            return Err("Pick a drawing curve to trim.".into());
+            let name = self.curve_name(id).unwrap_or_else(|| format!("Curve {id}"));
+            return Err(format!("{name} is construction geometry: it marks where Trim cuts and is not cut itself. Click a drawing curve to trim."));
         }
+        let prior = self.clone();
         let span = Span::new(self, curve)?;
         if !at.iter().all(|v| v.is_finite()) {
             return Err("The trim point must be finite.".into());
@@ -83,6 +91,7 @@ impl Sketch {
                         xy: span.at(t),
                         others: Vec::new(),
                         point: None,
+                        tangent: Vec::new(),
                     });
                 }
             }
@@ -104,7 +113,7 @@ impl Sketch {
         let side = |x: &Crossing| if x.others.is_empty() { "its end".to_string() } else { names(self, &x.others) };
         let mut receipt = format!("Trimmed {this} between {} and {}.", side(&crossings[lo]), side(&crossings[hi]));
         let mut reasons = Reasons::new();
-        let mut neighbor_cuts: BTreeMap<CurveId, Vec<(f64, PointId)>> = BTreeMap::new();
+        let mut touches: Vec<(PointId, CurveId)> = Vec::new();
         let mut boundary = Vec::new();
         let mut joins = Vec::new();
         let mut ties = Vec::new();
@@ -139,39 +148,33 @@ impl Sketch {
             if own_end {
                 continue;
             }
+            // Only the clicked curve changes. The new end is tied to each curve met there as
+            // a designer would tie it: their own end where it is, else a point on it.
             for &other in &x.others {
                 let neighbor = self.curve(other).unwrap();
                 if neighbor.ends().is_some_and(|(a, b)| a == p || b == p) {
                     continue; // Two ends at one place: the shared point is the tie.
                 }
-                if self.is_part_curve(other) {
-                    ties.push(match neighbor {
-                        Curve::Arc { .. } => Constraint::ArcContact(p, other),
-                        _ => Constraint::PointOn(p, other),
-                    });
-                    continue;
-                }
-                let t = Span::new(self, neighbor)?.parameter(x.xy);
-                neighbor_cuts.entry(other).or_default().push((t, p));
+                ties.push(match neighbor {
+                    Curve::Arc { .. } if self.is_part_curve(other) => Constraint::ArcContact(p, other),
+                    _ => Constraint::PointOn(p, other),
+                });
             }
+            touches.extend(x.tangent.iter().map(|&other| (p, other)));
         }
         for (removed, kept) in joins {
+            for &(k, c) in &self.constraints {
+                use Constraint::*;
+                if let Coincident(a, b) | Distance(a, b, _) | HorizontalPoints(a, b) | VerticalPoints(a, b) | TranslationX(a, b, _) | TranslationY(a, b, _) = c {
+                    if (a, b) == (removed, kept) || (b, a) == (removed, kept) {
+                        reasons.insert(k, format!("Point {removed} and Point {kept} met where the cut is and are now one point"));
+                    }
+                }
+            }
             self.join_trim_endpoints(removed, kept);
         }
         let curve = self.curve(id).unwrap();
         let mut old_points = HashSet::new();
-        for (neighbor, mut cuts) in neighbor_cuts {
-            let c = self.curve(neighbor).unwrap();
-            // A whole circle met at one place keeps whole: the new end is a point on it.
-            if matches!(c, Curve::Circle { .. }) && cuts.len() == 1 {
-                ties.push(Constraint::PointOn(cuts[0].1, neighbor));
-                continue;
-            }
-            let intervals = pieces(c, &mut cuts);
-            if intervals.len() > 1 {
-                self.replace_pieces(neighbor, c, intervals, ids, &mut old_points, &mut reasons)?;
-            }
-        }
         for tie in ties {
             if !self.constraints.iter().any(|r| r.1 == tie) {
                 self.add_constraint(tie, ids)?;
@@ -199,7 +202,7 @@ impl Sketch {
             }
             keep
         };
-        self.replace_pieces(id, curve, intervals, ids, &mut old_points, &mut reasons)?;
+        let family = self.replace_pieces(id, curve, intervals, ids, &mut old_points, &mut reasons)?;
         for &(_, c) in &self.curves {
             for p in loops::curve_points(c) {
                 old_points.remove(&p);
@@ -213,6 +216,46 @@ impl Sketch {
             }
             !gone
         });
+        // A cut at a touch: the Tangent names the piece that ends there, in a form the solver
+        // holds well. A line and an arc sharing that end are tangent there as saved before
+        // (the solver's own reading of a shared end); any other pair is written as Tangent at
+        // the point (file version 43), with the point on each curve by its end or a Point on.
+        for (p, other) in touches {
+            let ends_at = |c: Option<Curve>| c.and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p);
+            let Some(piece) = family.iter().copied().find(|&k| ends_at(self.curve(k))) else { continue };
+            let Some(slot) = self.constraints.iter().position(|&(_, r)| {
+                matches!(r, Constraint::Tangent(a, b) if (family.contains(&a) && b == other) || (family.contains(&b) && a == other))
+            }) else {
+                continue;
+            };
+            let (piece_curve, other_curve) = (self.curve(piece).unwrap(), self.curve(other).unwrap());
+            let line_and_arc = matches!(
+                (piece_curve, other_curve),
+                (Curve::Line { .. }, Curve::Arc { .. }) | (Curve::Arc { .. }, Curve::Line { .. })
+            );
+            let relation = &mut self.constraints[slot].1;
+            *relation = if line_and_arc && ends_at(Some(other_curve)) {
+                match *relation {
+                    Constraint::Tangent(a, _) if a == other => Constraint::Tangent(other, piece),
+                    _ => Constraint::Tangent(piece, other),
+                }
+            } else {
+                Constraint::TangentAt(piece, other, p)
+            };
+        }
+        // A line and an arc that come to share the point named are tangent there as saved before.
+        for i in 0..self.constraints.len() {
+            if let Constraint::TangentAt(a, b, p) = self.constraints[i].1 {
+                let ends_at = |k| self.curve(k).and_then(Curve::ends).is_some_and(|(s, e)| s == p || e == p);
+                let pair = matches!(
+                    (self.curve(a), self.curve(b)),
+                    (Some(Curve::Line { .. }), Some(Curve::Arc { .. })) | (Some(Curve::Arc { .. }), Some(Curve::Line { .. }))
+                );
+                if pair && ends_at(a) && ends_at(b) {
+                    self.constraints[i].1 = Constraint::Tangent(a, b);
+                }
+            }
+        }
         // A point tied onto a curve that it is now an end of needs no tie: the end holds it.
         let new_ends: HashSet<PointId> = boundary.iter().map(|b| b.1).collect();
         let curves = self.curves.clone();
@@ -226,6 +269,22 @@ impl Sketch {
             }
             _ => true,
         });
+        // A Sketch Row or Ring whose member was cut is no longer one that can be edited.
+        let mut after = self.clone();
+        after.retain_patterns(&prior);
+        let mut counts = [0, 0];
+        let mut ended = Vec::new();
+        for pattern in &prior.patterns {
+            let ring = matches!(pattern.layout, super::SketchPatternLayout::Ring { .. });
+            counts[usize::from(ring)] += 1;
+            if !after.patterns.iter().any(|kept| kept.id() == pattern.id()) {
+                let (kind, word) = if ring { ("Sketch Ring", "ring") } else { ("Sketch Row", "row") };
+                ended.push(format!(
+                    "{kind} {} is no longer a {word} that can be edited: its curves keep their equal sizes and spacing.",
+                    counts[usize::from(ring)]
+                ));
+            }
+        }
         let live: HashSet<_> = self.constraints.iter().map(|(k, _)| *k).collect();
         let mut removed: Vec<_> = labels.into_iter().filter(|(k, _)| !live.contains(k)).collect();
         removed.sort_by_key(|(k, _)| *k);
@@ -238,73 +297,93 @@ impl Sketch {
                 .collect();
             let _ = write!(receipt, " Removed {}.", items.join("; "));
         }
+        for line in ended {
+            let _ = write!(receipt, " {line}");
+        }
         Ok(receipt)
     }
 
-    /// Where the curve meets the other drawing curves (and the part's edges brought in).
+    /// Where the curve meets the other curves: a place both pass through, between their ends
+    /// (ruling B of trim2's second round). A relation (a point on a curve, Coincident ends, a
+    /// Tangent) says which point is the meeting and that two curves within the tie tolerance
+    /// of each other there meet; it never makes a meeting where the drawn curves do not pass.
+    /// Construction curves cut as drawn ones do; the sketch's own axes do not.
     fn meetings(&self, id: CurveId, span: Span) -> Result<Vec<Crossing>, String> {
         let own = self.curve(id).and_then(Curve::ends);
         let is_own = |p: PointId| own.is_some_and(|(s, e)| p == s || p == e);
-        let tied = |p: PointId| {
+        let tied = |p: PointId, to: CurveId, ends_of: Option<(PointId, PointId)>| {
             self.constraints.iter().any(|&(_, r)| match r {
-                Constraint::PointOn(q, c) | Constraint::ArcContact(q, c) => q == p && c == id,
-                Constraint::Coincident(q, w) => (q == p && is_own(w)) || (w == p && is_own(q)),
+                Constraint::PointOn(q, c) | Constraint::ArcContact(q, c) => q == p && c == to,
+                Constraint::Coincident(q, w) => {
+                    let end = |x: PointId| ends_of.is_some_and(|(s, e)| x == s || x == e);
+                    (q == p && end(w)) || (w == p && end(q))
+                }
                 _ => false,
             })
         };
         let mut found = Vec::new();
         for &(other, c) in &self.curves {
-            if id == other || (self.is_construction(other) && !self.is_part_curve(other)) {
+            if id == other || self.datum_axis(other).is_some() {
                 continue;
             }
             let other_span = Span::new(self, c)?;
-            // Another curve's end on this one: a T, a tangent line's end, two ends at one place.
+            // Another curve's end on this one (a T, a tangent line's end, two ends at one
+            // place), or this one's end on the other: on both drawn curves, never beyond.
             let mut ends = Vec::new();
             if let Some((a, b)) = c.ends() {
                 for p in [a, b] {
                     let xy = self.point(p)?;
-                    if is_own(p) || tied(p) || span.contains(xy) {
+                    let on = span.contains(xy) || tied(p, id, own) && span.distance(xy) <= TIE;
+                    if is_own(p) || on {
                         ends.push((xy, p));
                     }
                 }
             }
-            // This curve's own end tied onto the other one.
             if let Some((a, b)) = own {
                 for p in [a, b] {
-                    let on = self.constraints.iter().any(|&(_, r)| {
-                        matches!(r, Constraint::PointOn(q, k) | Constraint::ArcContact(q, k) if q == p && k == other)
-                    });
-                    if on && !ends.iter().any(|e| e.1 == p) {
-                        ends.push((self.point(p)?, p));
+                    let xy = self.point(p)?;
+                    if !ends.iter().any(|e| e.1 == p) && tied(p, other, c.ends()) && other_span.distance(xy) <= TIE {
+                        ends.push((xy, p));
                     }
                 }
             }
             let tangent = self.constraints.iter().any(|&(_, r)| {
                 matches!(r, Constraint::Tangent(a, b) if (a, b) == (id, other) || (b, a) == (id, other))
             });
-            found.extend(ends.iter().map(|&(xy, p)| (xy, other, Some(p))));
-            // Two curves said to be tangent meet once: at an end tied there, or at the touch.
+            found.extend(ends.iter().map(|&(xy, p)| (xy, other, Some(p), tangent)));
+            // Two curves said to be tangent meet once: at an end tied there, or at the touch
+            // point, where both drawn curves pass within the tie tolerance.
             let places = match (tangent, ends.is_empty()) {
                 (true, false) => Vec::new(),
-                (true, true) => span.touch(other_span).into_iter().collect(),
+                (true, true) => span
+                    .touch(other_span)
+                    .filter(|&xy| span.distance(xy) <= TIE && other_span.distance(xy) <= TIE)
+                    .into_iter()
+                    .collect(),
                 (false, _) => span.intersections(other_span),
             };
             for xy in places {
                 if !ends.iter().any(|(e, _)| norm(delta(*e, xy)) <= EPS) {
-                    found.push((xy, other, None));
+                    found.push((xy, other, None, tangent));
                 }
             }
         }
         let mut meetings: Vec<Crossing> = Vec::new();
-        for (xy, other, point) in found {
-            if let Some(m) = meetings.iter_mut().find(|m| norm(delta(m.xy, xy)) <= EPS) {
-                if !m.others.contains(&other) {
-                    m.others.push(other);
+        for (xy, other, point, tangent) in found {
+            let m = match meetings.iter_mut().position(|m| norm(delta(m.xy, xy)) <= EPS) {
+                Some(i) => &mut meetings[i],
+                None => {
+                    meetings.push(Crossing { t: span.parameter(xy), xy, others: vec![], point: None, tangent: vec![] });
+                    meetings.last_mut().unwrap()
                 }
-                m.point = m.point.or(point);
-            } else {
-                meetings.push(Crossing { t: span.parameter(xy), xy, others: vec![other], point });
+            };
+            if !m.others.contains(&other) {
+                m.others.push(other);
             }
+            if tangent && !m.tangent.contains(&other) {
+                m.tangent.push(other);
+            }
+            m.point = m.point.or(point);
         }
         Ok(meetings)
     }
@@ -374,11 +453,12 @@ impl Sketch {
         ids: &mut SketchIds,
         old_points: &mut HashSet<PointId>,
         reasons: &mut Reasons,
-    ) -> Result<(), String> {
+    ) -> Result<Vec<CurveId>, String> {
         let name = self.curve_name(id).unwrap_or_else(|| format!("Curve {id}"));
         old_points.extend(loops::curve_points(old));
         self.arc_through.remove(&id);
         if intervals.is_empty() {
+            self.hand_on(id, old, &name, reasons);
             let whole = HashSet::from([id]);
             for &(k, c) in &self.constraints {
                 if loops::uses_removed(c, &HashSet::new(), &whole) {
@@ -386,7 +466,7 @@ impl Sketch {
                 }
             }
             self.remove_curves(&whole);
-            return Ok(());
+            return Ok(Vec::new());
         }
         // Keep the longest piece. Equal pieces are ordered from the stored start.
         let retained = intervals
@@ -481,26 +561,92 @@ impl Sketch {
                 return Err("A trim leaves a round curve in three pieces apart.".into());
             }
         }
-        Ok(())
+        Ok(std::iter::once(id).chain(pieces.iter().map(|p| p.0)).collect())
+    }
+
+    /// A curve that goes whole and was one of the pieces of an earlier trim hands what is
+    /// still true of the whole curve (its size, its direction, a Tangent) to another piece
+    /// that survives, so that a later cut takes nothing from the piece left.
+    fn hand_on(&mut self, id: CurveId, old: Curve, name: &str, reasons: &mut Reasons) {
+        use Constraint::*;
+        let round = !matches!(old, Curve::Line { .. });
+        let span = Span::new(self, old).ok();
+        let along = |p: PointId| {
+            let (Some(span), Ok(xy)) = (span, self.point(p)) else { return false };
+            matches!(span, Span::Line { .. }) && {
+                let t = span.parameter(xy);
+                norm(delta(span.at(t), xy)) <= TIE
+            }
+        };
+        // The surviving sibling: an arc Equal to this one about the same centre, or a line
+        // with an end on this one's line.
+        let heir = self.constraints.iter().find_map(|&(_, c)| match c {
+            Equal(a, b) if round && (a == id || b == id) => {
+                let other = if a == id { b } else { a };
+                let same_centre = self.curve(other).and_then(|o| o.center()) == old.center();
+                same_centre.then_some(other)
+            }
+            // A piece of this line: a line with an end tied onto it, lying along it.
+            PointOn(p, l) if !round && l == id => self
+                .curves
+                .iter()
+                .find(|(k, c)| {
+                    *k != id
+                        && c.ends().is_some_and(|(a, b)| {
+                            (a == p || b == p) && matches!(c, Curve::Line { .. }) && along(a) && along(b)
+                        })
+                })
+                .map(|(k, _)| *k),
+            _ => None,
+        });
+        let Some(heir) = heir else { return };
+        let heir_ends = self.curve(heir).and_then(Curve::ends);
+        let heir_name = self.curve_name(heir).unwrap_or_else(|| format!("Curve {heir}"));
+        let ours = |c: CurveId| if c == id { heir } else { c };
+        let mut kept = Vec::new();
+        for (k, c) in std::mem::take(&mut self.constraints) {
+            let moved = match c {
+                Equal(a, b) if (a == id && b == heir) || (b == id && a == heir) => None,
+                PointOn(p, l) if l == id && heir_ends.is_some_and(|(a, b)| a == p || b == p) => None,
+                Length(l, _) | Midpoint(_, l) if l == id => None,
+                Horizontal(l) | Vertical(l) | Diameter(l, _) | Radius(l, _) if l == id => Some(match c {
+                    Horizontal(_) => Horizontal(heir),
+                    Vertical(_) => Vertical(heir),
+                    Diameter(_, v) => Diameter(heir, v),
+                    _ => Radius(heir, c.dimension_value().unwrap()),
+                }),
+                PointOn(p, l) if l == id => Some(PointOn(p, heir)),
+                Parallel(a, b) if a == id || b == id => Some(Parallel(ours(a), ours(b))),
+                Perpendicular(a, b) if a == id || b == id => Some(Perpendicular(ours(a), ours(b))),
+                Tangent(a, b) if a == id || b == id => Some(Tangent(ours(a), ours(b))),
+                Equal(a, b) if round && (a == id || b == id) => Some(Equal(ours(a), ours(b))),
+                _ => Some(c),
+            };
+            match moved {
+                Some(c) => kept.push((k, c)),
+                None if matches!(c, Equal(..) | PointOn(..)) => {
+                    reasons.insert(k, format!("{name} went whole, and {heir_name} holds what was true of both"));
+                }
+                None => kept.push((k, c)),
+            }
+        }
+        // A dimension of a line's length or midpoint names the piece that went: leave it to go.
+        self.constraints = kept;
+        // A horizontal or vertical heir holds its direction already; one copy is enough.
+        let mut seen = HashSet::new();
+        self.constraints.retain(|&(k, c)| match c {
+            Horizontal(l) | Vertical(l) if l == heir => {
+                let fresh = seen.insert(std::mem::discriminant(&c));
+                if !fresh {
+                    reasons.insert(k, format!("{heir_name} holds it already"));
+                }
+                fresh
+            }
+            _ => true,
+        });
     }
 }
 
 type Break = (f64, PointId);
 type Interval = (Break, Break, f64);
 
-fn pieces(curve: Curve, cuts: &mut Vec<Break>) -> Vec<Interval> {
-    if let Some((a, b)) = curve.ends() {
-        cuts.extend([(0., a), (1., b)]);
-    }
-    cuts.sort_by(|a, b| a.0.total_cmp(&b.0));
-    cuts.dedup_by_key(|p| p.1);
-    let mut intervals: Vec<_> = cuts
-        .windows(2)
-        .map(|pair| (pair[0], pair[1], pair[1].0 - pair[0].0))
-        .collect();
-    if matches!(curve, Curve::Circle { .. }) {
-        let (first, last) = (cuts[0], *cuts.last().unwrap());
-        intervals.push((last, first, 1. + first.0 - last.0));
-    }
-    intervals
-}

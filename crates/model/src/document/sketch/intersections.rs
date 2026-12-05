@@ -154,6 +154,16 @@ impl Span {
         (self.reaches(p) && other.reaches(p)).then_some(p)
     }
 
+    /// The distance from the point to the drawn curve, between its ends.
+    pub fn distance(self, p: P2) -> f64 {
+        let t = self.parameter(p);
+        if (0. ..=1.).contains(&t) {
+            norm(delta(self.at(t), p))
+        } else {
+            norm(delta(self.at(0.), p)).min(norm(delta(self.at(1.), p)))
+        }
+    }
+
     fn reaches(self, p: P2) -> bool {
         (0. ..=1.).contains(&self.parameter(p))
     }

@@ -38,6 +38,8 @@ impl PickCommand {
                     dimensions::Pick::Datum(solid_model::SketchDatum::Origin))),
             Self::Relation(Relation::Horizontal | Relation::Vertical)
                 if matches!(e.picked.as_slice(), [Pick::Point(_) | Pick::Datum(SketchDatum::Origin)]) => true,
+            // Tangent at a point: the point both curves pass through first, then the two curves.
+            Self::Relation(Relation::Tangent) if matches!(e.picked.first(), Some(Pick::Point(_))) => e.picked.len() < 3,
             Self::Copy(CopyTool::Mirror)
             | Self::Relation(Relation::Parallel | Relation::Perpendicular | Relation::Equal
                 | Relation::Coincident | Relation::Midpoint | Relation::Tangent) => e.picked.len() < 2,
@@ -115,9 +117,11 @@ impl PickCommand {
             Self::Relation(Relation::Midpoint) if !picks.is_empty() && first_is_line => "Click the point to put at the line's midpoint.",
             Self::Relation(Relation::Midpoint) if !picks.is_empty() => "Click a line to put the point at its midpoint.",
             Self::Relation(Relation::Midpoint) => "Click a point or a line for the Midpoint relation.",
+            Self::Relation(Relation::Tangent) if matches!(picks, [Pick::Point(_)]) => "Click the first of the two curves to make tangent at this point.",
+            Self::Relation(Relation::Tangent) if matches!(picks.first(), Some(Pick::Point(_))) => "Click the second curve to make them tangent at the point.",
             Self::Relation(Relation::Tangent) if !picks.is_empty() && first_is_line => "Click a round curve to make it tangent to the line.",
             Self::Relation(Relation::Tangent) if !picks.is_empty() => "Click a line or another round curve to make them tangent.",
-            Self::Relation(Relation::Tangent) => "Click a line or a round curve for the Tangent relation.",
+            Self::Relation(Relation::Tangent) => "Click a line or a round curve for the Tangent relation, or first the point where they touch.",
             Self::Relation(Relation::Fix) => "Click a point or a curve to fix it where it is.",
             Self::Relation(_) => unreachable!(),
         }
@@ -137,7 +141,8 @@ impl PickCommand {
             Self::Relation(Relation::Parallel | Relation::Perpendicular) => line,
             Self::Relation(Relation::Midpoint) => point || line,
             Self::Relation(Relation::Coincident) => point || line || matches!(pick, Pick::Curve(_)),
-            Self::Relation(Relation::Equal | Relation::Tangent) => line || matches!(pick, Pick::Curve(_)),
+            Self::Relation(Relation::Equal) => line || matches!(pick, Pick::Curve(_)),
+            Self::Relation(Relation::Tangent) => line || matches!(pick, Pick::Curve(_) | Pick::Point(_)),
             Self::Relation(Relation::Fix) => matches!(pick, Pick::Point(_) | Pick::Curve(_)),
             _ => true,
         }

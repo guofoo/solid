@@ -55,19 +55,17 @@ impl Sketch {
                     };
                     *c = piece;
                 }
-                PointOn(p, c) | ArcContact(p, c) if *c == id => {
-                    let piece = containing(self.point(*p)?);
-                    if line {
-                        *c = piece.unwrap_or(id);
-                    }
-                    // PointOn uses the extended line.
-                    else if let Some(piece) = piece {
-                        relation = ArcContact(*p, piece);
-                    } else {
+                // Point on holds of the extended line or the whole circle, which every piece
+                // shares: it stays, on the piece holding the point or the piece kept.
+                PointOn(p, c) if *c == id => *c = containing(self.point(*p)?).unwrap_or(id),
+                // A contact holds of the drawn arc only.
+                ArcContact(p, c) if *c == id => match containing(self.point(*p)?) {
+                    Some(piece) => *c = piece,
+                    None => {
                         gone(format!("Point {p} lay on the piece of {name} that was cut away"));
                         continue;
                     }
-                }
+                },
                 Angle(a, b, _) | Tangent(a, b) if *a == id || *b == id => {
                     let (pick, other) = if *a == id { (a, *b) } else { (b, *a) };
                     let other = self.curve(other).unwrap();
