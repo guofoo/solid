@@ -16,7 +16,7 @@ crates/model/tests/fixtures/mirror-touch.solid | Hole 1 #2 | exact | 23803.65045
 crates/model/tests/fixtures/nested-save-window.solid | Union 1 #6 | exact | 47987.433629 mm3 | 10425.1327 mm2 | 16 faces | 28 edges
 crates/model/tests/fixtures/pattern-checkpoint.solid | Linear Pattern 1 #3 | exact | 23981.150444 mm3 | 5237.6991 mm2 | 12 faces | 18 edges
 crates/model/tests/fixtures/recheck-border.solid | Hole 3 #17 | exact | 163441.273438 mm3 | 40436.2364 mm2 | 21 faces | 36 edges
-crates/model/tests/fixtures/review-missing-line.solid | Fillet 1 #3 | failed: Fillet 1: Extrude 1 edge (Line 2 / top) is gone. Pick the piece you want on the input, then press Use Pick.
+crates/model/tests/fixtures/review-missing-line.solid | Fillet 1 #3 | failed: Fillet 1: Extrude 1 edge (Line 2 / top) is gone. The saved pick needs a replacement.
 samples/bracket.solid | Chamfer 1 #13 | exact | 116586.567629 mm3 | 27622.6628 mm2 | 19 faces | 28 edges
 samples/flange.solid | Union 1 #10 | exact | 77851.393468 mm3 | 21652.7899 mm2 | 20 faces | 46 edges
 samples/handle-and-funnel.solid | Extrude 1 #8 | exact | 5247.894568 mm3 | 1679.0714 mm2 | 3 faces | 2 edges

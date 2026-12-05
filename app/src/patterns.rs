@@ -224,17 +224,8 @@ pub(super) struct Pending {
     stage: Stage,
     start: Option<PatternStart>,
     pick_intent: u64,
-    selected: Vec<ItemId>,
 }
 
-impl State {
-    /// A visit ended while its pattern was on the worker: the pattern goes on, for the
-    /// selection the visit put back (`visit.rs`).
-    pub(crate) fn rebase_pending_pattern(&mut self) {
-        let selection = self.inputs().rows().to_vec();
-        if let Some(pending) = &mut self.pending_pattern { pending.selected = selection; }
-    }
-}
 
 impl Pending {
     pub(super) fn tool(&self) -> PatternTool {
@@ -249,7 +240,6 @@ impl Pending {
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && self.pick_intent == s.pick_intent
-            && s.inputs().rows() == self.selected
             && s.editor.is_none()
             && s.drag.is_none()
     }
@@ -327,8 +317,7 @@ impl App {
             }
         }
         if self.ui.button(cx, ids!(cancel_mirror)).clicked(actions) {
-            if !self.end_visit(cx) { self.cancel_mirror_pick(cx); }
-            self.status(cx, "Mirror cancelled");
+            self.end_visit(cx);
             return true;
         }
         false
@@ -337,7 +326,7 @@ impl App {
     pub(super) fn mirror_reference(&mut self, cx: &mut Cx, id: ItemId) -> bool {
         let Some(pending) = self.s.mirror_pick.filter(|_| self.s.mirror_waiting()) else { return false; };
         if !self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()) { return false; }
-        self.s.set_input_rows(vec![pending.row, id]);
+        self.s.set_tool_rows(vec![pending.row, id]);
         self.mirror_chosen(cx, None);
         true
     }
@@ -351,12 +340,12 @@ impl App {
             self.status(cx, reason);
             return;
         }
-        self.s.inputs_mut().parts_mut().retain(|pick| Some(*pick) == pending.selector);
+        self.s.set_tool_parts(pending.selector.into_iter().collect());
         if pending.selector == Some(hit) {
             self.status(cx, "Pick a different flat face to set the mirror plane");
             return;
         }
-        self.s.inputs_mut().parts_mut().push(hit);
+        self.s.set_tool_parts(pending.selector.into_iter().chain([hit]).collect());
         self.mirror_chosen(cx, None);
     }
 
@@ -552,6 +541,7 @@ impl State {
         }
         let immediate_mirror = matches!(tool, PatternTool::Mirror) && (!item.kind.repeatable() || radial.is_some());
         if matches!(tool, PatternTool::Mirror) && mirror_plane.is_none() {
+            self.begin_visit(false);
             self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector });
             self.tool = Tool::Select;
             return Err(CHOOSE_MIRROR_PLANE.into());
@@ -574,7 +564,7 @@ impl State {
 
     fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid, start: Option<PatternStart>) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, pick_intent: self.pick_intent, selected: self.inputs().rows().to_vec() });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, start, pick_intent: self.pick_intent });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -775,8 +765,7 @@ impl State {
                 }) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
-                self.set_input_rows(vec![id]);
-                self.inputs_mut().parts_mut().clear();
+                self.select_finished_feature(id);
                 if wait_for_display {
                     return Some(Progress::Status(format!("Created {}. Its exact body is still being built",
                         self.doc.item(id)?.name)));

@@ -94,7 +94,7 @@ impl App {
             }
             return;
         };
-        let created = self.s.inputs().rows().first().and_then(|id| self.s.doc.item(*id))
+        let created = self.s.properties_row().and_then(|(id, _)| self.s.doc.item(id))
             .filter(|i| message.starts_with("Created ") && revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
         if let Some(hole) = created {
             let id = hole.id;
@@ -208,7 +208,7 @@ impl App {
                 }
             }
             // A worker can finish while someone is typing. Update only its read-only outputs.
-            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            self.refresh_rebound_selection(cx);
             self.refresh_measure(cx);
             if self.s.editor.is_none() && self.s.props_item.is_some_and(|id| self.s.doc.cylinder_hole(id).is_some()) {
                 self.refresh_measure_overlay(cx);
@@ -332,9 +332,9 @@ impl App {
             } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(TaskWorker::poll) {
-            let apply = self.s.pending_revolve == Some((reply.revision, reply.sketch))
+            let apply = self.s.pending_revolve == Some((reply.revision, reply.intent))
                 && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && self.s.inputs().rows() == [reply.sketch];
+                && self.s.pick_intent == reply.intent;
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);
@@ -436,12 +436,13 @@ impl App {
     // A row can be selected before its geometry worker publishes the count. Only
     // complete that original selection message while it is still on screen.
     fn refresh_selected_hole_count(&mut self, cx: &mut Cx) {
-        let [id] = self.s.inputs().rows() else { return };
-        let Some(item) = self.s.doc.item(*id) else { return };
-        if self.s.doc.is_hole_repeater(*id)
+        if self.s.visit.is_some() { return; }
+        let Some((id, false)) = self.s.properties_row() else { return };
+        let Some(item) = self.s.doc.item(id) else { return };
+        if self.s.doc.is_hole_repeater(id)
             && self.ui.label(cx, ids!(status)).text() == format!("Selected {}", item.name)
-            && self.s.copies_cut(*id).is_some() {
-            self.show_status(cx, &self.s.selection_status());
+            && self.s.copies_cut(id).is_some() {
+            self.show_status(cx, &self.s.gesture_status());
         }
     }
 

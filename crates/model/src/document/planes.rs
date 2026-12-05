@@ -242,7 +242,7 @@ impl Document {
                 .ok_or_else(|| format!("{} needs a named face.", item.name))?;
             self.describe_pick(&mut name);
             if !self.item(spec.target).is_some_and(Item::is_body) {
-                return Err(format!("{}: {} is gone. Pick a flat face and press Use Pick.", item.name, name.description));
+                return Err(format!("{}: {} is gone.", item.name, name.description));
             }
             let source = self
                 .attachment_source(spec.target, sources)

@@ -1,0 +1,18 @@
+PART s3c-r1-d0.0001-lin hand 8999685.8207 window 8999685.84 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built CHECK cpu 0:00.39 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r1-d0.0001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r1-d0.0001-lin pid 91858 exited 0
+PART s3c-r1-d5e-05-lin hand 8999685.8307 window 8999685.84 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built MATCH cpu 0:00.40 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000050000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r1-d5e-05-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r1-d5e-05-lin pid 92202 exited 0
+PART s3c-r5-d0.0001-lin hand 8992145.9184 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built CHECK cpu 0:00.38 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r5-d0.0001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r5-d0.0001-lin pid 92535 exited 0
+PART s3c-r5-d5e-05-lin hand 8992145.9684 window 8992146.02 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built CHECK cpu 0:00.37 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000050000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r5-d5e-05-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r5-d5e-05-lin pid 92793 exited 0
+PART s3c-r50-d0.0001-lin hand 8214600.8366 window 8214601.84 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built CHECK cpu 0:00.46 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000100000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r50-d0.0001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r50-d0.0001-lin pid 93055 exited 0
+PART s3c-r50-d5e-05-lin hand 8214601.3366 window 8214601.84 row ['Row 3 (1 of 2 cut)'] expect 2 of 2 if both are built CHECK cpu 0:00.48 | Selected Row 3. 1 of 2 holes cut. Copy 2 is 0.000050000 mm from copy 1, closer than two bores can be told apart: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3c-r50-d5e-05-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3c-r50-d5e-05-lin pid 93344 exited 0

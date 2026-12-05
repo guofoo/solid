@@ -170,7 +170,7 @@ impl State {
             Ok(id) => id,
             Err(reason) => return reason,
         };
-        self.set_input_rows(vec![id]);
+        self.select_result(vec![id]);
         let name = &self.doc.item(id).unwrap().name;
         let made = if mode == CombineMode::Cut {
             let base = &self.doc.item(roots[0]).unwrap().name;
@@ -289,16 +289,6 @@ impl State {
         false
     }
 
-    pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
-        let error = self.build_failure(id)?;
-        if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
-            if let Some((_, detail)) = self.copies_cut(id) {
-                return Some(format!("{} failed. {detail}", self.doc.item(id)?.name));
-            }
-        }
-        Some(error.message)
-    }
-
     pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
         self.failure_note(id).map(FailureNote::into_error)
     }
@@ -317,82 +307,6 @@ impl State {
             });
         }
         Some(FailureNote::Reported(own))
-    }
-
-    pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
-        let rolled = self.rolled_rows();
-        let mut rows = Vec::with_capacity(self.doc.items().len());
-        let mut parts = self.doc.part_headings().iter();
-        let selected: std::collections::HashSet<_> = self.tree_selection().into_iter().collect();
-        // Expand the stock first at the same depth. Sketches and tools follow their owner.
-        for root in self.doc.roots() {
-            let (root,depth) = if root.is_body() {
-                let (id,name) = parts.next().expect("one heading per body");
-                let root = self.doc.item(*id).unwrap();
-                rows.push(ObjectRow {
-                    id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
-                    build_note: None,
-                    color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
-                    selected: selected.contains(&(root.id, true)),
-                });
-                (root,1)
-            } else { (root,0) };
-            let mut pending = vec![(root, depth, false)];
-            while let Some((item, depth, emit)) = pending.pop() {
-                if !emit {
-                    let mut inputs = self.doc.inputs_of(item.id).into_iter().peekable();
-                    let stock = inputs.next_if(|i| i.is_body());
-                    pending.extend(inputs.rev().map(|i| (i, depth + 1, false)));
-                    pending.push((item, depth, true));
-                    if let Some(stock) = stock { pending.push((stock, depth, false)); }
-                    continue;
-                }
-                // An imported stock has a STEP product name but no feature history of its own.
-                if depth == 1 && matches!(item.kind, Kind::Imported(_)) { continue; }
-                rows.push(ObjectRow {
-                    id: item.id,
-                    heading: false,
-                    bar: self.rollback == Some(item.id),
-                    rolled_back: rolled.contains(&item.id),
-                    build_note: (!rolled.contains(&item.id) && self.feature_building(item))
-                        .then_some(EXACT_BUILDING)
-.or_else(|| self.doc.revolve_notices().iter()
-                            .find(|&&(id, _)| id == item.id && !rolled.contains(&id)).map(|&(_, note)| note)),
-                    name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
-                    else if item.suppressed {
-                        format!("{} (suppressed)", item.name)
-                    } else if self.failures.contains_key(&item.id) {
-                        if let Some(cause) = self.waits_for(item) { format!("{} (waiting for {})", item.name, cause.name) }
-                        else if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
-                        // A feature that waits for a failed input is checked while the round runs.
-                        else if self.failed_input(item.id).is_some() { format!("{} (checking)",item.name) }
-                        else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
-                        else if let Some((cut, _)) = self.copies_cut(item.id) { format!("{} (failed, {cut})", item.name) }
-                        else { format!("{} (failed)", item.name) }
-                    } else if let Some(why) = self.exact_given_up(item.id) {
-                        format!("{} (not exact: {why})", item.name)
-                    } else if let Kind::Hole { spec, diameter, .. } = item.kind {
-                        let cut = self.copies_cut(item.id).map(|(cut, _)| cut);
-                        match (spec == Default::default(), cut) {
-                            (true, None) => item.name.clone(),
-                            (true, Some(cut)) => format!("{} ({cut})", item.name),
-                            (false, None) => format!("{} ({})", item.name, spec.description(diameter)),
-                            (false, Some(cut)) => format!("{} ({}, {cut})", item.name, spec.description(diameter)),
-                        }
-                    } else if let Some((cut, _)) = self.copies_cut(item.id) {
-                        format!("{} ({cut})", item.name)
-                    } else {
-                        item.name.clone()
-                    }) + if item.is_fixed_face_sketch() { " (fixed)" } else { "" },
-                    depth,
-                    color: item.color,
-                    visible: item.visible,
-                    visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),
-                    selected: selected.contains(&(item.id, false)),
-                });
-            }
-        }
-        rows
     }
 
     /// What this row waits for, when the tree reads "(waiting for X)": a failure that is not
@@ -462,7 +376,7 @@ impl State {
         let copies = self.doc.duplicate(&roots);
         if copies.is_empty() { return "There are not enough item ids to duplicate this selection".into(); }
         self.added.extend_from_slice(&copies);
-        self.set_input_rows(copies);
+        self.select_result(copies);
         "Duplicated".into()
     }
 
@@ -668,13 +582,13 @@ impl State {
                 return self.failure_text(id);
             }
             if !error.names_feature(&item.name) {
-                return Some(format!("{} could not be built: {error}", item.name));
+                return Some(self.failure_with_repair(id, &format!("{} could not be built: {error}", item.name)));
             }
         }
         // A row that waits for a failure the status has already counted is counted again,
         // not named on its own (review I3, finding 11).
         let waiting = matches!(note, FailureNote::Waiting { .. });
-        let message = note.into_error().message;
+        let message = self.failure_with_repair(id, &note.into_error().message);
         if waiting && self.wait_summary.is_some() {
             if let Some(summary) = self.wait_summary_now() { return Some(summary); }
         }
@@ -712,7 +626,7 @@ impl State {
                     old.current = true;
                 } else {
                     let rebound = self.bodies.get(&id).map(|old| {
-                        let picks = self.inputs().parts().iter().copied().filter(|p| p.body == id).collect();
+                        let picks = self.body_picks(id);
                         super::parts::ReboundPicks::new(picks, &old.mesh, &mesh)
                     });
                     let view = Arc::new(view_mesh(&mesh));
@@ -733,7 +647,7 @@ impl State {
                 } else {
                     self.bodies.remove(&id);
                 }
-                self.inputs_mut().parts_mut().retain(|p| p.body != id);
+                self.update_body_picks(id, None);
                 let failure = self.record_failure(id, error);
                 match (failure, self.clear_body_measurement(id)) {
                     (Some(a), Some(b)) => Some(format!("{a}. {b}")),
@@ -763,7 +677,6 @@ impl State {
                     if let Some(built) = self.bodies.get_mut(&new_root.id) { built.current = false; }
                 }
             }
-            invalidated.push(id);
             let keep_preview = (self.doc.parent_of(id).is_none() || rolled_stock == Some(id))
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
@@ -772,11 +685,12 @@ impl State {
                 }
             } else {
                 self.bodies.remove(&id);
+                invalidated.push(id);
             }
             // Removing a repair input from the scene does not invalidate its evaluation in the tree.
             if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
         });
-        for id in invalidated { self.inputs_mut().parts_mut().retain(|p| p.body != id); }
+        for id in invalidated { self.update_body_picks(id, None); }
         let mut job = job?;
         if let Some(id) = self.repair_input().filter(|id| self.history.has_body(*id)) {
             if let Some((_, recipe)) = job.bodies.iter_mut().find(|(item,_)| *item == id) {
@@ -1072,6 +986,8 @@ mod tests {
             let words = state.failure_text(root).unwrap();
             assert!(words.starts_with(&format!("Copies failed. 1 of 2 holes cut. {copy} begins inside")), "{words}");
             assert_eq!(words.matches("begins inside").count(), 1, "{words}");
+            state.select_row(Some(root), false, false);
+            assert_eq!(state.gesture_status(), words);
         }
     }
 
@@ -1262,7 +1178,7 @@ mod tests {
         assert_eq!(s.inputs().rows(), [a, b, c]);
         s.delete_question = None;
         s.set_input_rows(vec![root, a]);
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
+        assert_eq!(s.confirm_whole_part_deletion(), "Deleted 1 part: Part 1");
         assert!(s.inputs().rows().is_empty());
     }
 
@@ -1275,7 +1191,7 @@ mod tests {
         s.set_input_rows(vec![a]);
         assert_eq!(s.duplicate_selection(), "Select the whole body to duplicate it");
         assert_eq!(s.inputs().rows(), [a]);
-        s.inputs_mut().rows_mut().push(root);
+        s.pick_input_row(Some(root), true, false);
         assert_eq!(s.duplicate_selection(), "Duplicated");
         assert_eq!(s.inputs().rows().len(), 1);
         assert_eq!(s.doc.inputs_of(s.inputs().rows()[0]).len(), 2);
@@ -1480,7 +1396,7 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
     assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
-    assert_eq!(s.inputs().rows(), [base]);
+    assert!(s.inputs().rows().is_empty());
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), original);
@@ -1509,6 +1425,10 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         let x = s.doc.item(b).unwrap().position[0];
         s.set_input_rows(vec![c, other]);
         s.delete_selection();
+        if mode != CombineMode::Intersect {
+            let plan = s.delete_question.take().unwrap();
+            s.delete_planned(&plan);
+        }
         assert_eq!(s.doc.parent_of(a), Some(outer));
         assert_eq!(s.doc.item(a).unwrap().position[0], 3.);
         if mode == CombineMode::Intersect {
@@ -1519,7 +1439,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         s.set_input_rows(vec![a,b]);
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
+        assert_eq!(s.confirm_whole_part_deletion(), "Deleted 1 part: Part 1");
         assert_eq!(s.doc.items().len(), 1);
     }
 }
@@ -1578,7 +1498,8 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let msg=s.delete_selection();
     assert!(msg.contains("Removed Mirror 1"));
     assert!(!msg.contains("Shift+Delete"));
-    assert_eq!(s.doc.roots()[0].id,h);
+    assert_eq!((s.doc.roots()[0].id, s.delete_selection()), (h, "Select something to delete".into()));
+    s.select_row(Some(h), false, false);
     s.delete_selection();
     assert_eq!(s.doc.roots()[0].id,b);
 }
@@ -1594,7 +1515,7 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
     s.doc.rename(hole, "Housing");
     s.set_input_rows(vec![fillet]);
     s.doc.remember_selection(&s.inputs().rows().to_vec());
-    assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
+    assert_eq!(s.confirm_whole_part_deletion(), "Deleted 1 part: Part 1");
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     let what = Some("deletion of Part 1 (3 items)");
     assert_eq!(s.doc.undo_description().as_deref(), what);
@@ -1777,3 +1698,5 @@ fn the_status_never_says_failed_while_the_rows_are_being_checked() {
     let redone = settle(&mut app, &mut cx, chamfer);
     assert!(redone.ends_with("Hole 1 and Chamfer 1 failed. Showing Fillet 1"), "{redone}");
 }
+
+mod tree;

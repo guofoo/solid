@@ -199,7 +199,7 @@ def rims(w,stock,points):
     w.press('Select')
     for p in points:
         w.click(*screen(w,stock,p,'Top'))
-        w.expect('Picked: 1 edge')
+        w.expect('Selected: 1 edge')
     key(w,'Escape')
 
 def specify(w,kind,size):
@@ -217,7 +217,7 @@ def holes_at(w,stock,centres,diameter,y):
     w.press('Top')
     for x,z in centres:
         w.click(*screen(w,stock,(x+diameter/2,y,z),'Top'))
-        w.expect('Picked: 1 edge')
+        w.expect('Selected: 1 edge')
 
 plate = out/'plate.solid'
 fixture(plate,[box(1,'Plate',(0,0,0),(100,10,60))],10)
@@ -231,7 +231,7 @@ with opened(plate,'plate') as w:
     # 1. Sketch on the top face; four points, each 10 from its two nearest edges.
     w.press('Top')
     w.click(*screen(w,stock,(-14,5,8),'Top'))
-    w.expect('Picked: 1 face')
+    w.expect('Selected: 1 face')
     w.press('Sketch on Face')
     w.expect('Pick a support edge or face')
     w.press('Point')
@@ -294,7 +294,7 @@ with opened(plate,'plate') as w:
     w.press('Top')
     w.press('Fit')
     w.click(*screen(w,stock2,(-20,5,8),'Top'))
-    w.expect('Picked: 1 face')
+    w.expect('Selected: 1 face')
     w.press('Sketch on Face')
     w.expect('Pick a support edge or face')
     w.press('Circle')
@@ -314,7 +314,7 @@ with opened(plate,'plate') as w:
     w.press('Top')
     w.press('Fit')
     w.click(*screen(w,stock3,(-20,15,4),'Top'))
-    w.expect('Picked: 1 face')
+    w.expect('Selected: 1 face')
     w.press('Sketch on Face')
     w.expect('Pick a support edge or face')
     w.press('Point')
@@ -342,7 +342,7 @@ with opened(plate,'plate') as w:
     w.press('Top')
     w.press('Fit')
     w.click(*screen(w,stock3,(-30+1.65,15,0),'Top'))
-    w.expect('Picked: 1 edge')
+    w.expect('Selected: 1 edge')
     w.press('Iso')
     w.frame('tapped-boss')
     print('ok  5 tapped M4 hole on the moved boss axis: %.3f mm3' % (84000-5*m5+boss-tapped),flush=True)
@@ -367,7 +367,7 @@ with opened(plate,'plate') as w:
     rims(w,stock3,[(-55,5,20),(-55,5,-20)])
     # Where the deleted point was, the top face is whole again.
     w.click(*screen(w,stock3,(0,5,0),'Top'))
-    w.expect('Picked: 1 face')
+    w.expect('Selected: 1 face')
     save(w,plate)
     print('ok  6 four holes after deleting a point: %.3f mm3' % final,flush=True)
 with opened(plate,'plate-reopened') as w:

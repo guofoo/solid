@@ -208,6 +208,8 @@ with opened('keyway-delete', (block, tool, cut)) as w:
     w.expect('Deleted 3 rows: Cut 1, Box 2 and Chamfer 1')
     tree = w.ui()
     assert 'button "Chamfer 1"' not in tree and 'button "Cut 1"' not in tree
+    w.expect('Nothing selected')
+    w.select('Box 1')
     w.volume(24000)
     w.frame('delete-done')
     w.press('Undo')

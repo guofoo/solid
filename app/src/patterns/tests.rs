@@ -1324,7 +1324,7 @@ fn a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once()
     s.set_input_parts(vec![pick]);
     assert_eq!(s.pattern_job(PatternTool::Linear, None).unwrap_err(), "Wait for exact faces, or select the feature’s row");
     s.set_input_rows(vec![tool]);
-    s.inputs_mut().parts_mut().clear();
+    s.set_input_parts(Vec::new());
     assert_eq!(s.pattern_job(PatternTool::Linear, None).unwrap().bodies[0].0, root);
 
     s.accept_body(root, Ok(mesh));
@@ -1814,7 +1814,7 @@ fn every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference
     assert!(refusal.starts_with("Fillet 1 cannot be repeated where it stands"), "{refusal}");
     assert_eq!(s.start_pattern(PatternTool::Linear), refusal);
     // With no reference picked on the part, two rows are not a repeat's input.
-    s.inputs_mut().parts_mut().clear();
+    s.set_input_parts(Vec::new());
     s.set_input_rows(vec![hole, last]);
     assert_eq!(s.repeat_selection(), None);
 }

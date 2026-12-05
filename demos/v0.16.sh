@@ -132,9 +132,9 @@ part.write_text(json.dumps(dict(format='solid-document',version=3,units='mm',nex
          position=[0,0,0],rotation=[0,0,0],color=[138,160,186],visible=True)])))
 with opened(part) as w:
     w.press('Plate'); w.press('Roll Back'); w.see('There is no body before Plate')
-    w.press('Select'); w.top(); w.top_pick(-18,0); w.see('Picked: 1 face')
+    w.press('Select'); w.top(); w.top_pick(-18,0); w.see('Selected: 1 face')
     w.press('Hole'); w.see('Created Hole 1'); w.press('Hole 1')
-    w.top(); w.top_pick(30,0); w.see('Picked: 1 edge')
+    w.top(); w.top_pick(30,0); w.see('Selected: 1 edge')
     w.press('Fillet'); w.see('Created Fillet 1'); w.press('Fillet 1')
     initial=w.save(part,lambda d:len(d['items'])==3)
     hole,fillet=initial['items'][1:]
@@ -144,7 +144,7 @@ with opened(part) as w:
     w.see('Rolled back to before Hole 1'); w.see('Roll forward before exporting'); w.see('button "Fillet 1 (rolled back)"')
     w.volume(24000)
     w.frame('02-before-hole')
-    w.press('Select'); w.top(); w.top_pick(0,0); w.see('Picked: 1 face')
+    w.press('Select'); w.top(); w.top_pick(0,0); w.see('Selected: 1 face')
     w.press('Sketch on Face'); w.press('Rectangle')
     x,y,ww,hh=w.rect('role=canvas'); w.click(x+ww/2,y+hh/2)
     w.field(0,'','16 6'); w.see('1 closed outline, area 96 mm2')
@@ -170,7 +170,7 @@ with opened(part) as w:
     w.press('Extrude 1'); w.press('Roll Back'); w.see('inside a tool')
     # A fresh edge pick on the intermediate body must survive rolling forward too.
     w.press('Hole 1'); w.press('Roll Back'); w.press('Select'); w.top(); w.top_pick(-30,0)
-    w.see('Picked: 1 edge'); w.press('Chamfer'); w.see('Created Chamfer 1')
+    w.see('Selected: 1 edge'); w.press('Chamfer'); w.see('Created Chamfer 1')
     w.press('Roll Forward')
     final=w.save(part,lambda d:len(d['items'])==7)
     chamfer=next(i for i in final['items'] if 'chamfer' in i)

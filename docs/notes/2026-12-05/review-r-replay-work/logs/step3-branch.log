@@ -1,0 +1,121 @@
+one bore volumes {1: 8999685.84073464, 5: 8992146.018366026, 25: 8803650.459150638, 50: 8214601.836602552}
+PART s3-r1-d0.00016-lin hand 8999685.8087 window 8999685.81 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.36 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.00016-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.00016-lin pid 84663 exited 0
+PART s3-r1-d0.00016-circ hand 8999685.8087 window 8999685.81 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.36 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.00016-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.00016-circ pid 84829 exited 0
+PART s3-r1-d0.0003-lin hand 8999685.7807 window 8999685.78 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.36 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.0003-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.0003-lin pid 84935 exited 0
+PART s3-r1-d0.0003-circ hand 8999685.7807 window 8999685.78 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.0003-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.0003-circ pid 85053 exited 0
+PART s3-r1-d0.0005-lin hand 8999685.7407 window 8999685.74 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.0005-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.0005-lin pid 85183 exited 0
+PART s3-r1-d0.0005-circ hand 8999685.7407 window 8999685.74 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.0005-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.0005-circ pid 85308 exited 0
+PART s3-r1-d0.001-lin hand 8999685.6407 window 8999685.64 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.36 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.001-lin pid 85441 exited 0
+PART s3-r1-d0.001-circ hand 8999685.6407 window 8999685.64 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.001-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.001-circ pid 85547 exited 0
+PART s3-r1-d0.002-lin hand 8999685.4407 window 8999685.44 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.002-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.002-lin pid 85707 exited 0
+PART s3-r1-d0.002-circ hand 8999685.4407 window 8999685.44 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.37 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r1-d0.002-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r1-d0.002-circ pid 85870 exited 0
+PART s3-r5-d0.00016-lin hand 8992145.8584 window 8992145.86 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.00016-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.00016-lin pid 86012 exited 0
+PART s3-r5-d0.00016-circ hand 8992145.8584 window 8992145.86 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.38 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.00016-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.00016-circ pid 86165 exited 0
+PART s3-r5-d0.0003-lin hand 8992145.7184 window 8992145.72 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.0003-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.0003-lin pid 86294 exited 0
+PART s3-r5-d0.0003-circ hand 8992145.7184 window 8992145.72 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.38 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.0003-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.0003-circ pid 86458 exited 0
+PART s3-r5-d0.0005-lin hand 8992145.5184 window 8992145.52 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.0005-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.0005-lin pid 86609 exited 0
+PART s3-r5-d0.0005-circ hand 8992145.5184 window 8992145.52 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.0005-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.0005-circ pid 86770 exited 0
+PART s3-r5-d0.001-lin hand 8992145.0184 window 8992145.02 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.40 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.001-lin pid 86974 exited 0
+PART s3-r5-d0.001-circ hand 8992145.0184 window 8992145.02 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.001-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.001-circ pid 87159 exited 0
+PART s3-r5-d0.002-lin hand 8992144.0184 window 8992144.02 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.44 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.002-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.002-lin pid 87316 exited 0
+PART s3-r5-d0.002-circ hand 8992144.0184 window 8992144.02 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.43 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r5-d0.002-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r5-d0.002-circ pid 87520 exited 0
+PART s3-r25-d0.00016-lin hand 8803649.6592 window 8803649.66 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.00016-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.00016-lin pid 87679 exited 0
+PART s3-r25-d0.00016-circ hand 8803649.6592 window 8803649.66 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.00016-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.00016-circ pid 87857 exited 0
+PART s3-r25-d0.0003-lin hand 8803648.9592 window 8803648.96 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.42 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.0003-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.0003-lin pid 88006 exited 0
+PART s3-r25-d0.0003-circ hand 8803648.9592 window 8803648.96 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.42 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.0003-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.0003-circ pid 88169 exited 0
+PART s3-r25-d0.0005-lin hand 8803647.9592 window 8803647.96 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.0005-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.0005-lin pid 88310 exited 0
+PART s3-r25-d0.0005-circ hand 8803647.9592 window 8803647.96 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.0005-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.0005-circ pid 88452 exited 0
+PART s3-r25-d0.001-lin hand 8803645.4592 window 8803645.46 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.001-lin pid 88636 exited 0
+PART s3-r25-d0.001-circ hand 8803645.4592 window 8803645.46 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.42 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.001-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.001-circ pid 88791 exited 0
+PART s3-r25-d0.002-lin hand 8803640.4592 window 8803640.46 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.43 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.002-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.002-lin pid 88946 exited 0
+PART s3-r25-d0.002-circ hand 8803640.4592 window 8803640.46 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.43 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r25-d0.002-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r25-d0.002-circ pid 89092 exited 0
+PART s3-r50-d0.00016-lin hand 8214600.2366 window 8214600.24 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.47 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.00016-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.00016-lin pid 89279 exited 0
+PART s3-r50-d0.00016-circ hand 8214600.2366 window 8214600.24 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.48 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.00016-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.00016-circ pid 89541 exited 0
+PART s3-r50-d0.0003-lin hand 8214598.8366 window 8214598.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.42 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.0003-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.0003-lin pid 89741 exited 0
+PART s3-r50-d0.0003-circ hand 8214598.8366 window 8214598.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.45 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.0003-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.0003-circ pid 89943 exited 0
+PART s3-r50-d0.0005-lin hand 8214596.8366 window 8214596.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.44 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.0005-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.0005-lin pid 90177 exited 0
+PART s3-r50-d0.0005-circ hand 8214596.8366 window 8214596.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.44 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.0005-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.0005-circ pid 90415 exited 0
+PART s3-r50-d0.001-lin hand 8214591.8366 window 8214591.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.001-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.001-lin pid 90643 exited 0
+PART s3-r50-d0.001-circ hand 8214591.8366 window 8214591.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.44 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.001-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.001-circ pid 90863 exited 0
+PART s3-r50-d0.002-lin hand 8214581.8366 window 8214581.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.43 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.002-lin.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.002-lin pid 91095 exited 0
+PART s3-r50-d0.002-circ hand 8214581.8366 window 8214581.84 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:00.41 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay3/s3-r50-d0.002-circ.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s3-r50-d0.002-circ pid 91339 exited 0

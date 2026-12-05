@@ -202,7 +202,7 @@ with opened(seats,'seats') as w:
     volume(w, stock-m8, 'M8 seat ready for the next face pick')
     w.press('Top'); w.press('Fit')
     w.click(*screen(w,((-50,-12,-50),(50,12,50)),(0,12,0),'Top'))
-    w.expect('Picked: 1 face'); w.press('Hole')
+    w.expect('Selected: 1 face'); w.press('Hole')
     selected(w,'Hole 1')
     specify(w,'Countersink','M6')
     d,r=3.3,6.3  # ISO 15065:2005: an M6 countersink is 12.6 across
@@ -210,7 +210,7 @@ with opened(seats,'seats') as w:
     volume(w,stock-m8-sink,'M6 countersink plus M8 counterbore')
     w.press('Top');w.press('Fit')
     w.click(*screen(w,((-50,-12,-50),(50,12,50)),(37.5,12,0),'Top'))
-    w.expect('Picked: 1 edge')
+    w.expect('Selected: 1 edge')
     w.press('Chamfer')
     selected(w,'Chamfer 1')
     volume(w,stock-m8-sink-pi*(7.5+1/3),'chamfer on the counterbore rim')

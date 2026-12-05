@@ -1,0 +1,84 @@
+PART s2-flat-tangent hand 17698.4071 window about 17698 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 CHECK cpu 0:00.56 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-flat-tangent.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-flat-tangent pid 77590 exited 0
+PART s2-flat-over-0.01 hand 17849.2036 window 17849.204 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 MATCH cpu 0:00.44 | Row 3 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-flat-over-0.01.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-flat-over-0.01 pid 77707 exited 0
+PART s2-flat-over-1e-6 hand 17849.2036 window 17849.204 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 MATCH cpu 0:00.60 | Row 3 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-flat-over-1e-6.solid [(1, 'Plate'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-flat-over-1e-6 pid 77789 exited 0
+PART s2-round-tangent hand 27986.2671 window about 27980 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 CHECK cpu 0:00.77 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-round-tangent.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-round-tangent pid 77866 exited 0
+PART s2-round-over-0.01 hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.51 | Row 3 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole on the round face: its ring crosses the edge of that face. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-round-over-0.01.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-round-over-0.01 pid 78020 exited 0
+PART s2-round-over-1e-6 hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.47 | Row 3 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole on the round face: its ring crosses the edge of that face. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-round-over-1e-6.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-round-over-1e-6 pid 78109 exited 0
+PART s2-circ-offset-0.001 hand 27698.2003 window about 28130 row ['Row 3 (failed, 1 of 4 cut)'] expect 4 of 4 if built; ruling: left out off its own axis CHECK cpu 0:00.49 | Row 3 failed. 1 of 4 holes cut. The copy turned 90° meets the round face off the line the seed sits on: it is left out. The copy turned 180° meets the round face off the line the seed sits on: it is left out. The copy turned 270° meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-circ-offset-0.001.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-circ-offset-0.001 pid 78205 exited 0
+PART s2-circ-offset-1e-06 hand 27698.2003 window about 28130 row ['Row 3 (failed, 1 of 4 cut)'] expect 4 of 4 if built; ruling: left out off its own axis CHECK cpu 0:00.47 | Row 3 failed. 1 of 4 holes cut. The copy turned 90° meets the round face off the line the seed sits on: it is left out. The copy turned 180° meets the round face off the line the seed sits on: it is left out. The copy turned 270° meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-circ-offset-1e-06.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-circ-offset-1e-06 pid 78297 exited 0
+PART s2-circ-offset-1e-09 hand 27698.2003 window 27698.2 row ['Row 3 (4 of 4 cut)'] expect 4 of 4 if built; ruling: left out off its own axis MATCH cpu 0:03.28 | Selected Row 3. 4 of 4 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-circ-offset-1e-09.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-circ-offset-1e-09 pid 78389 exited 0
+PART s2-lin-across hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.39 | Row 3 failed. 1 of 2 holes cut. Copy 2 meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-lin-across.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-lin-across pid 79058 exited 0
+PART s2-lin-into hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.38 | Row 3 failed. 1 of 2 holes cut. Copy 2 meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-lin-into.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-lin-into pid 79142 exited 0
+PART s2-lin-above hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.42 | Row 3 failed. 1 of 2 holes cut. Copy 2 meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-lin-above.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-lin-above pid 79224 exited 0
+PART s2-keyway-under-axis hand 27763.1232 window 27763.1 row ['Row 5 (3 of 4 cut)'] expect 3 of 4 MATCH cpu 0:02.35 | Selected Row 5. 3 of 4 holes cut. The copy turned 180° has no matching round face under its seat: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-keyway-under-axis.solid [(1, 'Shaft'), (2, 'Key'), (3, 'Shaft cut'), (4, 'Hole 3'), (5, 'Row 5')]
+s2-keyway-under-axis pid 79315 exited 0
+PART s2-keyway-beside-axis hand 27773.862 window 27773.9 row ['Row 5 (3 of 4 cut)'] expect 3 of 4 MATCH cpu 0:02.24 | Selected Row 5. 3 of 4 holes cut. The copy turned 180° would have a seat that is not whole on the round face: its ring crosses the edge of that face | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-keyway-beside-axis.solid [(1, 'Shaft'), (2, 'Key'), (3, 'Shaft cut'), (4, 'Hole 3'), (5, 'Row 5')]
+s2-keyway-beside-axis pid 79727 exited 0
+PART s2-flat-under-copy hand 27739.4721 window 27739.5 row ['Row 5 (3 of 4 cut)'] expect 3 of 4 MATCH cpu 0:02.08 | Selected Row 5. 3 of 4 holes cut. The copy turned 180° has no matching round face under its seat: it is left out | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-flat-under-copy.solid [(1, 'Shaft'), (2, 'Flat'), (3, 'Shaft cut'), (4, 'Hole 3'), (5, 'Row 5')]
+s2-flat-under-copy pid 80159 exited 0
+PART s2-step-copy-on-small hand 23040.9204 window about 23040 row ['Row 5 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:01.20 | Row 5 failed. 1 of 2 holes cut. Copy 2 has no matching round face under its seat: it is left out. Showing Hole 3 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-step-copy-on-small.solid [(1, 'Big'), (2, 'Small'), (3, 'Stepped'), (4, 'Hole 3'), (5, 'Row 5')]
+s2-step-copy-on-small pid 80507 exited 0
+PART s2-step-copy-over-step hand 23040.9204 window about 23040 row ['Row 5 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:01.29 | Row 5 failed. 1 of 2 holes cut. Copy 2 would have a seat that is not whole on the round face: its ring crosses the edge of that face. Showing Hole 3 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-step-copy-over-step.solid [(1, 'Big'), (2, 'Small'), (3, 'Stepped'), (4, 'Hole 3'), (5, 'Row 5')]
+s2-step-copy-over-step pid 80665 exited 0
+PART s2-cone-circ4 hand 13050.181 window 13050 row ['Row 3 (4 of 4 cut)'] expect 4 of 4 CHECK cpu 0:18.27 | Selected Row 3. 4 of 4 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-cone-circ4.solid [(1, 'Cone'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-cone-circ4 pid 80893 exited 0
+PART s2-cone-lin-axis hand 13472.7214 window about 13470 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:01.82 | Row 3 failed. 1 of 2 holes cut. Copy 2 meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-cone-lin-axis.solid [(1, 'Cone'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-cone-lin-axis pid 85542 exited 0
+PART s2-ball-circ4-y hand 13588.2505 window about 13590 row ['Row 3 (4 of 4 cut)'] expect 4 of 4 CHECK cpu 0:00.60 | Selected Row 3. 4 of 4 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-ball-circ4-y.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-ball-circ4-y pid 85992 exited 0
+PART s2-ball-circ4-z hand 13588.2505 window about 13590 row ['Row 3 (4 of 4 cut)'] expect 4 of 4 CHECK cpu 0:00.53 | Selected Row 3. 4 of 4 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-ball-circ4-z.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-ball-circ4-z pid 86206 exited 0
+PART s2-ball-circ3-z-off hand 13862.7087 window about 13860 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 CHECK cpu 0:00.50 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-ball-circ3-z-off.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-ball-circ3-z-off pid 86349 exited 0
+PART s2-ball-lin hand 13999.9378 window about 14000 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.53 | Row 3 failed. 1 of 2 holes cut. Copy 2 meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-ball-lin.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-ball-lin pid 86525 exited 0
+PART s2-ball-mirror hand 13862.7087 window about 13860 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 CHECK cpu 0:00.50 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-ball-mirror.solid [(1, 'Ball'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-ball-mirror pid 86699 exited 0
+PART s2-mir-through-axis hand 27986.2671 window 27986.27 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:01.47 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-mir-through-axis.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-mir-through-axis pid 86892 exited 0
+PART s2-mir-holds-drill hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 (coincides) CHECK cpu 0:00.48 | Row 3 failed. 1 of 2 holes cut. The mirrored copy lands where Hole 1 has already cut, and its drill fits entirely within that cut. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-mir-holds-drill.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-mir-holds-drill pid 87450 exited 0
+PART s2-mir-square hand 27986.2671 window 27986.27 row ['Row 3 (2 of 2 cut)'] expect 2 of 2 MATCH cpu 0:01.39 | Selected Row 3. 2 of 2 holes cut | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-mir-square.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-mir-square pid 87648 exited 0
+PART s2-mir-off-axis hand 28130.3005 window about 28130 row ['Row 3 (failed, 1 of 2 cut)'] expect 1 of 2 CHECK cpu 0:00.46 | Row 3 failed. 1 of 2 holes cut. The mirrored copy meets the round face off the line the seed sits on: it is left out. Showing Hole 1 | 
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/reviewR/replay/s2-mir-off-axis.solid [(1, 'Shaft'), (2, 'Hole 1'), (3, 'Row 3')]
+s2-mir-off-axis pid 88085 exited 0

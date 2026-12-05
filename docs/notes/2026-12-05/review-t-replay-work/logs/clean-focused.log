@@ -1,0 +1,34 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/src/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 2.23s
+     Running tests/opens_as_main.rs (target/release/build/solid-model/1a4c987adeefdd4e/out/opens_as_main-1a4c987adeefdd4e)
+
+running 3 tests
+test sketches_authored_through_the_commands_answer_and_solve_as_on_main ... ok
+test freedoms_are_bounded_and_move_the_right_way_as_relations_come_and_go ... ok
+test every_saved_file_main_opens_opens_the_same_here ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/trim_meetings.rs (target/release/build/solid-model/6dcf7b3e5952f1d0/out/trim_meetings-6dcf7b3e5952f1d0)
+
+running 15 tests
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test review_t::a_centreline_cuts_and_is_not_cut ... ok
+test review_t::the_cutter_stays_one_curve_with_its_length_and_relations ... ok
+test review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes ... ok
+test review_t::a_tangent_at_a_point_is_saved_under_its_own_file_version ... ok
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test review_t::a_coincident_welded_by_the_cut_is_named_for_what_happened ... ok
+test review_t::the_receipt_names_a_row_or_ring_the_cut_ends ... ok
+test review_t::a_later_cut_takes_nothing_from_a_surviving_piece ... ok
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... ok
+test review_t::a_relation_beyond_a_curve_makes_no_meeting_and_one_on_it_does ... ok
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... ok
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... ok
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

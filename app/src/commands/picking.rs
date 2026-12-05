@@ -50,7 +50,7 @@ impl FeaturePicker {
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.reference_plane().is_some())),
             Self::Rib | Self::Cut => rows.is_empty() ||
                 matches!(rows, [id] if state.doc.item(*id).is_some_and(|item| item.is_body())),
-            Self::Sections(_) => false,
+            Self::Sections(_) => rows.is_empty() && state.doc.remaining_item_ids() > 0,
             // Hole pressed first with only a body selected (a part's row, or the body shown
             // while rolled back) asks for the face, as with nothing selected (by-hand 8: it
             // was refused while rolled back, though select-first worked).
@@ -139,7 +139,7 @@ impl FeaturePicker {
 impl App {
     pub(super) fn feature_pick_command(&mut self, cx: &mut Cx, command: Command) -> bool {
         let request = FeaturePicker::from_command(command);
-        if self.s.editor.is_some() || request.is_some() && self.s.pending_feature_name().is_some() {
+        if self.s.editor.is_some() && self.s.feature_pick.is_none() || request.is_some() && self.s.pending_feature_name().is_some() {
             return false;
         }
         if let Some(current) = self.s.feature_pick {
@@ -160,20 +160,15 @@ impl App {
     }
 
     pub(crate) fn begin_feature_pick(&mut self, cx: &mut Cx, tool: FeaturePicker) {
-        self.s.choose_tool(Tool::Select);
-        // The record is taken before the tool clears the face picked first: leaving the tool
-        // puts that face back, and Delete then removes what the tree lights.
         self.begin_visit(false);
-        // A face or an edge picked before is not a finish's input (it picks edges, or faces to
-        // leave open, from here on): the tool starts with nothing selected, and the row that was
-        // there for the face is not left lit to be filleted whole (review V3).
+        self.s.choose_tool(Tool::Select);
+        // A finish that still needs its first edge or face starts an empty operand list.
+        // The face selected before pressing the command remains blue (review V3).
         if matches!(tool, FeaturePicker::Finish(_)) && !self.s.inputs().parts().is_empty() {
-            self.s.inputs_mut().parts_mut().clear();
-            self.s.inputs_mut().rows_mut().clear();
-            self.s.inputs_mut().subpart_owners_mut().clear();
-            self.s.inputs_mut().heading_ids_mut().clear();
+            self.s.set_tool_rows(Vec::new());
+            self.s.clear_tool_topology();
         }
-        if let Some(visit) = &mut self.s.visit { visit.tool = Some(tool); }
+        if let Some(visit) = &mut self.s.visit { visit.set_tool(tool); }
         self.s.feature_pick = Some(FeaturePick { tool, revision: self.s.doc.revision() });
         let (_, text) = tool.field();
         self.ui.text_input(cx, ids!(feature_pick_value)).set_text(cx, &text);
@@ -196,7 +191,7 @@ impl App {
             self.status(cx, "There are not enough item ids to make another Hole.");
             return true;
         }
-        let before = self.s.pick_state();
+        let before = self.s.inputs().clone();
         let revision = self.s.doc.revision();
         let message = match command {
             Command::Pick(Some(id), _) | Command::PickHeading(id, _)
@@ -211,19 +206,21 @@ impl App {
                 }
             Command::Part(Some(hit), _) if matches!(hit.part, Part::Face(_)) => {
                 self.s.sketch_pick_target = None;
-                let picked = self.s.pick_part(Some(hit), false);
+                let picked = self.s.take_tool_part(Some(hit), false);
                 if self.s.inputs().parts() == [hit] { self.submit_modifier(Finish::Hole, None) } else { picked }
             }
             _ => prompt.into(),
         };
         let building = self.s.feature_in_flight().is_some();
+        if self.s.editor.is_some() && self.s.doc.revision() != revision { self.s.finish_sketch(); }
         // A refused pick selects nothing and changes no selection (review I2, finding 1): only a
         // sketch held while the person chooses which part to drill stays picked.
         let held = self.s.selected_hole_sketch().is_some_and(|sketch| self.s.hole_sketch_waits_for_its_part(sketch));
         if !building && !held && self.s.doc.revision() == revision {
-            self.s.restore_pick_state(before);
+            if let Some(visit) = &mut self.s.visit { visit.refuse(before); }
         }
-        let answer = if building || message == prompt { message } else { self.s.feature_pick_message(message) };
+        let answer = if building || held { format!("{}. {message}", self.s.picked_status()) }
+            else if message == prompt { message } else { self.s.feature_pick_message(message) };
         self.status(cx, &answer);
         self.document_changed(cx);
         true
@@ -239,19 +236,21 @@ impl App {
                 if self.s.doc.parent_of(id).is_none()
                     && features::sketch(&self.s.doc, id).is_some_and(|sketch| !sketch.outlines.is_empty()) =>
             {
-                let before = self.s.pick_state();
+                let before = self.s.inputs().clone();
                 let revision = self.s.doc.revision();
                 self.pick(cx, Some(id), false);
                 if self.s.inputs().rows() == [id] {
                     let pick = self.s.feature_pick.take();
                     self.execute_command(cx, Command::Sketch(SketchCommand::Feature(feature)));
                     // A refused sketch selects nothing, and the tool still asks (review I2, finding 1).
-                    let staged = self.s.pending_extrusion.is_some() || self.s.pending_sections.is_some();
+                    let staged = self.s.pending_feature_name().is_some();
                     // Asking which axis to turn about is not a refusal: the sketch stays picked.
                     if self.s.doc.revision() == revision && !staged && self.s.editor.is_none() && !self.s.revolve_waiting() {
-                        self.s.restore_pick_state(before);
+                        if let Some(visit) = &mut self.s.visit { visit.refuse(before); }
                         self.s.feature_pick = pick;
                         self.document_changed(cx);
+                    } else if self.s.revolve_waiting() || staged {
+                        self.status(cx, &format!("{}. {}", self.s.picked_status(), self.ui.label(cx, ids!(status)).text()));
                     }
                 }
             }
@@ -386,11 +385,9 @@ impl App {
 
     /// Escape, Cancel or the command pressed again: the visit ends (`visit.rs`).
     fn cancel_feature_pick(&mut self, cx: &mut Cx) -> bool {
-        let Some(tool) = self.s.feature_pick.map(|pick| pick.tool) else { return false; };
-        self.end_visit(cx);
+        if self.s.feature_pick.is_none() || !self.end_visit(cx) { return false; }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, if tool == FeaturePicker::Hole { "Hole tool closed. Click a part or sketch to select it." } else { "Feature command cancelled" });
-        self.document_changed(cx);
+
         true
     }
 
@@ -460,7 +457,7 @@ impl App {
                 };
                 self.s.start_configured_pattern(pattern, PatternStart { step, count })
             }
-            FeaturePicker::Sections(tool) => self.s.start_sections(tool),
+            FeaturePicker::Sections(tool) => self.s.build_picked_sections(tool),
             FeaturePicker::Hole | FeaturePicker::Revolve | FeaturePicker::RevolveCut => unreachable!(),
             _ => {
                 let size = match read_value(text, Quantity::Length) {
@@ -480,12 +477,6 @@ impl App {
 }
 
 impl State {
-    /// A feature command pressed first shows its own form: from that moment the panel is the
-    /// tool's, with no other feature's fields under it (N-090).
-    pub(crate) fn feature_form_open(&self) -> bool {
-        self.feature_pick.is_some_and(|p| p.tool.opens_form() && p.revision == self.doc.revision())
-    }
-
     pub(crate) fn hole_picking(&self) -> bool {
         self.feature_pick.is_some_and(|p| p.tool == FeaturePicker::Hole)
     }
@@ -512,7 +503,7 @@ mod hole_first {
             for (above, suppressed) in [("", false), (", the hole suppressed", true)] {
                 s.doc.set_suppressed(hole, suppressed);
                 s.rollback = (state == "rolled back to the plate").then_some(hole);
-                s.inputs_mut().rows_mut().clone_from(&selection);
+                s.set_input_rows(selection.clone());
                 assert!(FeaturePicker::Hole.needs_picks(&s), "{state}{above}");
             }
         }
@@ -521,3 +512,5 @@ mod hole_first {
         assert!(!FeaturePicker::Hole.needs_picks(&s), "a sketch with points is used at once");
     }
 }
+
+mod cancel;

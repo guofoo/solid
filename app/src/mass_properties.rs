@@ -173,7 +173,7 @@ mod tests {
         state.doc.set_position(a, [12., 10., -5.]);
         let root = state.doc.combine(CombineMode::Union, &[a, b]).unwrap();
         assert!(state.nested_job().unwrap().bodies.is_empty());
-        state.inputs_mut().rows_mut().push(a);
+        state.pick_input_row(Some(a), true, false);
         let job = state
             .nested_job()
             .expect("the selected input needs a mesh for its area");
@@ -237,7 +237,7 @@ mod tests {
         assert_eq!(measure.text(), "0 closed outlines, area 0 mm2");
         assert!(!note.visible());
 
-        app.s.inputs_mut().rows_mut().clear();
+        app.s.set_input_rows(Vec::new());
         app.refresh_panels(&mut cx);
         assert!(!app.ui.widget(&cx, ids!(props)).visible());
         assert!(!note.visible());

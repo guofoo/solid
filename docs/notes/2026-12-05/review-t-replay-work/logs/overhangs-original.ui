@@ -1,0 +1,10 @@
+{"png":"/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/overhangs-original-editor.png","w":0,"sz":[1320,820],"capture_ms":11.425,"encode_ms":15.691,"capture_kind":"pixels","frame":15,"patch":0}
+
+#1cc static_text "Trimmed Circle 1 between Line 1 and Line 1. Every relation and dimension stays. Click the next piece to trim." 11,789 658x22
+#131 static_text "Under-constrained: 9 degrees of freedom. The outline is open at 6 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,442 217x19
+#1cc static_text "Trimmed Line 1 between Arc 1 and Arc 1. Removed Length 1 = 33.541 mm (the length of Line 1, which was cut); Point on: Point 6, Line 1 (Point 6 is now an end of the piece it lay on, which holds it there); Point on: Point 7, Line 1 (Point 7 is now an end of the piece it lay on, which holds it there). Click the next piece to trim." 11,789 1309x22
+#131 static_text "Under-constrained: 10 degrees of freedom. The outline is open at 4 points" 1083,174 224x60
+#180 static_text "0 closed outlines, area 0 mm2" 1083,414 217x19
+{"ok":1}
+quit confirmed for 73678

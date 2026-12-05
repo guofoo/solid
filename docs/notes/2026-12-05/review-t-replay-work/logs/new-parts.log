@@ -1,0 +1,47 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on build directory
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewT/replay/base/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 4m 11s
+     Running tests/replay_new_parts.rs (target/release/build/solid-model/5c6fd10845fd98c7/out/replay_new_parts-5c6fd10845fd98c7)
+
+running 1 test
+CASE line-circle-end: freedom 6 Tangent(1, 2)=Ok(1)
+CASE line-circle-interior: freedom 6 Tangent(1, 2)=Ok(1)
+CASE line-circle-point_on: freedom 6 PointOn(2, 1)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-circle-coincident: freedom 6 PointOn(4, 1)=Ok(1) | Coincident(4, 2)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-circle-midpoint: freedom 6 Midpoint(4, 2)=Ok(1) | PointOn(4, 1)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-circle-fixed: freedom 0 PointOn(2, 1)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Radius(1, 13.375)=Err("The driving dimension is redundant. Conflicts with Point on: Point 2, Circle 1, Fix: Point 1, Fix: Point 2.")
+CASE line-circle-overdefined: freedom 0 PointOn(2, 1)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Radius(1, 13.625)=Err("The driving dimension is redundant. Conflicts with Point on: Point 2, Circle 1, Fix: Point 1, Fix: Point 2.") | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-arc-end: freedom 8 Tangent(1, 2)=Ok(1)
+CASE line-arc-interior: freedom 8 Tangent(1, 2)=Ok(1)
+CASE line-arc-point_on: freedom 8 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-arc-coincident: freedom 9 PointOn(6, 1)=Ok(1) | PointOn(7, 2)=Ok(2) | Coincident(6, 7)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-arc-midpoint: freedom 8 Midpoint(6, 2)=Ok(1) | PointOn(6, 1)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE line-arc-fixed: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Fix(5)=Ok(6)
+CASE line-arc-overdefined: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Fix(5)=Ok(6) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-arc-end: freedom 9 Tangent(1, 2)=Ok(1)
+CASE arc-arc-interior: freedom 9 Tangent(1, 2)=Ok(1)
+CASE arc-arc-point_on: freedom 9 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-arc-coincident: freedom 10 PointOn(7, 1)=Ok(1) | PointOn(8, 2)=Ok(2) | Coincident(7, 8)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-arc-midpoint: freedom 12 Midpoint(7, 3)=Ok(1) | PointOn(7, 1)=Ok(2) | PointOn(7, 2)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-arc-fixed: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Fix(5)=Ok(6) | Fix(6)=Ok(7)
+CASE arc-arc-overdefined: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Fix(5)=Ok(6) | Fix(6)=Ok(7) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-circle-end: freedom 7 Tangent(1, 2)=Ok(1)
+CASE arc-circle-interior: freedom 7 Tangent(1, 2)=Ok(1)
+CASE arc-circle-point_on: freedom 7 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-circle-coincident: freedom 8 PointOn(5, 1)=Ok(1) | PointOn(6, 2)=Ok(2) | Coincident(5, 6)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-circle-midpoint: freedom 10 Midpoint(5, 3)=Ok(1) | PointOn(5, 1)=Ok(2) | PointOn(5, 2)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE arc-circle-fixed: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Radius(2, 6.25)=Err("The driving dimension is redundant. Conflicts with Point on: Point 2, Circle 1, Fix: Point 4.")
+CASE arc-circle-overdefined: freedom 0 PointOn(2, 2)=Ok(1) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(2) | Fix(2)=Ok(3) | Fix(3)=Ok(4) | Fix(4)=Ok(5) | Radius(2, 6.25)=Err("The driving dimension is redundant. Conflicts with Point on: Point 2, Circle 1, Fix: Point 4.") | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Err("The relation is redundant. The sketch already holds it.")
+CASE circle-circle-end: freedom 5 Tangent(1, 2)=Ok(1)
+CASE circle-circle-interior: freedom 5 Tangent(1, 2)=Ok(1)
+CASE circle-circle-point_on: freedom 6 PointOn(3, 1)=Ok(1) | PointOn(3, 2)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE circle-circle-coincident: freedom 6 PointOn(3, 1)=Ok(1) | PointOn(4, 2)=Ok(2) | Coincident(3, 4)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE circle-circle-midpoint: freedom 8 Midpoint(3, 3)=Ok(1) | PointOn(3, 1)=Ok(2) | PointOn(3, 2)=Ok(3) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.")
+CASE circle-circle-fixed: freedom 0 PointOn(3, 1)=Ok(1) | PointOn(3, 2)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(3) | Fix(2)=Ok(4) | Fix(3)=Ok(5) | Radius(1, 13.375)=Err("The driving dimension is redundant. Conflicts with Point on: Point 3, Circle 1, Fix: Point 1, Fix: Point 3.") | Radius(2, 6.75)=Err("The driving dimension is redundant. Conflicts with Point on: Point 3, Circle 2, Fix: Point 2, Fix: Point 3.")
+CASE circle-circle-overdefined: freedom 0 PointOn(3, 1)=Ok(1) | PointOn(3, 2)=Ok(2) | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Ok(3) | Fix(2)=Ok(4) | Fix(3)=Ok(5) | Radius(1, 13.625)=Err("The driving dimension is redundant. Conflicts with Point on: Point 3, Circle 1, Fix: Point 1, Fix: Point 3.") | Radius(2, 6.75)=Err("The driving dimension is redundant. Conflicts with Point on: Point 3, Circle 2, Fix: Point 2, Fix: Point 3.") | Tangent(1, 2)=Err("The relation is redundant. The sketch already holds it.") | Fix(1)=Err("The relation is redundant. The sketch already holds it.")
+test make_main_authored_parts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

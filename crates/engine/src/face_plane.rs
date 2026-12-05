@@ -233,7 +233,7 @@ impl Mesh {
     /// A sketch only consumes a plane. A stored piece may now be the single
     /// undivided face of the same generator (including its outline and copy).
     pub(crate) fn sketch_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
-        self.face_index(name, "Sketch face", "Pick a flat face, then press Use Pick.").or_else(|reason| {
+        self.face_index(name, "Sketch face", "The saved pick needs a replacement.").or_else(|reason| {
             if !self.exact || name.ends.is_empty() { return Err(reason); }
             let mut same = self.face_names.iter().enumerate().filter_map(|(i, n)| {
                 let n = n.as_ref()?;
