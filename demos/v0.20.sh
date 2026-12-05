@@ -245,6 +245,18 @@ fixture(row,[
 ],4)
 bounds=((-55,0,-45),(55,19,45))
 volume=99000+(9*64-6*40)*math.pi
+def select_six_bores(w):
+    # A change to the seed or a newly opened file can still be rebuilding.
+    def select():
+        tree = w.ui()
+        for name in ['Circular Pattern 1 (6 of 6 cut)', 'Circular Pattern 1']:
+            if f'button "{name}"' in tree:
+                reply = w.remote('ui','act',f'q=role=button name="{name}"','press','wait=1')
+                return reply.returncode == 0 and 'handled:' in reply.stdout
+        return False
+    wait(select, bool, 'select the circular Hole row')
+    w.expect('6 of 6 holes cut')
+
 with opened(row,'axis-row') as w:
     w.expect('"Opened axis-row.solid"')
     w.press('Hole 1')
@@ -273,7 +285,7 @@ with opened(row,'axis-row') as w:
     prove_bores(w,12,'row-before')
     w.press('Cylinder 1')
     w.enter(3,'16')
-    w.press('Circular Pattern 1 (6 of 6 cut)')
+    select_six_bores(w)
     w.expect('Part 1 position (mm)')
     equal_volume(w,volume)
     prove_bores(w,16,'row-after')
@@ -282,10 +294,10 @@ with opened(row,'axis-row') as w:
     assert json.loads(row.read_bytes())['version']==18
 with opened(row,'row-reopen') as w:
     w.expect('"Opened axis-row.solid"')
-    w.press('Circular Pattern 1 (6 of 6 cut)')
+    select_six_bores(w)
     equal_volume(w,volume)
     prove_bores(w,16,'row-reopened')
-    w.press('Circular Pattern 1 (6 of 6 cut)')
+    select_six_bores(w)
     w.enter(1,'Y')
     w.field(1,'Y')
     w.press('Undo')
