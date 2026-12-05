@@ -110,12 +110,9 @@ impl Sketch {
         let mut ties = Vec::new();
         for &k in &[lo, hi] {
             let x = crossings[k].clone();
-            // The removed piece runs to the curve's own end: no new end is made there.
-            if !circle && (x.t == 0. || x.t == 1.) {
-                let (a, b) = curve.ends().unwrap();
-                boundary.push((x.t, if x.t == 0. { a } else { b }));
-                continue;
-            }
+            // The removed piece runs to the curve's own end: no new end is made there, and
+            // the curves met there are not cut (their ends drawn there are still welded).
+            let own_end = !circle && (x.t == 0. || x.t == 1.);
             let mut ends = BTreeSet::new();
             for cid in std::iter::once(&id).chain(&x.others) {
                 if let Some((a, b)) = self.curve(*cid).and_then(Curve::ends) {
@@ -133,12 +130,15 @@ impl Sketch {
             if pinned.next().is_some() {
                 return Err("These endpoints follow different part references. Release one before joining them.".into());
             }
-            let p = match first_pin.or(x.point.as_ref()).or(ends.first()) {
+            let p = match first_pin.or(ends.first()) {
                 Some(&p) => p,
                 None => self.add_point(x.xy, ids)?,
             };
             joins.extend(ends.into_iter().filter(|&other| other != p).map(|other| (other, p)));
             boundary.push((x.t, p));
+            if own_end {
+                continue;
+            }
             for &other in &x.others {
                 let neighbor = self.curve(other).unwrap();
                 if neighbor.ends().is_some_and(|(a, b)| a == p || b == p) {

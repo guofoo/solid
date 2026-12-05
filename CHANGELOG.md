@@ -25,7 +25,8 @@ session 9's first finding)
 - The receipt names what it trimmed and what went, each by its name and why: "Trimmed
   Circle 1 between Line 3 and Line 2. Removed Point on: Point 6, Circle 1 (Point 6 is now an
   end of the piece it lay on, which holds it there); ...". A circle met at one place only is
-  not cut, and the refusal names what it meets.
+  not cut, and the refusal names what it meets. The status prompt reads "Trim: click the
+  piece to remove, between the places where curves meet".
 - A line or a round tied to a tangent round at a shared point is now solved in the
   well-conditioned form at that point (the solver's tangent at a point, or the touch point
   on the line of centres), so an end tied there lands on the touch point to the last digit.
@@ -37,7 +38,6 @@ session 9's first finding)
   the new end a point on it.
 - When the piece a trim kept as the original curve is later removed whole, a non-horizontal,
   non-vertical line's other pieces lose the tie that kept them on one line.
-- The Trim prompt in the status bar still says "click a piece between crossings".
 
 ## v0.34.1: repairs only (2026-12-03; in work, not tagged)
 

@@ -360,7 +360,7 @@ impl Drawing {
                 SketchTool::Circle => "Circle: click the centre",
                 SketchTool::Centreline => "Centreline: click the first end",
                 SketchTool::Slot => "Slot: click the first centre",
-                SketchTool::Trim => "Trim: click a piece between crossings",
+                SketchTool::Trim => "Trim: click the piece to remove, between the places where curves meet",
                 SketchTool::Point => "Point: click to place a point. Each point is a hole position",
                 SketchTool::Pick => "Pick: click an outline to edit it",
                 SketchTool::Dimension => crate::dimensions::TOOL_HINT,
