@@ -138,7 +138,7 @@ impl App {
             if !self.belongs_to_visit(command) { self.end_visit(cx); }
             // Outside a visit (select first), a command or a pick ends Mirror's wait for its
             // plane; what was selected is the person's and stays.
-            self.cancel_mirror_pick(cx);
+            self.cancel_pattern_pick(cx);
             // Another command while Delete asks is a no (N-091); a way of looking is not.
             if !matches!(command, Command::AnswerDelete(_)) { self.cancel_delete_question(cx); }
         }

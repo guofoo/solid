@@ -67,7 +67,7 @@ impl FeaturePicker {
             Self::Finish(Finish::Shell) => "Pick flat faces to leave open on one body. Press Return or Apply.",
             Self::Pattern(PatternTool::Mirror) => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
             Self::Pattern(PatternTool::Linear) => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
-            Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
+            Self::Pattern(PatternTool::Circular) => "Pick the body or feature to copy. Press Return or Apply to choose its axis.",
             Self::Rib => "Pick the Rib line sketch and its body. Press Return or Apply.",
             Self::Revolve => "Pick an unused closed sketch in the tree to revolve it.",
             Self::RevolveCut => "Pick an unused closed sketch in the tree to cut a revolve from the part.",
@@ -87,7 +87,7 @@ impl FeaturePicker {
         match self {
             Self::Pattern(PatternTool::Mirror) if body => "Pick a reference plane or flat face to mirror across. Press Return or Apply.",
             Self::Pattern(PatternTool::Linear) if body => "Pick a direction edge, or press Return or Apply to use the default direction.",
-            Self::Pattern(PatternTool::Circular) if body => "Pick a straight edge or cylindrical axis, or press Return or Apply to use the default axis.",
+            Self::Pattern(PatternTool::Circular) if body => "Pick a round face, a round edge or a straight edge, or press Return or Apply to choose the axis.",
             Self::Rib if sketch && !body => "Pick the part for the rib. Press Return or Apply.",
             Self::Rib if body && !sketch => "Pick the open sketch for the rib. Press Return or Apply.",
             Self::Rib if body && sketch => "Press Return or Apply to build the rib.",
@@ -309,13 +309,17 @@ impl App {
                         Command::Part(Some(hit), !replace)
                     }
                 }
-                FeaturePicker::Pattern(PatternTool::Circular) if self.s.bodies.get(&hit.body)
-                    .and_then(|b| b.mesh.flat_face_normal(hit.mesh_hit().part)).is_some() => {
-                    Command::Pick(Some(hit.body), true)
+                FeaturePicker::Pattern(PatternTool::Circular) => {
+                    if self.s.inputs().rows().is_empty() { return Some(Command::Pick(Some(hit.body), true)); }
+                    if !self.s.bodies.get(&hit.body).is_some_and(|body| body.current
+                        && body.mesh.pattern_axis_name(hit.mesh_hit()).is_ok()) {
+                        self.status(cx, tool.next_pick(&self.s));
+                        return None;
+                    }
+                    self.apply_feature_pick_with_axis(cx, Some(hit));
+                    return None;
                 }
-                // A direction or axis edge is refused at the click when it is not straight, and
-                // the tool keeps its picks (review H, finding 5).
-                FeaturePicker::Pattern(pattern @ (PatternTool::Linear | PatternTool::Circular)) if matches!(hit.part, Part::Edge(_)) => {
+                FeaturePicker::Pattern(pattern @ PatternTool::Linear) if matches!(hit.part, Part::Edge(_)) => {
                     let mesh = self.s.bodies.get(&hit.body).map(|b| b.mesh.as_ref());
                     match pattern.reference_kind().candidate(mesh, hit.mesh_hit().part) {
                         Ok(()) => Command::Part(Some(hit), true),
@@ -392,6 +396,10 @@ impl App {
     }
 
     fn apply_feature_pick(&mut self, cx: &mut Cx) -> bool {
+        self.apply_feature_pick_with_axis(cx, None)
+    }
+
+    fn apply_feature_pick_with_axis(&mut self, cx: &mut Cx, axis_click: Option<PickedPart>) -> bool {
         if let Some(pick) = self.s.feature_pick.filter(|pick| !pick.tool.opens_form()) {
             self.status(cx, pick.tool.prompt());
             return true;
@@ -410,8 +418,8 @@ impl App {
         }
         let value = self.ui.text_input(cx, ids!(feature_pick_value)).text();
         let count = self.ui.text_input(cx, ids!(feature_pick_count)).text();
-        let message = self.start_picked_feature(pick.tool, &value, &count);
-        if self.s.pending_feature_name().is_none() && !self.s.mirror_waiting() {
+        let message = self.start_picked_feature(pick.tool, &value, &count, axis_click);
+        if self.s.pending_feature_name().is_none() && !self.s.pattern_waiting() {
             self.s.feature_pick = Some(pick);
             self.status(cx, &format!("{}. {}", message.trim_end_matches('.'), pick.tool.next_pick(&self.s)));
         } else {
@@ -422,7 +430,7 @@ impl App {
         true
     }
 
-    fn start_picked_feature(&mut self, tool: FeaturePicker, text: &str, count: &str) -> String {
+    fn start_picked_feature(&mut self, tool: FeaturePicker, text: &str, count: &str, axis_click: Option<PickedPart>) -> String {
         let ids = if tool == FeaturePicker::Cut { 2 } else { 1 };
         if self.s.doc.remaining_item_ids() < ids { return "There are not enough item ids for this edit".into(); }
         match tool {
@@ -433,7 +441,7 @@ impl App {
                     };
                     Some(plane)
                 };
-                self.s.start_pattern_on(PatternTool::Mirror, plane)
+                self.s.start_mirror_on(plane)
             }
             FeaturePicker::Pattern(pattern) => {
                 let count = match read_value(count, Quantity::Count) {
@@ -455,7 +463,7 @@ impl App {
                     }
                     Some(step)
                 };
-                self.s.start_configured_pattern(pattern, PatternStart { step, count })
+                self.s.start_configured_pattern(pattern, PatternStart { step, count }, axis_click)
             }
             FeaturePicker::Sections(tool) => self.s.build_picked_sections(tool),
             FeaturePicker::Hole | FeaturePicker::Revolve | FeaturePicker::RevolveCut => unreachable!(),

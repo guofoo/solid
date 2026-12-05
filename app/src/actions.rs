@@ -65,7 +65,7 @@ impl App {
             self.size_action(cx, actions);
         }
         if self.delete_question_actions(cx, actions) { return; }
-        if self.mirror_choice_actions(cx, actions) { return; }
+        if self.pattern_choice_actions(cx, actions) { return; }
         if self.plane_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
@@ -489,7 +489,7 @@ impl App {
             TreeInput::Pick(id, heading, shift, double) => self.pick_tree_row(cx, id, heading, shift, double),
             TreeInput::Name(id, heading, shift, double) => {
                 if !self.mirror_reference(cx, id) {
-                    self.cancel_mirror_pick(cx);
+                    self.cancel_pattern_pick(cx);
                     self.cancel_plane_pick(cx);
                     self.pick_tree_row(cx, id, heading, shift, double);
                 }

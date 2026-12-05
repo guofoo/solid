@@ -68,7 +68,7 @@ fn press(tool: PatternTool, cut: Cut, when: Press, file: &std::path::Path) -> (S
             s.install_history(history);
         }
     }
-    let started = s.start_pattern_on(tool, (tool == PatternTool::Mirror).then_some(Plane3::Yz));
+    let started = s.build_pattern(tool, world_for_test(tool), None, None);
     let status = finish_pattern(&mut s, started);
     s.doc.save(file).unwrap();
     let saved = Document::open(file).unwrap();
@@ -145,7 +145,7 @@ fn a_batch_of_checked_rows_reports_each_rows_measurement_once() {
                 let (doc, row) = pocket(cut);
                 app.s.doc = doc;
                 app.s.set_input_rows(vec![row]);
-                let started = app.s.start_pattern_on(tool, (tool == PatternTool::Mirror).then_some(Plane3::Yz));
+                let started = app.s.build_pattern(tool, world_for_test(tool), None, None);
                 let receipt = finish_pattern(&mut app.s, started);
                 app.field_answer(&mut cx, &receipt);
                 let outer = app.s.doc.parent_of(row).unwrap();

@@ -283,7 +283,7 @@ impl App {
         }
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
-        self.sync_mirror_pick(cx);
+        self.sync_pattern_pick(cx);
         self.sync_plane_pick(cx);
         let s = &self.s;
         let (selected, marked) = s.view_selection();
@@ -407,11 +407,11 @@ impl App {
                 extrusion_ends::fields(settings)
             } else if let Some(tool) = self.s.doc.revolve_feature_inputs(item.id).and_then(|(_, tool)| self.s.doc.item(tool)) {
                 // A Revolve Cut's row shows its Revolve's Angle and Axis (decision N-093).
-                let mut params = sketch_ui::body_params(&self.s.doc, tool);
+                let mut params = sketch_ui::body_params(&self.s, tool);
                 params.extend(features::axis_field(&self.s.doc, &tool.kind).map(|axis| ("Axis", axis)));
                 params
             } else {
-                let mut params = sketch_ui::body_params(&self.s.doc,item);
+                let mut params = sketch_ui::body_params(&self.s,item);
                 if let solid_model::Kind::Hole { spec, diameter, sketch: Some(sketch), .. } = item.kind {
                     // Two rows keep the size fields in their places; the points are in the sketch.
                     let points = self.s.doc.sketch_hole_points(sketch).len();
@@ -453,9 +453,10 @@ impl App {
                 self.ui.widget(cx, ids!(finish_edges)).set_visible(cx, editing);
                 self.ui.widget(cx, ids!(cancel_edges)).set_visible(cx, editing);
             }
-            self.ui.button(cx, ids!(use_pick)).set_text(cx,
-                self.s.repair_button(item.id).unwrap_or("Use Pick"));
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing && (self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some())));
+            let repair_button = self.s.repair_button(item.id);
+            self.ui.button(cx, ids!(use_pick)).set_text(cx, repair_button.unwrap_or("Use Pick"));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, !heading && !editing &&
+                (self.s.selected_repair() == Some(item.id) || !sketching && repair_button.is_some()));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, !heading && (modifier || repeated || item.suppressed));
             if modifier || repeated || item.suppressed {

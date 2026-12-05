@@ -9,6 +9,7 @@ pub(super) enum Choices {
     HoleKind,
     Metric,
     Axis,
+    CircularAxis,
     Plane,
     Revolve(ItemId),
     AxisMeasure,
@@ -23,6 +24,8 @@ impl Choices {
             (Kind::Hole { .. }, Field::Size(1)) => Self::HoleDepth,
             (Kind::Hole { .. }, Field::Size(4)) => Self::HoleKind,
             (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
+            (Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. },
+                Field::Size(0)) => Self::CircularAxis,
             (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
             (Kind::Pattern { pattern: solid_model::PatternKind::LinearGrid { .. }, .. }, Field::Size(3)) => Self::Axis,
             (Kind::Mirror { .. }, Field::Size(0)) => Self::Plane,
@@ -50,7 +53,7 @@ impl Choices {
             (Self::HoleKind, _) => "Choose hole kind",
             (Self::Metric, _) => "Choose screw size",
             (Self::Axis, Field::Size(3)) => "Choose second axis",
-            (Self::Axis, _) => "Choose axis",
+            (Self::Axis | Self::CircularAxis, _) => "Choose axis",
             (Self::Plane, _) if matches!(kind, Kind::Mirror { .. }) => "Choose mirror plane",
             (Self::Plane, _) => "Choose base plane",
             (Self::Revolve(_), _) => "Choose revolve axis",
@@ -73,6 +76,7 @@ impl Choices {
             Self::HoleDepth => vec!["Blind", super::finish::THROUGH_ALL, super::finish::UP_TO_NEXT],
             Self::HoleKind => HoleKind::ALL.iter().map(|kind| kind.label()).collect(),
             Self::Metric => Metric::names().collect(),
+            Self::CircularAxis => vec!["X", "Y", "Z", "Use Pick"],
             Self::Axis => vec!["X", "Y", "Z"],
             Self::Plane => vec!["Front", "Top", "Right"],
             Self::AxisMeasure => vec!["Radius", "Diameter"],
@@ -82,7 +86,7 @@ impl Choices {
             }
         };
         // A picked reference can be kept or replaced by one of the fixed directions.
-        if matches!(self, Self::Axis | Self::Plane) && !labels.contains(&shown) {
+        if matches!(self, Self::Axis | Self::CircularAxis | Self::Plane) && !labels.contains(&shown) {
             labels.insert(0, shown);
         }
         labels.into_iter().map(str::to_owned).collect()
@@ -156,10 +160,14 @@ impl App {
         key: LiveId,
         value: String,
     ) {
-        let Some((id, _, field, shown)) = self.field_choice(key) else {
+        let Some((id, choices, field, shown)) = self.field_choice(key) else {
             return;
         };
         if id != owner || value == shown && !(field == Field::ExtrusionEnd && value == "Up to Face") {
+            return;
+        }
+        if matches!(choices, Choices::CircularAxis) && value == "Use Pick" {
+            self.command(cx, Command::UsePick);
             return;
         }
         let shown = shown.to_owned();

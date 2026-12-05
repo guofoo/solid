@@ -484,6 +484,13 @@ check and one more hour of the reviewer.
 
 - Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
 - The status reports each row’s omitted holes once. A mirrored counterbore that meets a shaft two degrees from square identifies the change of angle. A turn of 0.0005° and a separation of 0.0001 mm keep their measured digits.
+- A copy that lies partly over earlier drills and partly over material is a cut, measured against everything already cut together: a Mirror of a Linear Pattern of the deep-pocket row now cuts 10 of 12 holes (62682.333 mm3), where the drill beside a pocket wall was left out. Save's "Saved ..." stays on screen when a build reports after it, and the build's words follow it.
+
+**Circular Pattern asks for its axis**
+
+- Select the seed and press Circular Pattern. Click a round face or rim for its axis, click a straight edge to turn about its line, or choose X, Y or Z through the origin. Escape keeps the original selection. An axis selected with the seed, or the cylindrical support of a radial Hole, supplies its axis immediately.
+- Picking the seed’s own axis keeps the selection and asks for another axis. The axis question keeps the part under the pointer.
+- Properties names the face, rim or straight edge. Choose a world axis or Use Pick to change it in one undo step.
 
 **The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)
 

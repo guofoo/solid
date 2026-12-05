@@ -9,6 +9,7 @@ impl State {
         }
         let name = if self.plane_waiting() { "Plane" }
             else if self.end_face_target().is_some() { "Up to Face" }
+            else if self.circular_waiting() { "Circular Pattern" }
             else if self.mirror_waiting() { "Mirror" }
             else if let Some(ask) = &self.revolve_ask {
                 if ask.feature == Feature::RevolveCut { "Revolve Cut" } else { "Revolve" }

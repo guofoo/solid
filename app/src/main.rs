@@ -289,7 +289,7 @@ impl App {
                 self.status(cx, "Delete cancelled. Nothing was deleted");
                 return;
             }
-            if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
+            if key.key_code == KeyCode::Escape && self.s.pattern_waiting() {
                 self.end_visit(cx);
                 return;
             }

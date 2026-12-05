@@ -32,10 +32,10 @@ fn escape_cancels_a_question_at_its_origin_and_leaves_an_open_sketch_in_edit() {
                         app.plane_face(&mut cx, top_face(&f), true);
                         assert!(app.s.plane_waiting());
                     }
-                    Tool::Mirror => {
+                    Tool::Mirror | Tool::Circular => {
                         app.s.visit_for_row(f.body, false);
-                        let prompt = app.s.start_pattern(PatternTool::Mirror);
-                        assert!(app.s.mirror_waiting(), "{prompt}");
+                        let prompt = app.s.start_pattern(if tool == Tool::Mirror { PatternTool::Mirror } else { PatternTool::Circular });
+                        assert!(app.s.pattern_waiting(), "{prompt}");
                     }
                     _ => unreachable!(),
                 }
@@ -47,7 +47,7 @@ fn escape_cancels_a_question_at_its_origin_and_leaves_an_open_sketch_in_edit() {
             key(&mut cx, &mut app, KeyCode::Escape, false);
             assert!(app.s.visit.is_none());
             assert_eq!(app.s.editor.as_ref().map(|e| e.id), edit.then_some(sketch));
-            let name = if tool == Tool::RevolveCut { "Revolve Cut".to_owned() } else { format!("{tool:?}") };
+            let name = if tool == Tool::Circular { "Circular Pattern".into() } else if tool == Tool::RevolveCut { "Revolve Cut".to_owned() } else { format!("{tool:?}") };
             let cancelled = if tool == Tool::Hole { "Hole tool closed. Click a part or sketch to select it.".into() } else { format!("{name} cancelled") };
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), cancelled, "{tool:?}/editor={edit}");
             assert_eq!(app.s.selected_value(), selected);

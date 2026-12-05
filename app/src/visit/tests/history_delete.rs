@@ -81,6 +81,7 @@ fn walk(command: Command, joined: bool, redo: bool, last: End) -> Result<(), Str
     let before = (saved(&mut app), shown_selection(&cx, &app));
     app.command(&mut cx, command);
     if app.s.revolve_waiting() { app.revolve_axis_chosen(&mut cx, RevolveAxis::Vertical); }
+    if app.s.circular_waiting() { app.circular_chosen(&mut cx, solid_model::Axis::Y); }
     if app.s.mirror_waiting() { app.mirror_chosen(&mut cx, Some(solid_engine::Plane3::Yz)); }
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.pending_feature_name().is_some() || app.pending_plane.is_some() || app.pending_face_sketch.is_some() {

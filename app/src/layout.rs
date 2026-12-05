@@ -292,6 +292,16 @@ script_mod! {
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
                             draw_bg.color: #xf8f9fb
                             Heading{text: "Properties"}
+                            circular_choice := View{visible: false width: Fill height: Fit flow: Down spacing: 4
+                                circular_prompt := PropertyNote{}
+                                Row{
+                                    choose_circular_axis := ButtonOutline{text: "Axis ▾" a11y_name: "Choose pattern axis"}
+                                    axis_x := Button{text: "X axis"}
+                                    axis_y := Button{text: "Y axis"}
+                                    axis_z := Button{text: "Z axis"}
+                                }
+                                cancel_circular := Button{text: "Cancel Circular Pattern"}
+                            }
                             sketch_pick_task := View{
                                 visible: false width: Fill height: Fit flow: Down spacing: 4
                                 sketch_pick_help := PropertyNote{}

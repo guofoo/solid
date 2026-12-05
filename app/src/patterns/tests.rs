@@ -3,7 +3,15 @@ use crate::{apply_field, sketch_ui, tests::widget_tree_without_a_window, App, Co
 use solid_engine::{Built, Engine, MeshEngine};
 use solid_model::{CombineMode, Kind, Shape, ShapeKind};
 
-const TOOLS: [PatternTool; 3] = [PatternTool::Linear, PatternTool::Circular, PatternTool::Mirror];
+const TOOLS: [PatternTool; 3] = PatternTool::ALL;
+
+fn world_for_test(tool: PatternTool) -> Option<WorldPattern> {
+    match tool {
+        PatternTool::Mirror => Some(WorldPattern::Mirror(Plane3::Yz)),
+        PatternTool::Circular => Some(WorldPattern::Circular(Axis::Y)),
+        PatternTool::Linear => None,
+    }
+}
 
 fn evaluate(engine: &mut MeshEngine, job: Job) -> Built {
     Built {
@@ -14,7 +22,7 @@ fn evaluate(engine: &mut MeshEngine, job: Job) -> Built {
 
 fn create(s: &mut State, tool: PatternTool) -> (ItemId, String) {
     let mut engine = MeshEngine::new();
-    let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
+    let mut job = s.pattern_job(tool, world_for_test(tool)).unwrap();
     let revision = s.doc.revision();
     loop {
         assert_eq!(s.doc.revision(), revision, "only validation success may mutate the document");
@@ -78,7 +86,7 @@ fn each_command_requires_exactly_one_root_body_and_blocks_sketch_mode() {
     for (tool, name) in TOOLS.into_iter().zip(["Linear Pattern", "Circular Pattern", "Mirror"]) {
         for selection in [vec![], vec![a, b], vec![sketch], vec![input]] {
             s.set_input_rows(selection);
-            assert_eq!(s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap_err(), format!("For {name}, select a part of its own"));
+            assert_eq!(s.pattern_job(tool, world_for_test(tool)).unwrap_err(), format!("For {name}, select a part of its own"));
             assert_eq!(s.doc.revision(), rev);
             assert!(s.pending_pattern.is_none());
         }
@@ -187,7 +195,7 @@ fn failed_creation_returns_the_engine_error_without_changing_history_or_selectio
         let body = s.doc.combine(CombineMode::Intersect, &[first, second]).unwrap();
         s.set_input_rows(vec![body]);
         let rev = s.doc.revision();
-        let job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
+        let job = s.pattern_job(tool, world_for_test(tool)).unwrap();
         let reply = evaluate(&mut MeshEngine::new(), job);
         let error = reply.bodies[0].1.as_ref().unwrap_err();
         let Some(Progress::Status(message)) = s.advance_pattern(reply.clone().into()) else {
@@ -208,12 +216,12 @@ fn older_jobs_or_jobs_for_a_changed_document_or_selection_cannot_create_a_featur
     let b = s.doc.add(ShapeKind::Box);
     s.set_input_rows(vec![a]);
     let first = s.pattern_job(PatternTool::Linear, None).unwrap();
-    let second = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+    let second = s.pattern_job(PatternTool::Mirror, Some(WorldPattern::Mirror(Plane3::Yz))).unwrap();
     let mut engine = MeshEngine::new();
     assert!(s.advance_pattern(evaluate(&mut engine, first).into()).is_none());
     s.set_input_rows(vec![b]);
     assert!(s.advance_pattern(evaluate(&mut engine, second).into()).is_none());
-    let third = s.pattern_job(PatternTool::Circular, None).unwrap();
+    let third = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
     s.doc.set_position(b, [10., 0., 0.]);
     assert!(s.advance_pattern(evaluate(&mut engine, third).into()).is_none());
     assert_eq!(s.doc.items().len(), 2);
@@ -581,7 +589,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
         press(&mut cx, &mut app, button);
         let prompt = match label {
             "Linear Pattern" => "Pick the body or feature to copy and, optionally, a direction edge. Press Return or Apply.",
-            "Circular Pattern" => "Pick the body or feature to copy and, optionally, a straight edge or cylindrical axis. Press Return or Apply.",
+            "Circular Pattern" => "Pick the body or feature to copy. Press Return or Apply to choose its axis.",
             _ => "Pick the body or feature to mirror, then a plane or flat face. Press Return or Apply.",
         };
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), prompt);
@@ -599,6 +607,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     app.document_changed(&mut cx);
     for (button, label) in buttons {
         press(&mut cx, &mut app, button);
+        if label == "Circular Pattern" { press(&mut cx, &mut app, ids!(axis_y)); }
         if label == "Mirror" { press(&mut cx, &mut app, ids!(mirror_right)); }
         let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.pending_pattern.is_some() {
@@ -860,7 +869,7 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             // pattern has made nothing (review K of hole3, finding 2): it says so, and the part
             // keeps the Hole's body.
             let mut engine = MeshEngine::new();
-            let job = s.pattern_job(PatternTool::Circular, None).unwrap();
+            let job = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
             let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
@@ -939,7 +948,7 @@ fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_s
         s.set_input_rows(vec![row]);
         let (mirror, message) = if x != 0. {
             let mut engine = MeshEngine::new();
-            let job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+            let job = s.pattern_job(PatternTool::Mirror, Some(WorldPattern::Mirror(Plane3::Yz))).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
             assert!(message.contains("Tick Whole body"), "{message}");
@@ -1029,7 +1038,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         s.doc.set_hole_pick(hole, at);
         s.set_input_rows(vec![hole]);
         let mut engine = MeshEngine::new();
-        let job = s.pattern_job(PatternTool::Circular, None).unwrap();
+        let job = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
         let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
         let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
         let row = s.inputs().rows()[0];
@@ -1057,7 +1066,7 @@ fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plan
             doc.set_rotation(hole, rotation);
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
-            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole), Some(Plane3::Yz));
+            let choice = Creation::from_source(WorldPattern::Mirror(Plane3::Yz), doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole));
             assert!(matches!(choice, Creation::Mirror { plane: Plane3::Yz, whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
@@ -1172,9 +1181,18 @@ fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
 fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback() {
     for tool in [PatternTool::Mirror, PatternTool::Circular] {
         let mut s = State::default();
-        let stock = s.doc.add(ShapeKind::Box);
+        let circular = tool == PatternTool::Circular;
+        let stock = s.doc.add(if circular { ShapeKind::Cylinder } else { ShapeKind::Box });
+        if circular { s.doc.set_shape(stock, Shape::Cylinder { radius: 20., height: 20. }); }
         s.doc.set_position(stock, [0.; 3]);
-        let finish = s.doc.fillet(stock, 2., vec![[20., 0., 15.]]).unwrap();
+        // A whole cylinder is invariant about its rim. An eccentric bore makes
+        // the recovered body a real pattern seed: the rotated copies fill the bore.
+        let stock = if circular {
+            s.doc.hole(stock, 3., None, solid_engine::FacePick {
+                point: [8., 10., 0.], normal: [0., 1., 0.],
+            }).unwrap()
+        } else { stock };
+        let finish = s.doc.fillet(stock, 2., vec![if circular { [20., 10., 0.] } else { [20., 0., 15.] }]).unwrap();
         let upper = s
             .doc
             .hole(
@@ -1205,7 +1223,7 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
             let n = [1., 0., 0.];
             (p, n, Part::Face(stock_mesh.face_at(p, n).unwrap()))
         } else {
-            let p = [20., 0., 15.];
+            let p = [20., 10., 0.];
             (p, [0.; 3], Part::Edge(stock_mesh.edge_at(p).unwrap()))
         };
         s.pick_part(
@@ -1237,6 +1255,10 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
         assert!(result.omitted.contains(&finish));
         assert!(result.rows[&wrap].reason().is_none());
         let volume = result.rows[&wrap].mesh.as_ref().unwrap().volume;
+        if circular {
+            let full_cylinder = std::f64::consts::PI * 20_f64.powi(2) * 20.;
+            assert!((volume - full_cylinder).abs() < 0.001, "{volume}");
+        }
         assert!(s.doc.set_suppressed(finish, true));
         assert!(
             (volume
@@ -1409,7 +1431,7 @@ fn a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geomet
         assert!(!s.doc.default_whole_repeat(seed));
         s.set_input_rows(vec![seed]);
         let mut engine = MeshEngine::new();
-        let job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+        let job = s.pattern_job(PatternTool::Mirror, Some(WorldPattern::Mirror(Plane3::Yz))).unwrap();
         let Progress::Build(job) = s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() else { panic!("expected validation") };
         let Progress::Status(message) = s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() else { panic!("expected a mirror") };
         let id = s.inputs().rows()[0];
@@ -1501,7 +1523,7 @@ fn a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing() {
             &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
         s.set_input_rows(vec![rib]);
         let mut engine = MeshEngine::new();
-        let job = s.pattern_job(PatternTool::Mirror, Some(plane)).unwrap();
+        let job = s.pattern_job(PatternTool::Mirror, Some(WorldPattern::Mirror(plane))).unwrap();
         let Progress::Build(job) = s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() else { panic!("expected validation") };
         let Progress::Status(message) = s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() else { panic!("expected a mirror") };
         let mirror = s.inputs().rows()[0];
@@ -1612,7 +1634,7 @@ fn a_repeat_inserted_inside_a_part_leaves_no_preview_standing_for_its_body() {
         let (root, _) = s.doc.extrude_on_body(CombineMode::Union, cut, boss, 6.).unwrap();
         assert_eq!(s.doc.parent_of(cut), Some(root));
         s.set_input_rows(vec![cut]);
-        let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
+        let mut job = s.pattern_job(tool, world_for_test(tool)).unwrap();
         let id = loop {
             match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
                 Progress::Build(next) => job = next,
@@ -1645,7 +1667,7 @@ fn a_hole_with_a_fillet_after_it_is_repeated_where_it_stands_and_the_fillet_stay
         let filleted = engine.build(&s.doc.solid_of(fillet).unwrap()).unwrap();
         assert!(filleted.exact);
         s.set_input_rows(vec![hole]);
-        let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz))
+        let mut job = s.pattern_job(tool, world_for_test(tool))
             .unwrap_or_else(|e| panic!("{tool:?}: {e}"));
         let row = loop {
             match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
@@ -1678,7 +1700,7 @@ fn a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated() {
     assert!(s.doc.repeats_in_place(row) && s.doc.repeats_in_place(hole));
     s.set_input_rows(vec![row]);
     let mut engine = MeshEngine::new();
-    let mut job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+    let mut job = s.pattern_job(PatternTool::Mirror, Some(WorldPattern::Mirror(Plane3::Yz))).unwrap();
     let mirror = loop {
         match s.advance_pattern(evaluate(&mut engine, job).into()).unwrap() {
             Progress::Build(next) => job = next,
@@ -1705,13 +1727,14 @@ fn a_repeat_of_a_hole_with_a_feature_after_it_can_itself_be_repeated() {
 /// Review H, finding 2: a plate (100 x 10 x 60) with a boss (20 x 10 x 20) on it, a 4 mm
 /// through Hole at x 25, then a 2 mm Fillet and a 1 mm Chamfer. Returns the row to repeat, the
 /// part's last row, the bore of one hole and how many holes the row makes.
-fn plate_with_a_hole_and_features_after(s: &mut State, counterbore: bool, repeated: bool) -> (ItemId, ItemId, f64) {
+fn plate_with_a_hole_and_features_after(s: &mut State, counterbore: bool, repeated: bool, round_boss: bool) -> (ItemId, ItemId, f64) {
     use std::f64::consts::PI;
     let plate = s.doc.add(ShapeKind::Box);
     s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
     s.doc.set_position(plate, [0.; 3]);
-    let boss = s.doc.add(ShapeKind::Box);
-    s.doc.set_shape(boss, Shape::Box { width: 20., height: 10., depth: 20. });
+    let boss = s.doc.add(if round_boss { ShapeKind::Cylinder } else { ShapeKind::Box });
+    s.doc.set_shape(boss, if round_boss { Shape::Cylinder { radius: 10., height: 10. } }
+        else { Shape::Box { width: 20., height: 10., depth: 20. } });
     s.doc.set_position(boss, [0., 10., 0.]);
     let part = s.doc.combine(CombineMode::Union, &[plate, boss]).unwrap();
     let hole = s.doc.hole(part, 4., None, solid_engine::FacePick { point: [25., 5., 0.], normal: [0., 1., 0.] }).unwrap();
@@ -1730,7 +1753,8 @@ fn plate_with_a_hole_and_features_after(s: &mut State, counterbore: bool, repeat
     let last = s.doc.chamfer(fillet, 1., vec![[0., -5., -30.]]).unwrap();
     let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap();
     assert!(mesh.exact);
-    let hand = 64000. - bore - (1. - PI / 4.) * 4. * 100. - 100. * 0.5;
+    let stock = 60000. + if round_boss { 1000. * PI } else { 4000. };
+    let hand = stock - bore - (1. - PI / 4.) * 4. * 100. - 100. * 0.5;
     assert!((mesh.volume - hand).abs() < 1e-3, "{} against {hand}", mesh.volume);
     s.accept_body(last, Ok(mesh));
     (row, last, bore)
@@ -1767,12 +1791,12 @@ fn a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face() {
         ("linear along the plate's right top edge", false, false, 2.),
         ("linear, a counterbore", true, false, 2.),
         ("linear, a repeat of a repeat", false, true, 2.),
-        ("circular about the boss's corner edge", false, false, 1.),
+        ("circular about a round rim", false, false, 1.),
         ("mirror across the boss's left face", false, false, 1.),
         ("mirror across a plane's row", false, false, 1.),
     ] {
         let mut s = State::default();
-        let (row, last, bore) = plate_with_a_hole_and_features_after(&mut s, counterbore, repeated);
+        let (row, last, bore) = plate_with_a_hole_and_features_after(&mut s, counterbore, repeated, case.starts_with("circular"));
         let before = s.bodies[&last].mesh.volume;
         let after_row = s.doc.items().iter().find(|i| s.doc.inputs_of(i.id).first().is_some_and(|input| input.id == row)).unwrap().id;
         s.set_input_rows(vec![row]);
@@ -1782,18 +1806,18 @@ fn a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face() {
                 s.start_pattern(PatternTool::Linear)
             }
             c if c.starts_with("circular") => {
-                pick_on(&mut s, last, [10., 10., 10.], None);
-                s.start_configured_pattern(PatternTool::Circular, PatternStart { count: 2, step: Some(360.) })
+                pick_on(&mut s, last, [10., 15., 0.], None);
+                s.start_configured_pattern(PatternTool::Circular, PatternStart { count: 2, step: Some(360.) }, None)
             }
             c if c.ends_with("left face") => {
                 pick_on(&mut s, last, [-10., 10., 0.], Some([-1., 0., 0.]));
-                s.start_pattern_on(PatternTool::Mirror, None)
+                s.start_mirror_on(None)
             }
             _ => {
                 let plane = s.doc.add_reference_plane(
                     solid_model::ReferencePlane { support: solid_model::PlaneSupport::Base(solid_engine::Plane::Yz), offset: 0. }, vec![]).unwrap();
                 s.set_input_rows(vec![row, plane]);
-                s.start_pattern_on(PatternTool::Mirror, None)
+                s.start_mirror_on(None)
             }
         };
         if !case.ends_with("row") { assert_eq!(s.inputs().rows().len(), 2, "{case}: the part comes with the reference"); }
@@ -1810,7 +1834,7 @@ fn a_hole_with_features_after_it_repeats_along_a_picked_edge_axis_or_face() {
 #[test]
 fn every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference() {
     let mut s = State::default();
-    let (hole, last, _) = plate_with_a_hole_and_features_after(&mut s, false, false);
+    let (hole, last, _) = plate_with_a_hole_and_features_after(&mut s, false, false, false);
     let fillet = s.doc.inputs_of(last)[0].id;
     pick_on(&mut s, last, [50., 5., 0.], None);
     // The rows the document repeats where they stand (a Hole of each kind, an Extrude Cut and
@@ -1862,9 +1886,9 @@ fn the_status_counts_copies_of_the_row_not_holes() {
         let before = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap().volume;
         s.set_input_rows(vec![hole]);
         let started = match tool {
-            PatternTool::Mirror => s.start_pattern_on(PatternTool::Mirror, Some(Plane3::Yz)),
-            PatternTool::Linear => s.start_configured_pattern(tool, PatternStart { count, step: Some(30.) }),
-            PatternTool::Circular => s.start_configured_pattern(tool, PatternStart { count, step: Some(360.) }),
+            PatternTool::Mirror => s.start_mirror_on(Some(Plane3::Yz)),
+            PatternTool::Linear => s.start_configured_pattern(tool, PatternStart { count, step: Some(30.) }, None),
+            PatternTool::Circular => s.build_pattern(tool, world_for_test(tool), Some(PatternStart { count, step: Some(360.) }), None),
         };
         let message = finish_pattern(&mut s, started);
         assert!(message.contains(words), "{tool:?} {count}: {message}");
@@ -1899,3 +1923,5 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
     assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
 }
 mod source_timing;
+
+mod circular_axis;

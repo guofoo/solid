@@ -1,7 +1,7 @@
 use super::*;
 
 #[derive(Clone, Copy, Debug)]
-pub(in crate::visit::tests) enum From { Tool(Tool), End }
+pub(in crate::visit::tests) enum From { Tool(Tool), Question(Tool), End }
 
 pub(in crate::visit::tests) fn setup(from: From, open_tool: bool) -> (Cx, App, Vec<Target>) {
     let (mut cx, mut app, f) = crate::visit::tests::fixture();
@@ -21,11 +21,11 @@ pub(in crate::visit::tests) fn setup(from: From, open_tool: bool) -> (Cx, App, V
                 assert_eq!(app.s.inputs().parts(), [hit]);
             }
         }
-        From::Tool(tool) => {
+        From::Tool(tool) | From::Question(tool) => {
             select_control(&mut cx, &mut app, &f, controls(tool)[0]);
             if open_tool {
                 open(&mut cx, &mut app, tool);
-                if stages(tool).contains(&Stage::FirstPick) {
+                if !matches!(from, From::Question(_)) && stages(tool).contains(&Stage::FirstPick) {
                     reach(&mut cx, &mut app, &f, tool, Stage::FirstPick);
                 } else {
                     reach(&mut cx, &mut app, &f, tool, Stage::Question);

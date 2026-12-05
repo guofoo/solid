@@ -468,6 +468,7 @@ shift_click_row "Cylinder 2"
 press Cut
 expect "flange tree" "Part 1, >Cylinder 1, >Cut 1, >>Cylinder 2" tree
 press "Circular Pattern"
+press "Y axis"
 expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top

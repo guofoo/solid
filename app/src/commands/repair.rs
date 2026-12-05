@@ -2,7 +2,7 @@ use super::*;
 use solid_model::Kind;
 use solid_viewport::Part;
 
-enum Reference { Face, NamedFace, Cylinder, Edges, Openings, PlaneFaces }
+enum Reference { CircularAxis, Face, NamedFace, Cylinder, Edges, Openings, PlaneFaces }
 
 impl Reference {
     fn plane(plane: &solid_model::ReferencePlane) -> Self {
@@ -17,6 +17,7 @@ impl Reference {
 
     fn target(&self) -> &'static str {
         match self {
+            Self::CircularAxis => "a round face, a round edge or a straight edge for the pattern axis",
             Self::Face => "the new flat face", Self::NamedFace => "the new named flat face",
             Self::Cylinder => "the new cylindrical face", Self::Edges => "the new edges",
             Self::Openings => "the new opening faces", Self::PlaneFaces => "the replacement parallel faces",
@@ -43,6 +44,10 @@ impl State {
         }
         if features::sketch(&self.doc, id).is_some() {
             return Some(if item.is_fixed_face_sketch() { Reference::NamedFace } else { Reference::Face });
+        }
+        if (self.rollback.is_none() || self.rollback_body() == Some(id)) && matches!(item.kind, Kind::Pattern {
+            pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. }) {
+            return Some(Reference::CircularAxis);
         }
         self.repairable(id)?;
         Some(match item.kind {
@@ -126,6 +131,26 @@ impl App {
 
     pub(super) fn repair_click(&mut self, cx: &mut Cx, id: ItemId, hit: PickedPart, additive: bool) {
         let Some(reference) = self.s.repair_reference(id) else { return };
+        if matches!(reference, Reference::CircularAxis) {
+            let result = self.s.bodies.get(&hit.body).filter(|b| b.current && self.s.repair_input() == Some(hit.body))
+                .ok_or_else(|| reference.instruction(false)).and_then(|b| {
+                    let seed = self.s.doc.item(hit.body).ok_or("The seed is gone")?;
+                    let whole = self.s.doc.item(id).and_then(|i| i.kind.whole_body()).unwrap_or(true);
+                    b.mesh.check_seed_axis(&seed.name, patterns::circular_seed_faces(seed, whole), hit.mesh_hit().part)?;
+                    b.mesh.pattern_axis_name(hit.mesh_hit())
+                });
+            match result {
+                Ok(name) => {
+                    let straight = matches!(hit.part, Part::Edge(i) if self.s.bodies[&hit.body].mesh.straight_edge(i as usize).is_some());
+                    let words = format!("{} {}", if straight { "About" } else { "Axis of" }, self.s.doc.pick_description(&name));
+                    self.s.doc.set_pattern_axis_pick(id, name);
+                    self.complete_visit(cx);
+                    self.status(cx, &words);
+                }
+                Err(reason) => self.status(cx, &reason),
+            }
+            return;
+        }
         let right_kind = matches!((&reference, hit.part), (Reference::Edges, Part::Edge(_))) ||
             !matches!(reference, Reference::Edges) && matches!(hit.part, Part::Face(_));
         if !right_kind || self.s.repair_view.is_some() && self.s.repair_input().is_some() && !self.s.repair_inputs().contains(&hit.body) {
