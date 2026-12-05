@@ -1,0 +1,112 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 5,
+  "items": [
+    {
+      "id": 1,
+      "name": "Feature 1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "box",
+        "width": 40,
+        "height": 30,
+        "depth": 40
+      }
+    },
+    {
+      "id": 2,
+      "name": "Feature 2",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "cylinder",
+        "radius": 4,
+        "height": 80
+      }
+    },
+    {
+      "id": 3,
+      "name": "Feature 3",
+      "position": [
+        0,
+        0,
+        1e-05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "cylinder",
+        "radius": 3,
+        "height": 80
+      }
+    },
+    {
+      "id": 4,
+      "name": "Feature 4",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "combine": {
+        "mode": "cut",
+        "inputs": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  ]
+}

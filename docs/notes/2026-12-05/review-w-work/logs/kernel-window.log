@@ -1,0 +1,111 @@
+   Compiling makepad-thread-local v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/thread_local)
+   Compiling makepad-git-oid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/git_oid)
+   Compiling makepad-zune-jpeg v0.5.15 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/zune/zune-jpeg)
+   Compiling makepad-byteorder-lite v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/byteorder-lite)
+   Compiling weezl v0.1.12 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/gif/weezl)
+   Compiling makepad-mp4-index v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/mp4_index)
+   Compiling makepad-filesystem-watcher v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/filesystem_watcher)
+   Compiling relax-api-phase v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/relax_api/phase)
+   Compiling makepad-platform v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/platform)
+   Compiling makepad-live-reload-core v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/live_reload_core)
+   Compiling relax-api v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/relax_api)
+   Compiling makepad-platform-video v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/platform/video)
+   Compiling makepad-gif v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/gif)
+   Compiling makepad-webp v0.2.4 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/webp)
+   Compiling makepad-prof-stream v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/prof_stream)
+   Compiling makepad-script-std v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/platform/script/std)
+   Compiling makepad-script-census v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/platform/script/census)
+   Compiling makepad-zune-bmp v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/zune/zune-bmp)
+   Compiling makepad-studio-protocol v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/platform/studio)
+   Compiling makepad-tsdf v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/tsdf)
+   Compiling makepad-zune-qoi v0.5.2 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/zune/zune-qoi)
+   Compiling makepad-tween v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/tween)
+   Compiling makepad-futures v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/futures)
+   Compiling makepad-alloc-epoch v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/alloc_epoch)
+   Compiling foldhash v0.2.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/vulkan/foldhash)
+   Compiling makepad-web-manifest v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/web_manifest)
+   Compiling makepad-stack v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/stack)
+   Compiling makepad-alloc-guard v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/alloc_guard)
+   Compiling makepad-image-decode v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/image_decode)
+   Compiling makepad-live-id v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/live_id)
+   Compiling makepad-svg v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/svg)
+   Compiling makepad-derive-widget-impl v1.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/widgets/derive_widget_impl)
+   Compiling unicode-bidi v0.3.18 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/unicode/unicode-bidi)
+   Compiling unicode-segmentation v1.12.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/unicode/unicode-segmentation)
+   Compiling makepad-derive-widget v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/widgets/derive_widget)
+   Compiling makepad-app-icons v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/libs/app_icons)
+warning: unused variable: `measured`
+   --> crates/engine/src/exact.rs:243:13
+    |
+243 |         let measured = worker.read_body_cancellable(steps.clone(), Some(stop), |k, b| {
+    |             ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_measured`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `checked` is never used
+   --> crates/engine/src/digits.rs:220:19
+    |
+215 | impl Written {
+    | ------------ associated function in this implementation
+...
+220 |     pub(crate) fn checked(m: &crate::Measured, mesh: &Mesh) -> Option<Written> {
+    |                   ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/app)
+   Compiling makepad-draw v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/draw)
+   Compiling makepad-widgets-core v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/widgets/core)
+   Compiling makepad-widgets-data v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/widgets/families/data)
+   Compiling makepad-widgets v2.0.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mp/makepad/widgets)
+   Compiling solid-viewport v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/viewport)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid") generated 1 warning
+warning: `solid` (bin "solid" test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 42s
+     Running unittests src/main.rs (target/release/build/solid/1127005195937fd5/out/solid-1127005195937fd5)
+
+running 1 test
+the reviewer's block with bores of 32 (it wrote 1364825.883): writes 1364825.9 for 1364825.880697 (160 x 80 x 120 mm, volume 1364825.9 mm3)
+
+thread 'mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit' (12752792) panicked at app/src/mass_properties.rs:735:9:
+the reviewer's block with bores of 32 (it wrote 1364825.883): writes to 0.1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... FAILED
+
+failures:
+
+failures:
+    mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 874 filtered out; finished in 0.45s
+
+error: test failed, to rerun pass `-p solid --bin solid`
+     Running tests/sketch_latency.rs (target/release/build/solid/5c1909fe1d81c7d3/out/sketch_latency-5c1909fe1d81c7d3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/sketch_parity.rs (target/release/build/solid/61b1494946c4e62a/out/sketch_parity-61b1494946c4e62a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/step_exchange.rs (target/release/build/solid/49c054f31ff108bd/out/step_exchange-49c054f31ff108bd)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `-p solid --bin solid`

@@ -1,0 +1,5 @@
+K E intersection by elliptic and slicing 1.5868678474541662 1.5549685462425291 250.0644120966149 250.06441209661563
+SWITCH 0 Control box volume 1000 mm3
+SWITCH 1 Feature 4 volume 0 mm3
+SWITCH 2 Control box volume 1000 mm3
+quit/pgrep 42573 0

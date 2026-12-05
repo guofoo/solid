@@ -1,0 +1,2 @@
+use solid_model::Document;
+fn main(){let args:Vec<_>=std::env::args().collect();let doc=Document::open(std::path::Path::new(&args[1])).unwrap(); let id=args[2].parse().unwrap();println!("sketch miss {}\n{:#?}",doc.sketch_miss(id),doc.solid_of(id).unwrap());}

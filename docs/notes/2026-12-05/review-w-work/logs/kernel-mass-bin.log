@@ -1,0 +1,71 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/engine)
+warning: unused variable: `measured`
+   --> crates/engine/src/exact.rs:243:13
+    |
+243 |         let measured = worker.read_body_cancellable(steps.clone(), Some(stop), |k, b| {
+    |             ^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_measured`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `checked` is never used
+   --> crates/engine/src/digits.rs:220:19
+    |
+215 | impl Written {
+    | ------------ associated function in this implementation
+...
+220 |     pub(crate) fn checked(m: &crate::Measured, mesh: &Mesh) -> Option<Written> {
+    |                   ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/model)
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/app)
+warning: function `loose_curves` is never used
+  --> app/src/features.rs:78:8
+   |
+78 | pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+   |        ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `solid` (bin "solid" test) generated 1 warning
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.13s
+     Running unittests src/main.rs (target/release/build/solid/1127005195937fd5/out/solid-1127005195937fd5)
+
+running 18 tests
+test mass_properties::a_feature_inside_a_part_takes_its_mass_area_and_centre_from_the_body_its_volume_is_read_from ... ok
+test mass_properties::a_settled_approximate_body_names_the_obstacle_on_its_measure_block ... ok
+test mass_properties::a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done ... ok
+test mass_properties::cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status ... ok
+test mass_properties::every_number_of_a_body_of_triangles_says_about_and_all_come_from_one_body ... ok
+test mass_properties::fallback_primitive_properties_label_triangle_estimates ... ok
+test mass_properties::measured_volume_and_density_give_grams_and_then_kilograms ... ok
+test mass_properties::an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason ... ok
+test mass_properties::tests::a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line ... ok
+test mass_properties::a_build_status_or_long_mass_readout_cannot_move_the_position_field ... ok
+test mass_properties::tests::rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line ... ok
+test mass_properties::tests::selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement ... ok
+test mass_properties::the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives ... ok
+test mass_properties::a_combination_shows_which_density_its_mass_uses_in_both_orders ... ok
+test mass_properties::tests::the_mass_note_is_hidden_until_the_current_body_mesh_is_ready ... ok
+test mass_properties::the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_axis_on_small_ones ... ok
+test mass_properties::tests::the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them ... ok
+test mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit ... FAILED
+
+failures:
+
+---- mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit stdout ----
+the reviewer's block with bores of 32 (it wrote 1364825.883): writes 1364825.9 for 1364825.880697 (160 x 80 x 120 mm, volume 1364825.9 mm3)
+
+thread 'mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit' (14636677) panicked at app/src/mass_properties.rs:735:9:
+the reviewer's block with bores of 32 (it wrote 1364825.883): writes to 0.1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    mass_properties::the_volume_the_window_writes_is_true_to_its_last_digit
+
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 857 filtered out; finished in 0.98s
+
+error: test failed, to rerun pass `-p solid --bin solid`

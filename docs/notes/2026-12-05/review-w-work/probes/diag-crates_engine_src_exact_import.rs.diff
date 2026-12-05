@@ -1,0 +1,10 @@
+--- HEAD/crates/engine/src/exact/import.rs
++++ diag/crates/engine/src/exact/import.rs
+@@ -166,6 +166,7 @@
+         );
+     }
+     let (mut body, (volume, area)) = topology::build(k, &g, id, true)?;
++    eprintln!("SOURCE_FLUX id={id} volume={volume:.15} area={area:.15}");
+     if frame != Frame::IDENTITY {
+         let xyz = |v: makepad_csg_brep::math::Vec3| [v.x, v.y, v.z];
+         makepad_csg_brep_model::ops::place_frame(

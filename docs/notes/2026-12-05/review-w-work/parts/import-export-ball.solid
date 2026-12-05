@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 24,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "replay-ball",
+      "imported_step": "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Solid exact bodies'),'2;1');\nFILE_NAME('','1970-01-01T00:00:00Z',(''),(''),'Solid','Solid','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n#1=CARTESIAN_POINT('',(0.,0.,0.));\n#2=DIRECTION('',(0.,0.,1.));\n#3=DIRECTION('',(1.,0.,0.));\n#4=AXIS2_PLACEMENT_3D('',#1,#2,#3);\n#5=SPHERICAL_SURFACE('',#4,10.);\n#6=CARTESIAN_POINT('',(-0.0000000000000018369701987210296,0.,-10.));\n#7=VERTEX_POINT('',#6);\n#8=CARTESIAN_POINT('',(0.000000000000003061616997868383,0.,10.));\n#9=VERTEX_POINT('',#8);\n#10=CARTESIAN_POINT('',(0.,0.,0.));\n#11=DIRECTION('',(0.,-1.,0.));\n#12=DIRECTION('',(1.,0.,0.));\n#13=AXIS2_PLACEMENT_3D('',#10,#11,#12);\n#14=CIRCLE('',#13,10.);\n#15=EDGE_CURVE('',#7,#9,#14,.T.);\n#16=ORIENTED_EDGE('',*,*,#15,.T.);\n#17=ORIENTED_EDGE('',*,*,#15,.F.);\n#18=EDGE_LOOP('',(#16,#17));\n#19=FACE_OUTER_BOUND('',#18,.F.);\n#20=ADVANCED_FACE('',(#19),#5,.T.);\n#21=CLOSED_SHELL('',(#20));\n#22=MANIFOLD_SOLID_BREP('replay-ball',#21);\n#23=(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.));\n#24=(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.));\n#25=(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT());\n#26=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.00001),#23,'distance_accuracy_value','');\n#27=(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#26)) GLOBAL_UNIT_ASSIGNED_CONTEXT((#23,#24,#25)) REPRESENTATION_CONTEXT('','3D'));\n#28=APPLICATION_CONTEXT('automotive design');\n#29=APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#28);\n#30=PRODUCT_CONTEXT('',#28,'mechanical');\n#31=PRODUCT('Solid','Solid','',(#30));\n#32=PRODUCT_DEFINITION_FORMATION('','',#31);\n#33=PRODUCT_DEFINITION_CONTEXT('part definition',#28,'design');\n#34=PRODUCT_DEFINITION('design','',#32,#33);\n#35=PRODUCT_DEFINITION_SHAPE('','',#34);\n#36=CARTESIAN_POINT('',(0.,0.,0.));\n#37=DIRECTION('',(0.,0.,1.));\n#38=DIRECTION('',(1.,0.,0.));\n#39=AXIS2_PLACEMENT_3D('',#36,#37,#38);\n#40=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#39,#22),#27);\n#41=SHAPE_DEFINITION_REPRESENTATION(#35,#40);\nENDSEC;\nEND-ISO-10303-21;\n",
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

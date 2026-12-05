@@ -1,0 +1,12 @@
+knob-hole-timeout Hole 1 (M4 tapped) ['#294 static_text "checking exact geometry: the exact body is still being built" 69,564 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,703 217x38', '#180 static_text "39.55 x 24 x 39.55 mm, volume 21954.235 mm3" 1083,593 217x38 | #185 static_text "area 5722.127 mm2, centre (0.031, 13.502, 0)" 1083,661 217x38']
+CPU at final knob-hole-timeout 1:22.41
+quit/pgrep 89310 0
+knob2 Circular Pattern 1 ['#294 static_text "checking exact geometry: the exact body is still being built" 69,594 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,652 217x38', '#180 static_text "39.55 x 24 x 39.55 mm, volume 22036.266 mm3" 1083,542 217x38 | #185 static_text "area 5639.191 mm2, centre (0.002, 13.463, 0)" 1083,610 217x38']
+CPU at final knob2 0:27.42
+quit/pgrep 5930 0
+cover Mirror 2 ['#2a0 static_text "checking exact geometry: the exact body is still being built" 69,624 158x57 | #18a static_text "checking exact geometry: the exact body is still being built" 1083,556 217x38', '#180 static_text "180 x 9 x 90 mm, volume 90936.68 mm3" 1083,446 217x38 | #185 static_text "area 38887.538 mm2, centre (-1.425, 3.151, 0)" 1083,514 217x38']
+CPU at final cover 0:28.77
+quit/pgrep 15620 0
+cover-fresh-hole-timeout Mirror 2 ['#2a0 static_text "checking exact geometry: the exact body is still being built" 69,654 158x57', '#180 static_text "150 x 7 x 90 mm, volume 50774.978 mm3" 1083,446 217x38 | #185 static_text "area 30627.98 mm2, centre (-1.918, 2.187, 0)" 1083,514 217x38']
+CPU at final cover-fresh-hole-timeout 1:09.16
+quit/pgrep 25795 0

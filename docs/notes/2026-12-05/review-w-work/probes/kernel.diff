@@ -1,0 +1,11 @@
+--- /Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine/src/exact.rs	2026-12-05 02:18:34
++++ /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/engine/src/exact.rs	2026-12-05 02:27:00
+@@ -592,7 +592,7 @@
+         mesh.area = area;
+         mesh.centre = centre;
+         mesh.unresolved = crate::digits::unresolved_drills(solid, mesh.size());
+-        mesh.measured = measured.as_ref().and_then(|m| crate::digits::Written::checked(m, &mesh));
++        mesh.measured = None;
+         let mesh = Arc::new(mesh);
+         self.meshes.insert(key, (mesh.clone(), batch));
+         PhaseTrace::mark(&mut trace, "names");

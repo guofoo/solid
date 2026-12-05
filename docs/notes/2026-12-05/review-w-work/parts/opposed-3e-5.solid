@@ -1,0 +1,110 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "Feature 1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "shape": {
+        "type": "box",
+        "width": 30,
+        "height": 200,
+        "depth": 30
+      }
+    },
+    {
+      "id": 2,
+      "name": "Feature 2",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "hole": {
+        "source": 1,
+        "diameter": 10,
+        "depth": null,
+        "at": {
+          "point": [
+            0,
+            100,
+            0
+          ],
+          "normal": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "suppressed": false
+    },
+    {
+      "id": 3,
+      "name": "Feature 3",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": [
+        204,
+        176,
+        136
+      ],
+      "visible": true,
+      "hole": {
+        "source": 2,
+        "diameter": 10,
+        "depth": null,
+        "at": {
+          "point": [
+            3e-05,
+            -100,
+            0
+          ],
+          "normal": [
+            0,
+            -1,
+            0
+          ]
+        }
+      },
+      "suppressed": false
+    }
+  ]
+}
