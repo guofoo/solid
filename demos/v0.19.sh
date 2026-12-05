@@ -343,7 +343,7 @@ with opened(plate, 'slanted') as w:
     w.click(*top_pixel(w.canvas(), 0, 15))
     w.expect('Picked: 1 edge')
     w.press('Linear Pattern')
-    w.expect('button "Linear Pattern 1"')
+    w.expect('button "Linear Pattern 1 (3 of 3 cut)"')
     w.expect('static_text "Direction"')
     w.field(1, 'Edge')
     w.enter(2, '30/2')
@@ -377,7 +377,7 @@ with opened(plate, 'slanted') as w:
     w.enter(path_field, '-40,-25; 40,19; 40,30; -40,30; -40,-25')
     w.expect('Updated outline')
     w.press('Finish Sketch')
-    w.press('Linear Pattern 1')
+    w.press('Linear Pattern 1 (4 of 4 cut)')
     check_row(44, 'row-after')
     w.press('Save')
     w.expect('Saved ')
@@ -386,7 +386,7 @@ with opened(plate, 'slanted') as w:
     assert row['pattern']['type'] == 'linear_edge' and row['pick_names'], row
     assert 'axis' not in row['pattern']
     print('ok   four bores, with changed positions on the frame after editing their named edge', flush=True)
-    w.press('Linear Pattern 1')
+    w.press('Linear Pattern 1 (4 of 4 cut)')
     w.enter(1, 'X')
     w.field(1, 'X')
     w.expect('static_text "Axis"')

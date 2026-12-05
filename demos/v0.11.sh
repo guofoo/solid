@@ -316,10 +316,13 @@ expect_status "Created Hole 1"
 expect_volume_near 23843 1
 frame drilled
 press "Linear Pattern"
-expect_status "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part"
+row_status() {
+    case "$(status_text)" in "Linear Pattern 1:"*"3 of 3 holes cut") return 0 ;; *) return 1 ;; esac
+}
+retry row_status || fail "the status did not count all three holes in Linear Pattern 1"
 enter_field 2 14
 enter_field 3 4
-expect "the row tree" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1" tree
+expect "the row tree" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (4 of 4 cut)" tree
 expect_volume_near 23372 2
 frame four
 enter_field 3 5
@@ -338,7 +341,7 @@ expect_status "Centre outside the face. Edit the other coordinate or press Escap
 key Escape
 expect_status "Hole position edit cancelled"
 expect "unchanged hole coordinates" "-30|7" hole_xy
-press "Linear Pattern 1"
+press "Linear Pattern 1 (5 of 5 cut)"
 expect_volume_near 23215 2
 press Save
 retry test -s "$OUT/plate.solid" || fail "plate was not saved"

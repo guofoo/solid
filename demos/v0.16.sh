@@ -107,7 +107,7 @@ with opened(plate) as w:
     w.press('Union 1'); w.field(3,'0','-8')
     w.see('Mirror 1 failed and is left out. Every other feature of Part 1 is built')
     w.press('Shell 1')
-    tree=w.see('button "Mirror 1 (failed)"')
+    tree=w.see('button "Mirror 1 (failed, 1 of 2 cut)"')
     assert '(waiting' not in tree and all(f'button "{name}"' in tree for name in ['Hole 1','Fillet 1','Chamfer 1','Fillet 2','Shell 1'])
     w.volume(19685.304,.002)
     w.frame('01-mirror-failed-rest-built')

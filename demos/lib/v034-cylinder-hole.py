@@ -197,7 +197,7 @@ with opened(hub, 'hub') as w:
     w.expect('Saved '+str(hub))
     print(f'ok  4 drilled into the keyway, removed {to_slot:.6f} mm³', flush=True)
     w.press('Circular Pattern')
-    selected(w, 'Circular Pattern 1')
+    selected(w, 'Circular Pattern 1 (4 of 4 cut)', 'Circular Pattern 1')
     w.field(3, '4')
     exact_volume(w, raised-to_slot-3*to_bore, HUB)
     w.press('Section')
