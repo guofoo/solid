@@ -467,3 +467,44 @@ impl State {
 
 #[cfg(test)]
 mod tests;
+
+impl SolidViewport {
+    /// Replaces the displayed sketches, retaining buffers for unchanged geometry Arcs.
+    pub fn set_sketches(&mut self, cx: &mut Cx, sketches: Vec<SceneSketch>) {
+        self.state.set_sketches(cx, sketches);
+        self.area.redraw(cx);
+    }
+
+    /// Enables primary drags of snap points while editing a sketch.
+    pub fn set_point_dragging(&mut self, cx: &mut Cx, on: bool) {
+        self.state.point_dragging = on;
+        if !on && matches!(self.state.drag, Drag::SketchPoint { .. }) {
+            self.state.drag = Drag::None;
+            cx.widget_action(self.uid, ViewportAction::SketchDragEnd);
+        }
+    }
+
+    /// Faces the plane and frames the bodies and edited sketch. Starts with no snap points.
+    pub fn enter_sketch(&mut self, cx: &mut Cx, plane: SketchPlane) {
+        self.state.enter_sketch(plane);
+        self.area.redraw(cx);
+    }
+
+    /// Supplies point targets in the current plane's (u, v) coordinates, in millimetres.
+    pub fn set_snap_points(&mut self, cx: &mut Cx, points: Vec<[f64; 2]>) {
+        if let Some(mode) = &mut self.state.sketch {
+            mode.points = points;
+            self.area.redraw(cx);
+        }
+    }
+
+    /// Restores the camera saved when sketching began and drops the plane's snap targets.
+    pub fn leave_sketch(&mut self, cx: &mut Cx) {
+        self.state.leave_sketch();
+        self.area.redraw(cx);
+    }
+
+    pub fn in_sketch(&self) -> bool {
+        self.state.sketch.is_some()
+    }
+}
