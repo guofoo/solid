@@ -310,7 +310,7 @@ impl Repeat {
         let points = if previous.points.is_empty() {
             (0..entries.len()).map(|i| (entries.len()>1).then_some(i as u32+1)).collect()
         } else { previous.points };
-        let layout = crate::HoleLayout { slots, originals, round_seeds: round_seeds.repeat(copies), points: points.repeat(copies), supports: supports.repeat(copies), ..Default::default() };
+        let layout = crate::HoleLayout { slots, originals, sketch_points: previous.sketch_points, round_seeds: round_seeds.repeat(copies), points: points.repeat(copies), supports: supports.repeat(copies), ..Default::default() };
         Some(Solid::Holes { layout, solid: Box::new(self.place(solid)), shape, diameter, depth, seed: seed.map(place), picks, ends })
     }
 }

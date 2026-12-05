@@ -14,6 +14,8 @@ pub struct HoleLayout {
     pub(crate) slots: Vec<u32>,
     /// False for every moved drill, even when a later row keeps its seed position.
     pub(crate) originals: Vec<bool>,
+    /// The drill locations were authored as sketch points, including a single unnamed point.
+    pub(crate) sketch_points: bool,
     /// Sketch point id when the original seed has several drills.
     pub(crate) points: Vec<Option<u32>>,
     /// The original curved-face seat for each nominal drill, in stock coordinates.
@@ -291,6 +293,7 @@ pub(crate) enum Landing<'a> {
     /// A counterbore or countersink whose axis is not on a face at the seed's level: how much
     /// of its seat is on the face at that level, as measured (`seat_on_face`).
     Seat(SeatOn),
+    InsideRound(f64),
 
     /// Up to Next: it drills material and reaches no void to stop in.
     NoGap,
@@ -312,6 +315,7 @@ pub(crate) enum Landing<'a> {
 /// The words for an entry left out, from what was measured of it: the one place a copy's
 /// reason is chosen. They follow "The copy ... " (or "Hole copy N, ").
 pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
+    let mm = |value: f64| format!("{value:.9}").trim_end_matches('0').trim_end_matches('.').to_owned();
     match landing {
         Landing::PointOffPart => (LeftOutKind::OffPart, "lands off the part and removes nothing: move the sketch point onto the part".into()),
         Landing::Close { distance, previous } => {
@@ -343,10 +347,18 @@ pub(crate) fn words(landing: Landing) -> (LeftOutKind, String) {
             "would have a seat that is not whole: part of its counterbore or countersink is on the face at the seed's level and part is over an opening, a lower face or past the part's edge: it is left out".into()),
         Landing::Seat(SeatOn::Whole) => (LeftOutKind::NoSeat,
             "has its whole seat on the face at the seed's level, but its axis is over an opening, where a counterbore or countersink is not drilled: it is left out (a known limit)".into()),
-        Landing::Seat(SeatOn::DifferentEntry) => (LeftOutKind::NoSeat,
-            "meets the round face off the line the seed sits on: it is left out".into()),
+        Landing::Seat(SeatOn::OffLine(distance)) => (LeftOutKind::NoSeat,
+            format!("meets the round face {} mm off the seed's line: it is left out", mm(distance))),
+        Landing::Seat(SeatOn::OtherRadius { seed, copy }) => (LeftOutKind::NoSeat,
+            format!("meets the cone at radius {} mm (seed radius {} mm): it is left out", mm(copy), mm(seed))),
+        Landing::InsideRound(depth) => (LeftOutKind::InMaterial,
+            format!("begins inside the part, {} mm below the round face along its axis: it is left out", mm(depth))),
+        Landing::Seat(SeatOn::RoundLevel(distance)) => (LeftOutKind::NoSeat,
+            format!("begins {} mm {} the round face along its axis: it is left out", mm(distance.abs()), if distance < 0. { "above" } else { "below" })),
+        Landing::Seat(SeatOn::OtherAngle) => (LeftOutKind::NoSeat,
+            "meets the round face at a different angle from the seed: it is left out".into()),
         Landing::Seat(SeatOn::RoundEdge) => (LeftOutKind::NoSeat,
-            "would have a seat that is not whole on the round face: its ring crosses the edge of that face".into()),
+            "would have a seat that is not whole on the round face: its ring crosses the edge of that face: it is left out".into()),
         Landing::Seat(SeatOn::MissingRoundFace) => (LeftOutKind::NoSeat,
             "has no matching round face under its seat: it is left out".into()),
         Landing::Seat(SeatOn::Unverified) => (LeftOutKind::NoSeat,
@@ -379,10 +391,14 @@ pub fn coinciding_words(with: &str, measured: bool) -> String {
 }
 
 /// How much of a seat is on a face at the seed's level, measured.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum SeatOn {
     Unverified,
-    DifferentEntry,
+    OffLine(f64),
+    OtherRadius { seed: f64, copy: f64 },
+    /// Signed distance from the entry to the outward crossing along the drill normal.
+    RoundLevel(f64),
+    OtherAngle,
     RoundEdge,
     MissingRoundFace,
     Nothing,

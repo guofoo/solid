@@ -1290,42 +1290,52 @@ fn three_overlapping_drills_retain_the_volumes_of_their_exposed_arcs() {
 
 #[test]
 fn the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat() {
+    let mut table = Table::default();
+    close_seat_volumes(&mut table);
+    table.finish(9);
+}
+
+fn close_seat_volumes(table: &mut Table) {
     for seat in [Seat::Simple, Seat::Counterbore, Seat::Countersink] {
         for spacing in [0.000001, 0.0001, 0.0003] {
-            let mut d = Document::new();
-            let stock = add_box(&mut d, [80., 12., 40.], [0.; 3]);
-            let mut e = MeshEngine::new();
-            let seed = station_seed(&mut d, &mut e, stock, Seed::Legacy, &[0.], seat, Depth::Blind);
-            let pattern = d.pattern(seed, linear(spacing, 2)).unwrap();
-            let history = d.build_history(pattern, &mut e, &|| false).unwrap();
-            let row = &history.rows[&pattern];
-            if spacing < 0.00015 {
-                let mesh = row.mesh.as_ref().unwrap();
-                let count = mesh.hole_counts.iter().find(|c| c.owner == pattern).unwrap();
-                let left = &mesh.left_out;
-                assert_eq!((count.cut, count.of), (1, 2));
-                assert!(left[0].reason.contains("closer than two bores can be told apart"));
-                assert!(!left[0].reason.contains("removes nothing more"));
-            } else {
-                assert!(row.failure.is_none(), "{seat:?}: {:?}", row.reason());
-                let m = row.mesh.as_ref().unwrap();
-                assert_eq!(count(m, pattern), (2, 2));
-                // The first-order swept strip is the integral of the diameter
-                // through the shaft and its seat. The omitted cubic term is
-                // below 1e-11 mm³ at the largest separation in this test.
-                let per_mm = match seat {
-                    Seat::Counterbore => 2. * 8. + 3. * 3.,
-                    Seat::Countersink => 2.5 * 5.5 + 2.5 * 3.,
-                    _ => 5. * 3.,
-                };
-                let hand = 38400. - (5. * PI * 2.25 + seat.extra()) - spacing * per_mm;
-                eprintln!(
-                    "seat {seat:?} {spacing}: {:?} {} vs {hand}",
-                    m.approximation_reason(),
-                    m.volume
-                );
-                assert!((m.volume - hand).abs() < 0.0005);
-            }
+            table.cell(format!("seat volume {seat:?} {spacing}"), || {
+                let mut d = Document::new();
+                let stock = add_box(&mut d, [80., 12., 40.], [0.; 3]);
+                let mut e = MeshEngine::new();
+                let seed = station_seed(&mut d, &mut e, stock, Seed::Legacy, &[0.], seat, Depth::Blind);
+                let pattern = d.pattern(seed, linear(spacing, 2)).unwrap();
+                let history = d.build_history(pattern, &mut e, &|| false).unwrap();
+                let row = &history.rows[&pattern];
+                if spacing < 0.00015 {
+                    let mesh = row.mesh.as_ref().unwrap();
+                    let hand = 38400. - (5. * PI * 2.25 + seat.extra());
+                    assert!((mesh.volume - hand).abs() < 0.0005, "{} vs {hand}", mesh.volume);
+                    let count = mesh.hole_counts.iter().find(|c| c.owner == pattern).unwrap();
+                    let left = &mesh.left_out;
+                    assert_eq!((count.cut, count.of), (1, 2));
+                    assert!(left[0].reason.contains("closer than two bores can be told apart"));
+                    assert!(!left[0].reason.contains("removes nothing more"));
+                } else {
+                    assert!(row.failure.is_none(), "{seat:?}: {:?}", row.reason());
+                    let m = row.mesh.as_ref().unwrap();
+                    assert_eq!(count(m, pattern), (2, 2));
+                    // The first-order swept strip is the integral of the diameter
+                    // through the shaft and its seat. The omitted cubic term is
+                    // below 1e-11 mm³ at the largest separation in this test.
+                    let per_mm = match seat {
+                        Seat::Counterbore => 2. * 8. + 3. * 3.,
+                        Seat::Countersink => 2.5 * 5.5 + 2.5 * 3.,
+                        _ => 5. * 3.,
+                    };
+                    let hand = 38400. - (5. * PI * 2.25 + seat.extra()) - spacing * per_mm;
+                    eprintln!(
+                        "seat {seat:?} {spacing}: {:?} {} vs {hand}",
+                        m.approximation_reason(),
+                        m.volume
+                    );
+                    assert!((m.volume - hand).abs() < 0.0005);
+                }
+            });
         }
     }
 }
@@ -1826,7 +1836,19 @@ impl Table {
         }
     }
 
-    fn finish(self) {
+    fn product(&mut self, name: &str, expected: usize, generate: fn(&mut Table)) {
+        let start = self.cells;
+        generate(self);
+        let actual = self.cells - start;
+        if actual != expected {
+            self.wrong.push(format!("{name}: generated {actual} of {expected} cells"));
+        }
+    }
+
+    fn finish(mut self, expected: usize) {
+        if self.cells != expected {
+            self.wrong.push(format!("whole table: generated {} of {expected} cells", self.cells));
+        }
         println!("{} repeated Hole cells", self.cells);
         assert!(
             self.wrong.is_empty(),
@@ -1842,11 +1864,16 @@ impl Table {
 fn repeated_drill_table() {
     let mut table = Table::default();
     overlapping_rows_and_tangencies(&mut table);
-    every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule(&mut table);
-    every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule(&mut table);
-    every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face(&mut table);
-    copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted(&mut table);
-    a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there(&mut table);
+    table.product("round stock", CASES.len() * DEPTHS.len(),
+        every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule);
+    table.product("flat stock", HOLE_TYPES.len() * FLAT_PLACES.len() * FLAT_REPEATERS.len() * DEPTHS.len(),
+        every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule);
+    table.product("turned plate", HOLE_TYPES.len() * TURN_AXES.len() * TURNS.len() * FLAT_REPEATERS.len() * 2,
+        every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face);
+    table.product("coincident drills", 2 * COINCIDING.len() * DEPTHS.len(),
+        copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted);
+    table.product("inside faces", INSIDE.len() * 2,
+        a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there);
     for station in STATIONS {
         for depth in DEPTHS {
             for seat in Seat::ALL {
@@ -1883,7 +1910,9 @@ fn repeated_drill_table() {
         assert_eq!(count(&m, 3), (3, 4));
         assert!((m.volume - 22303.540).abs() < 0.001);
     });
+    review_r::missed_sketch_point_in_a_pattern(&mut table);
     review_r::round_seats(&mut table);
     review_r::close_bores(&mut table);
-    table.finish();
+    close_seat_volumes(&mut table);
+    table.finish(3738);
 }

@@ -464,6 +464,8 @@ check and one more hour of the reviewer.
 - A counterbore patterned around a 30 mm shaft drills all four positions and
   leaves 27,698.2 mm³. Two along the shaft leave 27,986.27 mm³. A copy
   entering off the crown or hanging over the end is left out with its reason.
+  With the pattern axis 0.001 mm from the shaft axis, the quarter-turn copies
+  report a 0.001 mm offset. The half-turn copy starts 0.002 mm inside the shaft.
 - Distinct drills closer than 0.00015 mm are left out. The row names the
   distance and the earlier copy. Three 100 mm bores in a straight line
   spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
@@ -471,7 +473,8 @@ check and one more hour of the reviewer.
   result stays exact for STEP.
 - A failed row describes each omission once. A missed hole in a nested row
   identifies the drill within its copy. A Hole's own point off the part
-  asks the designer to move the sketch point.
+  asks the designer to move the sketch point, including at the seed position of a
+  pattern. A circular copy whose angle rounds to 0° or 360° is named by number.
 
 **Known problems**
 

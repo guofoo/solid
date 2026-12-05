@@ -654,7 +654,12 @@ impl State {
         match item.kind {
             Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
                 let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
-                format!("The copy turned {}°", show_number(step * f64::from(slot)))
+                let angle = show_number(step * f64::from(slot));
+                if slot > 0 && (angle == "0" || angle == "360") {
+                    format!("Copy {}", slot + 1)
+                } else {
+                    format!("The copy turned {angle}°")
+                }
             }
             Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
             Kind::Pattern { .. } => format!("Copy {}", slot + 1),

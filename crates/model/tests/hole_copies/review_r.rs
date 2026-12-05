@@ -108,7 +108,7 @@ pub(super) fn close_bores(table: &mut Table) {
 fn three_large_seats_retain_the_distinguishable_drills() {
     let mut table = Table::default();
     close_bores(&mut table);
-    table.finish();
+    table.finish(30);
 }
 
 #[test]
@@ -124,6 +124,28 @@ fn a_holes_own_missed_point_says_how_to_fix_the_sketch() {
         m.left_out[0].reason,
         "lands off the part and removes nothing: move the sketch point onto the part"
     );
+}
+
+pub(super) fn missed_sketch_point_in_a_pattern(table: &mut Table) {
+    table.cell("three sketch points, one off the part, Linear 14 x 2".into(), || {
+        let d = Document::from_json(include_str!(
+            "../../../../docs/notes/2026-12-05/review-r-work/parts/three-points-one-off.solid"
+        )).unwrap();
+        let m = result(&mut MeshEngine::new(), &d, 4).unwrap();
+        assert_eq!(count(&m, 4), (4, 6));
+        assert!((m.volume - 22994.690).abs() < 0.001);
+        assert_eq!(m.left_out.iter().filter(|c| c.owner == 4).map(|c| (c.slot, c.point, c.reason.as_str())).collect::<Vec<_>>(), [
+            (0, Some(3), "lands off the part and removes nothing: move the sketch point onto the part"),
+            (1, Some(3), "lands off the part and removes nothing: check the pattern's spacing, count or plane"),
+        ]);
+    });
+}
+
+#[test]
+fn a_missed_sketch_point_in_a_pattern_names_the_edit_at_each_position() {
+    let mut table = Table::default();
+    missed_sketch_point_in_a_pattern(&mut table);
+    table.finish(1);
 }
 
 #[test]
@@ -170,6 +192,10 @@ enum SeatMove {
     MirrorThrough,
     MirrorSquare,
     OverEdge,
+    Into,
+    Above,
+    MirrorBeside,
+    AroundOffset(i32),
 }
 
 /// Integrate the stock thickness above the drill's floor in the tangent plane.
@@ -247,8 +273,11 @@ pub(super) fn round_seats(table: &mut Table) {
         for sink in [false, true] {
             let y = -5.;
 
-            for op in [Around, Along, Across, MirrorThrough, MirrorSquare, OverEdge] {
-                if op == OverEdge && face != Cylinder {
+            for op in [
+                Around, Along, Across, MirrorThrough, MirrorSquare, OverEdge, Into, Above,
+                MirrorBeside, AroundOffset(3), AroundOffset(6), AroundOffset(9),
+            ] {
+                if matches!(op, OverEdge | Into | Above | MirrorBeside | AroundOffset(_)) && face != Cylinder {
                     continue;
                 }
                 table.cell(format!("seat {face:?} sink={sink} {op:?}"), || {
@@ -308,11 +337,11 @@ pub(super) fn round_seats(table: &mut Table) {
                         Some(6.),
                     );
                     let row = match op {
-                        Around => d.pattern(
+                        Around | AroundOffset(_) => d.pattern(
                             hole,
                             PatternKind::Circular {
                                 axis: Axis::Y,
-                                center: [0.; 3],
+                                center: [match op { AroundOffset(n) => 10_f64.powi(-n), _ => 0. }, 0., 0.],
                                 angle: 360.,
                                 count: 4,
                             },
@@ -325,6 +354,8 @@ pub(super) fn round_seats(table: &mut Table) {
                                 count: 2,
                             },
                         ),
+                        Into | Above => d.pattern(hole, linear(if op == Into { -1. } else { 1. }, 2)),
+                        MirrorBeside => d.mirror_with_mode(hole, Plane3::Yz, 1., true, false),
                         Across => d.pattern(
                             hole,
                             PatternKind::Linear {
@@ -337,15 +368,25 @@ pub(super) fn round_seats(table: &mut Table) {
                         MirrorSquare => d.mirror_with_mode(hole, Plane3::Xz, 0., true, false),
                     }
                     .unwrap();
-                    let total = if op == Around { 4 } else { 2 };
-                    let wrong = match op {
-                        OverEdge => Some("seat that is not whole on the round face"),
-                        Across if face != Flat => Some("meets the round face off the line"),
-                        Along if face == Ball || face == Cone => Some("meets the round face off the line"),
-                        MirrorSquare if face == Cone => Some("meets the round face off the line"),
+                    let total = if matches!(op, Around | AroundOffset(_)) { 4 } else { 2 };
+                    // On the cone solve x = 15 - y/4 on the moved drill line.
+                    // On the ball the axial move offsets the line by 8.5 * sqrt(200)/15.
+                    let reason = |slot| match (op, face) {
+                        (OverEdge, _) => Some("would have a seat that is not whole on the round face: its ring crosses the edge of that face"),
+                        (Across, Cylinder | Cone | Ball) => Some("meets the round face 8.5 mm off the seed's line"),
+                        (Along, Ball) => Some("meets the round face 8.013876853 mm off the seed's line"),
+                        (Along, Cone) => Some("meets the cone at radius 14.25 mm (seed radius 16.25 mm)"),
+                        (MirrorSquare, Cone) => Some("meets the cone at radius 13.583333333 mm (seed radius 16.25 mm)"),
+                        (Into, _) => Some("begins inside the part, 1 mm below the round face along its axis"),
+                        (Above, _) => Some("begins 1 mm above the round face along its axis"),
+                        (MirrorBeside, _) => Some("begins inside the part, 2 mm below the round face along its axis"),
+                        (AroundOffset(3), _) if slot == 2 => Some("begins inside the part, 0.002 mm below the round face along its axis"),
+                        (AroundOffset(3), _) => Some("meets the round face 0.001 mm off the seed's line"),
+                        (AroundOffset(6), _) if slot == 2 => Some("begins inside the part, 0.000002 mm below the round face along its axis"),
+                        (AroundOffset(6), _) => Some("meets the round face 0.000001 mm off the seed's line"),
                         _ => None,
                     };
-                    let cut = if wrong.is_some() { 1 } else { total };
+                    let cut = if reason(1).is_some() { 1 } else { total };
                     let mut e = MeshEngine::new();
                     let (m, counts, left) = match e.build_within(&d.tagged_solid_of(row).unwrap(), CPU) {
                         Ok(m) => {
@@ -361,8 +402,9 @@ pub(super) fn round_seats(table: &mut Table) {
                     };
                     assert_eq!(counts, (cut, total), "{left:?}");
                     assert_eq!(left.len(), (total - cut) as usize);
-                    for omission in left {
-                        assert!(omission.reason.contains(wrong.unwrap()), "{omission:?}");
+                    for (slot, omission) in (1..total).zip(left) {
+                        assert_eq!(omission.slot, slot);
+                        assert_eq!(omission.reason, format!("{}: it is left out", reason(slot).unwrap()), "{omission:?}");
                     }
                     let hand = volume - f64::from(cut) * one;
                     let measured = m.shown_volume(0.);
@@ -381,7 +423,7 @@ pub(super) fn round_seats(table: &mut Table) {
 fn seats_on_surfaces_of_revolution() {
     let mut table = Table::default();
     round_seats(&mut table);
-    table.finish();
+    table.finish(54);
 }
 
 #[test]

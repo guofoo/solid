@@ -1187,7 +1187,10 @@ impl HoleRow<'_> {
                 }
             };
             if coverage != SeatOn::Whole || (round_seed.is_none() && face.is_none()) {
-                return omit(Landing::Seat(coverage));
+                return omit(match (entry, coverage) {
+                    (Begins::InMaterial, SeatOn::RoundLevel(depth)) if depth > 0. => Landing::InsideRound(depth),
+                    _ => Landing::Seat(coverage),
+                });
             }
         }
         if face.is_none() {
@@ -1560,16 +1563,16 @@ fn land(
             }
         }
         round_seeds.push(round_seed);
-        let own_sketch_point = !repeated && !layout.points.is_empty();
+        let sketch_row = !repeated && layout.sketch_points;
         let position = slot(i) + 1;
-        let location = match (own_sketch_point, layout.points.get(i).copied().flatten()) {
+        let location = match (sketch_row, layout.points.get(i).copied().flatten()) {
             (true, _) => format!("point {position}"),
             (false, Some(p)) => format!("point {p} of copy {position}"),
             _ => format!("copy {position}"),
         };
         let candidate = Candidate {
             index: i,
-            own_sketch_point,
+            own_sketch_point: layout.sketch_points && original,
             location,
             round_seed,
             at,

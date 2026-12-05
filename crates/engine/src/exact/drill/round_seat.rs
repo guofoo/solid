@@ -1,7 +1,7 @@
 //! Compare the two supporting surfaces in drill coordinates. Rotation about a
 //! round drill and reflection in a plane containing it preserve its entire ring.
 use super::{intersections, Body, BrepError, FaceId, FacePick, Kernel, P3};
-use crate::display::{dot, sub, unit};
+use crate::display::{cross, dot, sub, unit};
 use crate::hole_copies::{SeatOn, SeatRing, ROUND_ENTRY_MM as ENTRY_MM};
 use makepad_csg_brep::{
     surface::surface::{Surface, SurfaceKind},
@@ -98,6 +98,22 @@ impl SurfaceOfRevolution {
         [radius * outward, slope, along, dot(at.normal, surface.normal)]
     }
 
+    /// Shortest distance from the drill line to the centre of a ball or
+    /// the axis of a shaft. It is unchanged by the surface's symmetries.
+    fn line_offset(self, drill: FacePick) -> f64 {
+        let center = match self {
+            Self::Cone { center, axis, .. } => {
+                if let Some(normal) = unit(cross(axis, drill.normal)) {
+                    return dot(sub(drill.point, center), normal).abs();
+                }
+                center
+            }
+            Self::Ball { center, .. } => center,
+        };
+        let radial = cross(sub(drill.point, center), drill.normal);
+        dot(radial, radial).sqrt()
+    }
+
     /// Adjacent patches of one surface share trims. Cancel these internal edges
     /// even when an imported or cut shaft consists of several faces.
     fn same_surface(self, other: Self) -> bool {
@@ -153,7 +169,6 @@ pub(super) fn support(
 ) -> Result<Result<(Faces, Front), SeatOn>, BrepError> {
     let mut surfaces = Vec::new();
     let mut source = None;
-    let mut targets = Vec::new();
     let target = FacePick {
         point: ring.center,
         normal: ring.axis,
@@ -182,16 +197,13 @@ pub(super) fn support(
             }
         }
         if let Some((t, f, _)) = crossing(target)? {
-            crossings.push(round);
-            if t.abs() <= ENTRY_MM {
-                targets.push((round, f));
-            }
+            crossings.push((t, round, f));
         }
     }
     let Some((source, a)) = source else {
         return Ok(Err(SeatOn::Unverified));
     };
-    for (surface, f) in targets {
+    for &(_, surface, f) in crossings.iter().filter(|(t, _, _)| t.abs() <= ENTRY_MM) {
         let b = surface.ring_signature(target, f);
         if (a[0] - b[0]).abs() > ENTRY_MM
             || (a[1] != b[1] && (a[1] - b[1]).abs() > ANGLE)
@@ -214,9 +226,28 @@ pub(super) fn support(
             },
         )));
     }
-    Ok(Err(if crossings.iter().any(|&r| source.same_surface(r)) {
-        SeatOn::DifferentEntry
+    // Retain the crossing even when it is above or below the entry. Its
+    // signed distance measures depth; the separation of the lines measures
+    // a lateral miss. A translation along a cone can change its local radius.
+    let Some((t, surface, face)) = crossings
+        .into_iter()
+        .filter(|(_, s, _)| source.same_surface(*s))
+        .min_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
+    else {
+        return Ok(Err(SeatOn::MissingRoundFace));
+    };
+    let offset = (surface.line_offset(target) - source.line_offset(seed)).abs();
+    let b = surface.ring_signature(target, face);
+    let (seed_radius, copy_radius) = (a[0].abs(), b[0].abs());
+    Ok(Err(if offset > ENTRY_MM {
+        SeatOn::OffLine(offset)
+    } else if (seed_radius - copy_radius).abs() > ENTRY_MM {
+        SeatOn::OtherRadius { seed: seed_radius, copy: copy_radius }
+    } else if t.abs() > ENTRY_MM {
+        SeatOn::RoundLevel(t)
+    } else if (a[2] - b[2]).abs() > ANGLE || (a[3] - b[3]).abs() > ANGLE {
+        SeatOn::OtherAngle
     } else {
-        SeatOn::MissingRoundFace
+        SeatOn::Unverified
     }))
 }

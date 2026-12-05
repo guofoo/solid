@@ -172,6 +172,7 @@ impl SketchHoles {
         let (picks, ids, on_faces) = self.entries(stock, stop)?;
         let solid = Solid::Holes {
             layout: crate::HoleLayout {
+                sketch_points: true,
                 points: ids.iter().map(|&id| (ids.len() > 1).then_some(id)).collect(),
                 ..Default::default()
             },
