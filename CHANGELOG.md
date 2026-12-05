@@ -477,6 +477,31 @@ check and one more hour of the reviewer.
   two concentric bores now hold their closed form at every separation from 1e-3 down to
   2.5e-5 mm, or are refused (`vendor/csg_brep_model/tests/kernel_close_faces.rs`).
 
+**The kernel: a fillet that ends where the face beside it narrows to nothing** (kernel2, the
+designer's lever)
+
+- A 3 mm fillet at the foot of a round boss standing on the round end of a web, the boss as
+  wide as the end, now builds at every size: a boss of radius 17.125 to 18 was refused ("A 3
+  mm fillet does not fit", from about 17.1 in the designer's document). Radius 17.125 reads
+  34153.453 mm3 (34,153.453 by hand), 17.5 34951.484, 18 36032.753. The fillet ends where
+  the web's straight side leaves the boss tangent to it; the kernel read the convexity of
+  that tangent edge from a rounding error, which flipped with the size, and from a boss radius
+  of about 17.5 took the wrong end of the curve where the side's plane touches the fillet.
+- Held by a table of 4,032 levers built from lists (eight boss radii from 12 to 30, three
+  small ends, three lengths, steps 3 and 4, fillets of 1 mm to the step, the boss on the end's
+  centre or 4e-11 mm off it as a sketch leaves it, top and underneath, one half or both
+  picked), each against its volume worked by hand, its fillet a surface of revolution and
+  the body valid by the kernel's own check (`vendor/csg_brep_model/tests/kernel_tangent_end.rs`).
+- A fillet the kernel cannot end or close is said in words true of what was picked: one half
+  of a tangent chain, "cannot end at (15.000, 0.000, 4.000), where the selected edge runs on
+  smoothly into an edge that is not selected (select that edge too)"; a 4 mm fillet on a 3 mm
+  step, "does not fit: a face beside the selected edges is 3 mm wide, narrower than that". It
+  said "cannot close a corner where the selected edges meet" with one edge picked. The width
+  is the exact body's: the least distance between the two edges' own curves
+  (`query::face_width_beside`, to within 1e-9), not between chords of them, which read a
+  3 mm annulus of radius 18 as 2.999 and one of radius 100 as 2.993 and told a 3 mm fillet it
+  did not fit (`vendor/csg_brep_model/tests/face_width.rs`, 42 cells).
+
 **Known problems**
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
@@ -501,6 +526,28 @@ check and one more hour of the reviewer.
   4e-8, because its integral is of z n_z. A plane through a cone is fitted too (a single cubic,
   7.4e-8 mm off on the clamp's chamfered slit), not written as a hyperbola. Not repaired in
   kernel1; the cases are kept, ignored, in `kernel_faults.rs`.
+
+- **A fillet at the foot of a boss whose side cuts into the web's side, or stands off it, by
+  4e-11 mm or more is refused, or built with a cusp in a curve** (a boss of radius 30 on a web
+  with ends 5 and 10 mm, 60 apart, its axis 1e-10 mm towards the small end: "cannot end at
+  (12.500, 27.272, 4.000), where the selected edge ends"). The side's plane meets the boss
+  along two lines a few hundredths of a micrometre apart, or misses it, and the corner's edge
+  down the side is not found. The app's sketch leaves 8e-11 mm, which builds today on the
+  designer's lever; kept, ignored, in `kernel_tangent_end.rs` (kernel2).
+- **The designer's lever with a boss of radius 16.5 reads 32847.968 mm3 for 32,847.973** (5.4e-3
+  under; every other size within 6e-4). The same body built by the kernel from its exact
+  sizes reads 32847.973; the document's is the one the app's sketch gives. Not changed by
+  kernel2, not explained.
+- **Six levers of the table build to their figure but fail the kernel's own check of a curve**:
+  in four, the rail circle on the boss, its arc starting 2.4e-6 degrees short of a quarter
+  turn where parallel sides meet it, has its B-spline form 1.6e-7 mm off its arc (the check
+  allows 1.5e-9; the arc ends where kernel2's fillet ends, 8e-7 mm from the exact tangent
+  point, within the fillet's 4e-5); in two, a fitted curve has coincident control points or a
+  cusp, also with the opposite-rail repair taken out. Listed in `kernel_tangent_end.rs`.
+- **One half of a tangent chain picked is refused** ("cannot end at ..., where the selected
+  edge runs on smoothly into an edge that is not selected (select that edge too)"): the kernel
+  ends a fillet only where a face or an edge stops it. The app picks the whole chain.
+
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
