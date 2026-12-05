@@ -496,7 +496,11 @@ designer's lever)
   of a tangent chain, "cannot end at (15.000, 0.000, 4.000), where the selected edge runs on
   smoothly into an edge that is not selected (select that edge too)"; a 4 mm fillet on a 3 mm
   step, "does not fit: a face beside the selected edges is 3 mm wide, narrower than that". It
-  said "cannot close a corner where the selected edges meet" with one edge picked.
+  said "cannot close a corner where the selected edges meet" with one edge picked. The width
+  is the exact body's: the least distance between the two edges' own curves
+  (`query::face_width_beside`, to within 1e-9), not between chords of them, which read a
+  3 mm annulus of radius 18 as 2.999 and one of radius 100 as 2.993 and told a 3 mm fillet it
+  did not fit (`vendor/csg_brep_model/tests/face_width.rs`, 42 cells).
 
 **Known problems**
 
