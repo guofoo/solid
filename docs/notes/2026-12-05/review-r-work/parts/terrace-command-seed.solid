@@ -1,0 +1,55 @@
+{
+  "format": "solid-document",
+  "version": 33,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 80.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 8.0, "height": 4.0, "depth": 8.0},
+      "position": [-10.0, 20.0, -6.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [1, 2]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"}],"description":"the top of Box 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "support":{"body":3,"origin":[0.0, 10.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [2, 1, 1], "points": [{"id": 1, "at": [-9.0, 6.0]}], "curves": [], "constraints": [], "outlines": []},
+      "position": [0.0, 20.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Hole 1",
+      "hole": {"source": 3, "diameter": 4.0, "depth": 6.0, "sketch": 4, "from": "front"},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

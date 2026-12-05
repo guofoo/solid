@@ -1,0 +1,6 @@
+N6 101 ['n6_moves_the_pocket_floor_drill_under_all_three_repeaters']
+N2 101 ['n2_a_partial_seat_preserves_the_other_bores_and_sinks_at_the_first_void', 'n2_checks_the_whole_counterbore_even_when_the_axis_is_on_stock']
+N9 101 ['n9_lateral_translation_keeps_the_raised_pad_whole']
+N3 101 ['n3_long_near_coincident_drills_cut_a_measurable_crescent']
+N1 101 ['n1_counts_every_point_of_every_position_including_the_seed']
+N4 101 ['combine::tests::n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build']

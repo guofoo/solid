@@ -1,0 +1,1364 @@
+[makepad-remote] pid=25795 app=solid socket=/tmp/makepad-501/makepad-remote-25795.sock
+[solid-engine] mesh volume=53779.227 triangles=300 time_ms=1.147 process_cpu_ms=2.3
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/draw/src/text/system_fallback.rs:141:17 - text: Common drawn with the system font /System/Library/Fonts/SFNS.ttf#0
+[solid-engine] kernel started live=1 retired=0
+[solid-engine] kernel started live=2 retired=0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.3
+  names.entities: calls=1 cpu_ms=10.7 items=0
+  query.bounds: calls=1 cpu_ms=4.4 items=0
+  query.volume_centre: calls=1 cpu_ms=8.0 items=10
+  read.display: calls=1 cpu_ms=20.0 items=0
+  step.extrude: calls=2 cpu_ms=55.6 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=49.1 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=11.9 items=0
+ phase acceptance: engine_cpu_ms=1.0
+  read.mesh: calls=1 cpu_ms=11.9 items=0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=53780.248 triangles=692 time_ms=274.560 process_cpu_ms=248.8
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.4
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.entities: calls=1 cpu_ms=8.0 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=4.3 items=0
+  query.volume_centre: calls=1 cpu_ms=7.5 items=10
+  read.display: calls=1 cpu_ms=11.9 items=0
+ phase measure: engine_cpu_ms=0.1
+  read.body: calls=1 cpu_ms=45.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+ phase acceptance: engine_cpu_ms=1.0
+ phase names: engine_cpu_ms=1.1
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=9.8 items=0
+  read.entities: calls=1 cpu_ms=10.8 items=0
+  step.extrude: calls=2 cpu_ms=45.1 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=2 cpu_ms=6.6 items=0
+  query.volume_centre: calls=1 cpu_ms=7.0 items=10
+  read.display: calls=1 cpu_ms=10.8 items=0
+  step.extrude: calls=1 cpu_ms=22.5 items=0
+ phase measure: engine_cpu_ms=0.1
+  boolean.input_check: calls=2 cpu_ms=26.7 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=1 cpu_ms=1.6 items=0
+  query.volume: calls=2 cpu_ms=22.2 items=20
+  read.body: calls=1 cpu_ms=34.9 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=6.0 items=0
+ phase acceptance: engine_cpu_ms=0.4
+ phase names: engine_cpu_ms=0.8
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=53780.248 triangles=692 time_ms=306.009 process_cpu_ms=235.9
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.3
+  boolean.check: calls=3 cpu_ms=126.3 items=0
+  boolean.input_check: calls=4 cpu_ms=83.3 items=0
+  boolean.kernel: calls=3 cpu_ms=176.0 items=0
+  query.bounds: calls=8 cpu_ms=52.6 items=0
+  query.volume: calls=7 cpu_ms=164.9 items=103
+  query.volume_centre: calls=1 cpu_ms=32.6 items=18
+  read.display: calls=1 cpu_ms=90.1 items=0
+  step.difference: calls=2 cpu_ms=219.4 items=0
+  step.extrude: calls=2 cpu_ms=50.6 items=0
+  step.place: calls=2 cpu_ms=3.5 items=0
+  step.union: calls=1 cpu_ms=196.9 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=83.8 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=20.4 items=0
+ phase acceptance: engine_cpu_ms=2.0
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2759.894 triangles=1392 time_ms=1142.456 process_cpu_ms=829.7
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase build+entities+names: engine_cpu_ms=0.9
+  boolean.input_check: calls=2 cpu_ms=55.3 items=0
+  names.entities: calls=1 cpu_ms=193.9 items=0
+  query.bounds: calls=2 cpu_ms=14.8 items=0
+  query.volume: calls=2 cpu_ms=40.5 items=28
+  read.entities: calls=1 cpu_ms=55.3 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  boolean.kernel: calls=1 cpu_ms=101.0 items=0
+  query.volume_centre: calls=1 cpu_ms=41.8 items=19
+  read.display: calls=1 cpu_ms=41.9 items=0
+ phase measure: engine_cpu_ms=0.2
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=1 cpu_ms=10.9 items=0
+  read.body: calls=1 cpu_ms=84.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  boolean.check: calls=1 cpu_ms=50.5 items=0
+  query.volume: calls=1 cpu_ms=39.5 items=19
+  read.mesh: calls=1 cpu_ms=18.4 items=0
+  step.union: calls=1 cpu_ms=208.8 items=0
+ phase acceptance: engine_cpu_ms=2.0
+ phase combination: engine_cpu_ms=0.4
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=2.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.5
+  boolean.input_check: calls=2 cpu_ms=38.6 items=0
+  boolean.kernel: calls=1 cpu_ms=5.0 items=0
+  query.bounds: calls=2 cpu_ms=20.5 items=0
+  query.volume: calls=2 cpu_ms=18.1 items=6
+  query.volume_centre: calls=1 cpu_ms=35.9 items=19
+  read.display: calls=1 cpu_ms=89.6 items=0
+  step.extrude: calls=2 cpu_ms=16.9 items=0
+ phase measure: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=32.9 items=0
+  boolean.input_check: calls=1 cpu_ms=20.4 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=2 cpu_ms=29.6 items=0
+  query.volume: calls=2 cpu_ms=23.6 items=9
+  read.body: calls=1 cpu_ms=78.4 items=0
+  step.extrude: calls=3 cpu_ms=24.2 items=0
+  step.union: calls=1 cpu_ms=76.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=11.1 items=0
+  read.mesh: calls=1 cpu_ms=17.5 items=0
+ phase acceptance: engine_cpu_ms=0.9
+ phase combination: engine_cpu_ms=0.4
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=56540.142 triangles=1388 time_ms=1349.410 process_cpu_ms=924.5
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase build+entities+names: engine_cpu_ms=0.7
+  boolean.check: calls=8 cpu_ms=312.1 items=0
+  boolean.input_check: calls=11 cpu_ms=192.2 items=0
+  boolean.kernel: calls=9 cpu_ms=168.1 items=0
+  names.entities: calls=1 cpu_ms=148.7 items=0
+  query.bounds: calls=19 cpu_ms=290.6 items=0
+  query.volume: calls=19 cpu_ms=249.4 items=157
+  read.entities: calls=1 cpu_ms=52.2 items=0
+  step.difference: calls=1 cpu_ms=117.5 items=0
+  step.extrude: calls=7 cpu_ms=68.2 items=0
+  step.place: calls=1 cpu_ms=1.6 items=0
+  step.union: calls=7 cpu_ms=569.3 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=72.0 items=0
+  boolean.kernel: calls=1 cpu_ms=13.2 items=0
+  query.volume: calls=1 cpu_ms=25.1 items=15
+  query.volume_centre: calls=1 cpu_ms=33.4 items=19
+  read.display: calls=1 cpu_ms=33.6 items=0
+  step.union: calls=1 cpu_ms=84.1 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=1 cpu_ms=70.9 items=0
+  read.body: calls=1 cpu_ms=69.0 items=0
+ phase mesh: engine_cpu_ms=0.0
+  boolean.check: calls=1 cpu_ms=101.2 items=0
+  query.volume: calls=1 cpu_ms=30.3 items=30
+  read.mesh: calls=1 cpu_ms=7.8 items=0
+  step.union: calls=1 cpu_ms=115.4 items=0
+ phase acceptance: engine_cpu_ms=2.0
+ phase combination: engine_cpu_ms=0.4
+  step.extrude: calls=2 cpu_ms=8.1 items=0
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=1.4
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=56540.142 triangles=1388 time_ms=2464.511 process_cpu_ms=1381.2
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.6
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=4.2
+  boolean.check: calls=30 cpu_ms=2675.9 items=0
+  boolean.input_check: calls=31 cpu_ms=913.0 items=0
+  boolean.kernel: calls=30 cpu_ms=495.2 items=0
+  query.bounds: calls=62 cpu_ms=2097.7 items=0
+  query.volume: calls=61 cpu_ms=1647.0 items=615
+  query.volume_centre: calls=1 cpu_ms=497.5 items=60
+  read.display: calls=1 cpu_ms=1059.2 items=0
+  step.difference: calls=1 cpu_ms=1335.9 items=0
+  step.extrude: calls=28 cpu_ms=202.7 items=0
+  step.place: calls=4 cpu_ms=11.7 items=0
+  step.union: calls=29 cpu_ms=2767.9 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=71.2 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=231.1 items=0
+ phase acceptance: engine_cpu_ms=12.9
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=3926.991 triangles=12920 time_ms=13299.627 process_cpu_ms=7187.5
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] the first allowance is used; the exact build goes on
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=1.3
+ phase build+entities+names: engine_cpu_ms=7.1
+  boolean.check: calls=14 cpu_ms=655.2 items=0
+  boolean.input_check: calls=19 cpu_ms=317.2 items=0
+  boolean.kernel: calls=15 cpu_ms=89.2 items=0
+  names.entities: calls=1 cpu_ms=1736.0 items=0
+  query.bounds: calls=33 cpu_ms=571.9 items=0
+  query.volume: calls=33 cpu_ms=400.4 items=201
+  read.entities: calls=1 cpu_ms=433.8 items=0
+  step.extrude: calls=20 cpu_ms=161.5 items=0
+  step.union: calls=14 cpu_ms=1031.7 items=0
+ phase display_properties: engine_cpu_ms=0.5
+  boolean.check: calls=3 cpu_ms=144.3 items=0
+  boolean.input_check: calls=1 cpu_ms=18.5 items=0
+  boolean.kernel: calls=3 cpu_ms=30.2 items=0
+  query.bounds: calls=5 cpu_ms=178.5 items=0
+  query.volume: calls=4 cpu_ms=70.5 items=33
+  query.volume_centre: calls=1 cpu_ms=295.1 items=39
+  read.display: calls=1 cpu_ms=295.3 items=0
+  step.union: calls=3 cpu_ms=216.3 items=0
+ phase measure: engine_cpu_ms=0.3
+  boolean.check: calls=1 cpu_ms=137.0 items=0
+  boolean.kernel: calls=1 cpu_ms=45.3 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.volume: calls=1 cpu_ms=50.8 items=30
+  read.body: calls=1 cpu_ms=176.3 items=0
+  step.union: calls=1 cpu_ms=151.8 items=0
+ phase mesh: engine_cpu_ms=0.5
+  boolean.check: calls=1 cpu_ms=263.2 items=0
+  query.bounds: calls=1 cpu_ms=159.7 items=0
+  query.volume: calls=1 cpu_ms=103.6 items=60
+  read.mesh: calls=1 cpu_ms=230.4 items=0
+  step.place: calls=2 cpu_ms=7.3 items=0
+  step.union: calls=1 cpu_ms=310.7 items=0
+ phase acceptance: engine_cpu_ms=18.8
+ phase combination: engine_cpu_ms=1.7
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=13.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.6
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.6
+ phase build+entities+names: engine_cpu_ms=2.2
+  boolean.check: calls=2 cpu_ms=1275.1 items=0
+  boolean.input_check: calls=2 cpu_ms=479.2 items=0
+  boolean.kernel: calls=2 cpu_ms=287.9 items=0
+  names.entities: calls=1 cpu_ms=426.4 items=0
+  query.bounds: calls=4 cpu_ms=826.2 items=0
+  query.volume: calls=4 cpu_ms=928.0 items=156
+  read.entities: calls=1 cpu_ms=387.3 items=0
+  step.difference: calls=2 cpu_ms=2047.3 items=0
+  step.extrude: calls=1 cpu_ms=11.9 items=0
+  step.place: calls=2 cpu_ms=0.6 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.volume_centre: calls=2 cpu_ms=449.5 items=86
+  read.display: calls=1 cpu_ms=225.4 items=0
+ phase measure: engine_cpu_ms=0.2
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=187.3 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=206.0 items=0
+ phase acceptance: engine_cpu_ms=15.0
+ phase combination: engine_cpu_ms=2.7
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=10.5
+ phase rest: engine_cpu_ms=0.2
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.9
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.9
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=5.0
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.display: calls=1 cpu_ms=567.4 items=0
+ phase measure: engine_cpu_ms=0.2
+  read.body: calls=1 cpu_ms=158.6 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=194.1 items=0
+ phase acceptance: engine_cpu_ms=14.4
+ phase combination: engine_cpu_ms=2.6
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.7
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=54969.345 triangles=14468 time_ms=14021.762 process_cpu_ms=8964.2
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] the first allowance is used; the exact build goes on
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.9
+ phase build+entities+names: engine_cpu_ms=5.3
+  boolean.check: calls=29 cpu_ms=3134.5 items=0
+  boolean.input_check: calls=29 cpu_ms=2889.3 items=0
+  boolean.kernel: calls=29 cpu_ms=677.9 items=0
+  names.entities: calls=2 cpu_ms=2807.9 items=0
+  query.bounds: calls=58 cpu_ms=2025.6 items=0
+  query.volume: calls=58 cpu_ms=3997.8 items=624
+  read.entities: calls=1 cpu_ms=331.9 items=0
+  step.difference: calls=3 cpu_ms=2278.2 items=0
+  step.extrude: calls=20 cpu_ms=160.9 items=0
+  step.other: calls=2 cpu_ms=11.6 items=0
+  step.place: calls=26 cpu_ms=6.1 items=0
+  step.union: calls=26 cpu_ms=4495.5 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.volume_centre: calls=1 cpu_ms=204.6 items=39
+  read.display: calls=1 cpu_ms=204.8 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=134.1 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=164.6 items=0
+ phase acceptance: engine_cpu_ms=19.8
+ phase combination: engine_cpu_ms=3.7
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=10.3
+ phase rest: engine_cpu_ms=0.2
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.7
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=54969.345 triangles=14468 time_ms=16124.890 process_cpu_ms=12132.8
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=1.3
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.0
+ phase display_properties: engine_cpu_ms=0.1
+  query.bounds: calls=1 cpu_ms=5.2 items=0
+  query.volume_centre: calls=1 cpu_ms=16.7 items=10
+  read.display: calls=1 cpu_ms=45.6 items=0
+  step.extrude: calls=1 cpu_ms=18.2 items=0
+  step.place: calls=2 cpu_ms=0.5 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=38.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=10.5 items=0
+ phase acceptance: engine_cpu_ms=1.0
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=9522.743 triangles=692 time_ms=249.940 process_cpu_ms=290.1
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.3
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=1.3
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=1.3
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] Mirror 2
+ phase lower: engine_cpu_ms=1.4
+  boolean.check: calls=1 cpu_ms=27.2 items=0
+  boolean.input_check: calls=4 cpu_ms=75.2 items=0
+  boolean.kernel: calls=1 cpu_ms=31.4 items=0
+  query.bounds: calls=5 cpu_ms=22.3 items=0
+  query.volume: calls=5 cpu_ms=80.0 items=66
+  read.body: calls=1 cpu_ms=262.0 items=0
+  step.difference: calls=1 cpu_ms=86.2 items=0
+  step.extrude: calls=3 cpu_ms=44.7 items=0
+  step.place: calls=1 cpu_ms=0.9 items=0
+ phase build+entities+names: engine_cpu_ms=5.3
+  read.entities: calls=1 cpu_ms=429.0 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.volume_centre: calls=1 cpu_ms=329.0 items=55
+  read.display: calls=1 cpu_ms=329.2 items=0
+ phase measure: engine_cpu_ms=0.3
+  boolean.input_check: calls=1 cpu_ms=22.6 items=0
+  boolean.kernel: calls=1 cpu_ms=85.4 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=1 cpu_ms=3.4 items=0
+  query.volume: calls=1 cpu_ms=19.2 items=10
+  read.body: calls=1 cpu_ms=244.1 items=0
+  step.extrude: calls=1 cpu_ms=25.8 items=0
+  step.place: calls=2 cpu_ms=1.6 items=0
+ phase mesh: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=293.0 items=0
+  read.mesh: calls=1 cpu_ms=308.2 items=0
+ phase acceptance: engine_cpu_ms=32.1
+ phase names: engine_cpu_ms=22.9
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.3
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 2
+ phase lower: engine_cpu_ms=1.4
+ phase build+entities+names: engine_cpu_ms=1.6
+  boolean.check: calls=3 cpu_ms=633.3 items=0
+  boolean.input_check: calls=5 cpu_ms=54.3 items=0
+  boolean.kernel: calls=3 cpu_ms=155.0 items=0
+  names.entities: calls=1 cpu_ms=318.1 items=0
+  query.bounds: calls=8 cpu_ms=360.4 items=0
+  query.volume: calls=8 cpu_ms=359.0 items=135
+  read.entities: calls=1 cpu_ms=494.0 items=0
+  step.difference: calls=2 cpu_ms=721.9 items=0
+  step.extrude: calls=3 cpu_ms=53.1 items=0
+  step.other: calls=1 cpu_ms=7.2 items=0
+  step.place: calls=2 cpu_ms=0.9 items=0
+  step.union: calls=1 cpu_ms=185.7 items=0
+ phase display_properties: engine_cpu_ms=0.4
+  boolean.check: calls=1 cpu_ms=651.8 items=0
+  query.volume: calls=1 cpu_ms=327.0 items=47
+  query.volume_centre: calls=1 cpu_ms=319.4 items=47
+  read.display: calls=1 cpu_ms=319.6 items=0
+  step.difference: calls=1 cpu_ms=704.4 items=0
+ phase measure: engine_cpu_ms=0.2
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=191.1 items=0
+ phase mesh: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=372.6 items=0
+  read.mesh: calls=1 cpu_ms=193.1 items=0
+ phase acceptance: engine_cpu_ms=13.9
+ phase combination: engine_cpu_ms=2.7
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=10.5
+ phase rest: engine_cpu_ms=0.2
+[solid-engine] exact volume=51160.248 triangles=15168 time_ms=5691.523 process_cpu_ms=4741.4
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.5
+ phase build+entities+names: engine_cpu_ms=1.7
+  read.entities: calls=1 cpu_ms=365.7 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=6.7 items=0
+  query.volume_centre: calls=1 cpu_ms=229.6 items=47
+  read.display: calls=1 cpu_ms=229.8 items=0
+  step.other: calls=1 cpu_ms=5.5 items=0
+  step.place: calls=1 cpu_ms=0.2 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=170.3 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=133.0 items=0
+ phase acceptance: engine_cpu_ms=12.2
+  boolean.input_check: calls=1 cpu_ms=385.0 items=0
+  query.volume: calls=1 cpu_ms=378.4 items=3
+ phase combination: engine_cpu_ms=2.3
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=9.1
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.7
+ phase build+entities+names: engine_cpu_ms=0.7
+  boolean.check: calls=3 cpu_ms=1237.9 items=0
+  boolean.input_check: calls=2 cpu_ms=17.2 items=0
+  boolean.kernel: calls=2 cpu_ms=51.7 items=0
+  names.entities: calls=1 cpu_ms=289.7 items=0
+  query.bounds: calls=5 cpu_ms=638.2 items=0
+  query.volume: calls=5 cpu_ms=616.7 items=151
+  read.entities: calls=1 cpu_ms=345.1 items=0
+  step.difference: calls=3 cpu_ms=1718.4 items=0
+  step.other: calls=1 cpu_ms=4.6 items=0
+  step.place: calls=2 cpu_ms=0.3 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.volume_centre: calls=1 cpu_ms=215.9 items=47
+  read.display: calls=1 cpu_ms=216.1 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=159.8 items=0
+ phase mesh: engine_cpu_ms=0.2
+  names.entities: calls=1 cpu_ms=651.2 items=0
+  read.mesh: calls=1 cpu_ms=170.6 items=0
+ phase acceptance: engine_cpu_ms=13.8
+ phase combination: engine_cpu_ms=2.3
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=10.6
+ phase rest: engine_cpu_ms=0.2
+[solid-exact] Hole 1
+ phase lower: engine_cpu_ms=1.1
+  read.body: calls=1 cpu_ms=276.5 items=0
+ phase build+entities+names: engine_cpu_ms=1.6
+  boolean.input_check: calls=1 cpu_ms=12.8 items=0
+  boolean.kernel: calls=1 cpu_ms=20.1 items=0
+  query.bounds: calls=1 cpu_ms=6.5 items=0
+  query.volume: calls=1 cpu_ms=6.3 items=3
+  read.entities: calls=1 cpu_ms=371.8 items=0
+  step.place: calls=1 cpu_ms=0.2 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.bounds: calls=1 cpu_ms=241.9 items=0
+  query.volume_centre: calls=1 cpu_ms=230.7 items=49
+  read.display: calls=1 cpu_ms=230.8 items=0
+ phase measure: engine_cpu_ms=0.2
+  boolean.check: calls=1 cpu_ms=464.4 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.volume: calls=1 cpu_ms=222.5 items=47
+  read.body: calls=1 cpu_ms=185.7 items=0
+  step.difference: calls=1 cpu_ms=499.8 items=0
+ phase mesh: engine_cpu_ms=0.2
+  names.entities: calls=1 cpu_ms=303.0 items=0
+  read.mesh: calls=1 cpu_ms=194.1 items=0
+ phase acceptance: engine_cpu_ms=15.8
+ phase names: engine_cpu_ms=11.7
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.2
+[solid-engine] exact volume=51063.930 triangles=16928 time_ms=8010.474 process_cpu_ms=6685.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=1.0
+ phase build+entities+names: engine_cpu_ms=1.1
+  query.bounds: calls=1 cpu_ms=7.1 items=0
+  read.entities: calls=1 cpu_ms=376.2 items=0
+  step.place: calls=3 cpu_ms=0.2 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.volume_centre: calls=1 cpu_ms=276.6 items=47
+  read.display: calls=1 cpu_ms=276.9 items=0
+ phase measure: engine_cpu_ms=0.3
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=220.4 items=0
+ phase mesh: engine_cpu_ms=0.4
+  boolean.check: calls=1 cpu_ms=89.4 items=0
+  boolean.input_check: calls=1 cpu_ms=560.2 items=0
+  boolean.kernel: calls=2 cpu_ms=64.0 items=0
+  query.bounds: calls=1 cpu_ms=20.0 items=0
+  query.volume: calls=2 cpu_ms=622.5 items=9
+  read.mesh: calls=1 cpu_ms=246.7 items=0
+  step.union: calls=1 cpu_ms=652.2 items=0
+ phase acceptance: engine_cpu_ms=20.1
+ phase combination: engine_cpu_ms=3.9
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=11.0
+ phase rest: engine_cpu_ms=0.2
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=1.4
+ phase build+entities+names: engine_cpu_ms=1.6
+  boolean.check: calls=4 cpu_ms=1936.5 items=0
+  boolean.input_check: calls=2 cpu_ms=33.6 items=0
+  boolean.kernel: calls=3 cpu_ms=132.5 items=0
+  names.entities: calls=1 cpu_ms=332.1 items=0
+  query.bounds: calls=6 cpu_ms=1020.8 items=0
+  query.volume: calls=6 cpu_ms=949.2 items=161
+  read.entities: calls=1 cpu_ms=364.0 items=0
+  step.difference: calls=3 cpu_ms=2128.6 items=0
+  step.place: calls=4 cpu_ms=0.6 items=0
+  step.union: calls=1 cpu_ms=46.0 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.volume_centre: calls=1 cpu_ms=222.9 items=47
+  read.display: calls=1 cpu_ms=223.1 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=166.7 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=177.8 items=0
+ phase acceptance: engine_cpu_ms=14.0
+ phase combination: engine_cpu_ms=2.6
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=10.4
+  names.entities: calls=1 cpu_ms=805.9 items=0
+ phase rest: engine_cpu_ms=0.2
+[solid-engine] kernel started live=3 retired=0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=2.8 items=0
+  read.entities: calls=1 cpu_ms=3.1 items=0
+  step.extrude: calls=1 cpu_ms=7.9 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=1.2 items=0
+  query.volume_centre: calls=1 cpu_ms=2.2 items=10
+  read.display: calls=1 cpu_ms=3.4 items=0
+ phase measure: engine_cpu_ms=0.0
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=13.7 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=3.3 items=0
+ phase acceptance: engine_cpu_ms=0.3
+ phase names: engine_cpu_ms=0.2
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=53780.248 triangles=692 time_ms=35.935 process_cpu_ms=65.1
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=53780.248 triangles=692 time_ms=1.446 process_cpu_ms=2.1
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 2
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=12.3 items=0
+  boolean.input_check: calls=2 cpu_ms=12.8 items=0
+  boolean.kernel: calls=1 cpu_ms=14.6 items=0
+  names.entities: calls=1 cpu_ms=29.2 items=0
+  query.bounds: calls=3 cpu_ms=5.2 items=0
+  query.volume: calls=3 cpu_ms=19.9 items=38
+  read.entities: calls=1 cpu_ms=16.3 items=0
+  step.difference: calls=1 cpu_ms=40.2 items=0
+  step.extrude: calls=2 cpu_ms=14.5 items=0
+  step.place: calls=1 cpu_ms=0.5 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=2.9 items=0
+  query.volume_centre: calls=1 cpu_ms=9.7 items=18
+  read.display: calls=1 cpu_ms=12.6 items=0
+ phase measure: engine_cpu_ms=0.0
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=26.6 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=5.8 items=0
+ phase acceptance: engine_cpu_ms=0.6
+ phase names: engine_cpu_ms=0.5
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=2759.894 triangles=1392 time_ms=149.721 process_cpu_ms=236.4
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase build+entities+names: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=16.3 items=0
+  boolean.input_check: calls=2 cpu_ms=15.7 items=0
+  boolean.kernel: calls=1 cpu_ms=30.3 items=0
+  names.entities: calls=1 cpu_ms=31.5 items=0
+  query.bounds: calls=3 cpu_ms=7.8 items=0
+  query.volume: calls=3 cpu_ms=24.2 items=47
+  read.entities: calls=1 cpu_ms=17.5 items=0
+  step.union: calls=1 cpu_ms=62.9 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.volume_centre: calls=1 cpu_ms=12.7 items=19
+  read.display: calls=1 cpu_ms=12.7 items=0
+ phase measure: engine_cpu_ms=0.0
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=28.2 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=5.4 items=0
+ phase acceptance: engine_cpu_ms=0.6
+ phase combination: engine_cpu_ms=0.1
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=0.5
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=56540.142 triangles=1388 time_ms=163.231 process_cpu_ms=261.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=56540.142 triangles=1388 time_ms=1.732 process_cpu_ms=2.3
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=1.2
+  read.body: calls=1 cpu_ms=305.0 items=0
+ phase build+entities+names: engine_cpu_ms=3.0
+  boolean.check: calls=9 cpu_ms=180.5 items=0
+  boolean.input_check: calls=10 cpu_ms=60.5 items=0
+  boolean.kernel: calls=9 cpu_ms=21.2 items=0
+  query.bounds: calls=19 cpu_ms=140.1 items=0
+  query.volume: calls=19 cpu_ms=100.9 items=132
+  read.entities: calls=1 cpu_ms=392.2 items=0
+  step.extrude: calls=10 cpu_ms=27.8 items=0
+  step.union: calls=9 cpu_ms=263.8 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  boolean.check: calls=10 cpu_ms=273.0 items=0
+  boolean.input_check: calls=10 cpu_ms=60.4 items=0
+  boolean.kernel: calls=10 cpu_ms=35.5 items=0
+  query.bounds: calls=20 cpu_ms=193.0 items=0
+  query.volume: calls=20 cpu_ms=140.3 items=192
+  query.volume_centre: calls=1 cpu_ms=246.8 items=51
+  read.display: calls=1 cpu_ms=247.0 items=0
+  step.extrude: calls=10 cpu_ms=28.3 items=0
+  step.place: calls=2 cpu_ms=2.1 items=0
+  step.union: calls=10 cpu_ms=371.2 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=154.3 items=0
+ phase mesh: engine_cpu_ms=0.2
+  query.volume_centre: calls=1 cpu_ms=172.5 items=60
+  read.mesh: calls=1 cpu_ms=240.3 items=0
+ phase acceptance: engine_cpu_ms=17.4
+ phase names: engine_cpu_ms=12.7
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.2
+[solid-engine] exact volume=50967.613 triangles=18688 time_ms=10652.022 process_cpu_ms=9988.4
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.2
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.9
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.8
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] Extrude 3
+ phase lower: engine_cpu_ms=0.3
+ phase build+entities+names: engine_cpu_ms=1.8
+  names.entities: calls=1 cpu_ms=638.5 items=0
+  read.entities: calls=1 cpu_ms=209.4 items=0
+ phase display_properties: engine_cpu_ms=0.3
+  query.bounds: calls=1 cpu_ms=57.0 items=0
+  read.display: calls=1 cpu_ms=229.6 items=0
+ phase measure: engine_cpu_ms=0.0
+  read.body: calls=1 cpu_ms=35.3 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=95.9 items=0
+ phase acceptance: engine_cpu_ms=5.2
+ phase names: engine_cpu_ms=2.6
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=3926.991 triangles=12920 time_ms=1926.977 process_cpu_ms=2873.7
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.3
+ phase build+entities+names: engine_cpu_ms=2.9
+  boolean.check: calls=7 cpu_ms=518.4 items=0
+  boolean.input_check: calls=6 cpu_ms=996.9 items=0
+  boolean.kernel: calls=8 cpu_ms=113.6 items=0
+  names.entities: calls=1 cpu_ms=899.9 items=0
+  query.bounds: calls=14 cpu_ms=360.8 items=0
+  query.volume: calls=13 cpu_ms=1165.1 items=240
+  read.entities: calls=1 cpu_ms=207.4 items=0
+  step.difference: calls=1 cpu_ms=553.0 items=0
+  step.extrude: calls=1 cpu_ms=2.8 items=0
+  step.place: calls=10 cpu_ms=3.1 items=0
+  step.union: calls=6 cpu_ms=311.4 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  boolean.check: calls=1 cpu_ms=62.7 items=0
+  boolean.kernel: calls=1 cpu_ms=10.0 items=0
+  query.bounds: calls=1 cpu_ms=23.0 items=0
+  query.volume: calls=1 cpu_ms=52.1 items=6
+  query.volume_centre: calls=1 cpu_ms=133.5 items=39
+  read.display: calls=1 cpu_ms=133.6 items=0
+  step.union: calls=1 cpu_ms=830.6 items=0
+ phase measure: engine_cpu_ms=0.1
+  boolean.check: calls=1 cpu_ms=71.9 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.volume: calls=1 cpu_ms=48.9 items=12
+  read.body: calls=1 cpu_ms=83.5 items=0
+  step.union: calls=1 cpu_ms=82.4 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=107.6 items=0
+ phase acceptance: engine_cpu_ms=8.2
+ phase combination: engine_cpu_ms=1.5
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=3.8
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=54969.345 triangles=14468 time_ms=2746.551 process_cpu_ms=4087.8
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=54969.345 triangles=14468 time_ms=6.690 process_cpu_ms=10.7
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 4
+ phase lower: engine_cpu_ms=0.0
+ phase build+entities+names: engine_cpu_ms=0.1
+  names.entities: calls=1 cpu_ms=3.9 items=0
+  read.entities: calls=1 cpu_ms=11.6 items=0
+  step.extrude: calls=1 cpu_ms=11.0 items=0
+  step.place: calls=2 cpu_ms=0.7 items=0
+ phase display_properties: engine_cpu_ms=0.0
+  query.bounds: calls=1 cpu_ms=2.1 items=0
+  query.volume_centre: calls=1 cpu_ms=9.9 items=10
+  read.display: calls=1 cpu_ms=12.1 items=0
+ phase measure: engine_cpu_ms=0.0
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=19.9 items=0
+ phase mesh: engine_cpu_ms=0.0
+  read.mesh: calls=1 cpu_ms=4.2 items=0
+ phase acceptance: engine_cpu_ms=0.4
+ phase names: engine_cpu_ms=0.3
+ phase rest: engine_cpu_ms=0.0
+[solid-engine] exact volume=9522.743 triangles=692 time_ms=70.265 process_cpu_ms=108.3
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 2
+ phase lower: engine_cpu_ms=0.4
+ phase build+entities+names: engine_cpu_ms=1.1
+  boolean.check: calls=1 cpu_ms=287.1 items=0
+  boolean.input_check: calls=1 cpu_ms=11.6 items=0
+  boolean.kernel: calls=1 cpu_ms=40.5 items=0
+  names.entities: calls=1 cpu_ms=188.8 items=0
+  query.bounds: calls=3 cpu_ms=400.3 items=0
+  query.volume: calls=2 cpu_ms=146.5 items=57
+  read.entities: calls=1 cpu_ms=220.9 items=0
+  step.difference: calls=1 cpu_ms=340.9 items=0
+  step.extrude: calls=1 cpu_ms=10.0 items=0
+  step.place: calls=2 cpu_ms=0.8 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  query.volume_centre: calls=1 cpu_ms=139.1 items=47
+  read.display: calls=1 cpu_ms=139.2 items=0
+ phase measure: engine_cpu_ms=0.2
+  boolean.check: calls=2 cpu_ms=523.4 items=0
+  boolean.input_check: calls=1 cpu_ms=8.7 items=0
+  boolean.kernel: calls=1 cpu_ms=1.3 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=3 cpu_ms=28.0 items=0
+  query.volume: calls=3 cpu_ms=265.6 items=64
+  read.body: calls=1 cpu_ms=105.3 items=0
+  step.difference: calls=1 cpu_ms=591.5 items=0
+  step.place: calls=8 cpu_ms=0.2 items=0
+  step.union: calls=1 cpu_ms=23.8 items=0
+ phase mesh: engine_cpu_ms=0.2
+  boolean.check: calls=1 cpu_ms=23.1 items=0
+  boolean.input_check: calls=1 cpu_ms=14.3 items=0
+  boolean.kernel: calls=2 cpu_ms=10.7 items=0
+  query.bounds: calls=1 cpu_ms=13.0 items=0
+  query.volume: calls=2 cpu_ms=14.7 items=9
+  read.mesh: calls=1 cpu_ms=111.4 items=0
+  step.union: calls=1 cpu_ms=48.6 items=0
+ phase acceptance: engine_cpu_ms=8.8
+ phase combination: engine_cpu_ms=1.7
+ phase ineffective_copy: engine_cpu_ms=0.0
+ phase names: engine_cpu_ms=4.5
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=51160.248 triangles=15168 time_ms=1153.003 process_cpu_ms=1751.1
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.5
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Hole 1
+ phase lower: engine_cpu_ms=0.7
+  boolean.check: calls=1 cpu_ms=47.3 items=0
+  query.volume: calls=1 cpu_ms=19.6 items=12
+  read.body: calls=1 cpu_ms=165.4 items=0
+  step.union: calls=1 cpu_ms=56.0 items=0
+ phase build+entities+names: engine_cpu_ms=1.9
+  boolean.check: calls=3 cpu_ms=1214.3 items=0
+  boolean.input_check: calls=2 cpu_ms=266.1 items=0
+  boolean.kernel: calls=3 cpu_ms=220.6 items=0
+  names.entities: calls=1 cpu_ms=389.6 items=0
+  query.bounds: calls=5 cpu_ms=598.8 items=0
+  query.volume: calls=5 cpu_ms=881.6 items=159
+  read.entities: calls=1 cpu_ms=213.1 items=0
+  step.difference: calls=3 cpu_ms=1706.9 items=0
+  step.other: calls=2 cpu_ms=6.6 items=0
+  step.place: calls=2 cpu_ms=0.2 items=0
+ phase display_properties: engine_cpu_ms=0.1
+  query.volume_centre: calls=1 cpu_ms=125.5 items=49
+  read.display: calls=1 cpu_ms=125.6 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=94.2 items=0
+ phase mesh: engine_cpu_ms=0.1
+  read.mesh: calls=1 cpu_ms=116.2 items=0
+ phase acceptance: engine_cpu_ms=9.6
+ phase names: engine_cpu_ms=4.5
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=51063.930 triangles=16928 time_ms=2095.477 process_cpu_ms=3002.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Mirror 1
+ phase lower: engine_cpu_ms=0.7
+  read.body: calls=1 cpu_ms=173.3 items=0
+ phase build+entities+names: engine_cpu_ms=2.3
+  boolean.check: calls=4 cpu_ms=698.9 items=0
+  boolean.input_check: calls=2 cpu_ms=287.6 items=0
+  boolean.kernel: calls=4 cpu_ms=75.2 items=0
+  names.entities: calls=1 cpu_ms=506.8 items=0
+  query.bounds: calls=6 cpu_ms=340.4 items=0
+  query.volume: calls=6 cpu_ms=646.1 items=120
+  read.entities: calls=1 cpu_ms=238.0 items=0
+  step.difference: calls=2 cpu_ms=717.4 items=0
+  step.place: calls=6 cpu_ms=0.3 items=0
+  step.union: calls=2 cpu_ms=348.2 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  names.entities: calls=1 cpu_ms=909.4 items=0
+  query.volume_centre: calls=1 cpu_ms=143.5 items=51
+  read.display: calls=1 cpu_ms=143.6 items=0
+ phase measure: engine_cpu_ms=0.1
+  measure: calls=1 cpu_ms=0.0 items=1
+  read.body: calls=1 cpu_ms=107.5 items=0
+ phase mesh: engine_cpu_ms=0.2
+  read.mesh: calls=1 cpu_ms=117.8 items=0
+ phase acceptance: engine_cpu_ms=8.9
+ phase names: engine_cpu_ms=4.9
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.1
+[solid-engine] exact volume=50967.613 triangles=18688 time_ms=2625.730 process_cpu_ms=3489.6
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Union 1
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Extrude 1
+ phase lower: engine_cpu_ms=0.0
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.1
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Cut 1
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.1
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] untagged
+ phase lower: engine_cpu_ms=0.4
+ phase cached: engine_cpu_ms=0.0
+ phase rest: engine_cpu_ms=0.0
+[solid-exact] Mirror 2
+ phase lower: engine_cpu_ms=1.4
+  boolean.check: calls=14 cpu_ms=254.0 items=0
+  boolean.input_check: calls=17 cpu_ms=105.1 items=0
+  boolean.kernel: calls=14 cpu_ms=30.1 items=0
+  query.bounds: calls=31 cpu_ms=211.3 items=0
+  query.volume: calls=31 cpu_ms=147.8 items=195
+  read.body: calls=1 cpu_ms=283.7 items=0
+  step.extrude: calls=19 cpu_ms=54.0 items=0
+  step.union: calls=14 cpu_ms=391.4 items=0
+ phase build+entities+names: engine_cpu_ms=2.6
+  boolean.check: calls=1 cpu_ms=34.7 items=0
+  boolean.kernel: calls=1 cpu_ms=0.8 items=0
+  query.bounds: calls=2 cpu_ms=10.3 items=0
+  query.volume: calls=1 cpu_ms=28.2 items=6
+  read.entities: calls=1 cpu_ms=416.8 items=0
+  step.place: calls=8 cpu_ms=0.2 items=0
+  step.union: calls=1 cpu_ms=35.7 items=0
+ phase display_properties: engine_cpu_ms=0.2
+  boolean.check: calls=2 cpu_ms=75.4 items=0
+  boolean.input_check: calls=2 cpu_ms=470.9 items=0
+  boolean.kernel: calls=3 cpu_ms=48.6 items=0
+  query.bounds: calls=3 cpu_ms=23.6 items=0
+  query.volume: calls=4 cpu_ms=519.0 items=24
+  query.volume_centre: calls=1 cpu_ms=276.5 items=55
+  read.display: calls=1 cpu_ms=276.7 items=0
+  step.union: calls=2 cpu_ms=551.4 items=0
+ phase measure: engine_cpu_ms=0.1
+  boolean.check: calls=4 cpu_ms=320.0 items=0
+  boolean.input_check: calls=2 cpu_ms=10.9 items=0
+  boolean.kernel: calls=3 cpu_ms=4.7 items=0
+  measure: calls=1 cpu_ms=0.0 items=1
+  query.bounds: calls=6 cpu_ms=163.3 items=0
+  query.volume: calls=6 cpu_ms=167.6 items=85
+  read.body: calls=1 cpu_ms=193.5 items=0
+  step.difference: calls=1 cpu_ms=327.1 items=0
+  step.place: calls=8 cpu_ms=0.2 items=0
+  step.union: calls=3 cpu_ms=54.6 items=0
+ phase mesh: engine_cpu_ms=0.2
+  boolean.check: calls=1 cpu_ms=283.6 items=0
+  boolean.kernel: calls=1 cpu_ms=80.6 items=0
+  query.bounds: calls=1 cpu_ms=141.2 items=0
+  query.volume: calls=1 cpu_ms=142.4 items=55
+  read.mesh: calls=1 cpu_ms=251.0 items=0
+  step.difference: calls=1 cpu_ms=366.1 items=0
+ phase acceptance: engine_cpu_ms=21.0
+ phase names: engine_cpu_ms=14.9
+  read.body: calls=1 cpu_ms=0.0 items=0
+ phase rest: engine_cpu_ms=0.2
+[solid-engine] exact volume=50774.978 triangles=22208 time_ms=10461.710 process_cpu_ms=15288.7
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/cx_api.rs:1661:13 - the app quits: asked (App) at /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/os/hal/event_loop.rs:575:17 - hal: the app quit

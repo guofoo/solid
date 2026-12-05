@@ -1,0 +1,249 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/engine)
+warning: variable `rounding` is assigned to, but never used
+   --> crates/engine/src/exact/measure.rs:583:9
+    |
+583 |     let mut rounding = 0.;
+    |         ^^^^^^^^^^^^
+    |
+    = note: consider using `_rounding` instead
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `miss`
+   --> crates/engine/src/exact/measure.rs:623:9
+    |
+623 |     let miss = out.residual * area;
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_miss`
+
+warning: value assigned to `rounding` is never read
+   --> crates/engine/src/exact/measure.rs:592:13
+    |
+592 |             rounding += sums.0[1].abs();
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^ this value is reassigned later and never used
+...
+608 |                 rounding += size;
+    |                 ---------------- `rounding` is overwritten here before the previous value is read
+    |
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `rounding` is never read
+   --> crates/engine/src/exact/measure.rs:608:17
+    |
+608 |                 rounding += size;
+    |                 ^^^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/model)
+warning: `solid-engine` (lib) generated 4 warnings (run `cargo fix --lib -p solid-engine` to apply 1 suggestion)
+warning: constant `KNOWN_COARSE` is never used
+  --> crates/model/tests/../../engine/tests/common/facet_cases.rs:15:11
+   |
+15 | pub const KNOWN_COARSE: [&str; 3] = ["a filleted and shelled box, x10", "a rounded box shelled 1, x10", "a rounded box shelled 2, x1...
+   |           ^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `every` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:111:8
+    |
+111 | pub fn every() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^
+
+warning: function `hollow` is never used
+   --> crates/model/tests/../../engine/tests/common/facet_cases.rs:154:8
+    |
+154 | pub fn hollow() -> Vec<(String, Solid, f64)> {
+    |        ^^^^^^
+
+warning: `solid-model` (test "measure_table") generated 3 warnings
+    Finished `release` profile [optimized + debuginfo] target(s) in 8.54s
+     Running tests/measure_table.rs (target/release/build/solid-model/f9d64ffb22f2fba5/out/measure_table-f9d64ffb22f2fba5)
+
+running 1 test
+ROW | kernel | measure | closed form | kernel - closed | measure - closed | bound | moved | unknown | faces | written
+ROW a box | 6000.000000 | 6000.000000 | 6000.000000 | +0.00e0 | +9.09e-13 | 6.8e-13 | 0.0e0 |  | 6 | 6000.000000000001 +- 6.8e-13
+ROW a cylinder | 12566.370614 | 12566.370614 | 12566.370614 | +8.13e-9 | -3.64e-12 | 7.7e-12 | 3.6e-15 |  | 3 | 12566.37061435917 +- 7.7e-12
+ROW a cone (frustum 6/2, 15) | 816.814090 | 816.814090 | 816.814090 | +1.06e-10 | -1.14e-13 | 5.9e-13 | 8.9e-16 |  | 3 | 816.814089933346 +- 5.9e-13
+ROW a ball r 10 | 4188.790205 | 4188.790205 | 4188.790205 | +0.00e0 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 4188.790204786391 +- 0.0e0
+ROW a torus by a Revolve of a D (20/5) | 5458.400976 | 5458.400976 | 5458.400976 | -1.25e-8 | -9.09e-13 | 1.5e-11 | 3.6e-15 |  | 2 | 5458.400976142977 +- 1.5e-11
+ROW a box, one edge filleted 2 | 23965.663706 | 23965.663706 | 23965.663706 | +2.78e-8 | +1.82e-11 | 1.2e-11 | 7.0e-14 |  | 7 | 23965.66370614361 +- 1.2e-11
+ROW a box, four edges filleted 5 | 23141.592654 | 23141.592654 | 23141.592654 | +1.02e-7 | +3.64e-12 | 2.5e-11 | 3.4e-14 |  | 10 | 23141.592653589796 +- 2.5e-11
+ROW a box, one edge chamfered 3 | 23820.000000 | 23820.000000 | 23820.000000 | -3.64e-12 | -3.64e-12 | 9.9e-12 | 3.6e-15 |  | 7 | 23819.999999999996 +- 9.9e-12
+ROW a drafted Extrude up | 5247.894568 | 5247.894568 | 5247.894568 | -5.17e-9 | -3.64e-12 | 2.0e-12 | 3.6e-15 |  | 3 | 5247.894567706248 +- 2.0e-12
+ROW a drafted Extrude down | 5247.894568 | 5247.894568 | 5247.894568 | -5.17e-9 | -3.64e-12 | 4.4e-12 | 6.4e-32 |  | 3 | 5247.894567706248 +- 4.4e-12
+ROW a bore along X through a block | 22869.026645 | 22869.026645 | 22869.026645 | -8.22e-9 | +3.64e-12 | 3.3e-12 | 4.4e-15 |  | 7 | 22869.02664470768 +- 3.3e-12
+ROW a bore along Y through a block | 23434.513322 | 23434.513322 | 23434.513322 | -1.25e-9 | +3.64e-12 | 3.8e-12 | 0.0e0 |  | 7 | 23434.51332235384 +- 3.8e-12
+ROW a bore along Z through a block | 23151.769984 | 23151.769984 | 23151.769984 | -7.35e-10 | +0.00e0 | 3.5e-12 | 0.0e0 |  | 7 | 23151.769983530758 +- 3.5e-12
+ROW a bore at 45 degrees through a block | 23200.281071 | 23200.281071 | 23200.281071 | -5.09e-11 | +0.00e0 | 1.8e-10 | 5.5e-14 |  | 7 | 23200.281071131492 +- 1.8e-10
+ROW a cylinder r 10 drilled r 2 along Z | 12316.306491 | 12316.306202 | 12316.306202 | +2.89e-4 | -7.28e-12 | 9.1e-12 | 2.7e-6 |  | 4 | 12316.30620226255 +- 9.1e-12
+ROW a cylinder r 10 drilled r 2 along X | 12316.306202 | 12316.306202 | 12316.306202 | +4.42e-8 | -7.28e-12 | 6.5e-12 | 2.6e-6 |  | 4 | 12316.30620226255 +- 6.5e-12
+ROW a cylinder r 10 drilled r 2 along 45 degrees | 12316.306347 | 12316.306202 | 12316.306202 | +1.45e-4 | -5.46e-12 | 9.7e-12 | 2.7e-6 |  | 4 | 12316.306202262553 +- 9.7e-12
+ROW two equal cylinders r 5 crossed (Steinmetz) | 666.666624 | 666.666667 | 666.666667 | -4.24e-5 | -1.14e-13 | 2.2e-12 | 8.9e-16 |  | 6 | 666.6666666666665 +- 2.2e-12
+ROW bores 16 and 16 crossing in a block, 0 apart | 1364825.882772 | 1364825.880697 | 1364825.880697 | +2.08e-3 | +2.33e-10 | 2.0e-10 | 4.1e-13 |  | 10 | 1364825.8806967766 +- 2.0e-10
+ROW bores 16 and 12 crossing in a block, 0 apart | 1384499.158254 | 1384499.158350 | 1384499.158350 | -9.63e-5 | +4.66e-10 | 2.6e-10 | 6.7e-6 |  | 9 | 1384499.1583504302 +- 2.6e-10
+ROW bores 16 and 8 crossing in a block, 4 apart | 1397232.187109 | 1397232.187226 | 1397232.187226 | -1.17e-4 | +2.33e-10 | 3.7e-8 | 5.9e-6 |  | 9 | 1397232.1872258277 +- 3.7e-8
+ROW a hole of 0.5 through a cylinder r 1000 | 314158872.662812 | 314158872.659901 | 314158872.659900 | +2.91e-3 | +3.58e-7 | 2.2e-7 | 1.8e-6 |  | 4 | 314158872.65990067 +- 2.2e-7
+ROW a block with a round boss, mirrored and kept | 34605.309649 | 34605.309649 | 34605.309649 | +1.22e-9 | -7.28e-12 | 3.1e-9 | 1.1e-14 |  | 16 | 34605.30964914872 +- 3.1e-9
+ROW a round boss and its mirror image on a block | 17805.309649 | 17805.309649 | 17805.309649 | +8.91e-9 | -7.28e-12 | 1.4e-11 | 4.4e-15 |  | 10 | 17805.309649148727 +- 1.4e-11
+ROW a round cut and its mirror image in a block | 15392.566491 | 15392.566491 | 15392.566491 | -1.48e-8 | -5.46e-12 | 1.6e-11 | 0.0e0 |  | 8 | 15392.566491191767 +- 1.6e-11
+ROW a hole 5 deep from each side of a plate | 14117.256661 | 14117.256661 | 14117.256661 | +1.72e-9 | -1.09e-11 | 1.8e-9 | 8.9e-16 |  | 10 | 14117.256661176907 +- 1.8e-9
+ROW a hole 7 deep from each side of a plate | 14060.707993 | 14060.707993 | 14060.707993 | +1.44e-10 | -9.09e-12 | 6.9e-12 | 1.3e-32 |  | 7 | 14060.707993412294 +- 6.9e-12
+ROW a box shelled 2 | 9024.000000 | 9024.000000 | 9024.000000 | +3.64e-12 | +1.82e-11 | 1.3e-11 | 0.0e0 |  | 12 | 9024.000000000018 +- 1.3e-11
+ROW a cylinder shelled 2, its top open | 2664.070570 | 2664.070570 | 2664.070570 | +2.53e-9 | +0.00e0 | 4.5e-12 | 1.8e-15 |  | 5 | 2664.0705702441446 +- 4.5e-12
+ROW a Loft of two circles (10, 5, 20) | 3665.191429 | 3665.191429 | 3665.191429 | -3.92e-9 | -4.55e-13 | 1.1e-12 | 7.4e-15 |  | 3 | 3665.1914291880917 +- 1.1e-12
+ROW a Sweep of a D along 25 | 628.318531 | 628.318531 | 628.318531 | -2.15e-9 | +0.00e0 | 5.4e-13 | 7.1e-15 |  | 4 | 628.3185307179587 +- 5.4e-13
+ROW clamp-built.solid: the bore | 44575.222039 | 44575.222039 | 44575.222039 | -5.38e-8 | -7.28e-12 | 2.9e-11 | 1.8e-15 |  | 7 | 44575.22203923061 +- 2.9e-11
+ROW clamp-built.solid: the slit | 43854.220534 | 43854.220534 | 43854.220534 | -4.78e-8 | -1.46e-11 | 4.4e-11 | 7.7e-15 |  | 11 | 43854.22053384727 +- 4.4e-11
+ROW clamp-built.solid: the cross hole | 42412.524030 | 42412.524030 | 42412.524030 | -4.63e-8 | -7.28e-12 | 2.7e-9 | 7.7e-15 |  | 15 | 42412.524030160836 +- 2.7e-9
+ROW clamp-built.solid: the chamfer on the slit rims | 42349.601075 | 42349.600922 | 42349.600922 | +1.53e-4 | -1.46e-11 | 9.6e-9 | 1.7e-7 |  | 19 | 42349.600921831174 +- 9.6e-9
+ROW clamp.solid: the bore | 53628.319736 | 53628.319736 | 53628.319736 | -5.87e-8 | -2.18e-11 | 6.2e-11 | 1.8e-15 |  | 7 | 53628.31973649207 +- 6.2e-11
+ROW clamp.solid: the slit | 52787.485533 | 52787.485533 | 52787.485533 | -5.93e-8 | -1.10e-9 | 7.0e-11 | 1.9e-14 |  | 11 | 52787.48553294189 +- 7.0e-11
+ROW clamp.solid: the cross hole | 51203.239263 | 51203.239263 | 51203.239263 | -5.42e-8 | -1.03e-9 | 2.7e-9 | 1.9e-14 |  | 15 | 51203.23926259889 +- 2.7e-9
+ROW clamp.solid: the chamfer on the slit rims | 51127.753896 | 51127.748844 | 51127.748844 | +5.05e-3 | -1.03e-9 | 1.6e-8 | 7.2e-8 |  | 19 | 51127.74884409258 +- 1.6e-8
+ROW bracket.solid: the L and gussets | 98704.000000 | 98704.000000 | 98704.000000 | +0.00e0 | +0.00e0 | 1.5e-10 | 1.6e-14 |  | 14 | 98704 +- 1.5e-10
+ROW bracket.solid: the chamfer | 98654.000000 | 98654.000000 | 98654.000000 | +0.00e0 | -1.46e-11 | 1.4e-10 | 1.6e-14 |  | 15 | 98653.99999999999 +- 1.4e-10
+ROW bracket.solid: the holes | 97285.522240 | 97285.522240 | 97285.522240 | +9.19e-8 | -2.91e-11 | 8.6e-9 | 1.6e-14 |  | 19 | 97285.52224009625 +- 8.6e-9
+ROW bracket.solid: the slot | 95984.584230 | 95984.584230 | 95984.584230 | +9.37e-8 | -1.46e-11 | 8.6e-9 | 1.6e-14 |  | 23 | 95984.58423021472 +- 8.6e-9
+ROW bracket.solid: the fillet | 96115.920555 | 96115.920554 | 96115.920554 | +3.43e-7 | -2.91e-11 | 7.0e-8 | 4.8e-13 |  | 24 | 96115.92055421547 +- 7.0e-8
+ROW sheave-built.solid: the Revolve | 61826.543423 | 61826.543423 | 61826.543423 | -7.88e-8 | -1.46e-11 | 8.5e-11 | 7.3e-15 |  | 12 | 61826.54342264711 +- 8.5e-11
+ROW sheave-built.solid: the groove (hand, 4 decimals) | 57009.434687 | 57009.434687 | 57009.434700 | -1.29e-5 | -1.29e-5 | 7.6e-11 | 7.3e-15 |  | 15 | 57009.434687142726 +- 7.6e-11
+ROW sheave-built.solid: the keyway (hand, 4 decimals) | 56779.869805 | 56779.869804 | 56779.869800 | +4.51e-6 | +4.32e-6 | 7.4e-9 | 9.0e-15 |  | 18 | 56779.869804322734 +- 7.4e-9
+ROW sheave-built.solid: the lightening holes (hand, 4 decimals) | 54065.533752 | 54065.533752 | 54065.533800 | -4.82e-5 | -4.84e-5 | 1.9e-8 | 9.0e-15 |  | 22 | 54065.53375162117 +- 1.9e-8
+ROW sheave-built.solid: the first set screw (Up to Next into the bore) (hand, 4 decimals) | 54004.146593 | 54004.146593 | 54004.146600 | -6.82e-6 | -7.09e-6 | 1.9e-8 | 4.6e-6 |  | 23 | 54004.14659290545 +- 1.9e-8
+ROW sheave-built.solid: the second set screw (hand, 4 decimals) | 53926.874457 | 53926.874247 | 53926.874200 | +2.57e-4 | +4.68e-5 | 1.9e-8 | 5.2e-6 |  | 24 | 53926.87424675518 +- 1.9e-8
+ROW N3: plate 30x200x30 bored 10, patterned 1e-3 apart | 164290.036732 | 164290.036732 | 164290.036732 | +2.66e-8 | +2.10e-9 | 7.4e-11 | 1.4e-14 |  | 9 | 164290.03673205647 +- 7.4e-11
+ROW N3: plate 30x200x30 bored 10, patterned 5e-4 apart | 164291.036732 | 164291.036732 | 164291.036732 | +2.40e-8 | +7.57e-10 | 8.2e-11 | 1.4e-14 |  | 9 | 164291.0367320522 +- 8.2e-11
+ROW N3: plate 30x200x30 bored 10, patterned 2e-4 apart | 164291.636732 | 164291.636732 | 164291.636732 | +1.40e-8 | -4.19e-9 | 8.5e-11 | 1.4e-14 |  | 9 | 164291.63673204687 +- 8.5e-11
+ROW N3: plate 30x200x30 bored 10, patterned 1e-4 apart | 164291.836732 | 164291.836732 | 164291.836732 | +1.81e-8 | -2.12e-9 | 8.2e-11 | 2.8e-14 |  | 9 | 164291.83673204892 +- 2.0e-1
+ROW N3: plate 30x200x30 bored 10, patterned 3e-5 apart | 164292.036733 | 164292.026732 | 164291.976732 | +6.00e-2 | +5.00e-2 | 4.9e-9 | 3.0e-5 |  | 7 | 164292.02673199782 +- 7.1e-2
+ROW N3: plate 30x200x30 bored 10, patterned 1e-5 apart | 164292.037023 | 164292.036732 | 164292.016732 | +2.03e-2 | +2.00e-2 | 2.4e-8 | 4.3e-7 |  | 7 | 164292.036732051 +- 2.1e-2
+ROW N3: plate 30x200x30 bored 10, patterned 1.1e-6 apart | not exact or not built: makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more (under 0.0005 mm3, measured with the drill that cuts)
+ROW N3: plate 30x200x30 bored 10, patterned 1e-6 apart | not exact or not built: makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more
+ROW N3: plate 300x1000x300 bored 100, patterned 1e-3 apart | 82145918.366020 | 82145918.366024 | 82145918.366026 | -5.23e-6 | -1.07e-6 | 5.8e-8 | 5.9e-14 |  | 9 | 82145918.36602445 +- 5.8e-8
+ROW N3: plate 300x1000x300 bored 100, patterned 5e-4 apart | 82145968.366021 | 82145968.366025 | 82145968.366026 | -4.22e-6 | -5.51e-7 | 5.8e-8 | 5.7e-14 |  | 9 | 82145968.36602497 +- 5.8e-8
+ROW N3: plate 300x1000x300 bored 100, patterned 2e-4 apart | 82145998.366022 | 82145998.366025 | 82145998.366026 | -3.17e-6 | -4.47e-8 | 5.7e-8 | 5.7e-14 |  | 9 | 82145998.36602548 +- 5.7e-8
+ROW N3: plate 300x1000x300 bored 100, patterned 1e-4 apart | 82146008.366022 | 82146008.366025 | 82146008.366026 | -3.16e-6 | -2.98e-8 | 6.0e-8 | 5.7e-14 |  | 9 | 82146008.36602549 +- 1.1e1
+test the_engines_own_measure_against_the_kernels_and_the_closed_forms has been running for over 60 seconds
+ROW N3: plate 300x1000x300 bored 100, patterned 3e-5 apart | 82146015.366022 | 82146015.366025 | 82146015.366026 | -3.35e-6 | -1.34e-7 | 5.8e-8 | 5.7e-14 |  | 9 | 82146015.36602539 +- 3.3e0
+ROW N3: plate 300x1000x300 bored 100, patterned 1e-5 apart | 82146018.502414 | 82146018.387095 | 82146017.366026 | +1.14e0 | +1.02e0 | 5.5e-5 | 4.3e-7 |  | 9 | 82146018.38709527 +- 1.2e0
+ROW N3: plate 300x1000x300 bored 100, patterned 1.1e-6 apart | not exact or not built: makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more (under 0.0005 mm3, measured with the drill that cuts)
+ROW N3: plate 300x1000x300 bored 100, patterned 1e-6 apart | not exact or not built: makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more
+ROW (facets' table) a ball | 4188.790205 | 4188.790205 | 4188.790205 | +0.00e0 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 4188.790204786391 +- 0.0e0
+ROW (facets' table) a cone | 2094.395102 | 2094.395102 | 2094.395102 | +5.84e-10 | -4.55e-13 | 1.4e-12 | 6.7e-15 |  | 2 | 2094.395102393195 +- 1.4e-12
+ROW (facets' table) a torus | 9869.604401 | 9869.604401 | 9869.604401 | +0.00e0 | +1.82e-12 | 0.0e0 | 0.0e0 |  | 1 | 9869.60440108936 +- 0.0e0
+ROW (facets' table) a cylinder | 6283.185307 | 6283.185307 | 6283.185307 | +4.23e-9 | -1.82e-12 | 4.8e-12 | 1.8e-15 |  | 3 | 6283.185307179585 +- 4.8e-12
+ROW (facets' table) a frustum | 3267.256360 | 3267.256360 | 3267.256360 | +1.16e-9 | -9.09e-13 | 9.7e-13 | 2.2e-15 |  | 3 | 3267.256359733384 +- 9.7e-13
+ROW (facets' table) a block with a round boss | 25570.796327 | 25570.796327 | 25570.796327 | +1.12e-8 | +3.64e-12 | 3.6e-12 | 3.6e-15 |  | 8 | 25570.7963267949 +- 3.6e-12
+ROW (facets' table) a plate with four holes | 48631.522240 | 48631.522240 | 48631.522240 | +1.61e-7 | -1.46e-11 | 8.5e-9 | 0.0e0 |  | 10 | 48631.522240096274 +- 8.5e-9
+ROW (facets' table) a shelled box | 9024.000000 | 9024.000000 | 9024.000000 | +3.64e-12 | +1.82e-11 | 1.3e-11 | 0.0e0 |  | 12 | 9024.000000000018 +- 1.3e-11
+ROW (facets' table) a box with one edge filleted 2 | 23965.663706 | 23965.663706 | 23965.663706 | +2.78e-8 | +1.82e-11 | 1.2e-11 | 7.0e-14 |  | 7 | 23965.66370614361 +- 1.2e-11
+ROW (facets' table) a box with four edges filleted 2 | 23862.654825 | 23862.654825 | 23862.654825 | +7.32e-8 | +4.00e-11 | 2.0e-11 | 7.0e-14 |  | 10 | 23862.654824574405 +- 2.0e-11
+ROW (facets' table) a box with every edge filleted 2 | 23701.687230 | 23701.687230 | 23701.687230 | +9.55e-8 | +3.73e-8 | 8.9e-8 | 1.9e-13 |  | 26 | 23701.6872295956 +- 8.9e-8
+ROW (facets' table) a box with one edge filleted 5 | 23785.398163 | 23785.398163 | 23785.398163 | +2.96e-8 | -3.64e-12 | 1.4e-11 | 3.4e-14 |  | 7 | 23785.398163397444 +- 1.4e-11
+ROW (facets' table) a box with four edges filleted 5 | 23141.592654 | 23141.592654 | 23141.592654 | +1.02e-7 | +3.64e-12 | 2.5e-11 | 3.4e-14 |  | 10 | 23141.592653589796 +- 2.5e-11
+ROW (facets' table) a box with every edge filleted 5 | 22235.987756 | 22235.987756 | 22235.987756 | +1.29e-7 | +9.31e-8 | 2.0e-7 | 2.3e-14 |  | 26 | 22235.9877560761 +- 2.0e-7
+ROW (facets' table) a cone r1 h50 | 52.359878 | 52.359878 | 52.359878 | -2.68e-10 | +1.42e-14 | 4.1e-9 | 3.6e-15 |  | 2 | 52.359877559829904 +- 4.1e-9
+ROW (facets' table) a ball r0.7 | 1.436755 | 1.436755 | 1.436755 | -4.44e-16 | -6.66e-16 | 0.0e0 | 0.0e0 |  | 1 | 1.4367550402417315 +- 0.0e0
+ROW (facets' table) a ball r500 | 523598775.598299 | 523598775.598299 | 523598775.598299 | +5.96e-8 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 523598775.5982988 +- 0.0e0
+ROW (facets' table) a torus 10/9 | 15988.759130 | 15988.759130 | 15988.759130 | +0.00e0 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 15988.759129764761 +- 0.0e0
+ROW (facets' table) a torus 50/1 | 986.960440 | 986.960440 | 986.960440 | +0.00e0 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 986.9604401089358 +- 0.0e0
+ROW (facets' table) a ball moved and turned | 4188.790205 | 4188.790205 | 4188.790205 | +6.26e-9 | +0.00e0 | 0.0e0 | 0.0e0 |  | 1 | 4188.790204786391 +- 0.0e0
+ROW (facets' table) two balls mirrored | not exact or not built: approximate: this feature on a ball uses triangles
+ROW (facets' table) a thin washer | 56.548668 | 56.548668 | 56.548668 | -1.30e-10 | -2.13e-14 | 1.5e-13 | 0.0e0 |  | 4 | 56.548667764616255 +- 1.5e-13
+ROW (facets' table) a long thin rod | 157.079633 | 157.079633 | 157.079633 | +4.42e-9 | -2.84e-14 | 1.5e-9 | 0.0e0 |  | 3 | 157.07963267948963 +- 1.5e-9
+ROW (facets' table) a ball with a hole | not exact or not built: approximate: a ball inside a combination is built from triangles
+ROW (facets' table) a torus cut flat through its middle | not exact or not built: approximate: a torus inside a combination is built from triangles
+ROW (facets' table) a plate with forty small holes | not exact or not built: approximate: more than 32 tools
+ROW (facets' table) a filleted and shelled box | 7826.430388 | 7826.430388 | 7826.430388 | +5.56e-8 | +9.33e-8 | 2.6e-7 | 2.3e-14 |  | 52 | 7826.430387608611 +- 2.6e-7
+ROW (facets' table) a needle (a cone's tip) | 2.827433 | 2.827433 | 2.827433 | +1.29e-11 | -4.44e-16 | 2.6e-11 | 1.8e-15 |  | 2 | 2.8274333882308134 +- 2.6e-11
+ROW (facets' table) a block with one tiny fillet | 23999.656637 | 23999.656637 | 23999.656637 | +1.96e-9 | +0.00e0 | 1.1e-8 | 1.8e-15 |  | 7 | 23999.656637061435 +- 1.1e-8
+ROW (facets' table) a part of two bodies (a ball and a rod apart) | not exact or not built: approximate: a ball inside a combination is built from triangles
+ROW (facets' table) two bores crossed (edges the kernel fits) | 666.666624 | 666.666667 | 666.666667 | -4.24e-5 | -1.14e-13 | 2.2e-12 | 8.9e-16 |  | 6 | 666.6666666666665 +- 2.2e-12
+ROW (facets' table) a cylinder cut short, the cut's edge chamfered 0.1 | 15833.251030 | 15833.251030 | 15833.251030 | +5.46e-9 | -5.46e-12 | 6.9e-10 | 7.1e-15 |  | 4 | 15833.251030171674 +- 6.9e-10
+ROW (facets' table) a ball shelled 0.3 | 365.794482 | 365.794482 | 365.794482 | +1.71e-13 | +1.71e-13 | 0.0e0 | 0.0e0 |  | 2 | 365.79448221338225 +- 0.0e0
+ROW (facets' table) a cylinder shelled 0.3 | 548.691723 | 548.691723 | 548.691723 | +4.67e-10 | +7.96e-13 | 6.7e-12 | 1.8e-15 |  | 6 | 548.691723320074 +- 6.7e-12
+ROW (facets' table) a cylinder shelled 0.3, its top open | 460.013987 | 460.013987 | 460.013987 | +4.98e-10 | +7.39e-13 | 6.0e-12 | 1.8e-15 |  | 5 | 460.0139874871945 +- 6.0e-12
+ROW (facets' table) a cone shelled 0.3 | 290.427132 | 290.427132 | 290.427132 | +2.81e-10 | -2.27e-13 | 3.1e-12 | 6.7e-15 |  | 4 | 290.42713211697435 +- 3.1e-12
+ROW (facets' table) a torus shelled 0.3 | 1148.821952 | 1148.821952 | 1148.821952 | +2.27e-13 | +2.05e-12 | 0.0e0 | 0.0e0 |  | 2 | 1148.8219522868021 +- 0.0e0
+ROW (facets' table) a rounded box shelled 0.3 | 1297.228087 | 1297.228088 | 1297.228087 | +3.51e-10 | +9.28e-8 | 2.0e-7 | 2.3e-14 |  | 52 | 1297.2280875763695 +- 2.0e-7
+ROW (facets' table) a ball shelled 1 | 1135.162145 | 1135.162145 | 1135.162145 | +4.55e-13 | +4.55e-13 | 0.0e0 | 0.0e0 |  | 2 | 1135.1621454971123 +- 0.0e0
+ROW (facets' table) a cylinder shelled 1 | 1702.743218 | 1702.743218 | 1702.743218 | +1.73e-9 | -9.09e-13 | 6.1e-12 | 1.8e-15 |  | 6 | 1702.7432182456669 +- 6.1e-12
+ROW (facets' table) a cylinder shelled 1, its top open | 1448.274213 | 1448.274213 | 1448.274213 | +1.64e-9 | +0.00e0 | 6.5e-12 | 1.8e-15 |  | 5 | 1448.2742133048946 +- 6.5e-12
+ROW (facets' table) a cone shelled 1 | 861.016812 | 861.016812 | 861.016812 | +3.53e-10 | -1.14e-13 | 2.3e-12 | 6.7e-15 |  | 4 | 861.0168115704308 +- 2.3e-12
+ROW (facets' table) a torus shelled 1 | 3553.057584 | 3553.057584 | 3553.057584 | -4.55e-13 | +1.36e-12 | 0.0e0 | 0.0e0 |  | 2 | 3553.0575843921706 +- 0.0e0
+ROW (facets' table) a rounded box shelled 1 | 4151.976235 | 4151.976236 | 4151.976235 | +1.47e-8 | +9.33e-8 | 2.6e-7 | 2.3e-14 |  | 52 | 4151.976235523766 +- 2.6e-7
+ROW (facets' table) a ball shelled 2 | 2044.129620 | 2044.129620 | 2044.129620 | +2.27e-13 | +2.27e-13 | 0.0e0 | 0.0e0 |  | 2 | 2044.129619935759 +- 0.0e0
+ROW (facets' table) a cylinder shelled 2 | 3066.194430 | 3066.194430 | 3066.194430 | +3.10e-9 | +0.00e0 | 5.0e-12 | 1.8e-15 |  | 6 | 3066.194429903638 +- 5.0e-12
+ROW (facets' table) a cylinder shelled 2, its top open | 2664.070570 | 2664.070570 | 2664.070570 | +2.53e-9 | +0.00e0 | 4.5e-12 | 1.8e-15 |  | 5 | 2664.0705702441446 +- 4.5e-12
+ROW (facets' table) a cone shelled 2 | 1446.273769 | 1446.273769 | 1446.273769 | -4.33e-10 | -2.27e-13 | 2.0e-12 | 6.7e-15 |  | 4 | 1446.2737694575408 +- 2.0e-12
+ROW (facets' table) a torus shelled 2 | 6316.546817 | 6316.546817 | 6316.546817 | +0.00e0 | +1.82e-12 | 0.0e0 | 0.0e0 |  | 2 | 6316.546816697191 +- 0.0e0
+ROW (facets' table) a rounded box shelled 2 | 7826.430388 | 7826.430388 | 7826.430388 | +5.56e-8 | +9.33e-8 | 2.6e-7 | 2.3e-14 |  | 52 | 7826.430387608611 +- 2.6e-7
+ROW (facets' table) a block with a blind bore | 23214.601837 | 23214.601837 | 23214.601837 | -3.62e-9 | +0.00e0 | 3.0e-12 | 1.1e-15 |  | 8 | 23214.601836602553 +- 3.0e-12
+ROW (facets' table) a block with a through bore | 22429.203673 | 22429.203673 | 22429.203673 | -1.12e-8 | +3.64e-12 | 4.3e-12 | 0.0e0 |  | 7 | 22429.203673205106 +- 4.3e-12
+ROW (facets' table) a block with a ball's pocket | not exact or not built: approximate: a ball inside a combination is built from triangles
+ROW (facets' table) a ring | 801.106127 | 801.106127 | 801.106127 | +1.86e-10 | -2.27e-13 | 1.2e-12 | 4.4e-16 |  | 4 | 801.106126665397 +- 1.2e-12
+CPU: kernel's integral at 1e-9 44.1 s, the measure 1.1 s
+
+thread 'the_engines_own_measure_against_the_kernels_and_the_closed_forms' (12937643) panicked at crates/model/tests/measure_table.rs:270:5:
+a box: 6000.000000000001 for 6000, off 9.09e-13 beyond its bound 6.82e-13
+a box: the window writes Bounded { value: 6000.000000000001, error: 6.821210263296962e-13 }, the measure 6000.000000000001 within 6.82e-13
+a box, one edge filleted 2: 23965.66370614361 for 23965.66370614359, off 1.82e-11 beyond its bound 1.19e-11
+a box, one edge filleted 2: the window writes Bounded { value: 23965.66370614361, error: 1.1937117960769683e-11 }, the measure 23965.66370614361 within 1.19e-11
+a drafted Extrude up: 5247.894567706248 for 5247.894567706252, off -3.64e-12 beyond its bound 2.05e-12
+a drafted Extrude up: the window writes Bounded { value: 5247.894567706248, error: 2.0463630789890885e-12 }, the measure 5247.894567706248 within 2.05e-12
+a bore along X through a block: 22869.02664470768 for 22869.026644707676, off 3.64e-12 beyond its bound 3.30e-12
+a bore along X through a block: the window writes Bounded { value: 22869.02664470768, error: 3.296918293926865e-12 }, the measure 22869.02664470768 within 3.30e-12
+a cylinder r 10 drilled r 2 along X: 12316.30620226255 for 12316.306202262558, off -7.28e-12 beyond its bound 6.45e-12
+a cylinder r 10 drilled r 2 along X: the window writes Bounded { value: 12316.30620226255, error: 6.45172804070171e-12 }, the measure 12316.30620226255 within 6.45e-12
+bores 16 and 16 crossing in a block, 0 apart: 1364825.8806967766 for 1364825.8806967763, off 2.33e-10 beyond its bound 2.00e-10
+bores 16 and 16 crossing in a block, 0 apart: the window writes Bounded { value: 1364825.8806967766, error: 2.000888343900442e-10 }, the measure 1364825.8806967766 within 2.00e-10
+bores 16 and 12 crossing in a block, 0 apart: 1384499.1583504302 for 1384499.1583504297, off 4.66e-10 beyond its bound 2.60e-10
+bores 16 and 12 crossing in a block, 0 apart: the window writes Bounded { value: 1384499.1583504302, error: 2.601154847070575e-10 }, the measure 1384499.1583504302 within 2.60e-10
+a hole of 0.5 through a cylinder r 1000: 314158872.65990067 for 314158872.6599003, off 3.58e-7 beyond its bound 2.24e-7
+a hole of 0.5 through a cylinder r 1000: the window writes Bounded { value: 314158872.65990067, error: 2.235192368971184e-7 }, the measure 314158872.65990067 within 2.24e-7
+a hole 7 deep from each side of a plate: 14060.707993412294 for 14060.707993412303, off -9.09e-12 beyond its bound 6.93e-12
+a hole 7 deep from each side of a plate: the window writes Bounded { value: 14060.707993412294, error: 6.934897101018578e-12 }, the measure 14060.707993412294 within 6.93e-12
+a box shelled 2: 9024.000000000018 for 9024, off 1.82e-11 beyond its bound 1.27e-11
+a box shelled 2: the window writes Bounded { value: 9024.000000000018, error: 1.2732925824820995e-11 }, the measure 9024.000000000018 within 1.27e-11
+clamp.solid: the slit: 52787.48553294189 for 52787.48553294299, off -1.10e-9 beyond its bound 7.03e-11
+clamp.solid: the slit: the window writes Bounded { value: 52787.48553294189, error: 7.034373084024992e-11 }, the measure 52787.48553294189 within 7.03e-11
+N3: plate 30x200x30 bored 10, patterned 1e-3 apart: the window writes Bounded { value: 164290.03673205647, error: 7.412381819449365e-11 } for 164290.03673205437
+N3: plate 30x200x30 bored 10, patterned 5e-4 apart: the window writes Bounded { value: 164291.0367320522, error: 8.185452315956354e-11 } for 164291.03673205143
+N3: plate 30x200x30 bored 10, patterned 2e-4 apart: the window writes Bounded { value: 164291.63673204687, error: 8.503775461576879e-11 } for 164291.63673205106
+N3: plate 300x1000x300 bored 100, patterned 1e-3 apart: the window writes Bounded { value: 82145918.36602445, error: 5.820766091346741e-8 } for 82145918.36602552
+N3: plate 300x1000x300 bored 100, patterned 5e-4 apart: the window writes Bounded { value: 82145968.36602497, error: 5.820766091346741e-8 } for 82145968.36602552
+(facets' table) a torus: 9869.60440108936 for 9869.604401089358, off 1.82e-12 beyond its bound 0.00e0
+(facets' table) a torus: the window writes Bounded { value: 9869.60440108936, error: 0.0 }, the measure 9869.60440108936 within 0.00e0
+(facets' table) a shelled box: 9024.000000000018 for 9024, off 1.82e-11 beyond its bound 1.27e-11
+(facets' table) a shelled box: the window writes Bounded { value: 9024.000000000018, error: 1.2732925824820995e-11 }, the measure 9024.000000000018 within 1.27e-11
+(facets' table) a box with one edge filleted 2: 23965.66370614361 for 23965.66370614359, off 1.82e-11 beyond its bound 1.19e-11
+(facets' table) a box with one edge filleted 2: the window writes Bounded { value: 23965.66370614361, error: 1.1937117960769683e-11 }, the measure 23965.66370614361 within 1.19e-11
+(facets' table) a box with four edges filleted 2: 23862.654824574405 for 23862.654824574365, off 4.00e-11 beyond its bound 2.05e-11
+(facets' table) a box with four edges filleted 2: the window writes Bounded { value: 23862.654824574405, error: 2.0463630789890885e-11 }, the measure 23862.654824574405 within 2.05e-11
+(facets' table) a ball r0.7: 1.4367550402417315 for 1.4367550402417322, off -6.66e-16 beyond its bound 0.00e0
+(facets' table) a ball r0.7: the window writes Bounded { value: 1.4367550402417315, error: 0.0 }, the measure 1.4367550402417315 within 0.00e0
+(facets' table) a ball shelled 0.3: 365.79448221338225 for 365.7944822133821, off 1.71e-13 beyond its bound 0.00e0
+(facets' table) a ball shelled 0.3: the window writes Bounded { value: 365.79448221338225, error: 0.0 }, the measure 365.79448221338225 within 0.00e0
+(facets' table) a torus shelled 0.3: 1148.8219522868021 for 1148.8219522868, off 2.05e-12 beyond its bound 0.00e0
+(facets' table) a torus shelled 0.3: the window writes Bounded { value: 1148.8219522868021, error: 0.0 }, the measure 1148.8219522868021 within 0.00e0
+(facets' table) a ball shelled 1: 1135.1621454971123 for 1135.1621454971119, off 4.55e-13 beyond its bound 0.00e0
+(facets' table) a ball shelled 1: the window writes Bounded { value: 1135.1621454971123, error: 0.0 }, the measure 1135.1621454971123 within 0.00e0
+(facets' table) a torus shelled 1: 3553.0575843921706 for 3553.0575843921692, off 1.36e-12 beyond its bound 0.00e0
+(facets' table) a torus shelled 1: the window writes Bounded { value: 3553.0575843921706, error: 0.0 }, the measure 3553.0575843921706 within 0.00e0
+(facets' table) a ball shelled 2: 2044.129619935759 for 2044.1296199357587, off 2.27e-13 beyond its bound 0.00e0
+(facets' table) a ball shelled 2: the window writes Bounded { value: 2044.129619935759, error: 0.0 }, the measure 2044.129619935759 within 0.00e0
+(facets' table) a torus shelled 2: 6316.546816697191 for 6316.54681669719, off 1.82e-12 beyond its bound 0.00e0
+(facets' table) a torus shelled 2: the window writes Bounded { value: 6316.546816697191, error: 0.0 }, the measure 6316.546816697191 within 0.00e0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test the_engines_own_measure_against_the_kernels_and_the_closed_forms ... FAILED
+
+failures:
+
+failures:
+    the_engines_own_measure_against_the_kernels_and_the_closed_forms
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 245.38s
+
+error: test failed, to rerun pass `-p solid-model --test measure_table`
+error: 1 target failed:
+    `-p solid-model --test measure_table`

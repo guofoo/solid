@@ -1,0 +1,27 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/mut/solid/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/mut/solid/crates/model)
+   Compiling solid v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewQ/mut/solid/app)
+error[E0451]: field `operands` of struct `state::selection::Visit` is private
+   --> app/src/commands.rs:118:89
+    |
+118 |     fn fault_peek(v: &crate::selection::Visit) -> usize { let crate::selection::Visit { operands, .. } = v; operands.rows().len() }
+    |                                                                                         ^^^^^^^^ private field
+
+For more information about this error, try `rustc --explain E0451`.
+error: could not compile `solid` (bin "solid" test) due to 1 previous error
+diff --git a/app/src/commands.rs b/app/src/commands.rs
+index 8dcf204..9bb6233 100644
+--- a/app/src/commands.rs
++++ b/app/src/commands.rs
+@@ -114,6 +114,9 @@ impl App {
+         }
+     }
+ 
++    #[allow(dead_code)]
++    fn fault_peek(v: &crate::selection::Visit) -> usize { let crate::selection::Visit { operands, .. } = v; operands.rows().len() }
++
+     pub(crate) fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+         self.input_scope(cx, |app, cx| app.dispatch_command(cx, command))
+     }
+
+BUILD exit=101

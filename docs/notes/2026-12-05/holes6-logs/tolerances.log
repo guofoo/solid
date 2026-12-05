@@ -1,0 +1,21 @@
+crates/engine/src/hole_copies.rs
+
+plane_tolerance — signed distance from a point to a plane (or along the drill), mm. Its absolute error is bounded here by 128 times f64 epsilon times max(1 mm, sum_i |normal_i| (|a_i| + |b_i|)). Used for coincident planes, axial level and named faces above an entry. A coordinate perpendicular to the normal has zero weight.
+on_seed_face, SeatRing::on_plane — unit-normal dot product >= 1 - 1e-12. Dimensionless angular comparison.
+begins — skip a crossing if |normal dot axis| < 1e-10. Both vectors are unit length.
+triangle_hits — line parallel to triangle if |N dot axis| <= 1e-12 |N|, with N the triangle's unnormalised cross product.
+triangle_hits, face_over, entering — signed edge-cross-product projected onto N >= -1e-12 |N|². The area-coordinate error scales with the triangle being tested.
+Seat coverage — exact radial squared distances against mouth² and shaft²; a mere tangency leaves the open annulus whole. Facet interior tests use an inclusive zero. Curved-trim fallback in exact/drill.rs bounds radius extrema at 64 epsilon max(1 mm, mouth radius). Complete projected ellipses and projected trim bounding boxes can exclude a crossing before that solve, using the mouth and shaft radii.
+additional_volume_bound / parallel_removes_material — cut threshold 0.0005 mm³, absolute. Only a closed bound strictly below the threshold skips measuring. A zero bound proves containment. A positive bound is described as a bound, never as a measured result. The actual cutter's radius, axial depth, relative displacement, tilt and seat geometry set the bound. Stock layers and the exposed cutter sections give the analytic material measure where their supports allow it.
+cut_box — expand each Cartesian interval by 8 epsilon max(1 mm, |center_i| + spread_i) to avoid excluding a possible overlap by roundoff.
+LEAN_CLEARANCE — 0.001 mm over the uphill lip of a leaning drill, in addition to its slope-dependent extension. through_length extends 1 mm past the farthest stock corner projected onto the axis. These are cutter extensions.
+along_window — 0.5 mm intentional entry lift plus the 0.05 mm display chord, solely to recover an original sketch point on curved stock.
+wall_around — diagnostic sampling depth max(radius, 0.1 mm), with 16 azimuths. perpendicular chooses a stable basis at |axis_x|=0.9. Neither classifies a physical cut.
+Exact equality is used to dispatch to congruent parallel/collinear section integration. Other orientations go to the general measure. off_bounds uses an exact zero for a direction parallel to a slab.
+
+crates/engine/src/bindings.rs, drilling and its inputs
+
+land / HoleRow — the same plane tolerance and volume threshold above. A legacy remembered seed attaches within 2 mm along the axis, or up to 10 mm inside contiguous stock without an intervening exit. Moved entries do not reattach at that distance.
+HoleRow::overlap — inclusive AABB intersection (zero extra distance; cut_box has already expanded the intervals), then bound < 0.0005 mm³ or measured removal < 0.0005 mm³. removes_material compares a measured intersection to the same absolute threshold. Its fallback accepts before/after on matching backends if the volume increase is no greater than 0.0005 mm³. A larger increase calls for another measure or an error.
+Repeated rectangular grid — reject parallel axis 2 if |unit edge cross second|² <= 1e-16 |second|².
+Original pick support — grid_for_name zeroes components below 1e-12 before choosing the top-view axes. outer_rim_centre identifies parallel rim/wall directions by |unit dot| > 1-1e-9, then checks the boundary lies within R + R*1e-8 + 1e-8 mm. replacement_entry and named_face_pick use squared point-to-trim distance <= 1e-10 mm².

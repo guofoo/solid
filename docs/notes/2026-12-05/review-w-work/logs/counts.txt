@@ -1,0 +1,1 @@
+**209 root configurations:** 173 of 184 exact written volume bounds held. 162 of 184 raw volume bounds contained their document reference. 19 of 22 final approximate bounds held. 3 roots were refused. Area and centroid checks are separate below.

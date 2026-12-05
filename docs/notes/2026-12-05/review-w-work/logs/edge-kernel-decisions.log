@@ -1,0 +1,33 @@
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewW/mutation/crates/engine)
+warning: unused variable: `tangent`
+   --> crates/engine/src/exact/measure.rs:537:13
+    |
+537 |         let tangent = !seam && fs.len() == 2 && {
+    |             ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_tangent`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `exact_kind`
+   --> crates/engine/src/exact/measure.rs:549:13
+    |
+549 |         let exact_kind = matches!(c.kind(), CurveKind::Line(_) | CurveKind::Ellipse(_))
+    |             ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_exact_kind`
+
+warning: `solid-engine` (lib) generated 2 warnings (run `cargo fix --lib -p solid-engine` to apply 2 suggestions)
+    Finished `release` profile [optimized + debuginfo] target(s) in 18.80s
+     Running tests/crossing_bores.rs (target/release/build/solid-engine/e5c76d17ce5c1324/out/crossing_bores-e5c76d17ce5c1324)
+
+running 2 tests
+test flat_stock_keeps_its_three_decimals ... ok
+test bores_crossing_square_are_within_their_bound ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.75s
+
+     Running tests/digits.rs (target/release/build/solid-engine/509dd3c8cdf19a14/out/digits-509dd3c8cdf19a14)
+
+running 1 test
+test exact_volumes_and_areas_are_true_to_the_digits_their_bounds_allow has been running for over 60 seconds
+test exact_volumes_and_areas_are_true_to_the_digits_their_bounds_allow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 97.72s
+

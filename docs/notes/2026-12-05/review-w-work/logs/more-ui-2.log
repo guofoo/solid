@@ -1,0 +1,30 @@
+tiny Feature 1 ['#180 static_text "about 0.01 x 0.01 x 0.01 mm, about 0 mm3" 1083,350 217x38 | #185 static_text "about 0.001 mm2, centre (0, 0, 0) (approximate)" 1083,418 217x38 | #18a static_text "(checking exact geometry)" 1083,460 217x19', '#180 static_text "about 0.01 x 0.01 x 0.01 mm, about 0 mm3" 1083,350 217x38 | #185 static_text "about 0.001 mm2, centre (0, 0, 0) (approximate)" 1083,418 217x38']
+CPU at final tiny 0:00.19
+quit/pgrep 51516 0
+arc-sweep Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,234 158x57 | #180 static_text "about 24 x 24 x 8 mm, about 1580 mm3" 1083,254 217x38 | #185 static_text "about 890 mm2, centre (12.9, 7.1, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "about 24 x 24 x 8 mm, about 1580 mm3" 1083,254 217x38 | #185 static_text "about 890 mm2, centre (12.9, 7.1, 0) (approximate)" 1083,322 217x38']
+CPU at final arc-sweep 0:00.21
+quit/pgrep 51603 0
+import-hand-bracket bracket ['#180 static_text "about 100 x 65 x 50 mm, about 96100 mm3" 1083,206 217x38 | #185 static_text "about 26700 mm2, centre (0, 20.2, -9.8) (approximate)" 1083,274 217x38 | #18a static_text "(checking exact geometry)" 1083,316 217x19', '#180 static_text "100 x 65 x 50 mm, volume 96115.921 mm3" 1083,206 217x38 | #185 static_text "area 26732.822 mm2, centre (0, 20.219, -9.825)" 1083,274 217x38']
+CPU at final import-hand-bracket 0:01.51
+quit/pgrep 51661 0
+decision-stock Feature 1 ['#180 static_text "about 100 x 100 x 100 mm, about 1000000.001 mm3" 1083,350 217x38 | #185 static_text "about 60000 mm2, centre (0, 0, 0) (approximate)" 1083,418 217x38 | #18a static_text "(checking exact geometry)" 1083,460 217x19', '#180 static_text "100 x 100 x 100 mm, volume 1000000.001 mm3" 1083,350 217x38 | #185 static_text "area 60000 mm2, centre (0, 0, 0)" 1083,418 217x19']
+CPU at final decision-stock 0:00.19
+quit/pgrep 52210 0
+decision-0.01 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 100 x 100 x 100 mm, about 1000000 mm3" 1083,254 217x38 | #185 static_text "about 60000 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "100 x 100 x 100 mm, volume 1000000 mm3" 1083,302 217x38 | #185 static_text "area 60000 mm2, centre (0, 0, 0)" 1083,370 217x19']
+CPU at final decision-0.01 0:00.21
+quit/pgrep 52260 0
+decision-0.009 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 100 x 100 x 100 mm, about 1000000 mm3" 1083,254 217x38 | #185 static_text "about 60000 mm2, centre (0, 0, 0) (approximate)" 1083,322 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,364 217x38', '#180 static_text "100 x 100 x 100 mm, volume 1000000 mm3" 1083,302 217x38 | #185 static_text "area 60000 mm2, centre (0, 0, 0)" 1083,370 217x19']
+CPU at final decision-0.009 0:00.22
+quit/pgrep 52314 0
+same-pattern-3e-5 Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,294 158x57 | #180 static_text "about 30 x 200 x 30 mm, about 164300 mm3" 1083,478 217x38 | #185 static_text "about 31900 mm2, centre (0, 0, 0) (approximate)" 1083,546 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,588 217x38', '#180 static_text "30 x 200 x 30 mm, volume 164290 mm3" 1083,478 217x38 | #185 static_text "area 31926.1 mm2, centre (0, 0, 0)" 1083,546 217x19']
+CPU at final same-pattern-3e-5 0:00.90
+quit/pgrep 52367 0
+seat-1e-05 Feature 2 (custom counterbore) ['#210 static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 30 x 20 x 30 mm, about 17350 mm3" 1083,644 217x38 | #185 static_text "about 4540 mm2, centre (-0.37, -0.16, 0) (approximate)" 1083,712 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,754 217x25', '#180 static_text "30 x 20 x 30 mm, volume 17352.8 mm3" 1083,644 217x38 | #185 static_text "area 4539.05 mm2, centre (-0.373, -0.16, 0)" 1083,712 217x38']
+CPU at final seat-1e-05 0:00.93
+quit/pgrep 52586 0
+two-roots Feature 2 ['#180 static_text "about 6 x 10 x 6 mm, about 282.7 mm3" 1083,318 217x38 | #185 static_text "about 245 mm2, centre (25, 0, 0) (approximate)" 1083,386 217x38 | #18a static_text "(checking exact geometry)" 1083,428 217x19', '#180 static_text "6 x 10 x 6 mm, volume 282.743 mm3" 1083,318 217x38 | #185 static_text "area 245.044 mm2, centre (25, 0, 0)" 1083,386 217x19']
+CPU at final two-roots 0:00.28
+quit/pgrep 52895 0
+parted Feature 3 ['#21c static_text "checking exact geometry: the exact body is still being built" 69,264 158x57 | #180 static_text "about 40 x 20 x 30 mm, about 21600 mm3" 1083,302 217x38 | #185 static_text "about 6000 mm2, centre (0, 0, 0) (approximate)" 1083,370 217x38 | #18a static_text "(checking exact geometry: the exact body is still being built)" 1083,412 217x38', '#180 static_text "40 x 20 x 30 mm, volume 21600 mm3" 1083,302 217x38 | #185 static_text "area 6000 mm2, centre (0, 0, 0)" 1083,370 217x19']
+CPU at final parted 0:00.20
+quit/pgrep 52970 0
