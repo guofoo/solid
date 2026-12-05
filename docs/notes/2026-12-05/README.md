@@ -123,3 +123,23 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   01:31). **The places lean to Claude for now** because two Codex engineers' branches
   each need a Claude reviewer; every piece of work that waits is for a Codex worker
   (review W of `measure`, the viewport guard, `fillet2`, `edges2`) but `delete4`.
+
+## State at 02:18: `measure`'s follow-ups back; review W started; five of five places, two Codex and three Claude
+
+- **`measure`'s second hand-back at 02:18** (`measure-handback-2.md`), head
+  `096ab411`. N3's wrong digit is the kernel's body, not the measure: two parallel
+  bores closer than about 3e-5 mm are made one, and the bound now takes their whole
+  possible sliver (the window writes 164292.0 and 82146020, both holding the truth).
+  The measure's share of the volumes table from 84.6 s of CPU to 15.3 (the cap from
+  30.5 s to 0.2: three faces were halved to the depth limit after noise). The
+  designer's "about 55000" is not repaired: it is the facets' estimator (badly centred
+  where two bores meet, the truth still inside its bound), a known problem for after
+  the tag. **The cap's figure moved by 2.1e-4 between the two layers**, toward the
+  kernel's: the reviewer's first question is whether the first layer's bound held it.
+- **Review W** (a Codex reviewer, `gpt-6.2-astra`, high; session `01a245b6-adc5-7d73-a953-947b40e8e76c`;
+  `.worktrees/v018` detached at `096ab411`; `review-w-brief.md`), since 02:18.
+- **To `kernel1` at 02:18**, as its fifth fault: the near-coincident bores.
+- Running beside it: `holes6` (Codex, since 23:40), `kernel1` (Claude, since 01:23),
+  `trim2`'s second round (Claude, since 01:31), review Q of `picks` (Claude, since
+  01:45).
+- Waiting: the viewport guard, `fillet2`, `edges2` (Codex); `delete4` (Claude).
