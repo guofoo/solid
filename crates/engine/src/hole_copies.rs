@@ -487,10 +487,10 @@ pub(crate) fn additional_volume_bound(
     // The recess on an inclined face extends above its mouth. Bound its actual
     // tool, including the outward growth of a countersink.
     if earlier.drill != later.drill || earlier.clearance != 0. || later.clearance != 0. {
-        let parts = |e: CutExtent, start| {
-            crate::hole_shape::drill_parts(start, e.drill.map(|x| -x), length(e), e.clearance, radius, recess)
+        let parts = |e: CutExtent| {
+            crate::hole_shape::drill_parts([0.; 3], e.drill.map(|x| -x), length(e), e.clearance, radius, recess)
         };
-        let (Ok((a, head_a)), Ok((b, head_b))) = (parts(earlier, [0.; 3]), parts(later, delta)) else {
+        let (Ok((a, head_a)), Ok((b, head_b))) = (parts(earlier), parts(later)) else {
             return f64::INFINITY;
         };
         // Corresponding points of the two convex tools differ by at most d.
@@ -498,7 +498,8 @@ pub(crate) fn additional_volume_bound(
         // (surface area and mean breadth are monotone for convex bodies).
         let shell = |a: &crate::hole_shape::RoundCutter, b: &crate::hole_shape::RoundCutter| {
             let r = b.top.max(b.bottom).hypot(b.height / 2.);
-            let shift = sub(a.center, b.center);
+            // Subtract the cutter-local centres before adding a tiny station shift.
+            let shift = std::array::from_fn(|i| delta[i] + (b.center[i] - a.center[i]));
             let axis = sub(a.normal, b.normal);
             let d = dot(shift, shift).sqrt()
                 + dot(axis, axis).sqrt() * r
@@ -512,7 +513,7 @@ pub(crate) fn additional_volume_bound(
     let lateral = cross(delta, later.drill);
     let lateral = dot(lateral, lateral).sqrt();
     let bound = |r: f64, h: f64, prior: f64| {
-        let end = (-axial).max(0.) + (axial + h - prior).max(0.);
+        let end = (-axial).max(0.) + (axial + (h - prior)).max(0.);
         2. * r * h * lateral + std::f64::consts::PI * r * r * end
     };
     let shaft = bound(radius, length(later), length(earlier));
