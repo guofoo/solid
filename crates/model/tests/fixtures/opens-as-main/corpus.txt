@@ -773,7 +773,7 @@ file crates/model/tests/fixtures/mirror-touch.solid
 same_bytes true
 notes 
 file crates/model/tests/fixtures/nested-save-window.solid
-same_bytes false
+saved_bytes fnvba463bc1d5b1078e length1492
 notes 
 file crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_fixed_NearConcentric.solid
 same_bytes true
@@ -3676,7 +3676,7 @@ point 1 2 -3.3028995100121348 12.326588779658607
 point 1 3 -3.302899510119352 12.326588780058746
 radius 1 1 12.761423747911202
 file crates/model/tests/fixtures/pattern-checkpoint.solid
-same_bytes false
+saved_bytes fnvc94ed9f005cac17d length1005
 notes 
 file crates/model/tests/fixtures/recheck-border.solid
 same_bytes true
@@ -4769,7 +4769,7 @@ point 1 3 10.334346489581142 -10.030394977305225
 point 1 4 10.334346489581142 49.84802438879734
 point 1 5 10.334346489581144 20.060790389416372
 file docs/notes/2026-12-04/by-hand-9/parts/hf.solid
-same_bytes false
+saved_bytes fnv18c3e525700a0dbe length3954
 notes 
 sketch 1 freedom 4 redundant []
 point 1 1 -1.3137418405106035e-14 -1.954258379535251
@@ -4984,7 +4984,7 @@ point 10 10 0.0 1.0
 radius 10 2 3.0
 radius 10 4 3.0
 file docs/notes/2026-12-04/by-hand-9/parts/plate-repaired.solid
-same_bytes false
+saved_bytes fnv050c97af2b341a2b length7677
 notes Sketch 4 uses its stored point for a pick whose name could not be read
 sketch 1 freedom 0 redundant []
 point 1 1 0.0 0.0
@@ -5013,7 +5013,7 @@ point 10 10 0.0 1.0
 radius 10 2 3.0
 radius 10 4 3.0
 file docs/notes/2026-12-04/by-hand-9/parts/plate.solid
-same_bytes false
+saved_bytes fnv050c97af2b341a2b length7677
 notes Sketch 4 uses its stored point for a pick whose name could not be read
 sketch 1 freedom 0 redundant []
 point 1 1 0.0 0.0
@@ -5949,7 +5949,7 @@ point 2 3 -35.0 34.0
 point 2 4 -24.0 12.0
 point 2 6 -24.0 30.0
 file docs/notes/2026-12-05/review-t-work/empty-named.solid
-same_bytes false
+saved_bytes fnv6b4312e162a7fcf3 length98
 notes 
 file docs/notes/2026-12-05/review-t-work/exact-arc-branch.solid
 same_bytes true
@@ -7511,10 +7511,10 @@ sketch 3 freedom 1 redundant []
 point 3 1 0.0 0.0
 radius 3 1 20.0
 file samples/flange.solid
-same_bytes false
+saved_bytes fnvc5514c3c4b7a51d1 length2224
 notes 
 file samples/handle-and-funnel.solid
-same_bytes false
+saved_bytes fnv18c3e525700a0dbe length3954
 notes 
 sketch 1 freedom 4 redundant []
 point 1 1 -1.3137418405106035e-14 -1.954258379535251
@@ -7538,7 +7538,7 @@ sketch 7 freedom 3 redundant []
 point 7 1 0.0 9.0
 radius 7 1 10.0
 file samples/plate.solid
-same_bytes false
+saved_bytes fnv85cee59cbde4b080 length5869
 notes 
 sketch 1 freedom 0 redundant [13, 17]
 point 1 1 -40.0 -24.5

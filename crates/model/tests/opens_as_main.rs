@@ -4,7 +4,8 @@
 //! `tests/fixtures/opens-as-main/`:
 //!
 //! - `corpus.txt`: every `.solid` under the folders in `FOLDERS`, opened, with whether it
-//!   opened, its notes, whether a save with no edit gives the same bytes, and per sketch its
+//!   opened, its notes, whether a save with no edit gives the same bytes (and where it does
+//!   not, a hash and the length of the bytes it gives), and per sketch its
 //!   freedom count, its redundant list, its solved points and its radii.
 //! - `cells.txt` and `cells/*.solid`: a table of sketches authored through the model's
 //!   commands, generated from lists (pair of kinds, how tied, Tangent or not, points free or
@@ -65,13 +66,24 @@ fn sketch_lines(d: &Document, id: ItemId, out: &mut Vec<String>) {
     }
 }
 
+/// The FNV-1a hash of some bytes: fixed for all time, with no crate.
+fn fnv(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf29ce484222325, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3))
+}
+
 /// What opening the text gives, line by line.
 fn describe(text: &str) -> Vec<String> {
     match Document::from_json(text) {
         Err(e) => vec![format!("refused {}", e.replace('\n', " "))],
         Ok(d) => {
             let mut out = vec![
-                format!("same_bytes {}", d.to_json() == text),
+                // The save itself: "same_bytes true" where it is the input, else its hash, so
+                // that two different saves of one file cannot both pass.
+                match d.to_json() {
+                    saved if saved == text => "same_bytes true".to_owned(),
+                    // Written as a word, not a number, so that it is compared as text.
+                    saved => format!("saved_bytes fnv{:016x} length{}", fnv(saved.as_bytes()), saved.len()),
+                },
                 format!("notes {}", d.open_notes().join(" | ").replace('\n', " ")),
             ];
             for item in d.items() {
