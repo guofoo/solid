@@ -61,3 +61,16 @@ Where things stand at the start of the day: the tag of `v0.34.1` is held by revi
   `edges2-brief.md` and `fillet2-brief.md` (Codex).
 - Running: `picks` (Codex, since 23:38), `holes6` (Codex, since 23:40), review T of
   `trim2` (Codex, since 00:30), `measure`'s three follow-ups (Claude, since 01:00).
+
+## State at 01:23: `kernel1` started; five of five places, three Codex and two Claude
+
+- **`kernel1`** (a Claude engineer; `.worktrees/v016`, branch `kernel1` cut from
+  `main` at `bd1a1be5`; `kernel1-brief.md`; scratch `kernel1`), since 01:23: the
+  kernel's four known faults, each first as a smallest case (live or latent; what a
+  STEP file carries), then repaired at its cause in commits that touch the kernel
+  alone. Its hand-back is read by the architect with the kernel's tests and the table
+  of volumes before and after (N-085, not delegated).
+- Running beside it: `picks` (Codex), `holes6` (Codex), review T of `trim2` (Codex),
+  `measure`'s follow-ups (Claude).
+- Next, as places free: review W of `measure` when its follow-ups are back (Codex);
+  `delete4` (Claude); the viewport guard's ten minutes, `fillet2`, `edges2` (Codex).
