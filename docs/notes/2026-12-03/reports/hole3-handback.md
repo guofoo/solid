@@ -257,3 +257,44 @@ changed for the new rule). Engine: 442 passed. Model: 715 passed.
 not by measuring volume. A copy that lies inside two earlier copies together still counts
 as cut. A counterbore copy with its whole seat on the face is still left out (said as a
 known limit). Two sketch points at one place drill one hole with nothing said.
+
+## The fifth review, and the round after it (2026-12-04)
+
+**The review** (a reviewer fresh to the branch, 18:46 to 19:19;
+`../../2026-12-04/review-m-hole3-before-merge.md`): the designer's sheave and the four
+earlier reviews' cases hold; plain counterbored patterns build; its own flange, grid and
+mirrored tapped hole match hand figures; all five faults put back are caught; 53 saved
+parts the same on `main` and on the branch but for the cover's words. Held for N1: a Hole
+on a channel's floor mirrored (or turned 180 degrees) onto the channel's ceiling is left
+out as "lands where Hole 1 has already cut", and the row fails, though the copy has
+37.699 mm3 to remove: coinciding copies were found from where each cut begins and ends
+along its axis, which is false for a drill begun inside a cavity. The ruling sent back:
+the copies are taken in order, each cut from the body as it stands after the ones before
+it and measured; a shortcut only where it is provably the same answer.
+
+**Hand-back (`5c6da230`, 20:12):**
+
+**Can this be merged: Yes.** N1 is repaired, every check passed, and the branch still goes
+to its review before merge. Branch `hole3` is at 5c6da230 (main merged, notes only since
+the runs).
+
+**Coincidence now:** copies are taken in order. Each kept copy is cut from the body after
+the copies before it, measured on the exact body. Shortcut without measuring only when
+provably the same cut: same direction, same start, no deeper (`same_cut`). A copy whose
+cut's box meets no earlier cut's box keeps what it removes from the stock. Otherwise it
+is measured (two exact builds) against the earlier cuts it meets. Cost: volumes.sh shows
+all 39 as recorded, 183.4 s of CPU (321.5 s before). The hole tables run in about the same
+time as before.
+
+**T1 and T4:** both 55924.6018 against the hand 55924.6018. The hidden window shows
+"Mirror 1" and "Circular Pattern 1", not failed, 55924.602.
+
+**New cells:** 26 Holes on inside faces: channel floor and ceiling, pocket wall. Each
+under Mirror, turned 180 degrees, same face, on the seed, and in the channel's air. Blind
+3 and Through All. With the old `inside_cut` put back, 14 of the 26 fail, plus 8 of 39
+hub cells.
+
+**Checks:** all 34 demos pass. Engine 442, app 880, model 716 tests passed, 0 failed.
+
+**Left:** a Hole on a bore's inside is refused by design, so it is not in the table. The
+counterbore over a pilot hole is a kept known limit.
