@@ -99,7 +99,8 @@ pub fn place_frame(k: &mut Kernel, b: &mut Body, at: [f64; 3], x: [f64; 3], y: [
     Ok(())
 }
 
-/// Scales a body about the origin by (x, y, z), uniform or not.
+/// Scales a body about the origin by (x, y, z), the same size on every axis (any of them may be
+/// negative); a scale that is not the same on every axis is refused.
 pub fn scale(k: &mut Kernel, b: &mut Body, factor: [f64; 3]) -> Result<(), BrepError> {
     // A scale of one size on every axis, any of them negative, keeps every face exact (a turn or
     // a mirror, `p5::transform`). Another makes every face a B-spline and fits its trims anew:
