@@ -31,12 +31,14 @@ pub(crate) fn check(text: &str) {
 /// names, and quoted instructions inside a message do not look like boundaries.
 pub(crate) fn check_stops(parts: &[impl AsRef<str>], text: &str) {
     let mut remaining = text;
-    for part in parts.iter().map(AsRef::as_ref).filter(|p| !p.is_empty()) {
+    let mut parts = parts.iter().map(AsRef::as_ref).filter(|p| !p.is_empty()).peekable();
+    while let Some(part) = parts.next() {
         remaining = remaining.strip_prefix(part).expect("the status retains the complete message");
-        if remaining.is_empty() { break; }
+        if parts.peek().is_none() { break; }
         if !part.ends_with(['.', '!', '?']) {
             remaining = remaining.strip_prefix('.').unwrap_or_else(|| panic!("missing stop after {part:?} in {text:?}"));
         }
         remaining = remaining.strip_prefix(' ').expect("space between messages");
     }
+    assert!(remaining.is_empty(), "unexpected text after the last message in {text:?}");
 }

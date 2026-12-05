@@ -1,6 +1,20 @@
 use super::*;
 
 #[test]
+fn an_edits_diagnostic_leaves_the_workers_new_repair_and_surviving_body_in_the_status() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let error = solid_engine::BuildError::about_feature("Box 1", "its edge is gone. Replace the edge");
+    let reason = error.message.clone();
+    s.failures.insert(id, error);
+    let answer = format!("Box 1 changed and failed: {reason}. Undo takes the edit back");
+    let later = format!("Box 1 failed. {reason}. Showing the stock. Press Use Pick");
+    assert_eq!(s.new_build_detail(&answer, later.clone()), "Showing the stock. Press Use Pick");
+    let other = format!("Box 10 changed and failed: {reason}");
+    assert_eq!(s.new_build_detail(&other, later.clone()), later);
+}
+
+#[test]
 fn the_measure_line_is_exact() {
     use solid_engine::Engine;
     let mut s = State::default();

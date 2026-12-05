@@ -17,6 +17,29 @@ pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
     status
 }
 
+impl State {
+    /// A validated edit may already have reported the failing feature and its
+    /// complete diagnostic. Keep independent consequences such as the surviving
+    /// body or a repair instruction when the display worker confirms that failure.
+    fn new_build_detail(&self, answer: &str, mut detail: String) -> String {
+        for (id, error) in &self.failures {
+            let reason = error.message.trim_end_matches('.');
+            let Some(item) = self.doc.item(*id) else { continue };
+            let about_row = answer.strip_prefix(&item.name)
+                .is_some_and(|rest| rest.starts_with([' ', ':', '.']));
+            if reason.is_empty() || !about_row || !answer.contains(reason) { continue; }
+            let failed = format!("{} failed. {reason}", item.name);
+            let known = if detail.contains(&failed) { failed.as_str() }
+                else if error.names_feature(&item.name) { reason } else { continue };
+            let Some((before, after)) = detail.split_once(known) else { continue };
+            if !before.is_empty() && !before.ends_with(". ") { continue; }
+            if !(after.is_empty() || after == "." || after.starts_with(". ")) { continue; }
+            detail = join_status(&[before.trim_end(), after.trim_start_matches('.').trim_start()]);
+        }
+        detail
+    }
+}
+
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -63,7 +86,7 @@ impl App {
     pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
         let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
             Some(edit) => {
-                edit.consequence = Some(detail);
+                edit.consequence = Some(self.s.new_build_detail(&edit.answer, detail));
                 edit.message()
             }
             None => detail,
