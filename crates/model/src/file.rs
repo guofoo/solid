@@ -233,7 +233,9 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = EXACT_CYLINDER_END_SINCE;
+pub(crate) const VERSION: u64 = TANGENT_AT_SINCE;
+/// A Tangent held at a named point both curves pass through (trim2).
+pub(super) const TANGENT_AT_SINCE: u64 = 43;
 const EXACT_CYLINDER_END_SINCE: u64 = 42;
 const PLANE_PROJECTIONS_SINCE: u64 = 41;
 const FIXED_STOCK_SINCE: u64 = 40;
@@ -314,7 +316,10 @@ impl Document {
         let round_edge_dimensions = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
         let plane_projections = self.sketches().filter_map(Item::sketch).any(|s| !s.projected_sources.is_empty());
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { radial: Some(p), .. } if p.exact_end)) { EXACT_CYLINDER_END_SINCE }
+        let tangent_at = self.sketches().filter_map(Item::sketch)
+            .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::TangentAt(..))));
+        let version = if tangent_at { TANGENT_AT_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { radial: Some(p), .. } if p.exact_end)) { EXACT_CYLINDER_END_SINCE }
             else if plane_projections { PLANE_PROJECTIONS_SINCE }
             else if self.items().iter().any(|i| i.sketch().is_some_and(|s| s.fixed_stock.is_some())
             || i.pick_names.iter().flatten().any(|n| n.piece_beside.is_some())) { FIXED_STOCK_SINCE }

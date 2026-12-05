@@ -27,6 +27,10 @@ pub enum Constraint {
     Perpendicular(CurveId, CurveId),
     /// A line and a round, or two rounds. Shared line/arc ends specify the contact point.
     Tangent(CurveId, CurveId),
+    /// Tangent where both curves pass through the point (written by Trim at a touch, from
+    /// file version 43). Solved as the line square to the radius there, or the two centres
+    /// in line with the point; the point lies on each curve by an end or by its own Point on.
+    TangentAt(CurveId, CurveId, PointId),
     Equal(CurveId, CurveId),
     Length(CurveId, f64),
     Distance(PointId, PointId, f64),
@@ -88,26 +92,6 @@ impl std::fmt::Display for SolveError {
     }
 }
 impl std::error::Error for SolveError {}
-
-/// The points a round passes through by its definition or by a relation: an arc's ends, and
-/// points tied onto it.
-fn joints(sketch: &SketchGeometry, round: CurveId) -> Vec<PointId> {
-    let mut out: Vec<PointId> = sketch
-        .curves
-        .iter()
-        .filter(|c| c.0 == round)
-        .filter_map(|c| match c.1 {
-            Curve::Arc { start, end, .. } => Some([start, end]),
-            _ => None,
-        })
-        .flatten()
-        .collect();
-    out.extend(sketch.constraints.iter().filter_map(|&(_, c)| match c {
-        Constraint::PointOn(p, k) | Constraint::ArcContact(p, k) if k == round => Some(p),
-        _ => None,
-    }));
-    out
-}
 
 #[derive(Clone, Copy)]
 enum Handle {
@@ -295,38 +279,32 @@ impl Adapter {
             Vertical(l) => K::Vertical(self.line(l)?),
             Parallel(a, b) => K::Parallel(self.line(a)?, self.line(b)?),
             Perpendicular(a, b) => K::Perpendicular(self.line(a)?, self.line(b)?),
-            Tangent(ca, cb) => match (self.curve(ca)?, self.curve(cb)?) {
-                (Handle::Round(a, _), Handle::Round(b, _)) => {
-                    // Two rounds that both pass through one point (an end of either, or a
-                    // point on either) touch there: that point is on their line of centres.
-                    // This is the well-conditioned form; TangentCircles alone has a double
-                    // root at the touch point (trim2).
-                    match joints(sketch, ca).into_iter().find(|p| joints(sketch, cb).contains(p)) {
-                        Some(p) => {
-                            let (c, d) = (self.system.circles[a.0].center, self.system.circles[b.0].center);
-                            let centres = self.system.line(c, d);
-                            K::PointOnLine(self.point(p)?, centres)
-                        }
-                        None => K::TangentCircles(a, b),
-                    }
-                }
+            Tangent(a, b) => match (self.curve(a)?, self.curve(b)?) {
+                (Handle::Round(a, _), Handle::Round(b, _)) => K::TangentCircles(a, b),
                 (Handle::Round(r, ends), Handle::Line(l)) | (Handle::Line(l), Handle::Round(r, ends)) => {
                     let line = self.system.lines[l.0];
                     let joint = ends.and_then(|(a, b)| [a, b].into_iter().find(|p| *p == line.a || *p == line.b));
-                    // A line's end tied onto the round (a point on it) is the touch point too.
-                    let (round, straight) = if matches!(self.curve(ca)?, Handle::Round(..)) { (ca, cb) } else { (cb, ca) };
-                    let tied = || {
-                        let ends = sketch.curves.iter().find(|c| c.0 == straight)?.1.ends()?;
-                        let p = [ends.0, ends.1].into_iter().find(|p| joints(sketch, round).contains(p))?;
-                        self.point(p).ok()
-                    };
-                    match joint.or_else(tied) {
+                    match joint {
                         Some(p) => K::TangentAt(l, r, p),
                         None => K::Tangent(l, r),
                     }
                 }
                 _ => return Err("Tangency needs at least one round curve (circle or arc).".into()),
             },
+            TangentAt(a, b, p) => {
+                let at = self.point(p)?;
+                match (self.curve(a)?, self.curve(b)?) {
+                    (Handle::Round(r, _), Handle::Line(l)) | (Handle::Line(l), Handle::Round(r, _)) => K::TangentAt(l, r, at),
+                    (Handle::Round(r, _), Handle::Round(s, _)) => {
+                        // The second centre on the line from the first centre through the point:
+                        // a cross product over the first radius, which a round never makes zero.
+                        let (c, d) = (self.system.circles[r.0].center, self.system.circles[s.0].center);
+                        let radius = self.system.line(c, at);
+                        K::PointOnLine(d, radius)
+                    }
+                    _ => return Err("Tangency needs at least one round curve (circle or arc).".into()),
+                }
+            }
             Equal(a, b) => match (self.curve(a)?, self.curve(b)?) {
                 (Handle::Line(l), Handle::Line(m)) => K::EqualLength(*self.overall_lines.get(&a).unwrap_or(&l), *self.overall_lines.get(&b).unwrap_or(&m)),
                 (Handle::Round(a, _), Handle::Round(b, _)) => K::EqualRadius(a, b),
