@@ -1,0 +1,64 @@
+CLI bushing 0 Exported 1 body, 5918 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/bushing-native.stl
+ 
+SECTION bushing bushing-native.stl 5918 29492.348896370157
+PASS bushing-native.stl 1 (-24.03, 0.04) [] []
+PASS bushing-native.stl 1 (0.03, -24.04) [] []
+PASS bushing-native.stl 1 (0.03, 24.04) [] []
+PASS bushing-native.stl 1 (24.03, 0.04) [] []
+PASS bushing-native.stl 1 (0.03, 0.04) [] []
+PASS bushing-native.stl 1 (-20, 0.04) [-2.449293648734035e-18, 6.0] [0, 6]
+PASS bushing-native.stl 1 (17, 0.04) [0.0, 12.0, 16.0, 24.0] [0, 12, 16, 24]
+SECTION bushing bushing-from-step.stl 5918 29492.758556236306
+PASS bushing-from-step.stl 1 (-24.03, 0.04) [] []
+PASS bushing-from-step.stl 1 (0.03, -24.04) [] []
+PASS bushing-from-step.stl 1 (0.03, 24.04) [] []
+PASS bushing-from-step.stl 1 (24.03, 0.04) [] []
+PASS bushing-from-step.stl 1 (0.03, 0.04) [] []
+PASS bushing-from-step.stl 1 (-20, 0.04) [-2.449293648734035e-18, 6.0] [0, 6]
+PASS bushing-from-step.stl 1 (17, 0.04) [0.0, 12.0, 16.0, 24.0] [0, 12, 16, 24]
+CLI block 0 Exported 1 body, 5510 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/block-native.stl
+ 
+SECTION block block-native.stl 5510 180328.00897445963
+PASS block-native.stl 1 (-30.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-native.stl 1 (-12.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-native.stl 1 (6.03, 15.02) [0.0, 29.0] [0, 29]
+PASS block-native.stl 1 (24.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-native.stl 1 (16.03, 13.02) [0.0, 40.0] [0, 40]
+PASS block-native.stl 0 (20.02, 0.03) [] []
+PASS block-native.stl 2 (0.03, 20.02) [] []
+SECTION block block-from-step.stl 5508 180328.01129652196
+PASS block-from-step.stl 1 (-30.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-from-step.stl 1 (-12.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-from-step.stl 1 (6.03, 15.02) [0.0, 29.0] [0, 29]
+PASS block-from-step.stl 1 (24.03, 15.02) [0.0, 32.0] [0, 32]
+PASS block-from-step.stl 1 (16.03, 13.02) [0.0, 40.0] [0, 40]
+PASS block-from-step.stl 0 (20.02, 0.03) [] []
+PASS block-from-step.stl 2 (0.03, 20.02) [] []
+CLI lever 0 Exported 1 body, 2912 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/lever-native.stl
+ 
+SECTION lever lever-native.stl 2912 14229.403816280608
+PASS lever-native.stl 1 (-25.03, 0.04) [] []
+PASS lever-native.stl 1 (25.03, 0.04) [] []
+PASS lever-native.stl 1 (-29.03, 0.04) [1.2655665028243462e-32, 14.0] [0, 14]
+PASS lever-native.stl 1 (29.03, 0.04) [0.0, 14.0] [0, 14]
+PASS lever-native.stl 1 (0.03, 0.04) [-2.4492936487340875e-18, 6.0] [0, 6]
+PASS lever-native.stl 1 (0.03, 11.5) [-5.475556290363647e-18, 5.28361111140591] [0, 5.322875655532295]
+SECTION lever lever-from-step.stl 2912 14229.403816280597
+PASS lever-from-step.stl 1 (-25.03, 0.04) [] []
+PASS lever-from-step.stl 1 (25.03, 0.04) [] []
+PASS lever-from-step.stl 1 (-29.03, 0.04) [1.2655665028243462e-32, 14.0] [0, 14]
+PASS lever-from-step.stl 1 (29.03, 0.04) [0.0, 14.0] [0, 14]
+PASS lever-from-step.stl 1 (0.03, 0.04) [-2.4492936487340867e-18, 6.0] [0, 6]
+PASS lever-from-step.stl 1 (0.03, 11.5) [-5.475556290363647e-18, 5.28361111140591] [0, 5.322875655532295]
+CLI seat-command 0 Exported 1 body, 3564 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seat-command-native.stl
+ 
+SECTION seat-command seat-command-native.stl 3564 17636.310328728778
+PASS seat-command-native.stl 1 (0.03, 0.03) [-5.0, -1.0] [-5, -1]
+PASS seat-command-native.stl 1 (14.03, 0.03) [-5.0, -1.0] [-5, -1]
+MISS seat-command-native.stl 1 (28.03, 0.03) [-5.0, -1.0] [-5, 5]
+MISS seat-command-native.stl 1 (29.9, 1.0) [-5.0, 3.0] [-5, 5]
+SECTION seat-command seat-command-from-step.stl 3564 17636.31146430365
+PASS seat-command-from-step.stl 1 (0.03, 0.03) [-5.0, -1.0] [-5, -1]
+PASS seat-command-from-step.stl 1 (14.03, 0.03) [-5.0, -1.0] [-5, -1]
+MISS seat-command-from-step.stl 1 (28.03, 0.03) [-5.0, -1.0] [-5, 5]
+MISS seat-command-from-step.stl 1 (29.9, 1.0) [-5.0, 3.0] [-5, 5]

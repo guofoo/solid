@@ -1,0 +1,35 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 4,
+  "items": [
+    {
+      "id": 1,
+      "name": "First",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Second",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [60.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Third",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [120.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

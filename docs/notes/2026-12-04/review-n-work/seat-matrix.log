@@ -1,0 +1,174 @@
+MATRIX seatmatrix-whole-bore-blind-Linear 26034.79 near False row Copies expected 26034.789854 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-blind-Linear pid 81865 exited 0
+MATRIX seatmatrix-whole-bore-blind-Circular 26156.527 near False row Copies expected 26156.526569 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-blind-Circular pid 82581 exited 0
+MATRIX seatmatrix-whole-bore-blind-Mirror 26156.527 near False row Copies expected 26156.526569 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-blind-Mirror pid 82881 exited 0
+MATRIX seatmatrix-whole-bore-through-Linear 25928.761 near False row Copies expected 25928.761102 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-through-Linear pid 83248 exited 0
+MATRIX seatmatrix-whole-bore-through-Circular 26085.841 near False row Copies expected 26085.840735 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-through-Circular pid 83802 exited 0
+MATRIX seatmatrix-whole-bore-through-Mirror 26085.841 near False row Copies expected 26085.840735 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-through-Mirror pid 84165 exited 0
+MATRIX seatmatrix-whole-bore-next-Linear 26013.584 near False row Copies expected 26013.584104 seed 26271.194701 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-next-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-next-Linear pid 84536 exited 0
+MATRIX seatmatrix-whole-bore-next-Circular 26142.389 near False row Copies expected 26142.389402 seed 26271.194701 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-next-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-next-Circular pid 85259 exited 0
+MATRIX seatmatrix-whole-bore-next-Mirror 26142.389 near False row Copies expected 26142.389402 seed 26271.194701 status Selected Copies ['#4f static_text "seatmatrix-whole-bore-next-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-bore-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-bore-next-Mirror pid 85707 exited 0
+MATRIX seatmatrix-whole-sink-blind-Linear 26156.527 near False row Copies expected 26156.526569 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-blind-Linear pid 86276 exited 0
+MATRIX seatmatrix-whole-sink-blind-Circular 26237.684 near False row Copies expected 26237.68438 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-blind-Circular pid 87605 exited 0
+MATRIX seatmatrix-whole-sink-blind-Mirror 26237.684 near False row Copies expected 26237.68438 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-blind-Mirror pid 88475 exited 0
+MATRIX seatmatrix-whole-sink-through-Linear 26050.498 near False row Copies expected 26050.497817 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-through-Linear pid 89334 exited 0
+MATRIX seatmatrix-whole-sink-through-Circular 26166.999 near False row Copies expected 26166.998545 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-through-Circular pid 90577 exited 0
+MATRIX seatmatrix-whole-sink-through-Mirror 26166.999 near False row Copies expected 26166.998545 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-through-Mirror pid 91495 exited 0
+MATRIX seatmatrix-whole-sink-next-Linear 26135.321 near False row Copies expected 26135.320819 seed 26311.773606 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-next-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-next-Linear pid 92775 exited 0
+MATRIX seatmatrix-whole-sink-next-Circular 26223.547 near False row Copies expected 26223.547213 seed 26311.773606 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-next-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-next-Circular pid 94283 exited 0
+MATRIX seatmatrix-whole-sink-next-Mirror 26223.547 near False row Copies expected 26223.547213 seed 26311.773606 status Selected Copies ['#4f static_text "seatmatrix-whole-sink-next-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-whole-sink-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-whole-sink-next-Mirror pid 95379 exited 0
+MATRIX seatmatrix-outside-bore-blind-Linear 26054.444 near False row Copies expected 26156.526569 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-blind-Linear pid 96106 exited 0
+MATRIX seatmatrix-outside-bore-blind-Circular 26176.18 near False row Copies expected 26278.263285 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-blind-Circular pid 96413 exited 0
+MATRIX seatmatrix-outside-bore-blind-Mirror 26176.18 near False row Copies expected 26278.263285 seed 26278.263285 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-blind-Mirror pid 96750 exited 0
+MATRIX seatmatrix-outside-bore-through-Linear 25948.415 near False row Copies expected 26085.840735 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-through-Linear pid 97137 exited 0
+MATRIX seatmatrix-outside-bore-through-Circular 26105.495 near False row Copies expected 26242.920367 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-through-Circular pid 97819 exited 0
+MATRIX seatmatrix-outside-bore-through-Mirror 26105.495 near False row Copies expected 26242.920367 seed 26242.920367 status Selected Copies ['#4f static_text "seatmatrix-outside-bore-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-through-Mirror pid 98190 exited 0
+MATRIX seatmatrix-outside-bore-next-Linear failed near True row Copies (failed) expected 26142.389402 seed 26271.194701 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-bore-next-Linear.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-bore-next-Linear ('26271.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-next-Linear pid 98560 exited 0
+MATRIX seatmatrix-outside-bore-next-Circular failed near True row Copies (failed) expected 26271.194701 seed 26271.194701 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-bore-next-Circular.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-bore-next-Circular ('26271.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-next-Circular pid 99016 exited 0
+MATRIX seatmatrix-outside-bore-next-Mirror failed near True row Copies (failed) expected 26271.194701 seed 26271.194701 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-bore-next-Mirror.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-bore-next-Mirror ('26271.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-bore-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-bore-next-Mirror pid 99420 exited 0
+MATRIX seatmatrix-outside-sink-blind-Linear 26163.9 near False row Copies expected 26237.68438 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-blind-Linear pid 99843 exited 0
+MATRIX seatmatrix-outside-sink-blind-Circular 26245.1 near False row Copies expected 26318.84219 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-blind-Circular pid 1805 exited 0
+MATRIX seatmatrix-outside-sink-blind-Mirror 26245.1 near False row Copies expected 26318.84219 seed 26318.84219 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-blind-Mirror pid 2721 exited 0
+MATRIX seatmatrix-outside-sink-through-Linear 26057.9 near False row Copies expected 26166.998545 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-through-Linear pid 3740 exited 0
+MATRIX seatmatrix-outside-sink-through-Circular 26174.4 near False row Copies expected 26283.499272 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-through-Circular pid 5723 exited 0
+MATRIX seatmatrix-outside-sink-through-Mirror 26174.4 near False row Copies expected 26283.499272 seed 26283.499272 status Selected Copies ['#4f static_text "seatmatrix-outside-sink-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-through-Mirror pid 6612 exited 0
+MATRIX seatmatrix-outside-sink-next-Linear failed near True row Copies (failed) expected 26223.547213 seed 26311.773606 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-sink-next-Linear.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-sink-next-Linear ('26311.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-next-Linear pid 7434 exited 0
+MATRIX seatmatrix-outside-sink-next-Circular failed near True row Copies (failed) expected 26311.773606 seed 26311.773606 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-sink-next-Circular.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-sink-next-Circular ('26311.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-next-Circular pid 9026 exited 0
+MATRIX seatmatrix-outside-sink-next-Mirror failed near True row Copies (failed) expected 26311.773606 seed 26311.773606 status Copies could not be built: Seed: Up to Next would change the right of Stock beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-outside-sink-next-Mirror.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-outside-sink-next-Mirror ('26311.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-outside-sink-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Seed'), (5, 'Copies')]
+seatmatrix-outside-sink-next-Mirror pid 10621 exited 0
+MATRIX seatmatrix-slot-bore-blind-Linear 25894.444 near False row Copies expected 25996.526569 seed 26118.263285 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-blind-Linear pid 11763 exited 0
+MATRIX seatmatrix-slot-bore-blind-Circular 26016.18 near False row Copies expected 26118.263285 seed 26118.263285 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-blind-Circular pid 12542 exited 0
+MATRIX seatmatrix-slot-bore-blind-Mirror 26016.18 near False row Copies expected 26118.263285 seed 26118.263285 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-blind-Mirror pid 12934 exited 0
+MATRIX seatmatrix-slot-bore-through-Linear 25788.415 near False row Copies expected 25925.840735 seed 26082.920367 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-through-Linear pid 13365 exited 0
+MATRIX seatmatrix-slot-bore-through-Circular 25945.495 near False row Copies expected 26082.920367 seed 26082.920367 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-through-Circular pid 14069 exited 0
+MATRIX seatmatrix-slot-bore-through-Mirror 25945.495 near False row Copies expected 26082.920367 seed 26082.920367 status Selected Copies ['#4f static_text "seatmatrix-slot-bore-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-through-Mirror pid 14476 exited 0
+MATRIX seatmatrix-slot-bore-next-Linear failed near True row Copies (failed) expected 25982.389402 seed 26111.194701 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-bore-next-Linear.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-bore-next-Linear ('26111.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-next-Linear pid 15000 exited 0
+MATRIX seatmatrix-slot-bore-next-Circular failed near True row Copies (failed) expected 26111.194701 seed 26111.194701 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-bore-next-Circular.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-bore-next-Circular ('26111.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-next-Circular pid 15766 exited 0
+MATRIX seatmatrix-slot-bore-next-Mirror failed near True row Copies (failed) expected 26111.194701 seed 26111.194701 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-bore-next-Mirror.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-bore-next-Mirror ('26111.195', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-bore-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-bore-next-Mirror pid 16338 exited 0
+MATRIX seatmatrix-slot-sink-blind-Linear 26003.9 near False row Copies expected 26077.68438 seed 26158.84219 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-blind-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-blind-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-blind-Linear pid 16841 exited 0
+MATRIX seatmatrix-slot-sink-blind-Circular 26085.1 near False row Copies expected 26158.84219 seed 26158.84219 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-blind-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-blind-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-blind-Circular pid 18411 exited 0
+MATRIX seatmatrix-slot-sink-blind-Mirror 26085.1 near False row Copies expected 26158.84219 seed 26158.84219 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-blind-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-blind-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-blind-Mirror pid 19486 exited 0
+MATRIX seatmatrix-slot-sink-through-Linear 25897.9 near False row Copies expected 26006.998545 seed 26123.499272 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-through-Linear.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-through-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-through-Linear pid 20344 exited 0
+MATRIX seatmatrix-slot-sink-through-Circular 26014.4 near False row Copies expected 26123.499272 seed 26123.499272 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-through-Circular.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-through-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-through-Circular pid 21648 exited 0
+MATRIX seatmatrix-slot-sink-through-Mirror 26014.4 near False row Copies expected 26123.499272 seed 26123.499272 status Selected Copies ['#4f static_text "seatmatrix-slot-sink-through-Mirror.solid - Solid [remote]" offscreen']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-through-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-through-Mirror pid 22513 exited 0
+MATRIX seatmatrix-slot-sink-next-Linear failed near True row Copies (failed) expected 26063.547213 seed 26151.773606 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-sink-next-Linear.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-sink-next-Linear ('26151.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-next-Linear.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-next-Linear pid 23233 exited 0
+MATRIX seatmatrix-slot-sink-next-Circular failed near True row Copies (failed) expected 26151.773606 seed 26151.773606 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-sink-next-Circular.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-sink-next-Circular ('26151.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-next-Circular.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-next-Circular pid 24240 exited 0
+MATRIX seatmatrix-slot-sink-next-Mirror failed near True row Copies (failed) expected 26151.773606 seed 26151.773606 status Copies could not be built: Seed: Up to Next would change the left of Slot tool beyond the first wall. Choose Blind or Up to Face. ['#4f static_text "seatmatrix-slot-sink-next-Mirror.solid - Solid [remote]" offscreen']
+PASSED BODY seatmatrix-slot-sink-next-Mirror ('26151.774', False, 'Selected Seed')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/seatmatrix-slot-sink-next-Mirror.solid [(1, 'Stock'), (2, 'Tunnel tool'), (3, 'Tunnel'), (4, 'Slot tool'), (5, 'Slot'), (6, 'Seed'), (7, 'Copies')]
+seatmatrix-slot-sink-next-Mirror pid 25214 exited 0

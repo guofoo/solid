@@ -1,0 +1,55 @@
+FIELDS ['Box 1', '40', '20', '30', '0', '10', '0', '0', '0', '0', '1']
+ENTER 1 48 Width 48 mm
+ENTER 2 22 Height 22 mm
+ENTER 3 40 Depth 40 mm
+ENTER 5 7 Position Y 7 mm
+ROW Box 1 Selected Box 1
+V Box 1 42240 ['#180 static_text "48 x 22 x 40 mm, volume 42240 mm3" 1083,350 217x38']
+ROW Box 1 Selected Box 1
+ENTER 0 Stock Renamed to Stock
+FIELDS ['Box 1', '40', '20', '30', '64', '10', '0', '0', '0', '0', '1']
+ENTER 4 0 Position X 0 mm
+ROW Box 1 Selected Box 1
+V Box 1 24000 ['#180 static_text "40 x 20 x 30 mm, volume 24000 mm3" 1083,350 217x38']
+ROW Box 1 Selected Box 1
+ENTER 0 Cutter Renamed to Cutter
+ROW Cutter Selected Cutter
+ROW Fillet 1 Selected Fillet 1
+ENTER 1 6 Radius 6 mm
+ENTER 0 Tool fillet Renamed to Tool fillet
+FILLET ('21508.035', False, 'Selected Tool fillet')
+ROW Stock Selected Stock
+PAIR Selected 2 objects
+COMBINE Cut 1: Stock minus 1 body
+ROW Cut 1 Selected Cut 1
+V Cut 1 22376.922 ['#180 static_text "48 x 22 x 40 mm, volume 22376.922 mm3" 1083,254 217x38']
+ROW Cut 1 Selected Cut 1
+ENTER 0 Cut pocket Renamed to Cut pocket
+INITIAL ('22376.922', False, 'Selected Cut pocket')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/cutter-ui.solid [(1, 'Stock'), (2, 'Cutter'), (3, 'Tool fillet'), (4, 'Cut pocket')]
+cutter-ui pid 97237 exited 0
+ORIGINAL ('22376.922', False, 'Selected Cut pocket')
+ROW Cutter Selected Cutter
+BEFORE cutter-ui-row {'status': 'Selected Cutter', 'lit': ['Cutter'], 'properties': ['Cutter']} ['#1cc static_text "Selected Cutter" 11,789 100x22']
+AFTER cutter-ui-row Nothing is deleted yet: answer Delete 3 or Cancel above ['#e7 static_text "Delete Cutter and what is built on it: Cut pocket and Tool fillet?" 11,129 382x22'] ['Delete 3', 'Cancel']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/cutter-ui-row.solid [(1, 'Stock'), (2, 'Cutter'), (3, 'Tool fillet'), (4, 'Cut pocket')]
+cutter-ui-row pid 41955 exited 0
+REOPEN cutter-ui-row ['Stock', 'Cutter', 'Tool fillet', 'Cut pocket'] ('22376.922', False, 'Selected Cut pocket')
+REOPEN UNDO Nothing to undo ['Stock', 'Cutter', 'Tool fillet', 'Cut pocket']
+cutter-ui-row-reopen pid 68091 exited 0
+ORIGINAL ('22376.922', False, 'Selected Cut pocket')
+BEFORE cutter-ui-face {'status': 'Selected the top of Cutter', 'lit': ['Cut pocket'], 'properties': []} ['#1cc static_text "Selected the top of Cutter" 11,789 161x22']
+AFTER cutter-ui-face Removed Cut pocket with its tool Tool fillet, Cutter. Stock stays. Shift+Delete removes the whole part ['#1cc static_text "Removed Cut pocket with its tool Tool fillet, Cutter. Stock stays. Shift+Delete removes the whole part" 11,789 610x22'] []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/cutter-ui-face.solid [(1, 'Stock')]
+cutter-ui-face pid 80527 exited 0
+REOPEN cutter-ui-face ['Stock'] ('42240', False, 'Selected Stock')
+REOPEN UNDO Nothing to undo ['Stock']
+cutter-ui-face-reopen pid 8856 exited 0
+ORIGINAL ('22376.922', False, 'Selected Cut pocket')
+BEFORE cutter-ui-undo {'status': 'Selected the top of Cutter', 'lit': ['Cut pocket'], 'properties': []} ['#1cc static_text "Selected the top of Cutter" 11,789 161x22']
+AFTER cutter-ui-undo Removed Cut pocket with its tool Tool fillet, Cutter. Stock stays. Shift+Delete removes the whole part ['#1cc static_text "Removed Cut pocket with its tool Tool fillet, Cutter. Stock stays. Shift+Delete removes the whole part" 11,789 610x22'] []
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/cutter-ui-undo.solid [(1, 'Stock'), (2, 'Cutter'), (3, 'Tool fillet'), (4, 'Cut pocket')]
+cutter-ui-undo pid 8945 exited 0
+REOPEN cutter-ui-undo ['Stock', 'Cutter', 'Tool fillet', 'Cut pocket'] ('22376.922', False, 'Selected Cut pocket')
+REOPEN UNDO Nothing to undo ['Stock', 'Cutter', 'Tool fillet', 'Cut pocket']
+cutter-ui-undo-reopen pid 42996 exited 0

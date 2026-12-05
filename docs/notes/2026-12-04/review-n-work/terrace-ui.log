@@ -1,0 +1,42 @@
+FIELDS ['Box 1', '40', '20', '30', '0', '10', '0', '0', '0', '0', '1']
+ENTER 1 80 Width 80 mm
+ROW Box 1 Selected Box 1
+V Box 1 48000 ['#180 static_text "80 x 20 x 30 mm, volume 48000 mm3" 1083,350 217x38']
+FIELDS ['Box 2', '40', '20', '30', '80', '10', '0', '0', '0', '0', '1']
+ENTER 1 8 Width 8 mm
+ENTER 2 4 Height 4 mm
+ENTER 3 8 Depth 8 mm
+ENTER 4 -10 Position X -10 mm
+ENTER 5 20 Position Y 20 mm
+ENTER 6 -6 Position Z -6 mm
+ROW Box 2 Selected Box 2
+V Box 2 256 ['#180 static_text "8 x 4 x 8 mm, volume 256 mm3" 1083,350 217x19']
+ROW Box 1 Selected Box 1
+PAIR Selected 2 objects
+COMBINE Cut 1: Box 1 minus 1 body
+ROW Cut 1 Selected Cut 1
+V Cut 1 47872 ['#180 static_text "80 x 20 x 30 mm, volume 47872 mm3" 1083,254 217x38']
+PICK FACE Selected the top of Box 1
+SKETCH Line: click the corners. Return closes the outline []
+POINT Point added ['#4f static_text "terrace-command.solid * - Solid [remote]" offscreen', '#1cc static_text "Point added" 11,789 78x22', '#1d3 static_text "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" 929,789 380x22', '#180 static_text "0 closed outlines, area 0 mm2" 1083,307 217x19']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/terrace-command.solid [(1, 'Box 1'), (2, 'Box 2'), (3, 'Cut 1'), (4, 'Sketch 1')]
+SKETCH DATA [{'id': 1, 'at': [-9.0, 6.0]}] {'body': 3, 'origin': [0.0, 10.0, 0.0], 'u': [1.0, 0.0, 0.0], 'normal': [0.0, 1.0, 0.0], 'separate': False} [0.0, 20.0, 0.0]
+ROW Sketch 1 Selected Sketch 1
+ROW Hole 1 Selected Hole 1
+FIELDS ['Hole 1', '5', 'Through All', '1', 'Sketch 1', 'Simple', 'custom', '0', '0', '0', '0', '0', '0', '1']
+ENTER 1 4 Diameter 4 mm
+ENTER 2 6 Depth 6 mm
+DRILL ('47796.602', False, 'Selected Hole 1')
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/terrace-command.solid [(1, 'Box 1'), (2, 'Box 2'), (3, 'Cut 1'), (4, 'Sketch 1'), (5, 'Hole 1')]
+ROW Hole 1 Picked: Hole 1. Pick a direction edge, or press Return or Apply to use the default direction.
+PATTERN ('47721.204', False, 'Selected Linear Pattern 1') ['#180 static_text "80 x 20 x 30 mm, volume 47721.204 mm3" 1083,478 217x38']
+SAVED /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/terrace-command.solid [(1, 'Box 1'), (2, 'Box 2'), (3, 'Cut 1'), (4, 'Sketch 1'), (5, 'Hole 1'), (6, 'Linear Pattern 1')]
+terrace-command pid 72763 exited 0
+CLI terrace-command-seed 0 Exported 1 body, 630 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/terrace-command-seed.stl
+ 
+REAL RAY terrace-command-seed -10 [0.0, 12.0]
+REAL RAY terrace-command-seed 10 [0.0, 20.0]
+CLI terrace-command 0 Exported 1 body, 1232 triangles to /private/tmp/claude-501/s/283008210176/scratchpad/codex/reviewN/work/terrace-command.stl
+ 
+REAL RAY terrace-command -10 [0.0, 12.0]
+REAL RAY terrace-command 10 [0.0, 14.0]
