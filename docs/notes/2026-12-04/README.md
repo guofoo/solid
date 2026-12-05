@@ -60,7 +60,7 @@ together); this folder holds what begins today.
 - Running, three of five: the full check of `main` (since 17:24), `hole3`'s fresh
   engineer, `visit5`.
 
-## State at 18:36: the full check of `main` found one demo that the digits' rule changed
+## State at 18:32: the full check of `main` found one demo that the digits' rule changed
 
 - `run/gate5.sh v0.34.1-pre` on `2d48dd98` (17:24 onward, the machine shared with two
   agents and the owner's other session): 33 of 34 demo scripts passed; **`demos/v0.6.sh`
