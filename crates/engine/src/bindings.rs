@@ -1260,7 +1260,12 @@ impl HoleRow<'_> {
             let distance = dot(delta, delta).max(dot(tip, tip)).sqrt();
             let turn = sub(drill, before.drill);
             let rim_displacement = widest * dot(turn, turn).sqrt();
-            if distance > 0. && distance + rim_displacement < holes::BORE_SEPARATION_MM {
+            // A measured face normal and its rotated or mirrored image accumulate
+            // roundoff across the tool. Only a separation larger than that local
+            // arithmetic error establishes two distinct drills. Below it the
+            // usual containment/bound/measurement still decides the cut.
+            let roundoff = 64. * f64::EPSILON * (widest + reach_mm).max(1.);
+            if distance > roundoff && distance + rim_displacement < holes::BORE_SEPARATION_MM {
                 return omit(Landing::Close {
                     distance,
                     previous: &earlier.location,

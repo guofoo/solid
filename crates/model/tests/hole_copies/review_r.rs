@@ -428,7 +428,12 @@ fn a_round_seat_compares_only_the_stock_beneath_its_own_ring() {
 fn distinct_bore_positions_at_a_large_coordinate_still_name_their_distance() {
     let x = 10000.;
     let mut d = Document::new();
-    let stock = add_box(&mut d, [100., 20., 40.], [x, 0., 0.]);
+    // The combined body's frame is the document frame; the two boxes use
+    // local coordinates. A lateral translation cannot enlarge the equality
+    // tolerance until these distinct mirror positions compare equal.
+    let a = add_box(&mut d, [50., 20., 40.], [x - 25., 0., 0.]);
+    let b = add_box(&mut d, [50., 20., 40.], [x + 25., 0., 0.]);
+    let stock = d.combine(CombineMode::Union, &[a, b]).unwrap();
     let hole = d
         .hole(
             stock,
@@ -440,7 +445,7 @@ fn distinct_bore_positions_at_a_large_coordinate_still_name_their_distance() {
             },
         )
         .unwrap();
-    let plane=x+1e-10;
+    let plane = x + 1e-10;
     let row = d.mirror_with_mode(hole, Plane3::Yz, plane, true, false).unwrap();
     let m = result(&mut MeshEngine::new(), &d, row).unwrap();
     assert!(m.exact);
@@ -455,5 +460,5 @@ fn distinct_bore_positions_at_a_large_coordinate_still_name_their_distance() {
         .0
         .parse::<f64>()
         .unwrap();
-    assert_eq!(distance, 2.*(plane-x));
+    assert_eq!(distance, 2. * (plane - x));
 }
