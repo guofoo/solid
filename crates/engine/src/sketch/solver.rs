@@ -814,7 +814,6 @@ fn solve_using(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, fast: bool,
 ) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
-    let drag_id = drag.map(|(id, _)| id);
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
             let point = adapter.point(id)?;
@@ -975,9 +974,8 @@ fn solve_using(
     }
     adapter.verify_pose(sketch, implicit)?;
     // One pose (N-119): what the relations make one is stored as one, solved on to the floor.
-    let still: Vec<PointId> = holds.points.iter().copied().chain(drag_id).collect();
     let (points, radii, settled) =
-        settle::settle(sketch, matches!(purpose, Purpose::ReadDirectedAngles), &still, &points, &radii);
+        settle::settle(sketch, matches!(purpose, Purpose::ReadDirectedAngles), &points, &radii);
     Ok(Solved {
         settled,
         kept: kept && drag.is_none(),
