@@ -119,9 +119,10 @@ impl State {
             id, submitted: false, every: edges.every, out: vec![false; stored.len()], stored,
             added: Vec::new(), listed: false, lit_on: None, found: Vec::new(), told: (0, 0, false),
         });
+        self.begin_visit(false);
         self.repair_view = Some(id);
         self.tool = Tool::Select;
-        self.inputs_mut().parts_mut().clear();
+        self.set_tool_parts(Vec::new());
         self.seed_edge_edit();
         if let Some(edit) = self.edge_edit.as_mut() {
             edit.told = edit.summary();
@@ -140,7 +141,7 @@ impl State {
             let edit = self.edge_edit.as_mut().unwrap();
             if edit.lit_on.take().is_none() { return false; }
             edit.found.clear();
-            self.inputs_mut().parts_mut().clear();
+            self.set_tool_parts(Vec::new());
             return true;
         };
         if edit.lit_on.as_ref().is_some_and(|m| Arc::ptr_eq(m, &body.mesh)) { return false; }
@@ -155,16 +156,15 @@ impl State {
             let lit = at.iter().filter_map(|f| f.lit()).collect();
             (at, lit)
         };
-        self.inputs_mut().parts_mut().clear();
-        for (edge, point) in lit {
-            if self.inputs().parts().iter().any(|p| p.part == Part::Edge(edge)) { continue; }
-            self.inputs_mut().parts_mut().push(PickedPart { body: edges.input, part: Part::Edge(edge), point, normal: [0.; 3] });
-        }
+        let mut seen = std::collections::HashSet::new();
+        let hits = lit.into_iter().filter(|(edge, _)| seen.insert(*edge)).map(|(edge, point)| PickedPart {
+            body: edges.input, part: Part::Edge(edge), point, normal: [0.; 3],
+        }).collect();
         let edit = self.edge_edit.as_mut().unwrap();
         edit.found = found;
         edit.lit_on = Some(mesh);
         let owner = edit.id;
-        self.inputs_mut().subpart_owners_mut().insert(owner);
+        self.set_edge_operands(owner, hits);
         true
     }
 
@@ -287,7 +287,7 @@ impl State {
         }
         for i in put_back { edit.out[i] = false; }
         self.relight_edge_edit();
-        edges.added(&what, &self.edges_line())
+        format!("Picked: {what}. Added to {}. {}", edges.name, self.edges_line())
     }
 
     /// Take Away Lost: the first lost edge of the set, taken out by its name.
@@ -316,8 +316,7 @@ impl State {
         let edges = self.edited_edges();
         self.edge_edit.take()?;
         self.repair_view = None;
-        self.inputs_mut().parts_mut().clear();
-        self.inputs_mut().subpart_owners_mut().clear();
+        self.clear_tool_topology();
         self.pick_intent += 1;
         Some(edges.map(|e| e.kept()).unwrap_or_default())
     }
@@ -326,7 +325,7 @@ impl State {
 impl App {
     pub(super) fn edge_edit_command(&mut self, cx: &mut Cx, command: Command) {
         let message = match command {
-            Command::EditEdges => { self.begin_visit(false); self.s.start_edge_edit() }
+            Command::EditEdges => { self.s.visit_for_properties(false); self.s.start_edge_edit() }
             Command::CancelEdges => self.s.end_edge_edit().unwrap_or_else(|| "Nothing is being changed".into()),
             Command::FinishEdges => self.finish_edges(),
             Command::TakeAwayLostEdge => self.s.take_away_lost_edge(),

@@ -203,7 +203,7 @@ impl State {
         };
         self.rollback = Some(anchor);
         self.rollback_sketches.clear();
-        self.set_input_rows(vec![body]);
+        self.select_result(vec![body]);
         self.change_history_view();
         self.rollback_notice().unwrap()
     }
@@ -211,7 +211,7 @@ impl State {
     pub(super) fn roll_forward(&mut self) -> String {
         if let Some(anchor) = self.rollback.take() {
             if let Some(root) = super::combine::root_of(&self.doc, anchor) {
-                self.set_input_rows(vec![root.id]);
+                self.select_result(vec![root.id]);
             }
         }
         self.rollback_sketches.clear();
@@ -221,9 +221,6 @@ impl State {
 
     fn change_history_view(&mut self) {
         self.pick_intent += 1;
-        self.inputs_mut().parts_mut().clear();
-        self.inputs_mut().subpart_owners_mut().clear();
-        self.unmapped_view_rows.clear();
         self.clear_measurement();
         self.repair_view = None;
     }

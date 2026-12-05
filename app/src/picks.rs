@@ -20,7 +20,7 @@ impl App {
             Err(reason) => { self.status(cx, &reason); return; }
         };
         self.s.added.push(id);
-        self.s.set_input_rows(vec![id]);
+        self.s.select_result(vec![id]);
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
         self.status(cx, &format!("Added {name}"));
         self.document_changed(cx);
@@ -53,10 +53,7 @@ impl App {
         if self.sketch_history_stop(cx, false) { return; }
         let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
-        if done {
-            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
-            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
-        }
+        if done { self.s.select_history_rows(); }
         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
         self.history_status(cx, message, done);
         self.document_changed(cx);
@@ -66,10 +63,7 @@ impl App {
         if self.sketch_history_stop(cx, true) { return; }
         let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
-        if done {
-            self.s.set_input_rows(self.s.doc.history_selection().to_vec());
-            *self.s.inputs_mut().heading_ids_mut() = self.s.doc.history_headings().clone();
-        }
+        if done { self.s.select_history_rows(); }
         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
         self.history_status(cx, message, done);
         self.document_changed(cx);
@@ -115,8 +109,7 @@ impl App {
     }
 
     pub(crate) fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
-        self.s.sketch_pick_target = (!additive && !double && (features::sketch(&self.s.doc,id).is_some()
-            || self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()))).then_some(id);
+        self.s.sketch_pick_target = None;
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
         if edit && self.s.editor.is_none() && self.s.inputs().rows() == [id] {
@@ -133,7 +126,7 @@ impl App {
             self.status(cx, "Hidden objects cannot be selected");
             return;
         }
-        let finished = if let Some(editor) = &self.s.editor {
+        let finished = if let Some(editor) = self.s.editor.as_ref().filter(|_| self.s.feature_pick.is_none()) {
             if id == Some(editor.id) {
                 return;
             }
@@ -143,10 +136,8 @@ impl App {
         };
         self.s.pick_intent += 1;
         self.s.lit_feature = None;
-        if !additive { self.s.unmapped_view_rows.clear(); }
-        else if let Some(id) = id { self.s.unmapped_view_rows.remove(&id); }
-        self.s.inputs_mut().pick_row(id, additive, heading);
-        let selected = self.s.selection_status();
+        if self.s.visit.is_some() { self.s.take_tool_row(id, additive, heading); } else { self.s.select_row(id, additive, heading); }
+        let selected = self.s.gesture_status();
         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
         self.status(cx, &self.s.feature_pick_message(message));
         if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }

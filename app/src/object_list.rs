@@ -17,6 +17,7 @@ script_mod! {
         content := View{width: Fill height: 30 flow: Right spacing: 4
         align: Align{y: 0.5}
         padding: Inset{left: 6 right: 6 top: 0 bottom: 0}
+        pick_mark := SolidView{visible: false width: 4 height: Fill draw_bg.color: #xc18232}
         View{
             width: 28 height: Fill align: Align{y: 0.5}
             shown := CheckBox{text: ""}
@@ -52,6 +53,8 @@ script_mod! {
             height: Fill
             scroll_bar: ScrollBar{}
             Item := RowBase{}
+            ItemRemoving := RowBase{draw_bg.color: #xf5d6d1}
+            ItemPicked := RowBase{draw_bg.color: #xf7dbac}
             ItemSelected := RowBase{draw_bg.color: #xd6e4fb}
         }
     }
@@ -71,6 +74,7 @@ pub struct ObjectRow {
     pub visible: bool,
     pub visibility_box: bool,
     pub selected: bool,
+    pub picked: bool,
 }
 
 #[derive(Script, ScriptHook, Widget)]
@@ -83,6 +87,10 @@ pub struct ObjectList {
     row_indices: HashMap<(u64, bool), usize>,
     #[rust]
     selected: Vec<(u64, bool)>,
+    #[rust]
+    picked: Vec<(u64, bool)>,
+    #[rust]
+    removing: Vec<u64>,
     #[rust]
     deepest: usize,
     #[rust]
@@ -98,11 +106,12 @@ impl Widget for ObjectList {
                     let Some(row) = self.rows.get(item_id) else {
                         continue;
                     };
-                    let template = if row.selected { id!(ItemSelected) } else { id!(Item) };
+                    let template = if row.selected { id!(ItemSelected) } else if row.picked { id!(ItemPicked) } else if !row.heading && self.removing.contains(&row.id) { id!(ItemRemoving) } else { id!(Item) };
                     let item = list.item(cx, item_id, template);
                     if let Some(mut row_view) = item.borrow_mut::<View>() {
                         row_view.layout.padding.left = row_indent(row.depth, self.deepest);
                     }
+                    item.widget(cx, ids!(pick_mark)).set_visible(cx, row.selected && row.picked);
                     item.widget(cx, ids!(rollback_bar)).set_visible(cx, row.bar);
                     if let Some(mut content) = item.view(cx, ids!(content)).borrow_mut() {
                         content.walk.height = Size::Fixed(if row.bar { 27. } else { 30. });
@@ -151,47 +160,7 @@ impl Widget for ObjectList {
     }
 }
 
-impl ObjectListRef {
-    pub fn set_rows(&self, cx: &mut Cx, rows: Vec<ObjectRow>) {
-        if let Some(mut inner) = self.borrow_mut() {
-            if inner.rows != rows {
-                inner.deepest = rows.iter().map(|r| r.depth).max().unwrap_or(0);
-                inner.row_indices = rows.iter().enumerate().map(|(i, row)| ((row.id, row.heading), i)).collect();
-                inner.selected = rows.iter().filter(|row| row.selected).map(|row| (row.id, row.heading)).collect();
-                inner.rows = rows;
-                inner.view.redraw(cx);
-            }
-        }
-    }
-
-    pub fn set_selection(&self, cx: &mut Cx, ids: &[(u64, bool)]) {
-        let Some(mut inner) = self.borrow_mut() else { return };
-        if inner.selected == ids { return; }
-        for id in std::mem::take(&mut inner.selected) {
-            if let Some(&i) = inner.row_indices.get(&id) { inner.rows[i].selected = false; }
-        }
-        for id in ids {
-            if let Some(&i) = inner.row_indices.get(id) { inner.rows[i].selected = true; }
-        }
-        inner.selected.extend_from_slice(ids);
-        inner.view.redraw(cx);
-    }
-
-    /// The rows the tree draws lit, as it draws them.
-    #[cfg(test)]
-    pub fn lit_rows(&self) -> Vec<ObjectRow> {
-        self.borrow().map(|inner| inner.rows.iter().filter(|row| row.selected).cloned().collect()).unwrap_or_default()
-    }
-
-    pub fn name_double_clicked(&self, id: u64) -> bool {
-        self.borrow_mut().is_some_and(|mut list| list.double_pressed.take() == Some(id))
-    }
-
-    /// The item shown in row `index`.
-    pub fn target(&self, index: usize) -> Option<(u64, bool)> {
-        self.borrow().and_then(|inner| inner.rows.get(index).map(|row| (row.id, row.heading)))
-    }
-}
+mod rows;
 
 fn row_indent(depth: usize, deepest: usize) -> f64 {
     let step = if deepest <= 5 { 16. } else { 48. / deepest as f64 };

@@ -1,147 +1,86 @@
-//! A tool's visit: from the press of a command that opens a tool to its end by any exit.
-//!
-//! What the person selected (in the tree or the view with no tool open, or what a finished
-//! command made) is what Delete and "select first, then press the command" read. While a tool
-//! is open, its picks go into the same selection and pick list, so that they are lit and the
-//! build reads them: the two are still one set. A visit therefore records the selection as it
-//! was when the tool opened, and the one function that ends a visit, `end_visit`, puts it back,
-//! plus the rows the visit made. Nothing else leaves a tool with picks standing.
-//!
-//! A question on the way (Plane's second face, Mirror's plane, Revolve's axis, a build on the
-//! worker) is part of the visit. The exits: finished, Cancel, Escape, another command (Delete,
-//! Undo and Redo among them), a row or a heading pressed in the tree that the tool does not
-//! take as a pick (`belongs_to_visit`), a refusal in the window or from the worker, the document
-//! replaced. Another command ends the visit before it runs (`command`); every other exit ends a
-//! tool's own state, and `settle_visit`, run after every event and command, ends the visit when
-//! no state of it is left.
-
+//! A command's ordered operands live for the duration of its visit.
 use crate::*;
-
-pub(crate) use crate::selection::PickState;
-
-pub(crate) struct Visit {
-    /// What was selected and picked when the tool opened.
-    before: PickState,
-    /// The first id a row made in this visit can have: ids are never reused.
-    first_made: ItemId,
-    /// The visit is Use Pick's or Replace Reference's wait for the face of a repair.
-    repair: bool,
-    /// The feature command that opened the tool: pressed again while its build is on the
-    /// worker, it says so, and the visit goes on.
-    pub(crate) tool: Option<crate::commands::picking::FeaturePicker>,
-}
+pub(crate) use crate::selection::Visit;
 
 impl State {
-    /// The selected rows a visit that began at `first_made` made: a row made after the tool
-    /// opened, never one that was there before, whatever its kind.
-    pub(crate) fn made_since(&self, first_made: ItemId) -> Vec<ItemId> {
-        self.inputs().rows().iter().copied().filter(|&id| id >= first_made && self.doc.item(id).is_some()).collect()
-    }
-
-    /// What is selected when the open visit ends, by any exit, decided on the screen as it is
-    /// now (review M, findings M1 and V1): what the visit made; else what was selected before the
-    /// tool, only where the tree still lights every row of it; else nothing. A selection the
-    /// screen no longer shows is never put back. None when no visit is open.
-    pub(crate) fn after_visit(&self) -> Option<PickState> {
-        let visit = self.visit.as_ref()?;
-        let made = self.made_since(visit.first_made);
-        if !made.is_empty() {
-            return Some(PickState::with_rows(&self.doc, made));
+    pub(crate) fn begin_visit(&mut self, repair: bool) -> &mut Visit {
+        if self.visit.is_none() {
+            self.visit = Some(Visit::new(self.inputs().clone(), repair));
         }
-        let before = &visit.before;
-        let now = self.tree_selection();
-        let shown = before.belongs_to(&self.doc)
-            && self.lit_by(&before.value).iter().all(|row| now.contains(row));
-        Some(if shown { before.clone() } else { PickState::with_rows(&self.doc, Vec::new()) })
+        let visit = self.visit.as_mut().unwrap();
+        visit.repair |= repair;
+        visit
     }
 
-    /// The rows the tree lights that the open tool holds as its picks: lit now, not lit for the
-    /// selection the tool opened with, and not made by the visit (a Hole the Hole tool drilled is
-    /// its result, selected, not a pick).
-    pub(crate) fn held_rows(&self) -> Vec<(ItemId, bool)> {
-        let Some(visit) = &self.visit else { return Vec::new() };
-        let before = self.lit_by(&visit.before.value);
-        self.tree_selection().into_iter().filter(|row| !before.contains(row) && row.0 < visit.first_made).collect()
+    pub(crate) fn visit_for_row(&mut self, row: ItemId, repair: bool) -> &mut Visit {
+        let visit = self.begin_visit(repair);
+        visit.start_on_row(row);
+        visit
     }
 
-    /// A message about what a click selected, said while a tool is open: the tool holds it as its
-    /// pick, and Delete never removes it, so it is said "Picked", not "Selected".
-    pub(crate) fn held_words(&self, message: String) -> String {
-        match message.strip_prefix("Selected ") {
-            Some(rest) if self.visit.is_some() => format!("Picked: {rest}"),
-            _ => message,
-        }
+    pub(crate) fn visit_for_properties(&mut self, repair: bool) -> Option<&mut Visit> {
+        let (row, false) = self.properties_row()? else { return None };
+        Some(self.visit_for_row(row, repair))
     }
 
-    /// The rows Delete (or Shift+Delete: `whole`) pressed now would act on, after the open visit
-    /// ends as Delete ends it: the rows it removes, or asks about first. The visit's table compares
-    /// it with the screen after every step.
-    #[cfg(test)]
-    pub(crate) fn delete_preview(&self, whole: bool) -> Vec<ItemId> {
-        let repair = self.visit.as_ref().is_some_and(|visit| visit.repair);
-        let after = self.after_visit().unwrap_or_else(|| self.pick_state());
-        let mut selection = after.value.rows().to_vec();
-        selection.retain(|&id| self.doc.item(id).is_some());
-        if selection.is_empty() { return Vec::new(); }
-        let roots = || selection.iter().filter_map(|&id| crate::combine::root_of(&self.doc, id).map(|root| root.id)).collect::<Vec<_>>();
-        if whole || selection.iter().all(|id| after.value.heading_ids().contains(id)) {
-            let mut roots = roots();
-            roots.dedup();
-            return roots;
-        }
-        let repair_view = if repair { None } else { self.repair_view };
-        self.delete_targets_of(&selection, after.value.parts(), after.value.subpart_owners(), repair_view).unwrap_or_default()
+    fn waiting_for_picks(&self) -> bool {
+        self.feature_pick.is_some() || self.plane_waiting() || self.mirror_waiting() || self.revolve_waiting()
+            || self.edge_edit.is_some() || self.repairing() && self.sketch_pick_target.is_some()
+            || self.edge_hole.is_some() || self.end_face_target().is_some()
+    }
+
+    /// Commit an accepted feature. A repeating tool (Hole) keeps its own operands.
+    pub(crate) fn select_finished_feature(&mut self, id: ItemId) {
+        self.select_result(vec![id]);
+        if !self.waiting_for_picks() { self.visit = None; }
+    }
+
+    pub(crate) fn repairing(&self) -> bool { self.visit.as_ref().is_some_and(|v| v.repair) }
+
+    pub(crate) fn end_face_target(&self) -> Option<ItemId> {
+        self.visit.as_ref()?.end_face
     }
 }
 
-
 impl App {
-    /// A tool opens: record what was selected. A visit already open goes on (a tool that hands
-    /// over to its own question).
-    pub(crate) fn begin_visit(&mut self, repair: bool) {
-        if let Some(visit) = &mut self.s.visit {
-            visit.repair |= repair;
-            return;
-        }
-        self.s.visit = Some(Visit { before: self.s.pick_state(), first_made: self.s.doc.next_item_id(), repair, tool: None });
-    }
+    pub(crate) fn begin_visit(&mut self, repair: bool) { self.s.begin_visit(repair); }
 
     /// Whether any state of the open visit is left: a tool waiting for picks, a question it
     /// asks, a build it started.
     fn visit_live(&self) -> bool {
-        let Some(visit) = &self.s.visit else { return false };
-        self.s.feature_pick.is_some() || self.s.plane_waiting() || self.pending_plane.is_some()
-            || self.s.mirror_waiting() || self.s.revolve_waiting() || self.s.pending_feature_name().is_some()
-            || self.s.edge_edit.is_some() || visit.repair && self.s.sketch_pick_target.is_some()
-            || self.pending_face_sketch.is_some()
+        self.s.waiting_for_picks() || self.pending_plane.is_some() || self.pending_face_sketch.is_some()
+            || self.s.pending_feature_name().is_some()
     }
 
-    /// Ends the open visit by whatever exit: every tool state it had goes, and the selection is
-    /// what the visit made, or else what was selected before it. True when there was a visit.
+    pub(crate) fn cancel_question(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        if self.s.feature_pick.is_some() || self.s.visit.is_none() { return false; }
+        let message = if let Some(ask) = self.s.revolve_ask.as_ref() {
+            if ask.feature == Feature::RevolveCut { "Revolve Cut cancelled" } else { "Revolve cancelled" }
+        } else if self.s.end_face_target().is_some() { "Up to Face cancelled" }
+        else if self.s.mirror_waiting() { "Mirror cancelled" }
+        else if self.s.sketch_pick_target.is_some() { "Reference pick cancelled" }
+        else { return false };
+        self.dismiss_tree_menu(cx, event);
+        self.end_visit(cx);
+        self.status(cx, message);
+        true
+    }
+
     pub(crate) fn end_visit(&mut self, cx: &mut Cx) -> bool {
-        // Decided on the screen as the exit found it, before the tool's own state goes.
-        let Some(after) = self.s.after_visit() else { return false };
-        let Some(visit) = self.s.visit.take() else { return false };
+        let Some(repair) = self.s.visit.as_ref().map(|visit| visit.repair) else { return false };
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
         self.cancel_mirror_pick(cx);
         self.s.revolve_ask = None;
+        self.s.edge_hole = None;
+        self.edge_reply = None;
         if let Some(kept) = self.s.end_edge_edit() { self.status(cx, &kept); }
-        if visit.repair {
+        if repair {
             self.s.sketch_pick_target = None;
             self.s.repair_view = None;
         }
-        self.s.restore_pick_state(after);
-        if self.s.pending_feature_name().is_some() {
-            // The feature the visit asked for is on the worker: it is still made, and selected
-            // when it comes, as a finished command's result is.
-            self.s.rebase_pending_pattern();
-            self.s.rebase_pending_sections();
-            let selection = self.s.inputs().rows().to_vec();
-            if let Some(pending) = &mut self.s.pending_extrusion { pending.input_rows = selection; }
-        } else {
-            self.s.pick_intent += 1;
-        }
+        self.s.visit = None;
+        if self.s.pending_feature_name().is_none() { self.s.pick_intent += 1; }
         self.refresh_scene_selection(cx);
         self.document_changed(cx);
         true
@@ -173,10 +112,7 @@ impl App {
         self.s.lit_feature = None;
         self.s.props_item = None;
         self.s.editor = None;
-        self.s.inputs_mut().rows_mut().clear();
-        self.s.inputs_mut().parts_mut().clear();
-        self.s.inputs_mut().subpart_owners_mut().clear();
-        self.s.inputs_mut().heading_ids_mut().clear();
+        self.s.select_result(Vec::new());
         self.s.pick_intent += 1;
         self.s.doc = doc;
     }
@@ -199,8 +135,9 @@ impl App {
             // take only a click in the view: a row or a heading pressed ends their visit before
             // the press runs, so the row pressed is the selection afterwards, not the one from
             // before the tool.
-            Command::Pick(..) | Command::PickHeading(..) => tool.is_some(),
-            Command::Part(..) => tool.is_some() || self.s.edge_edit.is_some() || visit.repair,
+            Command::Pick(Some(_), _) | Command::PickHeading(..) => tool.is_some(),
+            Command::Part(None, _) | Command::Pick(None, _) => false,
+            Command::Part(Some(_), _) => visit.end_face.is_some() || tool.is_some() || self.s.edge_edit.is_some() || visit.repair,
             Command::EditEdges | Command::FinishEdges | Command::CancelEdges | Command::TakeAwayLostEdge => self.s.edge_edit.is_some(),
             Command::UsePick => visit.repair,
             Command::Plane => self.s.plane_waiting() || tool.is_none() && self.s.feature_pick.is_none() && self.pending_plane.is_some(),

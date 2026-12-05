@@ -1,0 +1,19 @@
+use super::*;
+
+impl FeaturePicker {
+    pub(super) fn cancellation(self) -> String {
+        let name = match self {
+            Self::Finish(tool) => format!("{tool:?}"),
+            Self::Sections(tool) => format!("{tool:?}"),
+            Self::Pattern(PatternTool::Linear) => "Linear Pattern".into(),
+            Self::Pattern(PatternTool::Circular) => "Circular Pattern".into(),
+            Self::Pattern(PatternTool::Mirror) => "Mirror".into(),
+            Self::Hole => return "Hole tool closed. Click a part or sketch to select it.".into(),
+            Self::Rib => "Rib".into(),
+            Self::Cut => "Extrude Cut".into(),
+            Self::Revolve => "Revolve".into(),
+            Self::RevolveCut => "Revolve Cut".into(),
+        };
+        format!("{name} cancelled")
+    }
+}

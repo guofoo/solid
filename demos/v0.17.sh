@@ -193,7 +193,7 @@ with opened(repair) as w:
     w.edit(); w.point(30,0); w.expect('Selected Line 2'); w.key('Delete'); w.expect('The outline is open at 2 points')
     w.press('Line'); w.point(30,20); w.point(30,-20); w.expect('Closed outline'); w.finish()
     w.press('Hole 1 (failed)'); w.expect(old['description']+' is gone')
-    w.press('Right'); w.key('KeyF'); w.point(0,0); w.expect('Picked: 1 face'); w.press('Use Pick')
+    w.press('Right'); w.key('KeyF'); w.press('Use Pick'); w.point(0,0); w.expect('Picked: 1 face'); w.press('Use Pick')
     w.volume('Hole 1',through_side)
     new=w.save()['items'][-1]['pick_names'][0]
     assert new['faces']!=old['faces'] and 'Line 5' in new['description']

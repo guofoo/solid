@@ -141,7 +141,9 @@ for cut in [False,True]:
         assert w.measure(root_name,v)==final
         w.press('Select')
         w.view('Top')
-        w.press('Sketch 2')
+        # Its first sketch can see the finished part, which depends on that sketch.
+        w.press('Sketch 1')
+        w.press('Use Pick')
         w.centre()
         w.sees('Picked: 1 face')
         w.press('Use Pick')
@@ -178,6 +180,7 @@ with opened(file('repair',[stock,tool,trim],11)) as w:
     w.sees('the top of Plate is gone')
     w.sees('Extrude 1 (waiting for ')
     w.view('Top')
+    w.press('Use Pick')
     w.centre()
     w.sees('Picked: 1 face')
     w.press('Use Pick')
@@ -199,6 +202,7 @@ with opened(old) as w:
     w.press('Select')
     w.view('Bottom')
     w.press('Sketch 2')
+    w.press('Use Pick')
     w.centre()
     w.sees('Picked: 1 face')
     w.press('Use Pick')

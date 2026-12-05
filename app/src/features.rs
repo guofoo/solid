@@ -3,10 +3,7 @@ use super::*;
 use solid_engine::{BuildError, Engine, Outline, Solid};
 use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, RevolveAxis, Sketch};
 use std::collections::HashSet;
-use solid_viewport::{
-    math::M34,
-    SketchLook, SketchPlane,
-};
+use solid_viewport::{math::M34, SketchLook, SketchPlane};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Feature {
@@ -75,10 +72,6 @@ pub fn sketch(doc: &Document, id: ItemId) -> Option<&Sketch> {
         None
     }
 }
-pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
-    sk.curves.iter().copied().filter(|(id, _)| !sk.outlines.iter().any(|(_, edges)| edges.contains(id)))
-}
-
 pub fn axis_field(doc: &Document, kind: &Kind) -> Option<String> {
     let Kind::Revolve { sketch, axis, .. } = kind else { return None };
     Some(doc.revolve_axis_name(*sketch, doc.revolve_axis_named(*sketch, *axis)))
@@ -117,7 +110,7 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
 
 pub(super) struct PendingExtrusion {
     pub revision: u64,
-    pub input_rows: Vec<ItemId>,
+    pub pick_intent: u64,
     pub mode: CombineMode,
     /// Extrude, Extrude Cut, Revolve Cut, or a Revolve that joins its part.
     pub feature: Feature,
@@ -131,6 +124,7 @@ pub(super) struct ExtrusionReply {
 }
 
 pub(super) struct RevolveJob {
+    intent: u64,
     pub revision: u64,
     pub sketch: ItemId,
     axis: RevolveAxis,
@@ -138,6 +132,7 @@ pub(super) struct RevolveJob {
 }
 
 pub(super) struct RevolveReply {
+    pub intent: u64,
     pub revision: u64,
     pub sketch: ItemId,
     axis: RevolveAxis,
@@ -151,7 +146,7 @@ impl RevolveJob {
     }
 
     fn finish(self, result: Result<Arc<Mesh>, BuildError>) -> RevolveReply {
-        RevolveReply { revision: self.revision, sketch: self.sketch, axis: self.axis, result: result.map(|_| ()) }
+        RevolveReply { intent: self.intent, revision: self.revision, sketch: self.sketch, axis: self.axis, result: result.map(|_| ()) }
     }
 }
 
@@ -170,7 +165,7 @@ impl PendingExtrusion {
     pub fn current(&self, state: &State) -> bool {
         self.revision == state.doc.revision() && state.editor.is_none()
             && self.rollback == state.rollback && self.omitted == state.history.omitted_items()
-            && state.inputs().rows() == self.input_rows
+            && state.pick_intent == self.pick_intent
     }
 }
 
@@ -193,7 +188,7 @@ impl State {
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
-        self.set_input_rows(vec![id]);
+        self.select_result(vec![id]);
         self.enter_editor(id, SketchTool::Line, Vec::new())
     }
     pub fn edit_sketch(&mut self) -> String {
@@ -280,7 +275,7 @@ impl State {
                 return format!("{name} has no closed outline to extrude");
             }
             if !self.doc.remove(&[e.id]).is_empty() {
-                self.inputs_mut().rows_mut().clear();
+                self.select_result(Vec::new());
                 return format!("Removed empty {name}");
             }
             return format!("{name} is empty. Its feature needs this sketch");
@@ -327,65 +322,6 @@ impl State {
             )
     }
 
-    /// Hole pressed in an open sketch: finish it and select it, so the Hole drills at its
-    /// free-standing points (N-093). Refused, with the sketch left open, when it has none.
-    pub(super) fn finish_sketch_for_hole(&mut self) -> Result<(), String> {
-        let Some(e) = self.editor.as_mut() else { return Ok(()); };
-        let id = e.id;
-        let name = self.doc.item(id).ok_or("The sketch no longer exists.")?.name.clone();
-        if self.doc.parent_of(id).is_some() {
-            return Err(format!("{name} is already used by a feature. Finish its edit or start a new sketch."));
-        }
-        if self.doc.sketch_hole_points(id).is_empty() {
-            return Err(format!("{name} has no point for a Hole. Place points with Point, then press Hole."));
-        }
-        if e.drawing.in_progress() {
-            let message = e.drawing.finish_chain(&mut self.doc, id);
-            if e.drawing.in_progress() {
-                return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the Hole.".into()));
-            }
-        }
-        self.finish_sketch();
-        self.sketch_face_query = None;
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
-        Ok(())
-    }
-    /// A solid feature cannot close an unfinished contour on the person's behalf.
-    /// A path is a valid input for a rib, or the path side of a sweep.
-    pub(super) fn finish_sketch_for_feature(&mut self, allow_path: bool, need_path: bool) -> Result<(), String> {
-        let Some(e) = self.editor.as_mut() else { return Ok(()); };
-        let id = e.id;
-        let item = self.doc.item(id).ok_or("The sketch no longer exists.")?;
-        let name = item.name.clone();
-        if self.doc.parent_of(id).is_some() {
-            return Err(format!("{name} is already used by a feature. Finish its edit or start a new sketch."));
-        }
-        if e.drawing.in_progress() {
-            if !allow_path {
-                return Err(format!("{name} has an unfinished outline. Close it before making the feature."));
-            }
-            let message = e.drawing.finish_chain(&mut self.doc, id);
-            if e.drawing.in_progress() {
-                return Err(message.unwrap_or_else(|| "Finish drawing the sketch before making the feature.".into()));
-            }
-        }
-        let closed = sketch(&self.doc, id).is_some_and(Sketch::has_closed_profile);
-        let path = allow_path && self.doc.sketch_paths(id).len() == 1;
-        if need_path && !path {
-            return Err(format!("{name} needs one connected open path for Rib. Draw or repair the path."));
-        }
-        if !closed && !path {
-            return Err(format!("{name} has no closed outline. Close the outline before making the feature."));
-        }
-        if closed && !need_path {
-            self.doc.sketch_buildable(id)?;
-        }
-        self.finish_sketch();
-        self.sketch_face_query = None;
-        self.set_input_rows(vec![id]);
-        Ok(())
-    }
     pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {
         sketch(&self.doc, id)?;
         if self.failures.contains_key(&id) && sketch(&self.doc,id)?.part_curves.is_empty() { return None; }
@@ -422,7 +358,7 @@ impl State {
         let revision = self.doc.revision();
         let omitted = self.history.omitted_items();
         let draft = draft.with_history(omitted.clone());
-        let pending = PendingExtrusion { revision, input_rows: self.inputs().rows().to_vec(),
+        let pending = PendingExtrusion { revision, pick_intent: self.pick_intent,
             mode, feature, rollback: self.rollback, omitted };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
@@ -443,7 +379,7 @@ impl State {
             Ok(ids) => ids,
             Err(reason) => return Some(reason),
         };
-        self.set_input_rows(vec![if pending.mode == CombineMode::Union && pending.feature == Feature::Extrude { tool } else { result }]);
+        self.select_finished_feature(if pending.mode == CombineMode::Union && pending.feature == Feature::Extrude { tool } else { result });
         if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
             self.accept_body(result, Ok(mesh));
         } else {
@@ -498,6 +434,7 @@ impl State {
     }
 
     pub(super) fn make_feature_at_depth(&mut self, feature: Feature, depth: f64) -> String {
+        if let Some(question) = self.ask_axis_in_editor(feature) { return question; }
         let axis_pick = self.editor.as_ref().and_then(|e| {
             let axis = feature.turns().then(|| e.picked.last()).flatten()?;
             self.picked_revolve_axis(e.id, *axis).map(|axis| (e.id, axis))
@@ -519,7 +456,7 @@ impl State {
             return match self.revolve_job() {
                 Ok(job) => {
                     if let Err(reason) = ensure_build_worker(&mut self.revolve_worker) { return reason; }
-                    self.pending_revolve = Some((job.revision, job.sketch));
+                    self.pending_revolve = Some((job.revision, job.intent));
                     self.revolve_worker.as_ref().unwrap().submit_task(move |engine, stop| job.build(engine, stop));
                     "Building revolve".into()
                 }
@@ -543,7 +480,7 @@ impl State {
         let Some(result) = self.doc.extrude(id, depth) else {
             return "Select an unused sketch with a closed outline".into();
         };
-        self.set_input_rows(vec![result]);
+        self.select_finished_feature(result);
         self.added.push(result);
         format!("Created {}", self.doc.item(result).unwrap().name)
     }
@@ -579,11 +516,11 @@ impl State {
             axis => Solid::RevolveAbout { profile, plane: s.plane, angle: 360., axis: self.doc.revolve_axis_line(id, axis)? },
         };
         let solid = self.doc.placed_sketch_feature(id, turn).ok_or("The sketch has lost its support face.")?;
-        Ok(RevolveJob { revision: self.doc.revision(), sketch: id, axis, recipe: solid })
+        Ok(RevolveJob { intent: self.pick_intent, revision: self.doc.revision(), sketch: id, axis, recipe: solid })
     }
     pub(super) fn finish_revolve(&mut self, reply: RevolveReply) -> Option<String> {
         let id = reply.sketch;
-        if self.doc.revision() != reply.revision || self.inputs().rows() != [id] || self.editor.is_some() {
+        if self.doc.revision() != reply.revision || self.pick_intent != reply.intent || self.editor.is_some() {
             return None;
         }
         self.pending_revolve = None;
@@ -598,7 +535,7 @@ impl State {
             Ok(result) => result,
             Err(reason) => return Some(outline_error(reason)),
         };
-        self.set_input_rows(vec![result]);
+        self.select_finished_feature(result);
         self.added.push(result);
         let created = format!("Created {}", self.doc.item(result)?.name);
         Some(if chosen { format!("{created} about {name}") } else { created })
@@ -818,9 +755,9 @@ mod tests {
         assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
         s.set_input_rows(vec![f]);
         assert_eq!(s.sketch_look(a), None, "the selected extrusion hides its absorbed profile");
-        s.inputs_mut().heading_ids_mut().insert(f);
+        s.pick_input_row(Some(f), false, true);
         assert_eq!(s.sketch_look(a), None, "the part heading also hides its absorbed profile");
-        s.inputs_mut().heading_ids_mut().clear();
+        s.pick_input_row(Some(f), false, false);
         s.set_input_rows(vec![a, b]);
         assert_eq!(s.sketch_look(a), Some(SketchLook::Idle));
         assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
@@ -837,7 +774,7 @@ mod tests {
         use solid_engine::{BuildError, FaceGrid};
         let mut s = State::default();
         let profile = circle(&mut s, 0.);
-        s.inputs_mut().rows_mut().clear();
+        s.set_input_rows(Vec::new());
         let f = s.doc.extrude(profile, 10.).unwrap();
         assert_eq!(s.sketch_look(profile), None);
         s.failures.insert(f, BuildError::new("injected failure"));
@@ -854,7 +791,7 @@ mod tests {
             grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
         s.doc.try_sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
         let (boss, _) = s.doc.extrude_on_body(CombineMode::Union, block, sketch, 5.).unwrap();
-        s.inputs_mut().rows_mut().clear();
+        s.set_input_rows(Vec::new());
         assert_eq!(s.sketch_look(sketch), None);
         s.failures.insert(block, BuildError::new("injected failure"));
         assert_eq!(s.sketch_look(sketch), None, "the boss has not been told yet");
@@ -871,7 +808,7 @@ mod tests {
     fn undoing_and_redoing_the_feature_restores_and_hides_the_unselected_sketch() {
         let mut s = State::default();
         let profile = circle(&mut s, 5.);
-        s.inputs_mut().rows_mut().clear();
+        s.set_input_rows(Vec::new());
         s.doc.extrude(profile, 10.).unwrap();
         assert_eq!(s.sketch_look(profile), None);
         assert!(s.doc.undo());
@@ -955,7 +892,7 @@ mod tests {
                 assert!(status.contains("Part 1") && status.contains("Part 2") && status.contains("Shift-select"), "{status}");
                 assert_eq!(s.doc.items(), &before);
                 assert_eq!(s.inputs().rows(), [sketch]);
-                s.inputs_mut().rows_mut().push(other.unwrap());
+                s.pick_input_row(Some(other.unwrap()), true, false);
                 let status = s.build_cut_for_test();
                 assert!(status.starts_with("Cut 1 is Blind"), "{status}");
                 assert_eq!(s.doc.inputs_of(s.inputs().rows()[0])[0].id, other.unwrap());
@@ -1277,3 +1214,5 @@ mod revolve_cut_tests;
 #[cfg(test)]
 #[path = "features/cut_part_tests.rs"]
 mod cut_part_tests;
+
+mod sketch_inputs;

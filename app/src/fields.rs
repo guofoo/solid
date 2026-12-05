@@ -279,10 +279,7 @@ impl FieldExit {
             }
         }
         if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| {
-                let face = state.extrusion_end_face(id);
-                extrusion_ends::edit_end(&mut state.doc, id, text, face)
-            });
+            return (shown != text).then(|| extrusion_ends::edit_end(&mut state.doc, id, text, None));
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if state.doc.cylinder_hole(id).is_some() && text != shown {

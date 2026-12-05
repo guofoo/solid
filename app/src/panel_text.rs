@@ -193,7 +193,7 @@ impl App {
         };
         // A selection click may already have left this item before Makepad
         // delivers its blur. In that case commit to the rendered owner.
-        if self.s.inputs().rows() != [owner] {
+        if self.s.properties_row().map(|row| row.0) != Some(owner) {
             return false;
         }
         self.s.shown_fields.iter().any(|(key, field, _)| {
@@ -227,9 +227,9 @@ impl App {
         shown: &str,
         exit: &FieldExit,
     ) -> bool {
-        if self.defer_hole_coordinate(owner, key, field, shown, exit) {
-            return true;
-        }
+        if field == Field::ExtrusionEnd && self.start_end_pick(cx, key, owner, shown, exit)
+            || self.defer_hole_coordinate(owner, key, field, shown, exit)
+        { return true; }
         self.end_panel_input(cx, key, exit);
         self.start_dimension_edit(cx, owner, field, shown, exit)
     }

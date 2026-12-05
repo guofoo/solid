@@ -230,6 +230,7 @@ with opened(flange) as w:
     w.press('Delete Join only')
     w.press('Hole 1 (failed)'); w.expect('is gone')
     w.press('Top'); w.key('KeyF')
+    w.press('Use Pick')
     w.point(27,13,size=(100,10,100),height=5)
     w.expect('Picked: 1 face'); w.press('Use Pick')
     w.expect('Updated Hole 1'); w.expect('Kept the hole centre on the new face')

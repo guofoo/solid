@@ -91,7 +91,7 @@ class Window:
             self.rc('mouse', 'k=scroll', f'x={px}', f'y={py}', 'dy=-420', 'dx=0', 'wait=1')
         for event in ('move', 'click'):
             self.rc('mouse', f'k={event}', f'x={px}', f'y={py}', 'wait=1')
-        self.expect('Picked: 1 face')
+        self.expect('Up to Face follows')
 
     def volume(self, name, expected):
         self.press(name)
@@ -233,8 +233,10 @@ with opened(cup, 'cup') as w:
     w.volume('Union 1', 13632 + 16*math.pi*10)
     w.press('Select')
     w.fit('Front')
-    w.pick_front((24, 0), (50, 40, 30), zoom=True)
+    w.press('Union 1')
     w.field(1, 'Up to Face')
+    w.expect('Click the flat face to extrude up to')
+    w.pick_front((24, 0), (50, 40, 30), zoom=True)
     w.expect('Up to Face follows the front of Enclosure stock')
     w.volume('Union 1', boss_volume(30))
     w.press('Enclosure stock')

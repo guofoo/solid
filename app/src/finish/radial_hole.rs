@@ -37,8 +37,7 @@ impl State {
             return Some("The Hole could not be inserted here".into());
         };
         self.hole_inputs.insert(stock, input);
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_result(vec![id]);
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
@@ -58,7 +57,7 @@ impl State {
         if !self.doc.replace_cylinder_hole(id, anchor) {
             return "The Hole could not use that reference".into();
         }
-        self.inputs_mut().parts_mut().clear();
+        self.set_tool_parts(Vec::new());
         self.repair_view = None;
         format!("The Hole now uses {name}")
     }

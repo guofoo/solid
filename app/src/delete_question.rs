@@ -110,9 +110,9 @@ mod tests {
         assert_eq!(app.ui.button(&cx, ids!(delete_confirm)).text(), "Delete 3");
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Nothing is deleted yet: answer Delete 3 or Cancel above");
         assert_eq!(app.s.doc.items(), before.as_slice());
-        // The tree marks every row that would go.
+        // The selected row stays blue. The question names its dependents.
         let marked: Vec<_> = app.s.tree_rows().into_iter().filter(|r| r.selected).map(|r| r.id).collect();
-        assert_eq!(marked.len(), 3);
+        assert_eq!(marked, [cut]);
         // A way of looking leaves the question; yes takes all three rows in one step.
         app.command(&mut cx, Command::Fit);
         assert!(app.s.delete_question.is_some());
@@ -178,9 +178,9 @@ mod tests {
         assert!(app.s.delete_question.is_none());
         assert!(app.s.doc.item(chamfer).is_none());
         assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Removed Chamfer 1"));
-        // Shift+Delete still removes the whole part without a question.
         app.s.set_input_rows(vec![cut]);
         app.command(&mut cx, Command::DeletePart);
+        choose(&mut app, &mut cx, ids!(delete_confirm));
         assert!(app.s.delete_question.is_none() && app.s.doc.items().is_empty());
     }
 

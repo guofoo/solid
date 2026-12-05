@@ -48,82 +48,11 @@ impl ReboundPicks {
         let after = before.iter().map(|&hit| rebind(hit, previous, mesh)).collect();
         Self { before, after }
     }
-
-    pub fn apply(self, state: &mut State, id: ItemId) -> Option<String> {
-        let lost = self.after.iter().any(Option::is_none);
-        let mut seen = std::collections::HashSet::new();
-        let mut parts = self.after.into_iter();
-        state.inputs_mut().parts_mut().retain_mut(|p| {
-            if p.body != id { return true }
-            if let Some(hit) = parts.next().flatten() {
-                *p = hit;
-                seen.insert(hit.part)
-            } else { false }
-        });
-        if lost {
-            state.inputs_mut().subpart_owners_mut().insert(id);
-            return Some("The updated body no longer contains a picked part. Pick it again".into());
-        }
-        None
-    }
 }
 
 impl State {
     pub(super) fn part_picking(&self) -> bool {
         matches!(self.tool, Tool::Select | Tool::Measure) && self.editor.is_none()
-    }
-
-    pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
-        self.hole_draft = None;
-        self.pick_intent += 1;
-        self.lit_feature = None;
-        if self.repair_view.is_some_and(|id| self.inputs().rows() == [id] && self.doc.item(id).is_some_and(|i| i.is_fixed_face_sketch()))
-            && !hit.is_some_and(|h| matches!(h.part, Part::Face(_))) {
-            self.inputs_mut().parts_mut().clear();
-            return "Pick a named flat face, then press Replace Reference".into();
-        }
-        if !additive { self.inputs_mut().heading_ids_mut().clear(); } else if let Some(p)=hit { self.inputs_mut().heading_ids_mut().remove(&p.body); }
-        let Some(hit) = hit else {
-            self.inputs_mut().parts_mut().clear();
-            if !additive {
-                self.inputs_mut().rows_mut().clear();
-            }
-            return self.selection_status();
-        };
-        let status = match self.selection_words(Some(&hit)) {
-            Ok(status) => status,
-            Err(reason) => return reason.into(),
-        };
-        let sketch = self.sketch_pick_target.filter(|&id| self.inputs().rows() == [id] && matches!(hit.part,Part::Face(_))
-            && (!additive || self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())));
-        let owner = sketch.or(self.repair_view.filter(|_| self.repair_input() == Some(hit.body))).unwrap_or(hit.body);
-        if !additive {
-            self.inputs_mut().rows_mut().clear();
-            self.inputs_mut().subpart_owners_mut().clear();
-            self.unmapped_view_rows.clear();
-            self.inputs_mut().parts_mut().clear();
-        } else if let Some(i) = self.inputs().parts().iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
-            // The same part clicked again leaves the picks. A part that came into the selection
-            // only with its picks leaves with the last of them, so the selection never falls to
-            // the part's last row (review H, finding 7).
-            let words = self.part_words(&hit).unwrap_or_else(|_| "the pick".into());
-            self.inputs_mut().parts_mut().remove(i);
-            if self.inputs().subpart_owners().contains(&owner) && !self.inputs().parts().iter().any(|p| p.body == hit.body) {
-                self.inputs_mut().subpart_owners_mut().remove(&owner);
-                self.inputs_mut().rows_mut().retain(|&id| id != owner);
-            }
-            let removed = format!("Removed {words} from the picks");
-            return if self.inputs().rows().is_empty() { removed } else { format!("{removed}. {}", self.picked_status()) };
-        }
-        if !self.inputs().rows().contains(&owner) {
-            self.inputs_mut().subpart_owners_mut().insert(owner);
-            self.inputs_mut().rows_mut().push(owner);
-        }
-        self.inputs_mut().parts_mut().push(hit);
-        if !self.bodies[&hit.body].current && !self.failures.contains_key(&hit.body) {
-            return UPDATING_PICK.into();
-        }
-        status
     }
 
     /// What a click on this part would pick, in the document's words.
@@ -146,7 +75,7 @@ impl State {
     /// Chamfer (the edge under the pointer is named before the click).
     pub(super) fn pick_tool_active(&self) -> bool {
         self.part_picking() && self.editor.is_none()
-            && (self.feature_pick.is_some() || self.mirror_waiting() || self.plane_waiting() || self.edge_hole.is_some()
+            && (self.end_face_target().is_some() || self.feature_pick.is_some() || self.mirror_waiting() || self.plane_waiting() || self.edge_hole.is_some()
                 || self.section_face_pending() || self.edge_edit.as_ref().is_some_and(|e| !e.submitted))
     }
 
@@ -533,7 +462,7 @@ mod replacements {
         let mut times = Vec::new();
         let mut elapsed = Vec::new();
         for _ in 0..15 {
-            app.s.inputs_mut().parts_mut().clear();
+            app.s.set_input_parts(Vec::new());
             app.s.accept_body(id, Ok(preview.clone()));
             for p in picks { app.s.pick_part(Some(p), true); }
             if app.s.view_section().is_none() { app.s.toggle_section(); }
@@ -616,7 +545,8 @@ fn clearing_the_last_part_only_allows_all_edges_after_an_explicit_body_pick() {
     for toggle in [true, false] {
         app.s.pick_part(Some(hit), false);
         if toggle { app.s.pick_part(Some(hit), true); } else { app.s.choose_tool(Tool::Move); }
-        assert!(app.s.modifier_job(Finish::Fillet).is_err(), "cleared part widened the recipe");
+        if !toggle { assert_eq!(app.s.inputs().parts(), [hit]); }
+        assert_eq!(app.s.modifier_job(Finish::Fillet).is_err(), toggle, "only the toggled edge was cleared");
         app.pick(&mut cx, Some(id), false);
         assert!(app.s.modifier_job(Finish::Fillet).is_ok());
     }
@@ -667,7 +597,7 @@ fn triangle_picks_label_each_approximate_length_area_and_mixed_total() {
         for part in [Part::Face(face as u32),Part::Edge(0)] {
             let hit=PickedPart{body:id,part,point:[0.;3],normal:[0.,1.,0.]};
             assert_eq!(s.describe_part(&hit).unwrap().contains("about "),!exact);
-            s.inputs_mut().parts_mut().push(hit);
+            s.pick_part(Some(hit), true);
         }
     }
     let note=s.picked_note().unwrap();
@@ -755,7 +685,7 @@ mod delete_picks {
         s.pick_part(Some(stock),true);
         let lit: Vec<_>=s.tree_rows().into_iter().filter(|r|r.selected).map(|r|r.id).collect();
         assert_eq!(lit,[plate,union]);
-        s.inputs_mut().parts_mut().clear();
+        s.set_input_parts(Vec::new());
         for (row,expected,excluded) in [(plate,stock,added),(tool,added,stock),(union,added,stock)] {
             s.set_input_rows(vec![row]);
             s.lit_feature=Some(row);
@@ -775,20 +705,24 @@ mod delete_picks {
         assert!(s.delete_question.take().unwrap().question().starts_with("Delete Box 1 and what is built on it: Union 1?"));
         assert_eq!(revision, s.doc.revision());
         s.pick_part(Some(face(&s, union, tool)), false);
-        assert!(s.delete_selection().contains("Removed Union 1 with its tool Cylinder 1"));
+        assert!(s.delete_selection().contains("Delete 2"));
+        let plan = s.delete_question.take().unwrap();
+        assert!(plan.question().contains("Union 1 together with Cylinder 1"));
+        s.delete_planned(&plan);
         assert_eq!(s.doc.roots()[0].id, plate);
     }
 
     #[test]
-    fn ambiguous_view_picks_leave_the_document_and_selection_untouched() {
+    fn named_picks_select_both_features_and_unresolved_picks_leave_the_document_untouched() {
         let (mut s, plate, tool, union) = boss();
         s.pick_part(Some(face(&s, union, plate)), false);
         s.pick_part(Some(face(&s, union, tool)), true);
         let rev = s.doc.revision();
-        assert!(s.delete_selection().contains("select the feature in the tree"));
-        assert_eq!(s.inputs().parts().len(), 2);
+        assert_eq!(s.tree_selection(), [(plate, false), (union, false)]);
+        assert!(s.delete_targets(false).is_ok_and(|plan| plan.selected == [plate, union]));
+        let hit = s.inputs().parts()[0];
         s.bodies.get_mut(&union).unwrap().current = false;
-        s.inputs_mut().parts_mut().pop();
+        s.pick_part(Some(hit), false);
         assert!(s.delete_selection().contains("select the feature in the tree"));
         let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(union).unwrap()).unwrap();
         s.accept_body(union, Ok(mesh));
@@ -875,7 +809,7 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
             assert!(text.starts_with(want), "patterned={patterned}: {text}");
             let Part::Face(index) = part else { unreachable!() };
             let name = mesh.face_description(index as usize).unwrap();
-            let expected = format!("Selected {name}");
+            let expected = if want == "Flat face of Cylinder 2" { format!("Selected the face of Union 1 ({name})") } else { format!("Selected {name}") };
             assert_eq!(s.pick_part(Some(hit), false), expected, "patterned={patterned}");
             assert_eq!(s.inputs().rows(), [id], "the command still operates on the displayed body");
         }
@@ -887,13 +821,13 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
         let Part::Edge(index) = part else { unreachable!() };
         let name = mesh.edge_description(index as usize).unwrap();
         assert!(name.contains("Cylinder 2") && name.contains("Hole 1"), "{name}");
-        assert_eq!(s.pick_part(Some(hit), true), format!("Selected {name}"));
+        assert_eq!(s.pick_part(Some(hit), true), "Selected 2 objects: Union 1, Hole 1");
         let remaining = s.inputs().parts()[0];
         let Part::Face(index) = remaining.part else { unreachable!() };
         assert_eq!(s.pick_part(Some(hit), true),
-            format!("Removed {name} from the picks. Selected {}", mesh.face_description(index as usize).unwrap()));
+            format!("Removed {name} from the picks. Selected the face of Union 1 ({})", mesh.face_description(index as usize).unwrap()));
         assert_eq!(s.pick_part(None, false), "Nothing selected");
-        s.inputs_mut().parts_mut().clear();
+        s.set_input_parts(Vec::new());
         s.clear_measurement();
         s.choose_tool(measurement::Tool::Measure);
         let face = Part::Face(mesh.face_at([6.,0.,0.],[-1.,0.,0.]).unwrap());

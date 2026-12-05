@@ -182,7 +182,7 @@ fn a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep() {
                 let _ = s.section_job(Sections::Loft);
             }
             1 => s.doc.rename(a, "New profile"),
-            _ => s.inputs_mut().rows_mut().reverse(),
+            _ => s.set_input_rows(vec![b, a]),
         }
         assert!(s.finish_section(reply).is_none());
         assert_eq!(s.doc.roots().len(), 2);
@@ -510,7 +510,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         field.set_key_focus(&mut cx);
         field.set_text(&mut cx, "Base section");
         // Deliver the worker reply with the two inputs selected and the old field still bound.
-        app.s.inputs_mut().rows_mut().push(b);
+        app.s.pick_input_row(Some(b), true, false);
         assert_eq!(app.s.start_sections(command), format!("Building {command:?}"));
         for point in [[0.; 3], [3., 4., 0.]] {
             app.measure_click(&mut cx, crate::measurement::Hit { body: base, part: None, point });

@@ -506,7 +506,7 @@ expect_status "Spacing must be a finite, nonzero number"
 expect_field 2 spacing 20
 press "Box 1"
 shift_click_row "Linear Pattern 1"
-expect_status "Selected 2 objects"
+expect_status "Selected 2 objects: Box 1, Linear Pattern 1"
 press Cut
 expect_status "Cut 1: Box 1 minus 1 body"
 expect "the object list" "$BRACKET, $PLATE" tree
@@ -540,7 +540,7 @@ expect_status "Angle must be greater than zero and at most 360 degrees"
 expect_field 5 angle 360
 press "Cylinder 2"
 shift_click_row "Circular Pattern 1"
-expect_status "Selected 2 objects"
+expect_status "Selected 2 objects: Cylinder 2, Circular Pattern 1"
 press Cut
 expect_status "Cut 2: Cylinder 2 minus 1 body"
 expect "the object list" "$BRACKET, $PLATE, $FLANGE" tree

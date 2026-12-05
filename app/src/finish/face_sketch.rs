@@ -48,7 +48,7 @@ impl State {
             let (name, grid, plane) = at.support
                 .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
-            self.inputs_mut().parts_mut().clear();
+            self.set_tool_parts(Vec::new());
             self.repair_view = None;
             self.sketch_pick_target = None;
             self.sketch_frames.remove(&id);
@@ -74,8 +74,7 @@ impl State {
             self.part_sketches.insert(id, projected);
         }
         if self.rollback.is_some() { self.rollback_sketches.push(id); }
-        self.set_input_rows(vec![id]);
-        self.inputs_mut().parts_mut().clear();
+        self.select_result(vec![id]);
         let message = self.enter_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
         if let Some(reason) = fixed {

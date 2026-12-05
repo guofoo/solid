@@ -82,8 +82,7 @@ check and one more hour of the reviewer.
   is, whenever its feature is taken out of a part that stays (with the question or without);
   it goes with the part when the whole part goes, and when it is itself built on what goes.
 - **What Delete says it removed is what it removed.** A Loft, a Sweep, an Extrude or a
-  Revolve deleted without a question takes its own sketches, and the receipt names them:
-  "Deleted Loft 1 with Sketch 1 and Sketch 2".
+  Revolve takes its own sketches. Delete names them in the question and in the receipt.
 - A Hole on a round face is named when a Cut on a tool's own branch may make the end it is
   measured from (it moved 4 mm in silence before).
 - An edge projected from the inner body of an Intersect stays on that body when the
@@ -282,14 +281,12 @@ check and one more hour of the reviewer.
   Delete never removes it. With Use Pick waiting for a face, a click on empty space says
   "Nothing selected", and Delete now removes nothing (before, it deleted the sketch: review
   M, V1); a face of another part clicked there is "Picked: the top of Box 2".
-- Leaving a tool puts back what you had selected before it only where the tree still lights
-  it. A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the
+- Leaving a tool keeps the selection shown in blue. A feature tool waiting for its picks (Fillet, Chamfer, Shell, Hole, Mirror, the
   patterns, Rib, Cut, Revolve, Revolve Cut, Sweep) still takes a row you press as its pick,
   or says why it cannot.
-- Fillet or Chamfer pressed with a face selected starts with nothing selected and asks for
-  edges; Delete then removes nothing (before, the tree lit the part's last feature and
-  Delete asked to remove the whole part: V3). Properties never shows a row an open tool
-  holds as its pick.
+- Fillet or Chamfer pressed with a face selected asks for edges. The feature that owns the
+  selected face stays blue and stays in Properties. Delete acts on that feature and asks
+  before removing its dependents.
 
 **A typed value belongs to the field as it was when typed**
 
@@ -446,20 +443,14 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
-**Known problems**
+**Tool picks and selection**
 
-- **A face picked with no tool open: the tree lights the feature that made it and Delete
-  acts on that feature, while Properties shows another row** (the part's last feature:
-  with "Selected the front of Enclosure stock", Enclosure stock is lit and Properties
-  shows the Union after it). Delete asks before it removes anything built on the lit row,
-  and a field edited in Properties changes only the row Properties shows; nothing is lost
-  without a question. The face is both the person's selection and a reference for a row
-  (Up to Face); holding one answer for both needs picks kept apart from the selection.
-- While a tool waits, the body a pick lies on is lit in the tree in the same blue as a
-  selected row; the status says "Picked: ...", and Delete does not remove it.
-- The selection and a tool's picks are still one set (the change that keeps them apart comes
-  after this version). Which rows a tool holds is worked out from what the tree lit when it
-  opened; the visit's table checks it at every step of its 1,398 cells, not elsewhere.
+- Blue marks the rows you selected. Amber marks what the open tool has picked. Leaving a tool keeps your selection, and Delete acts on the blue rows. Selecting several rows lists their names in the status.
+- Click a face to see the feature that made it in Properties. To set an extrusion’s End to Up to Face, select its row, choose Up to Face, then click the flat face. To replace a reference, press Use Pick before picking the replacement.
+- A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
+- A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+
+**Known problems**
 
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a

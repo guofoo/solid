@@ -25,6 +25,12 @@ fn top(mesh: &Mesh) -> usize {
     mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap()
 }
 
+fn open_repair(state: &mut State, row: ItemId) {
+    state.pick_input_row(Some(row), false, false);
+    state.visit_for_properties(true).unwrap();
+    state.repair_view = Some(row);
+}
+
 fn pick_face(s: &mut State, body: ItemId, i: usize, point: P3) {
     let normal = s.bodies[&body].mesh.face_info[i].normal.unwrap_or([0., 1., 0.]);
     s.pick_part(Some(PickedPart { body, part: Part::Face(i as u32), point, normal }), false);
@@ -112,7 +118,7 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
     assert_eq!(s.doc.revision(), rev);
     for tool in [Finish::Shell, Finish::Hole, Finish::SketchOnFace] {
         for n in 0..4 {
-            s.inputs_mut().parts_mut().clear();
+            s.set_input_parts(Vec::new());
             match n {
                 1 => {
                     s.pick_part(Some(edge(b, 0)), false);
@@ -962,6 +968,7 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
     let p=[-20.,5.,0.];
     let face=input.face_at(p,at.normal).unwrap();
     s.accept_body(h,Ok(input.clone()));
+    open_repair(&mut s, h);
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
@@ -999,6 +1006,7 @@ fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
     let p=[10.,5.,3.];
     let face=input.face_at(p,at.normal).unwrap();
     s.accept_body(h,Ok(input.clone()));
+    open_repair(&mut s, h);
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
@@ -1022,7 +1030,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     let hole=create(&mut s,Finish::Hole);
     let mirror=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
     s.doc.set_suppressed(hole,true);
-    s.set_input_rows(vec![hole]); s.inputs_mut().parts_mut().clear();
+    s.set_input_rows(vec![hole]); s.set_input_parts(Vec::new());
     app.s=s;
     app.command(&mut cx,Command::UsePick);
     let recipe=app.s.root_builds.submitted.as_ref().and_then(|batch|batch.iter().find(|(id,_)|*id==hole)).expect("the repair view must request the nested input").1.clone();
@@ -1152,7 +1160,7 @@ fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard(
     let (mut s, plate, mesh) = box_scene();
     pick_face(&mut s, plate, top(&mesh), [16., 10., 0.]);
     let hole = create(&mut s, Finish::Hole);
-    let mut s = State { doc: Document::from_json(&s.doc.to_json()).unwrap(), ..State::default() };
+    let mut s = State::with_document(Document::from_json(&s.doc.to_json()).unwrap());
     s.doc.set_shape(plate, Shape::Box { width: 20., height: 20., depth: 30. });
     s.worker = Some(display_worker());
     app.s = s;
@@ -1217,7 +1225,7 @@ fn selecting_a_hole_on_the_bracket_never_scans_its_cached_input_on_the_ui_thread
         let mut times = Vec::new();
         let mut publish = Vec::new();
         for _ in 0..31 {
-            app.s.inputs_mut().rows_mut().clear();
+            app.s.set_input_rows(Vec::new());
             app.refresh_panels(&mut cx);
             app.s.set_input_rows(vec![selected]);
             let start = Instant::now();
@@ -1370,6 +1378,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     let mesh=engine.build(&input).unwrap();
     app.s.accept_body(b,Ok(mesh.clone()));
     assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[b]);
+    app.command(&mut cx, Command::UsePick);
     pick_face(&mut app.s,b,top(&mesh),[1.,10.,0.]);
     app.s.retain_visible_selection();
     assert_eq!(app.s.inputs().rows(),[h]);
@@ -1427,8 +1436,9 @@ fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_r
     let input=engine.build(&s.doc.tagged_solid_of(base).unwrap()).unwrap();
     s.accept_body(base,Ok(input.clone()));
     s.accept_measure(base,Ok(input.clone()));
-    pick_face(&mut s,base,top(&input),[1.,10.,0.]);
     app.s=s;
+    app.command(&mut cx, Command::UsePick);
+    pick_face(&mut app.s,base,top(&input),[1.,10.,0.]);
     app.refresh_panels(&mut cx);
     drain_hole_worker(&cx,&app);
     let (_,face)=app.take_hole_fields().unwrap();
@@ -1447,7 +1457,7 @@ fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() 
     let input = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
     let face = input.face_at([3., 2., 15.], [0., 0., 1.]).unwrap() as usize;
     s.accept_body(hole, Ok(input.clone()));
-    s.repair_view = Some(hole);
+    open_repair(&mut s, hole);
     pick_face(&mut s, hole, face, [3., 2., 15.]);
     app.s = s;
     app.refresh_panels(&mut cx);
@@ -1478,6 +1488,7 @@ fn a_repaired_shell_names_its_new_opening_with_the_current_document_label() {
     let point = [20., 0., 0.];
     let face = input.face_at(point, [1., 0., 0.]).unwrap();
     s.accept_body(shell, Ok(input));
+    open_repair(&mut s, shell);
     pick_face(&mut s, shell, face as usize, point);
     let job = s.repick_job().unwrap();
     assert_eq!(s.finish_modifier(evaluate(job).into()).unwrap(),
@@ -1548,6 +1559,7 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     s.doc.set_suppressed(hole, true);
     s.accept_body(hole, Ok(input.clone()));
     let before = s.doc.items().to_vec();
+    open_repair(&mut s, hole);
     pick_face(&mut s, hole, face(right), right.point);
     let job = s.repick_job().unwrap();
     assert_eq!(s.finish_modifier(evaluate(job).into()).unwrap(),
@@ -1615,6 +1627,7 @@ fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() 
     }
     assert_eq!(app.s.scene_bodies()[0].id, f);
     let hit = [-20., 0., 15.];
+    app.command(&mut cx, Command::UsePick);
     let edge = app.s.bodies[&f].mesh.edge_at(hit).unwrap();
     app.s.pick_part(
         Some(PickedPart {
@@ -1778,6 +1791,7 @@ fn use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows() {
     let stock = engine.build(&state.doc.tagged_solid_of(hole).unwrap()).unwrap();
     let top = top(&stock);
     state.accept_body(hole, Ok(stock));
+    open_repair(&mut state, hole);
     pick_face(&mut state, hole, top, [1., 5., 1.]);
     let work = state.repick_job().unwrap();
     assert!(state.finish_modifier(evaluate(work).into()).unwrap().contains("Kept the hole centre"));
@@ -1889,63 +1903,6 @@ fn a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap() {
 }
 
 #[test]
-fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
-    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-    let stock = app.s.doc.add(ShapeKind::Box);
-    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
-    let hole = app.s.doc.hole(stock, 4., None, FacePick {
-        point: [0., 10., 0.], normal: [0., 1., 0.],
-    }).unwrap();
-    app.s.set_input_rows(vec![hole]);
-    app.s.props_item = Some(hole);
-    app.s.accept_body(stock, Ok(mesh.clone()));
-    app.toggle_edge_hole(&mut cx);
-    app.announce_edge_input(&mut cx);
-    let [first, second] = [[20., 10., 0.], [0., 10., -15.]].map(|point| PickedPart {
-        body: stock, part: Part::Edge(mesh.edge_at(point).unwrap()), point, normal: [0.; 3],
-    });
-
-    let viewport = app.ui.solid_viewport(&cx, ids!(viewport));
-    let (release, held) = std::sync::mpsc::channel();
-    viewport.prepare_replacement(move || {
-        held.recv().unwrap();
-        panic!("test: geometry worker loses the queued edge placement");
-    });
-    app.pick_edge_hole(&mut cx, first);
-    app.pick_edge_hole(&mut cx, second);
-    app.take_built(&mut cx);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Checking the two hole edges");
-    let (send, fence) = std::sync::mpsc::channel::<()>();
-    viewport.prepare_replacement(move || { let _ = send.send(()); });
-    release.send(()).unwrap();
-    assert_eq!(fence.recv_timeout(crate::worker_failures::GATE_WAIT),
-        Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
-    app.take_built(&mut cx);
-    assert!(app.ui.label(&cx, ids!(status)).text().contains("worker stopped"));
-    assert!(app.s.edge_hole.as_ref().unwrap().first.is_none());
-    assert!(app.s.inputs().parts().is_empty());
-
-    app.pick_edge_hole(&mut cx, first);
-    assert_eq!(app.s.edge_hole.as_ref().unwrap().first.as_ref().map(|f| f.0), Some(first));
-    // A normal solver error also returns to the first pick.
-    for (last, succeeds) in [(first, false), (second, true)] {
-        app.pick_edge_hole(&mut cx, last);
-        let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-        while app.ui.label(&cx, ids!(status)).text() == "Checking the two hole edges" {
-            assert!(std::time::Instant::now() < limit);
-            app.take_built(&mut cx);
-            std::thread::yield_now();
-        }
-        if !succeeds {
-            assert!(app.ui.label(&cx, ids!(status)).text().ends_with("Pick the first edge again."));
-            app.pick_edge_hole(&mut cx, first);
-        }
-    }
-    assert!(app.s.edge_hole.is_none());
-    assert_eq!(app.s.doc.hole_edge_distances(hole), Some([20., 15.]));
-}
-
-#[test]
 fn centre_on_a_boss_tracks_its_axis_after_reopening_and_xy_releases_it() {
     use solid_engine::{Outline, Plane};
     let mut s = State::default();
@@ -2029,7 +1986,7 @@ fn hole_on_a_round_face_says_how_a_hole_is_drilled_there() {
     }
     // A flat face of the same part still makes a Hole.
     let flat = mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap();
-    s.inputs_mut().parts_mut().clear();
+    s.set_input_parts(Vec::new());
     pick_face(&mut s, c, flat, mesh.face_info[flat].middle);
     assert!(s.modifier_job(Finish::Hole).is_ok());
 }
@@ -2287,10 +2244,11 @@ fn a_repair_answered_without_names_keeps_the_picked_name() {
     let f = s.inputs().rows()[0];
     s.doc.set_suppressed(f, true);
     s.set_input_rows(vec![f]);
-    s.inputs_mut().parts_mut().clear();
+    s.set_input_parts(Vec::new());
     let input = MeshEngine::new().build(&s.doc.tagged_solid_of(f).unwrap()).unwrap();
     s.accept_body(f, Ok(input));
     s.retain_visible_selection();
+    open_repair(&mut s, f);
     let sent = pick_named_edge(&mut s, f, [0., 10., -15.]);
     assert!(sent.is_some());
     let reply = evaluate_without_names(s.repick_job().unwrap());

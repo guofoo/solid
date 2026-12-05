@@ -223,8 +223,8 @@ impl App {
                 || s.pending_pattern.as_ref().is_some_and(|p| p.current(s))
                 || s.pending_sections.as_ref().is_some_and(|p| p.current(s))
                 || s.pending_extrusion.as_ref().is_some_and(|p| p.current(s))
-                || s.pending_revolve.is_some_and(|(revision, id)| {
-                    revision == s.doc.revision() && s.editor.is_none() && s.inputs().rows() == [id]
+                || s.pending_revolve.is_some_and(|(revision, intent)| {
+                    revision == s.doc.revision() && s.editor.is_none() && s.pick_intent == intent
                 }));
         feature
             || matches!(self.deferred_input.queue.front(), Some(After::Field(id, _, field, _))

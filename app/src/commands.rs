@@ -122,19 +122,7 @@ impl App {
             return true;
         }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
-            // A command that is not the open tool's own ends its visit before it runs: the
-            // selection is what it was before the tool opened, plus what the tool made
-            // (`visit.rs`). Delete, Undo, Redo and every other command start from that.
-            if !self.belongs_to_visit(command) {
-                // A sketch's row pressed is marked as Use Pick's target before the press runs
-                // (`pick_row`); the visit's end must not take that mark from the row pressed.
-                let pressed = match command {
-                    Command::Pick(Some(id), _) => self.s.sketch_pick_target.filter(|&target| target == id),
-                    _ => None,
-                };
-                self.end_visit(cx);
-                if pressed.is_some() { self.s.sketch_pick_target = pressed; }
-            }
+            if !self.belongs_to_visit(command) { self.end_visit(cx); }
             // Outside a visit (select first), a command or a pick ends Mirror's wait for its
             // plane; what was selected is the person's and stays.
             self.cancel_mirror_pick(cx);
@@ -185,7 +173,11 @@ impl App {
         self.waiting_for_field = None;
         // Hole pressed in an open sketch finishes it and drills at its points (N-093), as
         // Extrude and Revolve pressed in a sketch do; a sketch without a point stays open.
+        if self.s.editor.is_some() && self.s.feature_pick.is_some_and(|p| Some(p.tool) == picking::FeaturePicker::from_command(command)) {
+            return self.feature_pick_command(cx, command);
+        }
         if matches!(command, Command::Finish(Finish::Hole)) && self.s.editor.is_some() {
+            if self.ask_for_hole_body(cx) { return true; }
             if let Err(reason) = self.s.finish_sketch_for_hole() {
                 self.status(cx, &reason);
                 return false;
@@ -282,6 +274,10 @@ impl App {
             self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
             return true;
         }
+        if self.s.editor.is_none() && matches!(command, Command::Plane | Command::Finish(_) | Command::Pattern(_)
+            | Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
+            self.begin_visit(false);
+        }
         match command {
             Command::Plane => self.start_plane(cx, None),
             Command::Finish(tool) => {
@@ -377,13 +373,14 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if self.s.visit.is_none() { self.s.visit_for_properties(true); }
                 if let Some(plane) = self.s.selected_plane() {
                     self.start_plane(cx, Some(plane)); return true;
                 }
                 if let [id]=self.s.inputs().rows()[..] {
                     if features::sketch(&self.s.doc,id).is_some() {
-                        self.s.sketch_pick_target=Some(id);
-                        if self.s.inputs().parts().is_empty() {
+                        self.s.sketch_pick_target = self.s.inputs().parts().is_empty().then_some(id);
+                        if self.s.sketch_pick_target.is_some() {
                             // The wait for the repair's face is a visit: its pick is not the
                             // next command's (review I3, finding 10).
                             self.begin_visit(true);
@@ -401,17 +398,16 @@ impl App {
                         return true;
                     }
                 }
-                if let [id] = self.s.inputs().rows()[..] {
-                    if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
-                        && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
-                        self.s.repair_view = Some(id);
-                        self.s.tool = Tool::Select;
-                        self.s.inputs_mut().parts_mut().clear();
-                        self.document_changed(cx);
-                        self.status(cx,"Pick the replacement on this input, then press Use Pick");
-                        return true;
-                    }
+                if let Some(id) = self.s.selected_repair().filter(|_| self.s.inputs().parts().is_empty()) {
+                    self.begin_visit(true);
+                    self.s.sketch_pick_target = Some(id);
+                    self.s.repair_view = Some(id);
+                    self.s.tool = Tool::Select;
+                    self.document_changed(cx);
+                    self.status(cx, "Pick the replacement on this input, then press Use Pick");
+                    return true;
                 }
+                self.s.sketch_pick_target = None;
                 if let Some(id) = self.s.selected_repair().filter(|&id| self.s.doc.cylinder_hole(id).is_some()) {
                     let message = self.s.replace_cylinder_hole(id);
                     self.status(cx, &message);
@@ -484,10 +480,10 @@ impl App {
             }
             Command::PickHeading(id, additive) => self.pick_item(cx,Some(id),additive,true),
             Command::Pick(id, additive) => {
-                if id.is_none() {
-                    self.s.inputs_mut().parts_mut().clear();
-                }
                 self.pick(cx, id, additive);
+            }
+            Command::Part(Some(hit), _) if self.s.end_face_target().is_some() => {
+                self.pick_extrusion_end(cx, hit);
             }
             Command::Part(hit, _) if self.s.edge_edit.is_some() => {
                 let message = self.s.edge_edit_click(hit);
@@ -495,7 +491,7 @@ impl App {
                 self.document_changed(cx);
             }
             Command::Part(hit, additive) => {
-                let message = self.s.pick_part(hit, additive);
+                let message = if self.s.visit.is_some() { self.s.take_tool_part(hit, additive) } else { self.s.select_part(hit, additive) };
                 self.status(cx, &self.s.feature_pick_message(message));
                 self.document_changed(cx);
             }

@@ -18,7 +18,8 @@ pub(crate) struct EdgeReply {
 
 impl App {
     pub(crate) fn toggle_edge_hole(&mut self, cx: &mut Cx) {
-        let Some(id) = self.s.props_item else { return };
+        if self.s.edge_hole.is_none() { self.end_visit(cx); }
+        let Some((id, false)) = self.s.properties_row() else { return };
         if self.s.doc.hole_sketch(id).is_some() {
             self.status(cx, "This Hole drills at the points of its sketch. Press Edit points to dimension them");
             return;
@@ -47,13 +48,14 @@ impl App {
                 Err(e) => e,
             }
         } else {
+            self.s.visit_for_row(id, false);
             self.s.edge_hole = Some(EdgeHole {
                 id,
                 revision: self.s.doc.revision(),
                 first: None,
                 ready: false,
             });
-            self.s.inputs_mut().parts_mut().clear();
+            self.s.set_tool_parts(Vec::new());
             self.s.tool = Tool::Select;
             "Checking the hole’s input edges".into()
         };
@@ -99,7 +101,7 @@ impl App {
         let id = mode.id;
         let rev = mode.revision;
         let source = self.s.doc.inputs_of(id)[0].clone();
-        let Part::Edge(_) = hit.part else {
+        if !matches!(hit.part, Part::Edge(_)) || self.s.doc.part_of(hit.body) != self.s.doc.part_of(id) {
             self.status(cx, "Pick a straight edge of the part");
             return;
         };
@@ -117,9 +119,11 @@ impl App {
         }
         let Some((first, first_at)) = self.s.edge_hole.as_ref().and_then(|m| m.first) else {
             self.s.edge_hole.as_mut().unwrap().first = Some((hit, picked));
-            self.s.set_input_parts(vec![hit]);
-            self.status(cx, "Pick the second straight edge for the hole");
-            self.show_scene(cx);
+            self.s.set_tool_parts(vec![hit]);
+            let words = self.s.part_words(&hit).unwrap_or_else(|_| "the edge".into());
+            self.s.record_surface(hit, words.clone());
+            self.status(cx, &format!("Picked: {words}. Pick the second straight edge for the hole"));
+            self.document_changed(cx);
             return;
         };
         let item = self.s.doc.item(id).unwrap();
@@ -129,12 +133,8 @@ impl App {
         let matrix = placement_matrix(source.position, source.rotation);
         let face = item.pick_names.first().cloned().flatten();
         let (send, ready) = std::sync::mpsc::channel();
-        self.edge_reply = Some(EdgeReply {
-            id,
-            revision: rev,
-            ready,
-        });
-        self.s.set_input_parts(vec![first, hit]);
+        self.edge_reply = Some(EdgeReply { id, revision: rev, ready });
+        self.s.set_tool_parts(vec![first, hit]);
         self.ui
             .solid_viewport(cx, ids!(viewport))
             .prepare_replacement(move || {
@@ -152,7 +152,10 @@ impl App {
                     SignalToUI::set_ui_signal();
                 }
             });
-        self.status(cx, "Checking the two hole edges");
+        let words = self.s.part_words(&hit).unwrap_or_else(|_| "the edge".into());
+        self.s.record_surface(hit, words.clone());
+        self.refresh_selection_panels(cx);
+        self.status(cx, &format!("Picked: {words}. Checking the two hole edges"));
     }
 
     pub(crate) fn take_edge_hole(&mut self, cx: &mut Cx) -> bool {
@@ -179,13 +182,13 @@ impl App {
         let msg = match result {
             Ok((at, names)) => {
                 self.s.edge_hole = None;
-                self.s.inputs_mut().parts_mut().clear();
+                self.s.set_tool_parts(Vec::new());
                 self.s.store_edge_hole(id, at, names);
                 "Hole placed by its distances from two edges".to_owned()
             }
             Err(msg) => {
                 self.s.edge_hole.as_mut().unwrap().first = None;
-                self.s.inputs_mut().parts_mut().clear();
+                self.s.set_tool_parts(Vec::new());
                 format!("{msg} Pick the first edge again.")
             }
         };
@@ -212,48 +215,4 @@ impl State {
 }
 
 #[cfg(test)]
-mod rollback_tests {
-    use solid_engine::Engine;
-    use super::*;
-
-    #[test]
-    fn edge_placement_while_rolled_back_draws_the_hole_and_resolves_edges_on_its_input() {
-        // F11: while its edges are picked the hole is drawn where it is now, not its input alone.
-        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-        let stock = app.s.doc.add(ShapeKind::Box);
-        let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
-        let hole = app.s.doc.hole(stock,4.,Some(3.),at).unwrap();
-        let above = app.s.doc.shell(hole,1.,None).unwrap();
-        let other = app.s.doc.add(ShapeKind::Sphere);
-        app.s.set_input_rows(vec![above]);
-        app.s.roll_back();
-        assert_eq!(app.s.rollback_body(),Some(hole));
-        app.s.set_input_rows(vec![hole]);
-        app.s.props_item=Some(hole);
-        app.s.edge_hole=Some(EdgeHole { id:hole,revision:app.s.doc.revision(), first:None, ready:false });
-        let visible: Vec<_> = app.s.displayed_items().iter().map(|i|i.id).collect();
-        assert!(visible.contains(&hole) && visible.contains(&other) && !visible.contains(&stock),"{visible:?}");
-        let input = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
-        app.s.hole_inputs.insert(stock, input);
-        app.announce_edge_input(&mut cx);
-        assert_eq!(app.ui.label(&cx,ids!(status)).text(),"Pick the first straight edge for the hole: any edge of the part parallel to its face");
-        app.s.edge_hole=None;
-        assert!(app.s.displayed_items().iter().any(|i|i.id==hole));
-    }
-
-    #[test]
-    fn a_failed_input_ends_two_edge_placement_with_its_build_reason() {
-        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
-        let stock = app.s.doc.add(ShapeKind::Box);
-        let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
-        let hole = app.s.doc.hole(stock,4.,None,at).unwrap();
-        app.s.set_input_rows(vec![hole]);
-        app.s.edge_hole=Some(EdgeHole {id:hole,revision:app.s.doc.revision(),first:None,ready:false});
-        app.s.failures.insert(stock,solid_engine::BuildError::new("The supporting face is gone."));
-        app.s.root_builds.finish(stock);
-        app.announce_edge_input(&mut cx);
-        assert!(app.s.edge_hole.is_none());
-        assert!(app.ui.label(&cx,ids!(status)).text().contains("supporting face is gone"));
-    }
-
-}
+mod tests;
