@@ -53,6 +53,7 @@ fn a_stored_sketch_off_its_dimensions_writes_no_digit_they_contradict_and_a_solv
     assert_eq!(Document::from_json(&saved).unwrap().to_json(), saved, "and opens to the same bytes");
     let settled = stored.sketch_miss(ex);
     assert!(settled < 1e-9, "the sketch misses its dimensions by {settled}");
+    assert_eq!(stored.sketch_miss(s), settled, "the sketch itself");
     let mesh = engine.build_within(&stored.tagged_solid_of(ex).unwrap(), hang()).unwrap();
     assert!(mesh.exact);
     assert!((mesh.volume - 8_000_000.).abs() < 1e-6, "{}", mesh.volume);
