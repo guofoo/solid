@@ -352,6 +352,11 @@ fn cell(
     if tool == Tool::Mirror && app.s.mirror_waiting() {
         app.mirror_chosen(&mut cx, Some(Plane3::Yz));
     }
+    // Circular Pattern asks for its axis (cpaxis): the table answers Y, as Mirror's
+    // question is answered with the Right plane.
+    if tool == Tool::Circular && app.s.circular_waiting() {
+        app.circular_chosen(&mut cx, Axis::Y);
+    }
     if let Some(ask) = &app.s.revolve_ask {
         let direction = if tool == Tool::Revolve {
             "Vertical"

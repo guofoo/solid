@@ -324,7 +324,7 @@ with opened(path, 'pick-rim') as w:
     w.expect('button "Cancel Circular Pattern"')
     assert w.canvas() == view, 'asking for an axis moved the bushing under the pointer'
     w.click(650, 350)
-    w.expect('button "Circular Pattern 1"')
+    w.expect('button "Circular Pattern 1 (6 of 6 cut)"')
     equal_volume(w, 42229.9156)
     w.expect('text_field ="the axis of Revolve 1 edge (Line 4')
     w.press('Save')

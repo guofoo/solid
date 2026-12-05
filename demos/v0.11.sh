@@ -468,7 +468,12 @@ shift_click_row "Cylinder 2"
 press Cut
 expect "flange tree" "Part 1, >Cylinder 1, >Cut 1, >>Cylinder 2" tree
 press "Circular Pattern"
-press "Y axis"
+# A press made before the part is measured waits for it (holes6): the axis question
+# opens when the command runs. Answer it once it is on screen.
+answer_y_axis() {
+    rc ui act q="role=button name=\"Y axis\"" press wait=1 2>&1 | grep -q '^handled:'
+}
+retry answer_y_axis || fail "the axis question (Y axis) did not open"
 expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top
