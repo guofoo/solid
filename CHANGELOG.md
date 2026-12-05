@@ -2,43 +2,6 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.2: the structure under the repairs (in work, not tagged)
-
-**Trim cuts wherever two curves meet, and keeps what is still true** (trim2, from by-hand
-session 9's first finding)
-
-- Trim now cuts where a line touches a circle or an arc at a tangent point, where two rounds
-  touch, where another curve's end lies on the curve, and where two ends meet, as well as
-  at a crossing. A Tangent relation or a point on a curve counts as a meeting even when the
-  solved pose puts the curves a hair apart. The designer's lever (two bosses, two lines
-  tangent to both) is now two clicks of Trim on the circles' inner pieces: one closed
-  outline of 2514.416 mm2, fully constrained.
-- Trim keeps every relation and dimension that is still true of the pieces: Tangent stays
-  (an arc cut from a circle is still tangent to the line), a diameter stays a diameter, a
-  Horizontal or Vertical line's pieces stay so, pieces of one line stay on one line and
-  pieces of one circle on one circle. The lever, a slot and a belt round two unequal
-  circles keep all four Tangents through a change of a boss's size and of the distance,
-  with their areas as worked by hand.
-- Each new end is tied where it was cut (the cutting curve's end, a point it is split at,
-  or a point on it), and nothing redundant is added: the count of what still moves stays
-  true after every trim.
-- The receipt names what it trimmed and what went, each by its name and why: "Trimmed
-  Circle 1 between Line 3 and Line 2. Removed Point on: Point 6, Circle 1 (Point 6 is now an
-  end of the piece it lay on, which holds it there); ...". A circle met at one place only is
-  not cut, and the refusal names what it meets. The status prompt reads "Trim: click the
-  piece to remove, between the places where curves meet".
-- A line or a round tied to a tangent round at a shared point is now solved in the
-  well-conditioned form at that point (the solver's tangent at a point, or the touch point
-  on the line of centres), so an end tied there lands on the touch point to the last digit.
-
-**Known problems**
-
-- Trimming a curve still splits a line or an arc it crosses at the crossing (as before);
-  SolidWorks leaves the other curve whole. A whole circle crossed once is left whole, with
-  the new end a point on it.
-- When the piece a trim kept as the original curve is later removed whole, a non-horizontal,
-  non-vertical line's other pieces lose the tie that kept them on one line.
-
 ## v0.34.1: repairs only (2026-12-03; in work, not tagged)
 
 The repairs for what the eighth by-hand session and the third pass of the review found in
@@ -483,8 +446,54 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
+**Trim cuts wherever two curves meet, changes only the curve clicked, and keeps what is
+still true** (trim2, from by-hand session 9's first finding; second round after review T)
+
+- Trim cuts where a line touches a circle or an arc at a tangent point, where two rounds
+  touch, where another curve's end lies on the curve, and where two ends meet, as well as at
+  a crossing. A meeting is a place both drawn curves pass through, between their ends: a
+  Point on or a Tangent says which point it is and that curves a hair apart there meet, but
+  never makes a meeting on a curve's extension. A centreline or other construction curve
+  cuts as a drawn curve does and is never cut itself; clicked, Trim says so. The sketch's
+  own axes do not cut.
+- Only the curve clicked changes. The curve it is cut against stays one curve, with its
+  length, its Parallel and all its relations and dimensions; the new end is tied to it by
+  its own end where they meet at its end, or by a Point on it. Its overhang goes when it is
+  clicked. The keyhole is two clicks in either order; the designer's lever is two clicks on
+  the circles' inner pieces: one closed outline of 2514.416 mm2, fully constrained.
+- Trim keeps every relation and dimension still true of the pieces: Tangent stays, a
+  diameter stays a diameter, a Point on an arc's circle stays wherever the point is, a
+  Horizontal or Vertical line's pieces stay so, pieces of one line stay on one line and of
+  one circle on one circle. When a piece kept as the original later goes whole, its size,
+  direction, Parallel and Tangent pass to the piece that survives. The lever, a slot and a
+  belt round two unequal circles keep all four tangents through a change of size and
+  distance, with their areas as worked by hand.
+- A cut at a touch is saved so the solver holds it well: where the piece and the curve
+  touched come to share the end, as a Tangent of a line and an arc that share it, as saved
+  before; elsewhere as a new relation, Tangent at a point, saved under file version 43.
+  The Tangent command makes it too when the point is clicked first, then the two curves.
+  Older files are read and solved exactly as before: every saved file in the fixtures, the
+  gate's parts, the samples and the by-hand and review folders, and a table of 288 sketches
+  made through the commands, open with the same points, freedoms and redundant list as on
+  main, and save the same bytes.
+- The receipt names what was trimmed and every relation that went, with the true reason
+  ("Point 4 and Point 6 met where the cut is and are now one point"), and a Sketch Row or
+  Ring the cut ends ("Sketch Row 1 is no longer a row that can be edited: its curves keep
+  their equal sizes and spacing"). A circle met at one place only is not cut.
+
 **Known problems**
 
+- **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
+  a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
+  on relations) between them, the outline stays open at that place and Extrude refuses the
+  sketch (review T of trim2, finding 6; main does the same). Trim the circles before the
+  chords, or draw the ends as one point.
+- **Trim: a dimension that a cut makes redundant is not named as such.** Trimming a circle
+  between two fixed cutter ends fixes its radius; its diameter is then a redundant driver
+  but the sketch reports none redundant, and a changed diameter is refused as a conflict
+  (finding 11).
+- **A long receipt is cut off at the right edge of the status line** at the usual window
+  width; the whole text is in the window's accessibility tree (finding 13).
 - **A face picked with no tool open: the tree lights the feature that made it and Delete
   acts on that feature, while Properties shows another row** (the part's last feature:
   with "Selected the front of Enclosure stock", Enclosure stock is lit and Properties
