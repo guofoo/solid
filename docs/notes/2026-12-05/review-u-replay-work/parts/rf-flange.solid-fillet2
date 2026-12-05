@@ -1,0 +1,153 @@
+{
+  "format": "solid-document",
+  "version": 28,
+  "units": "mm",
+  "next_id": 16,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "next_ids": [2, 2, 2], "points": [{"id": 1, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 60.0}], "constraints": [{"id": 1, "type": "fix", "point": 1}], "outlines": [{"id": 1, "curves": [1]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 1, "height": 20.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Sketch 2",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null]},{"faces":[{"item":2,"role":"side","curve":1},{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"Extrude 1 edge (Circle 1 / top)","curve_labels":["Circle 1",null]}],
+      "sketch": {"plane": "xz", "part_curves":[[1,null]], "support":{"body":2,"origin":[0.0, 12.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [3, 3, 3], "points": [{"id": 1, "at": [1.4210854715202004e-14, 3.112179489933448e-14]}, {"id": 2, "at": [1.4210854715202004e-14, 3.112179489933448e-14]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 60.00000000000001, "construction": true}, {"id": 2, "number": 2, "type": "circle", "center": 2, "radius": 34.9999999899999}], "constraints": [{"id": 1, "type": "coincident", "a": 2, "b": 1}, {"id": 2, "number": 1, "type": "diameter", "curve": 2, "value": 70.0}], "outlines": [{"id": 2, "curves": [2]}]},
+      "position": [0.0, 12.000000000000028, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [150, 178, 146],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Extrude 2",
+      "extrude": {"sketch": 3, "height": 30.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Union 1",
+      "combine": {"mode": "union", "inputs": [2, 4]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Sketch 3",
+      "pick_names": [{"faces":[{"item":4,"role":"top","parents":[{"item":4,"role":"outline 2","arity":0}]}],"description":"the top of Extrude 2","curve_labels":[null]},{"faces":[{"item":4,"role":"side","curve":2},{"item":4,"role":"top","parents":[{"item":4,"role":"outline 2","arity":0}]}],"description":"Extrude 2 edge (Circle 2 / top)","curve_labels":["Circle 2",null]}],
+      "sketch": {"plane": "xz", "part_curves":[[1,null]], "support":{"body":5,"origin":[0.0, 30.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [3, 3, 3], "points": [{"id": 1, "at": [1.0658141036401503e-14, 2.1785256429534132e-14]}, {"id": 2, "at": [1.0658141036401503e-14, 2.1785256429534132e-14]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 29.999999999999996, "construction": true}, {"id": 2, "number": 2, "type": "circle", "center": 2, "radius": 20.0}], "constraints": [{"id": 1, "type": "coincident", "a": 2, "b": 1}, {"id": 2, "number": 1, "type": "diameter", "curve": 2, "value": 40.0}], "outlines": [{"id": 3, "curves": [2]}]},
+      "position": [0.0, 42.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [122, 176, 176],
+      "visible": true
+    },
+    {
+      "id": 7,
+      "name": "Extrude 3",
+      "extrude": {"sketch": 6, "height": -10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [214, 194, 128],
+      "visible": true
+    },
+    {
+      "id": 8,
+      "name": "Cut 1",
+      "combine": {"mode": "cut", "inputs": [5, 7], "end": "through_all", "negative_default": true},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 9,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the top of Extrude 1","curve_labels":[null],"anchor":[47.5, 12.0, 0.0]}],
+      "hole": {"source": 8, "diameter": 11.0, "depth": null, "at": {"point": [47.5, 12.0, 0.0], "normal": [0.0, 1.0, 0.0]}, "size": "M10", "kind": "Counterbore", "bore_diameter": 18.0, "bore_depth": 10.8},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 10,
+      "name": "Circular Pattern 1",
+      "pattern": {"source": 9, "whole_body": false, "type": "circular", "axis": "y", "center": [0.0, 0.0, 0.0], "angle": 360.0, "count": 6},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 11,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":4,"role":"top","parents":[{"item":4,"role":"outline 2","arity":0}]},{"item":7,"role":"side","curve":2}],"description":"edge at Extrude 2 top / Extrude 3 Circle 2","curve_labels":[null,"Circle 2"]}],
+      "chamfer": {"source": 10, "size": 2.0, "edges": [[-19.99999999999999, 42.0, -4.053175777950172e-14]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 12,
+      "name": "Fillet 1",
+      "pick_names": [{"faces":[{"item":2,"role":"top","parents":[{"item":2,"role":"outline 1","arity":0}]},{"item":4,"role":"side","curve":2}],"description":"edge at Extrude 1 top / Extrude 2 Circle 2","curve_labels":[null,"Circle 2"]}],
+      "fillet": {"source": 11, "radius": 3.0, "edges": [[-29.99999999999999, 12.0, -2.4066493840714846e-14]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    },
+    {
+      "id": 13,
+      "name": "Sketch 4",
+      "pick_names": [{"faces":[{"item":2,"role":"bottom","parents":[{"item":2,"role":"outline 1","arity":0}]}],"description":"the bottom of Extrude 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "support":{"body":12,"origin":[0.0, 0.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, -1.0, 0.0],"separate":false}, "next_ids": [3, 3, 4], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 36.0}, {"id": 2, "number": 2, "type": "circle", "center": 2, "radius": 39.0}], "constraints": [{"id": 1, "type": "fix", "point": 1}, {"id": 2, "type": "coincident", "a": 2, "b": 1}, {"id": 3, "type": "fix", "point": 2}], "outlines": [{"id": 4, "curves": [1]}, {"id": 5, "curves": [2]}]},
+      "position": [0.0, -5.684341886080802e-14, 0.0],
+      "rotation": [180.0, -0.0, 0.0],
+      "color": [168, 156, 200],
+      "visible": true
+    },
+    {
+      "id": 14,
+      "name": "Extrude 4",
+      "extrude": {"sketch": 13, "height": -2.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [122, 176, 176],
+      "visible": true
+    },
+    {
+      "id": 15,
+      "name": "Cut 2",
+      "combine": {"mode": "cut", "inputs": [12, 14], "negative_default": true},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
