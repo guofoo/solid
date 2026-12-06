@@ -29,17 +29,17 @@ panel, look at a picture from two sides).
 
 ## What you have
 
-- The app, a fixed build that will not change while you work: <BIN>/solid
+- The app, a fixed build that will not change while you work: /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid
   Do NOT run cargo or rebuild anything. Other work runs on this machine, so it can be slow:
   wait up to 30 seconds before calling something a hang.
 - Start it with its window hidden, always, with private folders, and always with a file path:
-  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<your work folder>/data SOLID_LOCK_DIR=<your work folder>/locks <BIN>/solid --remote <file.solid> > app.log 2>&1 &`
+  `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<your work folder>/data SOLID_LOCK_DIR=<your work folder>/locks /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid --remote <file.solid> > app.log 2>&1 &`
   It prints `[makepad-remote] pid=N`. A file that does not exist yet is created on Save.
   **Never start it in any other form: it has no `--help`, and `solid --help`, `solid`
   alone or any flag it does not know opens a real window on the owner's screen that you
   cannot close.** The only other command-line forms are the two exports named in the
   rules below.
-- Drive it with `<BIN>/solid-remote N <command>`. `help` lists the commands. The ones you
+- Drive it with `/private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid-remote N <command>`. `help` lists the commands. The ones you
   need: `ui find role=static_text` (every text in the window: tree, panel, status bar),
   `ui find role=button`, `ui act q='role=button name="Extrude"' press wait=1`, `ui type ...`
   for fields, `mouse k=move|click x=.. y=..` and `click x= y=` in window points for the
@@ -47,9 +47,9 @@ panel, look at a picture from two sides).
   picture of the window; look at your pictures often with the Read tool), `crash` (ends
   the app at once, as a crash would, for the recovery check), `quit`. Read two demo
   scripts to learn how clicks, fields, lists, menus, drags and waits are done:
-  <WT>/demos/v0.33.sh and v0.34.sh , and the helpers under <WT>/demos/lib/ .
-- What a user would read, for THIS build: <WT>/README.md and the entries of
-  <WT>/CHANGELOG.md from the top down to and including v0.22 (they have a how-to per
+  /Users/edwardtan/git/solid-new/.worktrees/v017/demos/v0.33.sh and v0.34.sh , and the helpers under /Users/edwardtan/git/solid-new/.worktrees/v017/demos/lib/ .
+- What a user would read, for THIS build: /Users/edwardtan/git/solid-new/.worktrees/v017/README.md and the entries of
+  /Users/edwardtan/git/solid-new/.worktrees/v017/CHANGELOG.md from the top down to and including v0.22 (they have a how-to per
   version; the top entry, v0.34.1, has grown since the last visit: read its sections on
   Trim, Circular Pattern's axis, Fillet and Chamfer at a boss, repeated Holes and Delete,
   and its known problems). Do not read source code or docs/ : you are a user.

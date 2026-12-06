@@ -43,7 +43,7 @@ not run.
 ## What you have
 
 - Your worktree: /Users/edwardtan/git/solid-new/.worktrees/v016 (it stands detached at
-  another commit): first `git checkout --detach <COMMIT>` there, then build
+  another commit): first `git checkout --detach fbd91829` there, then build
   (`CARGO_BUILD_JOBS=6 cargo build --release --offline -p solid -p solid-remote-client`).
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB (make
   it; probes in `probes/`, parts in `parts/`).
@@ -63,7 +63,7 @@ not run.
 
 ## What to do, in this order (about ninety minutes by the clock; use them)
 
-**1. Where the last three meet each other.** Read `git log --first-parent -6 <COMMIT>` and
+**1. Where the last three meet each other.** Read `git log --first-parent -6 fbd91829` and
 the merges' combined diffs (`git show --diff-merges=dense-combined <merge>`). Then, on the
 hidden window, by saved files:
 - **The status after a command, now that one rule writes it** (`holes6`'s
