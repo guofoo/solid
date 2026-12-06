@@ -171,12 +171,16 @@ impl SketchHoles {
     pub(crate) fn resolved(self, stock: &Mesh, stop: &dyn Fn() -> bool) -> Result<(Solid, Vec<u32>), BuildError> {
         let (picks, ids, on_faces) = self.entries(stock, stop)?;
         let solid = Solid::Holes {
+            layout: crate::HoleLayout {
+                sketch_points: true,
+                points: ids.iter().map(|&id| (ids.len() > 1).then_some(id)).collect(),
+                ..Default::default()
+            },
             solid: self.stock,
             shape: self.shape,
             diameter: self.diameter,
             depth: self.depth,
-            // Entries found along their axes start on whatever surface each meets, and so do
-            // their mirrored and patterned copies.
+            // N-083 locates the Hole's own points. A repeater moves those resolved starts (N-104).
             seed: on_faces.then(|| picks[0]),
             picks,
             ends: Vec::new(),
@@ -257,13 +261,11 @@ impl<'a> Faces<'a> {
     /// The outward normal of a flat face that `p` lies on, among those square to `n`.
     /// `Err` when only triangles can answer and `p` is within their tolerance of an edge.
     fn on_face(&self, p: P3, n: P3) -> Result<Option<P3>, Option<u32>> {
-        let scale = p.iter().map(|x| x.abs()).fold(1., f64::max);
-        let level = 1e-9 + 64. * f64::EPSILON * scale;
         for (face, info) in self.mesh.face_info.iter().enumerate() {
             let face = face as u32;
             let Some(normal) = info.normal else { continue };
             let outward = if dot(normal, n) > 1. - 1e-9 { n } else if dot(normal, n) < -1. + 1e-9 { n.map(|x| -x) } else { continue };
-            if dot(normal, sub(p, info.middle)).abs() > level {
+            if dot(normal, sub(p, info.middle)).abs() > crate::hole_copies::plane_tolerance(p, info.middle, normal) {
                 continue;
             }
             let inside = match self.exact(face) {

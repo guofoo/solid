@@ -209,10 +209,10 @@ pub(super) fn settle(
             && r.iter().zip(&first.1).all(|(a, b)| (a.1 - b.1).abs() <= crate::SMALLEST_LENGTH)
     };
     let merged = pose(&g);
-    let Ok((unmerged, implicit)) = build_system(&g, legacy_angles) else {
+    let Ok((unmerged, rows)) = build_system(&g, legacy_angles) else {
         return (first.0, first.1, SettleOutcome::Unbuilt);
     };
-    if !moved_within(&merged) || unmerged.verify_pose(&g, implicit).is_err() {
+    if !moved_within(&merged) || unmerged.verify_pose(&g, &rows).is_err() {
         return (first.0, first.1, SettleOutcome::MergedMisses);
     }
     let Ok((mut m, _)) = build_merged(&g, legacy_angles, Some(&merge)) else {
@@ -283,7 +283,7 @@ pub(super) fn settle(
         return (merged.0, merged.1, SettleOutcome::MovedTooFar);
     }
     match build_system(&tight, legacy_angles) {
-        Ok((a, implicit)) if a.verify_pose(&tight, implicit).is_ok() => (result.0, result.1, SettleOutcome::Floor(iterations)),
+        Ok((a, rows)) if a.verify_pose(&tight, &rows).is_ok() => (result.0, result.1, SettleOutcome::Floor(iterations)),
         _ => (merged.0, merged.1, SettleOutcome::MergedMisses),
     }
 }

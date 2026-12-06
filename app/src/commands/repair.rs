@@ -74,7 +74,14 @@ impl State {
     }
 
     pub(crate) fn failure_text(&self, id: ItemId) -> Option<String> {
-        self.build_failure(id).map(|error| self.failure_with_repair(id, &error.message))
+        let error = self.build_failure(id)?;
+        let detail = error.hole_failure.as_ref().filter(|r| r.0.owner == id)
+            .and_then(|_| self.copies_cut(id));
+        let reason = match detail {
+            Some((_, words)) => format!("{} failed. {words}", self.doc.item(id)?.name),
+            None => error.message,
+        };
+        Some(self.failure_with_repair(id, &reason))
     }
 
     pub(crate) fn failure_with_repair(&self, id: ItemId, reason: &str) -> String {
@@ -82,6 +89,11 @@ impl State {
             if let Some(order) = plane.reference_plane().map(plane_repair_order) {
                 return format!("{}. Select {}. {order}", reason.trim_end_matches('.'), plane.name);
             }
+        }
+        // A sketch whose part edge is gone is repaired in the sketch, by the repairs it offers
+        // there (delete4, ruling 2), not by picking a new face for it.
+        if features::sketch(&self.doc, id).is_some() && self.build_failure(id).is_some_and(|e| e.is_lost_curve()) {
+            return format!("{}. Press Edit Sketch, {}", reason.trim_end_matches('.'), self.doc.lost_curve_order(id));
         }
         match self.repair_instruction(id) {
             Some(order) if !reason.trim_end_matches('.').ends_with(&order) => format!("{}. {order}", reason.trim_end_matches('.')),

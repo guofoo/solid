@@ -1,0 +1,486 @@
+crates/model/tests/digits/knob-v1.solid sketch 1 1+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 1-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 7+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 8.25 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 8.25 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 7-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 6.75 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 6.75 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 11+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 22 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 22 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 11-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 18 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 6 = 24 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°.
+crates/model/tests/digits/knob-v1.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+crates/model/tests/digits/knob-v1.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Length 1 = 12.5 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Length 5 = 20 mm.
+crates/model/tests/digits/knob-v1.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Length 1 = 12.5 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°.
+crates/model/tests/digits/knob.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Angle 1 = 0°, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm.
+crates/model/tests/digits/knob.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Angle 6 = 270°.
+crates/model/tests/digits/knob.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+crates/model/tests/digits/knob.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/digits/knob.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 1+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 1-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 7+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 8.25 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 8.25 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 7-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 6.75 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 6.75 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 11+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 22 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 22 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 11-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 18 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 6 = 24 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Length 1 = 12.5 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Length 5 = 20 mm.
+crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Length 1 = 12.5 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/channel-changed.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel-changed.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel-v1.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel-v1.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Length 7 = 3 mm, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 198°, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/channel.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Parallel: Line 5, Line 1.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 1+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 1-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 7+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 8.25 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 8.25 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 7-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 6.75 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 6.75 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 11+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 22 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 22 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 11-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 18 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Length 1 = 12.5 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Length 5 = 20 mm.
+docs/notes/2026-12-02/by-hand-5/knob-hole-timeout.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Length 1 = 12.5 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Angle 1 = 0°, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-probe.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 1+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 1-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 7+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 8.25 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 8.25 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 7-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 6.75 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 6.75 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 11+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 22 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 22 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 11-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 18 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Length 1 = 12.5 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Length 5 = 20 mm.
+docs/notes/2026-12-02/by-hand-5/knob-v1.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Length 1 = 12.5 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Angle 1 = 0°, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 5 = 180°, Angle 6 = 270°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-02/by-hand-5/knob.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 12.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid sketch 3 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 33 mm, Length 2 = 30 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 33 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm.
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid sketch 3 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 27 mm, Length 2 = 30 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 27 mm, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm, Tangent: Arc 1, Line 5, Tangent: Arc 1, Line 3.
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid sketch 3 8+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 30 mm, Radius 1 = 16.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 16.5 mm, Vertical: Line 5, Coincident: Point 3, Point 2, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin.
+docs/notes/2026-12-03/by-hand-6/clevis-changed.solid sketch 3 8-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 30 mm, Radius 1 = 13.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 13.5 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Length 1 = 30 mm.
+docs/notes/2026-12-03/by-hand-6/clevis.solid sketch 3 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 33 mm, Length 2 = 30 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 33 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm.
+docs/notes/2026-12-03/by-hand-6/clevis.solid sketch 3 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 27 mm, Length 2 = 30 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 27 mm, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm, Tangent: Arc 1, Line 5, Tangent: Arc 1, Line 3.
+docs/notes/2026-12-03/by-hand-6/clevis.solid sketch 3 8+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 30 mm, Radius 1 = 16.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 16.5 mm, Vertical: Line 5, Coincident: Point 3, Point 2, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin.
+docs/notes/2026-12-03/by-hand-6/clevis.solid sketch 3 8-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 30 mm, Radius 1 = 13.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 13.5 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Length 1 = 30 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 1+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 13.75 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 1-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 11.25 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 5+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6.6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 6.6 mm, Angle 1 = 0°, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 5-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 5.4 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 2 = 5.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 99°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 81°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 2 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 7+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 8.25 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 8.25 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 7-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 6.75 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 3 = 6.75 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 9+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 19.8 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 19.8 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 9-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 16.2 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 4 = 16.2 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 10+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 99°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 99°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 10-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 81°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 4 = 81°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 11+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 22 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 22 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 11-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 18 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 5 = 18 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 12+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 198°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 198°, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 12-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 162°, Length 6 = 24 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 5 = 162°, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 6 = 24 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 13+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 26.4 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 26.4 mm, Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 13-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 21.6 mm, Angle 6 = 270°.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 6 = 21.6 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Angle 5 = 180°.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 14+
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 297°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 297°, Length 1 = 12.5 mm, Angle 2 = 90°, Angle 3 = 0°, Angle 4 = 90°, Length 5 = 20 mm.
+docs/notes/2026-12-03/by-hand-6/knob-n2.solid sketch 1 14-
+  old: Refused: the constraints cannot all hold. Conflicts with Length 1 = 12.5 mm, Angle 1 = 0°, Length 2 = 6 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 3 = 0°, Length 4 = 18 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°, Length 6 = 24 mm, Angle 6 = 243°.
+  new: Refused: the constraints cannot all hold. Conflicts with Angle 6 = 243°, Length 1 = 12.5 mm, Angle 2 = 90°, Length 3 = 7.5 mm, Angle 4 = 90°, Length 5 = 20 mm, Angle 5 = 180°.
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid sketch 3 6+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 33 mm, Length 2 = 25 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 33 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm.
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid sketch 3 6-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 27 mm, Length 2 = 25 mm, Radius 1 = 15 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Length 1 = 27 mm, Vertical: Line 3, Vertical: Line 5, Radius 1 = 15 mm, Tangent: Arc 1, Line 5, Tangent: Arc 1, Line 3.
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid sketch 3 8+
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 25 mm, Radius 1 = 16.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 16.5 mm, Vertical: Line 5, Coincident: Point 3, Point 2, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin.
+docs/notes/2026-12-03/by-hand-7/clevis-v1.solid sketch 3 8-
+  old: Refused: the constraints cannot all hold. Conflicts with Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Coincident: Point 3, Point 2, Length 1 = 30 mm, Length 2 = 25 mm, Radius 1 = 13.5 mm, Point on: Point 3, Line 1, Tangent: Arc 1, Line 5, Vertical: Point 7, Origin, Tangent: Arc 1, Line 3.
+  new: Refused: the constraints cannot all hold. Conflicts with Radius 1 = 13.5 mm, Horizontal: Line 2, Vertical: Line 3, Vertical: Line 5, Length 1 = 30 mm.

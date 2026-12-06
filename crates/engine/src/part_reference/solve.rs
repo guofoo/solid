@@ -29,6 +29,7 @@ impl Constraint {
             },
             FilletCorner(p, c, q) => (vec![p, q], vec![c]),
             Symmetric(p, q, c) => (vec![p, q], vec![c]),
+            TangentAt(a, b, p) => (vec![p], vec![a, b]),
             Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) | Diameter(c, _) => (vec![], vec![c]),
             Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _)
             | OffsetRadius(a, b, _) => (vec![], vec![a, b]),
@@ -329,10 +330,8 @@ impl ReferenceSketch {
                 _ if replacing.is_some_and(|current| current != *curve) => continue,
                 (first, _) => {
                     let why = if first.is_some() { "has split" } else { "is gone" };
-                    return Err(BuildError::new(format!(
-                        "{} {why}. Edit the sketch to replace or release the reference.",
-                        name.description
-                    )));
+                    // The repair is the model's to name, by where the sketch is (delete4).
+                    return Err(BuildError::lost_curve(format!("{} {why}.", name.description)));
                 }
             };
             if let Some(shape) = edge.curve {

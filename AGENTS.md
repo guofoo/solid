@@ -21,10 +21,11 @@ Set by the owner on 2026-11-30.
   reviewers and by-hand testers together, with a release check counting as one. Seven to
   nine at once on this machine's 18 cores made every job two to three times slower. What
   is waiting waits for a place; nothing running is stopped to make one.
-- **About half the workers are Codex, half Claude** (owner, 2026-12-04, decision N-106,
-  which lifts N-102's stop on Codex and replaces N-084's two at a time): as each worker
-  completes, the next is chosen so that the five places come to about half new Codex
-  workers and half Claude subagents (Opus 5.5).
+- **Every worker is a Claude subagent; Codex is not used until the owner says so** (owner,
+  2026-12-05, decision N-124, which replaces N-106's about half Codex). No date and no
+  reset of a usage limit lifts this: only the owner's word. The two entries on Codex
+  below stand for that day. A review "of the other kind" goes to a Claude reviewer who
+  wrote none of the code and starts without its author's context.
 - **How a Codex agent is run** (decisions N-037, N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
   2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,

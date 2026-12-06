@@ -34,10 +34,44 @@ fn create(s: &mut State, tool: PatternTool) -> (ItemId, String) {
             Progress::Status(message) => {
                 let [id] = s.inputs().rows()[..] else { panic!("expected one selected feature") };
                 assert_eq!(s.doc.tagged_solid_of(id), Some(preview));
+                crate::tests::status::check(&message);
                 return (id, message);
             }
         }
     }
+}
+
+fn check_close_circular_copy(angle: f64, radius: f64, name: &str, distance: &str) {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 300., height: 100., depth: 300. });
+    s.doc.set_position(plate, [0.; 3]);
+    let hole = s.doc.hole(plate, 10., None, solid_engine::FacePick {
+        point: [0., 50., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::Circular {
+        axis: Axis::Y, center: [-radius, 0., 0.], angle, count: 2,
+    }).unwrap();
+    let body = MeshEngine::new().build_within(&s.doc.tagged_solid_of(row).unwrap(), crate::worker_failures::GATE_WAIT).unwrap();
+    assert!((body.volume - 8992146.018).abs() < 0.001);
+    s.accept_measure(row, Ok(body));
+    assert_eq!(s.copies_cut(row), Some(("1 of 2 cut".into(),
+        format!("1 of 2 holes cut. {name} is {distance} mm from copy 1, closer than two bores can be told apart: it is left out"))));
+}
+
+#[test]
+fn circular_copy_whose_written_angle_is_zero_has_a_number() {
+    check_close_circular_copy(2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
+}
+
+#[test]
+fn circular_copy_whose_written_angle_is_a_full_turn_has_a_number() {
+    check_close_circular_copy(360. - 2. * (0.0001_f64 / 200.).asin().to_degrees(), 100., "Copy 2", "0.0001");
+}
+
+#[test]
+fn the_written_turn_keeps_the_half_thousandth_of_a_degree() {
+    check_close_circular_copy(0.0005, 5., "The copy turned 0.0005°", "0.000043633");
 }
 
 #[test]
@@ -686,11 +720,11 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     }).unwrap();
     s.set_input_rows(vec![hole]);
     let (_, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part");
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut");
 }
 
 #[test]
-fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
+fn a_partial_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let mut s = State::default();
     let plate = s.doc.add(ShapeKind::Box);
     let hole = s.doc.hole(plate, 3., None, solid_engine::FacePick {
@@ -704,10 +738,10 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     let Some(Progress::Build(job)) = s.advance_pattern(seed.into()) else { panic!() };
     let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
     let id = s.inputs().rows()[0];
-    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body"), "{message}");
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 1 of 3 holes cut. Copy 2 lands off the part and removes nothing: check the pattern's spacing, count or plane. Copy 3 lands off the part and removes nothing: check the pattern's spacing, count or plane");
     assert_eq!(s.doc.parent_of(hole), Some(id));
-    assert!(!s.bodies[&id].current);
-    assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
+    assert!(s.bodies[&id].current);
+    assert!((s.bodies[&id].mesh.volume - mesh.volume).abs() < 0.001);
 }
 
 #[test]
@@ -773,7 +807,7 @@ fn repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_patter
 }
 
 #[test]
-fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
+fn a_partial_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
     let mut s = State::default();
     let plate = s.doc.add(ShapeKind::Box);
     let seed = s.doc.hole(plate, 3., Some(2.), solid_engine::FacePick {
@@ -804,9 +838,10 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
             s.doc = Document::from_json(&json).unwrap();
         }
         rebuild(&mut s, &mut engine);
-        assert!(s.failures[&row].message.contains("Hole copy 2"));
-        let preview = s.bodies.get(&row).expect("failed root needs its seed preview");
-        assert!(!preview.current);
+        assert!(!s.failures.contains_key(&row));
+        assert_eq!(s.copies_cut(row).unwrap().0, "1 of 3 cut");
+        let preview = s.bodies.get(&row).expect("partial row has its own body");
+        assert!(preview.current);
         assert_eq!(preview.mesh.min, expected.min);
         assert_eq!(preview.mesh.max, expected.max);
         assert_eq!(preview.mesh.volume, expected.volume);
@@ -837,8 +872,8 @@ fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
             let job = s.pattern_job(PatternTool::Circular, Some(WorldPattern::Circular(Axis::Y))).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job).into()) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next).into()) else { panic!() };
-            assert!(message.contains("makes nothing: none of its 5 copies cuts: the first, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more")
-                && !message.contains("repeated 5"), "{message}");
+            let omissions = (1..6).map(|i| format!("The copy turned {}° lands where Hole 1 has already cut, and its drill fits entirely within that cut", 60 * i)).collect::<Vec<_>>();
+            assert_eq!(message, format!("Circular Pattern 1: Hole 1 repeated 5 times. Tick Whole body to copy the part. 1 of 6 holes cut. {}", omissions.join(". ")));
         } else {
             let (_, message) = create(&mut s, PatternTool::Circular);
             assert!(message.contains("repeated 5 times"), "{message}");
@@ -860,7 +895,7 @@ fn circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed() {
 }
 
 #[test]
-fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
+fn reopening_an_edited_partial_row_restores_its_seed_and_count() {
     let mut s = State::default();
     let stock = s.doc.add(ShapeKind::Box);
     let seed = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
@@ -881,15 +916,19 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     assert!(s.bodies[&row].mesh.volume < good);
     assert!(s.doc.set_pattern(row, pattern(10)));
     rebuild(&mut s, &mut engine);
+    assert_eq!(s.copies_cut(row).unwrap().0, "4 of 10 cut");
+    assert!(s.doc.set_pattern(row, PatternKind::Linear { axis: Axis::X, count:10, spacing:50. }));
+    rebuild(&mut s, &mut engine);
     assert_eq!(s.bodies[&row].mesh.volume, good);
     let json = s.doc.to_json();
     s = State::default();
     s.doc = Document::from_json(&json).unwrap();
     rebuild(&mut s, &mut engine);
-    assert!(s.failures[&row].message.contains("Hole copy"));
-    assert!(!s.bodies[&row].current);
+    assert!(!s.failures.contains_key(&row));
+    assert_eq!(s.copies_cut(row).unwrap().0, "1 of 10 cut");
+    assert!(s.bodies[&row].current);
     assert_eq!(s.bodies[&row].mesh.volume, good, "only the seed bore survives");
-    assert!(engine.build(&s.doc.solid_of(row).unwrap()).is_err());
+    assert_eq!(engine.build(&s.doc.solid_of(row).unwrap()).unwrap().volume, good);
     assert!(s.doc.set_pattern(row, pattern(2)));
     rebuild(&mut s, &mut engine);
     assert!(s.doc.undo());
@@ -921,10 +960,12 @@ fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_s
             assert!(s.doc.set_whole_body(mirror, true));
             assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
         } else {
-            let Some(Solid::Holes { picks, .. }) = s.doc.solid_of(mirror) else { panic!("lost the row's bores") };
-            assert_eq!(picks.len(), 4);
+            let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(mirror).unwrap()).unwrap();
+            assert_eq!(s.copies_cut(mirror).unwrap().0, "4 of 4 cut");
             for x in [-9., 9.] { for z in [3., 7.] {
-                assert!(picks.iter().any(|p| p.point == [x, 20., z]), "{picks:?}");
+                assert!(mesh.face_info.iter().enumerate().any(|(i,_)| mesh.round_face(i).is_some_and(|r|
+                    (r.center[0]-x).abs()<1e-6 && (r.center[2]-z).abs()<1e-6 && (r.diameter-2.).abs()<1e-6)),
+                    "missing bore at ({x}, {z})");
             }}
             assert!(s.doc.set_whole_body(mirror, true));
             assert!(s.doc.undo());
@@ -943,7 +984,7 @@ fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body
     s.set_input_rows(vec![row]);
     let (mirror, msg) = create(&mut s, PatternTool::Mirror);
     assert_eq!(s.doc.roots()[0].id, mirror);
-    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part");
+    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part. 4 of 4 holes cut");
 }
 
 #[test]
@@ -1005,8 +1046,9 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
         // One bore: every copy drills the seed's hole again, and the pattern has made nothing
         // (review K of hole3, finding 2); the part keeps the Hole's body.
-        assert_eq!(message.contains("lands where Hole 1 has already cut, and removes nothing more"), bores == 1., "{message}");
-        assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
+        assert_eq!(message.contains("lands where Hole 1 has already cut, and can remove less than 0.0005 mm3, by the bound on its cutter"), bores == 1., "{message}");
+        assert!(message.contains("repeated 5 times"), "{message}");
+        assert!(message.contains(&format!("{bores} of 6 holes cut")), "{message}");
     }
 }
 
@@ -1089,7 +1131,7 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
     let revision = s.doc.revision();
     // v0.34: Delete names the repeating mirror and asks (N-091); Remove Feature still refuses.
     assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
-    assert_eq!(s.delete_question.take().unwrap().question(), "Delete Linear Pattern 1 and what is built on it: Far side?");
+    assert_eq!(s.delete_question.take().unwrap().question(), "Delete Linear Pattern 1 and what is built on it: Far side? Linear Pattern 1 cannot go alone: Far side repeats it");
     assert_eq!(s.remove_feature(), "Linear Pattern 1 was not removed: Far side repeats it. Remove Far side first");
     assert_eq!(s.doc.revision(), revision);
 }
@@ -1724,7 +1766,10 @@ fn finish_pattern(s: &mut State, started: String) -> String {
     loop {
         assert!(std::time::Instant::now() < until, "waiting for the pattern after {started}");
         if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
-            if let Some(message) = s.modifier_reply(reply) { return message; }
+            if let Some(message) = s.modifier_reply(reply) {
+                crate::tests::status::check(&message);
+                return message;
+            }
         }
         std::thread::yield_now();
     }
@@ -1871,11 +1916,12 @@ fn copies_that_land_where_an_earlier_one_has_cut_are_named_in_the_panel() {
     assert!((volume - (60000. - 3. * std::f64::consts::PI * 4. * 10.)).abs() < 1e-3, "{volume}");
     let (suffix, words) = s.copies_cut(row).unwrap();
     assert_eq!(suffix, "3 of 6 cut");
-    assert_eq!(words, "3 of 6 copies cut. \
-        The copy in row 2, column 1, lands where Hole 1 has already cut, and removes nothing more. \
-        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and removes nothing more. \
-        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and removes nothing more");
+    assert_eq!(words, "3 of 6 holes cut. \
+        The copy in row 2, column 1, lands where Hole 1 has already cut, and its drill fits entirely within that cut. \
+        The copy in row 2, column 2, lands where the copy in row 1, column 2 has already cut, and its drill fits entirely within that cut. \
+        The copy in row 2, column 3, lands where the copy in row 1, column 3 has already cut, and its drill fits entirely within that cut");
     assert!(s.change_notice(row).is_some_and(|n| n.starts_with(&words)), "{:?}", s.change_notice(row));
 }
+mod source_timing;
 
 mod circular_axis;

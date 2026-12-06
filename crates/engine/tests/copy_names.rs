@@ -345,10 +345,11 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
         sketch
             .evaluate(&old_edges)
             .expect("the original cube supplies this reference");
-        let message = sketch.evaluate(&new_edges).unwrap_err().message;
+        let error = sketch.evaluate(&new_edges).unwrap_err();
+        // A lost curve, whose repair the model names by where the sketch is (delete4, ruling 2).
         assert!(
-            message.contains("gone") && message.contains("replace or release"),
-            "{message}"
+            error.message.contains("gone") && error.is_lost_curve(),
+            "{}", error.message
         );
     }
 }

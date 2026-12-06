@@ -48,7 +48,7 @@ fn editing_the_displayed_pose_keeps_each_tool_name_for_undo_and_redo() {
         d.edit_on_part(sk, Some(pose), |candidate| {
             match name {
                 "Trim" => {
-                    candidate.sketch_trim(sk, cut, [8., 0.])?;
+                    candidate.trim_checked(sk, cut, [8., 0.])?;
                 }
                 "Sketch Mirror" => {
                     candidate.sketch_mirror(sk, &[seed], guide)?;
@@ -101,7 +101,7 @@ fn a_refused_or_empty_candidate_preserves_the_previous_step_and_redo() {
     let name = d.undo_description();
     let failed = d.edit_on_part(sk, None, |c| {
         c.sketch_datum(sk, SketchDatum::Origin)?;
-        c.sketch_trim(sk, 999, [0., 0.])
+        c.trim_checked(sk, 999, [0., 0.])
     });
     assert!(failed.is_err());
     assert_eq!(d.items(), before);

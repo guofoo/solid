@@ -63,3 +63,55 @@ Can this be merged: Yes. Every test and every demo passed, and each repair's tes
 - For its reviewer: two guards each hold the failed mark alone (the table fails only
   with both out): one of them is unheld, or redundant; and the last Edit Sketch words
   were not replayed on the window.
+
+## The second hand-back: `holes6` and `main` merged in, head `27e77974` (received 20:50)
+
+Asked at 19:38 to merge the branch `holes6` (`ff15c1f4`) without waiting for it to be
+on `main`. As received:
+
+delete4 + holes6, Can this be merged: Yes, with one exception. holes6's own head fails review_h_ring_counts (below).
+
+**Head:** 27e77974. It contains holes6 (ff15c1f4) and main (7c22271c). main brought notes only.
+
+**Conflicts**
+- tree.rs: kept both. The mark reads `failures`, plus holes6's "(failed, {cut})".
+- exact.rs: the arm holds both new kinds, LostCurve and MeshFinish.
+- refresh.rs: kept holes6's `keep` rule.
+- replies.rs: holes6's `publish_build_notices` is the one receipt rule. My `receipt_status`, `showing_receipt` and `EditStatus.receipt` are removed. My stopping of a repeated notice is removed too.
+- My `in_sketch` keeps the new `hole_failure` field.
+
+**Two guards:** the resync in `next_job` is the rule, and the tree's mark reads `failures`. `current_failure` is removed. With the resync taken out, the failed-mark table fails with 30 faults.
+
+**Changed in the merge**
+- Bushing test: was settled = "Removed Fillet 1", with no "Cut 1". It is now "Removed Fillet 1. Cut 1: The cut removes no material", which passes `tests::status::receipt`.
+- Changelog: "a notice … is not said over it" becomes "a build's notice follows it". The known problem "Undo's status can still be replaced" is removed.
+
+**Runs**
+- Every target built.
+- Engine 445/445.
+- Model 758 passed, 1 failed. The table gives 319 cells, 186 built, 76 withheld, 0 faults. The designer parts pass.
+- App 929/929, which includes holes6's timing table, its receipt invariant and my failed-mark table.
+- Volumes: 39 bodies, all as recorded.
+- Demos 34/34.
+
+**The failure:** `review_h_ring_counts` fails on holes6's own head and passes on main. Its 100-hole ring now builds exact at 54089.135, where the test expects an approximate body. That is for holes6's review.
+
+**Left:** that failure. The final Edit Sketch words have not been replayed on the window.
+
+## The architect's reading of the second hand-back
+
+- **The failing test is `holes6`'s and it is a test on the clock.**
+  `review_h_ring_counts` takes the 100-hole ring's body from the engine's first
+  answer and expects it approximate; reviewer R's run of the whole crate at
+  `66fa1411` passed it, this engineer's run failed it. Sent to `holes6`'s engineer at
+  20:52: say what decides it, take the display worker's final answer, hold it to a
+  hand figure. A release check on a quiet machine would have failed on it.
+- **One receipt rule came out of the merge, and it is `holes6`'s.** This branch's
+  own rule (ruling 4's `receipt_status`) is gone, and so is its stopping of a
+  repeated notice. So the bushing now settles at "Removed Fillet 1. Cut 1: The cut
+  removes no material". Finding F6 was that this notice was said over the receipt;
+  now it follows it. The reviewer says whether a notice that was already said
+  before the Delete is said again after it, and whether a person can tell which
+  sentence is news.
+- **It goes to a fresh reviewer** (`review-aa-brief.md`) as soon as a place is free.
+  It is in v0.34.1 if that read is Clean by 23:30 (N-123).

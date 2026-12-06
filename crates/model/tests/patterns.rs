@@ -722,8 +722,14 @@ fn a_hole_copy_outside_the_plate_names_its_instance_and_uses_the_copy_budget() {
     let base = add_box(&mut d, [40., 8., 20.], [3., 8., 6.]);
     let hole = d.hole(base, 3., None, solid_engine::FacePick { point: [-12., 4., 0.], normal: [0., 1., 0.] }).unwrap();
     let row = d.pattern(hole, linear(Axis::X, 14., 4)).unwrap();
-    let error = MeshEngine::new().build(&d.solid_of(row).unwrap()).unwrap_err();
-    assert!(error.message.contains("copy 4"), "{}", error.message);
+    // Point-only and attributed recipes build the same three holes.
+    for recipe in [d.solid_of(row), d.tagged_solid_of(row)] {
+        let body = MeshEngine::new().build(&recipe.unwrap()).unwrap();
+        let count = body.hole_counts.last().unwrap();
+        assert_eq!((count.cut, count.of), (3, 4));
+        assert_eq!((body.left_out[0].slot, body.left_out[0].kind), (3, solid_engine::LeftOutKind::OffPart));
+        near(body.volume, 40.*8.*20. - 3.*std::f64::consts::PI*1.5_f64.powi(2)*8., 1e-5);
+    }
     d.set_pattern(row, linear(Axis::X, 1., 200));
     assert!(d.pattern(row, linear(Axis::Z, 1., 21)).is_none());
 }
@@ -740,8 +746,10 @@ fn a_hole_copy_over_its_seeds_face_is_on_that_face() {
     // hole again, so it removes nothing more (review K of hole3, finding 2), and the pattern,
     // none of whose copies cuts, has made nothing and says so.
     let row = doc.pattern(hole, linear(Axis::Y, 20., 2)).unwrap();
-    let error = MeshEngine::new().build(&doc.tagged_solid_of(row).unwrap()).unwrap_err();
-    assert_eq!(error.message, "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes nothing more");
+    let body = mesh(&doc, row);
+    let missed = body.left_out.iter().find(|miss| miss.owner == row).unwrap();
+    assert_eq!(missed.slot, 1);
+    assert_eq!(missed.reason, "lands where Hole 1 has already cut, and its drill fits entirely within that cut");
     // A change to the input can move the seed face. Both lateral entries follow it.
     doc.set_pattern(row, linear(Axis::X, 10., 2));
     doc.set_shape(base, Shape::Box { width: 30., height: 12., depth: 30. });
@@ -867,13 +875,18 @@ fn linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reop
         let file = d.to_json();
         assert!(file.contains(r#""version": 12"#));
         let mut opened = Document::from_json(&file).unwrap();
+        // An opened file owns its legacy pick observations. Undo must restore
+        // this same recipe, including those observations, and the saved bytes.
+        let before = opened.solid_of(row);
         let volume = mesh(&opened, stock).volume;
         let bore = volume - mesh(&opened, hole).volume;
         near(volume - mesh(&opened, row).volume, 4. * bore, 1e-6);
         assert!(opened.set_whole_body(mirror, true));
         assert!(MeshEngine::new().build(&opened.solid_of(row).unwrap()).is_err());
         assert!(opened.undo());
-        assert_eq!(opened.solid_of(row), d.solid_of(row));
+        assert_eq!(opened.solid_of(row), before);
+        assert_eq!(opened.to_json(), file);
+        near(mesh(&opened, row).volume, mesh(&d, row).volume, 1e-6);
     }
 }
 

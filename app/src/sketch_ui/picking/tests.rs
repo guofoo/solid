@@ -210,13 +210,14 @@ fn trim_clicks_apply_immediately_and_each_undo_recovers_one_piece() {
     let effect = |at| Effect::Trim(at, 0.5);
     press(&mut app, &mut cx, trim);
     app.drawing_effect(&mut cx, effect([16., 12.]));
-    assert!(app.ui.label(&cx, ids!(status)).text().contains("away from the crossing"));
+    let said = app.ui.label(&cx, ids!(status)).text();
+    assert!(said.contains("away from the place where the curves meet"), "{said}");
     assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
     assert_eq!(app.s.doc.to_json(), before);
 
     press(&mut app, &mut cx, trim);
     app.drawing_effect(&mut cx, effect([20., 0.]));
-    assert!(app.ui.label(&cx, ids!(status)).text().contains("Trimmed the curve"));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Trimmed Circle 1 between"));
     let once = app.s.doc.items().to_vec();
     assert_ne!(once, Document::from_json(&before).unwrap().items());
     app.drawing_effect(&mut cx, effect([0., 50.]));

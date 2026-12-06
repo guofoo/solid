@@ -1,0 +1,8 @@
+Sat Dec  5 22:14:12 PST 2026
+test refresh::tests::rolled_back_the_chamfer_alone_reads_failed ... FAILED
+failures:
+thread 'refresh::tests::rolled_back_the_chamfer_alone_reads_failed' (51034468) panicked at app/src/refresh/tests.rs:219:5:
+failures:
+    refresh::tests::rolled_back_the_chamfer_alone_reads_failed
+test result: FAILED. 921 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 989.56s
+Sat Dec  5 22:30:57 PST 2026

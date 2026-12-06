@@ -900,3 +900,93 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   the document, the edited relation is named first, the added solves are counted),
   to be reviewed, held or split off by itself. Rulings A and C are done
   (`6a29c233`, `fef27c18`).
+
+## State at 20:39: reviewer R's fifth read of `holes6` is Clean; its merge is staged and its check runs
+
+- **`holes6`: Clean** at `66fa1411`, the delta to `ff15c1f4` read and not run
+  (`review-r-replay5.md`; 35 parts under `.solid-holes6` and the probes in
+  `review-r-replay5-work/`). Finding 1 gone (10 of 12, exact 62682.333; the
+  reviewer's own 62682.31 was an error of its numerical integration); findings 2
+  and 3 gone; finding 4 was the probe's cut. The new measure is exact in method; ten
+  parts of the reviewer's own match hand figures in count, holes named and volume
+  to 0.001; with the repair out 17 of 121 cells fail. "4% short when two drills
+  touch" is a looseness of `main`'s facet bound, not a figure the window writes. All
+  44 Circular Pattern files save to the same bytes on both builds; reviewer X2's
+  probes hold; the fillet's files are identical on both builds. Runs on
+  `66fa1411`: engine 444, model 753, app 926, 0 failed; volumes 39; demos 34.
+  Small, for later: a row pressed while an opened file is still building loses the
+  reason it failed (`main` has it, 4 of 4); outside the new measure's reach (a
+  recess, a stock that is not exact, a slanted or round wall, copies that are not
+  parallel) the old Boolean fallback still decides (no failing case found); the
+  timing table checks no width figure.
+- **A breach of the rules by the reviewer, reported by it**: at 20:12 it typed
+  `patch -R` for a put-back. In this shell `patch` is an alias (the owner's
+  profile) for `npx patch-package`: npx fetched `patch-package@8.0.1` from the npm
+  registry into `~/.npm/_npx/1a782c0cdc01f9d4/` (4.9 MB) and ran it; it failed ("no
+  package.json found") and changed nothing. A network request and an install, both
+  against rules 8 and 10's spirit; nothing of the project went into the request
+  beyond npm's own client headers. Verified by the architect (the alias, the folder,
+  its time). The cached package is left where it is: it is in the owner's home and
+  theirs to remove. Every running agent was told at 20:40 not to type `patch`
+  (`git apply`, or `/usr/bin/patch` by its path); briefs say so from now on.
+- **The merge of `holes6` (`ff15c1f4`) is staged and its merged-tree check runs
+  since 20:39.** Nothing under `vendor/` differs from `main`.
+- Places at 20:39, five of five, all Claude: the architect's check of `holes6`;
+  `exact2`'s second round; reviewer Y (`trim2`); `delete4`'s merge of `holes6`;
+  `step2`.
+
+## State at 21:24: `trim2` reviewed Clean and in the cut; `exact2` to the next release; `delete4` in review; one integration
+
+- **Decision N-123** (to be recorded when the staged merge is committed; the draft is
+  `drafts/n123.txt` in the scratchpad): v0.34.1 is cut at 23:30 tonight; what is
+  reviewed Clean by then is in it; the release check runs alone on a candidate made
+  of those merges in the release-check worktree, and `main` is fast-forwarded to it
+  only if the check passes.
+- **`trim2`: Clean** (review Y's replay, `review-y-replay.md`, parts under
+  `.solid-trim2` and probes in `review-y-replay-work/`), at `3fc56c09`, received
+  21:20. Both faults of the class are gone in the window and in the model; 968 of
+  973 tracked parts open as on `main` (the other five are its version-45
+  fixtures); the lever at its hand figures; model 768, engine 444, app 915, 0
+  failed; 34 demos; 39 volumes. Small, for the changelog: a drag of a Tangent at a
+  point of two circles can end on the other side of contact (552 of 8,582 one-step
+  drags; `main` refuses the drag); the drag's retry runs for any drag in such a
+  sketch, on the UI thread where interactive solves are (N-025), at most 17 moves,
+  and its end pose depends on the path; the invariant `trim_check` misses four of
+  six attacks (each caught elsewhere) and nothing forces a test through it; the
+  lowest-id tie depends on the order of drawing and deleting the cutter frees the
+  end silently. **So Trim's repair is in v0.34.1** (N-123 replaces N-121).
+- **`exact2` is out of v0.34.1**: not clean, and it meets `trim2` in the solver's
+  adapter. Its engineer was told at 21:25: no clock; finish the round; it merges
+  second, after the tag.
+- **`holes6`'s test on the clock is repaired** (`770d6065`, one test file; the
+  section added to `holes6-takeover-handback.md`). The merged-tree check of
+  `ff15c1f4` goes on; when it ends clean the merge is made again at `770d6065`
+  (the delta is that one file) and committed.
+- **`delete4`** took that commit in (`ac7ef2f7`) and **review AA started at 21:24**
+  (a fresh Claude reviewer, `.worktrees/tester`, `review-aa-brief.md`), due 23:15.
+- **One integration** (N-069): `trim2`'s engineer adds the replay's three known
+  problems to the changelog, merges `delete4` (which holds `holes6`) into `trim2`
+  and runs everything there, due 23:00. If review AA holds `delete4`, the same
+  with `holes6` alone.
+- Places at 21:24, five of five, all Claude: the architect's check of `holes6`;
+  `exact2`'s second round; `step2`; review AA; `trim2`'s integration.
+
+## State at 22:33: `holes6` is on `main`; N-123 and N-124 recorded; the owner's word on Codex
+
+- **`holes6` merged**: `2ba0afec` (the checked tree: every target built, 2,158
+  tests passed, 0 failed, 13 ignored; 34 demos; 39 volumes as recorded; 20:39 to
+  22:29, `merge-check-holes6.txt`) and `26754ccd` (its one-test repair,
+  `770d6065`, read by the architect, the hand figure worked again: 591.0864962
+  mm2 of holes; the test run alone three times).
+- **The owner, 21:32**: "looks like codex has reached its limite. convert all codex
+  subagents and processes to opus 5.5 and don't use codex again until further
+  notice". Recorded as **N-124** and in `AGENTS.md`; nothing was on Codex at
+  that moment. **N-123** (the 23:30 cut; Trim in; `exact2` to the next point
+  release; the release check on a candidate) is recorded too.
+- **`exact2`'s second round, first head `be062280`** (`exact2-handback-2.md`,
+  the pillows' edge lists beside it): rulings A, C, D and E done, the filter next.
+  Not in v0.34.1.
+- In work at 22:33: review AA of `delete4` (due 23:15); `trim2`'s integration of
+  `delete4` and `holes6` (head `3d864f9f`, its runs going, due 23:00);
+  `exact2`'s filter; `step2`. Four of five places; the fifth is kept for the
+  release check, which runs alone.

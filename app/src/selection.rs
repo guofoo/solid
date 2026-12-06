@@ -131,7 +131,29 @@ impl State {
         let headings = rows.iter().filter_map(|&(id, heading)| heading.then_some(id)).collect();
         let mut seen = HashSet::new();
         let ids = rows.into_iter().map(|(id, _)| id).filter(|id| seen.insert(*id)).collect::<Vec<_>>();
-        self.doc.plan_deletion(&ids, &headings, whole)
+        self.doc.plan_deletion_measured(&ids, &headings, whole, &self.measured_ends())
+    }
+
+    /// What the current build says each Hole on a round face is measured from (delete4, ruling
+    /// 1): read on the Hole's input where it was built, else on its part as drawn. A Hole whose
+    /// part has not been built exactly yet is left out, and Delete takes it as measured from an
+    /// end any row under it may make.
+    pub(crate) fn measured_ends(&self) -> solid_model::MeasuredEnds {
+        let mut ends = solid_model::MeasuredEnds::new();
+        for item in self.doc.items() {
+            if self.doc.cylinder_hole(item.id).is_none() { continue; }
+            let Some(source) = self.doc.inputs_of(item.id).first().map(|i| i.id) else { continue };
+            let root = crate::combine::root_of(&self.doc, item.id).map(|r| r.id);
+            let meshes = [
+                self.hole_inputs.get(&source).cloned(),
+                self.history.row(source).and_then(|r| r.mesh.clone()),
+                root.and_then(|r| self.bodies.get(&r)).filter(|b| b.current).map(|b| b.mesh.clone()),
+            ];
+            if let Some(rows) = meshes.iter().flatten().find_map(|mesh| self.doc.measured_end_rows(item.id, mesh)) {
+                ends.insert(item.id, rows);
+            }
+        }
+        ends
     }
 
     pub(crate) fn gesture_status(&self) -> String {
@@ -141,8 +163,21 @@ impl State {
         let id = if self.visit.is_none() { self.properties_row().and_then(|(id, heading)| (!heading).then_some(id)) }
             else { id.filter(|id| !value.headings.contains(id)) };
         let Some(id) = id else { return words };
+        let surface = match value.order.last() {
+            Some(Operand::Part(body, _)) => Some(*body),
+            _ => None,
+        };
         if let Some(note) = self.failure_text(id) {
+            if self.visit.is_none() && surface.is_none() && self.doc.is_hole_repeater(id) {
+                return note;
+            }
             return format!("{words}. {note}");
+        }
+        // A face or edge has its own name. Add a Hole row's count to a
+        // surface gesture only when the build left a drill out.
+        if surface.and_then(|body| self.bodies.get(&body)).is_some_and(|body| body.current &&
+            body.mesh.hole_counts.iter().any(|c| c.owner == id && c.cut == c.of)) {
+            return words;
         }
         self.change_notice(id).map_or(words.clone(), |note| format!("{words}. {note}"))
     }

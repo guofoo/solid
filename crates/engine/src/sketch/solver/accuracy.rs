@@ -42,7 +42,7 @@ pub(super) fn options(system: &cad::System) -> cad::Options {
 pub(super) fn verify(
     system: &cad::System,
     ids: &[(u32, super::Constraint)],
-    implicit: usize,
+    owner: impl Fn(usize) -> Option<usize>,
 ) -> Result<(), SolveError> {
     use cad::Constraint::*;
     let at = |id| system.at(id);
@@ -114,10 +114,10 @@ pub(super) fn verify(
             _ => unreachable!("only constraints emitted by the sketch adapter"),
         };
         if !met {
-            if i < implicit {
-                invalid_arc = true;
-            } else {
-                failing.push(ids[i - implicit].0);
+            match owner(i) {
+                None => invalid_arc = true,
+                Some(user) if !failing.contains(&ids[user].0) => failing.push(ids[user].0),
+                Some(_) => {}
             }
         }
     }

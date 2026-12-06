@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [7, 3, 7], "points": [{"id": 1, "at": [8.63254689283198, -4.984004904898818]}, {"id": 2, "at": [4.979678699946078, 8.670980066186337]}, {"id": 3, "at": [-0.028140185557845143, 0.015244971853843214]}, {"id": 4, "at": [4.979678699951011, 8.670980066194861]}, {"id": 5, "at": [2.787669413757443, 16.863060134493036]}, {"id": 6, "at": [7.984547964112598, 13.86431817610293]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false}, {"id": 2, "number": 2, "type": "arc", "center": 6, "start": 4, "end": 5, "clockwise": true}], "constraints": [{"id": 1, "type": "coincident", "a": 4, "b": 2}, {"id": 2, "type": "tangent", "a": 2, "b": 1}, {"id": 3, "type": "fix", "point": 1}, {"id": 4, "type": "fix", "point": 2}, {"id": 5, "type": "fix", "point": 3}, {"id": 6, "type": "fix", "point": 5}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

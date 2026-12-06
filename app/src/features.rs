@@ -201,11 +201,14 @@ impl State {
         }
         match self.inputs().rows() {
             // A sketch whose part edge is gone says, as it opens, where to press (v0.34.1).
-            &[id] if sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()) && self.failure_text(id).is_some() => {
-                let reason = self.failure_text(id).unwrap_or_default();
+            &[id] if sketch(&self.doc, id).is_some_and(|s| !s.part_curves.is_empty()) && self.build_failure(id).is_some_and(|e| e.is_lost_curve()) => {
+                let reason = self.build_failure(id).map(|e| e.message).unwrap_or_default();
                 self.enter_editor(id, SketchTool::Pick, Vec::new());
-                format!("{} Click the lost curve, then press Release Reference to keep it as a sketch curve, or Shift-click a new edge and press Replace Reference",
-                    reason.trim_end_matches(|c| c == '.' || c == ' ').to_string() + ".")
+                // The repairs this sketch offers, in words (delete4, ruling 2).
+                let order = self.doc.lost_curve_order(id);
+                let mut order = order.chars();
+                format!("{}. {}{}", reason.trim_end_matches(|c| c == '.' || c == ' '),
+                    order.next().map(|c| c.to_ascii_uppercase()).unwrap_or_default(), order.as_str())
             }
             &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick, Vec::new()),
             _ => "Select a sketch in the tree to edit it".into(),

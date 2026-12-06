@@ -46,23 +46,30 @@ fn review_h_ring_counts() {
     assert_eq!(doc.edit_sketch_pattern_members(sketch, copies[0], ring(1)).unwrap_err(),
         "Enter counts that give between 2 and 200 instances, including the original.");
     assert_eq!(doc.to_json(), before);
-    // 100 holes overlap into a groove: the body is approximate, near the hand figure of an
-    // annulus from 16.5 to 21.5 less its scallops (about 54 090).
+    // 100 holes overlap into a groove. The Voronoi cell of a point on a circle is a wedge, so
+    // each disc keeps itself less the half-lens beyond each bisector: the union is
+    // 100 (pi r^2 - L(2 R sin(pi/100))), r 2.5, R 19, L the lens: 591.0864962 mm2, so 54089.135.
     doc.edit_sketch_pattern_members(sketch, copies[0], ring(100)).unwrap();
-    let m = volume(&doc);
-    assert!(!m.exact && (m.volume - 54090.).abs() < 10., "{}", m.volume);
+    let m = final_answer(&doc, hole, "the exact 100-hole ring");
+    assert!(m.exact && (m.volume - 54089.1350).abs() < 1e-3, "{}", m.volume);
     // 24 holes: neighbours overlap by 0.04 mm; exact, against the figure worked with lens areas.
     doc.edit_sketch_pattern_members(sketch, copies[0], ring(24)).unwrap();
+    let m = final_answer(&doc, hole, "the exact 24-hole ring");
+    assert!(m.exact && (m.volume - 55291.6546).abs() < 1e-3, "{}", m.volume);
+}
+
+/// The display worker's final answer: whether an exact body is ready in the first answer's
+/// allowance depends on the machine (decision N-078), the final answer does not.
+fn final_answer(doc: &Document, id: ItemId, what: &str) -> Arc<Mesh> {
     let (wake, woken) = std::sync::mpsc::channel();
     let worker = DisplayWorker::new(move || { let _ = wake.send(()); });
-    worker.submit(Job { revision: 1, bodies: vec![(hole, doc.tagged_solid_of(hole).unwrap())] });
-    let m = loop {
-        woken.recv_timeout(GATE_WAIT).expect("waiting for the exact 24-hole ring");
+    worker.submit(Job { revision: 1, bodies: vec![(id, doc.tagged_solid_of(id).unwrap())] });
+    loop {
+        woken.recv_timeout(GATE_WAIT).unwrap_or_else(|_| panic!("waiting for {what}"));
         if let Some((built, true)) = worker.poll() {
             break built.bodies.into_iter().next().unwrap().1.unwrap();
         }
-    };
-    assert!(m.exact && (m.volume - 55291.6546).abs() < 1e-3, "{}", m.volume);
+    }
 }
 
 const GATE_WAIT: std::time::Duration =

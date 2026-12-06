@@ -177,7 +177,9 @@ impl Document {
                 })
                 .flatten();
             let repeat = item.kind.whole_body() == Some(false);
-            let missing_seed = stock.filter(|i| !item.suppressed && repeat && result.omitted.contains(&i.id));
+            let missing_seed = stock.filter(|i| {
+                !item.suppressed && repeat && result.omitted.contains(&i.id)
+            });
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)
@@ -198,10 +200,13 @@ impl Document {
                     Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
                 }
             } else if let Some(sketch) = failed_sketch {
-                Err(BuildError::about_feature(&item.name, format_args!(
-                    "its sketch {} failed. Select {}, press Edit Sketch, click the lost curve and press Release Reference (or Shift-click a new edge and press Replace Reference)",
-                    sketch.name, sketch.name
-                )))
+                // Where to press, built from the repairs the sketch offers (delete4, ruling 2).
+                let lost = result.rows.get(&sketch.id).and_then(|r| r.failure.as_ref()).is_some_and(BuildError::is_lost_curve);
+                Err(BuildError::about_feature(&item.name, if lost {
+                    format!("its sketch {} failed. Select {}, press Edit Sketch, {}", sketch.name, sketch.name, self.lost_curve_order(sketch.id))
+                } else {
+                    format!("its sketch {} failed. Select {} to see why", sketch.name, sketch.name)
+                }))
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
                 Err(self.waiting_reason(item, id, &result))

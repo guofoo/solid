@@ -28,6 +28,10 @@ pub enum Constraint {
     Perpendicular(CurveId, CurveId),
     /// A line and a round, or two rounds. Shared line/arc ends specify the contact point.
     Tangent(CurveId, CurveId),
+    /// Tangent where both curves pass through the point (written by Trim at a touch, from
+    /// file version 45). Solved as the line square to the radius there, or the two centres
+    /// in line with the point; the point lies on each curve by an end or by its own Point on.
+    TangentAt(CurveId, CurveId, PointId),
     Equal(CurveId, CurveId),
     Length(CurveId, f64),
     Distance(PointId, PointId, f64),
@@ -118,6 +122,29 @@ struct Adapter {
     offset_rims: HashMap<CurveId, cad::PointId>,
     overall_lines: HashMap<CurveId, cad::LineId>,
 }
+
+/// Which relation of the sketch each row of the system comes from. The rows before
+/// `implicit` are the curves' own (an arc's ends on its circle); after them each relation
+/// gives one row or more, in the sketch's order (a Tangent at a point gives up to three).
+#[derive(Clone, Default)]
+struct Rows {
+    implicit: usize,
+    /// For each row from `implicit` on, the index of its relation in the sketch.
+    owner: Vec<usize>,
+}
+impl Rows {
+    /// The index in the sketch of the relation that gave this row; None for a curve's own row
+    /// or for a row added after the system was built (a temporary hold).
+    fn user(&self, row: usize) -> Option<usize> {
+        row.checked_sub(self.implicit).and_then(|i| self.owner.get(i).copied())
+    }
+    /// The rows a relation gave, in order.
+    fn of(&self, user: usize) -> impl Iterator<Item = usize> + '_ {
+        let implicit = self.implicit;
+        self.owner.iter().enumerate().filter(move |(_, &o)| o == user).map(move |(i, _)| implicit + i)
+    }
+}
+
 impl Adapter {
     fn point(&self, id: PointId) -> Result<cad::PointId, String> {
         self.points.get(&id).copied().ok_or_else(|| format!("Missing point {id}."))
@@ -171,10 +198,10 @@ impl Adapter {
         }
         Ok(())
     }
-    fn verify_pose(&self, sketch: &SketchGeometry, implicit: usize) -> Result<(), SolveError> {
+    fn verify_pose(&self, sketch: &SketchGeometry, rows: &Rows) -> Result<(), SolveError> {
         self.check_arc_contacts(sketch)?;
         self.check_offsets(&sketch.constraints)?;
-        accuracy::verify(&self.system, &sketch.constraints, implicit)
+        accuracy::verify(&self.system, &sketch.constraints, |row| rows.user(row))
     }
 
     fn solve_pose(
@@ -259,6 +286,53 @@ impl Adapter {
         Ok(self.system.solve(&inspect))
     }
 
+    /// The rows of one relation. Every relation gives its one row, but a Tangent at a point
+    /// says three things and gives each: the curves have one direction at the point, and the
+    /// point is on each curve. A point-on row is left out only where the same equation is
+    /// already in the system: the point is that curve's own end (a line's end lies on it, an
+    /// arc's end is on its circle by the arc's own row), or another relation of the sketch
+    /// gives exactly that point on exactly that curve (a Point on, a contact, a fillet corner,
+    /// or an earlier Tangent at the same point on the same curve). That test is by ids only:
+    /// where it is unsure the row is given, and the solver says what is redundant.
+    fn relation_rows(&mut self, index: usize, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<Vec<cad::Constraint>, String> {
+        let first = self.constraint(c, sketch, legacy_angles)?;
+        let Constraint::TangentAt(a, b, p) = c else { return Ok(vec![first]) };
+        let mut rows = vec![first];
+        let curves = if a == b { vec![a] } else { vec![a, b] };
+        for k in curves {
+            if self.point_on_given(index, p, k, sketch) { continue; }
+            rows.push(self.point_on(p, k)?);
+        }
+        Ok(rows)
+    }
+
+    /// The equation "point `p` on curve `k`": on a line extended, or on a round's circle.
+    fn point_on(&self, p: PointId, k: CurveId) -> Result<cad::Constraint, String> {
+        Ok(match self.curve(k)? {
+            Handle::Line(l) => cad::Constraint::PointOnLine(self.point(p)?, l),
+            Handle::Round(r, _) => cad::Constraint::PointOnCircle(self.point(p)?, r),
+        })
+    }
+
+    /// Whether the system already has the equation "point `p` on curve `k`" from something
+    /// other than the Tangent at a point at `index`, by identity of ids.
+    fn point_on_given(&self, index: usize, p: PointId, k: CurveId, sketch: &SketchGeometry) -> bool {
+        let own_end = sketch.curves.iter().any(|&(id, curve)| id == k && curve.ends().is_some_and(|(s, e)| s == p || e == p));
+        own_end || sketch.constraints.iter().enumerate().any(|(i, &(_, r))| {
+            use Constraint::*;
+            match r {
+                PointOn(q, on) | ArcContact(q, on) => q == p && on == k,
+                FilletCorner(q, on, _) => q == p && on == k,
+                TangentAt(x, y, q) => i < index && q == p && (x == k || y == k),
+                Fix(_) | Coincident(..) | Horizontal(_) | Vertical(_) | HorizontalPoints(..) | VerticalPoints(..)
+                | Parallel(..) | Perpendicular(..) | Tangent(..) | Equal(..) | Length(..) | Distance(..)
+                | DistanceToLine(..) | DistanceToRound(..) | DiameterToLine(..) | Radius(..) | Angle(..)
+                | Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..)
+                | OffsetRadius(..) => false,
+            }
+        })
+    }
+
     fn constraint(&mut self, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<cad::Constraint, String> {
         use cad::Constraint as K;
         use Constraint::*;
@@ -294,6 +368,20 @@ impl Adapter {
                 }
                 _ => return Err("Tangency needs at least one round curve (circle or arc).".into()),
             },
+            TangentAt(a, b, p) => {
+                let at = self.point(p)?;
+                match (self.curve(a)?, self.curve(b)?) {
+                    (Handle::Round(r, _), Handle::Line(l)) | (Handle::Line(l), Handle::Round(r, _)) => K::TangentAt(l, r, at),
+                    (Handle::Round(r, _), Handle::Round(s, _)) => {
+                        // The second centre on the line from the first centre through the point:
+                        // a cross product over the first radius, which a round never makes zero.
+                        let (c, d) = (self.system.circles[r.0].center, self.system.circles[s.0].center);
+                        let radius = self.system.line(c, at);
+                        K::PointOnLine(d, radius)
+                    }
+                    _ => return Err("Tangency needs at least one round curve (circle or arc).".into()),
+                }
+            }
             Equal(a, b) => match (self.curve(a)?, self.curve(b)?) {
                 (Handle::Line(l), Handle::Line(m)) => K::EqualLength(*self.overall_lines.get(&a).unwrap_or(&l), *self.overall_lines.get(&b).unwrap_or(&m)),
                 (Handle::Round(a, _), Handle::Round(b, _)) => K::EqualRadius(a, b),
@@ -595,17 +683,21 @@ impl SketchGeometry {
     /// Check an explicit edit at its solved pose. The base includes every
     /// existing constraint and temporary support hold, regardless of row order.
     pub fn check_added_constraints(&self, added: &[ConstraintId]) -> Result<(), SolveError> {
-        let (mut adapter, implicit) = build_system(self, false)?;
+        let (mut adapter, rows) = build_system(self, false)?;
         let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
-        let mut proposed = Vec::with_capacity(added.len());
+        // Each proposed relation with all its rows (a Tangent at a point has up to three).
+        let mut proposed: Vec<(usize, Constraint, Vec<cad::Constraint>)> = Vec::with_capacity(added.len());
         let mut index = 0_usize;
         adapter.system.constraints.retain(|&row| {
             let current = index;
             index += 1;
-            if let Some(i) = current.checked_sub(implicit) {
+            if let Some(i) = rows.user(current) {
                 let (id, constraint) = self.constraints[i];
                 if added.contains(&id) {
-                    proposed.push((constraint, row));
+                    match proposed.last_mut() {
+                        Some((j, _, group)) if *j == i => group.push(row),
+                        _ => proposed.push((i, constraint, vec![row])),
+                    }
                     return false;
                 }
             }
@@ -615,11 +707,11 @@ impl SketchGeometry {
             return Ok(());
         }
         let mut prior = adapter.system.solve(&options);
-        for (constraint, row) in proposed {
-            let duplicate = adapter.system.constraints.contains(&row);
+        for (_, constraint, group) in proposed {
+            let duplicate = group.iter().all(|row| adapter.system.constraints.contains(row));
             let dimension = constraint.dimension_value().is_some();
-            let implied_at_extremum = dimension && circle_extrema_imply(&adapter.system, &prior, row, &options);
-            adapter.system.constrain(row);
+            let implied_at_extremum = dimension && circle_extrema_imply(&adapter.system, &prior, group[0], &options);
+            for row in group { adapter.system.constrain(row); }
             let with = adapter.system.solve(&options);
             if duplicate || with.dof >= prior.dof || implied_at_extremum {
                 return Err(SolveError {
@@ -815,7 +907,7 @@ fn solve(
 fn solve_using(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, fast: bool,
 ) -> Result<Solved, SolveError> {
-    let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
+    let (mut adapter, rows) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
     let drag_id = drag.map(|(id, _)| id);
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
@@ -837,7 +929,7 @@ fn solve_using(
         // tolerances. Rank the accepted seed without taking a step toward it.
         None if drag.is_none()
             && matches!(purpose, Purpose::Inspect | Purpose::ReadStored | Purpose::ReadDirectedAngles)
-            && adapter.verify_pose(sketch, implicit).is_ok() =>
+            && adapter.verify_pose(sketch, &rows).is_ok() =>
         {
             let mut report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
             report.converged = true;
@@ -871,6 +963,26 @@ fn solve_using(
                     moved = session.to(&mut adapter.system, to);
                 }
             }
+            // The same at a Tangent at a point of two rounds (review Y, finding 3): the first
+            // move of a jump of a few millimetres could stop short, depending on the order of
+            // the point's two point-on rows, where the pose exists. Any drag in a sketch that
+            // holds such a Tangent, of any point, retries from the press in 2, 4 and then 8 equal
+            // steps, publishing no intermediate pose. Where it ends can depend on those steps,
+            // not only on the target: every relation holds there (review Y's replay, finding 3).
+            if moved.outcome == cad::DragOutcome::NotReached && sketch.constraints.iter().any(|r|
+                matches!(r.1, Constraint::TangentAt(a, b, _) if [a, b].iter().all(|&k| sketch.curves.iter().any(|&(id, c)| id == k && !matches!(c, Curve::Line { .. })))))
+            {
+                for steps in [2u32, 4, 8] {
+                    session.cancel(&mut adapter.system);
+                    session = adapter.system.start_drag(p, &options);
+                    for i in 1..=steps {
+                        let f = f64::from(i) / f64::from(steps);
+                        moved = session.to(&mut adapter.system, std::array::from_fn(|k| start[k] + (to[k] - start[k]) * f));
+                        if !moved.converged || moved.outcome == cad::DragOutcome::NotReached { break; }
+                    }
+                    if moved.outcome != cad::DragOutcome::NotReached { break; }
+                }
+            }
             report = session.report(&adapter.system);
             if moved.converged && moved.outcome == cad::DragOutcome::NotReached {
                 return Err("The drag could not reach a constrained position.".to_owned().into());
@@ -881,14 +993,18 @@ fn solve_using(
                     let x = adapter.system.points[point.0];
                     adapter.system.x[x..x + 2].copy_from_slice(&at);
                 }
-                adapter.verify_pose(sketch, implicit)?;
+                adapter.verify_pose(sketch, &rows)?;
                 report = adapter.system.solve(&cad::Options { max_iterations: 0, ..options });
                 report.converged = true;
             }
         }
     }
     let user_ids = |indices: &[usize]| {
-        indices.iter().filter_map(|i| i.checked_sub(implicit).map(|i| sketch.constraints[i].0)).collect()
+        let mut ids: Vec<ConstraintId> = Vec::new();
+        for id in indices.iter().filter_map(|&i| rows.user(i).map(|i| sketch.constraints[i].0)) {
+            if !ids.contains(&id) { ids.push(id); }
+        }
+        ids
     };
     if !report.converged {
         let failing: Vec<_> = user_ids(&report.failing);
@@ -922,18 +1038,18 @@ fn solve_using(
                 let index = adapter.system.points[p.0];
                 adapter.system.x[index..index + 2].copy_from_slice(&seed);
             }
-            let exceeds_after_restore = adapter.verify_pose(sketch, implicit).is_err();
+            let exceeds_after_restore = adapter.verify_pose(sketch, &rows).is_err();
             let clamped = std::mem::replace(&mut adapter.system.x, pose);
-            if exceeds_after_restore && adapter.verify_pose(sketch, implicit).is_ok() {
+            if exceeds_after_restore && adapter.verify_pose(sketch, &rows).is_ok() {
                 // A small tilt of a short fixed datum can magnify roundoff in a
                 // remote measurement. Refine from the clamped, nearly solved pose.
                 adapter.system.x = clamped;
                 report = adapter.solve_pose(holds, &polish_options(&options), fast)?;
-                if !report.converged { adapter.verify_pose(sketch, implicit)?; }
+                if !report.converged { adapter.verify_pose(sketch, &rows)?; }
             }
         }
     }
-    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, purpose);
+    let redundant = redundant_ids(&adapter.system, &report, sketch, &rows, &options, purpose);
     let mut points = Vec::new();
     let mut free_points = Vec::new();
     for &(id, seed) in &sketch.points {
@@ -975,7 +1091,7 @@ fn solve_using(
             radii.push((id, radius));
         }
     }
-    adapter.verify_pose(sketch, implicit)?;
+    adapter.verify_pose(sketch, &rows)?;
     // One pose (N-119): what the relations make one is stored as one, solved on to the floor.
     // The floor with the solve's holds kept still (an edit's anchors, a dragged point); where they
     // make it unreachable, the floor without them, which moves nothing by more than the tolerance:
@@ -1008,7 +1124,7 @@ fn redundant_ids(
     system: &cad::System,
     report: &cad::Report,
     sketch: &SketchGeometry,
-    implicit: usize,
+    rows: &Rows,
     options: &cad::Options,
     purpose: Purpose,
 ) -> Vec<ConstraintId> {
@@ -1021,19 +1137,25 @@ fn redundant_ids(
     // relation if either row is redundant. Only list it when both are implied.
     let mut redundant = Vec::new();
     for &index in &report.redundant {
-        let Some(user_index) = index.checked_sub(implicit) else { continue };
+        let Some(user_index) = rows.user(index) else { continue };
         let (id, c) = sketch.constraints[user_index];
+        if redundant.contains(&id) { continue; }
         if let Some(first) = dimensions_from {
             if u64::from(id) < first || c.dimension_value().is_none()
             {
                 continue;
             }
         }
-        if matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..) | cad::Constraint::Midpoint(..) | cad::Constraint::Symmetric(..)) {
+        // A relation of several rows (a Tangent at a point) is listed, likewise, only when
+        // all its rows together add nothing to the rows before its last.
+        let own: Vec<usize> = rows.of(user_index).collect();
+        if own.len() > 1 || matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..) | cad::Constraint::Midpoint(..) | cad::Constraint::Symmetric(..)) {
+            let last = *own.last().unwrap_or(&index);
             let mut prefix = system.clone();
-            prefix.constraints.truncate(index + 1);
+            prefix.constraints.truncate(last + 1);
             let with = prefix.solve(options).dof;
-            prefix.constraints.pop();
+            let mut row = 0;
+            prefix.constraints.retain(|_| { row += 1; !own.contains(&(row - 1)) });
             if prefix.solve(options).dof != with {
                 continue;
             }
@@ -1060,7 +1182,7 @@ fn redundant_ids(
             || !matches!(c, Constraint::Distance(..) | Constraint::DistanceToLine(..) | Constraint::DiameterToLine(..)) || redundant.contains(&id) {
             continue;
         }
-        if locus_defines_distance(system, implicit + index) {
+        if rows.of(index).next().is_some_and(|row| locus_defines_distance(system, row)) {
             redundant.push(id);
         }
     }
@@ -1191,14 +1313,14 @@ fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options)
     }
 }
 
-fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter, usize), SolveError> {
+fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter, Rows), SolveError> {
     build_merged(sketch, legacy_angles, None)
 }
 
 /// The adapter's system. With `merge`, the points and circles that the relations make one are
 /// one platform point and one radius unknown (N-119); its rows are the same, one group per
 /// relation, so a row still names its relation.
-fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&settle::Merge>) -> Result<(Adapter, usize), SolveError> {
+fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&settle::Merge>) -> Result<(Adapter, Rows), SolveError> {
     let mut adapter = Adapter::default();
     let point_of = |id: PointId| merge.and_then(|m| m.points.get(&id)).copied().filter(|&rep| rep != id);
     for &(id, p) in &sketch.points {
@@ -1253,15 +1375,18 @@ fn build_merged(sketch: &SketchGeometry, legacy_angles: bool, merge: Option<&set
         if let Constraint::OffsetRadius(a,b,_) = c { adapter.offset_rim(a)?; adapter.offset_rim(b)?; }
     }
     // All intrinsic rows precede the user constraints, one row group per stable constraint id.
-    let implicit = adapter.system.constraints.len();
+    let mut rows = Rows { implicit: adapter.system.constraints.len(), owner: Vec::new() };
     let mut ids = HashSet::new();
-    for &(id, c) in &sketch.constraints {
+    for (index, &(id, c)) in sketch.constraints.iter().enumerate() {
         if !ids.insert(id) {
             return Err(format!("Duplicate constraint {id}.").into());
         }
-        let relation =
-            adapter.constraint(c, sketch, legacy_angles).map_err(|message| SolveError { message, failing: vec![id], collapsed_curve: None })?;
-        adapter.system.constrain(relation);
+        let relation = adapter.relation_rows(index, c, sketch, legacy_angles)
+            .map_err(|message| SolveError { message, failing: vec![id], collapsed_curve: None })?;
+        for row in relation {
+            adapter.system.constrain(row);
+            rows.owner.push(index);
+        }
     }
-    Ok((adapter, implicit))
+    Ok((adapter, rows))
 }

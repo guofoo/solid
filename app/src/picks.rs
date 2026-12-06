@@ -78,7 +78,7 @@ impl App {
             .map(|_| "Click a piece to trim."));
         let message = if changed { format!("{message}. {}", self.s.selection_status()) } else { message };
         let message = prompt.map_or(message.clone(), |prompt| format!("{message}. {prompt}"));
-        self.status(cx, &message);
+        if changed { self.receipt(cx, &message) } else { self.status(cx, &message) }
     }
 
     pub(crate) fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {

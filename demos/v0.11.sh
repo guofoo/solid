@@ -316,10 +316,13 @@ expect_status "Created Hole 1"
 expect_volume_near 23843 1
 frame drilled
 press "Linear Pattern"
-expect_status "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part"
+row_status() {
+    [ "$(status_text)" = "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part. 3 of 3 holes cut" ]
+}
+retry row_status || fail "the status did not count all three holes in Linear Pattern 1"
 enter_field 2 14
 enter_field 3 4
-expect "the row tree" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1" tree
+expect "the row tree" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (4 of 4 cut)" tree
 expect_volume_near 23372 2
 frame four
 enter_field 3 5
@@ -338,7 +341,17 @@ expect_status "Centre outside the face. Edit the other coordinate or press Escap
 key Escape
 expect_status "Hole position edit cancelled"
 expect "unchanged hole coordinates" "-30|7" hole_xy
-press "Linear Pattern 1"
+# The seed edit can still be rebuilding its row when the user selects it.
+select_moved_row() {
+    case "$(tree)" in
+        *">Linear Pattern 1 (5 of 5 cut)") label="Linear Pattern 1 (5 of 5 cut)" ;;
+        *">Linear Pattern 1") label="Linear Pattern 1" ;;
+        *) return 1 ;;
+    esac
+    rc ui act q="role=button name=\"$label\"" press wait=1 | grep -q '^handled:'
+}
+retry select_moved_row || fail "the edited Hole row could not be selected"
+expect "the five moved holes" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (5 of 5 cut)" tree
 expect_volume_near 23215 2
 press Save
 retry test -s "$OUT/plate.solid" || fail "plate was not saved"
@@ -455,7 +468,12 @@ shift_click_row "Cylinder 2"
 press Cut
 expect "flange tree" "Part 1, >Cylinder 1, >Cut 1, >>Cylinder 2" tree
 press "Circular Pattern"
-press "Y axis"
+# A press made before the part is measured waits for it (holes6): the axis question
+# opens when the command runs. Answer it once it is on screen.
+answer_y_axis() {
+    rc ui act q="role=button name=\"Y axis\"" press wait=1 2>&1 | grep -q '^handled:'
+}
+retry answer_y_axis || fail "the axis question (Y axis) did not open"
 expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top

@@ -58,6 +58,13 @@ fn the_knob_and_the_vented_cover_end_exact_in_the_display_worker() {
     }
 }
 
+#[test]
+fn mirrored_seats_on_the_rounded_cover_keep_their_whole_rims() {
+    let mesh = displayed(&document("cover-v1"));
+    assert!(mesh.exact);
+    near(mesh.volume, 50774.977578, 0.0005, "cover-v1");
+}
+
 fn add_box(doc: &mut Document, size: [f64; 3], position: [f64; 3]) -> ItemId {
     let id = doc.add(ShapeKind::Box);
     doc.set_shape(id, Shape::Box { width: size[0], height: size[1], depth: size[2] });
