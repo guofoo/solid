@@ -123,15 +123,17 @@ impl State {
             let detail = top.failure.as_ref().and_then(|error| error.hole_failure.as_ref())
                 .filter(|r| r.0.owner == root).and_then(|_| self.copies_cut(root));
             let reason = detail.as_ref().map_or(reason, |(_, words)| words.as_str());
-            let stock = self.doc.inputs_of(root)[0];
+            // The row whose body is on the screen, from the rows of this history, whose root's
+            // body is the one installed above (by-hand session 11: "Showing Fillet 1" said of a
+            // Fillet that had failed, from the name of the root's first input).
+            let showing = match Self::shown_row(&self.doc, root, &history) {
+                Some(row) => format!("Showing {}", row.name),
+                None => format!("Nothing of {} is shown", self.doc.part_name(root).unwrap_or_else(|| part.name.clone())),
+            };
             if failed_items.len() > 1 {
-                Some(format!("{failed}. Showing {}", stock.name))
+                Some(format!("{failed}. {showing}"))
             } else {
-                Some(format!(
-                    "{failed}. {}. Showing {}",
-                    reason.trim_end_matches('.'),
-                    stock.name
-                ))
+                Some(format!("{failed}. {}. {showing}", reason.trim_end_matches('.')))
             }
         } else {
             // Say what was left out and what was built (N-090): the part's own heading,
@@ -159,6 +161,18 @@ impl State {
         let text = self.render_saying(&saying, &counts);
         self.say(part_root.unwrap_or(root), saying);
         text
+    }
+
+    /// The row whose body a part's history shows: the last row of the part that built. A row
+    /// that failed, waits or is suppressed passes on the body of its first input, so the walk
+    /// goes down that chain from the root until a row built; rows rolled back are not in the
+    /// history. None when no row of the chain built.
+    fn shown_row<'a>(doc: &'a solid_model::Document, root: ItemId, history: &HistoryBuild) -> Option<&'a solid_model::Item> {
+        let mut at = doc.item(root)?;
+        while at.suppressed || history.omitted.contains(&at.id) || history.rows.get(&at.id).is_some_and(|row| row.failure.is_some()) {
+            at = doc.inputs_of(at.id).into_iter().next().filter(|input| input.is_body())?;
+        }
+        Some(at)
     }
 
     /// Whether an installed history is the final word on this row: the row is one of its rows,

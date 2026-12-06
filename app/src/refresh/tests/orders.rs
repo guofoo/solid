@@ -251,6 +251,21 @@ fn counts_shown(seen: &Seen, receipt: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Every "Showing X" of the settled status names a row of the tree that built: not one that
+/// failed, waits, is suppressed or rolled back (by-hand session 11, question e).
+fn shown_built(status: &str, rows: &[String]) -> Result<(), String> {
+    for (at, _) in status.match_indices("Showing ") {
+        let rest = &status[at + "Showing ".len()..];
+        let name = rest.split(". ").next().unwrap().trim_end_matches('.');
+        let row = rows.iter().find(|r| *r == name || r.starts_with(&format!("{name} (")))
+            .ok_or_else(|| format!("the status shows {name}, which the tree does not hold: {status}"))?;
+        if [" (failed", " (waiting for ", " (suppressed)", " (rolled back)"].iter().any(|mark| row.starts_with(&format!("{name}{mark}"))) {
+            return Err(format!("the status shows {name}, and the tree has {row}: {status}"));
+        }
+    }
+    Ok(())
+}
+
 /// A round: where it starts, the edit, the rows that fail, the receipt and how many histories
 /// it asks for at once.
 pub(super) struct Round {
@@ -290,6 +305,7 @@ fn every_order(round: &Round) -> usize {
         let (status, rows) = seen.last().unwrap().clone();
         if trace { eprintln!("settled: {status}"); }
         if let Err(fault) = named_once(round.receipt, &status, &rows) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
+        if let Err(fault) = shown_built(&status, &rows) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
         if let Err(fault) = counts_shown(&seen, round.receipt) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
         if let Some((status, _)) = seen.iter().skip_while(|(s, _)| round.receipt.is_empty() || !s.starts_with(round.receipt)).find(|(s, _)| !s.starts_with(round.receipt)) {
             faults.push(format!("{}, {order:?}: the receipt was lost: {status}", round.name));
@@ -535,3 +551,72 @@ fn two_parts_that_fail_alike_are_both_said_in_every_order() { run(&ROUNDS_TEXT, 
 
 #[test]
 fn a_receipt_that_holds_the_parts_words_stands_in_every_order() { run(&ROUNDS_TEXT, &[2]); }
+
+// The eleventh by-hand session (2026-12-06), question e: "Showing X" names the row whose body is
+// on the screen, the last row of the part that built; a failed, waiting, suppressed or rolled
+// back row is never named. Its three parts, as saved (`shown_parts`).
+use super::shown_parts::{HINGE, LINK_REDRAW, TWOFAIL};
+
+/// A document as saved, failing or not, opened and taken as it comes.
+fn opened_as_saved(text: &str) -> (Cx, App) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(text).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    (cx, app)
+}
+
+/// A size field of the row so named, typed as a person types it, with its receipt.
+fn typed(app: &mut App, cx: &mut Cx, name: &str, field: usize, text: &str, receipt: &str) {
+    let id = by_name(app, name);
+    let message = crate::fields::apply_field(&mut app.s.doc, id, Field::Size(field), text);
+    assert_eq!(message, receipt);
+    app.status(cx, &message);
+    app.document_changed(cx);
+}
+
+/// `parts/twofail.solid` with both boxes 20 mm high again: a Box 40 x
+/// 20 x 30 with Fillet 1 (R3, top front edge) and Hole 1 (5 mm, Through All), and a second Box
+/// with Fillet 2, built.
+fn twofail_built() -> (Cx, App) {
+    let (mut cx, mut app) = opened_as_saved(TWOFAIL);
+    round(&mut app, &mut cx);
+    for name in ["Box 1", "Box 2"] { typed(&mut app, &mut cx, name, 1, "20", "Height 20 mm"); }
+    assert_round(&round(&mut app, &mut cx), &[]);
+    (cx, app)
+}
+
+/// The session's steps: Box 1's width typed 10 (Hole 1 fails), then its height 2 (Fillet 1 too).
+fn box_narrow_and_low(app: &mut App, cx: &mut Cx) {
+    let id = by_name(app, "Box 1");
+    assert_eq!(crate::fields::apply_field(&mut app.s.doc, id, Field::Size(0), "10"), "Width 10 mm");
+    typed(app, cx, "Box 1", 1, "2", "Height 2 mm");
+}
+
+/// `parts/hinge.solid` rolled back at Hole 1.
+fn hinge_rolled_back() -> (Cx, App) {
+    let (mut cx, mut app) = opened(HINGE);
+    let hole = by_name(&app, "Hole 1");
+    app.pick(&mut cx, Some(hole), false);
+    app.command(&mut cx, Command::RollBack);
+    assert_round(&round(&mut app, &mut cx), &[]);
+    (cx, app)
+}
+
+fn draft_thirty(app: &mut App, cx: &mut Cx) { typed(app, cx, "Extrude 2", 1, "30", "Draft 30 degrees"); }
+
+const ROUNDS_SHOWN: [Round; 3] = [
+    Round { name: "two failures in a box", start: twofail_built, edit: box_narrow_and_low, failing: &["Fillet 1", "Hole 1"], receipt: "Height 2 mm. ", histories: 1, notice: None },
+    Round { name: "a hinge rolled back, its tool drafted", start: hinge_rolled_back, edit: draft_thirty, failing: &["Extrude 2", "Union 1", "Linear Pattern 1"], receipt: "Draft 30 degrees. ", histories: 1, notice: None },
+    Round { name: "the link redrawn", start: || opened_as_saved(LINK_REDRAW), edit: nothing,
+        failing: &["Sketch 2", "Sketch 3", "Sketch 4", "Hole 1", "Hole 2", "Hole 3", "Fillet 1", "Chamfer 1", "Union 1", "Union 2", "Cut 1"], receipt: "", histories: 1, notice: None },
+];
+
+#[test]
+fn a_box_whose_fillet_and_hole_fail_shows_the_box_in_every_order() { run(&ROUNDS_SHOWN, &[0]); }
+
+#[test]
+fn a_rolled_back_union_whose_tool_fails_shows_its_stock_in_every_order() { run(&ROUNDS_SHOWN, &[1]); }
+
+#[test]
+fn the_redrawn_link_shows_the_row_that_built_in_every_order() { run(&ROUNDS_SHOWN, &[2]); }
