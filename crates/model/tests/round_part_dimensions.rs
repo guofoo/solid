@@ -2,6 +2,8 @@ use solid_engine::{
     Constraint, Engine, FacePick, Mesh, MeshEngine, Plane3, ProjectedCurve, ProjectedEdge,
     RoundDistanceFrom, RoundMeasure, P2,
 };
+#[path = "old_files/mod.rs"]
+mod old_files;
 use solid_model::{Document, ItemId, Shape, ShapeKind};
 use std::sync::Arc;
 
@@ -156,8 +158,12 @@ fn the_named_rim_of_a_mirrored_hole_keeps_its_own_location() {
 fn an_older_version_cannot_read_the_new_relation() {
     let source = include_str!("../../../docs/notes/2026-12-03/by-hand-6/hub.solid");
     let mut doc = Document::from_json(source).unwrap();
-    // Version 35 and the original centre distance remain as authored.
-    assert_eq!(doc.to_json(), source);
+    // Version 35 and the original centre distance remain as authored. An old file (N-122):
+    // opening settles its sketches by less than the tolerance (N-119), so its save is its own
+    // text but for those numbers.
+    let ((saved, moved), (stored, was)) = (old_files::split(&doc.to_json()), old_files::split(source));
+    assert_eq!(saved, stored);
+    assert!(moved.iter().all(|(k, v)| (v - was[k]).abs() < 1e-6));
     assert!(doc.sketch_unconstrain(5, 12));
     let mut engine = MeshEngine::new();
     let mesh = query(&doc, 5, &mut engine);
