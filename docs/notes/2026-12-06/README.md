@@ -347,3 +347,31 @@ are clean.
 - **Still out:** `exact2a` and `refreshflake2` (engineers on their runs), by-hand
   session 11.
 - **Places:** five (`exact2a`, `refreshflake2`, `refgone`, review AE, by-hand 11).
+
+## State at 09:24: `step2` merged; by-hand 11 back (22, 21, 13); `step3` and `sketch9` started; N-136
+
+- **`step2` is merged** (`5309ecaf`) after review AE's second read came back Clean
+  (`review-ae-step2-second.md`). The merged program is the reviewed head's (no diff
+  outside `docs/`). A frozen build of that tree: `main-bin-5309ecaf/` in the scratchpad.
+- **By-hand session 11** on the tag came back at 09:19 (`by-hand-11/`): 22, 21, 13; the
+  three repairs hold; a hinge leaf and a stepped shaft finished. Its parts open on
+  `main` (`every_tracked_part_round_trips` run before the commit). The changelog's entry
+  for v0.34.1 has a block "Used by hand after the tag". **Decision N-136** sorts what it
+  found: the grade of record stays 75 (79 on these marks); `sketch9` started;
+  "Showing X" to `refreshflake2`; Reverse Direction into `join1` (N-134, point 8);
+  `smalls1` waits; the candidates for the next new command.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refreshflake2` (five questions, runs owed) | engineer `abcfc2addadec10bd` | `.worktrees/v018` |
+| `refgone`, the repair (N-135; `refgone-brief.md`) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, the kernel's fitted edge (`step3-brief.md`) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `sketch9`, typed chains and silent clicks (`sketch9-brief.md`) | engineer `a6154529684dc7a35` | `.worktrees/tester`, branch `sketch9` |
+
+- **Reviewers when the hand-backs come:** Z (`ac89de48a37c80db8`, `.worktrees/reviewB`)
+  for `exact2a`; AD (`ac68215f28af8ef2b`, `.worktrees/audit`) for `refreshflake2`; a
+  fresh reviewer each for `refgone`, `sketch9` and `step3` (its kernel commits are read
+  by me, N-085). A reviewer takes the place its engineer leaves.
+- **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.
