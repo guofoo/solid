@@ -1,8 +1,8 @@
-# exact2, the filter (`0059c7b8`): five answers from its engineer, and what was ruled (01:10)
+# exact2, the filter (`0059c7b8`): five answers from its engineer, and what was ruled (01:07)
 
-Asked at 01:05, before any review, the five questions of `../2026-12-05/exact2-handback-3.md`.
+Asked at about 01:03, before any review, the five questions of `../2026-12-05/exact2-handback-3.md`.
 
-## The answers, as received (01:08)
+## The answers, as received (about 01:05)
 
 exact2: the filter (0059c7b8), five answers, read from the code. The answer to (a) is a fault of mine.
 
@@ -37,7 +37,7 @@ e. Thrown-away trials: cost only. Nothing branches on the list, except that the 
   reads asks for it; zero filter solves on inspections, drags, trials, opening, by a
   counting test) and F3 (a cap counted in solver work; small on the UI thread; the route
   of relations and Trims of large sketches to the sketch worker costed before it is built).
-- At 01:14 the engineer reported: `exact2a` made; its merge of `main` begun; conflicts in
+- At about 01:06 the engineer reported: `exact2a` made; its merge of `main` begun; conflicts in
   `solver.rs` (main's per-relation rows against its `build_merged`: mechanical) and in
   `tools/gate/volumes.txt`; the earlier merge into `exact2` was aborted and never
   committed; no test on `exact2a` expects a filtered sentence.

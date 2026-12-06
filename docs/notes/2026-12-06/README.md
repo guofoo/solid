@@ -3,7 +3,7 @@
 The day before: `../2026-12-05/README.md` (its last state is 22:33; the briefs of review AB
 and by-hand 10, the integration and the release check's output are in that folder).
 
-## State at 01:15: the candidate passed its release check and is `main`; the tag waits for two reads; the next point release has started
+## State at 01:07: the candidate passed its release check and is `main`; the tag waits for two reads; the next point release has started
 
 - **The release check** of `bc746045` (N-123) ran alone 23:26 to 01:01: fail=0 (34 demos,
   2311 tests, 4 extra runs, 794 with the solver comparison, 39 volumes):
