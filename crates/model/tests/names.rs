@@ -351,3 +351,67 @@ fn a_saved_nested_union_opens_even_if_its_obsolete_preview_names_a_deleted_seed(
     let mesh = MeshEngine::new().build(&reopened.solid_of(root.id).unwrap()).unwrap();
     assert!((mesh.volume - 47987.434).abs() < 0.001);
 }
+
+/// Opening a file changes nothing about what it builds: for every file version the reader
+/// takes that can hold a named finish pick (27 to 44; 43 is not read), the plain recipe of
+/// the reopened file is the recipe of the document that saved it. Two kinds of pick: an
+/// end-qualified name in a patterned cut (which the reader now asks the display to
+/// observe, in case the first fillet review saved it unmarked), and a named pick beside a
+/// point-only one (observed since the point picks were). The display's recipe still
+/// carries the observer, so an edit can still adopt what it sees.
+#[test]
+fn a_reopened_file_builds_the_recipe_it_was_saved_with_at_every_version_that_holds_named_finish_picks() {
+    use solid_engine::{PickName, Solid, SurfaceName};
+    let mut cells = Vec::new();
+    // An end-qualified name, inside a patterned cut.
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Box);
+    let m = MeshEngine::new().build(&d.tagged_solid_of(b).unwrap()).unwrap();
+    let mut name: PickName = m.edge_names[0].clone().unwrap();
+    let ancestor = SurfaceName { item: b, role: "inner face".into(), curve: None, parents: vec![name.faces[0].clone()] };
+    name.ends = vec![vec![ancestor], vec![]];
+    let f = d.fillet(b, 1., vec![m.edge_info[0].middle]).unwrap();
+    d.set_pick_names(f, vec![Some(name)]);
+    let plate = d.add(ShapeKind::Box);
+    let cut = d.combine(solid_model::CombineMode::Cut, &[plate, f]).unwrap();
+    let row = d
+        .pattern(cut, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 5., count: 2 })
+        .unwrap();
+    cells.push(("end-qualified name in a patterned cut", d, f, vec![f, cut, row]));
+    // A named pick beside a point-only one.
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Box);
+    let m = MeshEngine::new().build(&d.tagged_solid_of(b).unwrap()).unwrap();
+    let f = d.fillet(b, 1., vec![m.edge_info[0].middle, m.edge_info[1].middle]).unwrap();
+    d.set_pick_names(f, vec![m.edge_names[0].clone(), None]);
+    cells.push(("named pick beside a point pick", d, f, vec![f]));
+
+    let observed = |s: Option<Solid>| matches!(s, Some(Solid::Tagged { tag, .. }) if tag.legacy.is_some());
+    let mut wrong = Vec::new();
+    let mut count = 0;
+    for (kind, d, finish, rows) in &cells {
+        let saved = d.to_json();
+        let line = saved.lines().find(|l| l.trim_start().starts_with("\"version\":")).unwrap();
+        for version in (27..=44).filter(|v| *v != 43) {
+            count += 1;
+            let text = saved.replacen(line, &format!("  \"version\": {version},"), 1);
+            let reopened = match Document::from_json(&text) {
+                Ok(doc) => doc,
+                Err(e) => {
+                    wrong.push(format!("{kind}, version {version}: not read: {e}"));
+                    continue;
+                }
+            };
+            for &id in rows {
+                if reopened.solid_of(id) != d.solid_of(id) {
+                    wrong.push(format!("{kind}, version {version}: row {id} builds another recipe"));
+                }
+            }
+            if !observed(reopened.tagged_solid_of(*finish)) {
+                wrong.push(format!("{kind}, version {version}: the display's recipe observes nothing"));
+            }
+        }
+    }
+    assert_eq!(count, 2 * 17);
+    assert!(wrong.is_empty(), "{} findings in {count} cells:\n{}", wrong.len(), wrong.join("\n"));
+}

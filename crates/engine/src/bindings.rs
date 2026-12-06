@@ -37,6 +37,7 @@ pub(crate) struct Bindings {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
     pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
+    pub edge_pattern_axes: Vec<(u64, bool)>,
     pub referenced_revolves: Vec<(u64, bool)>,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<(FacePick, bool)>,
@@ -249,6 +250,7 @@ impl Mesh {
         let mut name = name.clone();
         if self.edge_candidates().filter(|(_,p)| p.faces == name.faces).take(2).count() == 1 {
             name.ends.clear();
+            name.split_junction = false;
         }
         (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
@@ -659,7 +661,7 @@ impl Bindings {
                     }
                 }
                 if let Some(legacy) = tag.legacy.take() {
-                    legacy.observe(solid, |source| build(source, ResolveInput::Exact).ok().flatten());
+                    legacy.observe(solid, &tag.picks, |source| build(source, ResolveInput::Exact).ok().flatten());
                 }
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
@@ -707,9 +709,10 @@ impl Bindings {
                 let to_next = !repeat.whole_body && is_next(solid);
                 self.prepare(solid, hints, stop, build)?;
                 use crate::RepeatOperation::*;
+                let local_pose = repeat.take_attached_pose(solid);
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
                 let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
-                let place = |v| std::array::from_fn(|i| turn(v)[i] + repeat.position[i]);
+                let place = |v| std::array::from_fn::<_, 3, _>(|i| turn(v)[i] + repeat.position[i]);
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         if name.faces.iter().any(|face| !solid.has_origin(face)) {
@@ -762,18 +765,18 @@ impl Bindings {
                     }
                     AboutPick { name, angle, count } => {
                         let mesh = lookup(name, "pattern")?;
-                        let (center, axis) = if name.faces.len() == 1 {
-                            let i = mesh.face_index(name, "Pattern", axis_help)?;
-                            let round = mesh.round_face(i).ok_or_else(|| BuildError::new(format!("{} has no cylindrical axis.", name.description)))?;
-                            (round.center, round.axis)
+                        let part = if name.faces.len() == 1 {
+                            crate::MeshPart::Face(mesh.face_index(name, "Pattern", axis_help)? as u32)
                         } else {
-                            let i = mesh.build_edge_index(name, "Pattern", axis_help)?;
-                            let direction = mesh.straight_edges.get(i).copied().flatten()
-                                .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
-                            (mesh.edge_info[i].middle, direction)
+                            crate::MeshPart::Edge(mesh.build_edge_index(name, "Pattern", axis_help)? as u32)
                         };
+                        if let (Some(id), crate::MeshPart::Edge(edge)) = (*owner, part) {
+                            self.edge_pattern_axes.push((id, mesh.round_edge(edge as usize).is_some()));
+                        }
+                        let (center, axis) = mesh.pattern_axis(part).ok_or_else(||
+                            BuildError::new(format!("{} has no unique pattern axis. {axis_help}", name.description)))?;
                         let degrees = angle / f64::from(if *angle == 360. { *count } else { count - 1 });
-                        Pattern { step: crate::PatternStep::About { center: place(center), axis: turn(axis), degrees }, count: *count }
+                        Pattern { step: crate::PatternStep::About { center, axis, degrees }, count: *count }
                     }
                     operation => operation.clone(),
                 };
@@ -786,6 +789,10 @@ impl Bindings {
                     self.left_out.extend(hole_to_next(s, "Hole", stop, build)?);
                 } else {
                     self.left_out.extend(land(s, false, stop, build)?);
+                }
+                if let Some((position, rotation)) = local_pose {
+                    let local = std::mem::replace(s, Solid::Invalid("Missing repeat result.".into()));
+                    *s = Solid::Placed { solid: Box::new(local), position, rotation };
                 }
             }
             Solid::Boolean { a, tools, .. } => {
@@ -897,8 +904,11 @@ impl Bindings {
                 }
                 if let Some(n) = &mut name {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
-                    let id = if edge { mesh.build_edge_index(n, &tag.label, "The saved pick needs a replacement.")? }
-                        else { mesh.pick_index(n,edge,&tag.label)? };
+                    let id = if edge {
+                        mesh.require_finish_edge(n, click.point, &tag.label)?
+                    } else {
+                        mesh.pick_index(n, edge, &tag.label)?
+                    };
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {
                             *n = edge_name;
