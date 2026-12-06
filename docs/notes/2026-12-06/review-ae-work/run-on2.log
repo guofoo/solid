@@ -1,0 +1,238 @@
+private copy = c0f91bf0 kernel restored (p3.rs from archive, touched; flag TRUE); model rev_ae RB + step_seams
+Sun Dec  6 04:31:54 PST 2026
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 13.78s
+     Running tests/rev_ae.rs (target/release/build/solid-model/0d6b25fc67f32948/out/rev_ae-0d6b25fc67f32948)
+
+running 3 tests
+test ae_read_files ... ok
+test ae_side ... ok
+RB two disjoint boxes | built exact=true vol 2000.000000000000 | Ok("written vol 2000.000000000000 area 1200.000000000")
+RB box 1e-3 mm | built exact=false vol 0.000000001000 | Err("approximate: a dimension is outside the exact size range")
+RB box 0.01 x 0.01 x 0.01 | built exact=false vol 0.000001000000 | Err("approximate: a dimension is outside the exact size range")
+RB thin plate 100 x 100 x 0.001 | built exact=false vol 10.000000000000 | Err("approximate: a dimension is outside the exact size range")
+RB cylinder r 0.005 h 0.01 | built exact=false vol 0.000000784402 | Err("approximate: a dimension is outside the exact size range")
+RB box 1e4 mm | built exact=true vol 1000000000000.000000000000 | Ok("written vol 1000000000000.000000000000 area 600000000.000000000")
+RB cylinder and a disjoint sphere | built exact=false vol 897.140615593493 | Err("approximate: a ball inside a combination is built from triangles")
+RB block with a 1e-3 bore | built exact=false vol 999.999992155981 | Err("approximate: a dimension is outside the exact size range")
+RB box 0.1 mm | built exact=true vol 0.001000000000 | Ok("written vol 0.001000000000 area 0.060000000")
+RB box 0.5 mm | built exact=true vol 0.125000000000 | Ok("written vol 0.125000000000 area 1.500000000")
+RB box 1 mm | built exact=true vol 1.000000000000 | Ok("written vol 1.000000000000 area 6.000000000")
+RB plate 100 x 100 x 0.1 | built exact=true vol 1000.000000000000 | Ok("written vol 1000.000000000000 area 20040.000000000")
+RB cylinder r 0.5 h 1 | built exact=true vol 0.785398163398 | Ok("written vol 0.785398163398 area 4.712388980")
+RB three disjoint cylinders | built exact=true vol 2356.194490183235 | Ok("written vol 2356.194490183235 area 1413.716694117")
+RB box with a 0.1 mm bore | built exact=true vol 999.921460183659 | Ok("written vol 999.921460183659 area 603.125884690")
+RB box 1e4 with a 1 mm bore | built exact=true vol 999999992146.018310546875 | Ok("written vol 999999992146.018310546875 area 600031414.355738282")
+test ae_readback ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.28s
+
+     Running tests/step_seams.rs (target/release/build/solid-model/bfbb7ecef98581e8/out/step_seams-bfbb7ecef98581e8)
+
+running 2 tests
+cylinder sector, a half turn, towards +Z | as written | read back
+cylinder sector, a half turn, towards +Z | 1e-11 | read back
+plane annulus | at the origin | as written | read back
+cylinder sector, a half turn, towards +Z | 1e-9 | read back
+cylinder sector, a half turn, towards +Z | 1e-7 | read back
+plane annulus | at the origin | 1e-11 | read back
+cylinder sector, a half turn, towards -Z | as written | read back
+cylinder sector, a half turn, towards -Z | 1e-11 | read back
+cylinder sector, a half turn, towards -Z | 1e-9 | read back
+plane annulus | at the origin | 1e-9 | read back
+cylinder sector, a half turn, towards -Z | 1e-7 | read back
+cylinder sector, a third, towards +Z | as written | read back
+plane annulus | at the origin | 1e-7 | read back
+cylinder sector, a third, towards +Z | 1e-11 | read back
+cylinder sector, a third, towards +Z | 1e-9 | read back
+plane annulus | at 80 mm | as written | read back
+cylinder sector, a third, towards +Z | 1e-7 | read back
+plane annulus | at 80 mm | 1e-11 | read back
+cylinder sector, a third, towards -Z | as written | read back
+cylinder sector, a third, towards -Z | 1e-11 | read back
+plane annulus | at 80 mm | 1e-9 | read back
+cylinder sector, a third, towards -Z | 1e-9 | read back
+cylinder sector, a third, towards -Z | 1e-7 | read back
+cylinder sector, a quarter, towards +Z | as written | read back
+plane annulus | at 80 mm | 1e-7 | read back
+cylinder sector, a quarter, towards +Z | 1e-11 | read back
+cylinder sector, a quarter, towards +Z | 1e-9 | read back
+cylinder sector, a quarter, towards +Z | 1e-7 | read back
+plane annulus | at 1000 mm | as written | read back
+cylinder sector, a quarter, towards -Z | as written | read back
+cylinder sector, a quarter, towards -Z | 1e-11 | read back
+cylinder sector, a quarter, towards -Z | 1e-9 | read back
+plane annulus | at 1000 mm | 1e-11 | read back
+cylinder sector, a quarter, towards -Z | 1e-7 | read back
+cylinder sector, three quarters, towards +Z | as written | read back
+plane annulus | at 1000 mm | 1e-9 | read back
+cylinder sector, three quarters, towards +Z | 1e-11 | read back
+cylinder sector, three quarters, towards +Z | 1e-9 | read back
+cylinder sector, three quarters, towards +Z | 1e-7 | read back
+plane annulus | at 1000 mm | 1e-7 | read back
+cylinder sector, three quarters, towards -Z | as written | read back
+cylinder sector, three quarters, towards -Z | 1e-11 | read back
+plane annulus | turned 13, 27, -38 degrees | as written | read back
+cylinder sector, three quarters, towards -Z | 1e-9 | read back
+cylinder sector, three quarters, towards -Z | 1e-7 | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-11 | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-9 | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-7 | read back
+plane face with three holes | at the origin | as written | read back
+plane face with three holes | at the origin | 1e-11 | read back
+plane face with three holes | at the origin | 1e-9 | read back
+cone sector, a half turn, towards +Z | as written | read back
+plane face with three holes | at the origin | 1e-7 | read back
+plane face with three holes | at 80 mm | as written | read back
+plane face with three holes | at 80 mm | 1e-11 | read back
+cone sector, a half turn, towards +Z | 1e-11 | read back
+plane face with three holes | at 80 mm | 1e-9 | read back
+plane face with three holes | at 80 mm | 1e-7 | refused: Solid 1 'plane face with three holes' was left out: the file has 4183.274306508 mm² of surface but the built solid measures 4195.840674089 mm²
+plane face with three holes | at 1000 mm | as written | read back
+plane face with three holes | at 1000 mm | 1e-11 | read back
+plane face with three holes | at 1000 mm | 1e-9 | read back
+cone sector, a half turn, towards +Z | 1e-9 | read back
+plane face with three holes | at 1000 mm | 1e-7 | read back
+plane face with three holes | turned 13, 27, -38 degrees | as written | read back
+plane face with three holes | turned 13, 27, -38 degrees | 1e-11 | read back
+cone sector, a half turn, towards +Z | 1e-7 | read back
+plane face with three holes | turned 13, 27, -38 degrees | 1e-9 | read back
+plane face with three holes | turned 13, 27, -38 degrees | 1e-7 | read back
+cylinder band | at the origin | as written | read back
+cylinder band | at the origin | 1e-11 | read back
+cylinder band | at the origin | 1e-9 | read back
+cylinder band | at the origin | 1e-7 | read back
+cylinder band | at 80 mm | as written | read back
+cylinder band | at 80 mm | 1e-11 | read back
+cylinder band | at 80 mm | 1e-9 | read back
+cylinder band | at 80 mm | 1e-7 | read back
+cylinder band | at 1000 mm | as written | read back
+cylinder band | at 1000 mm | 1e-11 | read back
+cylinder band | at 1000 mm | 1e-9 | read back
+cylinder band | at 1000 mm | 1e-7 | read back
+cylinder band | turned 13, 27, -38 degrees | as written | read back
+cone sector, a half turn, towards -Z | as written | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-11 | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-9 | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-7 | read back
+cylinder band on a plate (a boss) | at the origin | as written | read back
+cylinder band on a plate (a boss) | at the origin | 1e-11 | read back
+cylinder band on a plate (a boss) | at the origin | 1e-9 | read back
+cylinder band on a plate (a boss) | at the origin | 1e-7 | read back
+cylinder band on a plate (a boss) | at 80 mm | as written | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-11 | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-9 | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-7 | read back
+cone sector, a half turn, towards -Z | 1e-11 | read back
+cylinder band on a plate (a boss) | at 1000 mm | as written | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-11 | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-9 | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-7 | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | as written | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-11 | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-9 | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-7 | read back
+cone sector, a half turn, towards -Z | 1e-9 | read back
+cone band | at the origin | as written | read back
+cone sector, a half turn, towards -Z | 1e-7 | read back
+cone band | at the origin | 1e-11 | read back
+cone band | at the origin | 1e-9 | read back
+cone sector, a third, towards +Z | as written | read back
+cone band | at the origin | 1e-7 | read back
+cone band | at 80 mm | as written | read back
+cone sector, a third, towards +Z | 1e-11 | read back
+cone band | at 80 mm | 1e-11 | read back
+cone sector, a third, towards +Z | 1e-9 | read back
+cone band | at 80 mm | 1e-9 | read back
+cone sector, a third, towards +Z | 1e-7 | read back
+cone band | at 80 mm | 1e-7 | read back
+cone band | at 1000 mm | as written | read back
+cone sector, a third, towards -Z | as written | read back
+cone band | at 1000 mm | 1e-11 | read back
+test a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding has been running for over 60 seconds
+test every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding has been running for over 60 seconds
+cone sector, a third, towards -Z | 1e-11 | read back
+cone band | at 1000 mm | 1e-9 | read back
+cone band | at 1000 mm | 1e-7 | read back
+cone sector, a third, towards -Z | 1e-9 | read back
+cone band | turned 13, 27, -38 degrees | as written | read back
+cone band | turned 13, 27, -38 degrees | 1e-11 | read back
+cone sector, a third, towards -Z | 1e-7 | read back
+cone band | turned 13, 27, -38 degrees | 1e-9 | read back
+cone sector, a quarter, towards +Z | as written | read back
+cone band | turned 13, 27, -38 degrees | 1e-7 | read back
+cone sector, a quarter, towards +Z | 1e-11 | read back
+cone sector, a quarter, towards +Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at the origin | as written | read back
+cone sector, a quarter, towards +Z | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-11 | read back
+cone sector, a quarter, towards -Z | as written | read back
+cone sector, a quarter, towards -Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-9 | read back
+cone sector, a quarter, towards -Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-7 | read back
+cone sector, a quarter, towards -Z | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | as written | read back
+cone sector, three quarters, towards +Z | as written | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-11 | read back
+cone sector, three quarters, towards +Z | 1e-11 | read back
+cone sector, three quarters, towards +Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-9 | read back
+cone sector, three quarters, towards +Z | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-7 | read back
+cone sector, three quarters, towards -Z | as written | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | as written | read back
+cone sector, three quarters, towards -Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-11 | read back
+cone sector, three quarters, towards -Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-9 | read back
+cone sector, three quarters, towards -Z | 1e-7 | read back
+0 of 64 cells failed
+test a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding ... ok
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | as written | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-7 | read back
+torus | at the origin | as written | read back
+torus | at the origin | 1e-11 | read back
+torus | at the origin | 1e-9 | read back
+torus | at the origin | 1e-7 | read back
+torus | at 80 mm | as written | read back
+torus | at 80 mm | 1e-11 | read back
+torus | at 80 mm | 1e-9 | read back
+torus | at 80 mm | 1e-7 | read back
+torus | at 1000 mm | as written | read back
+torus | at 1000 mm | 1e-11 | read back
+torus | at 1000 mm | 1e-9 | read back
+torus | at 1000 mm | 1e-7 | read back
+torus | turned 13, 27, -38 degrees | as written | read back
+torus | turned 13, 27, -38 degrees | 1e-11 | read back
+torus | turned 13, 27, -38 degrees | 1e-9 | read back
+torus | turned 13, 27, -38 degrees | 1e-7 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | as written | read back
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-11 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-9 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-7 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | as written | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-11 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-9 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7 | refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 4: 127 of 382 boundary edges did not survive triangulation
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | as written | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-11 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-9 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7 | refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 8: 3 of 255 boundary edges did not survive triangulation
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | as written | read back
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-11 | read back
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-9 | read back
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-7 | read back
+not made by the modeller: ["plane face with a hole touching its outer boundary at a point: built only approximately"]
+3 of 128 cells failed
+test every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 321.09s
+
+Sun Dec  6 04:37:31 PST 2026

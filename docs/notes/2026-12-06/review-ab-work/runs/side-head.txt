@@ -1,0 +1,13 @@
+# binary bin-head/solid (head)
+head boss-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+head boss-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+head boss-placed-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+head boss-placed-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+head boss-placed-seed | 1199528.761 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2 (2 of 2 cut)|
+head boss-seed | 1199528.761 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2 (2 of 2 cut)|
+head cut-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+head cut-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+head cut-placed-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+head cut-placed-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+head cut-placed-seed | 1199528.761 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2 (2 of 2 cut)|
+head cut-seed | 1199528.761 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2 (2 of 2 cut)|

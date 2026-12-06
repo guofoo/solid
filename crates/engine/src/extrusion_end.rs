@@ -125,14 +125,42 @@ pub(crate) fn resolve(
     Ok(result)
 }
 
+/// How many times the kernel's coincidence tolerance a tool the engine is free to end reaches
+/// past the part (through1). The kernel takes two faces within its intersection
+/// tolerance (twice the zone tolerance, 2e-5 mm on a part of ordinary size) for one, and the
+/// widest band in which it is known to misjudge a face near another is a cut up to 2e-3 mm from
+/// a bore of radius 50 or 500 (`vendor/csg_brep_model/tests/kernel_close_faces.rs`, listed in
+/// the changelog): a thousand zones, 1e-2 mm, is five times that band and still far inside the
+/// 0.1 mm an Up to Next cut ends past its last wall and the 1 mm a Hole Through All goes past
+/// the part. A Through All of 1e-6 of the part's size (the old reach) ended its walls 2e-5 mm
+/// past a 20 mm part, where the kernel kept them (by-hand session 10: 23119.999 for 23120).
+pub(crate) const REACH_PAST_ZONES: f64 = 1000.;
+
+/// The largest coordinate of the part's box, at least 1 mm (mm).
+fn part_size(mesh: &Mesh) -> f64 {
+    let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min.map(f64::from), mesh.max.map(f64::from)]);
+    lo.into_iter().chain(hi).map(f64::abs).fold(1., f64::max)
+}
+
+/// How far past the part a tool that the engine is free to end reaches (mm), on a part whose
+/// largest coordinate is `size`: [`REACH_PAST_ZONES`] times the kernel's zone tolerance for a
+/// model of that size (never less than its default), and never less than 1e-6 of the size, the
+/// outward f32 rounding of a drawing's bounds. No face of such a tool can then be taken by the
+/// kernel for a face of the part.
+pub(crate) fn reach_past(size: f64) -> f64 {
+    use makepad_csg_brep::geom::tol;
+    let zone = tol::ZONE_TOL_3D.max(tol::size_estimate_to_zone_tol_3d(size.abs()));
+    (REACH_PAST_ZONES * zone).max(1e-6 * size.abs())
+}
+
 fn through_all(sweep: &Sweep<'_>, mesh: &Mesh) -> f64 {
     let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min.map(f64::from), mesh.max.map(f64::from)]);
     let dir = sweep.direction();
     let far = std::array::from_fn(|i| if dir[i] >= 0. { hi[i] } else { lo[i] });
     let near = std::array::from_fn(|i| if dir[i] >= 0. { lo[i] } else { hi[i] });
     let length = dot(sub(far, sweep.frame.position), dir);
-    // Leave clearance beyond the bounds for numeric tolerance and outward f32 rounding.
-    let clearance = 1e-6 * lo.into_iter().chain(hi).map(f64::abs).fold(1., f64::max);
+    // End in empty space, clear of anything the kernel could take for the part's far face.
+    let clearance = reach_past(part_size(mesh));
     if sweep.both {
         2. * (length.max(-dot(sub(near, sweep.frame.position), dir)) + clearance)
     } else {
@@ -172,7 +200,8 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
 
     // For a slanted face, intersect the sweep with the start side of the plane.
     // This finite box covers the entire swept profile, leaving only its far face active.
-    let depth = depths[1] + (1e-6 * depths[1]).max(1e-5);
+    // Past the face's plane by as much as a Through All reaches past the part (through1).
+    let depth = depths[1] + reach_past(part_size(mesh).max(depths[1]));
     sweep.set_depth(depth);
     let reach = depth + offset.abs() + lo.into_iter().chain(hi).map(f64::abs).sum::<f64>() + 1.;
     let point = std::array::from_fn(|i| origin[i] + normal[i] * (offset - reach / 2.));

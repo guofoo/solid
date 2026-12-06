@@ -62,7 +62,9 @@ fn a_fit_pressed_before_the_first_part_is_shown_fits_the_part_when_it_arrives() 
 }
 
 /// Every status and tree the window shows, from now until the round is over: no row is
-/// checked or building and the last part's history (when one failed) has answered.
+/// checked or building, the last part's history (when one failed) has answered, and so has
+/// every history asked for in this round (a body shown in a part's place, rolled back, has a
+/// history of its own).
 pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
     let mut seen: Vec<(String, Vec<String>)> = Vec::new();
     let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
@@ -76,7 +78,9 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         let quiet = app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
             && !rows.iter().any(|r| r.ends_with("(checking)"))
             && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
-                .all(|r| app.s.history.parts.contains_key(&r.id));
+                .all(|r| app.s.history.parts.contains_key(&r.id))
+            && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
+                || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
         if quiet { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
         std::thread::yield_now();
@@ -132,10 +136,12 @@ fn last(seen: &[(String, Vec<String>)]) -> (&str, Vec<&str>) {
 fn the_designers_bracket_chamfer_too_large_names_only_the_chamfer() {
     let (mut cx, mut app) = opened(BRACKET);
     type_size(&mut app, &mut cx, CHAMFER, "15");
-    let seen = round(&mut app, &mut cx);
+    // The nested worker's answers are taken before the part's history (refreshflake, C3: this
+    // in-between state was seen only when a busy machine happened to give the answers so).
+    let seen = orders::round_in_order(&mut app, &mut cx, orders::ORDERS[0]);
     assert_round(&seen, &["Chamfer 1"]);
-    // Hole 1 and Fillet 1 came back failed before Chamfer 1 did: they were being checked.
-    assert!(seen.iter().any(|(_, rows)| rows.iter().any(|r| r == "Hole 1 (checking)")), "{seen:#?}");
+    // Hole 1 came back failed before Chamfer 1's history did: it is being checked.
+    assert!(seen[1].1.iter().any(|r| r == "Hole 1 (checking)"), "{seen:#?}");
     let (status, failed) = last(&seen);
     assert!(status.starts_with("Size 15 mm. Chamfer 1 failed and is left out"), "{status}");
     assert_eq!(failed, ["Chamfer 1 (failed)"]);
@@ -384,3 +390,5 @@ fn the_status_counts_the_waiting_rows_the_tree_shows_in_every_part() {
     }
 }
 mod meanings;
+mod orders;
+mod seed_off;

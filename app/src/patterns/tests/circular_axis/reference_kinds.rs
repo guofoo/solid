@@ -135,3 +135,30 @@ fn a_second_pattern_of_the_turned_bushing_keeps_both_first_drills() {
     assert!(mesh.left_out.is_empty(), "{:?}", mesh.left_out);
     assert!((mesh.volume - 42229.9156).abs() < 0.001, "{}", mesh.volume);
 }
+
+/// seedoff, condition 2: a Mirror or a Linear Pattern over a picked-axis pair on the turned
+/// bushing gets its input placed (the pair is landed in the seed's frame and moved once). The
+/// engine repeats it because the first tag under the placement is the chain's seed, Hole 7, as
+/// the document names it; with the arm passing every placed input through, the outer row would
+/// repeat nothing. Figures are `main`'s (bc746045), not by hand: the images of a slanted pair
+/// do not all meet the bushing whole. The plain recipe of such a part is tagged (condition 3).
+#[test]
+fn a_repeat_of_a_picked_pair_on_the_turned_bushing_repeats_the_pair() {
+    for (outer, figure) in [(0, 42255.8075), (1, 43232.6090)] {
+        let (mut doc, hole, _) = Geometry::SlantedRim.fixture();
+        let seed = exact(&doc, hole);
+        let bore = round(&seed, hole, false, 24.);
+        let name = seed.pattern_axis_name(bore.mesh_hit()).unwrap();
+        let pair = doc.pattern_about_pick(hole, 60., 2, name).unwrap();
+        let top = match outer {
+            0 => doc.mirror_with_mode(pair, solid_model::Plane3::Yz, 0., true, false).unwrap(),
+            _ => doc.pattern(pair, solid_model::PatternKind::Linear { axis: solid_model::Axis::Y, spacing: 1., count: 2 }).unwrap(),
+        };
+        assert_eq!(doc.feature_seed(pair), hole);
+        assert!(matches!(doc.solid_of(top), Some(solid_engine::Solid::Tagged { .. })), "the plain recipe of a picked pattern has no tags");
+        let mesh = exact(&Document::from_json(&doc.to_json()).unwrap(), top);
+        let counts: Vec<_> = mesh.hole_counts.iter().map(|c| (c.owner, c.cut, c.of)).collect();
+        assert!(counts.contains(&(pair, 2, 2)) && counts.contains(&(top, 4, 4)), "outer {outer}: {counts:?}");
+        assert!((mesh.volume - figure).abs() < 1e-3, "outer {outer}: {} for {figure}", mesh.volume);
+    }
+}

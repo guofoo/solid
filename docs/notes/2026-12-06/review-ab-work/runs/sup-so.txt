@@ -1,0 +1,18 @@
+# binary bin-seedoff so
+# binary bin-seedoff/solid pid 4626 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/sup-so.solid
+== Suppress Hole 1
+      ('Hole 1 suppressed', 'Hole 2|Hole 1 (suppressed)|Mirror 1|Mirror 2')
+   VOL 78209.394 ROWS Hole 2|Hole 1 (suppressed)|Mirror 1|Mirror 2
+== Unsuppress Hole 1
+      ('Hole 1 enabled', 'Hole 2|Hole 1 (M3 tapped)|Mirror 1|Mirror 2')
+   VOL 77973.774 ROWS Hole 2|Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)
+   bytes back = before: True
+== Suppress Mirror 1
+      ('Mirror 1 suppressed', 'Hole 2|Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2')
+   VOL 78150.489 ROWS Hole 2|Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2
+== Unsuppress Mirror 1
+      ('Mirror 1 enabled', 'Hole 2|Hole 1 (M3 tapped)|Mirror 1|Mirror 2')
+      ('Mirror 1 enabled. Mirror 1: 2 of 2 holes cut', 'Hole 2|Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2')
+      ('Mirror 1 enabled. Mirror 1: 2 of 2 holes cut', 'Hole 2|Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)')
+   VOL 77973.774 ROWS Hole 2|Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)
+   bytes back = before: True

@@ -1,0 +1,3 @@
+[makepad-remote] pid=15464 app=solid socket=/tmp/makepad-501/makepad-remote-15464.sock
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/cx_api.rs:1661:13 - the app quits: asked (Signal) at /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/cx_api.rs:1671:18, and nothing kept it
+[I] /Users/edwardtan/git/solid-new/.worktrees/mp/makepad/platform/src/os/hal/event_loop.rs:575:17 - hal: the app quit

@@ -1,0 +1,45 @@
+binary: cargo test -p makepad-csg-brep-model --test kernel_faults in /Users/edwardtan/git/solid-new/.worktrees/fixhist
+commit: 5cae727f
+Sun Dec  6 04:18:52 PST 2026
+   Compiling makepad-csg-brep-model v0.1.0 (/Users/edwardtan/git/solid-new/.worktrees/fixhist/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.36s
+     Running tests/kernel_faults.rs (target/release/build/makepad-csg-brep-model/b94e1d9f559dbf8a/out/kernel_faults-b94e1d9f559dbf8a)
+
+running 1 test
+floor 5e-6 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -5.000000001587068e-6
+floor 1e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -9.999999999621423e-6
+floor 2e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -1.9999999999242846e-5
+floor 3e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = 0e0
+floor 4e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = 0e0
+floor 1e-4 mm past (half turn: false): +0e0 mm3 off, the body reaches y = 0e0
+floor 1e-2 mm past (half turn: false): +0e0 mm3 off, the body reaches y = 0e0
+floor 5e-6 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -5.000000001587068e-6
+floor 1e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -9.999999999621423e-6
+floor 2e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -1.9999999999242846e-5
+floor 3e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = 0e0
+floor 4e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -3.552713678800501e-15
+floor 1e-4 mm past (half turn: true): +0e0 mm3 off, the body reaches y = 0e0
+floor 1e-2 mm past (half turn: true): +0e0 mm3 off, the body reaches y = 0e0
+
+thread 'a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face' (57768437) panicked at vendor/csg_brep_model/tests/kernel_faults.rs:324:5:
+[
+    "floor 5e-6 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -5.000000001587068e-6",
+    "floor 1e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -9.999999999621423e-6",
+    "floor 2e-5 mm past (half turn: false): +0e0 mm3 off, the body reaches y = -1.9999999999242846e-5",
+    "floor 5e-6 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -5.000000001587068e-6",
+    "floor 1e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -9.999999999621423e-6",
+    "floor 2e-5 mm past (half turn: true): +0e0 mm3 off, the body reaches y = -1.9999999999242846e-5",
+]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face ... FAILED
+
+failures:
+
+failures:
+    a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --test kernel_faults`
+exit 101
+Sun Dec  6 04:18:54 PST 2026

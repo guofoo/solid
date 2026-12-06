@@ -152,6 +152,7 @@ fn mirrors_and_bolt_circles_copy_the_whole_drill_profile() {
                 position: [0.; 3],
                 rotation: [0.; 3],
                 whole_body: false,
+                seed: None,
             };
             let m = engine.build(&repeat.solid(seed.clone()).unwrap()).unwrap();
             let expected = 80. * 24. * 60. - count * removed;
@@ -198,6 +199,7 @@ fn repeated_recesses_keep_their_surface_role_and_their_copy() {
         position: [0.; 3],
         rotation: [0.; 3],
         whole_body: false,
+        seed: None,
     };
     for (shape, roles) in [
         (HoleShape::Counterbore { diameter: 10., depth: 3. }, &["counterbore wall", "counterbore floor"][..]),

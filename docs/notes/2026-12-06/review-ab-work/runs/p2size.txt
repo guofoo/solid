@@ -1,0 +1,10 @@
+# head fbd91829
+# binary bin-head/solid pid 42277 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2s.solid
+VOL0 42349.6
+fields [('12e', 'Extrude 1'), ('14a', '36'), ('14f', '0'), ('154', 'Blind'), ('19a', '0'), ('19e', '0')]
+busy when 39 typed: True True | status Depth 39 mm
+SETTLED Depth 39 mm
+file Extrude 1 height [39.0]
+VOL 46669.6
+# binary bin-head/solid pid 42851 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2s-reopen.solid
+REOPEN Opened p2s-reopen.solid VOL 46669.6

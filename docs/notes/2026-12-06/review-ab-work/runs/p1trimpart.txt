@@ -1,0 +1,13 @@
+# head fbd91829
+# binary bin-head/solid pid 48186 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p1tp.solid
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
+-- select Sketch 1: Selected Sketch 1
+-- Edit Sketch: Pick: click an outline to edit it
+-- Circle: Outline added: 1 coincident. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+-- Line: Kept as an open path. An outline must be closed to extrude. Snapped to the part >> Kept as an open path. An outline must be closed to extrude. Snapped to the part. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under the top of Box 1 along its axis, where a drill
+-- Trim: Click a drawing curve to trim
+-- Escape: Pick: click an outline to edit it
+-- Finish: Sketch 1: 1 closed outline and 1 path. Its feature uses this sketch
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
+bytes before NOT reached; undos 12 Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p1tp.solid
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
