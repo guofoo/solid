@@ -480,18 +480,8 @@ fn cell(
             panic!("Chamfer on the review part made nothing: {shown}");
         }
         if matches!(tool, Tool::Chamfer | Tool::Fillet) {
-            // A finish refusal has one writer (fillet2, `finish_refusal::refusal`): the
-            // exact body's width beside the edge, the exact kernel's reason, or, with
-            // neither, no figure from the triangle model.
             let size = if tool == Tool::Chamfer { "1 mm chamfer" } else { "2 mm fillet" };
-            let width = shown.split(". ").next().unwrap_or("").ends_with(" beside this edge")
-                && (shown.contains(&format!(". A {size} needs ")) || shown.contains(&format!(". Two {size}s need ")));
-            assert!(
-                width
-                    || shown.starts_with(&format!("The exact kernel reports that the {size} "))
-                    || shown.starts_with(&format!("The triangle model could not verify the {size}.")),
-                "{tool:?}: {shown}"
-            );
+            assert!(finish_refusal_reads(size, &shown), "{tool:?}: {shown}");
         } else {
             let reason = match tool {
                 Tool::Rib => "Rib is open at its ",
@@ -512,6 +502,49 @@ fn cell(
     Outcome {
         bytes: after,
         receipt,
+    }
+}
+
+/// A finish refusal has one writer (fillet2, `finish_refusal`): the exact body's width
+/// beside the edge, the exact kernel's sentence, the exact kernel's bare refusal, or,
+/// with none of these, the triangle model's sentence with no figure. None carries the
+/// kernel's status: "Error:", "status" and a number, or a kernel type name (`::`, `_`),
+/// as fillet2's `lever_fillet/words.rs` reads them.
+fn finish_refusal_reads(size: &str, shown: &str) -> bool {
+    let words: Vec<&str> = shown.split_whitespace().collect();
+    let status = shown.contains("Error:")
+        || shown.contains("::")
+        || words.windows(2).any(|w| w[0] == "status" && w[1].chars().next().is_some_and(|c| c.is_ascii_digit()))
+        || words.iter().any(|w| w.contains('_'));
+    let width = shown.split(". ").next().unwrap_or("").ends_with(" beside this edge")
+        && (shown.contains(&format!(". A {size} needs ")) || shown.contains(&format!(". Two {size}s need ")));
+    !status
+        && (width
+            || shown.starts_with(&format!("The exact kernel reports that the {size} "))
+            || shown.starts_with(&format!("The exact kernel could not make this {size}."))
+            || shown.starts_with(&format!("The triangle model could not verify the {size}.")))
+}
+
+#[test]
+fn a_finish_refusal_with_a_kernel_status_fails_the_timing_table() {
+    let size = "2 mm fillet";
+    for good in [
+        "The face of Box 1 is 2 mm wide beside this edge. Two 2 mm fillets need 4 mm.",
+        "The exact kernel reports that the 2 mm fillet does not fit: a face it runs onto is narrower than that (a smaller size, or more material beside the edge).",
+        "The exact kernel could not make this 2 mm fillet.",
+        "The triangle model could not verify the 2 mm fillet.",
+    ] {
+        assert!(finish_refusal_reads(size, good), "{good}");
+    }
+    for bad in [
+        "The exact kernel reports that the 2 mm fillet cannot close the corner (Fillet Corner Error: Corner Edge Computation).",
+        "The exact kernel reports that the 2 mm fillet does not fit (upstream status 1007).",
+        "The exact kernel reports that the 2 mm fillet failed in BRepFilletAPI_MakeFillet.",
+        "The exact kernel reports that the 2 mm fillet failed in blend::corner.",
+        "The exact kernel could not make this 1 mm chamfer.",
+        "A 2 mm fillet does not fit.",
+    ] {
+        assert!(!finish_refusal_reads(size, bad), "{bad}");
     }
 }
 
