@@ -43,6 +43,7 @@ fn a_straight_edge_tangent_to_a_corner_round_measures_and_directs_patterns_by_it
                 position: [0.; 3],
                 rotation: [0.; 3],
                 whole_body: true,
+                seed: None,
             };
             let built = engine.build(&repeat.solid(solid.clone()).unwrap()).unwrap();
             assert!((built.volume - 2. * mesh.volume).abs() < 1.);

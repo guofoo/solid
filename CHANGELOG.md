@@ -717,17 +717,37 @@ decision N-128)
   The box with a pocket meets the fault in none of its cells: every outline lies inside the
   pocket, and no cut leaves by the exit face itself.
 
+**A repeat over a row that made nothing repeats nothing** (seedoff, from the review of the
+whole; decisions N-127, N-129, N-131)
+
+- With a Hole switched off (Suppress), a Mirror or a pattern that stood on that Hole's own
+  Mirror or pattern cut an image of another feature of the part: the one made before the
+  Hole. The fifth by-hand session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1)
+  with Hole 1 suppressed read "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the
+  extra cut was an image of the floor's Ø5 hole. A Mirror on a reference plane did it one
+  row up; a Cut or a boss as the seed did it as a Hole did; and with a repeat switched off
+  in the middle of a chain of three, a row above it repeated the seed again. None of this
+  was in a tag: it came into this release's own candidate with its repair of Circular
+  Pattern's axis, the review of the whole found it, and the tag waited (decision N-127).
+  v0.34 builds every one of these parts as they are built now.
+- The rule is one, at any depth and by any route: a Mirror or a pattern of a feature
+  repeats what the row below it made. A row that is switched off, or left out because it
+  failed, made nothing; a repeat on a row that made nothing makes nothing, hands the part
+  on as it got it, and reads its bare name with no count. So nothing above the first
+  switched-off row of a chain repeats, as what stands on a suppressed feature is
+  suppressed with it in SolidWorks.
+- Both sides of the seam hold it, each alone: the document names to the geometry the seed
+  of each chain, and the geometry repeats under a placement only that seed's own feature.
+- Held by a table of 2,079 cells built through the document's commands
+  (`crates/model/tests/seed_off.rs`: six kinds of seed, nine routes, chains of one to three
+  repeats, each row and pair of rows switched off, six features under the seed, none of
+  the seed's own volume), each asserting the exact body against a hand figure, the rows'
+  words, and that the file reopens to the same bytes and comes back byte for byte when
+  everything is switched on again; and by the review's 47 files and the enclosure. On the
+  candidate 498 of the cells fail.
+
 **Known problems**
 
-- **Holds the tag (decisions N-125, N-127): with a Hole switched off, a repeat that stands
-  on its repeat cuts an image of another feature of the part.** Found by the reviews of
-  2026-12-05 and 2026-12-06; this release brought it (its own repair of Circular Pattern's
-  axis), and v0.34 builds these parts right, so the tag waits for the repair. With a Hole
-  suppressed, a Mirror or a Circular Pattern of its Mirror or its Pattern, or one Mirror on
-  a reference plane, repeats the feature that was made before that Hole. The fifth by-hand
-  session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1) with Hole 1 suppressed
-  reads "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the extra cut is the floor's
-  5 mm hole mirrored. Until it is repaired, suppress the repeats with the Hole.
 - **Found before the tag and not repaired in it** (each leads the next point release):
   - *A Blind cut typed to within 0.00002 mm past the far face keeps its walls to that depth*
     (kernel fault 6, kept in `vendor/csg_brep_model/tests/kernel_faults.rs`): on the
@@ -735,6 +755,9 @@ decision N-128)
     and its box reaches 0.00002 below the part; 20.00003 reads right. From 20.000005 to
     20.00001 the body is wrong in the same way and the window still writes 23120 (review
     AC). Type the far face's depth exactly, or use Through All.
+  - *After a suppressed Hole is switched on again the status does not add the repeats'
+    restored counts* ("Hole 1 enabled"), though after a Mirror is switched on it does
+    ("Mirror 1 enabled. Mirror 1: 2 of 2 holes cut"). The rows show the counts either way.
   - *Up to Next is refused on a part half a millimetre across with a pocket beside the
     cut*: "Up to Next would change the side of Extrude 1 along Line 4 beyond the first
     wall. Choose Blind or Up to Face." The cut is a good one; the check is too careful

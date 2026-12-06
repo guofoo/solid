@@ -993,7 +993,7 @@ mod tests {
         };
         let row = crate::Repeat {
             operation: crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear([30., 0., 0.]), count: 2 },
-            position: [0.; 3], rotation: [0.; 3], whole_body: false,
+            position: [0.; 3], rotation: [0.; 3], whole_body: false, seed: Some(6),
         }.solid_for(hole.tagged(crate::NodeTag::new(6, "Hole 1")), Some(7)).unwrap();
         for mut engine in [MeshEngine::for_command(), MeshEngine::new()] {
             engine.first_allowance = Duration::ZERO;
