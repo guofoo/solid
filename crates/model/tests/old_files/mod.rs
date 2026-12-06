@@ -15,6 +15,7 @@ pub fn is_old(path: &str) -> bool {
         || path == "crates/model/tests/lever_fillet/hair-across-1e-8.solid"
         // Of trim2's cells as main (v0.34.1) wrote them, the 12 whose save on this build moves a
         // pose number (by less than the tolerance, N-119); the other 276 save to their own bytes.
+        // And the fixtures of MOVING_FIXTURES.
         || moving_cell(path).is_some()
 }
 
@@ -36,8 +37,20 @@ pub const MOVING_CELLS: [(&str, f64); 12] = [
     ("LineCircle_None_tangent_free_Ordinary", 6.95266066941258e-12),
 ];
 
-/// The largest move recorded for a moving cell at `path`.
+/// Fixtures that other branches saved by a build without the settle, whose save on this build
+/// moves pose numbers (N-119), each with the largest move (mm), measured on the merge 3d73bd62.
+/// `lever-firstround` (step2): in Sketch 1 point 1 is Coincident with the fixed point 2 and was
+/// stored 3.06e-11 mm off it, and in Sketch 2 point 1 is Coincident through point 4 with the
+/// fixed point 5 and was stored 7.50e-11 mm off it; each is stored at the fixed place, and
+/// Sketch 1's points 3, 6, 7, 8 and 9 (the 80 mm distance and the tangent arcs' ends) are solved
+/// on to the floor from there: 14 numbers.
+pub const MOVING_FIXTURES: [(&str, f64); 1] = [
+    ("crates/model/tests/step_seams/lever-firstround.solid", 7.496225862269057e-11),
+];
+
+/// The largest move recorded for a moving cell or a moving fixture at `path`.
 pub fn moving_cell(path: &str) -> Option<f64> {
+    if let Some(&(_, largest)) = MOVING_FIXTURES.iter().find(|(fixture, _)| *fixture == path) { return Some(largest); }
     let name = path.strip_prefix("crates/model/tests/fixtures/opens-as-main/cells/")?.strip_suffix(".solid")?;
     MOVING_CELLS.iter().find(|(cell, _)| *cell == name).map(|&(_, largest)| largest)
 }
