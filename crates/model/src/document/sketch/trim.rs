@@ -53,6 +53,12 @@ impl Document {
 }
 
 impl Sketch {
+    /// The one curve a new end is tied to where several curves pass through the place it was
+    /// cut: the lowest id among them (round five, ruling 2). One rule, here only.
+    fn cutter(others: &[CurveId]) -> Option<CurveId> {
+        others.iter().min().copied()
+    }
+
     fn trim(&mut self, id: CurveId, at: P2, ids: &mut SketchIds) -> Result<String, String> {
         let curve = self.curve(id).ok_or("Pick a curve to trim.")?;
         if self.is_part_curve(id) {
@@ -122,6 +128,7 @@ impl Sketch {
         let mut touches: Vec<(PointId, CurveId)> = Vec::new();
         let mut boundary = Vec::new();
         let mut ties = Vec::new();
+        let mut held_on = Vec::new();
         for &k in &[lo, hi] {
             let x = crossings[k].clone();
             // The removed piece runs to the curve's own end: no new end is made there, and
@@ -152,29 +159,34 @@ impl Sketch {
                 None => (self.add_point(x.xy, ids)?, true),
             };
             boundary.push((x.t, p));
-            // Only the clicked curve changes. The new end is tied to each curve it was cut
-            // against: by being its end, else by a point on it, else (at a touch) by the Tangent
-            // at the point, which holds the point on both curves itself. An end of another
-            // curve is tied to nothing more: that would join two curves the trim did not cut.
-            for &other in &x.others {
-                let neighbor = self.curve(other).unwrap();
-                if neighbor.ends().is_some_and(|(a, b)| a == p || b == p) || !made {
-                    continue;
+            // Only the clicked curve changes. One new end, one tie (round five, ruling 2): where
+            // another curve's end stands at the cut, the shared end is the tie; else the new end
+            // is tied to the curve it was cut against, `Sketch::cutter`, by a point on it or (at
+            // a touch) by the Tangent at the point, which holds the point on both curves itself.
+            // Nothing else that passes there is tied: that would join curves the trim did not cut.
+            if made {
+                if let Some(cutter) = Self::cutter(&x.others) {
+                    if x.others.len() > 1 {
+                        held_on.push((x.others.clone(), cutter));
+                    }
+                    if x.tangent.contains(&cutter) {
+                        touches.push((p, cutter));
+                    } else {
+                        ties.push(match self.curve(cutter).unwrap() {
+                            Curve::Arc { .. } if self.is_part_curve(cutter) => Constraint::ArcContact(p, cutter),
+                            _ => Constraint::PointOn(p, cutter),
+                        });
+                    }
                 }
-                if x.tangent.contains(&other) {
-                    touches.push((p, other));
-                    continue;
-                }
-                ties.push(match neighbor {
-                    Curve::Arc { .. } if self.is_part_curve(other) => Constraint::ArcContact(p, other),
-                    _ => Constraint::PointOn(p, other),
-                });
             }
             for &other in &x.tangent {
                 if self.curve(other).and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p) {
                     touches.push((p, other));
                 }
             }
+        }
+        for (others, cutter) in &held_on {
+            let _ = write!(receipt, " Its new end where {} meet is held on {} only.", names(self, others), name(self, *cutter));
         }
         let curve = self.curve(id).unwrap();
         let mut old_points = HashSet::new();
@@ -250,9 +262,17 @@ impl Sketch {
                 Constraint::TangentAt(piece, other, p)
             };
         }
-        // A line and an arc that come to share the point named are tangent there as saved before.
+        // A Tangent at a point that this cut wrote or moved onto a piece, whose point the cut
+        // made a shared end of a line and an arc, is saved as the plain Tangent of the shared
+        // end, as files before version 45 say it (the solver reads a shared end so). Only a
+        // relation naming a piece at one of this cut's new ends: a Tangent at a point anywhere
+        // else in the sketch is the person's and stays as it is (round five, ruling 1).
+        let new_ends: HashSet<PointId> = boundary.iter().map(|b| b.1).collect();
         for i in 0..self.constraints.len() {
             if let Constraint::TangentAt(a, b, p) = self.constraints[i].1 {
+                if !(family.contains(&a) || family.contains(&b)) || !new_ends.contains(&p) {
+                    continue;
+                }
                 let ends_at = |k| self.curve(k).and_then(Curve::ends).is_some_and(|(s, e)| s == p || e == p);
                 let pair = matches!(
                     (self.curve(a), self.curve(b)),
@@ -264,7 +284,6 @@ impl Sketch {
             }
         }
         // A point tied onto a curve that it is now an end of needs no tie: the end holds it.
-        let new_ends: HashSet<PointId> = boundary.iter().map(|b| b.1).collect();
         let curves = self.curves.clone();
         self.constraints.retain(|&(k, c)| match c {
             Constraint::PointOn(p, on) | Constraint::ArcContact(p, on)
@@ -291,6 +310,20 @@ impl Sketch {
                     counts[usize::from(ring)],
                     self.ties_left(&prior, pattern)
                 ));
+            }
+        }
+        // A relation this cut wrote again with the very meaning of one it removed keeps that
+        // one's id: for the person nothing was removed (round five, finding 6).
+        let prior_ids: HashSet<ConstraintId> = prior.constraints.iter().map(|r| r.0).collect();
+        for i in 0..self.constraints.len() {
+            let (k, c) = self.constraints[i];
+            if prior_ids.contains(&k) {
+                continue;
+            }
+            let free = |o: ConstraintId| !self.constraints.iter().any(|r| r.0 == o);
+            if let Some(&(old, _)) = prior.constraints.iter().find(|&&(o, was)| was == c && free(o)) {
+                self.constraints[i].0 = old;
+                reasons.remove(&old);
             }
         }
         let live: HashSet<_> = self.constraints.iter().map(|(k, _)| *k).collect();

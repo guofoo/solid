@@ -46,7 +46,7 @@ fn trim_to_converted_edge_leaves_it_whole_and_follows_its_interior_after_resize(
         .unwrap()[0];
     let original = curve(&d, sk, source);
     let cut = line(&mut d, sk, [-24., 15.], [-24., 45.]);
-    d.sketch_trim(sk, cut, [-24., 40.]).unwrap();
+    d.trim_checked(sk, cut, [-24., 40.]).unwrap();
     let mut d = reopen(&mut d);
     assert_eq!(curve(&d, sk, source), original);
     assert_eq!(sketch(&d, sk).curves.len(), 2);
@@ -99,7 +99,7 @@ fn trim_at_converted_corner_keeps_the_source_point_even_if_drawn_endpoint_is_old
         .unwrap()[0];
     let drawn = curve(&d, sk, old).ends().unwrap().1;
     let trim = line(&mut d, sk, [30., 30.], [50., 30.]);
-    d.sketch_trim(sk, trim, [47., 30.]).unwrap();
+    d.trim_checked(sk, trim, [47., 30.]).unwrap();
     assert_eq!(curve(&d, sk, c), pin);
     assert_eq!(curve(&d, sk, branch).ends().unwrap().0, endpoint);
     // The cut ends at the source point; the drawn end that merely lies there is not joined to
@@ -294,7 +294,7 @@ fn trim_at_a_converted_circle_or_arc_keeps_the_round_and_its_contact() {
         let source = d.convert_edges(sk, &[edge], false).unwrap()[0];
         let original = curve(&d, sk, source);
         let cut = line(&mut d, sk, [0., 3.], [0., 17.]);
-        d.sketch_trim(sk, cut, [0., 15.]).unwrap();
+        d.trim_checked(sk, cut, [0., 15.]).unwrap();
         let loaded = reopen(&mut d);
         assert_eq!(curve(&loaded, sk, source), original);
         let p = curve(&loaded, sk, cut).ends().unwrap().1;
