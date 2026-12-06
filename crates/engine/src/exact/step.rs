@@ -93,11 +93,16 @@ impl Records {
     }
 }
 
-/// A root can be omitted for a failed build or for a verified approximate result.
+/// A root can be omitted for a failed build, for a verified approximate result, or because
+/// the body built would not be read back as itself.
 #[derive(Clone, Debug)]
 pub enum StepOmission {
     Failed(crate::BuildError),
     Approximate(String),
+    /// The body built, but what would be written is refused: Solid's reader would refuse it,
+    /// or read another body. Nothing of it is written. The words say why in full: a caller puts
+    /// the part's name before them, never a feature's (review AE, finding 1).
+    Refused(String),
 }
 
 impl std::fmt::Display for StepOmission {
@@ -105,6 +110,7 @@ impl std::fmt::Display for StepOmission {
         match self {
             Self::Failed(error) => error.fmt(f),
             Self::Approximate(reason) => write!(f, "approximate: {reason}"),
+            Self::Refused(words) => f.write_str(words),
         }
     }
 }
@@ -130,6 +136,26 @@ pub struct StepFile {
     rows: Vec<String>,
     solids: Vec<usize>,
     product: Option<String>,
+    /// A writer made wrong on purpose ([`StepFile::deliberately_wrong`]), for the tests of the
+    /// read-back check.
+    wrong: Option<fn(&mut [String])>,
+}
+
+/// What the read-back check found different between a body and the solids read back from its
+/// records: the count of solids, then the volume, then the area, each within 1e-6 relative (the
+/// figure the engine's own round-trip test holds the reader to). `None` when they agree.
+pub fn read_back_differs(written: (f64, f64, usize), read: (f64, f64, usize)) -> Option<String> {
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs();
+    let (volume, area, solids) = written;
+    if read.2 != solids {
+        Some(format!("{} solids where {solids} were written", read.2))
+    } else if !near(read.0, volume) {
+        Some(format!("{:.6} mm³ where the body measures {volume:.6} mm³", read.0))
+    } else if !near(read.1, area) {
+        Some(format!("{:.6} mm² of surface where the body has {area:.6} mm²", read.1))
+    } else {
+        None
+    }
 }
 
 /// The importer's "face #N" for a file numbered from 1, as numbered `base` rows later.
@@ -151,6 +177,13 @@ fn renumber_faces(words: &str, base: usize) -> String {
 }
 
 impl StepFile {
+    /// A file whose writer is wrong on purpose: `wrong` changes the records written for every
+    /// body added, before they are read back. Only for the tests of the read-back check.
+    #[doc(hidden)]
+    pub fn deliberately_wrong(wrong: fn(&mut [String])) -> Self {
+        Self { wrong: Some(wrong), ..Self::default() }
+    }
+
     /// Name the file's one product, which holds every solid added. Without a name it is "Solid".
     pub fn set_product(&mut self, name: &str) {
         self.product = Some(name.to_owned());
@@ -222,18 +255,39 @@ impl StepFile {
                 Ok((records.rows, solids, (first.rows, roots)))
             })
             .map_err(|e| StepError::Encoding(e.message))?;
+        let (mut rows, (mut alone_rows, roots)) = (rows, alone);
+        if let Some(wrong) = self.wrong {
+            wrong(&mut rows);
+            wrong(&mut alone_rows);
+        }
         // A file we write is one we can read (review of v0.34, by-hand session 8): each solid is
         // read back as the importer will read it, and one that would be refused is not written.
-        // The importer's words name the face, numbered as in the file this export writes.
-        let (alone_rows, roots) = alone;
+        // The importer's words name the face, numbered as in the file this export writes. What
+        // is read back is the body written: the same count of solids, volume and area (step2).
+        let written = roots.len();
+        let mut read = (0., 0., 0);
         for root in roots {
             let text = Self::from_source_rows(alone_rows.clone(), root).map_err(StepError::Encoding)?;
-            if let Err(e) = crate::import_step(&text).and_then(|i| if i.bodies.is_empty() { Err(i.omitted.join("; ")) } else { Ok(()) }) {
-                let words = renumber_faces(&e, base);
-                return Err(StepError::Omitted(StepOmission::Failed(crate::BuildError::new(format!(
-                    "it would not read back from STEP ({words}). Nothing of it was written"
-                )))));
+            match crate::import_step(&text).and_then(|i| if i.bodies.is_empty() { Err(i.omitted.join("; ")) } else { Ok(i) }) {
+                Ok(back) => {
+                    for (_, body) in &back.bodies {
+                        read.0 += body.volume();
+                        read.1 += body.area();
+                    }
+                    read.2 += back.bodies.len();
+                }
+                Err(e) => {
+                    let words = renumber_faces(&e, base);
+                    return Err(StepError::Omitted(StepOmission::Refused(format!(
+                        "it would not read back from STEP ({words}). Nothing of it was written"
+                    ))));
+                }
             }
+        }
+        if let Some(words) = read_back_differs((mesh.volume, mesh.area, written), read) {
+            return Err(StepError::Omitted(StepOmission::Refused(format!(
+                "it read back from STEP as another body ({words}). Nothing of it was written"
+            ))));
         }
         self.rows.extend(rows);
         self.solids.extend(solids);
@@ -241,7 +295,7 @@ impl StepFile {
     }
 
     pub(super) fn from_source_rows(rows: Vec<String>, root: usize) -> std::result::Result<String, String> {
-        let file = Self { rows, solids: vec![root], product: None };
+        let file = Self { rows, solids: vec![root], product: None, wrong: None };
         let bytes = file.finish_with_stamp("1970-01-01T00:00:00Z")?;
         String::from_utf8(bytes).map_err(|e| e.to_string())
     }

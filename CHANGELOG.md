@@ -8,6 +8,34 @@ The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-han
 (decision N-133). No new command. Each piece below was read and run on its branch by an
 engineer who did not write it before it merged (decision N-101).
 
+**A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
+
+- A file Solid writes is now read by Solid's own reader when its coordinates carry rounding
+  noise along a round face's seam. Before, a plane ring or a round face whose edge lay within
+  0.00001 mm of a cylinder's or a cone's seam was trimmed on the wrong side of the seam and
+  refused ("128 of 255 boundary edges did not survive triangulation"): the designer's lever
+  whose last Fillet failed could not be exported at all. It now writes, and reads back at the
+  window's volume (24131.42 mm3). This repairs v0.34.1's known problem "A STEP export can be
+  refused by its own read-back check". The repair is in the geometry kernel (decisions N-109,
+  N-129): an edge on the seam that its face uses twice takes both sides and the kernel picks
+  one; one its face uses once takes the side where its face lies. Held by three tables: 128
+  faces bounding a hole or ring x 4 places x 4 noises (35 refused before, 3 now), 64 sectors
+  of a cylinder or cone written and read back with noise, and the kernel's 112 cells.
+- The export's read-back now compares what it reads with the body written: the count of
+  solids, the volume and the area. A body that would read back as another is not written.
+- When the whole part is left out, the words name the part as the tree does ("Left out
+  Part 1: it would not read back from STEP (...). Nothing of it was written"), not its last
+  feature, which read as that one feature dropped. Each failed feature is named with its own
+  reason ("without Hole 1 (failed: the top of Extrude 2 is gone. ...); Cut 3 (failed: its
+  tool Extrude 5 waits for Sketch 5, which failed)"), each name once.
+- Known problems: the link and the lever with its boss changed are still refused by the
+  read-back (an edge fitted 0.000024 mm off the fillet's torus, in a file that states
+  0.00001; a kernel piece of its own); only their words change. Three faces with 0.0000001
+  mm of noise are still refused, in words (the plane with three holes at 80 mm, the lever at
+  80 and 1000 mm). A file read with that noise can be accepted with its volume right and
+  built again only approximately. An encoding error still names the part's last feature
+  ("Could not export Chamfer 1: ...").
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole

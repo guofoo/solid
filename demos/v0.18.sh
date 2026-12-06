@@ -38,7 +38,8 @@ for stem,count in [('bracket',1),('flange',1),('plate',2),('handle-and-funnel',1
     message=export(root/'samples'/(stem+'.solid'),stem)
     assert f'Exported {count} ' in message,message
     if stem=='handle-and-funnel':
-        assert 'Sweep 1: approximate:' in message and 'Loft 1: approximate:' in message,message
+        # each part left out is named as the tree names it, its reason saying which feature
+        assert 'Left out Part 1: approximate: this sweep' in message and 'Part 2: approximate: a loft' in message,message
     print(message.strip(),flush=True)
 
 def item(i,name,**data):
@@ -55,10 +56,12 @@ def save(stem,items):
     return path
 
 mixed=save('mixed',[box,seed,row,hidden])
-why='Long rack: approximate: more than 32 copies'
+# the part left out is named as the tree names it (Part 2: Tooth and its Long rack)
+why='Left out Part 2: approximate: more than 32 copies'
 message=export(mixed,'mixed')
 assert 'Exported 1 body to ' in message and why in message and 'Hidden' not in message,message
 about=save('about',[seed,row,hidden])
+why='Left out Part 1: approximate: more than 32 copies'
 # A new directory per run leaves the no-file assertion meaningful on reruns.
 import tempfile
 with tempfile.TemporaryDirectory(dir=out) as temp:
