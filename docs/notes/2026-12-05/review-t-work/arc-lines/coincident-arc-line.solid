@@ -7,7 +7,7 @@
     {
       "id": 1,
       "name": "Sketch 1",
-      "sketch": {"plane": "xy", "next_ids": [6, 3, 3], "points": [{"id": 1, "at": [9.914859125226261, 8.23914358331768e-5]}, {"id": 2, "at": [0.05740057809400607, 10.02836373484598]}, {"id": 3, "at": [-0.08509795993425774, 0.029379077080414137]}, {"id": 4, "at": [0.05740057809400607, 10.02836373484598]}, {"id": 5, "at": [-19.944562321480202, 10.313811061778889]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false, "drawing": true}, {"id": 2, "number": 1, "type": "line", "a": 4, "b": 5, "drawing": true}], "constraints": [{"id": 1, "type": "coincident", "a": 4, "b": 2}, {"id": 2, "type": "tangent", "a": 2, "b": 1}], "outlines": []},
+      "sketch": {"plane": "xy", "next_ids": [6, 3, 3], "points": [{"id": 1, "at": [9.914859125226261, 8.23914358331768e-5]}, {"id": 2, "at": [0.05740057809400607, 10.02836373484598]}, {"id": 3, "at": [-0.08509795993425774, 0.029379077080414137]}, {"id": 4, "at": [0.057400578094189886, 10.02836373485888]}, {"id": 5, "at": [-19.944562321480202, 10.313811061778889]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false, "drawing": true}, {"id": 2, "number": 1, "type": "line", "a": 4, "b": 5, "drawing": true}], "constraints": [{"id": 1, "type": "coincident", "a": 4, "b": 2}, {"id": 2, "type": "tangent", "a": 2, "b": 1}], "outlines": []},
       "position": [0.0, 0.0, 0.0],
       "rotation": [0.0, 0.0, 0.0],
       "color": [138, 160, 186],
