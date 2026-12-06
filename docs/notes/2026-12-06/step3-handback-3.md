@@ -106,3 +106,37 @@ fault, and the table with its recorded volumes.
   `ee213f8c`: 1262 passed, 0 failed, 4 ignored (totals of the logs' result lines).
 - Owed before a review can start: the app's whole crate, every demo, the volumes compared
   on the head. Then a fresh reviewer for the rest (review AH).
+
+## The engineer's second word (in hand by 15:43): the app's crate is red on one test
+
+**Can this be merged: No.** The app crate fails one test, so I stopped and did not run
+demos.sh or volumes.sh. Head: `71bf1e14`, nothing changed on the branch.
+
+**App crate:** 944 passed, 1 failed, 2 ignored, exit 101. Log: `step3/r3-app.log` in the
+scratchpad.
+- The failing test is `export::tests::a_step_export_names_what_it_left_out_and_why_one_part_or_two`
+  (app/src/export.rs:430): "2 of 16 cells differ".
+- The cells "a designer's part that does not read back" use the changed lever as a part
+  that cannot be written. The repair now writes it: "Exported 1 body" and "Exported 2
+  bodies", where the test expects "Left out Part 1 ... face #831: a boundary edge lies off
+  its surface".
+- The cell needs another part that does not read back.
+
+**The 18 edges, by the code:** the read-back (crates/engine/src/exact/import/flux.rs:337)
+refuses an edge more than the file's 1e-5 off its face. Not tried, but by the code such a
+part is left out: "Left out Part 1: it would not read back from STEP (... a boundary edge
+lies off its surface). Nothing of it was written".
+
+**Slanted boss 15, R1 and R2:** "the 1 mm [2 mm] fillet runs into a neighbouring face it
+cannot trim against (often too large for the material beside the edge: try a smaller
+size) (Fillet Merge Failure: Result Is Not A Closed Manifold Solid)".
+
+## Answered at 15:43
+
+The red test is the repair showing in the app (the case N-130 names: the whole crate of
+what a change reaches). On the same branch, one commit of the app's tests: the lever's two
+cells stay, asserting what is now true (exported whole), and fail with the measuring step
+out; "a part that does not read back" becomes one of the nine cells whose corner cut is
+still over 1e-5 mm, as a real document, with the designer's sentence word for word, which
+also tries what was only read from the code. Then the app's crate again, every demo, and
+the volumes compared on the new head.
