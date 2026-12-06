@@ -21,22 +21,34 @@ engineer who did not write it before it merged (decision N-101).
   freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
   coincident with the origin", fully constrained, with nothing added by hand. A clicked
   segment's rule is unchanged (within 2 degrees).
-- The cue says what the next act would make (N-140). With the Size field empty the next act is a
-  click: within 2 degrees of an axis the preview is drawn along it and the status says so
-  ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and the
-  status gives the angle ("Segment 18.028 mm at 3.18 degrees, 2 corners"), and the click lands
-  there with no relation, so a slope of 2 mm in 50 is drawn by two clicks. With a length typed
-  in the field the next act is Return, and the preview and the status follow the typed reach.
-  One function decides the cue and the segment for each act. Near the start, within the reach of
-  both axes, only the 2 degrees count. Alt draws where the pointer shows with no direction, and
-  the status gives the angle.
+- The cue is the segment the next act makes (N-140, N-144). With the Size field empty the next
+  act is a click: within 2 degrees of an axis the preview is drawn along it and the status says
+  so ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and
+  the status gives the angle ("Segment 18.028 mm at 3.18 degrees, 2 corners"), and the click
+  lands there with no relation, so a slope of 2 mm in 50 is drawn by two clicks. With text in
+  the field the next act is Return, and the preview and the status are the segment it makes:
+  "Segment 50 mm, horizontal, 1 corner" with the preview 50 mm long (before, the pointer's 30
+  mm), "Segment 20 mm at 45 degrees" for "20 45" (before, "horizontal" along the axis, and Return
+  made 45 degrees), "Segment 20 mm at 0 degrees" with the pointer on the start, and, with text
+  Return cannot read, Return's own words with no preview. One function makes that segment
+  (`Drawing::next_line`): the status says it, the preview draws it, Return commits it, and a
+  click keeps its relation. Near the start, within the reach of both axes, only the 2 degrees
+  count. Alt draws where the pointer shows with no direction, and the cue turns as soon as Alt
+  goes down, before Return.
 - A direction a chain would get by itself is added only if the sketch has one freedom fewer
-  with it, asked of the sketch on a copy before the chain is added (one solve with none of the
-  chain's directions and one more for each). So the closing side of a square chain whose other
-  sides carry typed lengths, a line between two ends already held on an axis, or a segment
-  between two held points 0.2 mm off level gets no Horizontal or Vertical, and nothing is said
-  of it. A line drawn on an axis keeps its Horizontal and one tie to the axis, as before. A
-  direction typed as an angle ("40 270") is kept as typed.
+  with it, asked of the sketch on a copy before the chain is added (N-145): where a segment
+  brings nothing but its join, its length and its direction (its far end is new and tied to
+  nothing, and it has no tangency or typed angle beside it), its direction cannot be redundant
+  and is kept without asking; every other is asked (one inspection with none of those and one
+  more for each). So the closing side of a square chain whose other sides carry typed lengths, a
+  line between two ends already held on an axis, a segment between two held points 0.2 mm off
+  level, or a level line leaving an arc whose shape is held, tangent to it, gets no Horizontal or
+  Vertical, and nothing is said of it. A line drawn on an axis keeps its Horizontal and one tie
+  to the axis, as before. A direction typed as an angle ("40 270") is kept as typed. A typed
+  chain asks at most two inspections at its close whatever its length (2 closed, 0 open, for 5,
+  20 and 40 segments; it was one more than its directions); a clicked chain asks one more for
+  each tangent line. Review AF's chain of 20 typed lengths in the channel's Sketch 2 (98 curves,
+  291 relations) asked 22 inspections and now asks 2.
 - A chain closed by typing its last length back to its first corner now says what was added
   ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
   counts a typed length the sketch left out as implied by the others.
@@ -47,18 +59,29 @@ engineer who did not write it before it merged (decision N-101).
   before their prompt.
 - Held by tables built through the tools: 216 chains (clicked or typed x nine directions x
   four starts x three ends), 15 square chains, 48 pointers one, two and four grid steps off at
-  four distances and two zooms, the designer's profile and review AF's run one grid step off
-  by name, cells through the window for a line between held ends and a chain between partly
-  held ends, the fallback that keeps a path's joints when a tangency conflicts, and 200 clicks
-  (the Select tool at the same place as the oracle). Each table fails with its repair taken out.
+  four distances and two zooms by the next act, 384 cells of the Size field's text (nothing, "50",
+  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the same pointers, each asserting that the
+  end made is the preview's end and that the status is the made segment's words, review AF's
+  section-3 rows by name, the designer's profile and review AF's run one grid step off by name,
+  cells through the window for a line between held ends, a chain between partly held ends and
+  Alt going down before Return, the fallback that keeps a path's joints when a tangency
+  conflicts, five cells of tangent joints, the inspections a chain's close asks, and 200 clicks
+  (the Select tool at the same place as the oracle). The chain tables run both ways, with the
+  rule and with every direction asked, and give the same relations, receipts and freedoms. Each
+  table fails with its repair taken out.
 - Known problems: a click in a relation tool on a line under a label or on an axis did not
   fail on this build in any place tried (it picks what Select picks); the designer's silent
   clicks were not made again. "The relation is redundant" for Horizontal on the 25 mm step
   is true: the closing side, the last vertical and its length already hold it. Vertical on a free horizontal line lying on the sketch's
   horizontal axis is refused ("Line 1 needs two different endpoints"), and Horizontal on one
-  on the vertical axis; the solver's. The trial runs on the window's thread: k + 1 solves of
-  the sketch for a chain with k directions (9 for the designer's profile, about 0.5 ms; 41 for
-  a chain of 40 segments, about 35 ms of CPU).
+  on the vertical axis; the solver's. The trial runs where the chain is added (the window's
+  thread, or the sketch worker in a large sketch); in the channel's Sketch 2 one inspection
+  costs about 4.9 s of CPU. On the hidden window review AF's chain now answers 21.9 s after
+  Return (150 s before; main, which tries nothing, 7.4 s by the same script), the sketch
+  answering "Solving sketch" meanwhile; making one inspection cheaper is the solver's. A click on the corner the segment starts from says "Segment 0 mm" before it, and
+  the click's own refusal after it. The closing side Return draws with the field empty takes the
+  click's rule from its ends, and the trial may leave its direction out as held by the others,
+  where the cue had said "horizontal".
 - Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
   but its receipt does not count the sizes.
 
