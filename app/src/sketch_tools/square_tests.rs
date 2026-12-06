@@ -308,53 +308,131 @@ const ZOOMS: [(f64, [[bool; 4]; 3]); 2] = [
 const OFF_STEPS: [f64; 3] = [1., 2., 4.];
 const ALONG: [f64; 4] = [10., 18., 30., 60.];
 
+/// The act that makes the next segment (N-140): a click, or Return with a length typed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Act {
+    Click,
+    Return,
+}
+
+/// A click is square within 2 degrees at any zoom, by hand: 1 mm off from 28.7 mm along, 2 mm
+/// from 57.3 mm.
+const CLICK_IN_REACH: [[bool; 4]; 3] = [[false, false, true, true], [false, false, false, true], [false; 4]];
+
+/// What a cell made: its end, and how many directions it was given.
+fn made(doc: &Document, id: ItemId) -> (P2, usize) {
+    let g = doc.sketch_geometry(id).unwrap();
+    let (_, line) = g.curves.iter().find(|(_, c)| matches!(c, solid_engine::Curve::Line { .. })).unwrap();
+    let (_, b) = line.ends().unwrap();
+    (g.points.iter().find(|(k, _)| *k == b).unwrap().1, directions(doc, id).len())
+}
+
+/// The cue (status and preview) the drawing shows for the act that comes next, and what that act
+/// then makes. `length` is typed and Returned for `Act::Return`; a click lands on the pointer.
+fn cue_and_made(reach: f64, pointer: P2, act: Act, length: f64) -> (String, P2, P2, usize) {
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let mut d = Drawing::default();
+    d.set_reach(reach, false);
+    first_click(&mut d, [0., 0.], None);
+    d.set_length_typed(act == Act::Return);
+    d.hover(pointer);
+    let status = d.status();
+    let Outline::Path { segments, .. } = &d.preview().outlines[0] else { panic!() };
+    let Segment::Line { to: shown } = segments[0] else { panic!() };
+    match act {
+        Act::Click => assert_eq!(d.click(pointer, 0.1), Effect::Preview),
+        Act::Return => assert_eq!(d.typed(&length.to_string()), Effect::Preview),
+    }
+    let effect = d.escape();
+    d.commit(&mut doc, id, effect);
+    let (end, relations) = made(&doc, id);
+    (status, shown, end, relations)
+}
+
 #[test]
-fn a_typed_segment_is_square_within_the_snaps_reach_or_two_degrees_and_the_status_says_so() {
+fn the_cue_shows_what_the_next_act_makes_within_its_reach() {
     let n = crate::fields::show_number;
     let mut cells = 0;
     let mut failures = Vec::new();
-    for (px_per_mm, in_reach) in ZOOMS {
-        let reach = 8. / px_per_mm;
-        for (s, steps) in OFF_STEPS.into_iter().enumerate() {
-            for (a, along) in ALONG.into_iter().enumerate() {
-                // Right along the horizontal, steps up; and down along the vertical, steps right.
-                for (axis, pointer, end) in [("horizontal", [along, steps], [20., 0.]), ("vertical", [steps, -along], [0., -20.])] {
-                    cells += 1;
-                    let square = in_reach[s][a];
-                    let mut doc = Document::new();
-                    let id = doc.add_sketch(Plane::Xy);
-                    let mut d = Drawing::default();
-                    d.choose(SketchTool::Line);
-                    d.set_reach(reach, false);
-                    first_click(&mut d, [0., 0.], None);
-                    d.hover(pointer);
-                    let status = d.status();
-                    let want_status = if square {
-                        format!("Segment {} mm, {axis}, 1 corner", n(along))
-                    } else {
-                        let angle = pointer[1].atan2(pointer[0]).to_degrees();
-                        format!("Segment {} mm at {} degrees, 1 corner", n(pointer[0].hypot(pointer[1])), n(angle))
-                    };
-                    assert_eq!(d.typed("20"), Effect::Preview);
-                    let to = *d.corners.last().unwrap();
-                    let effect = d.escape();
-                    d.commit(&mut doc, id, effect);
-                    let got = directions(&doc, id).len();
-                    let want_to = if square { end } else {
-                        let l = pointer[0].hypot(pointer[1]);
-                        [20. * pointer[0] / l, 20. * pointer[1] / l]
-                    };
-                    let close = (to[0] - want_to[0]).abs() < 1e-9 && (to[1] - want_to[1]).abs() < 1e-9;
-                    if status != want_status || got != usize::from(square) || !close || (square && to != end) {
-                        failures.push(format!("{px_per_mm} px/mm, {steps} off at {along} mm, {axis}: status {status:?} (want {want_status:?}), directions {got} (want {}), end {to:?} (want {want_to:?})",
-                            usize::from(square)));
+    for act in [Act::Click, Act::Return] {
+        for (px_per_mm, typed_in_reach) in ZOOMS {
+            let reach = 8. / px_per_mm;
+            for (s, steps) in OFF_STEPS.into_iter().enumerate() {
+                for (a, along) in ALONG.into_iter().enumerate() {
+                    // Right along the horizontal, steps up; and down along the vertical, steps right.
+                    for (axis, pointer, unit) in [("horizontal", [along, steps], [1., 0.]), ("vertical", [steps, -along], [0., -1.])] {
+                        cells += 1;
+                        let square = if act == Act::Click { CLICK_IN_REACH[s][a] } else { typed_in_reach[s][a] };
+                        let (status, shown, end, relations) = cue_and_made(reach, pointer, act, 20.);
+                        let distance = pointer[0].hypot(pointer[1]);
+                        let want_status = if square {
+                            format!("Segment {} mm, {axis}, 1 corner", n(along))
+                        } else {
+                            format!("Segment {} mm at {} degrees, 1 corner", n(distance), n(pointer[1].atan2(pointer[0]).to_degrees()))
+                        };
+                        // The preview's end: on the axis in reach, else at the pointer.
+                        let want_shown = if square { [unit[0] * along, unit[1] * along] } else { pointer };
+                        // What is made: a click's end where the cue showed it (the relation brings
+                        // a click within 2 degrees onto the axis); a typed length along the shown
+                        // direction.
+                        let want_end = match act {
+                            Act::Click => want_shown,
+                            Act::Return => {
+                                let l = want_shown[0].hypot(want_shown[1]);
+                                [20. * want_shown[0] / l, 20. * want_shown[1] / l]
+                            }
+                        };
+                        let near = |p: P2, q: P2| (p[0] - q[0]).abs() < 1e-6 && (p[1] - q[1]).abs() < 1e-6;
+                        if status != want_status || !near(shown, want_shown) || !near(end, want_end) || relations != usize::from(square) {
+                            failures.push(format!("{act:?} at {px_per_mm} px/mm, {steps} off at {along} mm, {axis}: status {status:?} (want {want_status:?}), shown {shown:?} (want {want_shown:?}), made {end:?} (want {want_end:?}) with {relations} directions (want {})",
+                                usize::from(square)));
+                        }
                     }
                 }
             }
         }
     }
-    assert_eq!(cells, 48);
+    assert_eq!(cells, 96);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+/// N-140's cells by name, at the designer's zoom (3.29 px/mm, a reach of 2.43 mm).
+#[test]
+fn a_pointer_5_px_off_at_100_px_is_a_slope_to_a_click_and_level_to_a_typed_length() {
+    let reach = 8. / 3.29;
+    let pointer = [100. / 3.29, 5. / 3.29];
+    let (status, _, end, relations) = cue_and_made(reach, pointer, Act::Click, 0.);
+    assert_eq!(status, "Segment 30.433 mm at 2.862 degrees, 1 corner");
+    assert_eq!((end, relations), (pointer, 0));
+    let (status, _, end, relations) = cue_and_made(reach, pointer, Act::Return, 50.);
+    assert_eq!(status, "Segment 30.395 mm, horizontal, 1 corner");
+    assert_eq!((end, relations), ([50., 0.], 1));
+}
+
+#[test]
+fn a_slope_of_2_mm_in_50_is_made_by_two_clicks_as_clicked() {
+    let (status, _, end, relations) = cue_and_made(8. / 3.29, [50., 2.], Act::Click, 0.);
+    assert_eq!(status, "Segment 50.04 mm at 2.291 degrees, 1 corner");
+    assert_eq!((end, relations), ([50., 2.], 0));
+}
+
+/// 6 px from the start at 45 degrees, a length typed: within the reach of both axes, so the
+/// pointer is too near to tell an axis by the reach; 45 degrees is not within 2 degrees of
+/// either, and the segment is made at 45 degrees, as the cue says. Just off the diagonal, the
+/// same: the angle the pointer shows.
+#[test]
+fn a_pointer_6_px_from_the_start_shows_its_angle_with_a_length_typed() {
+    let reach = 8. / 3.29;
+    let r = 6. / 3.29;
+    for (pointer, want) in [([r / 2f64.sqrt(), r / 2f64.sqrt()], "Segment 1.824 mm at 45 degrees, 1 corner"),
+                            ([1.4, 1.1], "Segment 1.78 mm at 38.157 degrees, 1 corner")] {
+        let (status, _, end, relations) = cue_and_made(reach, pointer, Act::Return, 50.);
+        assert_eq!(status, want);
+        let l = pointer[0].hypot(pointer[1]);
+        assert!((end[0] - 50. * pointer[0] / l).abs() < 1e-9 && (end[1] - 50. * pointer[1] / l).abs() < 1e-9, "{end:?}");
+        assert_eq!(relations, 0);
+    }
 }
 
 #[test]
@@ -384,6 +462,8 @@ fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
         for (degrees, length, off) in [(90., 10., 0.), (0., 30., 0.), (90., 5., 0.), (0., 40., 0.), (270., 3., 1.), (0., 25., 0.), (270., 12., 1.)] {
             let (sin, cos) = f64::to_radians(degrees).sin_cos();
             // 18 mm along the step and `off` grid steps across it, as the hand put the pointer.
+            // The length is in the Size field before Return: the cue follows the typed reach.
+            d.set_length_typed(true);
             d.hover([corner[0] + 18. * cos + off, corner[1] + 18. * sin]);
             if off > 0. { assert_eq!(d.status(), format!("Segment 18 mm, vertical, {} corners", d.corners.len())); }
             assert_eq!(d.typed(&length.to_string()), Effect::Preview);

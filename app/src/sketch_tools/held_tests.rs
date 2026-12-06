@@ -122,13 +122,45 @@ fn a_segment_between_two_partly_held_ends_off_level_keeps_its_joints_and_says_no
     assert_eq!(directions(&app, id), 2);
 }
 
-/// The cue through the window's hover: the reach the view reports reaches the status, and Alt
-/// (a free pointer) shows the angle.
+/// Text in the Size field, as typing it does: the field changes, and Return sends it.
+fn field(cx: &mut Cx, app: &mut App, text: &str, enter: bool) -> String {
+    let input = app.ui.text_input(cx, ids!(sketch_size));
+    input.set_text(cx, text);
+    let action = if enter { TextInputAction::Returned(text.into(), Default::default()) } else { TextInputAction::Changed(text.into()) };
+    let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), action));
+    app.handle_actions(cx, &actions);
+    status(cx, app)
+}
+
+fn line_end(app: &App, id: ItemId) -> P2 {
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let (_, line) = g.curves.iter().find(|(_, c)| matches!(c, solid_engine::Curve::Line { .. })).unwrap();
+    let (_, b) = line.ends().unwrap();
+    g.points.iter().find(|(k, _)| *k == b).unwrap().1
+}
+
+/// The cue through the window (N-140): with the Size field empty the next act is a click and the
+/// cue follows the click's 2 degrees; with a length typed it follows the typed reach; Alt (a free
+/// pointer) shows the angle. What is made is what the cue showed.
 #[test]
-fn the_hover_says_horizontal_within_the_views_reach_and_the_angle_with_alt() {
-    let (mut cx, mut app, _) = open(SketchTool::Line);
-    click(&mut cx, &mut app, [0., 0.]);
-    assert_eq!(hover(&mut cx, &mut app, [18., 1.], Snap::Grid), "Segment 18 mm, horizontal, 1 corner");
-    assert_eq!(hover(&mut cx, &mut app, [18., 4.], Snap::Grid), "Segment 18.439 mm at 12.529 degrees, 1 corner");
-    assert_eq!(hover(&mut cx, &mut app, [18., 1.], Snap::Free), "Segment 18.028 mm at 3.18 degrees, 1 corner");
+fn the_cue_through_the_window_follows_the_next_act() {
+    for typed in [false, true] {
+        let (mut cx, mut app, id) = open(SketchTool::Line);
+        click(&mut cx, &mut app, [0., 0.]);
+        assert_eq!(hover(&mut cx, &mut app, [18., 1.], Snap::Free), "Segment 18.028 mm at 3.18 degrees, 1 corner");
+        assert_eq!(hover(&mut cx, &mut app, [18., 4.], Snap::Grid), "Segment 18.439 mm at 12.529 degrees, 1 corner");
+        assert_eq!(hover(&mut cx, &mut app, [18., 1.], Snap::Grid), "Segment 18.028 mm at 3.18 degrees, 1 corner");
+        if typed {
+            assert_eq!(field(&mut cx, &mut app, "5", false), "Segment 18 mm, horizontal, 1 corner");
+            assert_eq!(field(&mut cx, &mut app, "50", false), "Segment 18 mm, horizontal, 1 corner");
+            assert_eq!(field(&mut cx, &mut app, "", false), "Segment 18.028 mm at 3.18 degrees, 1 corner");
+            field(&mut cx, &mut app, "50", false);
+            field(&mut cx, &mut app, "50", true);
+        } else {
+            click(&mut cx, &mut app, [18., 1.]);
+        }
+        key(&mut cx, &mut app, KeyCode::Escape);
+        assert_eq!(line_end(&app, id), if typed { [50., 0.] } else { [18., 1.] });
+        assert_eq!(directions(&app, id), usize::from(typed));
+    }
 }

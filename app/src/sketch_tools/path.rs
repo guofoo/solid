@@ -37,7 +37,7 @@ impl Drawing {
         let heading = angle.map(f64::to_radians).unwrap_or_else(|| (pointer[1] - from[1]).atan2(pointer[0] - from[0]));
         // The pointer shows the direction. Where it shows the sketch's horizontal or vertical,
         // within the snap's reach or two degrees, the segment is drawn exactly so (sketch9).
-        let square = if angle.is_none() { self.shown_square(from, pointer, free || self.pointer_free) } else { None };
+        let square = if angle.is_none() { self.square_by(from, pointer, free || self.pointer_free, true) } else { None };
         let (sin, cos) = match (angle, square) {
             (Some(0.), _) => (0., 1.),
             (Some(90.), _) => (1., 0.),

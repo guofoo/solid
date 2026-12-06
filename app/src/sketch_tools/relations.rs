@@ -18,15 +18,16 @@ pub enum Axis {
 
 /// The one rule for a segment drawn square (sketch9): from `a` towards `b`, within two degrees
 /// of the sketch's horizontal or vertical, or within `reach` (in the sketch's millimetres) of the
-/// axis through `a`, whichever is wider, along the axis `b` lies nearer to. A clicked segment has
-/// no reach (its end is where it was clicked); a typed one has the Line tool's snap reach for the
-/// pointer that shows its direction (`Drawing::shown_square`).
+/// axis through `a`, whichever is wider. A clicked segment has no reach (its end is where it was
+/// clicked); a typed one has the Line tool's snap reach for the pointer that shows its direction
+/// (`Drawing::square_by`). Within the reach of both axes, the pointer is too near the start to
+/// tell an axis from a slope by the reach, and only the two degrees count.
 pub fn square_within(a: P2, b: P2, reach: f64) -> Option<Axis> {
     let (dx, dy) = ((b[0] - a[0]).abs(), (b[1] - a[1]).abs());
     let angle = dy.atan2(dx).to_degrees();
-    if dx > dy && (angle <= 2. || dy <= reach) {
+    if dx > dy && (angle <= 2. || (dy <= reach && dx > reach)) {
         Some(Axis::Horizontal)
-    } else if dy > dx && (angle >= 88. || dx <= reach) {
+    } else if dy > dx && (angle >= 88. || (dx <= reach && dy > reach)) {
         Some(Axis::Vertical)
     } else {
         None

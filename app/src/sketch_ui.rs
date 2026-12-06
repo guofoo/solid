@@ -385,11 +385,21 @@ impl App {
         }
     }
     pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
-        let held = self.input_is_held();
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
             return;
         };
         e.drawing.hover(point);
+        self.show_drawing_cue(cx);
+    }
+    /// The status and the preview of the gesture in progress. They say what the next act would
+    /// make (N-140): with a length in the Size field that is its Return, otherwise a click.
+    pub(super) fn show_drawing_cue(&mut self, cx: &mut Cx) {
+        let held = self.input_is_held();
+        let typed = self.ui.text_input(cx, ids!(sketch_size)).text().contains(|c: char| c.is_ascii_digit());
+        let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
+            return;
+        };
+        e.drawing.set_length_typed(typed && e.drawing.takes_line_size());
         let status = e.drawing.status();
         let status = self.on_curve_status(status);
         if !held { self.status(cx, &status); }
@@ -547,7 +557,7 @@ impl App {
     }
 
     /// Start numeric entry without taking the pointer off the intended heading.
-    pub(super) fn start_line_entry(&self, cx: &mut Cx, text: &str) -> bool {
+    pub(super) fn start_line_entry(&mut self, cx: &mut Cx, text: &str) -> bool {
         if !text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '('))
             || !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())
             || !self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size())
@@ -558,6 +568,7 @@ impl App {
         input.set_text(cx, text);
         input.set_key_focus(cx);
         if let Some(mut field) = input.borrow_mut() { field.move_cursor_text_end(cx, false); }
+        self.show_drawing_cue(cx);
         true
     }
 
@@ -577,11 +588,16 @@ impl App {
             }
             let effect = e.drawing.typed_with(&text, modifiers.alt);
             e.drawing.record_return(modifiers.alt);
-            if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview) {
+            let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
+            if cleared {
                 input.set_text(cx, "");
+                e.drawing.set_length_typed(false);
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             self.drawing_effect(cx, effect);
+        } else if input.changed(actions).is_some() {
+            // The cue follows the act the field now makes next (N-140).
+            self.show_drawing_cue(cx);
         } else if input.escaped(actions) {
             e.pending_copy = None;
             input.set_text(cx, "");

@@ -66,6 +66,8 @@ pub struct Drawing {
     reach: f64,
     /// The pointer was placed free (Alt held over the sketch).
     pointer_free: bool,
+    /// The Size field holds a length, so the next act is its Return, not a click (N-140).
+    length_typed: bool,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -201,12 +203,22 @@ impl Drawing {
         self.reach = reach;
         self.pointer_free = free;
     }
-    /// The axis the pointer shows the next straight segment along (sketch9, rule 1). A Line's
-    /// segment may be typed, so the pointer only shows a direction and gets the snap's reach; a
-    /// Path's segments are clicked and keep the clicked rule. Alt shows no axis.
-    pub(crate) fn shown_square(&self, from: P2, p: P2, free: bool) -> Option<relations::Axis> {
+    /// Whether the Size field holds a length: the cue then follows its Return (N-140).
+    pub fn set_length_typed(&mut self, typed: bool) {
+        self.length_typed = typed;
+    }
+    /// The axis the next straight segment is made along from `from` towards the pointer `p`, by
+    /// the act that makes it (sketch9, rule 1; N-140): the one function for the cue and for the
+    /// segment. A click ends where it is clicked, so it is square within 2 degrees; a length typed
+    /// in a Line leaves only the direction to the pointer, which gets the snap's reach as well.
+    /// Alt makes none.
+    pub(crate) fn square_by(&self, from: P2, p: P2, free: bool, typed: bool) -> Option<relations::Axis> {
         if free { return None; }
-        relations::square_within(from, p, if self.tool == SketchTool::Line { self.reach } else { 0. })
+        relations::square_within(from, p, if typed && self.tool == SketchTool::Line { self.reach } else { 0. })
+    }
+    /// The axis the cue shows: by the act that comes next.
+    pub(crate) fn shown_square(&self, from: P2, p: P2, free: bool) -> Option<relations::Axis> {
+        self.square_by(from, p, free, self.length_typed)
     }
     /// Where the pointer shows the next straight segment's end: on the axis while it is in reach.
     fn shown_end(&self, from: P2, p: P2) -> P2 {
