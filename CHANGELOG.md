@@ -91,7 +91,7 @@ check and one more hour of the reviewer.
   of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
   Before, the outer Cut and everything that stood on it were deleted with it.
 - What Delete does is held by a table of real documents, every way one row stands on another
-  by every route to it (318 cells, 186 of them built, none failing): after each delete the part
+  by every route to it (319 cells, 186 of them built, none failing): after each delete the part
   is measured against the same part built without what went, to its volume and its place in
   the world, and every fault found in Delete this week fails it when put back. A body that
   stays after Delete is where it was: the table had read a move of 0.078 mm, which was its

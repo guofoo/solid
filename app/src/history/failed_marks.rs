@@ -12,8 +12,8 @@ const PLATE: &str = include_str!("../../../docs/notes/2026-12-03/by-hand-8/parts
 
 /// The ways the window builds the part again with nothing changed.
 #[derive(Clone, Copy, Debug)]
-enum Again { EditSketchAndFinish, EditSketchAndCancel, UndoThenRedo, SuppressAndUnsuppressAnother, SaveAndReopen }
-const AGAIN: [Again; 5] = [Again::EditSketchAndFinish, Again::EditSketchAndCancel, Again::UndoThenRedo,
+enum Again { EditSketchAndFinish, EditEdgesAndCancel, UndoThenRedo, SuppressAndUnsuppressAnother, SaveAndReopen }
+const AGAIN: [Again; 5] = [Again::EditSketchAndFinish, Again::EditEdgesAndCancel, Again::UndoThenRedo,
     Again::SuppressAndUnsuppressAnother, Again::SaveAndReopen];
 
 /// The failed rows, by kind, and words of each one's own reason.
@@ -39,10 +39,9 @@ fn settle(cx: &mut Cx, app: &mut App, what: &str) {
     let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
         app.take_built(cx);
-        app.take_independent_display(cx);
         let rows = app.s.tree_rows();
         let quiet = app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
-            && app.s.history.parts.contains_key(&root)
+            && (app.s.failures.is_empty() || app.s.history.parts.contains_key(&root))
             && !rows.iter().any(|r| r.name.contains("(checking)") || r.build_note.is_some());
         if quiet { return; }
         assert!(std::time::Instant::now() < until, "{what}: waiting for the build to settle: {:?}",
@@ -59,20 +58,20 @@ fn select(cx: &mut Cx, app: &mut App, name: &str) {
 
 fn again(cx: &mut Cx, app: &mut App, way: Again) {
     match way {
-        Again::EditSketchAndFinish | Again::EditSketchAndCancel => {
+        Again::EditSketchAndFinish => {
             select(cx, app, "Sketch 4");
             assert!(app.command(cx, Command::Sketch(SketchCommand::Edit)));
             assert!(app.s.editor.is_some(), "{way:?}: the sketch did not open");
-            if matches!(way, Again::EditSketchAndFinish) {
-                app.command(cx, Command::Sketch(SketchCommand::Finish));
-            } else {
-                let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
-                while app.s.editor.is_some() {
-                    assert!(std::time::Instant::now() < until, "Escape does not close the sketch");
-                    let key = KeyEvent { key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0. };
-                    app.handle_event(cx, &Event::KeyDown(key));
-                }
-            }
+            app.command(cx, Command::Sketch(SketchCommand::Finish));
+            assert!(app.s.editor.is_none(), "{way:?}: the sketch did not close");
+        }
+        // The failed Chamfer's edges opened for editing, and Cancel.
+        Again::EditEdgesAndCancel => {
+            select(cx, app, "Chamfer 1");
+            app.command(cx, Command::EditEdges);
+            assert!(app.s.edge_edit.is_some(), "{way:?}: Edit Edges did not open: {}", app.ui.label(cx, ids!(status)).text());
+            app.command(cx, Command::CancelEdges);
+            assert!(!app.s.edge_edit.is_some(), "{way:?}: Cancel did not close Edit Edges");
         }
         Again::UndoThenRedo => {
             app.command(cx, Command::Undo);
