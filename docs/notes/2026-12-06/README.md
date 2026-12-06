@@ -325,3 +325,25 @@ Pattern's axis on a split face; the false "redundant" Tangent; the Edges panel's
 **Mine while they run:** the interface of v0.35's one new command (an Extrude that joins
 the part it stands on), from `merge-result-survey.md`; it starts when v0.34.2's reviews
 are clean.
+
+## State at 09:06: the diagnosis of the edge called gone is back (N-135); `step2` in its second read; N-134
+
+- **`refgone`**: the read-only diagnosis came back at 09:00 (`refgone-triage.md`): one
+  rule behind the designer's three cases (the faces at an edge's ends are a condition of
+  finding it again), case 1 older than v0.34, cases 2 and 3 this batch's since
+  `fillet2`'s split-junction names; over 71 everyday edits 811 references survive, 75
+  are rightly gone and 31 are called gone while exactly one edge between the same faces
+  is there. **Decision N-135** is my rule for the repair (the ends are evidence, and
+  only where the end's face is one its feature still makes); the same engineer
+  (`a22e52ff0dbc17ed4`) builds it on the branch `refgone` in `.worktrees/fixhist`
+  (`refgone-brief.md`).
+- **`step2`** handed back on its merged head `d66ba971` (`step2-handback-4.md`, with my
+  reading: the kernel diff is the one I read, the volumes table on the merged head is 39
+  as recorded; my sentence that no repair of the tag touches `vendor/` was wrong).
+  Reviewer AE (`a666287dcf801bb80`, `.worktrees/v019` at `d66ba971`) reads the words
+  round; report `S/reviewAE/review-ae-step2-second.md`. On "Clean" it merges.
+- **Decision N-134**: the rule of v0.35's one new command (a boss joins the part it
+  meets, by the one rule a cut uses); brief drafted, `join1-brief.md`. Not started.
+- **Still out:** `exact2a` and `refreshflake2` (engineers on their runs), by-hand
+  session 11.
+- **Places:** five (`exact2a`, `refreshflake2`, `refgone`, review AE, by-hand 11).
