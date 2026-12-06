@@ -205,3 +205,60 @@ fn every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whate
     assert_eq!(named, STILL_REFUSED, "{} of {cells} cells failed:\n{}", failed.len(), words.join("\n"));
     assert!(cells >= 8 * PLACES.len() * NOISE.len(), "{cells} cells; not made: {not_made:?}");
 }
+
+/// step2, second round (rule A): a face that uses an edge along the seam once. Each row is a
+/// sector of a cylinder or a cone spanning a part of a turn from its seam (at +X) towards +Z or
+/// -Z, so that its straight edge at +X lies on the seam's low side or its high one, written by
+/// Solid's writer and read back by its reader with each noise. The reader's faces keep their
+/// surface's natural domain, which holds both places, so the binormal chooses. 64 cells; with
+/// the kernel repair out, or with the domain rule alone (the drop's trim where both places lie
+/// in the face's domain), 1 fails: the cylinder's third towards -Z with 1e-9 mm of noise.
+fn once_used_faces() -> Vec<(String, Solid, f64)> {
+    let e = |a: f64, side: f64| [a.to_radians().cos(), 0., side * a.to_radians().sin()];
+    // a cube of 100 beyond the plane through Y at `plane` degrees (side 1: from +X towards +Z)
+    let half = |plane: f64, side: f64| Solid::Placed {
+        solid: Solid::Box { size: [100.; 3] }.into(),
+        position: e(plane + 90., side).map(|c| 50. * c),
+        // about Y by b takes +Z to +X: the cube's faces then face `plane` and `plane` + 90
+        rotation: [0., -side * plane, 0.],
+    };
+    let mut rows = Vec::new();
+    for (shape, solid, full) in [
+        ("cylinder", cylinder(10., 10., 20.), std::f64::consts::PI * 100. * 20.),
+        ("cone", cylinder(10., 5., 20.), std::f64::consts::PI * 20. / 3. * 175.),
+    ] {
+        for (span_name, span) in [("a half turn", 0.5), ("a third", 1. / 3.), ("a quarter", 0.25), ("three quarters", 0.75)] {
+            for (side_name, side) in [("towards +Z", 1.), ("towards -Z", -1.)] {
+                let cut = if span <= 0.5 {
+                    vec![half(180., side), half(span * 360., side)]
+                } else {
+                    vec![placed(Solid::Box { size: [100.; 3] }, [50., 0., -50. * side])]
+                };
+                rows.push((format!("{shape} sector, {span_name}, {side_name}"), difference(solid.clone(), cut), span * full));
+            }
+        }
+    }
+    rows
+}
+
+#[test]
+fn a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding() {
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    for (row, (face, solid, volume)) in once_used_faces().into_iter().enumerate() {
+        // the sector is what it says: its volume, exact, and an edge at +X (on the seam)
+        let built = MeshEngine::new().build(&solid).unwrap();
+        let reach = built.positions.iter().map(|p| p[0]).fold(f32::MIN, f32::max);
+        assert!(built.exact && (built.volume - volume).abs() < 1e-6 * volume && (reach - 10.).abs() < 1e-3, "{face}: {} mm3, reach {reach}", built.volume);
+        for (level, (noise_name, noise)) in NOISE.iter().enumerate() {
+            cells += 1;
+            let result = cell(&face, &solid, [[0.; 3], [0.; 3]], *noise, (1000 + row * 10 + level) as u64);
+            println!("{face} | {noise_name} | {}", result.as_ref().map_or_else(|e| e.as_str(), |_| "read back"));
+            if let Err(e) = result {
+                failed.push(format!("{face} | {noise_name}: {e}"));
+            }
+        }
+    }
+    println!("{} of {cells} cells failed", failed.len());
+    assert!(failed.is_empty(), "{} of {cells} cells failed:\n{}", failed.len(), failed.join("\n"));
+}
