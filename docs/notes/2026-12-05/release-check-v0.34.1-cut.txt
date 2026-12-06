@@ -1,0 +1,11 @@
+quiet at 23:26:11, load 2.97 4.05 13.72
+gate v0.34.1-cut on bc746045 start 23:26:11, load 2.97 4.05 13.72
+demo scripts: demos: 34 passed, 0 did not (of 34) at 23:37:38
+tests rc=0 passed=2311 failed=0 ignored=8 at 00:22:53
+extra runs of v0.34: passed=4 failed=0
+solver comparison rc=0 passed=794 failed=0 at 01:00:46
+volumes: 39 bodies compared, 0 not compared, all as recorded
+volumes: needed more than the first 5 s of CPU (this run):
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16
+left running: 0
+gate v0.34.1-cut fail=0 end 01:01:41, load 3.85 3.02 2.53
