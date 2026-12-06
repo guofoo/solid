@@ -58,3 +58,25 @@ and by-hand 10, the integration and the release check's output are in that folde
   `exact2a`.
 - **The changelog** says "in work, not tagged" again, names the holder in true words, and
   has the Right-plane bullet once.
+
+## State at 01:55: by-hand 10 is in (19, 20, 13); its two wrong numbers are being checked against v0.34
+
+- **By-hand session 10** (01:03 to 01:51, on the candidate's frozen build):
+  `by-hand-10/by-hand-10.md` with 22 parts and 50 pictures. Three parts finished, about
+  40 volumes at their hand figures, every unedited save the same bytes, Undo and Redo
+  always whole, crash recovery works, every Delete bar counted right. No loss of work.
+  Marks 19/25, 20/25, 13/20 (session 9: 21, 21, 14). Its worst: a redrawn sketch line, or
+  "Delete Union 1 only", fails later sketches with "... edge is gone" while the edge is
+  on screen; a 2 mm boss fillet refused on a part drawn wholly in the app (the changelog's
+  "every size" was narrowed and the case added to the known problem); Circular Pattern
+  refuses a round face that a later feature split; a Tangent refused as redundant that is
+  not; the Edges panel's length (60.829 for 121.66); Through All writes 23119.999 for 23120.
+  It could not write `report.md` and its STEP export from the command line was refused by
+  the session's permission check twice; it did not work round either, so no STEP figures.
+- **Triage** (`triage-10-brief.md`, a fresh Claude engineer, read-only, `.worktrees/v017`,
+  due about 75 minutes after 01:55): for the Through All digit, the Edges length and the
+  false "redundant", whether v0.34 (built from the tag) has each, the first build that
+  does, and the cause. N-125 then says whether either number holds the tag beside
+  `seedoff`.
+- **Five places:** AB's second hour, `seedoff`, `exact2a`, `step2`, the triage.
+  `exact2a`'s engineer was asked to try the session's `link-r2-fails.solid` on its head.
