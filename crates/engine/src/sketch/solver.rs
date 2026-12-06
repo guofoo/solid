@@ -736,8 +736,10 @@ impl SketchGeometry {
     }
     /// Read a pre-v8 sketch with its original directed angle targets, then express
     /// shared corners as interior angles. Inconsistent seeds are repaired on the old branch.
-    pub fn solve_legacy_angles(&mut self) -> Result<(), SolveError> {
+    /// Says, as [`Self::solve_stored_repairing`] does, whether the stored pose needed repair.
+    pub fn solve_legacy_angles(&mut self) -> Result<bool, SolveError> {
         let solved = solve(self, None, Purpose::ReadDirectedAngles, Holds::default())?;
+        let repaired = !solved.kept;
         self.apply_solution(&solved);
         let offsets: HashMap<_, _> = self.constraints.iter().filter_map(|&(id, c)| match c {
             Constraint::Angle(a, b, _) => Some((id, self.corner_angle_offset(a, b)?)),
@@ -750,7 +752,7 @@ impl SketchGeometry {
                 }
             }
         }
-        Ok(())
+        Ok(repaired)
     }
 }
 

@@ -568,9 +568,8 @@ pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<(f64, 
     // A pose that met its tolerance is only settled (N-119): its numbers move by less than the
     // tolerance and that is no adjustment to tell.
     let repaired = std::cell::Cell::new(true);
-    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else {
-        g.solve_stored_repairing().map(|r| repaired.set(r))
-    })?;
+    s.solve_with(true, |g| if legacy_angles { g.solve_legacy_angles() } else { g.solve_stored_repairing() }
+        .map(|r| repaired.set(r)))?;
     let moved = points != s.points || curves != s.curves;
     if !repaired.get() { return Ok((0., moved)); }
 
@@ -583,7 +582,9 @@ pub(super) fn solve_stored(s: &mut Sketch, legacy_angles: bool) -> Result<(f64, 
         (Curve::Circle { radius: a, .. }, Curve::Circle { radius: b, .. }) => Some((a - b).abs()),
         _ => None,
     }).fold(0., f64::max);
-    Ok((point_motion + radius_change, moved))
+    // A movement within the tolerance is not one a person is told about (N-119).
+    let movement = point_motion + radius_change;
+    Ok((if movement > solid_engine::SMALLEST_LENGTH { movement } else { 0. }, moved))
 }
 
 pub(super) fn note_adjustment(notes: &mut Vec<String>, name: &str, movement: f64) {
