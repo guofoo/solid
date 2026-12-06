@@ -176,7 +176,10 @@ fn the_typed_knob_has_four_drivers_and_its_third_length_resizes_the_outline() {
         for size in ["12.5 0", "6 90", "7.5 0", "18 90", "20 180", "24 270"] {
             closing = drawing.typed(size);
         }
-        assert!(drawing.commit(&mut document, sketch, closing).starts_with("Closed outline"));
+        // Closed by typing, the receipt counts what was added (sketch9): the six typed
+        // directions, and four of the six lengths (the last two follow from the others).
+        assert_eq!(drawing.commit(&mut document, sketch, closing),
+            "Outline added: 3 horizontal, 3 vertical, 4 length dimension, 1 coincident with the origin");
         let geometry = document.sketch_geometry(sketch).unwrap();
         assert_eq!(document.sketch_state(sketch).unwrap().freedom, usize::from(extra_freedom) * 2);
         let lengths: Vec<_> = geometry.constraints.iter().filter_map(|&(id, relation)| match relation {

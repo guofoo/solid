@@ -11,44 +11,54 @@ engineer who did not write it before it merged (decision N-101).
 **Lines drawn square stay square, typed or clicked, and a Dimension click on nothing says so** (sketch9)
 
 - A Line segment drawn by a typed length now goes where the pointer shows, and where the pointer
-  shows the sketch's horizontal or vertical (within 2 degrees, the rule a clicked segment has
-  always had) it is drawn exactly along it and gets the same Horizontal or Vertical a clicked
-  segment gets. Before, a typed segment got no direction at all (only its length): the
-  designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
+  shows the sketch's horizontal or vertical it is drawn exactly along it and gets the same
+  Horizontal or Vertical a clicked segment gets. "Shows" is within the Line tool's snap reach of
+  the axis through the segment's start (the 8 pixels the view snaps to a point within, 2.4 mm at
+  the zoom a sketch opens at) or within 2 degrees of it, whichever is wider, so a hand one grid
+  step off near a corner still draws square. Before, a typed segment got no direction at all:
+  the designer's stepped shaft typed as 10, 30, 5, 40, 3, 25, 12 and Return opened with "Outline
   added: 1 horizontal, 7 length dimension, 1 coincident with the origin" and 6 degrees of
   freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
-  coincident with the origin", fully constrained, with nothing added by hand. Alt held on the
-  Return of a typed length draws it where the pointer shows with no direction, as an Alt click.
-- A chain is not given a direction it already holds: the closing side of a square chain whose
-  other sides carry typed lengths, or a segment drawn between two points already held, gets no
-  Horizontal or Vertical and nothing is said of it. Before, such a segment could open the
-  sketch with a redundant relation, or (between two fixed points 0.2 mm off level) add the
-  outline "with snapped joints, without automatic directions or tangencies" and a reason; now
-  the joints and the other relations are kept and the conflict is not made. A direction typed
-  as an angle ("40 270") is kept as typed, as before.
+  coincident with the origin", fully constrained, with nothing added by hand. A clicked
+  segment's rule is unchanged (within 2 degrees).
+- The cue: while a Line or Path segment is in reach of an axis its preview is drawn along the
+  axis and the status says so ("Segment 18 mm, horizontal, 2 corners"); out of reach the preview
+  follows the pointer and the status gives the angle ("Segment 18.439 mm at 12.529 degrees, 2
+  corners"), as a typed length and angle would read. Alt, held over the sketch or on the Return
+  of a typed length, draws where the pointer shows with no direction, and the status gives the
+  angle.
+- A direction a chain would get by itself is added only if the sketch has one freedom fewer
+  with it, asked of the sketch on a copy before the chain is added (one solve with none of the
+  chain's directions and one more for each). So the closing side of a square chain whose other
+  sides carry typed lengths, a line between two ends already held on an axis, or a segment
+  between two held points 0.2 mm off level gets no Horizontal or Vertical, and nothing is said
+  of it. A line drawn on an axis keeps its Horizontal and one tie to the axis, as before. A
+  direction typed as an angle ("40 270") is kept as typed.
+- A chain closed by typing its last length back to its first corner now says what was added
+  ("Outline added: ..."), as Return and a click on the first corner do, and a receipt no longer
+  counts a typed length the sketch left out as implied by the others.
 - Dimension, clicked on nothing it can measure, now says so: "Nothing to dimension here.
   Dimension: click a round curve for size, ..." (or, with a point already picked, "... click
   another point, a line or a support edge"). Before, it showed its first prompt again, as if
   the click had not arrived. The relation tools already said "No sketch curve or point here"
   before their prompt.
 - Held by tables built through the tools: 216 chains (clicked or typed x nine directions x
-  four starts x three ends; 72 fail with the typed rule taken out), 15 square chains (9 fail
-  with either rule taken out), the designer's profile by name (area 1200), and 200 clicks (ten
-  tools x five things over the line x four places, the Select tool at the same place as the
-  oracle; 5 fail with the Dimension sentence taken out).
+  four starts x three ends), 15 square chains, 48 pointers one, two and four grid steps off at
+  four distances and two zooms, the designer's profile and review AF's run one grid step off
+  by name, cells through the window for a line between held ends and a chain between partly
+  held ends, the fallback that keeps a path's joints when a tangency conflicts, and 200 clicks
+  (the Select tool at the same place as the oracle). Each table fails with its repair taken out.
 - Known problems: a click in a relation tool on a line under a label or on an axis did not
   fail on this build in any place tried (it picks what Select picks); the designer's silent
   clicks were not made again. "The relation is redundant" for Horizontal on the 25 mm step
-  is true: the closing side, the last vertical and its length already hold it. A chain closed
-  by typing its last length back to the first corner still reads only "Closed outline", not
-  the count; a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two
-  sizes but its receipt does not count the sizes. After an oblique typed segment its corner is
-  off the 1 mm grid and the pointer is on it, so a pointer near the axis but close to the corner
-  can be more than 2 degrees off and give no relation (a click there does the same). Vertical
-  on a free horizontal line lying on the sketch's horizontal axis is refused ("Line 1 needs two
-  different endpoints"), and Horizontal on one on the vertical axis; the solver's. A direction is left out where the chain itself, the origin or a fully held point
-  holds it; a segment between two points held only partly by other geometry can still get a
-  redundant direction.
+  is true: the closing side, the last vertical and its length already hold it. In a Line's
+  segment between the snap's reach and 2 degrees, a click (not a typed length) ends where it
+  is clicked with no relation, although the preview and the status showed the axis. A
+  Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes, but its
+  receipt does not count the sizes. Vertical on a free horizontal line lying on the sketch's
+  horizontal axis is refused ("Line 1 needs two different endpoints"), and Horizontal on one
+  on the vertical axis; the solver's. The trial runs on the window's thread: k + 1 solves of
+  the sketch for a chain with k directions.
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 

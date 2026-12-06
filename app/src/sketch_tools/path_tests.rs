@@ -163,15 +163,53 @@ fn a_level_inference_between_two_fixed_ends_is_left_out_and_the_path_keeps_both_
     );
     let done = d.close();
     let message = d.commit(&mut doc, id, done);
-    // Both ends are held, so the segment's direction is held too: no Horizontal is offered, none
-    // conflicts, and the joints are kept without a word about it (sketch9, rule 2). Before, the
+    // Both ends are held 0.2 mm off level: the sketch refuses the Horizontal on trial, so it is
+    // not added and nothing is said of it; the joints are kept (sketch9, rule 2). Before, the
     // Horizontal conflicted and the path was added "without automatic directions".
     assert_eq!(message, "Path added: 2 coincident");
     assert!(!doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| matches!(c, Constraint::Horizontal(_))));
-    assert!(doc.sketch_state(id).unwrap().redundant.is_empty());
     assert_eq!(doc.sketch_paths(id), [vec![1, 3, 2]]);
     assert!(doc.undo());
     assert_eq!(doc.sketch_geometry(id), before);
+}
+
+/// The fallback that keeps the snapped joints (review AF, finding B): a conflict that is not a
+/// direction's, here an arc tangent at both ends to lines between four fixed points, refuses the
+/// chain's relations even with no direction; the path is added with its four joints and without
+/// its directions and tangencies, and says so.
+#[test]
+fn a_tangency_that_conflicts_between_fixed_ends_keeps_the_path_on_its_four_joints() {
+    let (mut doc, id, mut d) = setup();
+    // Four fixed ends, each the end of a short line going off square: A (0, 0), P (10, 0),
+    // Q (20, 0.5) and B (30, 0.5).
+    for (at, off) in [([0., 0.], [0., -5.]), ([10., 0.], [10., -5.]), ([20., 0.5], [20., 5.5]), ([30., 0.5], [30., 5.5])] {
+        doc.sketch_add_path(id, off, &[Segment::Line { to: at }], &[]).unwrap();
+    }
+    let g = doc.sketch_geometry(id).unwrap();
+    let ends: Vec<u32> = [[0., 0.], [10., 0.], [20., 0.5], [30., 0.5]].iter()
+        .map(|at| g.points.iter().find(|(_, p)| p == at).unwrap().0).collect();
+    for &p in &ends { doc.sketch_constrain(id, Constraint::Fix(p)).unwrap(); }
+    let curves = g.curves.len();
+    let at = |p: P2, k: usize| (p, Placement { point: Some(ends[k]), free: false });
+    let (p, placement) = at([0., 0.], 0);
+    assert_eq!(d.place(p, 0.1, placement), Effect::Preview);
+    let (p, placement) = at([10., 0.], 1);
+    assert_eq!(d.place(p, 0.1, placement), Effect::Preview);
+    d.arc();
+    let (p, placement) = at([20., 0.5], 2);
+    assert_eq!(d.place(p, 0.1, placement), Effect::Preview);
+    // Through a point near the chord's middle: both ends turn under 5 degrees from the lines.
+    assert_eq!(d.click([15., 0.26], 0.1), Effect::Preview);
+    let (p, placement) = at([30., 0.5], 3);
+    assert_eq!(d.place(p, 0.1, placement), Effect::Preview);
+    let done = d.close();
+    let message = d.commit(&mut doc, id, done);
+    assert!(message.starts_with("Path added with snapped joints, without automatic directions or tangencies: "), "{message}");
+    let g = doc.sketch_geometry(id).unwrap();
+    // Three new curves, joined end to end on the four fixed points and on no new point.
+    let new: Vec<_> = g.curves[curves..].iter().map(|(_, c)| c.ends().unwrap()).collect();
+    assert_eq!(new, [(ends[0], ends[1]), (ends[1], ends[2]), (ends[2], ends[3])], "{message}");
+    assert!(!g.constraints.iter().any(|(_, c)| matches!(c, Constraint::Horizontal(_) | Constraint::Tangent(..))), "{message}");
 }
 
 #[test]
@@ -234,7 +272,7 @@ fn line_and_path_report_the_length_from_the_last_corner_to_the_pointer() {
         d.click([1., 2.], 0.1);
         d.click([11., 2.], 0.1);
         d.hover([14., 6.]);
-        assert_eq!(d.status(), "Segment 5 mm, 2 corners");
+        assert_eq!(d.status(), "Segment 5 mm at 53.13 degrees, 2 corners");
     }
 }
 

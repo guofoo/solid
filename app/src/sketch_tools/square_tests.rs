@@ -3,7 +3,9 @@
 //! (rule 2). The tables are generated from the lists that define the class: the way a segment is
 //! drawn, its direction, where the chain starts and how it ends. Each cell is built through the
 //! tool as the window drives it and asserts on the sketch that was built: the relations on the
-//! drawn segment, the receipt word for word, the degrees of freedom left, an empty redundant list.
+//! drawn segment, the receipt word for word, and the degrees of freedom the cell's shape must
+//! have (counted by hand from what holds it), which a redundant direction would leave one too
+//! many. The sketch's redundant list is not asserted: it does not list a redundant direction.
 use super::*;
 use solid_engine::{Constraint, Plane};
 use solid_model::{Document, ItemId};
@@ -105,21 +107,27 @@ fn finish(d: &mut Drawing, end: End, start: P2, existing: Option<u32>) -> Effect
     }
 }
 
-/// What a cell built: (receipt, the direction relations on the drawn segments, freedom, redundant).
+/// What a cell built: the receipt, the direction relations on the drawn segments, the freedom
+/// left and the freedom before.
 struct Built {
     receipt: String,
     relations: Vec<Constraint>,
     freedom: usize,
     before: usize,
-    redundant: Vec<u32>,
     first_curve: u32,
 }
 
 fn build(start: Start, draw: impl FnOnce(&mut Drawing, P2, Option<u32>) -> Effect) -> Built {
+    build_at(start, 0., draw)
+}
+
+/// The same, with the Line tool's snap reach at the pointer (millimetres).
+fn build_at(start: Start, reach: f64, draw: impl FnOnce(&mut Drawing, P2, Option<u32>) -> Effect) -> Built {
     let (mut doc, id, at, existing) = sketch(start);
     let before = doc.sketch_state(id).unwrap().freedom;
     let curves = doc.sketch_geometry(id).unwrap().curves.len();
     let mut d = Drawing::default();
+    d.set_reach(reach, false);
     first_click(&mut d, at, existing);
     let effect = draw(&mut d, at, existing);
     let receipt = d.commit(&mut doc, id, effect);
@@ -130,7 +138,6 @@ fn build(start: Start, draw: impl FnOnce(&mut Drawing, P2, Option<u32>) -> Effec
         relations: directions(&doc, id),
         freedom: state.freedom,
         before,
-        redundant: state.redundant.clone(),
         first_curve: doc.sketch_geometry(id).unwrap().curves[curves].0,
     }
 }
@@ -171,9 +178,9 @@ fn a_segment_drawn_square_gets_its_direction_by_one_rule_clicked_or_typed() {
                         None => vec![],
                     };
                     let cell = format!("{way:?}, {degrees} degrees, from {start:?}, {end:?}");
-                    if built.receipt != receipt || built.relations != expected_relations || built.freedom != freedom || !built.redundant.is_empty() {
-                        failures.push(format!("{cell}: receipt {:?} (want {receipt:?}), relations {:?} (want {expected_relations:?}), freedom {} (want {freedom}), redundant {:?}",
-                            built.receipt, built.relations, built.freedom, built.redundant));
+                    if built.receipt != receipt || built.relations != expected_relations || built.freedom != freedom {
+                        failures.push(format!("{cell}: receipt {:?} (want {receipt:?}), relations {:?} (want {expected_relations:?}), freedom {} (want {freedom})",
+                            built.receipt, built.relations, built.freedom));
                     }
                 }
             }
@@ -213,13 +220,18 @@ fn a_square_chain_is_never_given_a_direction_it_already_holds() {
                 let (h, v, lengths) = if way == Way::Typed { (2, 1, 3) } else { (2, 2, 0) };
                 let list = words(&[(h, "horizontal"), (v, "vertical"), (usize::from(shared), "coincident"),
                     (lengths, "length dimension"), (origin, "coincident with the origin")]);
-                let receipt = if end == End::TypedBack { "Closed outline".to_owned() } else { format!("Outline added: {list}") };
-                let freedom = built.before + 2 * (4 - usize::from(shared)) - (h + v + lengths + 2 * origin);
+                let receipt = format!("Outline added: {list}");
+                // The shape's freedom by hand: a 20 x 10 rectangle held whole by its three typed
+                // sides and square, so it adds only what its first corner adds (2 at a free
+                // point; none at the origin, or at a line's end already counted before);
+                // clicked, its two sizes are free too.
+                let place = if start == Start::Free { 2 } else { 0 };
+                let freedom = built.before + place + if way == Way::Typed { 0 } else { 2 };
                 let counted = (built.relations.iter().filter(|c| matches!(c, Constraint::Horizontal(_))).count(),
                     built.relations.iter().filter(|c| matches!(c, Constraint::Vertical(_))).count());
-                if built.receipt != receipt || counted != (h, v) || built.freedom != freedom || !built.redundant.is_empty() {
-                    failures.push(format!("{way:?} from {start:?}, {end:?}: receipt {:?} (want {receipt:?}), H/V {counted:?} (want {:?}), freedom {} (want {freedom}), redundant {:?}",
-                        built.receipt, (h, v), built.freedom, built.redundant));
+                if built.receipt != receipt || counted != (h, v) || built.freedom != freedom {
+                    failures.push(format!("{way:?} from {start:?}, {end:?}: receipt {:?} (want {receipt:?}), H/V {counted:?} (want {:?}), freedom {} (want {freedom})",
+                        built.receipt, (h, v), built.freedom));
                 }
             }
         }
@@ -242,7 +254,6 @@ fn the_designers_stepped_profile_typed_square_ends_fully_constrained() {
     });
     assert_eq!(built.receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
     assert_eq!(built.freedom, 0);
-    assert!(built.redundant.is_empty());
     // The closing side along the axis is held by the steps and gets nothing.
     assert_eq!(built.relations.len(), 7);
 }
@@ -283,4 +294,105 @@ fn alt_on_a_typed_length_draws_where_the_pointer_shows_with_no_direction() {
         assert_eq!(directions(&doc, id).len(), usize::from(!free));
         if free { assert!(to[1] > 0.3, "{to:?}") } else { assert_eq!(to, [20., 0.]) }
     }
+}
+
+/// Round 2, the reach of a typed segment: the pointer one, two and four grid steps off the axis
+/// at 10, 18, 30 and 60 mm from the corner, at two zooms. By hand: in reach where the pointer is
+/// within the snap's 8 px of the axis or within 2 degrees of it, whichever is wider.
+const ZOOMS: [(f64, [[bool; 4]; 3]); 2] = [
+    // 3.29 px/mm, the designer's window: 8 px is 2.43 mm, wider than 2 degrees up to 60 mm.
+    (3.29, [[true; 4], [true; 4], [false; 4]]),
+    // 10 px/mm: 8 px is 0.8 mm; 1 mm is within 2 degrees from 28.7 mm, 2 mm from 57.3 mm.
+    (10., [[false, false, true, true], [false, false, false, true], [false; 4]]),
+];
+const OFF_STEPS: [f64; 3] = [1., 2., 4.];
+const ALONG: [f64; 4] = [10., 18., 30., 60.];
+
+#[test]
+fn a_typed_segment_is_square_within_the_snaps_reach_or_two_degrees_and_the_status_says_so() {
+    let n = crate::fields::show_number;
+    let mut cells = 0;
+    let mut failures = Vec::new();
+    for (px_per_mm, in_reach) in ZOOMS {
+        let reach = 8. / px_per_mm;
+        for (s, steps) in OFF_STEPS.into_iter().enumerate() {
+            for (a, along) in ALONG.into_iter().enumerate() {
+                // Right along the horizontal, steps up; and down along the vertical, steps right.
+                for (axis, pointer, end) in [("horizontal", [along, steps], [20., 0.]), ("vertical", [steps, -along], [0., -20.])] {
+                    cells += 1;
+                    let square = in_reach[s][a];
+                    let mut doc = Document::new();
+                    let id = doc.add_sketch(Plane::Xy);
+                    let mut d = Drawing::default();
+                    d.choose(SketchTool::Line);
+                    d.set_reach(reach, false);
+                    first_click(&mut d, [0., 0.], None);
+                    d.hover(pointer);
+                    let status = d.status();
+                    let want_status = if square {
+                        format!("Segment {} mm, {axis}, 1 corner", n(along))
+                    } else {
+                        let angle = pointer[1].atan2(pointer[0]).to_degrees();
+                        format!("Segment {} mm at {} degrees, 1 corner", n(pointer[0].hypot(pointer[1])), n(angle))
+                    };
+                    assert_eq!(d.typed("20"), Effect::Preview);
+                    let to = *d.corners.last().unwrap();
+                    let effect = d.escape();
+                    d.commit(&mut doc, id, effect);
+                    let got = directions(&doc, id).len();
+                    let want_to = if square { end } else {
+                        let l = pointer[0].hypot(pointer[1]);
+                        [20. * pointer[0] / l, 20. * pointer[1] / l]
+                    };
+                    let close = (to[0] - want_to[0]).abs() < 1e-9 && (to[1] - want_to[1]).abs() < 1e-9;
+                    if status != want_status || got != usize::from(square) || !close || (square && to != end) {
+                        failures.push(format!("{px_per_mm} px/mm, {steps} off at {along} mm, {axis}: status {status:?} (want {want_status:?}), directions {got} (want {}), end {to:?} (want {want_to:?})",
+                            usize::from(square)));
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cells, 48);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
+}
+
+#[test]
+fn alt_shows_the_angle_and_draws_free_even_in_reach() {
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let mut d = Drawing::default();
+    d.choose(SketchTool::Line);
+    d.set_reach(8. / 3.29, true);
+    first_click(&mut d, [0., 0.], None);
+    d.hover([18., 1.]);
+    assert_eq!(d.status(), "Segment 18.028 mm at 3.18 degrees, 1 corner");
+    assert_eq!(d.typed("20"), Effect::Preview);
+    let effect = d.escape();
+    d.commit(&mut doc, id, effect);
+    assert!(directions(&doc, id).is_empty());
+}
+
+/// Review AF's run of the designer's steps: the screen scale 1.4 % off put the pointer one grid
+/// step off the vertical at the ends of the 3 and 12 mm steps (status "Segment 18.028 mm"
+/// before each Return). It gave 1 degree of freedom and an area of 1200.003; at the designer's
+/// zoom (3.29 px/mm, a reach of 2.43 mm) it is now square and held.
+#[test]
+fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
+    let built = build_at(Start::Origin, 8. / 3.29, |d, at, _| {
+        let mut corner = at;
+        for (degrees, length, off) in [(90., 10., 0.), (0., 30., 0.), (90., 5., 0.), (0., 40., 0.), (270., 3., 1.), (0., 25., 0.), (270., 12., 1.)] {
+            let (sin, cos) = f64::to_radians(degrees).sin_cos();
+            // 18 mm along the step and `off` grid steps across it, as the hand put the pointer.
+            d.hover([corner[0] + 18. * cos + off, corner[1] + 18. * sin]);
+            if off > 0. { assert_eq!(d.status(), format!("Segment 18 mm, vertical, {} corners", d.corners.len())); }
+            assert_eq!(d.typed(&length.to_string()), Effect::Preview);
+            corner = *d.corners.last().unwrap();
+        }
+        assert_eq!(d.corners, [[0., 0.], [0., 10.], [30., 10.], [30., 15.], [70., 15.], [70., 12.], [95., 12.], [95., 0.]]);
+        d.hover([corner[0] - 6., corner[1]]);
+        d.close()
+    });
+    assert_eq!(built.receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
+    assert_eq!(built.freedom, 0);
 }

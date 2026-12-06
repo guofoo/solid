@@ -61,6 +61,11 @@ pub struct Drawing {
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
+    /// The Line tool's snap reach at the pointer, in the sketch's millimetres: the 8 pixels the
+    /// view snaps to a point within (`SNAP_RADIUS`), reported with each hover.
+    reach: f64,
+    /// The pointer was placed free (Alt held over the sketch).
+    pointer_free: bool,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -190,6 +195,26 @@ impl Drawing {
     }
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
+    }
+    /// The snap reach the view reports at the pointer, and whether the pointer is free (Alt).
+    pub fn set_reach(&mut self, reach: f64, free: bool) {
+        self.reach = reach;
+        self.pointer_free = free;
+    }
+    /// The axis the pointer shows the next straight segment along (sketch9, rule 1). A Line's
+    /// segment may be typed, so the pointer only shows a direction and gets the snap's reach; a
+    /// Path's segments are clicked and keep the clicked rule. Alt shows no axis.
+    pub(crate) fn shown_square(&self, from: P2, p: P2, free: bool) -> Option<relations::Axis> {
+        if free { return None; }
+        relations::square_within(from, p, if self.tool == SketchTool::Line { self.reach } else { 0. })
+    }
+    /// Where the pointer shows the next straight segment's end: on the axis while it is in reach.
+    fn shown_end(&self, from: P2, p: P2) -> P2 {
+        match self.shown_square(from, p, self.pointer_free) {
+            Some(relations::Axis::Horizontal) => [p[0], from[1]],
+            Some(relations::Axis::Vertical) => [from[0], p[1]],
+            None => p,
+        }
     }
     pub(super) fn recoverable_path(&self) -> Option<(P2, &[Segment])> {
         if !matches!(self.tool, SketchTool::Path | SketchTool::Line) || self.segments.is_empty() { return None; }
@@ -384,8 +409,18 @@ impl Drawing {
             SketchTool::Line | SketchTool::Path => {
                 let count = self.corners.len();
                 let noun = if count == 1 { "corner" } else { "corners" };
-                let length = n(distance(*self.corners.last().unwrap(), p));
-                format!("Segment {length} mm, {count} {noun}")
+                let from = *self.corners.last().unwrap();
+                let to = self.shown_end(from, p);
+                let length = n(distance(from, to));
+                match self.shown_square(from, p, self.pointer_free) {
+                    Some(relations::Axis::Horizontal) => format!("Segment {length} mm, horizontal, {count} {noun}"),
+                    Some(relations::Axis::Vertical) => format!("Segment {length} mm, vertical, {count} {noun}"),
+                    None if to == from => format!("Segment 0 mm, {count} {noun}"),
+                    None => {
+                        let angle = (to[1] - from[1]).atan2(to[0] - from[0]).to_degrees();
+                        format!("Segment {length} mm at {} degrees, {count} {noun}", n(angle))
+                    }
+                }
             }
             SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
             SketchTool::Slot => match self.corners.get(1) {
@@ -401,7 +436,7 @@ impl Drawing {
             if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
                 let next = match self.arc_stage {
                     ArcStage::Through(to) => Segment::Arc { through: p, to },
-                    _ => Segment::Line { to: p },
+                    _ => Segment::Line { to: self.shown_end(*self.corners.last().unwrap(), p) },
                 };
                 for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain([&next])) {
                     preview_segment(&mut profile, from, segment);
@@ -571,7 +606,7 @@ mod tests {
             d.backspace();
             d.click([5., 5.], 1.);
             d.hover([8., 9.]);
-            assert_eq!(d.status(), "Segment 5 mm, 3 corners");
+            assert_eq!(d.status(), "Segment 5 mm at 53.13 degrees, 3 corners");
             let e = if by_click { d.click([0., 0.], 1.) } else { d.close() };
             assert_eq!(
                 e,
@@ -842,6 +877,8 @@ mod habit_tests;
 mod demo_tests;
 #[cfg(test)]
 mod square_tests;
+#[cfg(test)]
+mod held_tests;
 
 #[cfg(test)]
 mod key_order_tests {

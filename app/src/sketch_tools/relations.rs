@@ -1,6 +1,5 @@
 use super::*;
 use solid_model::{Document, DrawRelation, ItemId, LooseCurve, SketchPoint};
-use solid_engine::PointId;
 
 #[derive(Default, Clone, Copy)]
 pub struct Placement {
@@ -17,20 +16,26 @@ pub enum Axis {
     Vertical,
 }
 
-/// The one rule for a segment drawn square (sketch9): from `a` towards `b` within two degrees of
-/// the sketch's horizontal or vertical. A clicked segment is held to it by its two ends, a typed
-/// one by its start and the pointer; both then get the same relation.
-pub fn square(a: P2, b: P2) -> Option<Axis> {
-    let angle = (b[1] - a[1]).abs().atan2((b[0] - a[0]).abs()).to_degrees();
-    if a == b {
-        None
-    } else if angle <= 2. {
+/// The one rule for a segment drawn square (sketch9): from `a` towards `b`, within two degrees
+/// of the sketch's horizontal or vertical, or within `reach` (in the sketch's millimetres) of the
+/// axis through `a`, whichever is wider, along the axis `b` lies nearer to. A clicked segment has
+/// no reach (its end is where it was clicked); a typed one has the Line tool's snap reach for the
+/// pointer that shows its direction (`Drawing::shown_square`).
+pub fn square_within(a: P2, b: P2, reach: f64) -> Option<Axis> {
+    let (dx, dy) = ((b[0] - a[0]).abs(), (b[1] - a[1]).abs());
+    let angle = dy.atan2(dx).to_degrees();
+    if dx > dy && (angle <= 2. || dy <= reach) {
         Some(Axis::Horizontal)
-    } else if angle >= 88. {
+    } else if dy > dx && (angle >= 88. || dx <= reach) {
         Some(Axis::Vertical)
     } else {
         None
     }
+}
+
+/// A clicked segment's rule: [`square_within`] with no reach.
+pub fn square(a: P2, b: P2) -> Option<Axis> {
+    square_within(a, b, 0.)
 }
 
 fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
@@ -40,27 +45,10 @@ fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
     })
 }
 
-/// Which corners of a chain have a determined difference along one axis of the sketch:
-/// corners joined by a relation that fixes it, and corners held where they are (the origin, a
-/// point the sketch already holds), all joined to the last entry.
-struct Links(Vec<usize>);
-
-impl Links {
-    fn new(n: usize) -> Self { Self((0..n).collect()) }
-    fn root(&mut self, mut k: usize) -> usize {
-        while self.0[k] != k { self.0[k] = self.0[self.0[k]]; k = self.0[k]; }
-        k
-    }
-    fn join(&mut self, a: usize, b: usize) { let (a, b) = (self.root(a), self.root(b)); self.0[a] = b; }
-    fn linked(&mut self, a: usize, b: usize) -> bool { self.root(a) == self.root(b) }
-}
-
-/// The shape of a chain, for leaving out a direction the chain already holds.
+/// A chain, whose directions are asked of the sketch before they are added (rule 2).
 struct Chain {
-    segments: usize,
-    closed: bool,
-    /// Segments whose direction was typed as an angle: kept as typed (the document then leaves
-    /// out a length it implies).
+    /// Segments whose direction was typed as an angle: kept as typed, not asked (the document
+    /// then leaves out a length it implies).
     typed: Vec<usize>,
 }
 
@@ -102,47 +90,39 @@ struct Relations {
 }
 
 impl Relations {
-    /// Rule 2 of sketch9: a Horizontal or Vertical a chain would get by itself is not added where
-    /// the chain already holds that direction (its closing segment, or a segment between two held
-    /// points), so a profile drawn square never opens with a redundant relation. `held` says
-    /// whether an existing point is held where it is.
-    fn leave_out_held(&mut self, held: impl Fn(PointId) -> bool) {
+    /// Rule 2 of sketch9: a Horizontal or Vertical a chain would get by itself is added only if
+    /// the sketch has one freedom fewer with it, so a chain is never given a direction it already
+    /// holds or one that conflicts. `trial_of` is made on a copy of the document: the freedom
+    /// left with these relations and the points' ties to curves and axes kept, or none if they
+    /// are refused. A direction for which the document leaves out a tie it implies (a line drawn
+    /// on an axis) holds what that tie held, and is kept, as before. The chain is asked once
+    /// with none of these directions and once more for each, in the order drawn (the closing side
+    /// last): k + 1 solves for k directions. A direction typed as an angle is kept, not asked. If
+    /// the trial with none is refused, nothing is left out here: the document's own answer and
+    /// the fallback that keeps the snapped joints stand.
+    fn add_only_what_holds(&mut self, trial_of: impl Fn(&Relations) -> Option<(usize, usize)>) {
         let Some(chain) = &self.chain else { return };
-        let n = chain.segments;
-        let corners = if chain.closed { n } else { n + 1 };
-        let (mut x, mut y) = (Links::new(corners + 1), Links::new(corners + 1));
-        let anchor = corners;
-        for relation in &self.inferred {
-            match *relation {
-                DrawRelation::Origin(k) => { x.join(k, anchor); y.join(k, anchor); }
-                DrawRelation::Coincident(k, p) | DrawRelation::Shared(k, p) if held(p) => { x.join(k, anchor); y.join(k, anchor); }
-                _ => {}
-            }
-        }
-        let mut dropped = Vec::new();
-        for i in 0..n {
-            let (a, b) = (i, if chain.closed && i + 1 == n { 0 } else { i + 1 });
-            let has = |r: DrawRelation| self.inferred.iter().position(|q| *q == r);
-            let typed = chain.typed.contains(&i);
-            let mut along = None;
-            for (relation, links, axis) in [(DrawRelation::Horizontal(i), &mut y, Axis::Horizontal), (DrawRelation::Vertical(i), &mut x, Axis::Vertical)] {
-                let Some(k) = has(relation) else { continue };
-                if !typed && links.linked(a, b) {
-                    dropped.push(k);
-                } else {
-                    links.join(a, b);
-                    along = Some(axis);
+        let asked: Vec<usize> = (0..self.inferred.len()).filter(|&k| match self.inferred[k] {
+            DrawRelation::Horizontal(i) | DrawRelation::Vertical(i) => !chain.typed.contains(&i),
+            _ => false,
+        }).collect();
+        if asked.is_empty() { return; }
+        let mut trial = Relations { rectangle: self.rectangle, slot: self.slot, ..Relations::default() };
+        trial.inferred = (0..self.inferred.len()).filter(|k| !asked.contains(k)).map(|k| self.inferred[k]).collect();
+        let Some(mut left) = trial_of(&trial) else { return };
+        let mut kept = Vec::new();
+        for &k in &asked {
+            trial.inferred.push(self.inferred[k]);
+            match trial_of(&trial) {
+                Some((freedom, ties)) if freedom + 1 == left.0 || (freedom == left.0 && ties + 1 == left.1) => {
+                    left = (freedom, ties);
+                    kept.push(k);
                 }
-            }
-            let length = self.inferred.iter().any(|r| matches!(r, DrawRelation::Length(j, _) if *j == i));
-            let heading = self.inferred.iter().any(|r| matches!(r, DrawRelation::Heading(j, _) if *j == i));
-            if length && (heading || along.is_some()) {
-                x.join(a, b);
-                y.join(a, b);
+                _ => { trial.inferred.pop(); }
             }
         }
         let mut k = 0;
-        self.inferred.retain(|_| { k += 1; !dropped.contains(&(k - 1)) });
+        self.inferred.retain(|_| { k += 1; !asked.contains(&(k - 1)) || kept.contains(&(k - 1)) });
     }
 
     fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>, on: Ties) {
@@ -180,10 +160,11 @@ impl Relations {
         for (_, c) in new {
             match c {
                 C::Horizontal(_) => made[0] += 1, C::Vertical(_) => made[1] += 1, C::Tangent(..) => made[3] += 1,
-                C::PointOn(..) => made[2] += 1, _ => {}
+                C::PointOn(..) => made[2] += 1, C::Length(..) => made[6] += 1, C::Angle(..) => made[7] += 1, _ => {}
             }
         }
-        for k in [0, 1, 3] { counts[k] = counts[k].min(made[k]); }
+        // A size the document left out as implied by the others is not counted (sketch9).
+        for k in [0, 1, 3, 6, 7] { counts[k] = counts[k].min(made[k]); }
         let ties = self.inferred.iter().filter(|r| r.is_on_curve()).count();
         counts[2] -= ties.saturating_sub(made[2]).min(counts[2]);
         Self::words(counts)
@@ -375,7 +356,7 @@ impl Drawing {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
-                plan.chain = Some(Chain { segments: edges.len(), closed, typed });
+                plan.chain = Some(Chain { typed });
             }
             _ => unreachable!(),
         }
@@ -445,10 +426,21 @@ impl Drawing {
 
     fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
+        // A last length typed back to the chain's own first corner closes it as Return does.
+        let typed_close = matches!(&effect, Effect::Path { start, segments }
+            if matches!(segments.last(), Some(Segment::Line { to } | Segment::Arc { to, .. }) if to == start));
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let message = self.commit_completed(doc,id,effect,links);
         if retained && !self.in_progress() {
             let sk = crate::features::sketch(doc, id).unwrap();
+            if typed_close && sk.outlines.len() > before && !message.contains("without automatic") && !message.contains("were dropped") {
+                // The receipt says what was added, as for the other ways of closing (sketch9).
+                return match message.strip_prefix("Path added") {
+                    Some("") => "Added closed outline".into(),
+                    Some(rest) => format!("Outline added{rest}"),
+                    None => message,
+                };
+            }
             let kept = if sk.outlines.len() > before {
                 "Closed outline".to_owned()
             } else if !sk.outline_marks().1.is_empty() {
@@ -511,8 +503,6 @@ impl Drawing {
                 _ => None,
             }).collect();
             plan.inferred.retain(|r| !matches!(r, DrawRelation::Origin(i) if fixed_joints.contains(i)));
-            let free = doc.sketch_state(id).map(|s| s.free_points.clone()).unwrap_or_default();
-            plan.leave_out_held(|p| sk.points.iter().any(|(k, _)| *k == p) && !free.contains(&p));
         }
         plan.inferred.extend_from_slice(links);
         let name = match &effect {
@@ -542,6 +532,12 @@ impl Drawing {
             Effect::Point(p) => doc.sketch_add_point(id, *p, &plan.inferred).map(|_| ()),
             _ => unreachable!(),
         };
+        plan.add_only_what_holds(|trial| {
+            let mut copy = doc.build_snapshot();
+            insert(&mut copy, trial).ok()?;
+            let ties = copy.sketch_geometry(id)?.constraints.iter().filter(|(_, c)| matches!(c, solid_engine::Constraint::PointOn(..))).count();
+            Some((copy.sketch_state(id)?.freedom, ties))
+        });
         let summary = plan.summary();
         let before = crate::features::sketch(doc, id).map(|sk| sk.constraints.clone()).unwrap_or_default();
         let result = insert(doc, &plan);

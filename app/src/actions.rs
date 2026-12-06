@@ -395,6 +395,7 @@ impl App {
     pub(super) fn sketch_hover_at(&mut self, cx: &mut Cx, raw: [f64; 2], point: [f64; 2], snap: solid_viewport::Snap, reach: f64) {
         let on = self.s.on_curve_at(raw, point, reach, snap);
         let point = on.as_ref().map_or(point, |on| on.at);
+        if let Some(e) = self.s.editor.as_mut() { e.drawing.set_reach(reach, snap == solid_viewport::Snap::Free); }
         let shown = self.s.editor.as_mut().map(|e| std::mem::replace(&mut e.on_curve, on.clone()));
         self.hover_sketch(cx, point);
         // Named on every hover that lands on something: another message (a click's, an Undo's)
