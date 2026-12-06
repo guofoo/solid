@@ -154,8 +154,8 @@ fn the_question_marks_every_feature_for_a_selected_heading_and_cancel_keeps_the_
 
 /// The ninth by-hand session's bushing, in the window (delete4): the foot Fillet goes without the
 /// grease Hole, which is measured from the free end, as the part the window built says; the
-/// receipt stays on the status when the part is built again, and no notice about another row
-/// that was said before takes its place ("Cut 1: The cut removes no material").
+/// receipt stays on the status when the part is built again, and a notice ("Cut 1: The cut
+/// removes no material") follows it, never takes its place.
 #[test]
 fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_again() {
     const BUSHING: &str = include_str!("../../../docs/notes/2026-12-04/by-hand-9/parts/bushing-changed.solid");
@@ -187,6 +187,8 @@ fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_a
     let volume = built(&mut app, &mut cx, "the Fillet deleted");
     assert!((volume - 48974.71).abs() < 0.01, "{volume}");
     assert!(id(&app, "Hole 2").is_some() && id(&app, "Fillet 1").is_none());
+    // The receipt stands; a build's notice follows it, never in its place (holes6's one rule,
+    // `App::build_status`).
     let settled = app.ui.label(&cx, ids!(status)).text();
-    assert!(settled.starts_with("Removed Fillet 1") && !settled.contains("Cut 1"), "{settled}");
+    crate::tests::status::receipt(&receipt, &settled);
 }

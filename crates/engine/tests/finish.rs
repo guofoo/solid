@@ -35,7 +35,7 @@ fn build(s: &Solid) -> std::sync::Arc<Mesh> {
 }
 
 #[test]
-fn a_boss_root_fillet_or_chamfer_must_fit_above_the_bottom_of_the_plate() {
+fn a_boss_root_fillet_or_chamfer_stays_above_the_bottom_of_the_plate() {
     let plate = Solid::Box { size: [120., 10., 80.] };
     let boss = Solid::Placed {
         solid: Box::new(Solid::Cylinder { radius: 20., top_radius: 20., height: 25. }),
@@ -51,13 +51,16 @@ fn a_boss_root_fillet_or_chamfer_must_fit_above_the_bottom_of_the_plate() {
             ("fillet", fillet(source.clone(), size, root.clone())),
             ("chamfer", Solid::Chamfer { solid: Box::new(source.clone()), size, edges: root }),
         ] {
-            let result = engine.build(&feature);
-            if size == 4. {
-                assert!(result.unwrap().volume > before.volume);
-            } else {
-                let error = result.err().expect("the finish protrudes below the plate");
-                assert_eq!(error.message, format!("A 6 mm {name} does not fit here"));
-            }
+            // Rotate the filled section around the 20 mm boss. The quarter-round
+            // area is r²(1-pi/4), with radial first moment r³(5/6-pi/4).
+            // The bevel triangle has area r²/2 and its centroid is at r/3.
+            let (area, moment) = if name == "fillet" {
+                (size*size*(1.-PI/4.), size.powi(3)*(5./6.-PI/4.))
+            } else { (size*size/2., size.powi(3)/6.) };
+            let mesh = engine.build(&feature).unwrap();
+            assert!(mesh.exact);
+            near(mesh.volume, before.volume + 2.*PI*(20.*area+moment), 0.0001);
+            assert_eq!((mesh.min,mesh.max), (before.min,before.max));
         }
     }
 }
@@ -798,7 +801,7 @@ fn the_worker_checks_for_supersession_at_each_drill_entry() {
         engine.build(&stock).unwrap();
         let mut picks = vec![seed; good];
         picks.push(miss);
-        let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks, ends: vec![], diameter: 1., depth: None };
+        let recipe = Solid::Holes { layout: Default::default(), shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks, ends: vec![], diameter: 1., depth: None };
         let polls = std::cell::Cell::new(0);
         let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
         assert!(err.message.contains(&format!("Hole copy {}", good + 1)));
@@ -819,7 +822,7 @@ fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
     let copy = pick([10., 10., 0.], seed.normal);
     for recipe in [
         Solid::Hole { shape: Default::default(), solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
-        Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks: vec![seed, copy], ends: vec![], diameter: 4., depth: Some(3.) },
+        Solid::Holes { layout: Default::default(), shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks: vec![seed, copy], ends: vec![], diameter: 4., depth: Some(3.) },
     ] {
         for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
             let body = engine.build(&recipe).unwrap();
@@ -835,7 +838,7 @@ fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_r
     let seed = pick([0., 5., 0.], [0., 1., 0.]);
     for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
         for next in [seed, pick([4., 5., 0.], seed.normal), pick(seed.point, [0.6, 0.8, 0.])] {
-            let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock.clone()), seed: Some(seed), picks: vec![seed, next], ends: vec![], diameter: 2., depth: Some(2.) };
+            let recipe = Solid::Holes { layout: Default::default(), shape: Default::default(), solid: Box::new(stock.clone()), seed: Some(seed), picks: vec![seed, next], ends: vec![], diameter: 2., depth: Some(2.) };
             let mesh = engine.build(&recipe).unwrap();
             let row = mesh.hole_row.unwrap();
             assert_eq!(row.entries, 2);
@@ -855,6 +858,7 @@ const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("
 fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
     let top = |x, y| FacePick { point: [x, y, 0.], normal: [0., 1., 0.] };
     let recipe = |copy| Solid::Holes {
+        layout: Default::default(),
         shape: Default::default(),
         solid: Box::new(Solid::Box { size: [10.; 3] }),
         seed: Some(top(0., 5.)),

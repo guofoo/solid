@@ -404,17 +404,16 @@ pub(crate) struct EditStatus {
     pub(crate) revision: u64,
     pub(crate) answer: String,
     pub(crate) consequence: Option<String>,
-    /// Delete's receipt: what went and what it took. It stays until the person does something
-    /// else; a notice about another row that was already said is not said over it (delete4,
-    /// ruling 4).
-    pub(crate) receipt: bool,
 }
 
 impl EditStatus {
+    pub(crate) fn receipt(&self) -> &str {
+        self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer)
+    }
+
     pub(crate) fn message(&self) -> String {
         let Some(detail) = &self.consequence else { return self.answer.clone() };
-        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
-        format!("{}. {detail}", answer.trim_end_matches('.'))
+        refresh::join_status(&[self.receipt(), detail.as_str()])
     }
 }
 

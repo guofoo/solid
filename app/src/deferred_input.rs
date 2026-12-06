@@ -216,6 +216,20 @@ impl App {
         self.deferred_input.waiting_for_edit = true;
     }
 
+    /// A command using a selected body must see its current faces. Preserve its
+    /// press in the input queue while the display worker replaces stale geometry.
+    pub(super) fn pending_command_body(&self, command: Command) -> Option<ItemId> {
+        if crate::commands::picking::FeaturePicker::from_command(command).is_none()
+            && !matches!(command, Command::Plane | Command::EditEdges | Command::UsePick | Command::Finish(_)) {
+            return None;
+        }
+        let worker = self.s.worker.as_ref()?;
+        if worker.stopped() { return None; }
+        self.s.inputs().rows().iter().copied().find(|id|
+            self.s.root_builds.pending.contains(id)
+            && !self.s.bodies.get(id).is_some_and(|body| body.current && body.mesh.has_named_topology()))
+    }
+
     fn command_edit_pending(&self) -> bool {
         let s = &self.s;
         let feature = self.waiting_for_field.is_none()
@@ -227,6 +241,8 @@ impl App {
                     revision == s.doc.revision() && s.editor.is_none() && s.pick_intent == intent
                 }));
         feature
+            || matches!(self.deferred_input.queue.front(), Some(After::Command(command))
+                if self.pending_command_body(*command).is_some())
             || matches!(self.deferred_input.queue.front(), Some(After::Field(id, _, field, _))
                 if self.hole_coordinate_pending(*id, *field))
             || self.pending_plane.is_some()

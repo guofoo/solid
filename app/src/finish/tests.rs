@@ -1389,7 +1389,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
 }
 
 #[test]
-fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repaired() {
+fn finishes_use_the_measured_mirror_before_and_after_its_offset_changes() {
     let (mut s,b,mesh)=box_scene();
     pick_face(&mut s,b,top(&mesh),[5.,10.,0.]);
     let h=create(&mut s,Finish::Hole);
@@ -1402,15 +1402,12 @@ fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repai
     let shell=s.doc.shell(fillet,1.,None).unwrap();
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,100.,true);
     for id in [shell,fillet,mirror] {
-        let error=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap_err();
-        s.accept_measure(id,Err(error));
+        let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        s.accept_measure(id,Ok(mesh));
+        assert!(!s.measure(s.doc.item(id).unwrap()).contains("waits"));
+        assert!(!s.tree_rows().iter().find(|r| !r.heading && r.id == id).unwrap().name.contains("waiting"));
     }
-    for id in [shell,fillet] {
-        let item=s.doc.item(id).unwrap();
-        assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
-        assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==id).unwrap().name.contains("waiting"));
-    }
-    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(failed)"));
+    assert_eq!(s.copies_cut(mirror).unwrap().0, "1 of 2 cut");
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
     for id in [mirror,fillet] {
         let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();

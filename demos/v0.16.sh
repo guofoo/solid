@@ -105,15 +105,16 @@ with opened(plate) as w:
     w.press('Shell 1')
     w.volume(20030.879,.002)
     w.press('Union 1'); w.field(3,'0','-8')
-    w.see('Mirror 1 failed and is left out. Every other feature of Part 1 is built')
+    w.see('button "Mirror 1 (1 of 2 cut)"')
+    w.press('Mirror 1 (1 of 2 cut)'); w.see('1 of 2 holes cut')
     w.press('Shell 1')
-    tree=w.see('button "Mirror 1 (failed)"')
+    tree=w.see('button "Mirror 1 (1 of 2 cut)"')
     assert '(waiting' not in tree and all(f'button "{name}"' in tree for name in ['Hole 1','Fillet 1','Chamfer 1','Fillet 2','Shell 1'])
     w.volume(19685.304,.002)
-    w.frame('01-mirror-failed-rest-built')
+    w.frame('01-mirror-partly-cut-rest-built')
     data=w.save(plate,lambda d: next(i for i in d['items'] if 'combine' in i)['position'][0]==-8)
 msg,without_mirror=export(plate,'surviving-shell')
-assert 'without Mirror 1 (failed)' in msg,msg
+assert 'without Mirror 1 (failed)' not in msg,msg
 next(i for i in data['items'] if 'mirror' in i)['suppressed']=True
 control=out/'suppressed-control.solid'; control.write_text(json.dumps(data))
 _,expected=export(control,'control-shell')
@@ -124,7 +125,7 @@ def volume(stl):
         for nx,ny,nz,ax,ay,az,bx,by,bz,cx,cy,cz,attr in struct.iter_unpack('<12fH',stl[84:])))/6
 assert abs(volume(without_mirror)-volume(expected))<.001
 assert abs(volume(without_mirror)-19685.304)<1  # chord error of the exported round faces
-print('ok   Mirror omitted; four later features built; STL names the omission and matches the displayed shell',flush=True)
+print('ok   Mirror cut one of two holes; four later features built; STL matches the displayed shell',flush=True)
 
 part=out/'groove.solid'
 part.write_text(json.dumps(dict(format='solid-document',version=3,units='mm',next_id=2,items=[

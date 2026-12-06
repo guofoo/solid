@@ -9,19 +9,22 @@ fn missing_face() -> FacePick {
 }
 
 #[test]
-fn the_failed_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell() {
+fn the_partly_cut_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell() {
     let mut doc =
         Document::from_json(include_str!("../../../demos/fixtures/history-plate.solid")).unwrap();
     doc.set_position(5, [-8., 0., 0.]);
     let before = (doc.to_json(), doc.revision(), doc.undo_description());
     let mut engine = MeshEngine::new();
     let history = doc.build_history(13, &mut engine, &|| false).unwrap();
-    assert_eq!(history.omitted, [9].into());
+    assert!(history.omitted.is_empty());
     for id in [7, 10, 11, 12, 13] {
         assert!(history.rows[&id].reason().is_none());
         assert!(history.rows[&id].mesh.is_some());
     }
-    assert!(history.rows[&9].reason().unwrap().contains("copy"));
+    assert!(history.rows[&9].failure.is_none());
+    let mirror = history.rows[&9].mesh.as_ref().unwrap();
+    assert!(mirror.hole_counts.iter().any(|c| c.owner == 9 && (c.cut, c.of) == (1, 2)));
+    assert!(mirror.left_out.iter().any(|c| c.owner == 9 && c.slot == 1));
     assert_eq!(
         (doc.to_json(), doc.revision(), doc.undo_description()),
         before

@@ -188,3 +188,153 @@ An oval boss and a rib's foot (no quick construction); a shape where the facade 
 engine's section disagree (none found in what I built); Mirror and Select Other; the
 nested finish row of `d29cc92a`; a fourth edit order on the window; the hand figure for the
 hair widths to 1e-6; "1007" (five offsets tried, finding 2).
+
+## The follow-up at 6f0e1412
+
+Clean
+
+No loss of work, no wrong part or number, and no refusal on the window shows "Error:", a
+status number or a kernel type name. The table fails with the repair taken out. What is
+left is low: two notes, found by reading, that get past the filter, and one sentence in
+the changelog that the repair has made false.
+
+Read `6f0e1412`, the one commit after `19eaec7f` that touches `crates`, `app` or
+`CHANGELOG.md` (the others are notes and `main`'s merge). Worktree detached there and
+built, exit 0. The private copy was re-archived at `6f0e1412`; its probes are
+`replay/fu-*.log`.
+
+### Findings, worst first
+
+1. **SUSPECTED (by reading and a unit probe, not seen on the window): one of the
+   executive's notes is not recognised and reaches the window whole.**
+   - The note is "Corner case not implemented". It is written by
+     `vendor/csg_brep/src/blend/fillet_executive/p1.rs:1129` for `CornerUnsupported`, and
+     `fillet_vertex_error_diagnostics` is on by default (`kernel.rs:446`).
+   - The facade puts it into the corner sentence, so the window would say "The exact
+     kernel reports that the 3 mm fillet cannot close the corner at (0.000, 0.000, 4.000),
+     where 2 of the selected edges meet (Corner case not implemented)."
+   - A comment-less edge error gives "(null)" (`tblock_text`). The facade filters only ""
+     and "<no comment>", so "((null))" would show the same way.
+   - Neither note is in the table's 16 notes. Short repair: add them to the table, and
+     treat them as engineering (or have the facade drop "(null)").
+2. **Low, by reading: two kinds of kernel error are not known to `engineering`.**
+   - `SolidError::Unsupported` ("…: unsupported: …") and `NotFound` ("…: X not found")
+     show as "The exact kernel reports that unsupported: corner with four edges." or
+     "…that vertex 3 not found."
+   - `NotFound` from the blend code carries a `blend::…` path and is caught by the "::"
+     rule. A plain operation name is not.
+   - Two unknown statuses are caught by the general rule: "(Blend executive: code 42)" is
+     cut, and "Fillet Corner Warning: …" is kept whole.
+3. **Low, the record (short repair):** the changelog's known problem still says the window
+   can show the bare "upstream status 1007" in the row and the status. The new entry says
+   it now reads "The exact kernel could not make this 3 mm fillet." The known problem
+   should go or be reworded.
+4. **Low, a choice:** the four "Fillet Error: …" notes are readable sentences (for example
+   "a rail leaves the face it rolls on (the blend is larger than the faces allow)"). They
+   are cut to the log with the statuses.
+
+### 1. Finding 1 again, by the probes that found it
+
+Window (hidden), on a copy of `hair/across-1e-8.solid`, selecting Fillet 1: "Selected
+Fillet 1. The exact kernel reports that the 3 mm fillet does not fit: a face beside the
+selected edges is 0.000597 mm wide, narrower than that (a smaller size, or more material
+beside the edge). Press Use Pick, …"
+
+The facade's own parenthesis is kept and the status is gone. `app.log` holds "[solid-engine]
+fillet refused by the exact kernel: fillet: … (Fillet Corner Error: Corner Edge
+Computation Failure)".
+
+Copy tests (`fu-u2.log`, `fu-words.log`):
+
+| Probe | Result |
+| --- | --- |
+| Boss on a sloping face, R3 | "…is 1.041232 mm wide, narrower than that (a smaller size, or more material beside the edge)." |
+| Boss on a round face, R3 | "…is 1 mm wide…", the same ending |
+
+Neither has a tail.
+
+### 2. One step to the side
+
+- **Chamfer 3 on the sloping and the round face:** the same sentence with "chamfer" and no
+  tail. Chamfer 0.5 builds on both.
+- **Chamfer 3 on the hair file:** builds, 31,550.679122. The hand figure is 31,550.678528:
+  the stock without the small boss, 31,347.682053, plus a chamfer fill of 202.996475. That
+  is +5.9e-4.
+- **A facade sentence with no status:** shown whole, word for word (the engine table's 18
+  cells).
+- **A status alone:** the unit probes "fillet: upstream status 1007" and "upstream status
+  -3" read "The exact kernel could not make this 3 mm fillet." That is true: the kernel
+  made nothing. A person can do nothing with it but try another size; the status is in the
+  log.
+- **Other errors that can reach a fillet:** "the result is not a closed solid" and "a
+  step's input is missing" read as plain sentences after "The exact kernel reports that".
+  The facade's "boolean: …" sentence keeps its prefix, but only "fillet: " and "chamfer: "
+  are stripped, and that one cannot reach a finish.
+
+### 3. Reading `kernel_sentence`
+
+- It strips "fillet: " or "chamfer: " and the final ".". It then cuts trailing
+  parentheses, matched by depth, for as long as the one at the end is "engineering". If
+  what is left is empty or engineering, it gives nothing.
+- "Engineering" means one of these:
+  - one of 9 forms ("Error:", "NLib error", "invalid input:", "degenerate geometry", "port
+    invariant", "unported", "did not converge", "the kernel gave up", "geometry
+    preparation required");
+  - "status" followed by an integer;
+  - a word holding "::", an underscore, or a lower-to-upper camel join.
+- **Can it cut a true part?** Only a parenthesis that itself contains one of those forms.
+  None of the facade's sentences has one (checked against `ops.rs:526-581`). My made-up
+  "(status 3 of the face)" would be cut.
+- **Can it drop a whole true sentence?** Yes, if the sentence held a form or an underscore
+  ("McMaster_Carr" gives "could not make"). None of the real ones does.
+- **Can it leave a status?** Yes: findings 1 and 2. A note truncated at 1023 bytes, with its
+  parentheses unbalanced, gives the bare fallback, so nothing leaks.
+- **The 18 of 304 that pass with the repair out** are the 9 sentences × 2 tools with no
+  note, which the old code already showed word for word. I confirmed it: every failing
+  cell carries a note or is a bare status.
+
+### 4. The repair out (private copy, `kernel_sentence` returning the old text)
+
+| Test | With the repair out |
+| --- | --- |
+| Engine table | "286 of 304 cells" fail (`fu-out-engine.log`) |
+| Real parts, `words` | "5 of 5 refusals" fail (`fu-out-words.log`) |
+
+The file was put back and is `cmp`-equal to the original.
+
+### 5. The changelog against the rows
+
+- The new entry is true for every refusal I saw. Its "nothing of the kernel's engineering
+  status" does not hold for finding 1's note.
+- The corrected known problem is true: "1.041232 mm wide", and "does not say which face".
+- The 1007 known problem is now false (finding 3).
+
+### 6. The places still whole (list only)
+
+- What the window says for Shell today: on `enclosure.solid`, a wall of 45 gives "A 45 mm
+  wall fills the body along a 40.000 mm span. Press Use Pick, then click the new opening
+  faces…".
+- That is the engine's own check, not a facade message. Its "Press Use Pick" hint is beside
+  the point, like my finding 5.
+- Walls of 5.99, 6, 12, 19 and 25 all built, so the facade's `ShellDetail` ("(the kernel's
+  inward offset failed: {e})", `ops.rs:759-761`) was not reached.
+- `exact.rs:115`, `:116` and `:126` were read, not reached.
+
+### 7. Runs (worktree at 6f0e1412, one at a time, 17:37 to 17:53)
+
+| Run | Exit | Binaries | Passed | Failed | Ignored | Log |
+| --- | --- | --- | --- | --- | --- | --- |
+| `cargo test --release --offline -p solid-engine` | 0 | 39 | 444 | 0 | 0 | `fu-engine.log` |
+| `-p solid-model --test lever_fillet` | 0 | 1 | 17 | 0 | 0 | `fu-lever.log` |
+| `-p solid` (the app's whole test crate) | 0 | 4 | 911 | 0 | 4 | `fu-app.log` |
+
+### Not run
+
+- Findings 1 and 2 on the window: no part found that gives an unsupported corner or a
+  comment-less edge error.
+- A Chamfer refusal on the hair file: it builds.
+- The facade's Shell detail on the window (walls up to 25 built).
+- The demos: not asked for this time.
+
+All apps were stopped with `quit`, and `pgrep` shows none left. The worktree is clean at
+6f0e1412.

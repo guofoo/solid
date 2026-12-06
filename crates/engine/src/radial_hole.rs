@@ -304,6 +304,7 @@ impl RadialHole {
         // The regular axial Hole path verifies the entry on the exact input and
         // uses the same cutters, naming, repetition and Up to Next checks.
         Ok(Solid::Holes {
+            layout: Default::default(),
             solid: self.stock,
             shape: self.shape,
             diameter: self.diameter,

@@ -171,9 +171,10 @@ impl Bindings {
             // Only the frame and projection catalogue are read from a drawing query.
             return Ok(Solid::Box { size: [1.; 3] });
         }
+        let mirror = matches!(usage, SketchPlaneUse::Mirror { .. });
         let mut feature = frame.place_feature(usage)?;
-        if matches!(feature, Solid::SketchHoles(_)) {
-            self.prepare(&mut feature, hints, stop, build)?;
+        if mirror || matches!(feature, Solid::SketchHoles(_)) {
+            self.prepare_node(&mut feature, hints, stop, build)?;
         }
         Ok(feature)
     }

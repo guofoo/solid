@@ -114,6 +114,9 @@ impl State {
         let summary = if failed.is_empty() || waits {
             None
         } else if let Some(reason) = top.reason() {
+            let detail = top.failure.as_ref().and_then(|error| error.hole_failure.as_ref())
+                .filter(|r| r.0.owner == root).and_then(|_| self.copies_cut(root));
+            let reason = detail.as_ref().map_or(reason, |(_, words)| words.as_str());
             let stock = self.doc.inputs_of(root)[0];
             if failed_items.len() > 1 {
                 Some(format!("{failed}. Showing {}", stock.name))

@@ -17,6 +17,8 @@ pub struct PickName {
     pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
+    /// A shared generator formerly saved by point. Keep that fallback if its trims change.
+    pub split_junction: bool,
     /// A descriptive member of a piece's full sorted border. Never used for matching.
     pub piece_beside: Option<usize>,
     pub curve_labels: Vec<Option<String>>,
@@ -95,12 +97,20 @@ impl SurfaceName {
 }
 
 impl PickName {
+    /// An older file may already have ends on an edge. Only the exact input
+    /// distinguishes a split shared generator from an ordinary end-qualified edge.
+    pub fn may_need_split_marker(&self) -> bool {
+        !self.split_junction && self.faces.len() == 2 && self.ends.len() == 2
+            && self.ends.iter().any(|end| !end.is_empty())
+    }
+
     pub fn new(faces: Vec<SurfaceName>, description: String) -> Self {
         Self {
             faces,
             description,
             removed_owners: Default::default(),
             ends: vec![],
+            split_junction: false,
             piece_beside: None,
             curve_labels: vec![],
             location: PickLocation::None,
@@ -114,6 +124,7 @@ impl PickName {
         }
     }
     pub fn set_corner(&mut self, first: bool, surfaces: Vec<SurfaceName>) {
+        self.split_junction = false;
         self.location = PickLocation::Corner { first };
         self.ends = vec![surfaces];
     }
@@ -229,27 +240,6 @@ impl NodeTag {
         }
     }
 
-    /// Keep the per-entry records of a Hole row for the entries in `keep` only, when they
-    /// are recorded per entry (`crate::hole_copies`).
-    pub(crate) fn retain_entries(&mut self, keep: &[bool]) {
-        if self.hole_instances.len() == keep.len() {
-            let mut k = keep.iter();
-            self.hole_instances.retain(|_| *k.next().unwrap());
-        }
-        if self.copy_axes.len() == keep.len() {
-            let mut k = keep.iter();
-            self.copy_axes.retain(|_| *k.next().unwrap());
-        }
-    }
-
-    /// The row that made entry `i` of this Hole row and its slot there: from the end of the
-    /// entry's path, the first copy that is not an original; else the Hole and the entry.
-    pub(crate) fn entry_owner(&self, i: usize) -> (u64, u32) {
-        self.hole_instances.get(i)
-            .and_then(|path| path.iter().rev().find(|(_, slot)| *slot != 0).or(path.first()).copied())
-            .unwrap_or((self.item, i as u32))
-    }
-
     pub(crate) fn copy_vector(&self, i: usize, v: crate::P3) -> crate::P3 {
         self.copy_axes.get(i).map_or(v, |m| {
             m.map(|r| crate::display::dot(r.map(f64::from_bits), v))
@@ -288,7 +278,7 @@ impl Solid {
     pub(crate) fn needs_pick_resolution(&self) -> bool {
         // A Hole row of several entries lands each on its stock (`hole_copies`).
         self.any_node(|s| matches!(s, Self::OnPlane(_) | Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. })
-            || matches!(s, Self::Holes { picks, .. } if picks.len() > 1) || matches!(s, Self::Tagged { tag, .. } if tag.legacy.is_some() || tag.capture || tag.picks.iter().any(Option::is_some)))
+            || matches!(s, Self::Holes { picks, seed, layout, .. } if layout.needs_placement(*seed,picks)) || matches!(s, Self::Tagged { tag, .. } if tag.legacy.is_some() || tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     /// Sub-builds used by commands can have rigid placement outside the document

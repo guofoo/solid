@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
+    pub(super) drill_stock_query: bool,
     pub current_item: Option<u64>,
     /// Combine each copy of a feature repeat with the part on its own (see `recipe::feature_copies`).
     pub separate_copies: bool,
@@ -19,6 +20,9 @@ pub(super) struct Origins {
     pub hole_row: Option<crate::BuiltHoleRow>,
     /// The entry of the first circle of a later group of drills cut in one extrusion.
     pub drill_offsets: HashMap<g::Key, usize>,
+    pub drill_walls: HashMap<g::Key, Vec<usize>>,
+    /// Face order of an isolated numerical copy, with its original generator names.
+    pub source_names: HashMap<g::Key, Vec<Vec<g::edges::FaceName>>>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
     pub whole_profiles: HashSet<usize>,
@@ -138,6 +142,11 @@ impl Origins {
             face.add_instance(item,slot);
             return Some((face,label));
         }
+        if let Some(previous) = self.source_face(name) {
+            let mut names = previous.iter().filter_map(|old| self.translate(old));
+            let first = names.next()?;
+            return names.all(|n| n == first).then_some(first);
+        }
         let tag = self.owners.get(&name.origin)?.as_ref()?;
         let mut curve = None;
         let mut parents = Vec::new();
@@ -160,7 +169,7 @@ impl Origins {
                     "section cap"
                 } else if start { "start cap" } else { "end cap" }
             }
-            Role::Named(g::edges::Face::Wall) if self.recesses.contains_key(&name.origin) => match self.recesses[&name.origin] {
+            Role::Named(g::edges::Face::Wall) | Role::Side(_) if self.recesses.contains_key(&name.origin) => match self.recesses[&name.origin] {
                 crate::HoleShape::Countersink { .. } => "countersink cone",
                 _ => "counterbore wall",
             },
@@ -231,7 +240,11 @@ impl Origins {
             if matches!(role, "top" | "bottom") { face.set_cap_outline(*id); }
         }
         if let Role::Side(i) = name.role {
-            let i = i as usize + self.drill_offsets.get(&name.origin).copied().unwrap_or(0);
+            let i = i as usize;
+            let i = match self.drill_walls.get(&name.origin) {
+                Some(sides) => *sides.get(i)?,
+                None => i + self.drill_offsets.get(&name.origin).copied().unwrap_or(0),
+            };
             if let Some(path) = tag.hole_instances.get(i) {
                 for &(item,slot) in path { face.add_instance(item,slot); }
             }
@@ -273,11 +286,16 @@ impl Origins {
         }
     }
 
+    fn source_face(&self, name: &g::edges::FaceName) -> Option<&[g::edges::FaceName]> {
+        let g::edges::Role::Side(i) = name.role else { return None };
+        self.source_names.get(&name.origin)?.get(i as usize).map(Vec::as_slice)
+    }
+
     /// Keep all contributors to a merged face. Only an unambiguous face has a
     /// pick name of its own. At an edge, its other face can identify the contributor.
     pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
         entities.iter().map(|f| {
-            let mut names: Vec<_> = f.names.iter().filter_map(|n| self.translate(n))
+            let mut names: Vec<_> = f.names.iter().flat_map(|n| self.source_face(n).unwrap_or(std::slice::from_ref(n))).filter_map(|n| self.translate(n))
                 .map(|(face, curve)| {
                     let mut name = PickName::new(vec![face], String::new());
                     name.curve_labels.push(curve);
@@ -478,4 +496,55 @@ impl EndFaces {
         }
         Some(name)
     }
+}
+
+/// The two faces of a flush wall can share a generator. That identifies the
+/// junction, but a seam may divide it into members. The extra face at each end
+/// distinguishes them. Use vertex incidence: the evaluated endpoints of a
+/// trimmed curve and its tangent neighbour can round to different coordinates.
+pub(super) fn qualify_shared_edges(
+    worker: &makepad_csg_brep_model::engine::Engine,
+    steps: &[g::BrepStep], stop: &dyn Fn() -> bool,
+    mesh: &mut crate::Mesh, members: &HashMap<usize, usize>,
+    edges: &[BrepEntity], multiplicity: &HashMap<Vec<SurfaceName>, usize>,
+) -> Result<(), crate::BuildError> {
+    let pending: Vec<_> = members.iter().filter_map(|(&member, &index)| {
+        let part = &mesh.part_edges[index];
+        let e = &edges[member];
+        (multiplicity[&part.name.faces] > 1 && part.name.ends.is_empty() && e.points.first() != e.points.last())
+            .then_some((member, index, e.at))
+    }).collect();
+    if pending.is_empty() { return Ok(()); }
+
+    // query::edges lists the copy in the same order as display_properties. The
+    // indices only join these two reads of this one body. Persist only face names.
+    let qualified = worker.read_body_cancellable(steps.to_vec(), Some(stop), move |k, b| {
+        use makepad_csg_brep::topology::{brep, vertex};
+        let face_indices: HashMap<_, _> = brep::p1::faces(b, None)?.into_iter().zip(0..).collect();
+        let listed = makepad_csg_brep_model::query::edges(k, b)?;
+        let mut result = Vec::new();
+        for &(member, index, at) in &pending {
+            let Some(edge) = listed.get(member).filter(|e| e.mid == at) else { continue };
+            let [a, z] = b.edge(edge.id)?.vertices;
+            if a == z { continue; }
+            let faces = |v| -> Result<Vec<usize>, makepad_csg_brep_model::BrepError> {
+                Ok(vertex::faces(b, v)?.iter().map(|f| face_indices[f]).collect())
+            };
+            result.push((index, [faces(a)?, faces(z)?]));
+        }
+        Ok(result)
+    })?;
+    for (index, corners) in qualified {
+        let name = &mut mesh.part_edges[index].name;
+        for faces in corners {
+            let mut other: Vec<_> = faces.iter().filter_map(|&i| mesh.face_names[i].as_ref())
+                .flat_map(|n| &n.faces).filter(|f| !name.faces.contains(f)).cloned().collect();
+            other.sort();
+            other.dedup();
+            name.ends.push(other);
+        }
+        name.ends.sort();
+        name.split_junction = name.ends.iter().any(|end| !end.is_empty());
+    }
+    Ok(())
 }

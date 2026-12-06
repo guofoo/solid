@@ -324,10 +324,9 @@ check and one more hour of the reviewer.
   off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
   copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
   When the part changes so that the copy has something to cut, it cuts.
-- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
-  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
-  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
-  five with one off the plate builds four and says so, where it failed whole.
+- A Hole repeater whose moved drills all miss passes its input body on and names the misses.
+  A Mirror that keeps the original and misses the part with its copy reports 1 of 2 holes cut.
+  A Linear Pattern of five with one off the plate builds four and says so.
 - A copy is its seed's drill moved: it begins where the seed's begins, moved with the
   pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
   Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
@@ -380,10 +379,8 @@ check and one more hour of the reviewer.
   first, and one that would cut from inside the part names the face over it along its axis
   ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
   countersunk holes across the top of the plate they are in: each copy stands on a hole that
-  is there, facing up, and its drill would go up into the air beside the corner boss. The row
-  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
-  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
-  the seed's".
+  is there, facing up, and its drill would go up into the air beside the corner boss. Mirror 3 reports 4 of 8 holes cut and names each missed drill. Its volume
+  stays at Mirror 2’s 50774.977578 mm3.
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
@@ -419,12 +416,9 @@ check and one more hour of the reviewer.
   drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
   Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
   wall onto the opposite wall.
-- So a repeater all of whose copies land on what is already cut has made nothing, and says so
-  as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
-  plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
-  and a Mirror of a Hole Through All across a hub onto the Hole's own line fail with
-  "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes
-  nothing more", and pass on the Hole's body. A Circular Pattern of 4 of a Hole Through All
+- A Linear Pattern of 2 along a through hole’s axis, a Mirror through the Hole’s axis,
+  and a Circular Pattern of 2 about that axis each report 1 of 2 holes cut. The moved copy
+  lands where Hole 1 has already cut and removes nothing more. A Circular Pattern of 4 of a Hole Through All
   across a hub reads "2 of 4 cut": the copies at 180 and 270 drill the lines of the seed and
   of the copy at 90 again.
 - A counterbore patterned across a slot is left out with "would have a seat that is not
@@ -443,6 +437,66 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
+**Repeated Holes keep the seed's level and count every drill**
+
+- A Linear Pattern, a Circular Pattern and a Mirror carry each drill from the surface
+  where its seed started. A copy from a pocket floor into higher stock leaves that
+  stock whole. The pocket-floor example keeps 47,796.602 mm³. A 0.0002 mm pad also
+  stays whole when the plate is moved a kilometre along X.
+- A counterbore or countersink whose rim crosses a slot or the plate edge is left
+  out individually. Two good counterbores in the edge example leave 17,742.389 mm³.
+  With Up to Next, two good bores stop at the tunnel and leave 26,142.389 mm³.
+- The tree, status and Properties count the holes in all positions, including the
+  original. Two sketch points at three positions 14 mm apart report “5 of 6 holes
+  cut” and identify point 2 at copy 3. A later repeater tries each nominal drill
+  again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
+  The sheave still holds 53,772.33 mm³. Its panel reads “3 of 4 holes cut” and
+  identifies the 270° copy that lands in Hole 2.
+- A counterbore patterned around a 30 mm shaft drills all four positions and
+  leaves 27,698.2 mm³. Two along the shaft leave 27,986.27 mm³. A copy
+  entering off the crown or hanging over the end is left out with its reason.
+  With the pattern axis 0.001 mm from the shaft axis, the quarter-turn copies
+  report a 0.001 mm offset. The half-turn copy starts 0.002 mm inside the shaft.
+- Distinct drills closer than 0.00015 mm are left out. The row names the
+  distance and the earlier copy. Three 100 mm bores in a straight line
+  spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
+  just the seed cuts, including with a counterbore or countersink, and the
+  result stays exact for STEP.
+- A failed row describes each omission once. A missed hole in a nested row
+  identifies the drill within its copy. A Hole's own point off the part
+  asks the designer to move the sketch point, including at the seed position of a
+  pattern. A circular copy whose angle rounds to 0° or 360° is named by number.
+
+**Fillet and Chamfer at a boss, ledge or pocket**
+
+- Picking either half of a boss junction remembers the web side where it ends. The pick
+  follows changes to boss diameter, centre distance and web thickness. Finishing an edit
+  to the edge set also names the surviving picks on the exact input.
+- If the web grows before the boss, the original point can still locate the junction while
+  its faces change. Documents with the new split-junction names use file version 44.
+  An edit after the original exact build also upgrades those names in files saved by
+  the earlier review build. Undo restores their original bytes.
+- A failed fillet or chamfer reports a shortage measured across the adjoining exact face.
+  On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
+  measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
+  chamfer on a 10 mm plate now builds when it fits above the plate.
+- The width or height in that sentence is the kernel facade's one measure of a face's
+  width, the least distance between the two edges' own curves (`query::face_width_beside`,
+  N-117): the same figure, to 1e-9 mm, for a boss open or closed at its foot, with a
+  rounded or chamfered rim, conical, square, and for a pocket.
+- With kernel2, the R3 fillet at the foot of the lever's large boss builds at every boss
+  radius from 15 to 18 mm (100 mm between centres, 8 mm web). Its volume is held against
+  the hand figure to 0.01 mm3; the worst, at radius 17.03, is 6.7e-3 under, from the boss
+  handed to the kernel 4e-11 mm off the web end's centre (`exact2`, N-119, takes it to 0.001).
+- A refusal in the kernel's words shows its sentence and nothing of the kernel's
+  engineering status, which goes to the log: it ended "... (a smaller size, or more
+  material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)." A
+  bare status ("upstream status 1007") reads "The exact kernel could not make this 3 mm
+  fillet."
+- Opening a file no longer changes the plain recipe of a fillet or chamfer that holds a
+  named pick: the observer of the file's picks rides only in the display's recipe. A
+  version-27 patterned cut with an end-qualified pick compared unequal after reopening.
+
 **Tool picks and selection**
 
 - Blue marks the rows you selected. Amber marks what the open tool has picked. Leaving a tool keeps your selection, and Delete acts on the blue rows. Selecting several rows lists their names in the status.
@@ -450,6 +504,17 @@ check and one more hour of the reviewer.
 - After Delete, nothing is selected. Undo and Redo name the selection they restored.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+
+**The body after a repeated Hole**
+
+- On the plate with a deep pocket, the row that cuts 1 of 2 holes supplies that same plate to Chamfer, later patterns and export. A six-position Circular Pattern cuts 6 of 12 holes. After a Linear Pattern of that row, the status starts with the new row’s 19 of 36 holes cut.
+- A copy at zero degrees names the same pocket wall as its source drill. A command refusal stays on screen until the next interaction.
+
+**Patterns of a partly cut Hole row**
+
+- Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
+- The status reports each row’s omitted holes once. A mirrored counterbore that meets a shaft two degrees from square identifies the change of angle. A turn of 0.0005° and a separation of 0.0001 mm keep their measured digits.
+- A copy that lies partly over earlier drills and partly over material is a cut, measured against everything already cut together: a Mirror of a Linear Pattern of the deep-pocket row now cuts 10 of 12 holes (62682.333 mm3), where the drill beside a pocket wall was left out. Save's "Saved ..." stays on screen when a build reports after it, and the build's words follow it.
 
 **Circular Pattern asks for its axis**
 
@@ -533,9 +598,9 @@ designer's lever)
   (failed)" says why Hole 1 failed, and stays so: the Rib's failure is not said over it.
 - **A receipt says what went and what it took**: "Removed Cut 1 with its tool Extrude 2,
   Sketch 2", without "Hole 2 stays"; "Removed Mirror 1"; "Deleted 3 rows: Part 2 (Loft 1),
-  Sketch 3 and Sketch 4", naming the part a Loft took with it. It stays on the status: a
-  notice about another row that was already said ("Cut 1: The cut removes no material") is
-  not said over it.
+  Sketch 3 and Sketch 4", naming the part a Loft took with it. It stays on the status, by
+  the one rule for a receipt (holes6): a build's notice ("Cut 1: The cut removes no
+  material") follows it and never takes its place.
 - Deleting a sketch's last lost curve leaves a file that opens as the bytes it was saved as.
 - Held by the designer's bushing, plate, block and Loft as documents
   (`crates/model/tests/delete_designer_parts.rs`), by the table of every route, whose cells
@@ -544,6 +609,22 @@ designer's lever)
   with nothing changed, for each kind of failed row (`app/src/history/failed_marks.rs`).
 
 **Known problems**
+
+- Where the engine finds no straight normal section across the face beside the edge (a
+  boss on a sloping face, whose foot is an ellipse; a boss on a round face), the row gives
+  the kernel's sentence and its width, not the engine's: a 3 mm fillet at the foot of a
+  Ø10 boss on a plate sloping 10° reads "... a face beside the selected edges is 1.041232
+  mm wide, narrower than that ...", which is true (7 − (5 + 5 sin 10°)/cos 10°), but does
+  not say which face or that it is a wall.
+- With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
+  and more towards the small end, the kernel can refuse the foot fillet with a bare
+  "upstream status 1007", which has no words of its own yet. By reading the engine (not
+  seen by hand), the window can show it in the Fillet or Chamfer row's message and in the
+  status when that row is refused. The
+  designer's sketch leaves 8e-11 mm along the web, which builds.
+- Unedited version-41 files from the first fillet review retain their original bytes.
+  The old reader can report two lost edges on those files. For these review files,
+  let the exact build finish before editing so the saved edit includes the version-44 names.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
@@ -603,8 +684,7 @@ designer's lever)
 - A Hole whose sketch failed still adds "Press Use Pick, then click the new flat face" to its
   reason; Use Pick is in its panel, but it moves the Hole to another face, it does not repair
   the sketch. Finish Sketch on a sketch whose curve is lost says "Sketch 4: 2 points. Hole 1
-  drills at each" while the sketch still fails. Undo's status can still be replaced by a
-  notice about another row ("Cut 1: The cut removes no material").
+  drills at each" while the sketch still fails.
 - Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
   before it clears the first (over a smaller hole on a hub, its words quote why), and an Up to
   Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:

@@ -20,6 +20,16 @@ pub(super) fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeI
     )
 }
 
+pub(super) fn owned_node(graph: &mut Graph, op: Op, inputs: &[NodeId], item: Option<u64>) -> Result<NodeId, BuildError> {
+    let id = node(graph, op, inputs)?;
+    if let Some(item) = item.filter(|_| inputs.is_empty()) {
+        let key = &mut graph.nodes[id.0 as usize].key;
+        key[8] ^= 0x80;
+        for (octet, salt) in key.iter_mut().zip(item.to_le_bytes()) { *octet ^= salt; }
+    }
+    Ok(id)
+}
+
 /// A scale of +-1 on each axis that is a half turn (two axes negated) as that turn, about the
 /// axis it keeps: the kernel measures and writes to STEP the faces it builds through any scale
 /// wrong, even one that is a turn (by-hand session 8's bracket on the Right plane; review K).
@@ -86,7 +96,7 @@ fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter],
     for (i, part) in drills.iter().enumerate() {
         let (point, n, h) = (part.center, part.normal, part.height);
         let delta = crate::display::sub(point, origin);
-        if n != normal || h != height || crate::display::dot(delta, n).abs() > 1e-9 ||
+        if n != normal || h != height || crate::display::dot(delta, n).abs() > crate::hole_copies::plane_tolerance(origin, point, n) ||
             drills[..i].iter().any(|previous| {
                 let d = crate::display::sub(previous.center, point);
                 crate::display::dot(d, d) <= (2.*radius + CHORD).powi(2)
@@ -141,16 +151,9 @@ pub(super) fn lower(
     if !resolved { return Err(explain("a sketch detail is smaller than the exact surface tolerance")); }
     // Geometry-identical generators in different items need distinct provenance
     // keys before any operation hashes its inputs or caches their face lineage.
+    let drill_stock_query = origins.drill_stock_query;
     let owner = origins.current_item;
-    let node = |graph: &mut Graph, op, inputs: &[NodeId]| {
-        let id = self::node(graph, op, inputs)?;
-        if let Some(item) = owner.filter(|_| inputs.is_empty()) {
-            let key = &mut graph.nodes[id.0 as usize].key;
-            key[8] ^= 0x80;
-            for (octet, salt) in key.iter_mut().zip(item.to_le_bytes()) { *octet ^= salt; }
-        }
-        Ok::<_, BuildError>(id)
-    };
+    let node = |graph: &mut Graph, op, inputs: &[NodeId]| owned_node(graph, op, inputs, owner);
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
@@ -535,6 +538,7 @@ pub(super) fn lower(
             let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
             let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
+            let mut selected_edges = Vec::new();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
                 let picked = worker.finish_edges(input_steps.clone(), stop)?;
@@ -558,14 +562,7 @@ pub(super) fn lower(
                     if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
                         return Err(explain("the finish is too large for this rim. Try a smaller size"));
                     }
-                    if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
-                        // Keep the existing diameter clearance at a re-entrant circular root.
-                        for id in chain.incident.iter().flatten() {
-                            if let Some(normal) = picked.planes.get(id).copied() {
-                                crate::finish::root_clearance(&input, chain.info.middle, normal, size)?;
-                            }
-                        }
-                    }
+                    selected_edges.extend_from_slice(&chain.ids);
                     length += chain.info.length;
                     if !edges.is_empty() {
                         filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
@@ -587,7 +584,18 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
+            let result = match worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop)) {
+                Err(error) if error.kind == makepad_csg_brep_model::guard::DiagnosticKind::Finish => {
+                    let round = matches!(solid, Solid::Fillet { .. });
+                    let width = match super::finish_width::shortage(worker, input_steps, stop, &selected_edges, origins, size, round) {
+                        Ok(width) => width,
+                        Err(error) if stop() || error.kind == crate::BuildErrorKind::Cancelled => return Err(error),
+                        Err(_) => None,
+                    };
+                    return Err(crate::finish_refusal::refusal(round, size, width, Some(&error.message)));
+                }
+                answer => answer?,
+            };
             crate::finish::check_blend_bounds(
                 &input,
                 &result,
@@ -702,17 +710,21 @@ pub(super) fn lower(
         }
         Solid::Hole { solid: ref body, shape, diameter, depth, .. }
         | Solid::Holes { solid: ref body, shape, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
-            let (entries, seed) = match solid {
-                Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
+            if let Solid::Holes { ref layout, .. } = solid {
+                if let Some(passed) = &layout.passed_body { return child(graph, passed); }
+            }
+            let entries = match solid {
+                Solid::Hole { at, .. } => std::slice::from_ref(at),
                 // A row of more than EXACT_GROUP_LIMIT entries is cut in groups, one after another.
-                Solid::Holes { picks, seed, .. } if (1..=4096).contains(&picks.len()) => (picks.as_slice(), *seed),
+                Solid::Holes { picks, .. } if (1..=4096).contains(&picks.len()) => picks.as_slice(),
                 Solid::Holes { .. } => return Err(explain("more than 4096 hole entries")),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
-            let along = matches!(solid, Solid::Holes { seed: None, .. });
-            let ends = if let Solid::Holes { ends, .. } = solid { ends.clone() } else { Vec::new() };
-            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, &ends, entries, seed, along, stop)?;
+            let layout = match solid { Solid::Holes { ref layout, .. } if layout.count.is_some() => Some(layout), _ => None };
+            let tools = if let Some(layout) = layout { layout.cutters(shape, diameter)? } else if let [at] = entries {
+                super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, *at, drill_stock_query, stop)?
+            } else { return Err(BuildError::new("The Hole row is waiting for its drill placements.")); };
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
             let make_cutter = |graph: &mut Graph,
@@ -726,7 +738,8 @@ pub(super) fn lower(
                 if recess {
                     for id in [cutter, tool] { origins.recesses.insert(graph.node(id).key, shape); }
                 }
-                for &(item, slot) in paths.get(i).into_iter().flatten() {
+                let nominal = layout.map_or(i, |row| row.cuts[i].0);
+                for &(item, slot) in paths.get(nominal).into_iter().flatten() {
                     let identity = Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
                     tool = node(graph, identity, &[tool])?;
                     origins.instance(graph, tool, item, slot, worker);
@@ -734,25 +747,39 @@ pub(super) fn lower(
                 }
                 Ok(tool)
             };
-            let mut heads = Vec::new();
-            for (i, part) in tools.heads.into_iter().enumerate() {
-                heads.push(make_cutter(graph, origins, i, part, true)?);
-            }
             let grouped = entries.len() > crate::EXACT_GROUP_LIMIT;
             let mut source = source;
-            for group in heads.chunks(crate::EXACT_GROUP_LIMIT) {
-                source = cut_tools(graph, source, group)?;
+            let nominal_sides = |profile: &crate::hole_shape::parallel::ParallelProfile| {
+                profile.sides.iter().map(|&i| layout.map_or(i, |row| row.cuts[i].0)).collect()
+            };
+            if let Some(profile) = crate::hole_shape::parallel::profile(&tools.heads, stop)? {
+                let sides = nominal_sides(&profile);
+                source = super::parallel::cut(graph,worker,origins,source,profile,sides,Some(shape),stop)?;
+            } else {
+                let mut heads = Vec::new();
+                for (i, part) in tools.heads.iter().cloned().enumerate() {
+                    heads.push(make_cutter(graph, origins, i, part, true)?);
+                }
+                let nominal = |i:usize| layout.map_or(i, |r| r.cuts[i].0);
+                let heads = super::parallel::cone_tools(graph,worker,origins,&tools.heads,&heads,nominal,shape,stop)?;
+                for group in heads.chunks(crate::EXACT_GROUP_LIMIT) {source=cut_tools(graph,source,group)?;}
             }
             // A grouped through cut names its walls by circle. Blind floors need
             // separate cutter origins so a pick can identify its particular copy.
             // Beyond one group, each group of circles is cut in turn and names its
             // walls from its first entry on.
+            if let Some(profile) = crate::hole_shape::parallel::profile(&tools.shafts, stop)? {
+                let sides = nominal_sides(&profile);
+                return super::parallel::cut(graph, worker, origins, source, profile, sides, None, stop);
+            }
             let mut shafts: Vec<_> = tools.shafts.into_iter().map(Some).collect();
             for (group, parts) in shafts.chunks_mut(crate::EXACT_GROUP_LIMIT).enumerate() {
                 let first = group * crate::EXACT_GROUP_LIMIT;
                 // Named copies within one group keep their own cutters: the kernel can lose
                 // every face name of a part drilled by one extrusion of several circles.
-                if paths.is_empty() || (grouped && depth.is_none()) {
+                let consecutive = layout.is_none_or(|row| row.cuts[first..first + parts.len()]
+                    .iter().enumerate().all(|(offset, (nominal, _))| *nominal == first + offset));
+                if paths.is_empty() || (grouped && depth.is_none() && consecutive) {
                     let drills: Vec<_> = parts.iter().flatten().cloned().collect();
                     if let Some((tool, cluster)) = parallel_drills(graph, &drills, diameter/2.)? {
                         if grouped {
@@ -830,8 +857,11 @@ pub(super) fn lower(
         }
         Solid::Pattern { count, .. } if count as usize > crate::EXACT_GROUP_LIMIT =>
             Err(explain(format!("more than {} copies", crate::EXACT_GROUP_LIMIT))),
+        Solid::Sphere { radius } if valid(radius) && drill_stock_query => node(graph, Op::Sphere {radius}, &[]),
         Solid::Sphere { radius } if valid(radius) => Err(explain("this feature on a ball uses triangles")),
         Solid::Torus { radius, tube } if valid(radius) && valid(tube) => Err(explain("this feature on a torus uses triangles")),
+        Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) && drill_stock_query =>
+            node(graph, Op::Cylinder {radius,top_radius:0.,height}, &[]),
         Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) =>
             Err(explain("this feature on a pointed cone uses triangles")),
         Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Sphere { .. } | Solid::Torus { .. } =>

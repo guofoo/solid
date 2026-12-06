@@ -135,7 +135,7 @@ impl App {
         }
         let Some(current) = self.s.bodies.get(&p.body).filter(|b| b.current) else {
             self.pending_face_sketch = None;
-            self.status(cx, "The body changed. Pick a flat face again.");
+            self.field_answer(cx, "The body changed. Pick a flat face again.");
             return;
         };
         let [PickedPart {
@@ -146,7 +146,7 @@ impl App {
         }] = self.s.inputs().parts()[..]
         else {
             self.pending_face_sketch = None;
-            self.status(cx, "Pick a flat face, then try again.");
+            self.field_answer(cx, "Pick a flat face, then try again.");
             return;
         };
         if body != p.body {
@@ -166,7 +166,7 @@ impl App {
                 Err(std::sync::mpsc::TryRecvError::Empty) => return,
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.pending_face_sketch = None;
-                    self.status(cx, "The geometry worker stopped before finding the sketch face");
+                    self.field_answer(cx, "The geometry worker stopped before finding the sketch face");
                     return;
                 }
             };
@@ -178,7 +178,7 @@ impl App {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if answer.is_ok() { self.document_changed(cx); }
-            self.status(cx, &answer.unwrap_or_else(|e| e));
+            self.field_answer(cx, &answer.unwrap_or_else(|e| e));
         } else {
             let mesh = current.mesh.clone();
             let (send, ready) = std::sync::mpsc::channel();

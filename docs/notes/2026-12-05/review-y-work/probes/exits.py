@@ -1,0 +1,21 @@
+from window import *
+n=os.environ['REVIEW_NAME'];action=n.split('exit-')[-1]
+waitfor(lambda t:'button "Sketch 1"' in t,'document');press('Sketch 1');press('Edit Sketch')
+save(n+'.solid',n+'-pre');press('Trim')
+if action=='escape':key('Escape')
+if action=='tool':press('Circle')
+if action=='delete':key('Delete')
+if action=='undo':press('Undo')
+if action=='row':press('Sketch 1')
+if action=='finish':press('Finish Sketch')
+if action=='menu':
+ rc('mouse','k=click','x=96','y=187','b=1','wait=1')
+ snap(n+'-entries');entries=re.findall(r'menu_item "([^"]+)"',ui());print('MENU',entries,flush=True)
+ op=next((x for x in ['Edit Sketch','Rename','Properties','Show','Hide'] if x in entries),None)
+ if not op:raise RuntimeError('Menu not available')
+ print(rc('ui','act','q=role=menu_item name="'+op+'"','press','wait=1'),flush=True)
+print('AFTER EXIT');status();snap(n+'-exit')
+save(n+'.solid',n+'-immediate')
+click(580,649)
+print('NEXT CLICK');status()
+save(n+'.solid',n+'-next')
