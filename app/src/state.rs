@@ -156,7 +156,6 @@ pub(crate) struct State {
     pub(crate) open_elsewhere: Option<(PathBuf, Elsewhere)>,
     chosen: selection::Selection,
     pub(crate) lit_feature: Option<ItemId>,
-    pub(crate) last_combination_notices: HashMap<ItemId, (u64, String)>,
     pub(crate) delete_hint_shown: bool,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pub(crate) pick_intent: u64,
@@ -217,8 +216,10 @@ pub(crate) struct State {
     pub(crate) sketch_pick_target: Option<ItemId>,
     pub(crate) edge_hole: Option<finish::EdgeHole>,
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
-    /// What the status last said of a part that did not build (review I3, finding 11).
-    pub(crate) sayings: history::Sayings,
+    /// Every row's notice when the last edit settled (N-139).
+    pub(crate) settled_notices: crate::health::SettledNotices,
+    /// What the receipt being made says of a row itself, set where it is made (N-137, point 5).
+    pub(crate) receipt_holds: std::cell::Cell<crate::health::Holds>,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,
     /// Fit was pressed while the document's first part was being built (N-088).
@@ -390,7 +391,6 @@ impl State {
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
-        self.last_combination_notices.clear();
         self.hole_inputs.clear();
         self.hole_entries.clear();
         self.hole_draft = None;
@@ -541,7 +541,6 @@ impl Default for State {
             open_elsewhere: None,
             chosen: Default::default(),
             lit_feature: None,
-            last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
             pick_intent: 0,
 
@@ -593,7 +592,8 @@ impl Default for State {
             sketch_pick_target: None,
             edge_hole: None,
             sketch_readout: Default::default(),
-            sayings: Default::default(),
+            settled_notices: Default::default(),
+            receipt_holds: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
             fit_when_shown: false,

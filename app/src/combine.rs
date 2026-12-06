@@ -26,10 +26,8 @@ pub(super) fn sketch_area_note(profile: &solid_engine::Profile, area: Option<f64
 // failures, takes that changed the window, walks the tree's rows made, failing rows looked at.
 #[cfg(test)]
 thread_local! {
-    pub(crate) static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub(crate) static TAKES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub(crate) static TREES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    pub(crate) static VISITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
@@ -331,47 +329,7 @@ impl State {
         (self.history.row(item.id).is_some() || !self.part_round_running(item.id)).then_some(cause)
     }
 
-    /// How many rows of the tree read "(waiting for X)" with X one of `causes`, in every
-    /// part, now: the number the status gives.
-    pub(super) fn waiting_count(&self, causes: &[ItemId]) -> usize {
-        let rolled = self.rolled_rows();
-        self.failing_items().into_iter()
-            .filter(|i| !rolled.contains(&i.id) && self.tree_shows(i))
-            .filter(|i| self.waits_for(i).is_some_and(|cause| causes.contains(&cause.id)))
-            .count()
-    }
-
-    /// The rows that failed or wait, in the document's order (as a walk of `items()` gives
-    /// them, on every run), without a walk of it: a row that reads "(waiting for X)" or
-    /// "(failed)" is one of these (refreshflake2, S4).
-    pub(super) fn failing_items(&self) -> Vec<&Item> {
-        #[cfg(test)]
-        VISITS.with(|n| n.set(n.get() + self.failures.len()));
-        let mut items: Vec<(usize, &Item)> = self.failures.keys()
-            .filter_map(|&id| Some((self.doc.position(id)?, self.doc.item(id)?))).collect();
-        items.sort_unstable_by_key(|(at, _)| *at);
-        items.into_iter().map(|(_, item)| item).collect()
-    }
-
-    /// How many rows of the tree read "(waiting for X)", for each X, now: one look at the
-    /// failing rows for every part's count (refreshflake2, S4).
-    pub(super) fn waiting_counts(&self) -> std::collections::HashMap<ItemId, usize> {
-        let mut counts = std::collections::HashMap::new();
-        if self.failures.is_empty() { return counts; }
-        let rolled = self.rolled_rows();
-        for item in self.failing_items() {
-            if rolled.contains(&item.id) || !self.tree_shows(item) { continue; }
-            if let Some(cause) = self.waits_for(item) { *counts.entry(cause.id).or_default() += 1; }
-        }
-        counts
-    }
-
-    /// An item the tree lists as a row of its own (an imported stock's row is its heading).
-    fn tree_shows(&self, item: &Item) -> bool {
-        !(matches!(item.kind, Kind::Imported(_)) && self.doc.parent_of(item.id).is_some_and(|p| self.doc.item(p).is_some_and(Item::is_body)))
-    }
-
-    fn feature_building(&self, item: &Item) -> bool {
+    pub(super) fn feature_building(&self, item: &Item) -> bool {
         item.is_body() && !item.suppressed && item.shape().is_none()
             && !matches!(item.kind, Kind::Imported(_))
             && self.root_builds.pending.contains(&item.id)
@@ -560,53 +518,6 @@ impl State {
             (Some(line), MeasureState::About(_)) => format!("{line} ({status})"),
             (Some(line), _) => format!("{line} {status}"),
         }
-    }
-
-    /// A worker may deliver a parent and its broken input in different frames.
-    /// Count the current failed rows of the affected parts after accepting the batch.
-    pub(super) fn build_failure_status(&self, updates: Vec<(ItemId, String)>) -> Option<String> {
-        // While drawing, the edited part's tree rows still show their failures. Keep the
-        // sketch command's receipt visible when a worker reports the resulting open profile.
-        let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
-        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
-            && !self.checking_input_history(*id) && !self.input_being_built(*id) && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
-        if updates.is_empty() { return None; }
-        if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
-        let roots: std::collections::HashSet<_> = updates.iter()
-            .filter_map(|(id, _)| root_of(&self.doc, *id).map(|i| i.id)).collect();
-        let mut causes = Vec::new();
-        let mut cause_ids = Vec::new();
-        let mut after = 0;
-        for item in self.failing_items() {
-            if item.suppressed || self.checking_input_history(item.id)
-                || self.input_being_built(item.id)
-                || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
-            if self.failed_input(item.id).is_none() { causes.push(&item.name); cause_ids.push(item.id); }
-            else { after += 1; }
-        }
-        // The number said is the tree's own count, in every part (review I3, finding 11).
-        let waiting = self.waiting_count(&cause_ids);
-        if causes.len() + after < 2 {
-            return updates.into_iter().next().map(|(_, message)| message);
-        }
-        let first = causes.first()?;
-        // The part's history is still to build what follows the first failure: until it has
-        // answered, only that failure is known, and the rest is being checked (N-090).
-        if roots.iter().any(|root| self.part_round_running(*root)) {
-            return Some(format!("{first} failed. The features after it are being checked"));
-        }
-        let mut message = format!("{first} failed");
-        if causes.len() > 1 {
-            let others = causes.len() - 1;
-            let noun = if others == 1 { "feature" } else { "features" };
-            message.push_str(&format!(". {others} other {noun} failed"));
-        }
-        if waiting > 0 {
-            let verb = if waiting == 1 { "feature waits" } else { "features wait" };
-            let object = if causes.len() == 1 { "it" } else { "failed inputs" };
-            message.push_str(&format!(". {waiting} {verb} for {object}"));
-        }
-        Some(message)
     }
 
     pub(super) fn record_failure(&mut self, id: ItemId, error: BuildError) -> Option<String> {
@@ -1606,17 +1517,15 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     let other = s.doc.add(solid_model::ShapeKind::Box);
     for id in [hole,shell,fillet,other] { s.failures.insert(id, BuildError::new("Missing face")); }
     s.doc.set_suppressed(shell, true);
-    let summary = |s: &State, ids: &[ItemId]| s.build_failure_status(ids.iter().map(|&id| (id,"Missing face".into())).collect()).unwrap();
-    assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
-    assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
-    assert_eq!(summary(&s, &[other]), "Missing face");
+    // The health, from the tree's marks: each part once, the count the tree's (status1).
+    let health = |s: &State| s.health(&s.marked_rows(), None);
+    assert_eq!(health(&s), ["Hole 1 failed. Missing face. 1 feature waits for it", "Box 2 failed. Missing face"]);
 
     // A nested feature can report a failure before the root's first result.
     s.doc.set_suppressed(shell, false);
     s.failures.remove(&fillet);
     s.root_builds.pending.insert(fillet);
-    assert_eq!(summary(&s, &[shell]), "Hole 1 failed. The features after it are being checked");
-    assert_eq!(summary(&s, &[other]), "Missing face");
+    assert_eq!(health(&s), ["Hole 1 failed. Missing face. The features after it are being checked", "Box 2 failed. Missing face"]);
 }
 
 #[cfg(test)]
@@ -1742,4 +1651,4 @@ fn the_status_never_says_failed_while_the_rows_are_being_checked() {
     assert!(redone.ends_with("Hole 1 and Chamfer 1 failed. Showing Fillet 1"), "{redone}");
 }
 
-mod tree;
+pub(crate) mod tree;

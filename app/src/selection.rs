@@ -168,6 +168,8 @@ impl State {
             _ => None,
         };
         if let Some(note) = self.failure_text(id) {
+            // The receipt says this row's failure itself: the health does not say it again.
+            self.receipt_holds.set(crate::health::Holds { failure: Some(id), ..self.receipt_holds.get() });
             if self.visit.is_none() && surface.is_none() && self.doc.is_hole_repeater(id) {
                 return note;
             }
@@ -179,7 +181,13 @@ impl State {
             body.mesh.hole_counts.iter().any(|c| c.owner == id && c.cut == c.of)) {
             return words;
         }
-        self.change_notice(id).map_or(words.clone(), |note| format!("{words}. {note}"))
+        match self.change_notice(id) {
+            Some(note) => {
+                self.receipt_holds.set(crate::health::Holds { notice: Some(id), ..self.receipt_holds.get() });
+                format!("{words}. {note}")
+            }
+            None => words,
+        }
     }
 
     pub(crate) fn record_surface(&mut self, hit: PickedPart, words: String) {

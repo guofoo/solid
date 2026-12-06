@@ -108,6 +108,8 @@ impl App {
         self.s.select_result(Vec::new());
         self.s.pick_intent += 1;
         self.s.doc = doc;
+        // What the opened document's own build settles to is said of no row (N-139).
+        self.s.settled_notices = crate::health::SettledNotices { opened: true, ..Default::default() };
     }
 
     /// After every event and command: a visit none of whose state is left has ended.

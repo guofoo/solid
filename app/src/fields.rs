@@ -398,22 +398,44 @@ pub(crate) fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: 
     (text != shown).then(|| apply_field(doc, id, field, text))
 }
 
-// A worker can answer the same edit in more than one frame. Keep the command's own
-// answer until another interaction takes its place, and replace only the build detail.
+/// The status (decision N-137): the last command's own words (its receipt), then the health
+/// of every part, then the notices of the rows the last edit changed, then what a worker
+/// reported meanwhile. Each piece is a value, joined once when the status is written.
 pub(crate) struct EditStatus {
+    /// The document's revision when the receipt was written.
     pub(crate) revision: u64,
     pub(crate) answer: String,
-    pub(crate) consequence: Option<String>,
+    /// The receipt is an edit's (or Save's, Undo's, Redo's): it was written before the display
+    /// had drawn its revision, or stands for that revision whatever the display has drawn.
+    pub(crate) edit: bool,
+    /// What the receipt itself says of a row, as values.
+    pub(crate) holds: crate::health::Holds,
+    pub(crate) health: Vec<String>,
+    pub(crate) notices: Vec<String>,
+    /// What a worker reported after the receipt: a worker that stopped, a moved centreline.
+    pub(crate) events: Vec<String>,
 }
 
 impl EditStatus {
-    pub(crate) fn receipt(&self) -> &str {
-        self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer)
+    pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
+        Self { revision, answer, edit, holds, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+    }
+
+    pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
+
+    /// The receipt as said: the command's words, and Delete's hint while nothing follows them.
+    pub(crate) fn receipt(&self) -> String {
+        match self.holds.hint && !self.follows() {
+            true => refresh::join_status(&[self.answer.as_str(), crate::health::DELETE_HINT]),
+            false => self.answer.clone(),
+        }
     }
 
     pub(crate) fn message(&self) -> String {
-        let Some(detail) = &self.consequence else { return self.answer.clone() };
-        refresh::join_status(&[self.receipt(), detail.as_str()])
+        let receipt = self.receipt();
+        let pieces: Vec<&str> = std::iter::once(receipt.as_str()).chain(self.health.iter().map(String::as_str))
+            .chain(self.notices.iter().map(String::as_str)).chain(self.events.iter().map(String::as_str)).collect();
+        refresh::join_status(&pieces)
     }
 }
 

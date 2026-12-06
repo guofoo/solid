@@ -943,6 +943,8 @@ impl State {
                     if let Some((_, holes)) = self.copies_cut(id) {
                         message.push_str(". ");
                         message.push_str(&holes);
+                        // The receipt holds this row's count (N-139, a).
+                        self.receipt_holds.set(crate::health::Holds { notice: Some(id), ..self.receipt_holds.get() });
                     }
                 }
                 Progress::Status(message)

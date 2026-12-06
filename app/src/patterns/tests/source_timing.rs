@@ -148,23 +148,18 @@ fn a_batch_of_checked_rows_reports_each_rows_measurement_once() {
                 let started = app.s.build_pattern(tool, world_for_test(tool), None, None);
                 let receipt = finish_pattern(&mut app.s, started);
                 app.field_answer(&mut cx, &receipt);
-                let outer = app.s.doc.parent_of(row).unwrap();
-                let mut engine = MeshEngine::new();
+                                let mut engine = MeshEngine::new();
                 let result = engine.build(&app.s.doc.tagged_solid_of(row).unwrap());
                 let failed: Vec<_> = app.s.accept_measure(row, result).into_iter().collect();
                 let words = app.s.copies_cut(row).unwrap().1;
                 let heading = "Row 5: ";
-                app.publish_build_notices(&mut cx, vec![row, outer], failed, Vec::new(), true);
+                app.publish_build_notices(&mut cx, failed);
                 let shown = app.ui.label(&cx, ids!(status)).text();
                 let expected = format!("{receipt}. {heading}{words}");
                 assert_eq!(shown, expected);
-
-                // The source and the new row can finish on different signal events.
-                app.s.last_combination_notices.clear();
-                app.field_answer(&mut cx, &receipt);
-                app.publish_build_notices(&mut cx, vec![outer], vec![], vec![], false);
-                assert_eq!(app.ui.label(&cx, ids!(status)).text(), receipt);
-                app.publish_build_notices(&mut cx, vec![row], vec![], vec![], false);
+                // Another take of the same settled state says nothing more (N-139: a notice is
+                // said once, when the edit has settled).
+                app.publish_build_notices(&mut cx, vec![]);
                 assert_eq!(app.ui.label(&cx, ids!(status)).text(), expected);
             });
             if test.is_err() { failures.push((tool, cut)); }
