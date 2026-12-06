@@ -207,7 +207,7 @@ fn a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_
     let simple = app.s.doc.add(ShapeKind::Cylinder);
     app.document_changed(&mut cx);
     let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
-    for (body, expected) in [(finish, "select the feature in the tree"), (simple, "Deleted Cylinder 1")] {
+    for (body, expected) in [(finish, "select the feature in the tree"), (simple, "Deleted Part 2 (Cylinder 1)")] {
         let actions = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick {id: Some(body), additive: false}));
         app.handle_actions(&mut cx,&actions);
         app.command(&mut cx,Command::Delete);

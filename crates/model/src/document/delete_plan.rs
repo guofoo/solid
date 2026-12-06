@@ -119,7 +119,10 @@ fn named_items(name: &solid_engine::PickName) -> Vec<(Reference, ItemId)> {
 /// Why the selected rows cannot go alone, from Delete's refusal: "Linear Pattern 1 repeats it"
 /// of "Hole 3 was not deleted: Linear Pattern 1 repeats it. Delete Linear Pattern 1 first".
 fn alone_refusal(refusal: &str) -> String {
-    let why: Vec<_> = refusal.split(". ").filter_map(|s| s.split_once(" was not deleted: ").map(|(_, why)| why)).collect();
+    let mut why: Vec<_> = refusal.split(". ").filter_map(|s| s.split_once(" was not deleted: ").map(|(_, why)| why)).collect();
+    // Three boxes under one Cut: "Cut 1 is built on it", once.
+    let mut seen = HashSet::new();
+    why.retain(|w| seen.insert(*w));
     if why.is_empty() { refusal.trim_end_matches('.').to_owned() } else { why.join(", and ") }
 }
 
