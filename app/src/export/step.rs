@@ -1,6 +1,6 @@
 use super::{spawn_encoder, EncodedExport, Format, State};
 use solid_engine::{BuildError, StepError, StepOmission};
-use solid_model::{Document, HistoryBuild, Item, ItemId};
+use solid_model::{Document, HistoryBuild, Item, ItemId, Kind};
 use std::collections::{HashMap, HashSet};
 use solid_worker::Reply;
 
@@ -13,15 +13,40 @@ pub(super) enum StepRoot {
     },
 }
 
-/// The failed features of a part in tree order, each with the reason it failed.
+/// The failed features of a part in tree order, each with the reason it failed. A reason names
+/// its feature once ("Sketch 5 (failed: the side ... is gone.)", not "Sketch 5: ..." again), and
+/// names no failed row the list leaves out (review AE, finding 4).
 fn failed_features(doc: &Document, history: &HistoryBuild) -> Vec<(String, String)> {
+    let listed: HashSet<ItemId> = history.failed_items(doc).map(|item| item.id).collect();
+    let name = |id: ItemId| doc.item(id).map_or("its input", |item| item.name.as_str());
+    let reason = |id: ItemId| {
+        let error = history.rows.get(&id).and_then(|row| row.failure.as_ref());
+        error.map_or_else(
+            || "it failed".to_owned(),
+            |error| {
+                let why = error.feature_detail(name(id)).unwrap_or(&error.message);
+                // a sketch's reason comes named for the sketch ("Sketch 5: ...")
+                why.strip_prefix(&format!("{}: ", name(id))).unwrap_or(why).to_owned()
+            },
+        )
+    };
     history
         .failed_items(doc)
         .map(|item| {
-            let why = history.rows.get(&item.id).and_then(|row| row.failure.as_ref()).map_or_else(
-                || "it failed".to_owned(),
-                |error| error.feature_detail(&item.name).unwrap_or(&error.message).to_owned(),
-            );
+            let mut why = reason(item.id);
+            // A Cut or Union whose tool failed waiting for another row: the list leaves the tool
+            // out (it waits), so the reason is the tool's own, which names the row it waits for.
+            if let Kind::Combine { inputs, .. } = &item.kind {
+                let tool = inputs.iter().skip(1).copied().find(|&tool| {
+                    !listed.contains(&tool) && why == format!("its tool {} failed", name(tool))
+                });
+                if let Some(tool) = tool {
+                    why = match history.rows.get(&tool).and_then(|row| row.waiting_for) {
+                        Some(cause) => format!("its tool {} waits for {}, which failed", name(tool), name(cause)),
+                        None => format!("its tool {} failed: {}", name(tool), reason(tool)),
+                    };
+                }
+            }
             (item.name.clone(), why)
         })
         .collect()
@@ -131,8 +156,21 @@ pub(super) fn encode_step_into(
                 names.push(name);
             }
             Err(StepError::Omitted(why)) => {
-                let named = matches!(&why, StepOmission::Failed(error) if error.names_feature(&root.name));
-                fallback.push(if named { why.to_string() } else { format!("{}: {why}", root.name) });
+                // The whole part is left out: it is named as the tree names it ("Part 1"), never
+                // by its last feature, which a person would read as the one feature dropped
+                // (review AE, finding 1). A feature in the reason is one that failed.
+                let part = doc.part_name(root.id).unwrap_or_else(|| root.name.clone());
+                let why = match &why {
+                    StepOmission::Failed(error) => match error.feature_detail(&root.name) {
+                        Some(detail) => format!("{} failed: {detail}", root.name),
+                        None if error.names_feature(&root.name) => why.to_string(),
+                        None => format!("{} failed: {why}", root.name),
+                    },
+                    // approximate: what made it so may lie below the last feature; refused: the
+                    // words are whole, and no feature failed unless they say so
+                    StepOmission::Approximate(_) | StepOmission::Refused(_) => why.to_string(),
+                };
+                fallback.push(format!("{part}: {why}"));
             }
             Err(solid_engine::StepError::Encoding(why)) => {
                 return Err(format!("Could not export {}: {why}", root.name))
@@ -201,18 +239,14 @@ fn add_root(
             // part without them could not be written either (step2).
             let measures = add(doc.history_recipe(root.id, true, omitted)).map_err(|error| match error {
                 StepError::Omitted(why) => {
-                    let alone = matches!(&features[..], [(feature, _)] if *feature == root.name);
                     let failed: Vec<String> = features
                         .iter()
-                        .map(|(feature, reason)| {
-                            let reason = reason.trim_end_matches('.');
-                            if alone { reason.to_owned() } else { format!("{feature} failed: {reason}") }
-                        })
+                        .map(|(feature, reason)| format!("{feature} failed: {}", reason.trim_end_matches('.')))
                         .collect();
-                    let them = if alone { "it".to_owned() } else { features.iter().map(|(f, _)| f.as_str()).collect::<Vec<_>>().join(", ") };
-                    StepError::Omitted(StepOmission::Failed(BuildError::about_feature(
-                        &root.name,
-                        format!("{}. The part without {them} could not be written either: {why}", failed.join("; ")),
+                    let them = features.iter().map(|(f, _)| f.as_str()).collect::<Vec<_>>().join(", ");
+                    StepError::Omitted(StepOmission::Refused(format!(
+                        "{}. The part without {them} could not be written either: {why}",
+                        failed.join("; ")
                     )))
                 }
                 other => other,
@@ -245,7 +279,7 @@ mod tests {
         let receive = state.prepare_step().unwrap();
         assert_eq!(
             receive.recv().unwrap().unwrap().err().as_deref(),
-            Some("No exact bodies to export. Left out Box 1: The face is missing")
+            Some("No exact bodies to export. Left out Part 1: Box 1 failed: The face is missing")
         );
         state.root_builds.retrying.insert(id);
         assert_eq!(
@@ -481,8 +515,9 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     assert_eq!(cli, window);
     assert!(
         // main (c25a5326): Mirror 1 no longer fails; with step2's words a failure would read
-        // "without Mirror 1 (failed: ...)", so the part's words name no Mirror 1 at all
-        cli.contains("Shell 1: approximate:") && !cli.contains("without Mirror 1"),
+        // "without Mirror 1 (failed: ...)", so the part's words name no Mirror 1 at all. The
+        // part is named as the tree names it, not by its last feature (review AE, finding 1).
+        cli.contains("Left out Part 1: approximate:") && !cli.contains("Mirror 1") && !cli.contains("Shell 1"),
         "{cli}"
     );
 }
@@ -496,15 +531,21 @@ pub(super) mod left_out {
     use solid_engine::{FacePick, Outline, Plane, Plane3, Segment, StepFile};
     use solid_model::{Document, ShapeKind};
 
-    /// The ways (rows): a failed last feature; a failed feature in the middle; an approximate
-    /// body; a body that reads back as another, from a writer made wrong on purpose; a failed
-    /// last feature whose part without it reads back as another.
-    pub const WAYS: [&str; 5] = [
+    /// The ways (rows): a failed last feature; a failed feature in the middle; two failed
+    /// features; a failed sketch, and a Cut whose tool waits for it (review AB's part, with a
+    /// failed Hole and Mirror too); an approximate body; a body that reads back as another,
+    /// from a writer made wrong on purpose; a failed last feature whose part without it reads
+    /// back as another; a designer's part that Solid's own writer cannot write so that it
+    /// reads back (by-hand 9's changed lever, review AE's finding 1).
+    pub const WAYS: [&str; 8] = [
         "a failed last feature",
         "a failed feature in the middle",
+        "two failed features",
+        "a failed sketch, and a Cut whose tool waits for it",
         "an approximate body",
         "a body that does not read back",
         "a failed last feature, and the part without it does not read back",
+        "a designer's part that does not read back",
     ];
 
     /// Every point of a body's records moved out by 1%: a closed solid 3% larger, which the
@@ -537,6 +578,18 @@ pub(super) mod left_out {
                 let hole = failed_hole(&mut doc);
                 doc.fillet(hole, 1., vec![[20., 0., 15.]]).unwrap();
             }
+            "two failed features" => {
+                let hole = failed_hole(&mut doc);
+                doc.mirror_with_mode(hole, Plane3::Yz, 0., true, false).unwrap();
+            }
+            "a failed sketch, and a Cut whose tool waits for it" => {
+                // review AB's M-seedfail.solid (2026-12-06), a copy
+                doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/export/seedfail.solid")).unwrap();
+            }
+            "a designer's part that does not read back" => {
+                let lever = "../docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid";
+                doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(lever)).unwrap();
+            }
             "an approximate body" => {
                 // two chambers joined by a 2 mm neck, shelled: built only approximately
                 let outline = [[20., 0.], [20., 9.], [30., 9.], [30., 0.], [50., 0.], [50., 20.], [30., 20.], [30., 11.], [20., 11.], [20., 20.], [0., 20.]];
@@ -553,7 +606,7 @@ pub(super) mod left_out {
                 doc.set_position(block, [0.; 3]);
             }
         }
-        (doc, name.contains("does not read back"))
+        (doc, name.contains("does not read back") && !name.starts_with("a designer's"))
     }
 
     pub fn writer(wrong: bool) -> StepFile {

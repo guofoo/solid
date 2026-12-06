@@ -341,14 +341,34 @@ mod tests {
     use super::*;
     use solid_model::{CombineMode, Shape, ShapeKind};
 
-    /// step2, piece 5: each way a part is left out or cut short (`step::left_out::WAYS`) x one
-    /// part and two, through `--export-step`'s own path: the words, the exit status, the file.
+    /// step2, piece 5, and its words (review AE, findings 1 and 4): each way a part is left out
+    /// or cut short (`step::left_out::WAYS`) x one part and two, through `--export-step`'s own
+    /// path: the words, the exit status, the file. Where the writer is Solid's own, the window's
+    /// Export (each part's history installed as the window holds it) says the same words.
     #[test]
     fn a_step_export_names_what_it_left_out_and_why_one_part_or_two() {
         use step::left_out::{beside, solids, way, writer, WAYS};
         let place = crate::tests::temp_place::TempPlace::new("step-left-out");
         std::fs::create_dir_all(&place).unwrap();
-        let mut seen = Vec::new();
+        let window = |doc: &Document, document: &Path, output: &Path| -> (i32, String) {
+            let mut state = State::default();
+            state.doc = doc.build_snapshot();
+            state.path = Some(document.to_owned());
+            let roots: Vec<_> = state.doc.roots().into_iter().filter(|r| r.visible && r.is_body()).map(|r| r.id).collect();
+            for root in roots {
+                let history = state.doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+                let Some(mesh) = history.rows[&root].mesh.clone() else { continue };
+                let document = state.doc.revision();
+                state.install_history(crate::history::EvaluatedPart {
+                    root, revision: 0, document, history, view: Some(Arc::new(crate::view_mesh(&mesh))),
+                });
+            }
+            match state.prepare_step().unwrap().recv().unwrap().unwrap() {
+                Ok(file) => (0, file.success(output)),
+                Err(words) => (1, words),
+            }
+        };
+        let (mut seen, mut differ) = (Vec::new(), Vec::new());
         for (row, name) in WAYS.iter().enumerate() {
             for parts in [1, 2] {
                 let (mut doc, wrong) = way(name);
@@ -362,30 +382,52 @@ mod tests {
                 let words = match &result { Ok(w) | Err(w) => w.replace(&place.display().to_string(), "<place>") };
                 let file = std::fs::read_to_string(&output).ok().map(|t| solids(&t));
                 println!("{name} | {parts} | {} | {words} | {file:?}", exit_status(&result));
+                if !wrong {
+                    let (status, said) = window(&doc, &document, &output);
+                    let said = said.replace(&place.display().to_string(), "<place>");
+                    if (status, &said) != (exit_status(&result), &words) {
+                        differ.push(format!("{name}, {parts} part(s): the window said {status} | {said}"));
+                    }
+                }
                 seen.push((name.to_string(), parts, exit_status(&result), words, file));
             }
         }
         // What each cell is held to: the exit status, the words, the solids in the file.
         const HOLE: &str = "Hole 1 (failed: The hole axis no longer meets the body.)";
+        const MIRROR: &str = "Mirror 1 (failed: Hole 1 failed, so there is no feature to repeat)";
+        const SEEDFAIL: &str = "Hole 1 (failed: the top of Extrude 2 is gone. The saved pick needs a replacement.); \
+            Mirror 1 (failed: Hole 1 failed, so there is no feature to repeat); \
+            Sketch 5 (failed: the side of Extrude 1 along Line 3 is gone.); \
+            Cut 3 (failed: its tool Extrude 5 waits for Sketch 5, which failed)";
         // since main's c25a5326 the shell's Mirror 1 no longer fails: the body is approximate alone
-        const SHELL: &str = "Shell 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm";
+        const SHELL: &str = "Part 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm";
         const GROWN: &str = "it read back from STEP as another body (24727.224000 mm³ where the body measures 24000.000000 mm³). Nothing of it was written";
+        const LEVER: &str = "Part 1: it would not read back from STEP (Solid 1 'lever-changed' was left out: \
+            face #831: a boundary edge lies off its surface). Nothing of it was written";
         for (row, (name, parts, status, words, file)) in seen.iter().enumerate() {
             let stem = format!("way{}-{parts}", row / 2);
             let to = format!("<place>/{stem}.step");
             let solids = |n: usize| Some(vec![stem.clone(); n]);
+            let bodies = if *parts == 1 { "1 body" } else { "2 bodies" };
             let left_out = |why: String| match parts {
                 1 => (1, format!("No exact bodies to export. Left out {why}"), None),
                 _ => (0, format!("Exported 1 body to {to}. Left out {why}"), solids(1)),
             };
             let expected = match row / 2 {
-                0 | 1 => (0, format!("Exported {} to {to}, without {HOLE}", if *parts == 1 { "1 body" } else { "2 bodies" }), solids(*parts)),
-                2 => left_out(SHELL.to_owned()),
-                3 => left_out(format!("Box 1: {GROWN}")),
-                _ => left_out(format!("Hole 1: The hole axis no longer meets the body. The part without it could not be written either: {GROWN}")),
+                0 | 1 => (0, format!("Exported {bodies} to {to}, without {HOLE}"), solids(*parts)),
+                2 => (0, format!("Exported {bodies} to {to}, without {HOLE}; {MIRROR}"), solids(*parts)),
+                3 => (0, format!("Exported {bodies} to {to}, without {SEEDFAIL}"), solids(*parts)),
+                4 => left_out(SHELL.to_owned()),
+                5 => left_out(format!("Part 1: {GROWN}")),
+                6 => left_out(format!("Part 1: Hole 1 failed: The hole axis no longer meets the body. The part without Hole 1 could not be written either: {GROWN}")),
+                _ => left_out(LEVER.replace("lever-changed", &stem)),
             };
-            assert_eq!((*status, words.clone(), file.clone()), expected, "{name}, {parts} part(s)");
+            if (*status, words.clone(), file.clone()) != expected {
+                differ.push(format!("{name}, {parts} part(s): {status} | {words} | {file:?}\n  expected {expected:?}"));
+            }
         }
+        println!("{} of {} cells differ", differ.len(), seen.len());
+        assert!(differ.is_empty(), "{} of {} cells differ:\n{}", differ.len(), seen.len(), differ.join("\n"));
     }
 
     #[test]

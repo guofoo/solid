@@ -93,11 +93,16 @@ impl Records {
     }
 }
 
-/// A root can be omitted for a failed build or for a verified approximate result.
+/// A root can be omitted for a failed build, for a verified approximate result, or because
+/// the body built would not be read back as itself.
 #[derive(Clone, Debug)]
 pub enum StepOmission {
     Failed(crate::BuildError),
     Approximate(String),
+    /// The body built, but what would be written is refused: Solid's reader would refuse it,
+    /// or read another body. Nothing of it is written. The words say why in full: a caller puts
+    /// the part's name before them, never a feature's (review AE, finding 1).
+    Refused(String),
 }
 
 impl std::fmt::Display for StepOmission {
@@ -105,6 +110,7 @@ impl std::fmt::Display for StepOmission {
         match self {
             Self::Failed(error) => error.fmt(f),
             Self::Approximate(reason) => write!(f, "approximate: {reason}"),
+            Self::Refused(words) => f.write_str(words),
         }
     }
 }
@@ -272,16 +278,16 @@ impl StepFile {
                 }
                 Err(e) => {
                     let words = renumber_faces(&e, base);
-                    return Err(StepError::Omitted(StepOmission::Failed(crate::BuildError::new(format!(
+                    return Err(StepError::Omitted(StepOmission::Refused(format!(
                         "it would not read back from STEP ({words}). Nothing of it was written"
-                    )))));
+                    ))));
                 }
             }
         }
         if let Some(words) = read_back_differs((mesh.volume, mesh.area, written), read) {
-            return Err(StepError::Omitted(StepOmission::Failed(crate::BuildError::new(format!(
+            return Err(StepError::Omitted(StepOmission::Refused(format!(
                 "it read back from STEP as another body ({words}). Nothing of it was written"
-            )))));
+            ))));
         }
         self.rows.extend(rows);
         self.solids.extend(solids);
