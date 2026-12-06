@@ -143,7 +143,10 @@ fn f1_step(pointer: P2, text: &str) -> Step {
     hover(&mut cx, &mut app, pointer);
     type_in(&mut cx, &mut app, text);
     let status = status(&cx, &app);
+    // The tail's place lit, and the view's cross lit on a point: both only where the act ties.
     let lit = app.next_point_on().is_some();
+    let snaps = app.view_snap_points().unwrap();
+    assert_eq!(snaps.contains(&[30., 2.]), text.is_empty(), "{snaps:?}");
     viewport(&mut cx, &mut app, ViewportAction::SketchClick { point: pointer, raw: pointer, reach: AF, snap: Snap::Grid, additive: false, double: false });
     app.sketch_key(&mut cx, KeyCode::Escape, false);
     let (end, tied) = last_end(&app, id);

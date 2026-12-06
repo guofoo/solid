@@ -365,25 +365,30 @@ impl App {
             points: Arc::new(vec![vertex(on.at)]), fill_positions: Arc::default(), fill_indices: Arc::default() })
     }
     pub(super) fn update_snap_points(&self, cx: &mut Cx) {
-        if let Some(e) = &self.s.editor {
-            let mut points=e.snap_points(&self.s.doc);
-            if e.drag.is_none() {
-                if let Some(pose)=self.s.display_pose(e.id) {
-                    let sk = sketch(&self.s.doc, e.id).unwrap();
-                    for (v, (_, p)) in points.iter_mut().zip(pose.points.iter().filter(|(id, _)| !sk.is_datum_point(*id))) {
-                        *v = *p;
-                    }
-                }
-            }
-            if let Some(s)=self.s.part_sketches.get(&e.id) {
-                for p in s.edges.iter().filter_map(|e|e.curve).flat_map(|c|c.ends().into_iter().flatten().chain(c.center())) {
-                    if !points.contains(&p) {points.push(p);}
-                }
-            }
-            self.ui
-                .solid_viewport(cx, ids!(viewport))
-                .set_snap_points(cx, points);
+        if let Some(points) = self.view_snap_points() {
+            self.ui.solid_viewport(cx, ids!(viewport)).set_snap_points(cx, points);
         }
+    }
+    /// The points the view snaps the pointer to, and lights its cross on: none where the size
+    /// typed puts the next point, tied to nothing, and the pointer only shows a direction (N-147).
+    pub(super) fn view_snap_points(&self) -> Option<Vec<solid_engine::P2>> {
+        let e = self.s.editor.as_ref()?;
+        if e.drawing.field_makes_next() { return Some(Vec::new()); }
+        let mut points=e.snap_points(&self.s.doc);
+        if e.drag.is_none() {
+            if let Some(pose)=self.s.display_pose(e.id) {
+                let sk = sketch(&self.s.doc, e.id).unwrap();
+                for (v, (_, p)) in points.iter_mut().zip(pose.points.iter().filter(|(id, _)| !sk.is_datum_point(*id))) {
+                    *v = *p;
+                }
+            }
+        }
+        if let Some(s)=self.s.part_sketches.get(&e.id) {
+            for p in s.edges.iter().filter_map(|e|e.curve).flat_map(|c|c.ends().into_iter().flatten().chain(c.center())) {
+                if !points.contains(&p) {points.push(p);}
+            }
+        }
+        Some(points)
     }
     pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
@@ -400,15 +405,18 @@ impl App {
         self.show_drawing_cue(cx);
     }
     /// The status and the preview of the gesture in progress: the segment the next act makes,
-    /// said and drawn (N-140, N-144): with a text in the Size field that act is its Return,
-    /// otherwise a click.
+    /// said and drawn (N-140, N-144, N-147): with a size in the field that act is its Return or
+    /// a click, and the view's point snaps are left out; otherwise a click.
     pub(super) fn show_drawing_cue(&mut self, cx: &mut Cx) {
         let held = self.input_is_held();
         let field = self.ui.text_input(cx, ids!(sketch_size)).text();
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
             return;
         };
+        let snapped = !e.drawing.field_makes_next();
         e.drawing.set_field(&field);
+        if snapped == e.drawing.field_makes_next() { self.update_snap_points(cx); }
+        let e = self.s.editor.as_ref().unwrap();
         let status = e.drawing.status();
         let status = self.on_curve_status(status);
         if !held { self.status(cx, &status); }
