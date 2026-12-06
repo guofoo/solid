@@ -43,9 +43,10 @@ engineer who did not write it before it merged (decision N-101).
   50 stayed for every later click. With text the field cannot read, neither Return nor a click
   makes anything and the status says why in the field's words; empty the field (Escape in it,
   or delete the text) and a click places a point by the pointer again. The words "The point goes
-  on ...; hold Alt to place it free" and the lit place are now said and drawn only where the next
-  act ties its point there: a click with the field empty. With a size typed the end goes where
-  the size puts it, tied to nothing, and neither is shown (before, they named what the pointer
+  on ...; hold Alt to place it free", the lit place and the pointer's cross lit green on a point
+  are now said and drawn only where the next act ties its point there: a click with the field
+  empty. With a size typed the end goes where the size puts it, tied to nothing, none of them is
+  shown and the pointer does not snap to points (it only shows the direction) (before, they named what the pointer
   was on, on main too). The same holds for the other tools whose Return reads the field while a
   shape is in work: the Rectangle and the Centre Rectangle ("60 40" now says "Rectangle 60 x 40
   mm" and draws it, where it said "Rectangle 10 x 10 mm" and drew the pointer's square, on main
@@ -103,7 +104,7 @@ engineer who did not write it before it merged (decision N-101).
   click's rule from its ends, and the trial may leave its direction out as held by the others,
   where the cue had said "horizontal".
 - Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
-  but its receipt does not count the sizes. A typed segment's end, or a typed shape's corner,
+  but its receipt does not count the sizes; nor does a typed Circle's or Slot's. A typed segment's end, or a typed shape's corner,
   that lands exactly on a point or a line is not tied to it (N-147): tie it by hand. Alt held
   only with the Return (not pressed before it) draws free where the cue had said "horizontal":
   the cue cannot show a key it has not been told of. A Rectangle, Circle or Slot clicked with
