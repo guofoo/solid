@@ -587,3 +587,37 @@ are clean.
 - This session's shell now starts in `.worktrees/tester` (a `cd` of mine carried): every
   command of mine uses absolute paths and `git -C` on the shared checkout, and cargo is
   run with `--manifest-path` and the runner given by its absolute path.
+
+## State at 15:45: `sketch9` in a third short round (N-148); `step3` repairing one app test; three more in their runs
+
+- **`sketch9`**: round 2 came back Yes at `bcbab7e7` (15:34, `sketch9b-handback-2.md`).
+  Review AF's fourth read (`review-af-sketch9-4.md`, part in `review-af-4-parts/`): F1,
+  F2, F3 repaired; one new fault of the branch's, D1 (a double click with a size typed
+  folds a second segment back over the first; `main` ends the chain). **Decision N-148**:
+  the second click of a double click ends the chain and makes nothing; Escape takes back
+  the field's text before it ends the chain (D3); the status says where a typed size sets
+  aside what a click would tie to (D2 stays). Round 3 sent at 15:45
+  (`sketch9b-round3.md`), about an hour; then the reviewer's read of that delta.
+- **`step3`**: round 3 back (`step3-handback-3.md`). My own read of its kernel commits
+  (N-085) is done and in that note: the switch as ruled, 2589 kernel tests by the same
+  names, three volume lines in their last digit. The app's crate was red on one test
+  (the export test's cells used the changed lever as "a part that does not read back";
+  the lever is now written): its engineer changes those cells (the lever exported whole;
+  a part with a corner cut still over 1e-5 mm as the one left out) and then runs the
+  app's crate, every demo and the volumes. Review AH's brief is drafted
+  (`review-ah-brief.md`: fill `@HEAD@`, `@CLAIMS@`; worktree `reviewA`).
+- **`refgone`** final runs (to about 16:20), **`status1`**, **`exact2a`** (merge of `main`
+  and reruns): running.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9b`, round 3 (N-148) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| `step3`, the export test and the last runs | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `refgone`, round 2, final runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017` at `bcbab7e7`) and Z
+  (`ac89de48a37c80db8`). Waiting for a place: review AG (`refgone`), review AH (`step3`),
+  a reviewer for `status1`. Decisions run to N-148.
