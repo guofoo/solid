@@ -818,8 +818,9 @@ whole; decisions N-127, N-129, N-131)
     Fillet with nothing selected, type the radius, then pick the part.
   - *An Extrude or a Revolve from a sketch on a base plane makes a part of its own, also
     where it stands on a part*; Union joins them (select the part, Shift-click the new
-    one). A sketch on a face joins its part by itself. So since v0.15; it is the first
-    thing a SolidWorks user trips on here, and the next new command (decision N-133).
+    one). A sketch on a face joins its part by itself. So in every version so far; it is
+    the first thing a SolidWorks user trips on here, and the next new command (decision
+    N-133).
   - *Two designers' parts cannot be exported to STEP*: the link, and the lever with its
     boss changed, each with a fillet at the foot of a boss that the web's sides cut off.
     The export's own read-back refuses them ("... face #1346: a boundary edge lies off
