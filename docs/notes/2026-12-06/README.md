@@ -115,3 +115,23 @@ and by-hand 10, the integration and the release check's output are in that folde
 - **Five places:** `seedoff`, `through1`, `refreshflake`, `exact2a`, `step2`. Reviewer AB
   replays `seedoff` when it is handed back; a reviewer for `through1` and `refreshflake`
   is to be named then; reviewer Z waits for `exact2a`.
+
+## State at 03:52: `through1`, `refreshflake` and `step2` handed back; two reviews running
+
+- **`through1`** handed back "Yes" at `5cae727f` (`through1-handback.md`; the engine
+  change and the kept kernel case read by me): in review AC (`review-ac-brief.md`, a
+  fresh Claude reviewer, `.worktrees/fixhist` detached at the head, report
+  `S/reviewAC/review-ac-through1.md`).
+- **`refreshflake`** handed back "Yes, after review" at `1163069b`
+  (`refreshflake-handback.md`; the product side read by me): in review AD
+  (`review-ad-brief.md`, a fresh Claude reviewer, `.worktrees/audit` detached at the
+  head, report `S/reviewAD/review-ad-refreshflake.md`).
+- **`step2`**, second round, handed back at `c0f91bf0` (`step2-handback-2.md`): the
+  kernel change read by me, the departure from ruling A accepted, the kernel's own tests
+  2589 passed with the same names as `main`'s. Waits for a reviewer's place (v0.34.2)
+  and the volumes table on the merged tree.
+- **Still at work:** `seedoff` (head `d87e5bde` at 03:21, on its closing runs),
+  `exact2a` (head `798c311f`, on its runs). Reviewer AB replays `seedoff` when it is
+  handed back.
+- **Places:** `seedoff`, `exact2a`, review AC, review AD: four; the fifth is kept for
+  `seedoff`'s review.
