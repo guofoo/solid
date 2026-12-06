@@ -838,3 +838,65 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `main`'s build since 19:58 (30 runs, `flake/main.out` in the scratchpad). To be
   repaired whatever the count (N-078); it is not this batch's until it fails a
   check.
+- **20:03, `step2` started in the place `exact2`'s engineer freed** (a fresh Claude
+  engineer, `.worktrees/reviewA`, branch `step2` from `main`, `step2-brief.md`): the
+  one kernel-side fault that `stepback-report.md` left open. Solid's reader cannot
+  tessellate a plane annulus whose coordinates carry 1e-9 mm of noise
+  (`vendor/csg_brep_model/src/tess.rs:585`), so an export of a right file is refused
+  outright. Cause first, written down; the repair where the cause is (N-109), a
+  `vendor/` change in commits of its own for the architect's reading (N-085); then
+  the read-back check compares volume and area, every release-check part goes
+  through export and read-back, and the export's words blame what failed. It was
+  chosen for the free place because it meets nothing in flight (`holes6`, `delete4`,
+  `exact2` and `trim2` touch neither `vendor/` nor the export). Next batch, not
+  v0.34.1. Waiting for a place after it: `finalexact` (with the test on the clock
+  found today added to it), then `edges2`.
+- `exact2`'s follow-up is complete at `8899bf6a` (a notes file with no record line
+  is held against its own text); reviewer Z has the head.
+- Places at 20:03, five of five, all Claude: reviewer R (`holes6`); reviewer Z
+  (`exact2`); reviewer Y (`trim2`); `delete4`'s merge of `holes6`; `step2`.
+
+## State at 20:08: review Z holds `exact2`; its second round is sent
+
+- **Review Z of `exact2`: not clean** (`review-z-exact2.md`, tools and pictures in
+  `review-z-work/`, parts under `.solid-exact2`). It confirms most of the work: 676
+  of 676 old files change in nothing but numbers (largest 1.98e-7 mm), `main` reads
+  every file the branch saves, the lever holds in 20 of 20 cells within 6.8e-4 mm3,
+  the knob and the flange now match their hand figures, +4.6% CPU. **And it shows a
+  fault of `main` that the branch cures**: on `main` the designer's lever loses
+  Sketch 3 and Hole 2 at web radius 17.03 and 17.125 (8 of 20 cells; 29472.409 where
+  the part is 29786.568). Without `exact2` that is a known problem of the tag.
+- **What holds it**: (1) a file older than version 8 whose sketch is inside the
+  tolerance opens marked changed, with "Profile was adjusted ... moved by at most
+  0.000001 mm" (this branch only; no tracked file is that old); (2) the channel's
+  12- refusal names Length 7, which takes no part in the conflict (the cause is
+  `main`'s: the list is what a least-squares compromise leaves unsatisfied and so
+  depends on the seed; the branch cures the 12+ row and breaks the 12- row). Not
+  held by a test: ruling 2 (0 tests fail with it out) and ruling 1 in the corpus.
+  Not run by the reviewer: the follow-up's delta (the 16 moved picks with the older
+  readers above all), the window's drags, two hand figures, the pillows' edge
+  lists, reviewer U's hair files.
+- **The second round is sent** (`exact2-round2-brief.md`): A, opening never marks a
+  file changed or says "adjusted" inside the tolerance, held over every sketch
+  version the reader takes; B, a refusal names relations that cannot all hold and
+  none that can be left out: first the count on `main` and on the branch, then a
+  deletion filter over the unsatisfied rows; C and D, tables that fail with rulings
+  2 and 1 out; E, the pillows' two edges.
+- **For the tag**: N-119's condition stands (`exact2` is in v0.34.1 only if it is
+  reviewed clean when the other repairs have merged). After this round the reviewer
+  re-reads and runs what it did not; that is unlikely before `holes6`'s merged-tree
+  check ends, and then `exact2` leads the next point release with `delete4`,
+  `trim2` and `step2`.
+- Places at 20:08, five of five, all Claude: reviewer R (`holes6`); `exact2`'s second
+  round; reviewer Y (`trim2`); `delete4`'s merge of `holes6`; `step2`.
+- **20:21, the refusals counted** (`exact2`'s engineer, the same audit on a build of
+  `main` and on the branch, over `fully-fixed-edits.tsv`): of 162 "the constraints
+  cannot all hold" refusals every named list is a conflict on its own, and **157
+  are not minimal on `main` and 157 on the branch** (the channel's 12+ and 12- rows
+  trade places). So review Z's finding 2 does not hold `exact2` by itself, and the
+  fault is `main`'s and wide: 97 of 100 such refusals name a relation that could be
+  left out. The round's order changed: A, C, D, E and the runs give one head; the
+  deletion filter goes on top in commits of its own (the named set depends only on
+  the document, the edited relation is named first, the added solves are counted),
+  to be reviewed, held or split off by itself. Rulings A and C are done
+  (`6a29c233`, `fef27c18`).

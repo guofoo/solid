@@ -73,3 +73,18 @@ The app failure was `the_designers_bracket_chamfer_too_large_names_only_the_cham
   sketch that cannot reach the floor or one the floor rule gives up on too early.
 - The lever holds at 0.001 on all eleven; the hair fixture is kept old on purpose
   (its 1e-8 is the test); both are as asked.
+
+## After the hand-back: a new notes file no longer fails the suite, head `8899bf6a` (20:09)
+
+As received:
+
+exact2 at 8899bf6a: a new notes file no longer fails the suite for lacking a record line. With no line, an opened-and-saved file must match its own text (pose numbers masked), move no pose number 1e-6 or more, and save the same bytes twice. First-pose sketches print. Cells, copies in a TempPlace: channel.solid under a new name passes; a pose number moved 2e-6 fails; one relation changed after the save fails. Runs, after merging main's notes: sketch_file_roundtrip 7/7 (41 product, 636 recorded, 0 failed), one_pose 3/3, lever_fillet 17/17.
+
+Reviewer Z was told the head at 20:10. The flaky app test, counted on `main`'s build
+alone: 30 of 30 passed (19:57 to 19:59, load 8 to 24); its one failure was inside the
+whole crate's parallel run on this branch.
+
+Trial merges at 20:00: `exact2` into `main` is clean; `exact2` and `holes6` conflict in
+`tools/gate/volumes.txt` (both move recorded figures), so `holes6` merges first and
+this engineer then merges `main` and derives those lines again; `exact2` and `trim2`
+conflict in `crates/engine/src/sketch/solver.rs`.
