@@ -694,7 +694,7 @@ impl State {
     /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
     pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
         let item = self.doc.item(id)?;
-        if item.suppressed { return None; }
+        if item.suppressed || self.doc.repeats_nothing(id) { return None; }
         let failed = self.failures.get(&id);
         let (all, holes) = if let Some(error) = failed {
             let (count, left) = error.hole_failure.as_deref()?;
@@ -788,7 +788,8 @@ impl State {
 
     pub(super) fn repeat_notice(&self, id: ItemId) -> Option<&'static str> {
         let item = self.doc.item(id)?;
-        if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }
+        if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false)
+            || self.doc.repeats_nothing(id) { return None; }
         let (exact, volume, report) = match self.bodies.get(&id) {
             Some(body) if body.current => (body.mesh.exact, body.mesh.shown_volume(0.).value, body.mesh.combination),
             Some(_) => return None,
