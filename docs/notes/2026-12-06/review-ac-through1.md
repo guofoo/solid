@@ -280,3 +280,91 @@ the window writes 23120 over a body that is wrong.
 - **A lesson for every brief from now on:** an engineer who adds a file under a folder
   that a recorded corpus covers runs that corpus's test; and the hand-back's runs
   include the whole test crate of each crate whose `tests/` folder it touched.
+
+---
+
+# The reviewer's second read (appended to its report at about 06:10; its first line now reads: "Clean")
+
+## The delta, f272e0cd (read 05:55 to 06:12, Sun Dec 6 2026)
+
+**Verdict on the delta: Clean.** The delta is test and record only, its new assertions bite,
+and the red test and its kin pass. Worktree `.worktrees/fixhist` was checked out detached at
+`f272e0cd`; its tests were rebuilt before each run (`through_ends` rebuilt at 05:55); nothing
+there was edited or committed. No app was started for this read.
+
+1. **The delta, read.** `git diff --name-status -M 5cae727f f272e0cd -- . ':!docs' ':!AGENTS.md'`
+   lists only these:
+   - `CHANGELOG.md`
+   - `crates/model/tests/through_ends.rs`
+   - the two fixtures, renamed at 100% similarity to `crates/model/tests/through_ends/`
+   - `tools/gate/volumes.txt`, its two lines removed (back to `main`'s table)
+
+   No program file changed and nothing under `vendor/`. The designer's two files are now held
+   only by the table's second test, not by the volumes gate (small, as intended).
+2. **The red test and its kin, each alone on the new head** (`runs/delta-opens_as_main.log`,
+   `delta-sketch_file_roundtrip.log`, `delta-worker_snapshots.log`):
+   - `opens_as_main`: 3 passed.
+   - `sketch_file_roundtrip`: 6 passed, among them `every_tracked_part_round_trips`.
+   - `worker_snapshots`: 2 passed.
+   - 0 failed in all three.
+3. **The listed cells now assert something.** Setup: my private copy brought to this head
+   (the new `through_ends.rs` and fixtures; the engine is the branch's plus my `AC_OLD_REACH`
+   switch). A copy of the table holds only the cells of 2 mm and less and the cross Hole (784
+   cells, which contain every listed cell), with three faults switched by `AC_FAULT`
+   (`priv/repo/crates/model/tests/zz_ac_delta.rs`). Results:
+   - No fault: 0 failing, 168 approximate, 48 refused; passes.
+   - Fault A, one approximate cell's hand figure pushed past its own bound (size 0.5, Centred,
+     slot, from +x, Through All; bound 5.4e-12): 1 failing ("approximate volume ..."); the test
+     fails.
+   - Fault B, the refused words changed by one letter: all 48 fail as "refused in other
+     words"; the test fails.
+   - Fault C, REFUSED_CELLS + 1: "left (168, 48), right (168, 49)"; the test fails.
+   - Logs: `runs/delta-fault-{none,A,B,C}.log`. Each fault lives only in that copy.
+   - **The table whole, repair in, on the worktree's binary:** 2871 cells, 0 failing, 168
+     approximate, 48 refused; 2 passed. CPU 281.8 s user + 5.6 s sys, 339 s wall (machine
+     shared) (`runs/delta-table-branch.log`).
+   - **Repair out:** I did not run the new test whole with the old reach (time). From my first
+     run (`runs/table-repair-out.log`, the same engine), 17 cells at 20 mm leave the exact
+     set: 12 approximate (Through All 5, both ways 7) and 5 Up to Next refusals. That is 168 +
+     12 = 180 and 48 + 5 = 53, the engineer's figures. **Why they move:** with the old reach
+     the 20 mm tool's floor lies 2e-5 past the exit face, inside the kernel's band. There the
+     kernel "could not verify this shape", so those cells fall back to the approximate body,
+     and Up to Next's check refuses. The repair makes them exact.
+4. **The Up to Next tests on the new head:** each run alone, with its full output in a log of its own:
+   - `up_to_next_drills`: 9 passed, 0 failed (`runs/delta-up_to_next_drills.log`)
+   - `hub_up_to_next`: 4 passed, 0 failed (`runs/delta-hub_up_to_next.log`)
+   - `up_to_next`: 15 passed, 0 failed, 160 s (`runs/delta-up_to_next.log`)
+5. **The changelog's words** (`git diff 5cae727f f272e0cd -- CHANGELOG.md`), against the code:
+   - True: "168 ... held to the bound each body states for its volume and to the part's
+     box". For the cylinder the box is checked along its axis only.
+   - True: "48 Up to Next cuts on parts of 0.5 to 2 mm are refused in words (...)", "Both
+     counts are asserted" and "The box with a pocket meets the fault in none of its cells".
+   - True: "0.01 mm on a part up to 500 mm, 0.1 mm up to 50000 mm". "Part up to" here means
+     the largest coordinate, so a 5 mm part 600 mm from the origin gets 0.1 mm.
+   - **Not quite true: "and 1 mm up to 5000000 mm".** `reach_past` is `max(1000 x zone,
+     1e-6 x size)`, so from 1,000,000 mm the reach is 1e-6 of the size (up to 5 mm). The
+     earlier wording ("or 1e-6 of the part's size where that is more") was dropped. This is
+     small and off any path a person can reach: a box of 120000 mm is already "outside the
+     exact size range".
+6. **The six refused cells (by reading, plus one narrow run):**
+   - My reading: the sentence is true of the faces, and the cut it refuses is a good one.
+   - Part of the cut leaves by the pocket's floor, the rest by the exit face. Cut through to
+     the exit, it opens the pocket's side wall (Extrude 1's Line 4) where the profile straddles
+     the pocket's edge.
+   - That side wall bounds the same block of material the cut goes through, not a wall beyond
+     a void. `first_wall::check_faces` (`first_wall.rs:541-580`) refuses any non-first-wall
+     face that changes, so this is the check being conservative, not a wrong part.
+   - **`main` refuses the same.** The engineer's pocket-beside table, cut down to the 18
+     size-0.5 Pocketed Up to Next cells and run in my copy with the old reach, gives the same
+     6 "would change the side of Extrude 1 along Line 4" refusals (`runs/delta-pocket-in.log`,
+     `delta-pocket-out.log`).
+   - That variant does see the fault: 6 more of its cells fail with the old reach. It would
+     strengthen the Pocketed column, if the 6 refusals are listed rather than the pocket put
+     back.
+
+### Not run in the delta
+- The new table whole with the repair out (counts reasoned from the first run, above).
+- The model's whole crate (not asked).
+- The demos, the app crate.
+
+**The architect (06:13):** clean; merged into `main` at `6aac8fbc`. The changelog's "1 mm up to 5000000 mm" is corrected in the merge ("1 mm beyond"); the six refused Up to Next cells and the Blind depths from 20.000005 are listed under known problems.
