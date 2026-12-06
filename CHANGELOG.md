@@ -488,6 +488,11 @@ check and one more hour of the reviewer.
   radius from 15 to 18 mm (100 mm between centres, 8 mm web). Its volume is held against
   the hand figure to 0.01 mm3; the worst, at radius 17.03, is 6.7e-3 under, from the boss
   handed to the kernel 4e-11 mm off the web end's centre (`exact2`, N-119, takes it to 0.001).
+- A refusal in the kernel's words shows its sentence and nothing of the kernel's
+  engineering status, which goes to the log: it ended "... (a smaller size, or more
+  material beside the edge) (Fillet Corner Error: Corner Edge Computation Failure)." A
+  bare status ("upstream status 1007") reads "The exact kernel could not make this 3 mm
+  fillet."
 - Opening a file no longer changes the plain recipe of a fillet or chamfer that holds a
   named pick: the observer of the file's picks rides only in the display's recipe. A
   version-27 patterned cut with an end-qualified pick compared unequal after reopening.
@@ -570,8 +575,12 @@ designer's lever)
 
 **Known problems**
 
-- Where a curved face or spline trim has no verified straight normal section (a boss on a
-  sloping face, whose foot is an ellipse), the refusal gives no measured width.
+- Where the engine finds no straight normal section across the face beside the edge (a
+  boss on a sloping face, whose foot is an ellipse; a boss on a round face), the row gives
+  the kernel's sentence and its width, not the engine's: a 3 mm fillet at the foot of a
+  Ø10 boss on a plate sloping 10° reads "... a face beside the selected edges is 1.041232
+  mm wide, narrower than that ...", which is true (7 − (5 + 5 sin 10°)/cos 10°), but does
+  not say which face or that it is a wall.
 - With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
   and more towards the small end, the kernel can refuse the foot fillet with a bare
   "upstream status 1007", which has no words of its own yet. By reading the engine (not
