@@ -255,8 +255,8 @@ with opened(plate,'plate') as w:
     # 2. Hole with the sketch selected: one feature at the four points.
     selected(w,'Sketch 1')
     w.press('Hole')
-    w.expect('Created Hole 1: at the 4 points of sketch 1')
-    selected(w,'Hole 1')
+    w.expect('Hole 1: 4 of 4 holes cut')
+    row(w,'Hole 1 (4 of 4 cut)','Hole 1')
     w.expect('At the 4 points of Sketch 1')
     specify(w,'Counterbore','M5')
     equal_volume(w,60000-4*m5)
@@ -273,8 +273,8 @@ with opened(plate,'plate') as w:
     w.enter(2,'15')
     w.expect('Distance Point 1 to Line 1 = 15 mm')
     w.press('Finish Sketch')
-    w.expect('Sketch 1: 5 points. Hole 1 drills at each')
-    row(w,'Hole 1 (M5 counterbore)','Hole 1')
+    w.expect('Hole 1: 5 of 5 holes cut')
+    row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
     equal_volume(w,60000-5*m5)
     w.press('Top')
     w.frame('five-holes')
@@ -282,7 +282,7 @@ with opened(plate,'plate') as w:
     # 4. The plate grows to 140: each hole keeps its distances to its own edges.
     selected(w,'Plate')
     w.enter(1,'140')
-    row(w,'Hole 1 (M5 counterbore)','Hole 1')
+    row(w,'Hole 1 (M5 counterbore, 5 of 5 cut)','Hole 1')
     equal_volume(w,84000-5*m5)
     print('ok  4 plate 140 long, holes follow their edges: %.3f mm3' % (84000-5*m5),flush=True)
     stock2=((-70,-5,-30),(70,5,30))
@@ -347,7 +347,10 @@ with opened(plate,'plate') as w:
     w.frame('tapped-boss')
     print('ok  5 tapped M4 hole on the moved boss axis: %.3f mm3' % (84000-5*m5+boss-tapped),flush=True)
     # 6. One point deleted: four holes in Hole 1, and the others where they were.
-    row(w,'Hole 1 (M5 counterbore)','Hole 1')
+    # The nested Hole may already have a completed inspection in this window.
+    labels = ['Hole 1 (M5 counterbore, 5 of 5 cut)', 'Hole 1 (M5 counterbore)']
+    tree = wait(w.ui, lambda t: any(f'button "{label}"' in t for label in labels), 'nested M5 Hole')
+    row(w, next(label for label in labels if f'button "{label}"' in tree), 'Hole 1')
     w.press('Top')
     w.press('Fit')
     w.press('Edit points')

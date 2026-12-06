@@ -407,10 +407,13 @@ pub(crate) struct EditStatus {
 }
 
 impl EditStatus {
+    pub(crate) fn receipt(&self) -> &str {
+        self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer)
+    }
+
     pub(crate) fn message(&self) -> String {
         let Some(detail) = &self.consequence else { return self.answer.clone() };
-        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
-        format!("{}. {detail}", answer.trim_end_matches('.'))
+        refresh::join_status(&[self.receipt(), detail.as_str()])
     }
 }
 

@@ -744,6 +744,22 @@ impl Document {
         self.history_recipe(id, request_tags, &HashSet::new())
     }
 
+    /// The recipe used when the window inspects a body inside a later feature.
+    pub fn nested_body_recipe(&self, id: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        let item = self.item(id)?;
+        if item.reference_plane().is_some() || self.sketch_has_support(item.id) {
+            self.drawing_plane_in_history(item.id, omitted)
+        } else {
+            // A failed nested Fillet or Chamfer names the same limiting face as the root
+            // build (fillet2).
+            let need_names = self.is_hole_repeater(item.id)
+                || matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. })
+                || self.parent_of(item.id).and_then(|id| self.item(id))
+                    .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
+            self.history_recipe(item.id, need_names, omitted)
+        }
+    }
+
     /// Compile the displayed body when failed features have passed their stock on.
     pub fn history_recipe(&self, id: ItemId, request_tags: bool, omitted: &HashSet<ItemId>) -> Option<Solid> {
         self.recipe_using(id, request_tags, &mut attachment::Sources::with_omissions(omitted))
@@ -755,16 +771,19 @@ impl Document {
         let mut pending = vec![root];
         let mut order = Vec::new();
         while let Some(item) = pending.pop() {
+            let omitted_here = omitted.is_some_and(|ids| ids.contains(&item.id));
             order.push(item);
             if let Kind::Rib { source, .. } | Kind::Hole { source, sketch: Some(_), .. } = item.kind { pending.push(self.item(source)?); }
             else if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
-                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) { break; }
+                    if item.suppressed || omitted_here { break; }
                 }
             }
         }
-        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && order.len() <= 64);
+        let drill_row = order.iter().any(|i| matches!(i.kind, Kind::Hole { .. }))
+            && order.iter().any(|i| i.kind.whole_body() == Some(false));
+        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || drill_row || (request_tags && order.len() <= 64);
         let mut frames = HashMap::new();
         if tagged {
             let matrix = solid_engine::placement_matrix([0.;3],self.world_pose(id).1);
@@ -836,7 +855,7 @@ impl Document {
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
-                    if !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) && item.kind.whole_body().is_some() {
+                    if !pass_stock && item.kind.whole_body().is_some() {
                         let name = item.pick_names.first().cloned().flatten().map(|mut name| {
                             self.describe_pick(&mut name);
                             name
@@ -859,7 +878,7 @@ impl Document {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
-                Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
+                Kind::Combine { inputs, .. } if pass_stock => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs, end, .. } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,

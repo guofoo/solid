@@ -51,6 +51,7 @@ impl State {
                         // A feature that waits for a failed input is checked while the round runs.
                         else if self.failed_input(item.id).is_some() { format!("{} (checking)",item.name) }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
+                        else if let Some((cut, _)) = self.copies_cut(item.id) { format!("{} (failed, {cut})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {
                         format!("{} (not exact: {why})", item.name)

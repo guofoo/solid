@@ -150,6 +150,7 @@ fn a_point_only_hole_and_pattern_seed_share_the_same_axial_limit() {
                 depth: Some(3.),
             },
             Solid::Holes {
+                layout: Default::default(),
                 shape: Default::default(),
                 solid: stock.into(),
                 seed: Some(at),

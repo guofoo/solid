@@ -530,7 +530,12 @@ CHECK="5 a flange with six bolt holes"
 add Cylinder 40 10 0 5 0
 add Cylinder 3 20 28 5 0
 press "Circular Pattern"
-press "Y axis"
+# A press made before the part is measured waits for it (holes6): the axis question
+# opens when the command runs. Answer it once it is on screen.
+answer_y_axis() {
+    rc ui act q="role=button name=\"Y axis\"" press wait=1 2>&1 | grep -q '^handled:'
+}
+retry answer_y_axis || fail "the axis question (Y axis) did not open"
 expect_status "Circular Pattern 1: 6 of Cylinder 3 about Y through the world origin, over 360 degrees"
 expect "the object list" "$BRACKET, $PLATE, Part 3, >Cylinder 2, Part 4, >Cylinder 3, >Circular Pattern 1" tree
 expect "the pattern's fields (name, axis, centre X Y Z, angle, count)" "Circular Pattern 1|Y|0|0|0|360|6" fields 0 6

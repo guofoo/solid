@@ -2,6 +2,44 @@
 
 use super::*;
 
+/// Join complete status messages. Keep the punctuation a worker already supplied.
+pub(crate) fn join_status(parts: &[impl AsRef<str>]) -> String {
+    let mut status = String::new();
+    for part in parts.iter().map(AsRef::as_ref).filter(|part| !part.is_empty()) {
+        if !status.is_empty() {
+            if !status.ends_with(['.', '?', '!']) { status.push('.'); }
+            status.push(' ');
+        }
+        status.push_str(part);
+    }
+    #[cfg(test)]
+    crate::tests::status::check_stops(parts, &status);
+    status
+}
+
+impl State {
+    /// A validated edit may already have reported the failing feature and its
+    /// complete diagnostic. Keep independent consequences such as the surviving
+    /// body or a repair instruction when the display worker confirms that failure.
+    fn new_build_detail(&self, answer: &str, mut detail: String) -> String {
+        for (id, error) in &self.failures {
+            let reason = error.message.trim_end_matches('.');
+            let Some(item) = self.doc.item(*id) else { continue };
+            let about_row = answer.strip_prefix(&item.name)
+                .is_some_and(|rest| rest.starts_with([' ', ':', '.']));
+            if reason.is_empty() || !about_row || !answer.contains(reason) { continue; }
+            let failed = format!("{} failed. {reason}", item.name);
+            let known = if detail.contains(&failed) { failed.as_str() }
+                else if error.names_feature(&item.name) { reason } else { continue };
+            let Some((before, after)) = detail.split_once(known) else { continue };
+            if !before.is_empty() && !before.ends_with(". ") { continue; }
+            if !(after.is_empty() || after == "." || after.starts_with(". ")) { continue; }
+            detail = join_status(&[before.trim_end(), after.trim_start_matches('.').trim_start()]);
+        }
+        detail
+    }
+}
+
 /// The name a document shows in the title bar.
 pub(crate) fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     let name = path.as_ref().and_then(|p| p.file_name())
@@ -27,7 +65,7 @@ impl App {
         let text = self.with_visit_notice(text);
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
-        self.edit_status = (keep && (self.s.doc.can_undo() || self.s.doc.can_redo()))
+        self.edit_status = keep
             .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
         self.show_status(cx, &text);
     }
@@ -45,10 +83,19 @@ impl App {
         self.show_status(cx, &message);
     }
 
+    /// A receipt that is not a row's (Save's, Undo's, Redo's) stands for its revision as a
+    /// row's does, whether or not the display has already drawn that revision.
+    pub(crate) fn receipt(&mut self, cx: &mut Cx, text: &str) {
+        self.publish_answer(cx, text, true);
+    }
+
+    /// The one rule for what a build's notice may do to the status that stands: it follows
+    /// the receipt that stands for this revision (a row's, or Save's, Undo's or Redo's,
+    /// [`App::receipt`]) and never takes its place. With no receipt standing, it is the status.
     pub(crate) fn build_status(&mut self, cx: &mut Cx, detail: String) {
         let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
             Some(edit) => {
-                edit.consequence = Some(detail);
+                edit.consequence = Some(self.s.new_build_detail(&edit.answer, detail));
                 edit.message()
             }
             None => detail,
@@ -67,9 +114,15 @@ impl App {
             (Some(file), _) => file.operation.message(),
             (None, _) => text,
         };
-        self.ui.label(cx, ids!(status)).set_text(cx, text);
+        self.write_status(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
+    }
+
+    pub(crate) fn write_status(&mut self, cx: &mut Cx, text: &str) {
+        #[cfg(test)]
+        crate::tests::status::check(text);
+        self.ui.label(cx, ids!(status)).set_text(cx, text);
     }
 
     /// Refresh after an edit, a selection change or a change of tool.
@@ -199,7 +252,7 @@ impl App {
             notices.extend(self.s.doc.revolve_notices().iter().filter_map(|&(id, words)| {
                 Some(format!("{}: {words}.", self.s.doc.item(id)?.name))
             }));
-            if !notices.is_empty() { self.build_status(cx, notices.join(" ")); }
+            if !notices.is_empty() { self.build_status(cx, join_status(&notices)); }
         }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
         if let Some(error) = display_failure { self.build_status(cx, error); }

@@ -74,14 +74,57 @@ impl FaceTrim {
 }
 
 impl FaceTrim {
+    /// Does a projected trim cross the open annulus of a drill seat? A boundary
+    /// wholly inside the shaft does not interrupt the seat. Tangency is allowed.
+    pub(crate) fn crosses_seat(&self, center: P3, axis: P3, shaft: f64, mouth: f64) -> Option<bool> {
+        let region = self.region.as_ref()?;
+        let project = |p| {
+            let v = sub(p, center);
+            at(v, axis, -dot(v, axis))
+        };
+        let center_of_drill = center;
+        for edge in &region.boundaries {
+            let (low, high) = match *edge {
+                Boundary::Segment([a, b]) => {
+                    let (a, b) = (project(a), project(b));
+                    let ab = sub(b, a);
+                    let t = if norm2(ab) == 0. { 0. } else { (-dot(a, ab) / norm2(ab)).clamp(0., 1.) };
+                    (norm2(at(a, ab, t)).sqrt(), norm2(a).max(norm2(b)).sqrt())
+                }
+                Boundary::Circle { center, radius } => {
+                    let distance = norm2(project(center)).sqrt();
+                    if cross(region.normal, axis) == [0.;3] {
+                        ((distance - radius).abs(), distance + radius)
+                    } else {
+                        let mut low = f64::INFINITY;
+                        let mut high = 0.0_f64;
+                        let line = Line::axis(center_of_drill, axis);
+                        circle_line_extrema(center, radius, region.normal, line, |q| {
+                            let d = norm2(sub(q,line.nearest(q))).sqrt();
+                            low = low.min(d);
+                            high = high.max(d);
+                        });
+                        (low, high)
+                    }
+                }
+            };
+            if low < mouth && high > shaft { return Some(true); }
+        }
+        Some(false)
+    }
+
     /// Whether `q`, on this face's plane, is on the face, decided by its exact boundary
     /// (lines and full circles), the same at every azimuth. A point on the boundary is on
     /// the face. `None` when the face's boundary is not known exactly.
     pub(crate) fn contains(&self, q: P3) -> Option<bool> {
+        let scale = q.iter().map(|x| x.abs()).fold(1., f64::max);
+        self.contains_with_margin(q, 1e-9 + 64. * f64::EPSILON * scale)
+    }
+
+    // A seat whose open annulus crosses no edge needs only a strict interior witness.
+    pub(crate) fn contains_with_margin(&self, q: P3, on: f64) -> Option<bool> {
         let region = self.region.as_ref()?;
         let q = at(q, region.normal, -dot(sub(q, region.origin), region.normal));
-        let scale = q.iter().map(|x| x.abs()).fold(1., f64::max);
-        let on = 1e-9 + 64. * f64::EPSILON * scale;
         let mut inside = false;
         for edge in &region.boundaries {
             match *edge {
@@ -355,6 +398,10 @@ impl Region {
 /// Interior minima on the rim occur where its tangent is perpendicular to
 /// the separation from the infinite line. Segment endpoints are tested above.
 fn circle_to_line(center: P3, radius: f64, normal: P3, line: Line, best: &mut Best) {
+    circle_line_extrema(center, radius, normal, line, |q| { best.consider([q,line.nearest(q)]); });
+}
+
+fn circle_line_extrema(center: P3, radius: f64, normal: P3, line: Line, mut visit: impl FnMut(P3)) {
     let in_plane = at(line.along, normal, -dot(line.along, normal));
     let Some(mut u) = unit(in_plane) else { return };
     let mut v = cross(normal, u);
@@ -372,7 +419,7 @@ fn circle_to_line(center: P3, radius: f64, normal: P3, line: Line, best: &mut Be
     }
     let mut consider = |x: f64, y: f64| {
         let q = at(at(center, u, radius * x), v, radius * y);
-        best.consider([q, line.nearest(q)]);
+        visit(q);
     };
     for (x, y) in [(1., 0.), (-1., 0.), (0., 1.), (0., -1.)] {
         consider(x, y);

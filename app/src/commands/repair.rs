@@ -74,7 +74,14 @@ impl State {
     }
 
     pub(crate) fn failure_text(&self, id: ItemId) -> Option<String> {
-        self.build_failure(id).map(|error| self.failure_with_repair(id, &error.message))
+        let error = self.build_failure(id)?;
+        let detail = error.hole_failure.as_ref().filter(|r| r.0.owner == id)
+            .and_then(|_| self.copies_cut(id));
+        let reason = match detail {
+            Some((_, words)) => format!("{} failed. {words}", self.doc.item(id)?.name),
+            None => error.message,
+        };
+        Some(self.failure_with_repair(id, &reason))
     }
 
     pub(crate) fn failure_with_repair(&self, id: ItemId, reason: &str) -> String {

@@ -141,8 +141,21 @@ impl State {
         let id = if self.visit.is_none() { self.properties_row().and_then(|(id, heading)| (!heading).then_some(id)) }
             else { id.filter(|id| !value.headings.contains(id)) };
         let Some(id) = id else { return words };
+        let surface = match value.order.last() {
+            Some(Operand::Part(body, _)) => Some(*body),
+            _ => None,
+        };
         if let Some(note) = self.failure_text(id) {
+            if self.visit.is_none() && surface.is_none() && self.doc.is_hole_repeater(id) {
+                return note;
+            }
             return format!("{words}. {note}");
+        }
+        // A face or edge has its own name. Add a Hole row's count to a
+        // surface gesture only when the build left a drill out.
+        if surface.and_then(|body| self.bodies.get(&body)).is_some_and(|body| body.current &&
+            body.mesh.hole_counts.iter().any(|c| c.owner == id && c.cut == c.of)) {
+            return words;
         }
         self.change_notice(id).map_or(words.clone(), |note| format!("{words}. {note}"))
     }

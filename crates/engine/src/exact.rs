@@ -6,6 +6,7 @@ mod chains;
 mod pattern_axes;
 mod drill;
 mod names;
+mod parallel;
 mod recipe;
 mod rib_contact;
 mod round;

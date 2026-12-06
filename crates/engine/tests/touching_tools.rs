@@ -94,7 +94,7 @@ fn a_tool_trimmed_to_a_face_still_goes_in_by_pieces() {
 #[test]
 fn holes_of_one_feature_spaced_at_their_diameter_take_two_holes() {
     let at = |x: f64| FacePick { point: [x, 3., 0.], normal: [0., 1., 0.] };
-    let drilled = Solid::Holes { solid: Box::new(plate()), shape: HoleShape::Straight, diameter: 10., depth: None, seed: Some(at(-5.)), ends: vec![], picks: vec![at(-5.), at(5.)] };
+    let drilled = Solid::Holes { layout: Default::default(), solid: Box::new(plate()), shape: HoleShape::Straight, diameter: 10., depth: None, seed: Some(at(-5.)), ends: vec![], picks: vec![at(-5.), at(5.)] };
     holds(&drilled, PLATE - 2. * PI * 25. * 6.);
 }
 

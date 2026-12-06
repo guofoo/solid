@@ -324,10 +324,9 @@ check and one more hour of the reviewer.
   off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
   copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
   When the part changes so that the copy has something to cut, it cuts.
-- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
-  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
-  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
-  five with one off the plate builds four and says so, where it failed whole.
+- A Hole repeater whose moved drills all miss passes its input body on and names the misses.
+  A Mirror that keeps the original and misses the part with its copy reports 1 of 2 holes cut.
+  A Linear Pattern of five with one off the plate builds four and says so.
 - A copy is its seed's drill moved: it begins where the seed's begins, moved with the
   pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
   Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
@@ -380,10 +379,8 @@ check and one more hour of the reviewer.
   first, and one that would cut from inside the part names the face over it along its axis
   ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
   countersunk holes across the top of the plate they are in: each copy stands on a hole that
-  is there, facing up, and its drill would go up into the air beside the corner boss. The row
-  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
-  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
-  the seed's".
+  is there, facing up, and its drill would go up into the air beside the corner boss. Mirror 3 reports 4 of 8 holes cut and names each missed drill. Its volume
+  stays at Mirror 2’s 50774.977578 mm3.
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
@@ -419,12 +416,9 @@ check and one more hour of the reviewer.
   drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
   Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
   wall onto the opposite wall.
-- So a repeater all of whose copies land on what is already cut has made nothing, and says so
-  as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
-  plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
-  and a Mirror of a Hole Through All across a hub onto the Hole's own line fail with
-  "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes
-  nothing more", and pass on the Hole's body. A Circular Pattern of 4 of a Hole Through All
+- A Linear Pattern of 2 along a through hole’s axis, a Mirror through the Hole’s axis,
+  and a Circular Pattern of 2 about that axis each report 1 of 2 holes cut. The moved copy
+  lands where Hole 1 has already cut and removes nothing more. A Circular Pattern of 4 of a Hole Through All
   across a hub reads "2 of 4 cut": the copies at 180 and 270 drill the lines of the seed and
   of the copy at 90 again.
 - A counterbore patterned across a slot is left out with "would have a seat that is not
@@ -442,6 +436,36 @@ check and one more hour of the reviewer.
 - Hole pressed first with a part's row selected, or while rolled back, asks for the face
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
+
+**Repeated Holes keep the seed's level and count every drill**
+
+- A Linear Pattern, a Circular Pattern and a Mirror carry each drill from the surface
+  where its seed started. A copy from a pocket floor into higher stock leaves that
+  stock whole. The pocket-floor example keeps 47,796.602 mm³. A 0.0002 mm pad also
+  stays whole when the plate is moved a kilometre along X.
+- A counterbore or countersink whose rim crosses a slot or the plate edge is left
+  out individually. Two good counterbores in the edge example leave 17,742.389 mm³.
+  With Up to Next, two good bores stop at the tunnel and leave 26,142.389 mm³.
+- The tree, status and Properties count the holes in all positions, including the
+  original. Two sketch points at three positions 14 mm apart report “5 of 6 holes
+  cut” and identify point 2 at copy 3. A later repeater tries each nominal drill
+  again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
+  The sheave still holds 53,772.33 mm³. Its panel reads “3 of 4 holes cut” and
+  identifies the 270° copy that lands in Hole 2.
+- A counterbore patterned around a 30 mm shaft drills all four positions and
+  leaves 27,698.2 mm³. Two along the shaft leave 27,986.27 mm³. A copy
+  entering off the crown or hanging over the end is left out with its reason.
+  With the pattern axis 0.001 mm from the shaft axis, the quarter-turn copies
+  report a 0.001 mm offset. The half-turn copy starts 0.002 mm inside the shaft.
+- Distinct drills closer than 0.00015 mm are left out. The row names the
+  distance and the earlier copy. Three 100 mm bores in a straight line
+  spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
+  just the seed cuts, including with a counterbore or countersink, and the
+  result stays exact for STEP.
+- A failed row describes each omission once. A missed hole in a nested row
+  identifies the drill within its copy. A Hole's own point off the part
+  asks the designer to move the sketch point, including at the seed position of a
+  pattern. A circular copy whose angle rounds to 0° or 360° is named by number.
 
 **Fillet and Chamfer at a boss, ledge or pocket**
 
@@ -480,6 +504,17 @@ check and one more hour of the reviewer.
 - After Delete, nothing is selected. Undo and Redo name the selection they restored.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+
+**The body after a repeated Hole**
+
+- On the plate with a deep pocket, the row that cuts 1 of 2 holes supplies that same plate to Chamfer, later patterns and export. A six-position Circular Pattern cuts 6 of 12 holes. After a Linear Pattern of that row, the status starts with the new row’s 19 of 36 holes cut.
+- A copy at zero degrees names the same pocket wall as its source drill. A command refusal stays on screen until the next interaction.
+
+**Patterns of a partly cut Hole row**
+
+- Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
+- The status reports each row’s omitted holes once. A mirrored counterbore that meets a shaft two degrees from square identifies the change of angle. A turn of 0.0005° and a separation of 0.0001 mm keep their measured digits.
+- A copy that lies partly over earlier drills and partly over material is a cut, measured against everything already cut together: a Mirror of a Linear Pattern of the deep-pocket row now cuts 10 of 12 holes (62682.333 mm3), where the drill beside a pocket wall was left out. Save's "Saved ..." stays on screen when a build reports after it, and the build's words follow it.
 
 **Circular Pattern asks for its axis**
 

@@ -177,7 +177,9 @@ impl Document {
                 })
                 .flatten();
             let repeat = item.kind.whole_body() == Some(false);
-            let missing_seed = stock.filter(|i| !item.suppressed && repeat && result.omitted.contains(&i.id));
+            let missing_seed = stock.filter(|i| {
+                !item.suppressed && repeat && result.omitted.contains(&i.id)
+            });
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)
