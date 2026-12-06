@@ -59,6 +59,7 @@ use core::cmp::Ordering;
 use crate::blend::fillet_standard_solver::p1::FilletLaw;
 use crate::curve::curve::p8::CurveIntersectOptions;
 use crate::curve::curve::Curve;
+use crate::curve::hermite_curve::HermiteCurve;
 use crate::error::{Result, SolidError};
 use crate::geom::extent1d::Extent1d;
 use crate::geom::extent2d::Extent2d;
@@ -91,6 +92,10 @@ const OP_BPT: &str =
 const OP_LAW: &str =
     "intersect::surface_intersector::p2::SurfaceIntersector::compute_law_point_values";
 const OP_FLUSH: &str = "intersect::surface_intersector::p2::SurfaceIntersector::flush_curve";
+/// Not upstream (step3): the interior parameters at which a span is measured after the fit.
+const POST_FIT_POINTS: usize = 12;
+/// Not upstream (step3): how many times a span off the tolerance after the fit is halved.
+const POST_FIT_SPLITS: usize = 8;
 const OP_CLASSIFY: &str = "intersect::surface_intersector::p2::SurfaceIntersector::classify_boundary_start_point_intersection";
 
 /// `SM_PB_SAMPLECOUNT`: sample points per boundary bounding plane.
@@ -843,9 +848,12 @@ impl SurfaceIntersector<'_> {
             TsectCurveType::Crossing
         };
 
-        // for every point to flush
+        // the points the curve keeps: a very short end segment is merged into its
+        // neighbour (the next to last point skipped)
         let n = pnts.len();
         let at = |i: usize| pnts.get(i).ok_or_else(|| SolidError::sm_err(OP_FLUSH));
+        let mut kept: Vec<TsectPnt> = vec![first.clone()];
+        let mut merged: Option<(usize, TsectPnt)> = None;
         let mut i = 1;
         while i < n {
             let prev = at(i - 1)?;
@@ -858,10 +866,23 @@ impl SurfaceIntersector<'_> {
                 let t_delta_final = fin.curve_parameter - curr.curve_parameter;
                 if t_delta_final / t_delta < 0.1 {
                     // skip next to last xsect point
+                    merged = Some((kept.len(), curr.clone()));
                     i += 1;
                     curr = at(i)?;
                 }
             }
+            kept.push(curr.clone());
+            i += 1;
+        }
+
+        // Not upstream (step3): every span is measured after the fit, the spans the trace
+        // added without a test included (a point snapped to a through, start or end point;
+        // the merged end), and one off this_approx_tol_3d is split until it is not.
+        let kept = self.fit_within_tolerance(k, kept, merged)?;
+
+        // for every point to flush
+        for w in kept.windows(2) {
+            let [prev, curr] = w else { continue };
 
             // Collect maximum tangent plane angle and deviation
             if curr.tangent_plane_angle_rad > max_angle {
@@ -901,7 +922,6 @@ impl SurfaceIntersector<'_> {
                 let pt3 = pt4 - drv2 / 3.0;
                 ctrl.extend([Vec3::from(pt2), Vec3::from(pt3), Vec3::from(pt4)]);
             }
-            i += 1;
         }
 
         // build the B-spline curves
@@ -919,6 +939,115 @@ impl SurfaceIntersector<'_> {
         }
         out.curve_types.push(curve_type);
         Ok(())
+    }
+
+    /// Not upstream (step3): the largest gap of the span from `a` to `b` as the trace's span
+    /// test measures it ([`SurfaceIntersector::test_span_accuracy`]: the 3D Hermite span
+    /// against both surfaces at the two UV Hermite spans, and the surfaces against each
+    /// other), at [`POST_FIT_POINTS`] even interior parameters.
+    fn span_gap(&self, k: &Kernel, a: &TsectPnt, b: &TsectPnt) -> Result<f64> {
+        let step = b.curve_parameter - a.curve_parameter;
+        let uv = |s: SrfIndex| {
+            HermiteCurve::from_2d(a.uv_pos(s), a.uv_deriv(s) * step, b.uv_pos(s), b.uv_deriv(s) * step, 2)
+        };
+        let (uv0, uv1) = (uv(SrfIndex::First), uv(SrfIndex::Second));
+        let crv = HermiteCurve::new(a.crv_pos(), a.crv_deriv() * step, b.crv_pos(), b.crv_deriv() * step, 3);
+        let mut gap = 0.0_f64;
+        for i in 0..POST_FIT_POINTS {
+            let t = (i as f64 + 1.0) / (POST_FIT_POINTS as f64 + 1.0);
+            let (q0, q1) = (uv0.evaluate_point(t), uv1.evaluate_point(t));
+            let q0 = self.uv_domains[0].clamp_point(Point2::new(q0.x, q0.y));
+            let q1 = self.uv_domains[1].clamp_point(Point2::new(q1.x, q1.y));
+            let s0 = self.surface(SrfIndex::First).evaluate_point(k, q0)?;
+            let s1 = self.surface(SrfIndex::Second).evaluate_point(k, q1)?;
+            let c = crv.evaluate_point(t);
+            gap = gap.max(s0.distance(s1)).max(s0.distance(c)).max(s1.distance(c));
+        }
+        Ok(gap)
+    }
+
+    /// Not upstream (step3): the intersection point half way along the span from `a` to
+    /// `b`: refined from the UV Hermite spans' middles in the plane through them square to
+    /// the span's chord, its tangent turned as `a`'s; None when it cannot be found.
+    fn span_middle(&self, k: &Kernel, a: &TsectPnt, b: &TsectPnt) -> Result<Option<TsectPnt>> {
+        let step = b.curve_parameter - a.curve_parameter;
+        let mid = |s: SrfIndex| {
+            let q = HermiteCurve::from_2d(a.uv_pos(s), a.uv_deriv(s) * step, b.uv_pos(s), b.uv_deriv(s) * step, 2)
+                .evaluate_point(0.5);
+            Point2::new(q.x, q.y)
+        };
+        let uv0 = self.uv_domains[0].clamp_point(mid(SrfIndex::First));
+        let uv1 = self.uv_domains[1].clamp_point(mid(SrfIndex::Second));
+        let chord = b.crv_pos() - a.crv_pos();
+        let refined = match self.refine_point(k, uv0, uv1, IntersectionPointType::Crossing, Some(chord), None, false) {
+            Ok(r) => r,
+            Err(e) if e.is_unported() => return Err(e),
+            Err(_) => None,
+        };
+        let Some(uvs) = refined else { return Ok(None) };
+        let mut m = a.clone();
+        m.point_type = IntersectionPointType::Crossing;
+        match self.compute_point_values(k, uvs, &mut m, Some(a), None) {
+            Ok(()) => {}
+            Err(e) if e.is_unported() => return Err(e),
+            Err(_) => return Ok(None),
+        }
+        if m.crv_deriv().dot(a.crv_deriv()) < 0.0 {
+            m.curve_pv[1] = -m.curve_pv[1];
+            drop_crv_deriv(&mut m)?;
+        }
+        // a middle that is not between the ends (the solve went to another branch)
+        let (to_a, to_b) = (m.crv_pos().distance(a.crv_pos()), m.crv_pos().distance(b.crv_pos()));
+        if to_a.max(to_b) >= chord.length() || to_a.min(to_b) <= EFF_ZERO {
+            return Ok(None);
+        }
+        m.curve_parameter = a.curve_parameter + 0.5 * step;
+        m.deviation = 0.0;
+        Ok(Some(m))
+    }
+
+    /// Not upstream (step3): the curve points with every span within this_approx_tol_3d as
+    /// [`SurfaceIntersector::span_gap`] measures it. The merged end (`merged`: the index of
+    /// the point that ends it and the point skipped) gets its point back when it is off; any
+    /// other span off is split at its middle ([`SurfaceIntersector::span_middle`]), each
+    /// half again, up to [`POST_FIT_SPLITS`] deep. A span whose middle cannot be found
+    /// stays as it is.
+    fn fit_within_tolerance(
+        &self,
+        k: &Kernel,
+        mut pnts: Vec<TsectPnt>,
+        merged: Option<(usize, TsectPnt)>,
+    ) -> Result<Vec<TsectPnt>> {
+        let tol = self.this_approx_tol_3d;
+        if let Some((end, skipped)) = merged {
+            if let (Some(a), Some(b)) = (pnts.get(end.wrapping_sub(1)), pnts.get(end)) {
+                if self.span_gap(k, a, b)? > tol {
+                    pnts.insert(end, skipped);
+                }
+            }
+        }
+        let mut out: Vec<TsectPnt> = Vec::with_capacity(pnts.len());
+        let mut rest = pnts.into_iter();
+        if let Some(first) = rest.next() {
+            out.push(first);
+        }
+        for b in rest {
+            // the ends of the spans still to measure, nearest last, with their depth
+            let mut todo = vec![(b, 0usize)];
+            while let Some((b, depth)) = todo.pop() {
+                let a = out.last().ok_or_else(|| SolidError::sm_err(OP_FLUSH))?;
+                let step = b.curve_parameter - a.curve_parameter;
+                if depth < POST_FIT_SPLITS && step > EFF_ZERO * 100.0 && self.span_gap(k, a, &b)? > tol {
+                    if let Some(m) = self.span_middle(k, a, &b)? {
+                        todo.push((b, depth + 1));
+                        todo.push((m, depth + 1));
+                        continue;
+                    }
+                }
+                out.push(b);
+            }
+        }
+        Ok(out)
     }
 
     /// The point values at the offset surface / offset surface / plane intersection
