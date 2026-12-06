@@ -40,13 +40,17 @@ impl State {
         MARKS.with(|n| n.set(n.get() + 1));
         let rolled = self.rolled_rows();
         let mut rows = Vec::with_capacity(self.doc.items().len());
-        // Expand the stock first at the same depth. Sketches and tools follow their owner.
+        let mut parts = self.doc.part_headings().iter();
+        // Expand the stock first at the same depth. Sketches and tools follow their owner. A
+        // body's rows are those of its heading's part, in the headings' order.
         for root in self.doc.roots() {
+            let (root, depth) = if root.is_body() {
+                let (id, _) = parts.next().expect("one heading per body");
+                let root = self.doc.item(*id).unwrap();
+                rows.push(MarkedRow { id: root.id, part: root.id, depth: 0, heading: true, mark: Mark::Built });
+                (root, 1)
+            } else { (root, 0) };
             let part = root.id;
-            let depth = if root.is_body() {
-                rows.push(MarkedRow { id: root.id, part, depth: 0, heading: true, mark: Mark::Built });
-                1
-            } else { 0 };
             let mut pending = vec![(root, depth, false)];
             while let Some((item, depth, emit)) = pending.pop() {
                 if !emit {

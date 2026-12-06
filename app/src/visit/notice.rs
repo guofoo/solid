@@ -35,12 +35,6 @@ impl App {
         result
     }
 
-    pub(crate) fn with_visit_notice(&self, answer: &str) -> String {
-        match &self.visit_notice {
-            Some(notice) if !answer.contains(notice.as_str()) => format!("{}. {notice}", answer.trim_end_matches('.')),
-            _ => answer.to_owned(),
-        }
-    }
 }
 
 impl App {

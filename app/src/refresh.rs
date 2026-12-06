@@ -41,11 +41,12 @@ impl App {
     /// A command's own words: the receipt, until the next command writes one (N-137). The
     /// health of the parts follows it at once, made from the state as it is now.
     fn publish_answer(&mut self, cx: &mut Cx, text: &str, keep: bool) {
-        let text = self.with_visit_notice(text);
+        let visit = self.visit_notice.clone().filter(|notice| !text.contains(notice.as_str()));
         let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
         let holds = self.s.receipt_holds.take();
-        let mut edit = EditStatus::new(revision, text, keep, holds);
+        let mut edit = EditStatus::new(revision, text.to_owned(), keep, holds);
+        edit.visit = visit;
         edit.health = self.s.health(&self.s.marked_rows(), holds.failure);
         self.edit_status = Some(edit);
         self.show_edit_status(cx);
@@ -88,7 +89,14 @@ impl App {
                 edit.events = vec![detail].into_iter().filter(|d| !d.is_empty()).collect();
                 self.show_edit_status(cx);
             }
-            None => self.show_status(cx, &detail),
+            None => {
+                // No command has spoken yet: the report stands with the health after it.
+                let mut edit = EditStatus::new(self.s.doc.revision(), String::new(), false, Default::default());
+                edit.health = self.s.health(&self.s.marked_rows(), None);
+                edit.events = vec![detail];
+                self.edit_status = Some(edit);
+                self.show_edit_status(cx);
+            }
         }
     }
 

@@ -355,6 +355,10 @@ impl State {
         self.root_builds.submitted = None;
         self.root_builds.finalized.remove(&root);
         if let Some(body) = self.bodies.get_mut(&root) { body.current = false; }
+        // The verdict "given up for time" is withdrawn while the part is built again: the tree
+        // and the status say it is being built, not that it failed (status1).
+        let doc = &self.doc;
+        self.failures.retain(|id, error| error.given_up().is_none() || root_of(doc, *id).is_none_or(|r| r.id != root));
         let name = self.doc.part_name(root).unwrap_or_else(|| self.doc.item(root).unwrap().name.clone());
         format!("Rebuilding {name}")
     }
@@ -1410,6 +1414,9 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
     let combination = app.s.doc.combine(CombineMode::Union, &[a,b]).unwrap();
     app.s.set_input_rows(vec![combination]);
     app.s.worker = Some(display_worker());
+    // The status says the Union's notice when it is new against the last settled edit (status1,
+    // N-139): at 65 it is what it was at 60, so only the panel and the Union's selection say it.
+    let mut before = "";
     for (x, notice) in [(60., "The bodies do not touch"), (65., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
         app.s.doc.set_position(b,[x,0.,0.]);
         app.status(&mut cx,"Changed position");
@@ -1423,7 +1430,8 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
             std::thread::yield_now();
         }
         if !notice.is_empty() {
-            assert!(app.ui.label(&cx,ids!(status)).text().contains(notice));
+            assert_eq!(app.ui.label(&cx,ids!(status)).text().contains(notice), notice != before, "at {x}");
+            before = notice;
             app.pick(&mut cx,Some(combination),false);
             assert!(app.ui.label(&cx,ids!(status)).text().contains(notice),"selecting the Union lost its notice");
         }
@@ -1446,7 +1454,9 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1? Hole 1 cannot go alone: Linear Pattern 1 repeats it");
     assert_eq!(s.doc.revision(),rev);
     s.set_input_rows(vec![row]);
-    assert!(s.delete_selection().contains("Shift+Delete"));
+    // Delete's hint is a value beside the receipt (status1), said while nothing follows it.
+    s.delete_selection();
+    assert!(s.receipt_holds.get().hint);
     assert_eq!(s.doc.inputs_of(mirror)[0].id,h);
     s.set_input_rows(vec![mirror]);
     let msg=s.delete_selection();

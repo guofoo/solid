@@ -87,6 +87,54 @@ engineer who did not write it before it merged (decision N-101).
   - The table of two parts that fail alike cannot see a sentence folded into another: it
     passes with the old folding put back.
 
+**What the status says of failures follows the document after every edit** (status1, decisions N-137 and N-139)
+
+- The status is the last command's own words, then what is wrong with the parts, then the
+  notices that the edit changed. What is wrong is made again from the rows of the tree each
+  time the window takes the workers' answers: every part with a row marked failed or waiting
+  is said, in the tree's order, the first three by name and the rest counted ("2 more parts
+  have failed features"). One walk of the document (`State::marked_rows`,
+  `app/src/combine/tree.rs`) gives both the tree's marks and these sentences
+  (`app/src/health.rs`). The five things left open above are repaired:
+  - A part that was already failing is said after an edit of another part: with Fillet 1 of
+    Part 1 failed, typing Box 2's height gives "Height 20 mm. Fillet 1 failed and is left
+    out. Every other feature of Part 1 is built".
+  - With a row switched off the sentence says so: "Hole 1 suppressed. Fillet 1 failed and is
+    left out. Every other feature of Part 1 that is not suppressed is built". When another
+    row of the part waits or is still being checked, the claim is not made.
+  - An edit that clears a failure and writes no words of its own leaves no sentence about
+    that failure behind: the command's words stand alone.
+  - A row's notice (a repeat's count, a combination's "adds no material", "The bodies do not
+    touch") is said by the command that made or changed that row, as before, and for any
+    other row only when its notice after the edit has settled is not what it was when the
+    last edit settled, the first three and then a count. So the notice is the same whatever
+    order the answers come in. Switching on Hole 1 under two Mirrors says both counts ("Hole 1
+    enabled. Mirror 1: 2 of 2 holes cut. Mirror 2: 4 of 4 holes cut"). Typing a Chamfer
+    beside a Hole of four never says the Hole's count. A point added to the sketch a Hole
+    reads says "Hole 1: 5 of 5 holes cut". A file just opened says no notice: what it
+    opened with is the state to compare against.
+  - Two parts that fail alike are each said in full. The test that checks no sentence is said
+    twice now compares within each part's sentence, so it no longer depends on wording.
+- Nothing cuts, searches or replaces a sentence after it is made. What the command's words
+  already say of a row (its failure, its count, Delete's "Shift+Delete removes the whole
+  part", which is shown only while nothing follows it) is recorded as a value when the words
+  are written.
+- A report of a worker (a worker that stopped, a moved centreline) follows the command's
+  words until the next command or report. Name notes from a rebuild are part of the
+  command's words.
+- Held by a table (`app/src/refresh/tests/health_table.rs`) built from three lists: 13
+  documents (one part with nothing failing, or failing in its middle, at its first row, at
+  its last row; failing beside a suppressed row; rolled back above and below the failure;
+  two parts each failing, the designer's `twofail.solid`; two failing alike; three and five
+  failing; a failing part beside a part that only waits; two parts with nothing failing), 22
+  edits, and the edit alone, undone, or undone and redone. An oracle in the test reads only
+  the tree's rows. It checks that each failing part is said or counted, no other part is
+  said to fail, each claim is true of the rows, the receipt is there once, and "Showing X"
+  names an unmarked row whose body is on the screen. The review's four findings and the
+  three cases of N-139 are cells by name, taken in every order of the answers, and each
+  settles on one string. The order tables now compare the whole settled status, with
+  nothing stripped.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole

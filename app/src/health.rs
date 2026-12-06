@@ -35,17 +35,29 @@ thread_local! {
     pub(crate) static SENTENCES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The notices of every row when an edit last settled, and which state that was.
+/// The notices of every row when the last edit settled, and those of the present edit.
 #[derive(Default)]
 pub(crate) struct SettledNotices {
-    /// The document's revision and the display's round that settled last.
+    /// The document's revision and the display's round of the present edit, once it settled.
     pub(crate) key: Option<(u64, u64)>,
-    pub(crate) notices: HashMap<ItemId, String>,
+    /// What the last edit settled to: the present edit's notices are compared with it.
+    pub(crate) baseline: HashMap<ItemId, String>,
+    /// What the present edit has settled to so far (an exact answer can refine it).
+    pub(crate) latest: HashMap<ItemId, String>,
     /// A document was just opened: its first settled state gives the notices, and says none.
     pub(crate) opened: bool,
+    /// The present edit is the opening's: its notices are the baseline itself.
+    pub(crate) quiet: bool,
 }
 
 impl State {
+    /// A command's words that say `row`'s failure themselves: recorded as a value, so the
+    /// health does not say it again (N-137, point 5).
+    pub(crate) fn says_failure(&self, row: ItemId, words: String) -> String {
+        self.receipt_holds.set(Holds { failure: Some(row), ..self.receipt_holds.get() });
+        words
+    }
+
     /// The health: for each part, in the tree's order, that has a row marked failed or waiting,
     /// its sentence; the first three, then the rest counted. `held`: the row whose failure the
     /// receipt already says.
@@ -203,24 +215,39 @@ impl State {
             .filter_map(|r| Some((r.id, self.change_notice(r.id)?))).collect()
     }
 
-    /// When the state has settled at a revision not yet settled: the notices that differ from
-    /// those of the last settled state, in the tree's order (the row the receipt speaks for
-    /// left out), the first three and the rest counted; and the state becomes the last
-    /// settled one. `None` when nothing settled now.
+    /// When the state has settled: the notices that differ from those of the last settled
+    /// edit, in the tree's order (the row the receipt speaks for left out), the first three
+    /// and the rest counted. The present edit's settled notices are kept, and become the
+    /// baseline when the next edit settles; a later answer of the same edit (an exact body)
+    /// refines them, so what is said is a function of the two settled states. `None` when
+    /// nothing settled, or nothing changed since this edit last settled.
     pub(crate) fn settle_notices(&mut self, rows: &[MarkedRow], held: Option<ItemId>) -> Option<Vec<String>> {
         let key = (self.doc.revision(), self.root_builds.revision);
-        if self.settled_notices.key == Some(key) || !self.settled(rows) { return None; }
+        #[cfg(test)]
+        if out("STATUS1_TRACE") {
+            eprintln!("settle? {key:?} settled={} root={:?} nested={:?} marks={:?} request={:?} notices={:?}", self.settled(rows),
+                self.root_builds.pending, self.nested_builds.pending,
+                rows.iter().filter(|r| !matches!(r.mark, Mark::Built)).map(|r| (r.id, r.mark)).collect::<Vec<_>>(),
+                self.history.request.as_ref().map(|r| (r.0, r.1)), self.row_notices(rows));
+        }
+        if !self.settled(rows) { return None; }
         let now = self.row_notices(rows);
-        let first = self.settled_notices.opened;
+        let notices = &mut self.settled_notices;
+        if notices.key != Some(key) {
+            notices.quiet = std::mem::take(&mut notices.opened);
+            notices.baseline = std::mem::take(&mut notices.latest);
+            notices.key = Some(key);
+        } else if now.len() == notices.latest.len() && now.iter().all(|(id, note)| notices.latest.get(id) == Some(note)) {
+            return None;
+        }
+        notices.latest = now.iter().cloned().collect();
+        if notices.quiet { notices.baseline = notices.latest.clone(); }
         // Put out, every notice there is is said, changed or not.
         #[cfg(test)]
-        let first = first && !out("STATUS1_OUT_SETTLED_NOTICE");
-        #[cfg(test)]
-        if out("STATUS1_OUT_SETTLED_NOTICE") { self.settled_notices.notices.clear(); }
+        if out("STATUS1_OUT_SETTLED_NOTICE") { notices.baseline.clear(); }
         let changed: Vec<String> = now.iter()
-            .filter(|(id, note)| !first && Some(*id) != held && self.settled_notices.notices.get(id) != Some(note))
+            .filter(|(id, note)| Some(*id) != held && self.settled_notices.baseline.get(id) != Some(note))
             .filter_map(|(id, note)| Some(format!("{}: {note}", self.doc.item(*id)?.name))).collect();
-        self.settled_notices = SettledNotices { key: Some(key), notices: now.into_iter().collect(), opened: false };
         let mut said: Vec<String> = changed.iter().take(NOTICES_SAID).cloned().collect();
         match changed.len().saturating_sub(NOTICES_SAID) {
             0 => {}

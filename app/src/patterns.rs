@@ -852,6 +852,8 @@ impl State {
             if mesh.hole_counts.iter().any(|c| c.owner == body && c.cut == 0) {
                 let mut reason = vec![format!("{} cuts no hole", item.name)];
                 reason.extend(self.omission_words(&item, &mesh.left_out));
+                // These words say the seed row's count themselves (status1, N-139 (a)).
+                self.receipt_holds.set(crate::health::Holds { notice: Some(item.id), ..self.receipt_holds.get() });
                 return Some(Progress::Status(format!("{} was not made: {}", tool.label(), reason.join(". "))));
             }
         }

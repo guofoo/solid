@@ -410,6 +410,8 @@ pub(crate) struct EditStatus {
     pub(crate) edit: bool,
     /// What the receipt itself says of a row, as values.
     pub(crate) holds: crate::health::Holds,
+    /// The words of a tool the command left ("Fillet cancelled"), after the command's own.
+    pub(crate) visit: Option<String>,
     pub(crate) health: Vec<String>,
     pub(crate) notices: Vec<String>,
     /// What a worker reported after the receipt: a worker that stopped, a moved centreline.
@@ -418,17 +420,15 @@ pub(crate) struct EditStatus {
 
 impl EditStatus {
     pub(crate) fn new(revision: u64, answer: String, edit: bool, holds: crate::health::Holds) -> Self {
-        Self { revision, answer, edit, holds, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
+        Self { revision, answer, edit, holds, visit: None, health: Vec::new(), notices: Vec::new(), events: Vec::new() }
     }
 
     pub(crate) fn follows(&self) -> bool { !(self.health.is_empty() && self.notices.is_empty() && self.events.is_empty()) }
 
     /// The receipt as said: the command's words, and Delete's hint while nothing follows them.
     pub(crate) fn receipt(&self) -> String {
-        match self.holds.hint && !self.follows() {
-            true => refresh::join_status(&[self.answer.as_str(), crate::health::DELETE_HINT]),
-            false => self.answer.clone(),
-        }
+        let hint = (self.holds.hint && !self.follows()).then_some(crate::health::DELETE_HINT);
+        refresh::join_status(&[Some(self.answer.as_str()), hint, self.visit.as_deref()].into_iter().flatten().collect::<Vec<_>>())
     }
 
     pub(crate) fn message(&self) -> String {

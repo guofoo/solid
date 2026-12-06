@@ -18,8 +18,8 @@ thread_local! { static PIECES: std::cell::RefCell<Option<(Vec<String>, Vec<Strin
 
 /// The status about to be written, as its pieces (status1, N-137): each part's sentence of the
 /// health, and the rest (the receipt, the notices, what workers reported). Two parts may say
-/// the same words (two boxes made alike, failing alike): each part's sentence is checked alone,
-/// and the rest together, with nothing cut out of the joined text.
+/// the same words (two boxes made alike, failing alike): each piece is checked alone, with
+/// nothing cut out of the joined text.
 pub(crate) fn composed<'a>(health: &[String], rest: impl Iterator<Item = &'a str>) {
     PIECES.with(|p| *p.borrow_mut() = Some((health.to_vec(), rest.map(str::to_owned).collect())));
 }
@@ -29,7 +29,10 @@ pub(crate) fn check(text: &str) {
     let mut seen = std::collections::HashSet::new();
     match PIECES.with(|p| p.borrow_mut().take()) {
         Some((health, rest)) => {
-            for piece in &rest { sentences(piece, text, &mut seen); }
+            // Each piece repeats nothing of itself. Two rows can say the same words of
+            // themselves (a seed's omission and its repeat's); which row a piece speaks of is a
+            // value (`Holds`, the tree's order), not text.
+            for piece in &rest { sentences(piece, text, &mut Default::default()); }
             // A part's sentence repeats nothing of itself. Two parts, or the receipt and a part,
             // can say the same words of different rows (two alike parts; Fillet 1 selected beside
             // Fillet 2 failing alike): which row each speaks of is a value (`Holds`), not text.
