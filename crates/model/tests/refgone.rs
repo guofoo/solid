@@ -290,7 +290,10 @@ const PARTS: [Part; 3] = [
     Part {
         file: "link.solid",
         sketches: &[
-            ("Sketch 1", &[Edit::Redraw(4), Edit::Redraw(1), Edit::TrimRedraw(4), Edit::Dimension(16, 145.), Edit::Notch(5),
+            // Dimension 4 is Diameter 2, the web's end at the small boss: made larger than the
+            // boss (the designer's third case), and larger and back.
+            ("Sketch 1", &[Edit::Redraw(4), Edit::Redraw(1), Edit::TrimRedraw(4), Edit::Dimension(16, 145.), Edit::Dimension(4, 26.),
+                Edit::DimensionThere(4, 26., 24.), Edit::Notch(5),
                 Edit::NotchOut(5), Edit::End("Extrude 1"), Edit::Flip("Extrude 1"), Edit::RedrawTwo(4, 5)]),
             ("Sketch 2", &[Edit::Redraw(2), Edit::Dimension(4, 48.), Edit::End("Extrude 2"), Edit::DimensionThere(4, 48., 50.)]),
             ("Sketch 3", &[Edit::Redraw(2), Edit::Dimension(2, 22.), Edit::End("Extrude 3")]),
@@ -371,6 +374,10 @@ const NOT_AS_SAVED: &[(&str, &str)] = &[
 const LEFT_BY_N135: &[(&str, &str, &str)] = &[
     ("link.solid | Sketch 1 | curve 4 redrawn", "Fillet 1", "(5) has split"),
     ("link.solid | Sketch 1 | line 4 trimmed away, drawn back", "Fillet 1", "(5) has split"),
+    // The designer's third case: the web's end made larger than the small boss. The boss's
+    // rim on the web's top is a whole circle; the web's two lines that ended it are still made
+    // and stand at no end of it, so they speak against it (2), and nothing else is left (6).
+    ("link.solid | Sketch 1 | dimension 4 to 26", "Sketch 4", "(2, 6) has changed its ends"),
     ("link.solid | Sketch 1 | curves 4 and 5 redrawn", "Fillet 1", "(5) has split"),
     ("link.solid | Sketch 3 | dimension 2 to 22", "Sketch 4", "(2, 6) has changed its ends"),
 ];

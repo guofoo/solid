@@ -12,15 +12,17 @@ engineer who did not write it before it merged (decision N-101).
 
 - *What the designer did and saw* (the tenth by-hand session's worst finding; v0.34.1's
   known problem "A sketch calls an edge of the part 'gone' that is on the screen" is
-  repaired here, and was older than v0.34 for the redrawn line). On the link whose bosses and window take their centres from the
-  web's rims: in the web's sketch, one tangent line deleted and drawn again with its
-  Tangents (the same outline): on Finish the two bosses' sketches and the window's failed,
-  "Extrude 1 edge (Arc 1 / top) is gone", and eleven rows failed or waited behind them,
-  though the arcs were not touched. "Delete Union 1 only": the window's sketch failed with
-  the same words while the rim was there. A web's end made larger than its boss did the
-  same. Each was one rule: an edge was found again only if the faces at both of its ends
-  were, name for name, the ones it had when it was picked. A redrawn neighbour is a new
-  curve with a new name, and the seam where a flush boss meets the rim comes and goes.
+  repaired here for the redrawn line, which was older than v0.34, and for "Delete ... only";
+  the web's end made larger than its boss is refused in new words, below). On the link whose
+  bosses and window take their centres from the web's rims: in the web's sketch, one tangent
+  line deleted and drawn again with its Tangents (the same outline): on Finish the two
+  bosses' sketches and the window's failed, "Extrude 1 edge (Arc 1 / top) is gone", and
+  eleven rows failed or waited behind them, though the arcs were not touched. "Delete Union
+  1 only": the window's sketch failed with the same words while the rim was there. A web's
+  end made larger than its boss did the same. Each was one rule: an edge was found again
+  only if the faces at both of its ends were, name for name, the ones it had when it was
+  picked. A redrawn neighbour is a new curve with a new name, and the seam where a flush
+  boss meets the rim comes and goes.
 - *What they see now.* The faces at an edge's ends are evidence, not a condition: an end
   speaks against an edge only where its face is one that its feature still makes (read
   from the body's own recipe, at no extra build, and only where the ends do not match as
@@ -32,11 +34,21 @@ engineer who did not write it before it merged (decision N-101).
   in one place (`crates/engine/src/edge_match.rs`) and is asked by a sketch's references
   to the part, by Fillet and Chamfer, by a pattern's direction or axis and by every other
   build that finds an edge by its name. An edge whose ends speak against every edge
-  between its faces now says so: "Fillet 1: Extrude 1 edge (Arc 1 / top) has changed its
-  ends. The saved pick needs a replacement." Every reference found before is found on the
-  same edge. Held by `crates/model/tests/refgone.rs`: 94 cells generated from the lists of
+  between its faces now says so, not that it is gone: the web's end made larger than its
+  boss still stops the window's sketch, now with "Sketch 4: edge at Extrude 1 top /
+  Extrude 3 Circle 1 has changed its ends." (the boss's rim is a whole circle there, clear
+  of the web's two lines that ended it), and a Fillet whose piece a cut has taken away with
+  the face at its end says "Fillet 1: Extrude 1 edge (Line 1 / end) has changed its ends.
+  The saved pick needs a replacement." Every reference found before is found on the same
+  edge. Held by `crates/model/tests/refgone.rs`: 96 cells generated from the lists of
   the designer's three parts and their everyday edits, each asserting which rows build,
-  the words of each that does not and the volume, and the cells N-135 adds.
+  the words of each that does not and the volume as the window writes it, and the cells
+  N-135 adds (a piece cut away with the face at its end: refused, nothing rounded; an end
+  clipped; a telling end redrawn; two picks that find one edge; a save and reopen in the
+  middle of five edits). With the repair taken out, 10 of the 94 cells and 5 of the 7 other
+  tests fail. One cell of the delete table changes with it: a Chamfer on an edge whose end
+  stood on a box a Union put on top now builds when that Union alone is deleted, since the
+  edge between the same two faces is still there.
 - *Left as known* (N-135's list). A Fillet with one pick on one of two pieces of a rim,
   told from the other piece only by an end that was redrawn, says "has split": the link's
   Fillet 1 after the line is redrawn ("Fillet 1: Extrude 1 edge (Arc 1 / top) has split.
@@ -46,7 +58,9 @@ engineer who did not write it before it merged (decision N-101).
   Outside N-135: a reference to a face made by the very curve that is redrawn (a circle or
   an arc deleted and drawn again, a notch's line replaced) still says "is gone", since the
   face is named by its curve and the curve is new. Delete's bar reads the items a
-  reference names and so cannot name a row that the kernel then refuses (Fillet 1 above).
+  reference names and so cannot name a row that the kernel then refuses (Fillet 1 above),
+  and it still names, as one that will fail, the Chamfer of the delete table's cell above,
+  which builds.
 
 ## v0.34.1: repairs only (2026-12-06)
 

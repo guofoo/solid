@@ -193,7 +193,8 @@ fn every_edit_order_keeps_the_frozen_readers_picks() {
             (mask(doc, &stock), stock.volume, display.row(doc, 14).err())
         });
         let lost = error.as_ref().is_some_and(|e| {
-            e.contains("is gone") || e.contains("stored point") || e.contains("split")
+            // "has changed its ends": an edge whose end faces speak against it (N-135).
+            e.contains("is gone") || e.contains("stored point") || e.contains("split") || e.contains("has changed its ends")
         });
         if current.len() != 3
             || row[0].len() != 3
