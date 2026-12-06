@@ -3,6 +3,20 @@ use solid_engine::SketchState;
 use solid_model::Document;
 use std::path::Path;
 
+const MAIN_12_MINUS: &str = "Refused: the constraints cannot all hold. Conflicts with Angle 1 = 0°, Angle 5 = 162°, Parallel: Line 5, Line 1.";
+
+/// Kept faults (G5; review Z2, finding 1): rows whose sentence on this build names a relation
+/// that plays no part in the conflict, with `main`'s sentence. The fixture holds the present
+/// sentence; a listed row that says `main`'s again fails, so the list is emptied when the
+/// conflict's naming is repaired (N-126: the filter's round), not forgotten. Why each present
+/// sentence is false: Angle 1 = 0°, Angle 5 = 162° and Parallel: Line 5, Line 1 cannot all hold,
+/// and with any one of them left out the other two can, so Length 7 = 3 mm plays no part.
+const KEPT_FAULTS: [(&str, &str, &str); 3] = [
+    ("docs/notes/2026-12-02/by-hand-5/channel-changed.solid", "1\t12-", MAIN_12_MINUS),
+    ("docs/notes/2026-12-02/by-hand-5/channel-touching-slots.solid", "1\t12-", MAIN_12_MINUS),
+    ("docs/notes/2026-12-02/by-hand-5/channel-v1.solid", "1\t12-", MAIN_12_MINUS),
+];
+
 #[test]
 fn fully_fixed_edits_match_review_j_baseline() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -10,6 +24,7 @@ fn fully_fixed_edits_match_review_j_baseline() {
     let mut text = String::new();
     let mut checked = 0;
     let mut refused = 0;
+    let mut kept = 0;
     for row in include_str!("fixtures/fully-fixed-edits.tsv").lines().skip(1) {
         if let Some(file) = row.strip_prefix('@') {
             path = file;
@@ -28,6 +43,10 @@ fn fully_fixed_edits_match_review_j_baseline() {
         let actual = doc.sketch_set_dimension(sketch, driver, scale * value);
         let label = || format!("{path}, sketch {sketch}, dimension {edit}");
         if let Some(reason) = expected.strip_prefix('!') {
+            if let Some((_, _, main)) = KEPT_FAULTS.iter().find(|(file, key, _)| *file == path && *key == format!("{sketch}\t{edit}")) {
+                kept += 1;
+                assert_ne!(actual.as_ref().err().map(String::as_str), Some(*main), "{}: a kept fault says main's sentence again; take it off KEPT_FAULTS and restore main's row", label());
+            }
             assert_eq!(actual, Err(reason.to_owned()), "{}", label());
             refused += 1;
         } else {
@@ -46,4 +65,5 @@ fn fully_fixed_edits_match_review_j_baseline() {
     assert_eq!(checked, 2384);
     // Two previously refused channel edits now have verified poses.
     assert_eq!(refused, 262);
+    assert_eq!(kept, KEPT_FAULTS.len(), "every kept fault is a row of the table");
 }
