@@ -133,6 +133,10 @@ pub(crate) fn checked_trim(d: &mut Document, s: ItemId, k: u32, at: P2) -> Resul
         return Err(format!("invariant: the curves not cut had {before} freedoms and have {after} ({shared} of their ends are new ends of the cut)"));
     }
     FREEDOMS_CHECKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    // `SOLID_TRIM_CHECKS=1` counts the Trims this invariant checked, a line each.
+    if std::env::var_os("SOLID_TRIM_CHECKS").is_some() {
+        eprintln!("TRIM-CHECKED field-for-field, one tie, freedoms");
+    }
     MOVED_CHECKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     answer
 }
