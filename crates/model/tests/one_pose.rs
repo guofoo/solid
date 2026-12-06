@@ -3,7 +3,7 @@
 //! on. Held by every tracked sketch, from the list the build before N-119 wrote
 //! (`one_pose-lists.txt`: file, item, state, freedom, free points, free radii, redundant).
 use solid_engine::{Constraint, Curve, SettleOutcome, SketchGeometry, P2};
-use solid_model::Document;
+use solid_model::{Document, ItemId, Kind};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -130,6 +130,16 @@ fn stored_geometry(text: &str, item: u64, opened: &SketchGeometry) -> SketchGeom
     g
 }
 
+/// What a settle of the pose as it stands answers (N-119), with the part's references held as
+/// the window holds them. A solve that stores nothing settles nothing (G1), so the outcome is
+/// asked of the stored pose itself.
+fn settle_outcome(doc: &Document, item: ItemId) -> Option<solid_engine::SettleOutcome> {
+    let Kind::Sketch(s) = &doc.item(item)?.kind else { return None };
+    let mut g = s.geometry();
+    s.hold_part(&mut g);
+    Some(g.settle_to_store(&[]))
+}
+
 #[test]
 fn what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance() {
     let (mut kinds, mut before) = (BTreeMap::new(), BTreeMap::new());
@@ -143,7 +153,10 @@ fn what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_toleranc
             let g = doc.sketch_geometry(item).unwrap();
             two_numbers(&g, &mut kinds);
             two_numbers(&stored_geometry(&text, item, &g), &mut before);
-            let outcome = doc.sketch_state(item).map_or("refused".into(), |s| format!("{:?}", s.settled));
+            let outcome = match doc.sketch_state(item) {
+                None => "refused".into(),
+                Some(_) => format!("{:?}", settle_outcome(&doc, item).unwrap()),
+            };
             outcomes.entry(outcome).or_default().push(format!("{file} item {item}"));
             for &(p, xy) in &g.points {
                 if let Some(old) = stored.point(item, p) {

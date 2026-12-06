@@ -15,6 +15,13 @@
 use super::*;
 use std::collections::HashMap;
 
+/// Iterations of one round toward the floor. Every settle of the tracked files and the trim
+/// tables that reaches the floor does so within 9 iterations (05:12, 2026-12-06), so a round of
+/// 10 changes none of them.
+const ROUND: usize = 10;
+/// The cap on the iterations of one solve on, as before the rounds.
+const CAP: usize = 100;
+
 /// Relative tolerance of the floor: the pose's rows within this times the sketch's extent.
 const FLOOR: f64 = 1e-15;
 /// Temporary Fix rows for held part geometry take ids from the top of the range down.
@@ -246,12 +253,20 @@ pub(super) fn settle(
         matches!(c, cad::Constraint::Fix(..) | cad::Constraint::Radius(..) | cad::Constraint::EqualRadius(..))
             || !row_points(&system, c).iter().all(|p| still.contains(p))
     });
-    let at_floor = |m: &mut Adapter| m.system.solve(&cad::Options { tolerance: FLOOR, max_iterations: 0 }).converged;
+    // The floor's report as the pose stands: whether it is there, and its largest residual.
+    let floor = |m: &mut Adapter| {
+        let report = m.system.counted(&cad::Options { tolerance: FLOOR, max_iterations: 0 });
+        (report.converged, report.residual)
+    };
     place(&mut m, &g);
     // A pose every row meets exactly is at the floor without asking the platform (whose report
     // ranks the whole system).
     let reach = accuracy::scale(&m.system);
-    if m.system.constraints.iter().all(|&c| accuracy::row_miss(&m.system, c, reach) == 0.) || at_floor(&mut m) {
+    if m.system.constraints.iter().all(|&c| accuracy::row_miss(&m.system, c, reach) == 0.) {
+        return (merged.0, merged.1, SettleOutcome::Floor(0));
+    }
+    let (mut reached, mut residual) = floor(&mut m);
+    if reached {
         return (merged.0, merged.1, SettleOutcome::Floor(0));
     }
     let mut tight = g.clone();
@@ -259,9 +274,9 @@ pub(super) fn settle(
     // Solve on, then write the fixed places and typed radii back as they are, until that pose
     // is at the floor as it stands (a few rounds at most).
     for _ in 0..3 {
-        let report = m.system.solve(&cad::Options { tolerance: FLOOR, max_iterations: 100 });
-        iterations += report.iterations;
-        if !report.converged {
+        let (converged, taken) = solve_on(&mut m.system, residual);
+        iterations += taken;
+        if !converged {
             return (merged.0, merged.1, SettleOutcome::NotConverged);
         }
         for (id, p) in &mut tight.points {
@@ -273,9 +288,10 @@ pub(super) fn settle(
             }
         }
         place(&mut m, &tight);
-        if at_floor(&mut m) { break; }
+        (reached, residual) = floor(&mut m);
+        if reached { break; }
     }
-    if !at_floor(&mut m) {
+    if !reached {
         return (merged.0, merged.1, SettleOutcome::NotConverged);
     }
     let result = pose(&tight);
@@ -286,4 +302,26 @@ pub(super) fn settle(
         Ok((a, rows)) if a.verify_pose(&tight, &rows).is_ok() => (result.0, result.1, SettleOutcome::Floor(iterations)),
         _ => (merged.0, merged.1, SettleOutcome::MergedMisses),
     }
+}
+
+/// Solve on toward the floor from a pose whose largest residual is `residual`, in rounds of
+/// [`ROUND`] iterations up to [`CAP`]. A settle that cannot reach the floor stops when it stops
+/// gaining (G2), not only at the cap: a round that does not halve the largest residual it began
+/// from is a stall, and so is a round the platform ends early (no step lowers the residual).
+/// Whether the floor was reached, and the iterations taken.
+fn solve_on(system: &mut cad::System, mut residual: f64) -> (bool, usize) {
+    let mut iterations = 0;
+    while iterations < CAP {
+        let round = ROUND.min(CAP - iterations);
+        let report = system.counted(&cad::Options { tolerance: FLOOR, max_iterations: round });
+        iterations += report.iterations;
+        if report.converged {
+            return (true, iterations);
+        }
+        if report.iterations < round || !(report.residual < 0.5 * residual) {
+            return (false, iterations);
+        }
+        residual = report.residual;
+    }
+    (false, iterations)
 }

@@ -35,7 +35,12 @@ fn two_fixed_things_tied_together_are_one_place_at_the_winners_numbers() {
         one += 1;
         match result {
             Ok(solved) => {
-                let got = |id: u32| solved.points.iter().find(|p| p.0 == id).unwrap().1;
+                // The pose as it is stored: solved, then settled (N-119), which a solve that
+                // stores nothing does not do (G1).
+                let mut stored = g.clone();
+                stored.apply_solution(&solved);
+                stored.settle_to_store(&[]);
+                let got = |id: u32| stored.points.iter().find(|p| p.0 == id).unwrap().1;
                 if [a, b, 3].iter().any(|&p| got(p) != at(winner)) {
                     failures.push(format!("{name}: {:?} {:?} {:?}, the winner {winner} at {:?}", got(a), got(b), got(3), at(winner)));
                 }
