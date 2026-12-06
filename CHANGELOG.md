@@ -87,6 +87,16 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
 - **A one-step drag at a plain Tangent of two circles held by two Point on can stop short**
   where the figure could follow (main's too; the window's drag comes in small steps and
   goes). The Tangent at a point retries in smaller steps; the plain Tangent does not yet.
+- **A drag of the point of a Tangent at a point between two circles (or a circle and a
+  line) can end with the curves touching on the other side**: the small circle inside the
+  large one, or the circle's centre across the line. Every relation still holds and Undo
+  gives the sketch back. (`main` refuses such a drag.) (Review Y's replay, finding 1.)
+- **In a sketch that holds such a Tangent between two rounds, a drag that cannot be made in
+  one move is tried in smaller moves, and where it ends can depend on the path of the
+  pointer**, not only on where the pointer stops (replay, finding 3).
+- **A Trim at a place where several curves cross ties the new end to one of them, the one
+  drawn first; the receipt names it. Deleting that curve later frees the end, and nothing
+  says so** (replay, finding 4).
 - **Files saved by trim2 while it was developed apart** (file version 43, before main took
   44) are refused: "This version of Solid does not read file version 43" (review Y,
   finding 4). No released build wrote them.

@@ -947,8 +947,10 @@ fn solve_using(
             }
             // The same at a Tangent at a point of two rounds (review Y, finding 3): the first
             // move of a jump of a few millimetres could stop short, depending on the order of
-            // the point's two point-on rows, where the pose exists. Retry from the press in 2,
-            // 4 and then 8 equal steps, publishing no intermediate pose.
+            // the point's two point-on rows, where the pose exists. Any drag in a sketch that
+            // holds such a Tangent, of any point, retries from the press in 2, 4 and then 8 equal
+            // steps, publishing no intermediate pose. Where it ends can depend on those steps,
+            // not only on the target: every relation holds there (review Y's replay, finding 3).
             if moved.outcome == cad::DragOutcome::NotReached && sketch.constraints.iter().any(|r|
                 matches!(r.1, Constraint::TangentAt(a, b, _) if [a, b].iter().all(|&k| sketch.curves.iter().any(|&(id, c)| id == k && !matches!(c, Curve::Line { .. })))))
             {

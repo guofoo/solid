@@ -424,8 +424,9 @@ fn trimming_a_line_that_merely_starts_at_the_joint_keeps_the_named_tangent() {
 /// Review Y, finding 3: a one-step drag of a Tangent's own point, for every pairing and hold,
 /// with the round's size kept and with the other hold deleted. The pose exists (move the whole
 /// figure by the drag); the drag solver's first move from the press could stop short of it at a
-/// contact of two rounds, depending on the order of the point's two point-on rows, so a drag at
-/// such a contact retries through the midpoint, as one across a straight angle already did.
+/// contact of two rounds, depending on the order of the point's two point-on rows, so a drag in
+/// a sketch that holds such a Tangent retries from the press in 2, 4 and then 8 equal steps.
+/// Where a retried drag ends can depend on those steps (review Y's replay, finding 3).
 #[test]
 fn a_one_step_drag_of_the_tangents_point_goes_wherever_a_pose_exists() {
     let holds = [Hold::Nothing, Hold::End, Hold::PointOn, Hold::Coincident, Hold::ZeroDistance, Hold::Midpoint];
