@@ -11,6 +11,8 @@ use std::collections::BTreeMap;
 
 pub fn is_old(path: &str) -> bool {
     path.starts_with("docs/notes/") || path.starts_with("crates/model/tests/fixtures/by-hand-5/")
+        // fillet2's lever with a hair 1e-8 mm across, kept as main wrote it (recorded at f8f9954b).
+        || path == "crates/model/tests/lever_fillet/hair-across-1e-8.solid"
 }
 
 fn num(v: &Value) -> Option<f64> {

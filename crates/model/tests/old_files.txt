@@ -633,3 +633,4 @@ docs/notes/2026-12-05/review-w-work/parts/two-radii-chain.solid	935a4c570f00f3df
 docs/notes/2026-12-05/review-w-work/parts/two-roots.solid	3853f3b5fbd2959c		
 docs/notes/2026-12-05/review-w-work/parts/wall-near-inside.solid	8bfad10ee0675353		
 docs/notes/2026-12-05/review-w-work/parts/wall-near-outside.solid	3786755ab10856ef		
+crates/model/tests/lever_fillet/hair-across-1e-8.solid	289eac9e29b2fc2e		1:Full 0 [] [] [8, 9, 10, 12]; 3:Under 5 [1, 2, 3] [1] []; 6:Under 5 [1, 2, 3, 4] [1] []; 11:Under 2 [1, 2, 3, 4, 5, 6] [] [11]
