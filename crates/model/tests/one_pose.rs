@@ -79,23 +79,60 @@ fn circle(g: &SketchGeometry, id: u32) -> Option<f64> {
     g.curves.iter().find_map(|&(k, c)| match c { Curve::Circle { radius, .. } if k == id => Some(radius), _ => None })
 }
 
-/// The equalities stored as two numbers in one sketch, by kind.
+/// The equalities stored as two numbers in one sketch, by kind: those ruling 1 makes one
+/// (coincident points, equal circles, typed circle sizes), and those it leaves (ruling 6 (ii), not
+/// done: a coordinate a horizontal or vertical relation shares, and sizes computed from points:
+/// equal lines, equal arcs, a typed arc size).
 fn two_numbers(g: &SketchGeometry, out: &mut BTreeMap<&'static str, (usize, usize)>) {
     let mut count = |kind: &'static str, same: bool| { let e = out.entry(kind).or_default(); e.0 += 1; e.1 += usize::from(!same); };
+    let ends = |l: u32| g.curves.iter().find_map(|&(k, c)| match c { Curve::Line { a, b } if k == l => Some((at(g, a), at(g, b))), _ => None });
+    let arc = |k: u32| g.curves.iter().find_map(|&(id, c)| match c {
+        Curve::Arc { center, start, end, .. } if id == k => {
+            let (c, s, e) = (at(g, center), at(g, start), at(g, end));
+            Some(((s[0] - c[0]).hypot(s[1] - c[1]), (e[0] - c[0]).hypot(e[1] - c[1])))
+        }
+        _ => None,
+    });
+    let length = |(a, b): (P2, P2)| (b[0] - a[0]).hypot(b[1] - a[1]);
     for &(_, c) in &g.constraints {
         match c {
             Constraint::Coincident(a, b) | Constraint::Distance(a, b, 0.) => count("coincident", at(g, a) == at(g, b)),
-            Constraint::Equal(a, b) => if let (Some(r), Some(s)) = (circle(g, a), circle(g, b)) { count("equal circles", r == s) },
-            Constraint::Radius(c, v) => if let Some(r) = circle(g, c) { count("typed circle radius", r == v) },
-            Constraint::Diameter(c, v) => if let Some(r) = circle(g, c) { count("typed circle diameter", r == v * 0.5) },
+            Constraint::Equal(a, b) => {
+                if let (Some(r), Some(s)) = (circle(g, a), circle(g, b)) { count("equal circles", r == s) }
+                if let (Some(r), Some(s)) = (ends(a), ends(b)) { count("left: equal lines", length(r) == length(s)) }
+                if let (Some(r), Some(s)) = (arc(a), arc(b)) { count("left: equal arcs", r.0 == s.0) }
+            }
+            Constraint::Radius(c, v) => {
+                if let Some(r) = circle(g, c) { count("typed circle radius", r == v) }
+                if let Some(r) = arc(c) { count("left: typed arc size", r.0 == v && r.1 == v) }
+            }
+            Constraint::Diameter(c, v) => {
+                if let Some(r) = circle(g, c) { count("typed circle diameter", r == v * 0.5) }
+                if let Some(r) = arc(c) { count("left: typed arc size", r.0 == v * 0.5 && r.1 == v * 0.5) }
+            }
+            Constraint::Horizontal(l) => if let Some((a, b)) = ends(l) { count("left: horizontal", a[1] == b[1]) },
+            Constraint::Vertical(l) => if let Some((a, b)) = ends(l) { count("left: vertical", a[0] == b[0]) },
+            Constraint::HorizontalPoints(a, b) => count("left: horizontal", at(g, a)[1] == at(g, b)[1]),
+            Constraint::VerticalPoints(a, b) => count("left: vertical", at(g, a)[0] == at(g, b)[0]),
             _ => {}
         }
     }
 }
 
+/// The same equalities as the files store them, before opening.
+fn stored_geometry(text: &str, item: u64, opened: &SketchGeometry) -> SketchGeometry {
+    let stored = serde_free::Stored::read(text);
+    let mut g = opened.clone();
+    for (p, xy) in &mut g.points { if let Some(old) = stored.point(item, *p) { *xy = old; } }
+    for (id, c) in &mut g.curves {
+        if let (Curve::Circle { radius, .. }, Some(r)) = (c, stored.radius(item, *id)) { *radius = r; }
+    }
+    g
+}
+
 #[test]
 fn what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance() {
-    let mut kinds = BTreeMap::new();
+    let (mut kinds, mut before) = (BTreeMap::new(), BTreeMap::new());
     let mut outcomes: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut largest = (0f64, String::new());
     for (file, sketches) in table() {
@@ -105,6 +142,7 @@ fn what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_toleranc
         for (item, _) in sketches {
             let g = doc.sketch_geometry(item).unwrap();
             two_numbers(&g, &mut kinds);
+            two_numbers(&stored_geometry(&text, item, &g), &mut before);
             let outcome = doc.sketch_state(item).map_or("refused".into(), |s| format!("{:?}", s.settled));
             outcomes.entry(outcome).or_default().push(format!("{file} item {item}"));
             for &(p, xy) in &g.points {
@@ -116,16 +154,29 @@ fn what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_toleranc
         }
     }
     if std::env::var_os("ONE_POSE_REPORT").is_some() {
-        println!("equalities (kind: count, stored as two numbers): {kinds:?}");
+        println!("equalities as stored (kind: count, stored as two numbers): {before:?}");
+        println!("equalities opened (kind: count, stored as two numbers): {kinds:?}");
         for (o, list) in &outcomes { println!("settled {o}: {} {:?}", list.len(), if list.len() < 20 { list.clone() } else { vec![] }); }
         println!("largest move of a stored point: {:e} at {}", largest.0, largest.1);
     }
     let kept: Vec<_> = outcomes.iter().filter(|(o, _)| !o.starts_with("Floor")).flat_map(|(o, l)| l.iter().map(move |s| format!("{o}: {s}"))).collect();
     assert_eq!(kept, KEPT_FIRST_POSE.iter().map(|s| s.to_string()).collect::<Vec<_>>(), "the sketches that keep the first pose");
-    for (kind, (all, two)) in &kinds { assert_eq!(*two, 0, "{kind}: {two} of {all} stored as two numbers"); }
+    // Ruling 1's kinds: none is two numbers once opened (as stored, the counts in BEFORE).
+    for (kind, (all, two)) in kinds.iter().filter(|k| !k.0.starts_with("left")) { assert_eq!(*two, 0, "{kind}: {two} of {all} stored as two numbers"); }
+    assert_eq!(format!("{before:?}"), BEFORE, "the equalities as the files store them");
+    // What ruling 1 leaves, by kind, and why: ruling 6 (ii) was not done.
+    let left: BTreeMap<_, _> = kinds.iter().filter(|k| k.0.starts_with("left")).map(|(k, v)| (*k, *v)).collect();
+    assert_eq!(format!("{left:?}"), LEFT, "the equalities still stored as two numbers");
     assert!(largest.0 < 1e-6, "a stored number moved by {:e} ({})", largest.0, largest.1);
     let _ = SettleOutcome::Floor(0);
 }
+
+/// The equalities as the tracked files store them: (count, stored as two numbers), by kind.
+const BEFORE: &str = "{\"coincident\": (85, 13), \"equal circles\": (169, 0), \"left: equal arcs\": (48, 10), \"left: equal lines\": (24, 3), \"left: horizontal\": (388, 23), \"left: typed arc size\": (62, 14), \"left: vertical\": (312, 30), \"typed circle diameter\": (58, 5), \"typed circle radius\": (2, 0)}";
+/// The equalities ruling 1 leaves as two numbers once opened: a coordinate a horizontal or vertical
+/// relation shares (the platform's points cannot share one coordinate), and sizes computed from
+/// points (ruling 6 (ii), not done).
+const LEFT: &str = "{\"left: equal arcs\": (48, 10), \"left: equal lines\": (24, 3), \"left: horizontal\": (388, 17), \"left: typed arc size\": (62, 10), \"left: vertical\": (312, 21)}";
 
 /// Sketches whose pose is kept as the adapter's stop left it, merged, and why.
 /// `lever-trim-refused` Sketch 1: solving on from its stop does not reach the floor (its two
@@ -134,14 +185,14 @@ const KEPT_FIRST_POSE: &[&str] = &["NotConverged: docs/notes/2026-12-04/by-hand-
 
 /// The stored points of a file, read without the model (so a test sees what was on disk).
 mod serde_free {
-    pub struct Stored(Vec<(u64, u32, [f64; 2])>);
+    pub struct Stored(Vec<(u64, u32, [f64; 2])>, Vec<(u64, u32, f64)>);
     fn num(v: &makepad_strict_json::Value) -> f64 {
         match v { makepad_strict_json::Value::F64(x) => *x, makepad_strict_json::Value::Int(i) => *i as f64, _ => panic!("a number") }
     }
     impl Stored {
         pub fn read(text: &str) -> Self {
             let v = makepad_strict_json::parse_depth(text.as_bytes(), 64).unwrap();
-            let mut out = Vec::new();
+            let (mut out, mut radii) = (Vec::new(), Vec::new());
             for item in v.get("items").and_then(|i| i.as_arr()).into_iter().flatten() {
                 let (Some(id), Some(s)) = (item.get("id").and_then(|i| i.as_u64()), item.get("sketch")) else { continue };
                 for p in s.get("points").and_then(|p| p.as_arr()).into_iter().flatten() {
@@ -149,8 +200,16 @@ mod serde_free {
                     let at = p.get("at").and_then(|a| a.as_arr()).unwrap();
                     out.push((id, pid, [num(&at[0]), num(&at[1])]));
                 }
+                for c in s.get("curves").and_then(|p| p.as_arr()).into_iter().flatten() {
+                    if let (Some(cid), Some(r)) = (c.get("id").and_then(|i| i.as_u64()), c.get("radius")) {
+                        radii.push((id, cid as u32, num(r)));
+                    }
+                }
             }
-            Stored(out)
+            Stored(out, radii)
+        }
+        pub fn radius(&self, item: u64, curve: u32) -> Option<f64> {
+            self.1.iter().find(|r| r.0 == item && r.1 == curve).map(|r| r.2)
         }
         pub fn point(&self, item: u64, p: u32) -> Option<[f64; 2]> {
             self.0.iter().find(|r| r.0 == item && r.1 == p).map(|r| r.2)
