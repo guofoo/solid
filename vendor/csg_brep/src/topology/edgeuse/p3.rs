@@ -349,6 +349,88 @@ fn seam_curves(k: &Kernel, uv_curve: &Curve, delta: Vec3) -> Result<Vec<Curve>> 
     Ok(vec![other, copy])
 }
 
+/// The two UV curves of an edge on a seam: the drop's own (`exact`) and the same moved
+/// across the domain so that it starts on the other boundary (`moved`), and how far in
+/// space the moved one lies from the drop's points one period over (`moved_by`).
+struct SeamPair {
+    exact: Curve,
+    moved: Curve,
+    moved_by: f64,
+}
+
+/// Not upstream (step2): the seam pair of `uv_curve`, the one UV curve an edge dropped to,
+/// when the surface is periodic across it, the curve runs along it (longer than a point) and
+/// every point of it lies within the zone tolerance, in space, of the surface's parametric
+/// seam (`None` otherwise). The zone tolerance is the kernel's distance below which two points
+/// are one point: an edge that close to the seam is on it, as the drop itself would have said
+/// (two curves) had its start point come within its point-solve tolerance (a hundredth of the
+/// edge tolerance, 1e-11 mm for an edge the STEP reader makes) of the seam. The test is made
+/// in space, on samples of the curve against the same parameters with the closed one on the
+/// boundary, so it holds on a cone, where a step in U is shorter towards the apex.
+fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Result<Option<SeamPair>> {
+    const SAMPLES: u32 = 8;
+    let domain = surface.natural_uv_domain_with_nurb(k)?;
+    let zone = crate::geom::tol::zone_tol_3d(k, SmallTopoType::NormalSize);
+    let ivl = uv_curve.natural_interval();
+    let mut samples = Vec::with_capacity(SAMPLES as usize + 1);
+    for i in 0..=SAMPLES {
+        let q = uv_curve.evaluate_point(k, ivl.evaluate(f64::from(i) / f64::from(SAMPLES)))?;
+        samples.push(Point2::new(q.x, q.y));
+    }
+    // a curve that runs along the seam: one no longer than a point is not a seam's
+    let mut length = 0.0_f64;
+    for pair in samples.windows(2) {
+        length += surface.evaluate_point(k, domain.clamp_point(pair[0]))?.distance(surface.evaluate_point(k, domain.clamp_point(pair[1]))?);
+    }
+    if length <= zone {
+        return Ok(None);
+    }
+    for dir in [SurfParamType::U, SurfParamType::V] {
+        let along_u = dir == SurfParamType::U;
+        if !surface.is_periodic(k, &domain, dir)? {
+            continue;
+        }
+        let (lo, hi) = if along_u { (domain.u_min(), domain.u_max()) } else { (domain.v_min(), domain.v_max()) };
+        let at = |q: Point2| if along_u { q.x } else { q.y };
+        let with = |q: Point2, value: f64| if along_u { Point2::new(value, q.y) } else { Point2::new(q.x, value) };
+        let first = at(samples[0]);
+        let (near, far) = if (first - lo).abs() <= (hi - first).abs() { (lo, hi) } else { (hi, lo) };
+        let mut off = 0.0_f64;
+        for q in &samples {
+            let on_seam = with(*q, near);
+            off = off.max(surface.evaluate_point(k, domain.clamp_point(*q))?.distance(surface.evaluate_point(k, on_seam)?));
+        }
+        if off > zone {
+            continue;
+        }
+        let shift = far - first;
+        let delta = if along_u { Vec3::new(shift, 0.0, 0.0) } else { Vec3::new(0.0, shift, 0.0) };
+        let mut moved = uv_curve.clone();
+        let mut axis = Axis2Placement::default();
+        if ignored(axis.set_canonical(delta, Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0)))?.is_none()
+            || ignored(moved.transform(k, &axis, None))?.is_none()
+            || ignored(moved.convert_to_2d(k))?.is_none()
+        {
+            return Ok(None);
+        }
+        // the moved curve must start on the far boundary and keep the other parameter
+        let start = moved.evaluate_point(k, moved.natural_interval().min())?;
+        let start = Point2::new(start.x, start.y);
+        let other = |q: Point2| if along_u { q.y } else { q.x };
+        let size = (far - near).abs();
+        if (at(start) - far).abs() > EFF_ZERO_SQRT * size || (other(start) - other(samples[0])).abs() > EFF_ZERO_SQRT * size {
+            return Ok(None);
+        }
+        let mut moved_by = 0.0_f64;
+        for q in &samples {
+            let there = domain.clamp_point(with(*q, at(*q) + shift));
+            moved_by = moved_by.max(surface.evaluate_point(k, there)?.distance(surface.evaluate_point(k, domain.clamp_point(*q))?));
+        }
+        return Ok(Some(SeamPair { exact: uv_curve.clone(), moved, moved_by }));
+    }
+    Ok(None)
+}
+
 /// `CreateUVTrimCurve`: builds the UV trim curve of an edge use by dropping the edge's
 /// curve onto the face's surface. Tries, in order: the UV curve of an edge curve that
 /// is a curve on this surface (a copy; two copies for a seam); `DropCurve` and
@@ -811,6 +893,35 @@ pub fn create_uv_trim_curve(
                     continue;
                 }
             } // end more than 1 UVTrimCurve due to splitting (not seams) check
+
+            // Not upstream (step2): an edge on the seam, to within the zone tolerance, whose drop
+            // came back as one curve (its start missed the point solve's far tighter seam test)
+            // is given both sides, and the binormal picks this use's side, as for the drop's own
+            // pair above: a seam's two uses then run on their two boundaries, and an edge used
+            // once on the side its face lies.
+            if uv_curves.len() == 1 && k.fixes.uv_trim_seam_within_zone_tol {
+                if let Some(pair) = seam_pair_within_zone(k, &surface, &uv_curves[0])? {
+                    let kept = uv_curves.pop().ok_or_else(|| null("CreateUVTrimCurve: no UV curve"))?;
+                    let (exact, moved) = (pair.exact.clone(), pair.moved.clone());
+                    uv_curves = vec![exact, moved];
+                    pick_seam_curve(k, b, eu, &surface, &face_domain, &edge_domain, &mut uv_curves, fail)?;
+                    if uv_curves.len() == 1 {
+                        let start = |c: &Curve| -> Result<Point3> { c.evaluate_point(k, c.natural_interval().min()) };
+                        let chosen = start(&uv_curves[0])?;
+                        if chosen.distance(start(&pair.moved)?) < chosen.distance(start(&pair.exact)?) {
+                            // The use on the far side runs on the other boundary, as far from
+                            // its edge as the edge is from the seam: the edge holds that gap.
+                            max_dist_to_surf = max_dist_to_surf.max(pair.moved_by);
+                            if pair.moved_by > b.edge(e)?.tolerance {
+                                edge_set_tolerance(b, e, pair.moved_by * 1.01)?;
+                            }
+                        }
+                    } else {
+                        // the binormal did not choose: as upstream, the drop's own curve
+                        uv_curves = vec![kept];
+                    }
+                }
+            }
 
             // State: sUVCurves.GetSize() == 1
             let uv_ivl = uv_curves

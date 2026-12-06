@@ -287,6 +287,8 @@ pub struct UpstreamFixes {
     pub uv_trim_corner_end_points_only: bool,
     /// `SmEdgeuse::CreateUVTrimCurve` takes a drop that came back in pieces as the longest run of pieces that meet end to end (the same edge parameter and `(u, v)`), joined exactly on the edge parameters it was dropped from, where upstream reparameterizes a piece covering 90% of the edge onto the whole edge interval, which runs the trim at the wrong pace (up to 5 mm off its edge) (WR-543, #1383; the fork's source fork@e36feb1).
     pub uv_trim_joins_drop_pieces: bool,
+    /// `SmEdgeuse::CreateUVTrimCurve` takes an edge whose drop came back as one curve lying along a periodic surface's parametric seam, within the zone tolerance, for an edge on the seam, as the drop does when it returns the two curves: both sides are made and the binormal picks the edge use's side. The drop finds the second side only for a start point within its point-solve tolerance of the seam (a hundredth of the edge tolerance, 1e-11 mm for an edge the STEP reader makes), so a STEP seam 1e-9 mm off it gave both of its uses the same trim and folded the face's loop over itself ("128 of 255 boundary edges did not survive triangulation"), and a line a hair across the seam was trimmed a whole period away from its face (not upstream; step2).
+    pub uv_trim_seam_within_zone_tol: bool,
     /// `BSplineCurve::trim` removes short end spans only for model-space curves
     /// (dimension 3), preserving exact UV trims in surface parameter units
     /// (WR-441, #1114). Off by default for pinned SMLib compatibility.
@@ -502,6 +504,7 @@ impl UpstreamFixes {
             fillet_nx1_end_rib_global_merge: true,
             uv_trim_corner_end_points_only: true,
             uv_trim_joins_drop_pieces: true,
+            uv_trim_seam_within_zone_tol: true,
             bspline_trim_preserves_uv_spans: true,
             cone_parallel_line_midpoint: true,
             cone_parallel_line_domains: true,
