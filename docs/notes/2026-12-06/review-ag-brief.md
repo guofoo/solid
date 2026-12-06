@@ -84,6 +84,21 @@ and `refgone-handback.md` (what the engineer says was done and lists as left).
    now find one edge; Delete's bar ("Delete Union 1 only") on the repaired link and Undo
    of it; an edge of an imported STEP body (no feature made its faces: what do its ends
    say?).
+9a. **The additions to the rule (decisions N-142 and N-146; N-143 was withdrawn and its
+    click rule must not be in the code: check).**
+    *A rim that became whole:* a closed candidate between a plane and a cylinder, a cone
+    or a sphere is taken whatever the stored ends say. Hunt the other loop: a torus on a
+    plane; a cross hole through a round shaft with a keyway cutting one rim; a boss with
+    an elliptical or a spline outline; a cone's rim. Each as a real document: is a
+    closed candidate ever taken that is not the curve the piece lay on?
+    *The sketch's arc on a rim that became whole* keeps its extent on the circle (its
+    ends turned radially onto the rim). Is it the same after a save and a reopen and
+    after a second build; what do relations to its end points hold to; there and back
+    (the rim cut again: the ends return to the corners)?
+    *Case 1 after a redraw:* exactly one row fails (Fillet 1, "has split"); the
+    replacement of its pick on the window repairs it and the volume is the link's.
+    *Delete's bar:* the cells where the bar and the build differ, in both directions,
+    counted by you.
 10. **Runs** (one at a time, in the foreground of your own turn, each written whole to a
     log with the commit at its top; the machine is shared with four other workers): the
     new table; the model's `opens_as_main` and `sketch_file_roundtrip`; the engine's
