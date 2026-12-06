@@ -185,3 +185,24 @@ and by-hand 10, the integration and the release check's output are in that folde
   `refreshflake`, `seedoff`, `through1` (the one conflict: two `mod` lines, both kept),
   the changelog's entries for the two that have none, one merged-tree check. If
   `through1` is not back by about 06:15, the check starts on the other two.
+
+## State at 05:05: all five reviews back; five engineers on short rounds; N-131, N-132
+
+- **For the tag:**
+  - `through1`: with its engineer since 04:44 (fixtures out of a recorded folder, the
+    whole model crate, the listed cells, words; told at 05:00 to merge `main` first);
+    then reviewer AC reads the delta.
+  - `seedoff`: review AB (`review-ab-seedoff.md`): the repair is right everywhere
+    looked; four damaged fixtures hold it; with its engineer since 04:57 (merge `main`,
+    delete the four, the whole model crate); then reviewer AB does the counts with each
+    side out and the rest it had no time for.
+  - `refreshflake` (`1163069b`): merges as it is (N-130).
+- **For v0.34.2:** `step2` reviewed clean (AE), its engineer on a small round of words;
+  `exact2a` not clean (Z2): its engineer on the settle's place and cost
+  (`exact2a-round2-brief.md`, N-132); `refreshflake2` with its engineer.
+- **My mistake, put right:** four damaged files of review AB were tracked as `.solid`
+  in the notes from 02:02 to 04:56 and made `every_tracked_part_round_trips` red on
+  `main`'s tree (N-131); renamed at `4a448afd`; green with a current build; the check
+  is now a step in AGENTS.md.
+- **Places:** five engineers (`through1`, `seedoff`, `refreshflake2`, `step2`,
+  `exact2a`). Reviewers AC and AB take the places of the first two as they hand back.
