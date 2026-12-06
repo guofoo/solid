@@ -21,12 +21,21 @@ impl Hash for LegacyPicks {
 impl LegacyPicks {
     pub fn names(&self) -> Option<&[Option<PickName>]> { self.0.get().map(Vec::as_slice) }
 
-    pub(crate) fn observe(&self, feature: &Solid, mut exact: impl FnMut(&Solid) -> Option<Arc<Mesh>>) {
+    pub(crate) fn observe(&self, feature: &Solid, saved: &[Option<PickName>], mut exact: impl FnMut(&Solid) -> Option<Arc<Mesh>>) {
         if self.names().is_some() { return; }
         let names = match feature {
             Solid::Fillet { solid, edges, .. } | Solid::Chamfer { solid, edges, .. } => {
                 let Some(mesh) = exact(solid).filter(|m| m.exact) else { return };
-                edges.iter().map(|&p| mesh.unique_legacy_edge(p)).collect()
+                edges.iter().enumerate().map(|(slot, &p)| {
+                    match saved.get(slot).and_then(Option::as_ref) {
+                        None => mesh.unique_legacy_edge(p),
+                        Some(name) if name.may_need_split_marker() => {
+                            let edge = mesh.named_edge_index(name).ok()?;
+                            mesh.edge_name(edge).filter(|n| n.split_junction && n.ends == name.ends && n.faces == name.faces)
+                        }
+                        Some(_) => None,
+                    }
+                }).collect()
             }
             Solid::Shell { solid, open, .. } => {
                 let Some(mesh) = exact(solid).filter(|m| m.exact) else { return };

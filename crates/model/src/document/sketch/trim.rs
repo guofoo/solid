@@ -222,7 +222,7 @@ impl Sketch {
         // A cut at a touch: the Tangent names the piece that ends there, in a form the solver
         // holds well. A line and an arc sharing that end are tangent there as saved before
         // (the solver's own reading of a shared end); any other pair is written as Tangent at
-        // the point (file version 43), which holds the point on both curves by itself.
+        // the point (file version 45), which holds the point on both curves by itself.
         for (p, other) in touches {
             let ends_at = |c: Option<Curve>| c.and_then(Curve::ends).is_some_and(|(a, b)| a == p || b == p);
             let Some(piece) = family.iter().copied().find(|&k| ends_at(self.curve(k))) else { continue };

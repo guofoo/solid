@@ -49,6 +49,7 @@ mod legacy_picks;
 pub use legacy_picks::LegacyPicks;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
+mod finish_refusal;
 mod footprint;
 mod mesh_engine;
 mod mesh_boolean;
@@ -337,6 +338,8 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    /// Pattern owner and whether its resolved edge is a rim (otherwise a straight line).
+    pub(crate) edge_pattern_axes: Vec<(u64, bool)>,
     pub(crate) referenced_revolves: Vec<(u64, bool)>,
     pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
@@ -346,6 +349,7 @@ pub struct Mesh {
     /// B-rep centroid and number of incident topological edges, in face order.
     pub(crate) face_boundaries: Vec<FaceBoundary>,
     pub(crate) cylinder_frames: Vec<Option<radial_hole::CylinderFrame>>,
+    pub(crate) surface_axes: std::collections::HashMap<usize, (P3, P3)>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
@@ -416,6 +420,7 @@ struct ErrorFeature {
 #[derive(Clone, Debug, PartialEq)]
 enum BuildErrorKind {
     General,
+    MeshFinish,
     InvalidFeature(FeatureRefusal),
     MissingPick,
     Cancelled,

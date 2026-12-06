@@ -2,7 +2,7 @@ use super::*;
 
 fn waiting(tool: Tool) -> (Cx, App, Fixture) {
     let (mut cx, mut app, f) = fixture();
-    // Linear and Circular start immediately on a preselected body. Open the same picker
+    // Linear starts immediately on a preselected body. Open the same picker
     // controller with a row shown to exercise its Properties boundary as well.
     let target = match tool {
         Tool::UsePick => f.points, Tool::Edges => f.fillet,
@@ -15,9 +15,8 @@ fn waiting(tool: Tool) -> (Cx, App, Fixture) {
         app.pick_tree_row(&mut cx, target, false, false, false);
     }
     match tool {
-        Tool::Linear | Tool::Circular => {
-            let kind = if tool == Tool::Linear { PatternTool::Linear } else { PatternTool::Circular };
-            app.begin_feature_pick(&mut cx, FeaturePicker::Pattern(kind));
+        Tool::Linear => {
+            app.begin_feature_pick(&mut cx, FeaturePicker::Pattern(PatternTool::Linear));
         }
         Tool::Sweep | Tool::Loft => {
             app.command(&mut cx, Command::Sketch(SketchCommand::Edit));
@@ -48,7 +47,7 @@ fn a_properties_return_leaves_each_picker_with_its_selection_and_the_saved_edit(
                 let (cx, app, _) = waiting(tool);
                 (cx, app)
             }
-            menus::From::End => { let (cx, app, _) = menus::setup(from, true); (cx, app) }
+            menus::From::Question(_) | menus::From::End => { let (cx, app, _) = menus::setup(from, true); (cx, app) }
         };
         let id = app.s.props_item.unwrap();
         let previous = app.s.selected_value();

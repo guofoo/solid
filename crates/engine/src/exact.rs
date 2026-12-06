@@ -1,7 +1,9 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
+mod finish_width;
 mod cylinder_ends;
 mod chains;
+mod pattern_axes;
 mod drill;
 mod names;
 mod recipe;
@@ -169,7 +171,7 @@ impl Exact {
             Err(fused) if match &fused.kind {
                 General => true,
                 Refused(reason) => *reason != Approximation::TimedOut,
-                InvalidFeature(_) | MissingPick | Cancelled => false,
+                InvalidFeature(_) | MissingPick | Cancelled | MeshFinish => false,
             } && solid.any_node(|s| matches!(s, Solid::Boolean { .. }) && s.has_feature_copies())
                 && !stop() => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
                 Err(e) if !matches!(e.kind, Cancelled) => Err(fused),
@@ -351,6 +353,9 @@ impl Exact {
         if extrusion_next_faces {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
+        if !named_faces.is_empty() {
+            mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
+        }
         mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
@@ -441,6 +446,7 @@ impl Exact {
         for edge in &mesh.part_edges {
             *multiplicity.entry(edge.name.faces.clone()).or_insert(0) += 1;
         }
+        names::qualify_shared_edges(worker, &steps, stop, &mut mesh, &named_members, &properties.edges, &multiplicity)?;
         // Distinct trimmed members occasionally have the same adjacent and end faces.
         // Keep them for diagnosing a split, but a fresh pick cannot name either uniquely.
         let ambiguous = {

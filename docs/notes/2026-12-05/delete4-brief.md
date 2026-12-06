@@ -92,17 +92,25 @@ which does the saved file say it has, and would the Hole build with the Fillet g
 
 ## What you have
 
-- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/<WORKTREE> , on
-  a new branch `delete4` cut from `main`. Commit there. Never edit the shared checkout
+- A git worktree of your own: /Users/edwardtan/git/solid-new/.worktrees/v018 , on
+  a new branch `delete4` cut from `main` (`git checkout -b delete4 main` there; the
+  worktree holds a merged branch of another piece, which stays as it is). Commit there. Never edit the shared checkout
   /Users/edwardtan/git/solid-new in place.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/delete4
-- **Another engineer is rewriting how the window's tools hold their picks**, in almost
-  every file of `app/src` (its first stage is on `main`), and among its work is "Delete
-  asks before it removes more than the rows the status names" for a face clicked in
-  the view. Yours is what the question offers and says once it is asked, which lives
-  in `crates/model` (the dependency walk and the receipt) and in the bar's words; keep
-  your change in `app/src` to the least it can be, and say in the hand-back which
-  files of the window you touched.
+- **The window's tools were rewritten since this brief was drafted** (the change is
+  whole on `main`: `app/src/visit/`, `app/src/selection/`), and with it "Delete asks
+  before it removes more than the rows the status names" for a face clicked in the
+  view. Yours is what the question offers and says once it is asked, which lives in
+  `crates/model` (the dependency walk and the receipt) and in the bar's words; read
+  `app/src/visit/` before touching the window, keep your change in `app/src` to the
+  least it can be, and say in the hand-back which files of the window you touched.
+- **Three other repairs are in work beside you** and merge before you: `holes6`
+  (repeated Holes; it changes what the status says after a command: the settled
+  status is the receipt of the row the command made, decision N-116, and your ruling
+  4 must agree with it), `fillet2` (a Fillet's refusal and its picks) and `trim2`
+  (sketch Trim). `git merge main` before your final runs and say what met.
+- Your reviewer is an engineer who wrote none of this (the other kind of worker is
+  not to be had today).
 
 ## Rules that are not negotiable
 

@@ -28,7 +28,7 @@ pub enum Constraint {
     /// A line and a round, or two rounds. Shared line/arc ends specify the contact point.
     Tangent(CurveId, CurveId),
     /// Tangent where both curves pass through the point (written by Trim at a touch, from
-    /// file version 43). Solved as the line square to the radius there, or the two centres
+    /// file version 45). Solved as the line square to the radius there, or the two centres
     /// in line with the point; the point lies on each curve by an end or by its own Point on.
     TangentAt(CurveId, CurveId, PointId),
     Equal(CurveId, CurveId),

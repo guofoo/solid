@@ -16,6 +16,7 @@ pub(crate) enum Approximation {
     Triangles,
     Volume,
     Finish,
+    FinishDetail(Arc<str>),
     Shell,
     TimedOut,
     Watchdog,
@@ -50,7 +51,7 @@ impl Approximation {
             Self::Stuck => STUCK,
             Self::MeshOnly => FORCED,
             Self::Panicked => "an internal error stopped the exact build",
-            Self::Explained(reason) => reason,
+            Self::Explained(reason) | Self::FinishDetail(reason) => reason,
         }
     }
 }
@@ -64,6 +65,14 @@ impl From<Approximation> for BuildError {
 pub(crate) fn unsupported(reason: impl std::fmt::Display) -> BuildError {
     let reason: Arc<str> = reason.to_string().into();
     Approximation::Explained(reason).into()
+}
+
+/// Both evaluators refused the finish. Prefer the failure on the exact trimmed faces.
+pub(crate) fn finish_error(error: BuildError, reason: Option<&Approximation>) -> BuildError {
+    match (&error.kind, reason) {
+        (crate::BuildErrorKind::MeshFinish, Some(Approximation::FinishDetail(detail))) => BuildError::new(detail.as_ref()),
+        _ => error,
+    }
 }
 
 pub(crate) fn checked_error(error: &BuildError) -> Approximation {

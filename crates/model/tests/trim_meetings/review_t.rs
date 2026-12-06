@@ -348,8 +348,9 @@ fn a_later_cut_takes_with_it_what_the_piece_held_and_hands_nothing_on() {
 }
 
 /// Ruling A(b): a cut at a touch that cannot share an end is saved as Tangent at the point,
-/// under file version 43; this build reads and writes both kinds, and an older version does
-/// not read the new one.
+/// under file version 45 (43 was this branch's own before `main` took 44, and stays
+/// refused); this build reads and writes both kinds, and an older version does not read the
+/// new one.
 #[test]
 fn a_tangent_at_a_point_is_saved_under_its_own_file_version() {
     let (mut d, s) = part();
@@ -360,7 +361,7 @@ fn a_tangent_at_a_point_is_saved_under_its_own_file_version() {
     let plain = d.to_json();
     assert!(plain.contains(r#""type": "tangent""#) && !plain.contains("tangent_at"));
     let version = |text: &str| text.split(r#""version": "#).nth(1).unwrap().split(|c: char| !c.is_ascii_digit()).next().unwrap().parse::<u64>().unwrap();
-    assert!(version(&plain) < 43, "a file without the new kind keeps its version");
+    assert!(version(&plain) < 45, "a file without the new kind keeps its version");
     let receipt = checked_trim(&mut d, s, l, [-12., 10.]).unwrap();
     assert!(receipt.starts_with("Trimmed Line 1 between its end and Line 2."), "{receipt}");
     // The touch at (0, 10) is now inside the piece kept; cut there.
@@ -371,13 +372,17 @@ fn a_tangent_at_a_point_is_saved_under_its_own_file_version() {
     assert_eq!(at.len(), 1, "{:?}", g.constraints);
     assert_eq!(freedom(&d, s), freedom(&Document::from_json(&d.to_json()).unwrap(), s));
     let text = d.to_json();
-    assert_eq!(version(&text), 43);
+    assert_eq!(version(&text), 45);
     assert!(text.contains(r#""type": "tangent_at""#));
     let reopened = Document::from_json(&text).unwrap();
     assert_eq!(reopened.to_json(), text, "the same bytes");
     assert!(reopened.open_notes().is_empty());
-    let older = text.replacen(r#""version": 43"#, r#""version": 42"#, 1);
-    assert!(Document::from_json(&older).is_err(), "version 42 does not know Tangent at a point");
+    for v in [44, 43, 42] {
+        let older = text.replacen(r#""version": 45"#, &format!(r#""version": {v}"#), 1);
+        assert!(Document::from_json(&older).is_err(), "version {v} does not know Tangent at a point");
+    }
+    let own = text.replacen(r#""version": 45"#, r#""version": 43"#, 1);
+    assert!(Document::from_json(&own).err().unwrap().contains("does not read file version 43"));
     // The tangency holds through a change: the circle grows and the piece follows.
     let size = d.sketch_constrain(s, Diameter(c, 20.)).unwrap();
     d.sketch_set_dimension(s, size, 24.).unwrap();

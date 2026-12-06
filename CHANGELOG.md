@@ -2,6 +2,76 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## After v0.34.1 (in work, not tagged)
+
+Trim's repair (trim2) was held out of v0.34.1 by review Y (decisions N-118, N-121) and
+lands here.
+
+**Trim cuts wherever two curves meet, changes only the curve clicked, and keeps what is
+still true** (trim2, from by-hand session 9's first finding; rounds after reviews T and Y)
+
+- Trim cuts where a line touches a circle or an arc at a tangent point, where two rounds
+  touch, where another curve's end lies on the curve, and where two ends meet, as well as at
+  a crossing. A meeting is a place both drawn curves pass through, between their ends: a
+  Point on or a Tangent says which point it is and that curves a hair apart there meet, but
+  never makes a meeting on a curve's extension. A centreline or other construction curve
+  cuts as a drawn curve does and is never cut itself; clicked, Trim says so. The sketch's
+  own axes do not cut. The curve nearest the pointer is the curve clicked, whatever its
+  kind, a free-standing point included: a click on a centreline beside a drawn line, or on
+  a point above one, is refused in the model's words and cuts nothing (finding 3; main cuts
+  the line). Delete pressed while Trim is armed ends Trim and says so (finding 7).
+- Only the curve clicked changes. The curve it is cut against stays one curve, with its
+  length, its Parallel and all its relations and dimensions; the new end is tied to it by
+  its own end where they meet at its end, or by a Point on it. Its overhang goes when it is
+  clicked. The keyhole is two clicks in either order; the designer's lever is two clicks on
+  the circles' inner pieces: one closed outline of 2514.416 mm2, fully constrained.
+- Trim moves no relation onto a curve it did not cut. The pieces of one cut are tied to
+  each other as it is made (a line's pieces stay on one line, a circle's on one circle, a
+  Horizontal or Vertical line's pieces stay so, a diameter stays a diameter), and a new end
+  is tied to what it was cut against. A curve that goes whole takes its relations and
+  dimensions with it and the receipt names each; a curve beside it keeps exactly what it
+  had, and if that leaves it freer the receipt says so ("Arc 2 is no longer held by Equal:
+  Arc 1, Arc 2."). A designer who wants a dimension of a piece that went on its neighbour
+  puts it there again. Trim joins nothing it did not cut: three lines that merely start at
+  one place stay three free lines when one is trimmed away (finding 4; main welds them).
+  The lever, a slot and a belt round two unequal circles keep all four tangents through a
+  change of size and distance, with their areas as worked by hand.
+- A cut at a touch is saved as a Tangent at a point, file version 45 (43 was this branch's own
+  while it was developed apart; no released build wrote it, it stays refused, and the
+  branch's earlier files with it), and the Tangent
+  command makes it too when the point is clicked first, then the two curves. It holds all
+  that it says by itself: the point on the first curve, the point on the second, and one
+  direction there. No other relation has to stay for it to be true, so deleting a Point on,
+  a typed distance of 0, a deleted point, Replace Reference, a drag or an Undo cannot leave
+  a Tangent across a gap: the edit holds the point on both curves, or is refused in the
+  solver's words with the saved file unchanged (review T's second replay, findings 1 and 6).
+  Older files are read and solved exactly as before: every saved file in the fixtures, the
+  gate's parts, the samples and the by-hand and review folders, and a table of 288 sketches
+  made through the commands, open with the same points, freedoms and redundant list as on
+  main, and save the same bytes.
+- The receipt names what was trimmed and every relation that went, with the true reason
+  ("Point 4 and Point 6 met where the cut is and are now one point"), and a Sketch Row or
+  Ring the cut ends, with which of its curves its ties still place, as the sketch holds them
+  ("Sketch Row 1 is no longer a row that can be edited: its ties still fully place Line 1
+  and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
+  not cut.
+
+**Known problems**
+
+- **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
+  a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
+  on relations) between them, the outline stays open at that place and Extrude refuses the
+  sketch (review T of trim2, finding 6; main does the same). On a sketch drawn so, delete
+  the chords before trimming either circle: the designer's lever then gives one closed
+  outline of 2514.416 mm2 in two clicks. Trimming the circles first, then the chords,
+  leaves four open ends.
+- **Trim: a dimension that a cut makes redundant is not named as such.** Trimming a circle
+  between two fixed cutter ends fixes its radius; its diameter is then a redundant driver
+  but the sketch reports none redundant, and a changed diameter is refused as a conflict
+  (finding 11).
+- **A long receipt is cut off at the right edge of the status line** at the usual window
+  width; the whole text is in the window's accessibility tree (finding 13).
+
 ## v0.34.1: repairs only (2026-12-03; in work, not tagged)
 
 The repairs for what the eighth by-hand session and the third pass of the review found in
@@ -443,52 +513,30 @@ check and one more hour of the reviewer.
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
 
-**Trim cuts wherever two curves meet, changes only the curve clicked, and keeps what is
-still true** (trim2, from by-hand session 9's first finding; second round after review T)
+**Fillet and Chamfer at a boss, ledge or pocket**
 
-- Trim cuts where a line touches a circle or an arc at a tangent point, where two rounds
-  touch, where another curve's end lies on the curve, and where two ends meet, as well as at
-  a crossing. A meeting is a place both drawn curves pass through, between their ends: a
-  Point on or a Tangent says which point it is and that curves a hair apart there meet, but
-  never makes a meeting on a curve's extension. A centreline or other construction curve
-  cuts as a drawn curve does and is never cut itself; clicked, Trim says so. The sketch's
-  own axes do not cut. The curve nearest the pointer is the curve clicked, whatever its
-  kind, a free-standing point included: a click on a centreline beside a drawn line, or on
-  a point above one, is refused in the model's words and cuts nothing (finding 3; main cuts
-  the line). Delete pressed while Trim is armed ends Trim and says so (finding 7).
-- Only the curve clicked changes. The curve it is cut against stays one curve, with its
-  length, its Parallel and all its relations and dimensions; the new end is tied to it by
-  its own end where they meet at its end, or by a Point on it. Its overhang goes when it is
-  clicked. The keyhole is two clicks in either order; the designer's lever is two clicks on
-  the circles' inner pieces: one closed outline of 2514.416 mm2, fully constrained.
-- Trim moves no relation onto a curve it did not cut. The pieces of one cut are tied to
-  each other as it is made (a line's pieces stay on one line, a circle's on one circle, a
-  Horizontal or Vertical line's pieces stay so, a diameter stays a diameter), and a new end
-  is tied to what it was cut against. A curve that goes whole takes its relations and
-  dimensions with it and the receipt names each; a curve beside it keeps exactly what it
-  had, and if that leaves it freer the receipt says so ("Arc 2 is no longer held by Equal:
-  Arc 1, Arc 2."). A designer who wants a dimension of a piece that went on its neighbour
-  puts it there again. Trim joins nothing it did not cut: three lines that merely start at
-  one place stay three free lines when one is trimmed away (finding 4; main welds them).
-  The lever, a slot and a belt round two unequal circles keep all four tangents through a
-  change of size and distance, with their areas as worked by hand.
-- A cut at a touch is saved as a Tangent at a point, file version 43, and the Tangent
-  command makes it too when the point is clicked first, then the two curves. It holds all
-  that it says by itself: the point on the first curve, the point on the second, and one
-  direction there. No other relation has to stay for it to be true, so deleting a Point on,
-  a typed distance of 0, a deleted point, Replace Reference, a drag or an Undo cannot leave
-  a Tangent across a gap: the edit holds the point on both curves, or is refused in the
-  solver's words with the saved file unchanged (review T's second replay, findings 1 and 6).
-  Older files are read and solved exactly as before: every saved file in the fixtures, the
-  gate's parts, the samples and the by-hand and review folders, and a table of 288 sketches
-  made through the commands, open with the same points, freedoms and redundant list as on
-  main, and save the same bytes.
-- The receipt names what was trimmed and every relation that went, with the true reason
-  ("Point 4 and Point 6 met where the cut is and are now one point"), and a Sketch Row or
-  Ring the cut ends, with which of its curves its ties still place, as the sketch holds them
-  ("Sketch Row 1 is no longer a row that can be edited: its ties still fully place Line 1
-  and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
-  not cut.
+- Picking either half of a boss junction remembers the web side where it ends. The pick
+  follows changes to boss diameter, centre distance and web thickness. Finishing an edit
+  to the edge set also names the surviving picks on the exact input.
+- If the web grows before the boss, the original point can still locate the junction while
+  its faces change. Documents with the new split-junction names use file version 44.
+  An edit after the original exact build also upgrades those names in files saved by
+  the earlier review build. Undo restores their original bytes.
+- A failed fillet or chamfer reports a shortage measured across the adjoining exact face.
+  On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
+  measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
+  chamfer on a 10 mm plate now builds when it fits above the plate.
+- The width or height in that sentence is the kernel facade's one measure of a face's
+  width, the least distance between the two edges' own curves (`query::face_width_beside`,
+  N-117): the same figure, to 1e-9 mm, for a boss open or closed at its foot, with a
+  rounded or chamfered rim, conical, square, and for a pocket.
+- With kernel2, the R3 fillet at the foot of the lever's large boss builds at every boss
+  radius from 15 to 18 mm (100 mm between centres, 8 mm web). Its volume is held against
+  the hand figure to 0.01 mm3; the worst, at radius 17.03, is 6.7e-3 under, from the boss
+  handed to the kernel 4e-11 mm off the web end's centre (`exact2`, N-119, takes it to 0.001).
+- Opening a file no longer changes the plain recipe of a fillet or chamfer that holds a
+  named pick: the observer of the file's picks rides only in the display's recipe. A
+  version-27 patterned cut with an end-qualified pick compared unequal after reopening.
 
 **Tool picks and selection**
 
@@ -497,6 +545,12 @@ still true** (trim2, from by-hand session 9's first finding; second round after 
 - After Delete, nothing is selected. Undo and Redo name the selection they restored.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+
+**Circular Pattern asks for its axis**
+
+- Select the seed and press Circular Pattern. Click a round face or rim for its axis, click a straight edge to turn about its line, or choose X, Y or Z through the origin. Escape keeps the original selection. An axis selected with the seed, or the cylindrical support of a radial Hole, supplies its axis immediately.
+- Picking the seed’s own axis keeps the selection and asks for another axis. The axis question keeps the part under the pointer.
+- Properties names the face, rim or straight edge. Choose a world axis or Use Pick to change it in one undo step.
 
 **The kernel: a body turned or mirrored by a scale keeps its exact faces** (kernel1, decision N-109)
 
@@ -551,19 +605,18 @@ designer's lever)
 
 **Known problems**
 
-- **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
-  a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
-  on relations) between them, the outline stays open at that place and Extrude refuses the
-  sketch (review T of trim2, finding 6; main does the same). On a sketch drawn so, delete
-  the chords before trimming either circle: the designer's lever then gives one closed
-  outline of 2514.416 mm2 in two clicks. Trimming the circles first, then the chords,
-  leaves four open ends.
-- **Trim: a dimension that a cut makes redundant is not named as such.** Trimming a circle
-  between two fixed cutter ends fixes its radius; its diameter is then a redundant driver
-  but the sketch reports none redundant, and a changed diameter is refused as a conflict
-  (finding 11).
-- **A long receipt is cut off at the right edge of the status line** at the usual window
-  width; the whole text is in the window's accessibility tree (finding 13).
+- Where a curved face or spline trim has no verified straight normal section (a boss on a
+  sloping face, whose foot is an ellipse), the refusal gives no measured width.
+- With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
+  and more towards the small end, the kernel can refuse the foot fillet with a bare
+  "upstream status 1007", which has no words of its own yet. By reading the engine (not
+  seen by hand), the window can show it in the Fillet or Chamfer row's message and in the
+  status when that row is refused. The
+  designer's sketch leaves 8e-11 mm along the web, which builds.
+- Unedited version-41 files from the first fillet review retain their original bytes.
+  The old reader can report two lost edges on those files. For these review files,
+  let the exact build finish before editing so the saved edit includes the version-44 names.
+
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the
   open tool and start their own without "... cancelled" in the status (the replay of the

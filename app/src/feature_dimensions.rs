@@ -84,7 +84,7 @@ impl Inspector {
             let (owner, fields) = if let Some((result, settings)) = stock_feature {
                 (result, extrusion_ends::fields(settings))
             } else {
-                (item.id, sketch_ui::body_params(&s.doc, item))
+                (item.id, sketch_ui::body_params(s, item))
             };
             for (index, (caption, value)) in fields.into_iter().enumerate() {
                 if value.parse::<f64>().is_err() || !item.is_body() {

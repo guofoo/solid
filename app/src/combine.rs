@@ -818,7 +818,8 @@ impl State {
             .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
         if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
             self.doc.drawing_plane_in_history(item.id, omitted)
-        } else if need_names {
+        } else if need_names || matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. }) {
+            // The failed nested row identifies the same limiting face as the root build.
             self.doc.tagged_solid_of(item.id)
         } else {
             self.doc.solid_of(item.id)

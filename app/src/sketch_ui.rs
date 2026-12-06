@@ -591,10 +591,20 @@ impl App {
     }
 }
 
-pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+    let doc = &state.doc;
     let mut fields = params(item,None);
     if matches!(item.kind,solid_model::Kind::Mirror {..}) {
         if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
+    }
+    if let solid_model::Kind::Pattern { source, pattern: solid_model::PatternKind::CircularPick { .. }, .. } = item.kind {
+        if let Some(name) = item.pick_names.first().and_then(Option::as_ref) {
+            let mesh = |id| state.history.row(id).and_then(|row| row.mesh.as_deref())
+                .or_else(|| state.bodies.get(&id).filter(|b| b.current).map(|b| b.mesh.as_ref()));
+            let root = combine::root_of(doc, item.id).and_then(|root| mesh(root.id));
+            let round = name.round_pattern_axis(item.id, root, mesh(source)).unwrap_or(false);
+            fields[0].1 = format!("{} {}", if round { "the axis of" } else { "about" }, doc.pick_description(name));
+        }
     }
     fields
 }

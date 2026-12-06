@@ -1,0 +1,25 @@
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewU/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.66s
+     Running tests/review_u2.rs (../target-copy/release/build/solid-model/86b8a4308649401e/out/review_u2-86b8a4308649401e)
+
+running 3 tests
+PROBE2 pocket: cut: BUILT exact=true volume=24200.000000
+PROBE2 sloping: union: BUILT exact=true volume=36151.021616
+PROBE2 pocket floor edge, R1.5: BUILT exact=true volume=24209.657083
+PROBE2 pocket floor edge, R3: REFUSED "The face of Box 2 is 2 mm wide beside this edge. A 3 mm fillet needs 3 mm."
+PROBE2 round face: union: BUILT exact=true volume=75489.133150
+PROBE2 pocket corner R2: BUILT exact=true volume=24201.716815
+PROBE2 pocket with a rounded corner, floor edge R1.5: BUILT exact=true volume=24220.362369
+PROBE2 pocket with a rounded corner, floor edge R3: REFUSED "The wall of Fillet 1 is 2 mm high beside this edge. A 3 mm fillet needs 3 mm."
+PROBE2 pocket floor edge, chamfer 3: REFUSED "The face of Box 2 is 2 mm wide beside this edge. A 3 mm chamfer needs 3 mm."
+test q3_pocket_floor_with_and_without_a_rounded_corner ... ok
+PROBE2 boss on a sloping face, R0.5: BUILT exact=true volume=36152.819610
+PROBE2 boss on a sloping face, R3: REFUSED "The exact kernel reports that the 3 mm fillet does not fit: a face beside the selected edges is 1.041232 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)."
+test q2_boss_on_a_sloping_face ... ok
+PROBE2 boss on a round face, R0.5: BUILT exact=true volume=75490.419876
+PROBE2 boss on a round face, R3: REFUSED "The exact kernel reports that the 3 mm fillet does not fit: a face beside the selected edges is 1 mm wide, narrower than that (a smaller size, or more material beside the edge) (Fillet Corner Error: Unable to Compute Geometry)."
+test q1_boss_on_a_round_face ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.35s
+
+exit 0
