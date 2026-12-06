@@ -624,6 +624,10 @@ fn review_ab_files_hold_their_figures() {
     let (none, cut3_fails, d6) = (78209.394, 78809.394, 78183.476);
     let m3 = PI * 1.25 * 1.25 * 12.;
     let mut cells: Vec<(String, f64)> = Vec::new();
+    // In these files an M3 hole (pi x 1.25^2 x 12) and one image of Hole 2 (pi x 2.5^2 x 3) are
+    // both 58.905 mm3, so an `-on` or `-m1sup` cell cannot tell a copy of the wrong feature from
+    // the right one by its volume; only the D6 cells (Hole 2 made dia 6) can. The generated
+    // table above gives every feature a volume of its own.
     for (shape, on, m1sup, fails) in [("MM", none - 4. * m3, none - m3, none), ("M", cut3_fails - 2. * m3, cut3_fails - m3, cut3_fails),
         ("L", cut3_fails - m3, cut3_fails - m3, cut3_fails), ("C", cut3_fails - 2. * m3, cut3_fails - m3, cut3_fails),
         ("LL", none - 2. * m3, none - m3, none), ("ML", none - 2. * m3, none - m3, none),
