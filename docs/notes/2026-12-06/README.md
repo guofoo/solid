@@ -34,3 +34,27 @@ and by-hand 10, the integration and the release check's output are in that folde
   whether a release check may share the machine; the architect's readings N-107 and
   N-109 to N-126; `measure` shelved; whether `docs/notes/` should be ignored by git;
   whether the tag `v0.34` stays.
+
+## State at 01:52: review AB holds the tag (N-127); `seedoff` is the one thing in the way
+
+- **Review AB, first hour (01:03 to 01:49): HELD.** `review-ab-final-tree.md`, with its 51
+  parts of part 3b and its probes in `review-ab-work/`. The suppressed-seed wrong part is
+  new since v0.34 (built from the tag: right in 13 of 13), brought by `cpaxis`
+  (`c84ea8e3`, the `Solid::Placed` arm of `Repeat::feature`). Everything else it ran held:
+  review N's five parts and review R's chain at their hand figures, 21 files round-tripped,
+  Trim's receipts, Delete on counted Hole rows, four exits of Circular Pattern.
+- **Its three rule breaks, told to the owner:** three runs on a stale build (re-run on the
+  candidate; only the re-runs are reported); one Save pressed on an Untitled document
+  ("Save cancelled", nothing written that it can find); twice a stuck probe ended with
+  TaskStop, which ended the hidden app it had started without `quit`. The rules were
+  restated to it with a check for each.
+- **AB's second hour** (resumed at about 01:55, due 03:00): the parts it did not run (most
+  of part 2, part 4, the rest of part 1), appended to its report under "Second hour".
+- **`seedoff`** (`seedoff-brief.md`, `seedoff-cause-and-ruling.md`): told at about 01:53
+  that it holds the tag, with AB's bisect, cases and files, and the ruling that both sides
+  of the seam say it (N-127).
+- **Unchanged:** by-hand 10 (due 03:00), `exact2a` (merging `main`, then its runs),
+  `step2` (second round). Waiting for a place: `refreshflake-brief.md`; reviewer Z for
+  `exact2a`.
+- **The changelog** says "in work, not tagged" again, names the holder in true words, and
+  has the Right-plane bullet once.
