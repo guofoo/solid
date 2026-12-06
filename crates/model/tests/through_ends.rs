@@ -8,7 +8,8 @@
 //! on the display worker's final answer: exact; the volume the hand figure within the bound the
 //! body states; the body's exact box the part's (nothing reaches past it); the faces inside the
 //! part (the cut's walls, a pocket's) their hand area within the area's bound; and the body's
-//! whole area its hand area. A cell the kernel cannot build exact is listed, not dropped.
+//! whole area its hand area. A cell the kernel does not build exact is held to the bound its body
+//! states and to the part's box, an Up to Next the program refuses to its words, and both counted.
 //!
 //! `SOLID_THROUGH_CELLS=all` prints every cell; the failing ones are always printed, counted by
 //! size and by end, before the assertion.
@@ -371,9 +372,13 @@ fn on_outside(c: &Cell, mesh: &Mesh, bounds: &[P3; 2], face: usize) -> bool {
     (0..3).any(|i| (f.middle[i] - bounds[0][i]).abs() < eps || (f.middle[i] - bounds[1][i]).abs() < eps)
 }
 
-/// The mark of a cell the kernel cannot build exact (or an Up to Next whose exact build cannot
-/// be verified): listed, counted, not passed.
-const LISTED: &str = "listed: ";
+/// The mark of a cell whose body the kernel does not build exact: it is held to the bound the
+/// body states for its volume and to the part's box, and counted.
+const APPROXIMATE: &str = "approximate: ";
+/// The mark of an Up to Next cut the program refuses in words: counted.
+const REFUSED: &str = "refused: ";
+/// The words of a refused Up to Next.
+const REFUSED_WORDS: &str = "The exact build could not verify the Up to Next cut.";
 
 /// What is wrong with one cell, or None.
 fn check(c: &Cell, worker: &DisplayWorker, events: &mpsc::Receiver<()>, revision: &mut u64) -> Option<String> {
@@ -383,11 +388,31 @@ fn check(c: &Cell, worker: &DisplayWorker, events: &mpsc::Receiver<()>, revision
     };
     let mesh = match final_build(worker, events, revision, &built.doc, built.id) {
         Ok(m) => m,
-        Err(e) if e.contains("could not verify") => return Some(format!("{LISTED}failed: {e}")),
+        Err(e) if c.end == End::UpToNext && e.contains("could not verify") => {
+            return Some(if e.contains(REFUSED_WORDS) { format!("{REFUSED}{e}") } else { format!("refused in other words: {e}") });
+        }
         Err(e) => return Some(format!("failed: {e}")),
     };
     if !mesh.exact {
-        return Some(format!("{LISTED}not exact: {:?}", mesh.approximation_reason()));
+        // Held to what it states: the volume within the body's own bound of the hand figure, and
+        // its triangles inside the part's box as the drawing stores it (in f32, rounded alike).
+        let volume = mesh.shown_volume(built.doc.sketch_miss(built.id));
+        let mut wrong = Vec::new();
+        if (volume.value - built.hand.volume).abs() > volume.error {
+            wrong.push(format!("approximate volume {:.9} for {:.9} (its bound {:.3e})", volume.value, built.hand.volume, volume.error));
+        }
+        let axes: &[usize] = if c.part == Part::Cylinder { &[1] } else { &[0, 1, 2] };
+        for &i in axes {
+            if mesh.min[i] < built.bounds[0][i] as f32 || mesh.max[i] > built.bounds[1][i] as f32 {
+                wrong.push(format!("the approximate body reaches past the part: {:?} {:?}", mesh.min, mesh.max));
+                break;
+            }
+        }
+        return Some(if wrong.is_empty() {
+            format!("{APPROXIMATE}{:?}, volume {:.9} for {:.9} (bound {:.3e})", mesh.approximation_reason(), volume.value, built.hand.volume, volume.error)
+        } else {
+            wrong.join("; ")
+        });
     }
     let miss = built.doc.sketch_miss(built.id);
     let volume = mesh.shown_volume(miss);
@@ -453,13 +478,17 @@ fn a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_fac
     let mut by_size: BTreeMap<String, usize> = BTreeMap::new();
     let mut by_end: BTreeMap<End, usize> = BTreeMap::new();
     let mut failing = 0;
-    let mut listed = Vec::new();
+    let (mut approximate, mut refused) = (Vec::new(), Vec::new());
     for (i, wrong) in &results {
         let c = &all[*i];
         match wrong {
-            Some(w) if w.starts_with(LISTED) => {
-                println!("LIST {}: {}", name(c), &w[LISTED.len()..]);
-                listed.push(*c);
+            Some(w) if w.starts_with(APPROXIMATE) => {
+                println!("APPROX {}: {}", name(c), &w[APPROXIMATE.len()..]);
+                approximate.push(*c);
+            }
+            Some(w) if w.starts_with(REFUSED) => {
+                println!("REFUSED {}: {}", name(c), &w[REFUSED.len()..]);
+                refused.push(*c);
             }
             Some(w) => {
                 failing += 1;
@@ -471,23 +500,28 @@ fn a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_fac
             None => {}
         }
     }
-    println!("through ends: {} cells, {failing} failing, {} listed (not exact)", all.len(), listed.len());
+    println!(
+        "through ends: {} cells, {failing} failing, {} approximate within their bounds, {} refused in words",
+        all.len(), approximate.len(), refused.len()
+    );
     println!("failing by size: {by_size:?}");
     println!("failing by end: {by_end:?}");
     assert_eq!(failing, 0, "{failing} of {} cells failed (listed above)", all.len());
-    // What the kernel cannot build exact: parts of 2 mm and less, whose slots and circles are
-    // hundredths of a millimetre (216 cells at this repair), and the Hole across the cylinder at
-    // 0.5 and 5000 mm. Any other cell not exact is a new fault.
-    let unexpected: Vec<String> = listed.iter()
-        .filter(|c| !(c.size <= 2. || (c.part == Part::Cylinder && c.end == End::HoleRound && [0.5, 5000.].contains(&c.size))))
-        .map(name).collect();
-    assert!(unexpected.is_empty(), "not exact where the table expects exact: {unexpected:#?}");
+    // Approximate: parts of 2 mm and less, whose slots and circles are hundredths of a millimetre,
+    // and the Hole across the cylinder at 0.5 and 5000 mm. Refused: Up to Next at 0.5 to 2 mm.
+    // A cell that moves between the lists, or into either, changes a count.
+    assert_eq!((approximate.len(), refused.len()), (APPROXIMATE_CELLS, REFUSED_CELLS), "approximate and refused cells");
 }
+
+/// The cells the kernel does not build exact, each within its own bound (at this repair).
+const APPROXIMATE_CELLS: usize = 168;
+/// The Up to Next cells the program refuses in words (at this repair).
+const REFUSED_CELLS: usize = 48;
 
 /// The designer's part (by-hand session 10) and the cylinder of the triage, as saved files.
 #[test]
 fn the_designers_box_and_the_cylinder_read_their_hand_figures() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/through-all");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/through_ends");
     let (wake, events) = mpsc::channel();
     let worker = DisplayWorker::new(move || {
         let _ = wake.send(());

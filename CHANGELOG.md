@@ -672,8 +672,9 @@ decision N-128)
   cylinder of radius 15 and height 20 with the same slot 13257.166 for 13257.167; both now
   read their hand figures. Every end the program is free to place (Through All, Through All
   both ways, an Up to Next that leaves by the part's last face, and an Up to Face on a slanted
-  face before it is trimmed to that face) now goes 0.01 mm past, a thousand times the
-  kernel's tolerance, or 1e-6 of the part's size where that is more.
+  face before it is trimmed to that face) now goes past by a thousand times the kernel's
+  tolerance for a part of that size: 0.01 mm on a part up to 500 mm, 0.1 mm up to 50000 mm
+  and 1 mm up to 5000000 mm.
 - Held by a table of 2871 cells built through the document's commands
   (`crates/model/tests/through_ends.rs`): the part's size from 0.5 to 5000 mm; a box about the
   origin, a box away from it, a cylinder from a sketch and a box with a pocket in the face the
@@ -683,9 +684,13 @@ decision N-128)
   its volume, area and walls are the hand figures within the body's own bound, and its box
   does not reach past the part. The candidate before this repair failed 710 of them: 60 at
   0.5 mm, 96 at 1, 96 at 2, 126 at 5, 126 at 10, 126 at 15, 80 at 20 and none from 25 up;
-  235 Through All, 240 both ways, 235 Up to Next, none Blind or Hole. 216 cells the kernel
-  does not build exact are listed by the test and not passed: parts of 2 mm and less with
-  details of hundredths of a millimetre, and the Hole across the cylinder at 0.5 and 5000 mm.
+  235 Through All, 240 both ways, 235 Up to Next, none Blind or Hole. 168 cells the kernel
+  does not build exact (parts of 2 mm and less with details of hundredths of a millimetre,
+  and the Hole across the cylinder at 0.5 and 5000 mm) are held to the bound each body states
+  for its volume and to the part's box; 48 Up to Next cuts on parts of 0.5 to 2 mm are refused
+  in words ("The exact build could not verify the Up to Next cut."). Both counts are asserted.
+  The box with a pocket meets the fault in none of its cells: every outline lies inside the
+  pocket, and no cut leaves by the exit face itself.
 
 **Known problems**
 
