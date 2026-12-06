@@ -801,11 +801,43 @@ fn the_cost_of_one_edit_of_a_thirty_row_part() {
     settled(&mut app, &mut cx);
     let rows = app.s.tree_rows().len();
     let count = |cell: &'static std::thread::LocalKey<std::cell::Cell<usize>>| cell.with(std::cell::Cell::get);
-    let before = [count(&MARKS), count(&SENTENCES), count(&TAKES)];
-    let words = size(&mut app, &mut cx, "Box 1", 1, "12");
-    settled(&mut app, &mut cx);
-    let [marks, sentences, takes] = [count(&MARKS) - before[0], count(&SENTENCES) - before[1], count(&TAKES) - before[2]];
+    // Only the window's own work is counted: the harness's reads of the tree are left out.
+    let (mut marks, mut sentences, mut takes) = (0, 0, 0);
+    let mut counted = |app: &mut App, cx: &mut Cx, work: &mut dyn FnMut(&mut App, &mut Cx)| {
+        let before = [count(&MARKS), count(&SENTENCES), count(&TAKES)];
+        work(app, cx);
+        marks += count(&MARKS) - before[0];
+        sentences += count(&SENTENCES) - before[1];
+        takes += count(&TAKES) - before[2];
+    };
+    let mut words = String::new();
+    counted(&mut app, &mut cx, &mut |app, cx| words = size(app, cx, "Box 1", 1, "12"));
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while !super::quiet(&mut app) {
+        counted(&mut app, &mut cx, &mut |app, cx| app.take_built(cx));
+        assert!(std::time::Instant::now() < end, "the round did not end");
+        std::thread::yield_now();
+    }
     let status = app.ui.label(&cx, ids!(status)).text();
-    eprintln!("cost of one edit of a {rows}-row part: {marks} walks of the marks, {sentences} parts' sentences made, {takes} takes that changed the window; \"{status}\"");
+    eprintln!("cost of one edit of a {rows}-row part, the window's own work: {marks} walks of the marks, {sentences} parts' sentences made, {takes} takes that changed the window; \"{status}\"");
     assert!(status.starts_with(&words) && status.contains("Hole 29"), "{status}");
+}
+
+/// N-137 point 7: "Nothing of X is shown" is reached by a part whose last row failed with no
+/// body before it and nothing waiting for it: an Intersect of two bodies that do not meet.
+#[test]
+fn nothing_of_a_part_is_shown_when_no_row_of_it_built() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    let a = app.s.doc.add(ShapeKind::Box);
+    let far = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_position(far, [1000., 0., 0.]);
+    app.s.doc.combine(solid_model::CombineMode::Intersect, &[a, far]).unwrap();
+    app.status(&mut cx, "Intersected");
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let status = app.ui.label(&cx, ids!(status)).text();
+    let faults = oracle("Intersected", &status, &read_tree(&app.s.tree_rows()));
+    assert!(faults.is_empty(), "{faults:?}");
+    assert!(status.contains("Intersect 1 failed") && status.ends_with("Nothing of Part 1 is shown"), "{status}");
 }
