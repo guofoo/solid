@@ -53,6 +53,19 @@ engineer who did not write it before it merged (decision N-101).
   too), the Circle (the diameter) and the Slot (the width, after both centres): the status and
   the preview are the shape Return or a click then makes. The Path, the Centreline and an arc
   read no size: a click there is a click whatever the field holds.
+- A double click ends a Line chain where its first click left it, whatever that click made
+  (N-148). Before, with a size typed, its first click made the typed segment and its second,
+  now away from the new corner, drew a segment back over it and left the chain open. A double
+  click is the event's own count (a second press within the platform's double-click time and 5
+  pixels of the first), not where the last corner is. In the Rectangle, the Centre Rectangle,
+  the Circle and the Slot a double click is two clicks, as before: the shape, then the next one
+  begun. Escape with a text in the field empties the field and keeps the chain, wherever the
+  key focus is; with the field empty it ends the chain as before. A click the field's text
+  refuses says why and "Escape empties the Size field". Where the pointer is on what a click
+  with the field empty would tie the point to (a point, a line, an axis) or on the chain's first
+  corner, and a size is typed, the status adds "The typed size is used; empty the Size field to
+  place the point on Line 1, at (35, 6)" (or "... to close the outline on its first corner").
+  After a typed click the pointer stays where it was clicked: the next cue measures to it.
 - A direction a chain would get by itself is added only if the sketch has one freedom fewer
   with it, asked of the sketch on a copy before the chain is added (N-145): where a segment
   brings nothing but its join, its length and its direction (its far end is new and tied to
@@ -77,11 +90,13 @@ engineer who did not write it before it merged (decision N-101).
   before their prompt.
 - Held by tables built through the tools: 216 chains (clicked or typed x nine directions x
   four starts x three ends), 15 square chains, 48 pointers one, two and four grid steps off at
-  four distances and two zooms by the next act, 720 cells of the Size field's text (nothing, "50",
-  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the act (a click; Return) by the same
-  pointers, each asserting that the end made is the preview's end, that the status is the made
-  segment's words and that the field is empty after an act that made something, 144 cells of the
-  Rectangle, the Centre Rectangle, the Circle and the Slot by their texts, acts and four pointers,
+  four distances and two zooms by the next act, the Size field's text (nothing, "50",
+  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the act (a click; Return; a double click)
+  by the same pointers (1104 cells), each asserting that the end made is the preview's end, that
+  the status is the made segment's words, that the field is empty after an act that made
+  something and that a double click ends the chain, 224 cells of the Rectangle, the Centre
+  Rectangle, the Circle and the Slot by their texts, acts and four pointers, 12 cells of the
+  status by what the pointer is on and the field's text, review AF's fourth read's D1 and D3,
   review AF's section-3 rows and its third read's F1 (on a point, an axis and a line, each beside
   the field left blank), F2 and F3 by name, the designer's profile and review AF's run one grid step off by name,
   cells through the window for a line between held ends, a chain between partly held ends and
@@ -109,7 +124,11 @@ engineer who did not write it before it merged (decision N-101).
   only with the Return (not pressed before it) draws free where the cue had said "horizontal":
   the cue cannot show a key it has not been told of. A Rectangle, Circle or Slot clicked with
   the field empty still says "Rectangle 0 x 0 mm" before a click on its first corner, and the
-  click's refusal after it.
+  click's refusal after it. A segment made by a typed size (Return or a click) is taken off by
+  Backspace in one step, and the field's text does not come back; Undo while a chain is in work
+  undoes the last change to the sketch, not the chain's last segment (as for clicked corners, on
+  main too). A double click whose first click closes an outline begins a new chain with its
+  second, as on main.
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
