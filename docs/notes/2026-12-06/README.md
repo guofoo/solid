@@ -115,3 +115,94 @@ and by-hand 10, the integration and the release check's output are in that folde
 - **Five places:** `seedoff`, `through1`, `refreshflake`, `exact2a`, `step2`. Reviewer AB
   replays `seedoff` when it is handed back; a reviewer for `through1` and `refreshflake`
   is to be named then; reviewer Z waits for `exact2a`.
+
+## State at 03:52: `through1`, `refreshflake` and `step2` handed back; two reviews running
+
+- **`through1`** handed back "Yes" at `5cae727f` (`through1-handback.md`; the engine
+  change and the kept kernel case read by me): in review AC (`review-ac-brief.md`, a
+  fresh Claude reviewer, `.worktrees/fixhist` detached at the head, report
+  `S/reviewAC/review-ac-through1.md`).
+- **`refreshflake`** handed back "Yes, after review" at `1163069b`
+  (`refreshflake-handback.md`; the product side read by me): in review AD
+  (`review-ad-brief.md`, a fresh Claude reviewer, `.worktrees/audit` detached at the
+  head, report `S/reviewAD/review-ad-refreshflake.md`).
+- **`step2`**, second round, handed back at `c0f91bf0` (`step2-handback-2.md`): the
+  kernel change read by me, the departure from ruling A accepted, the kernel's own tests
+  2589 passed with the same names as `main`'s. Waits for a reviewer's place (v0.34.2)
+  and the volumes table on the merged tree.
+- **Still at work:** `seedoff` (head `d87e5bde` at 03:21, on its closing runs),
+  `exact2a` (head `798c311f`, on its runs). Reviewer AB replays `seedoff` when it is
+  handed back.
+- **Places:** `seedoff`, `exact2a`, review AC, review AD: four; the fifth is kept for
+  `seedoff`'s review.
+
+## State at 04:00: all four branches handed back; four reviews running; N-129
+
+- **`seedoff`** handed back "Yes" at `d87e5bde` (`seedoff-handback.md`, with my reading
+  of its product side): reviewer AB (who found the fault, wrote none of the repair)
+  replays its 37 cases on it in `.worktrees/v016`; report
+  `S/reviewAB/review-ab-seedoff.md`. Also asked: the middle case at v0.34, the candidate
+  and the branch (a change of what an old file builds, for the changelog), and the route
+  of a seed that fails.
+- **`step2`** in review AE (`review-ae-brief.md`, a fresh Claude reviewer,
+  `.worktrees/v019` detached at `c0f91bf0`, report `S/reviewAE/review-ae-step2.md`).
+- **`through1`** in review AC, **`refreshflake`** in review AD (as above).
+- **`exact2a`**: its engineer is still on its runs (head `798c311f`).
+- **N-129** recorded: the STEP seam's rule for an edge used once (my ruling A corrected);
+  one repeat rule with no exception by depth or route; v0.34.1 unchanged.
+- **Trial merges in memory:** one conflict among all the waiting branches, two `mod`
+  lines in `app/src/refresh/tests.rs` (`seedoff` with `refreshflake`): both kept.
+- **Places:** five in use (reviews AB, AC, AD, AE; `exact2a`). Nothing new starts.
+- **Next, in order:** AC and AB clean → merge `through1` and `seedoff` (and
+  `refreshflake` if AD is clean by then) → the merged-tree check (`S/run/merge-check.sh`:
+  the whole suite, every demo; `tools/gate/volumes.sh`, 41 lines) → the release check
+  alone (`S/run/gate5.sh`, the other workers paused) → changelog, README, ROADMAP, the
+  eighth grade, the tag `v0.34.1`.
+
+## State at 04:09: `exact2a` handed back; five reviews running
+
+- **`exact2a`** handed back "Yes" at `798c311f` (`exact2a-handback.md`, with my reading:
+  a program change after the merge that settles an edit twice, a loosened expectation of
+  one of `trim2`'s tests, the link's R2 fillet 0.007 mm3 from its hand figure): reviewer
+  Z's second part (`review-z2-brief.md`, `.worktrees/reviewB` detached at the head,
+  report `S/reviewZ/review-z2-exact2a.md`). For v0.34.2.
+- **Places:** five, all reviews: AB (`seedoff`), AC (`through1`), AD (`refreshflake`),
+  AE (`step2`), Z (`exact2a`). No engineer is at work; nothing new starts (N-101).
+
+## State at 04:49: two reviews back (AC, AD); N-130
+
+- **`through1`**: review AC clean (`review-ac-through1.md`), but `opens_as_main` is red
+  on `5cae727f` (found by me: two fixtures under a folder `trim2`'s record covers). Back
+  with its engineer since 04:44 for one short round; then reviewer AC reads the delta.
+- **`refreshflake`**: review AD (`review-ad-refreshflake.md`): the repairs hold; a
+  two-part fault that `main` has. Merges as it is with the tag (N-130). Its follow-up
+  `refreshflake2` (`refreshflake2-brief.md`, `.worktrees/v018`, the same engineer) is
+  for v0.34.2.
+- **Still out:** review AB (`seedoff`), review AE (`step2`), review Z2 (`exact2a`).
+- **Places:** five (AB, AE, Z; the engineers of `through1` and `refreshflake2`).
+- **AGENTS.md** says now what "the tests of what it touched" means (N-130).
+- **Plan for the merge:** when AB is clean and `through1`'s delta is read: merge
+  `refreshflake`, `seedoff`, `through1` (the one conflict: two `mod` lines, both kept),
+  the changelog's entries for the two that have none, one merged-tree check. If
+  `through1` is not back by about 06:15, the check starts on the other two.
+
+## State at 05:05: all five reviews back; five engineers on short rounds; N-131, N-132
+
+- **For the tag:**
+  - `through1`: with its engineer since 04:44 (fixtures out of a recorded folder, the
+    whole model crate, the listed cells, words; told at 05:00 to merge `main` first);
+    then reviewer AC reads the delta.
+  - `seedoff`: review AB (`review-ab-seedoff.md`): the repair is right everywhere
+    looked; four damaged fixtures hold it; with its engineer since 04:57 (merge `main`,
+    delete the four, the whole model crate); then reviewer AB does the counts with each
+    side out and the rest it had no time for.
+  - `refreshflake` (`1163069b`): merges as it is (N-130).
+- **For v0.34.2:** `step2` reviewed clean (AE), its engineer on a small round of words;
+  `exact2a` not clean (Z2): its engineer on the settle's place and cost
+  (`exact2a-round2-brief.md`, N-132); `refreshflake2` with its engineer.
+- **My mistake, put right:** four damaged files of review AB were tracked as `.solid`
+  in the notes from 02:02 to 04:56 and made `every_tracked_part_round_trips` red on
+  `main`'s tree (N-131); renamed at `4a448afd`; green with a current build; the check
+  is now a step in AGENTS.md.
+- **Places:** five engineers (`through1`, `seedoff`, `refreshflake2`, `step2`,
+  `exact2a`). Reviewers AC and AB take the places of the first two as they hand back.

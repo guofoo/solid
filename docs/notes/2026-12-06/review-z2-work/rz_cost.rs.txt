@@ -1,0 +1,77 @@
+//! Reviewer Z: the solver's work per edit, in counts (private copy only). Same file on both builds.
+use solid_engine::{rz_count, Constraint, Curve};
+use solid_model::{Document, ItemId};
+
+fn fresh(text: &str) -> Document { Document::from_json(text).unwrap() }
+fn moves() -> (f64, f64, usize) {
+    let m = rz_count::MOVES.lock().unwrap();
+    (m.iter().map(|x| x.0).fold(0., f64::max), m.iter().map(|x| x.1).fold(0., f64::max), m.len())
+}
+fn show(tag: &str, what: &str, ok: bool) {
+    let [calls, iters, rows, settles, second] = rz_count::read();
+    let (h, o, n) = moves();
+    println!("COST {tag} {what} ok={ok} calls={calls} iterations={iters} row-evals={rows} settles={settles} second={second} | moves n={n} held={h:e} other={o:e}");
+}
+
+#[test]
+fn rz_cost() {
+    let list = std::env::var("RZ_FILES").unwrap();
+    let mut all_h = 0f64; let mut all_o = 0f64; let mut edits = 0;
+    for spec in list.split(',') {
+        let (path, item) = spec.rsplit_once(':').unwrap();
+        let s: ItemId = item.parse().unwrap();
+        let text = std::fs::read_to_string(path).unwrap();
+        let d0 = fresh(&text);
+        let g = d0.sketch_geometry(s).unwrap();
+        let tag = format!("{}#{} rows={}", path.rsplit('/').next().unwrap(), s, g.constraints.len());
+        let lines: Vec<_> = g.curves.iter().filter(|(_, c)| matches!(c, Curve::Line { .. })).map(|(id, c)| (*id, *c)).collect();
+        let at = |p: u32| g.points.iter().find(|(i, _)| *i == p).unwrap().1;
+        // one relation added: the first of Horizontal, Vertical on each line, then Parallel of neighbours, that is taken
+        let mut cands = vec![];
+        for (id, _) in &lines { cands.push(Constraint::Horizontal(*id)); cands.push(Constraint::Vertical(*id)); }
+        for w in lines.windows(2) { cands.push(Constraint::Parallel(w[0].0, w[1].0)); }
+        let mut first = true;
+        for c in cands.iter().take(60) {
+            let mut d = fresh(&text); rz_count::reset();
+            let ok = d.sketch_constrain(s, *c).is_ok();
+            if first { show(&tag, "relation(first try)", ok); first = false; }
+            if ok { show(&tag, &format!("relation {:?}", c), ok); break; }
+        }
+        // one size typed
+        if let Some((id, v)) = g.constraints.iter().find_map(|(id, c)| c.dimension_value().map(|v| (*id, v))) {
+            for (k, f) in [1.01, 0.99].iter().enumerate() {
+                let mut d = fresh(&text); rz_count::reset();
+                let ok = d.sketch_set_dimension(s, id, v * f).is_ok();
+                show(&tag, &format!("size {id} x{f}"), ok);
+                let (h, o, n) = moves(); all_h = all_h.max(h); all_o = all_o.max(o); edits += n; let _ = k;
+            }
+        }
+        // one Trim: at the middle of each line until one is taken
+        let mut first = true;
+        for (id, c) in lines.iter().take(40) {
+            let Curve::Line { a, b } = c else { continue };
+            let (pa, pb) = (at(*a), at(*b));
+            let mid = [(pa[0] + pb[0]) / 2., (pa[1] + pb[1]) / 2.];
+            let mut d = fresh(&text); rz_count::reset();
+            let ok = d.sketch_trim(s, *id, mid).is_ok();
+            if first { show(&tag, "trim(first try)", ok); first = false; }
+            if ok { show(&tag, &format!("trim line {id}"), ok); break; }
+        }
+        // drag ticks: each point moved 0.01 mm in x, the first 10 taken
+        let mut taken = 0; let mut first = true;
+        for (p, q) in g.points.iter().take(80) {
+            let mut d = fresh(&text); rz_count::reset();
+            let target = [q[0] + 0.01, q[1]];
+            let ok = d.sketch_move_point(s, *p, target).is_ok();
+            if first { show(&tag, "drag(first try)", ok); first = false; }
+            if ok {
+                let got = d.sketch_geometry(s).unwrap().points.iter().find(|(i, _)| i == p).unwrap().1;
+                let miss = (got[0] - target[0]).hypot(got[1] - target[1]);
+                show(&tag, &format!("drag point {p} cursor-miss={miss:e}"), ok);
+                let (h, o, n) = moves(); all_h = all_h.max(h); all_o = all_o.max(o); edits += n;
+                taken += 1; if taken == 10 { break; }
+            }
+        }
+    }
+    println!("MOVES over {edits} second settles: held {all_h:e} other {all_o:e}");
+}

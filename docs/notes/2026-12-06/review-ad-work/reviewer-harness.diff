@@ -1,0 +1,431 @@
+diff --color -ruN ref/app/src/answer_gate.rs copy/app/src/answer_gate.rs
+--- ref/app/src/answer_gate.rs	2026-12-06 03:07:50
++++ copy/app/src/answer_gate.rs	2026-12-06 03:59:05
+@@ -29,6 +29,8 @@
+     previews: VecDeque<Built>,
+     /// The history request whose answers were last let through.
+     released: Option<(u64, u64, Vec<ItemId>)>,
++    /// Reviewer AD: kinds let through for one message only, then held again.
++    pub(crate) single: HashSet<Answer>,
+ }
+ 
+ impl AnswerGate {
+@@ -54,25 +56,37 @@
+     pub(crate) fn gated_display(&mut self) -> Option<(Built, bool)> {
+         self.fill_gate();
+         if !self.gate_open(Answer::Display) { return None; }
+-        self.gate.as_mut().unwrap().display.pop_front()
++        let g = self.gate.as_mut().unwrap(); let r = g.display.pop_front();
++        if r.is_some() && g.single.remove(&Answer::Display) { g.held.insert(Answer::Display); }
++        r
+     }
+ 
+     pub(crate) fn gated_nested(&mut self) -> Option<(Built, bool)> {
+         self.fill_gate();
+         if !self.gate_open(Answer::Nested) { return None; }
+-        self.gate.as_mut().unwrap().nested.pop_front()
++        let g = self.gate.as_mut().unwrap(); let r = g.nested.pop_front();
++        if r.is_some() && g.single.remove(&Answer::Nested) { g.held.insert(Answer::Nested); }
++        r
+     }
+ 
+     pub(crate) fn gated_history(&mut self) -> Vec<history::EvaluatedPart> {
+         self.fill_gate();
+         if !self.gate_open(Answer::History) { return Vec::new(); }
+-        self.gate.as_mut().unwrap().history.drain(..).collect()
++        let g = self.gate.as_mut().unwrap();
++        if g.single.contains(&Answer::History) {
++            let r: Vec<_> = g.history.pop_front().into_iter().collect();
++            if !r.is_empty() { g.single.remove(&Answer::History); g.held.insert(Answer::History); }
++            return r;
++        }
++        g.history.drain(..).collect()
+     }
+ 
+     pub(crate) fn gated_preview(&mut self) -> Option<Built> {
+         self.fill_gate();
+         if !self.gate_open(Answer::History) { return None; }
+-        self.gate.as_mut().unwrap().previews.pop_front()
++        let g = self.gate.as_mut().unwrap(); let r = g.previews.pop_front();
++        if r.is_some() && g.single.remove(&Answer::History) { g.held.insert(Answer::History); }
++        r
+     }
+ 
+     /// Whether every answer of this kind that the current round will give is in the gate's
+@@ -106,7 +120,29 @@
+         if answer == Answer::History { gate.released = request; }
+     }
+ 
++    /// Reviewer AD: the kinds with a message waiting in the gate.
++    pub(crate) fn ad_waiting(&mut self) -> Vec<Answer> {
++        self.fill_gate();
++        let g = self.gate.as_ref().unwrap();
++        let mut v = Vec::new();
++        if !g.display.is_empty() { v.push(Answer::Display); }
++        if !g.nested.is_empty() { v.push(Answer::Nested); }
++        if !g.history.is_empty() || !g.previews.is_empty() { v.push(Answer::History); }
++        v
++    }
++
++    /// Reviewer AD: let one message of this kind through.
++    pub(crate) fn ad_release_one(&mut self, answer: Answer) {
++        let request = self.history.request.clone();
++        let g = self.gate.as_mut().unwrap();
++        g.held.remove(&answer);
++        g.single.insert(answer);
++        if answer == Answer::History { g.released = request; }
++    }
++
+     pub(crate) fn gate_hold_all(&mut self) {
+-        self.gate.as_mut().unwrap().held = ANSWERS.into_iter().collect();
++        let g = self.gate.as_mut().unwrap();
++        g.held = ANSWERS.into_iter().collect();
++        g.single.clear();
+     }
+ }
+diff --color -ruN ref/app/src/history.rs copy/app/src/history.rs
+--- ref/app/src/history.rs	2026-12-06 03:07:50
++++ copy/app/src/history.rs	2026-12-06 03:59:05
+@@ -150,7 +150,7 @@
+         // its failures are the part's, already said, and the selected row says why it failed
+         // (delete4, ruling 3: selecting Hole 1 said why Rib 1 failed). When the part's own root
+         // is not in this round, this history is the one to say it (above).
+-        if part_root.is_some() && !speaks_for_part { return None; }
++        if part_root.is_some() && (!speaks_for_part || std::env::var_os("AD_NO_R1").is_some()) { return None; }
+         if waits {
+             // The count is the tree's, in every part, now (review I3, finding 11); a later
+             // answer that changes it changes the status too (`wait_summary_now`).
+diff --color -ruN ref/app/src/refresh/tests/orders/ad.rs copy/app/src/refresh/tests/orders/ad.rs
+--- ref/app/src/refresh/tests/orders/ad.rs	1969-12-31 16:00:00
++++ copy/app/src/refresh/tests/orders/ad.rs	2026-12-06 04:27:05
+@@ -0,0 +1,297 @@
++//! Reviewer AD (private copy, not for the branch): orders at the grain of one message, and
++//! rounds the engineer did not write.
++use super::*;
++
++type Seen = Vec<(String, Vec<String>)>;
++
++fn lcg(seed: &mut u64) -> u64 {
++    *seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
++    *seed >> 33
++}
++
++fn quiet(app: &mut App) -> bool {
++    let rows: Vec<String> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
++    app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
++        && !rows.iter().any(|r| r.ends_with("(checking)"))
++        && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
++            .all(|r| app.s.history.parts.contains_key(&r.id))
++        && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
++            || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)))
++}
++
++fn sample(app: &mut App, cx: &mut Cx) -> (String, Vec<String>) {
++    let rows: Vec<_> = app.s.tree_rows().into_iter().map(|r| r.name).collect();
++    (app.ui.label(cx, ids!(status)).text(), rows)
++}
++
++/// One message at a time, the kind chosen by `seed` among the kinds with a message waiting.
++/// `between` runs once after the `at`-th take (Undo between two answers).
++fn round_random(app: &mut App, cx: &mut Cx, mut seed: u64, between: Option<(usize, &dyn Fn(&mut App, &mut Cx))>) -> (Seen, String) {
++    match app.s.gate.as_mut() {
++        Some(_) => app.s.gate_hold_all(),
++        None => app.s.gate = Some(AnswerGate::holding_all()),
++    }
++    let mut seen = Seen::new();
++    let mut trace = String::new();
++    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
++    let mut takes = 0;
++    loop {
++        let waiting = app.s.ad_waiting();
++        if waiting.is_empty() {
++            if quiet(app) { break; }
++            app.take_built(cx);
++            assert!(std::time::Instant::now() < end, "round_random: nothing came and the round is not quiet: {trace} {seen:#?}");
++            std::thread::yield_now();
++            continue;
++        }
++        let k = waiting[(lcg(&mut seed) as usize) % waiting.len()];
++        trace.push(match k { Display => 'D', Nested => 'N', History => 'H' });
++        app.s.ad_release_one(k);
++        app.take_built(cx);
++        app.s.gate_hold_all();
++        takes += 1;
++        seen.push(sample(app, cx));
++        if let Some((at, f)) = between { if takes == at { f(app, cx); trace.push('U'); } }
++    }
++    for answer in ANSWERS { app.s.gate_release(answer); }
++    seen.extend(round(app, cx));
++    (seen, trace)
++}
++
++fn round_check(seen: &Seen, failing: &[&str]) -> Result<(), String> {
++    for (status, rows) in seen {
++        for row in rows {
++            let Some((name, _)) = row.split_once(" (failed") else { continue };
++            if !failing.contains(&name) { return Err(format!("{name} reads failed: {status} {rows:?}")); }
++        }
++        for row in rows {
++            let name = row.split(" (").next().unwrap();
++            if failing.contains(&name) { continue; }
++            for claim in [format!("{name} failed"), format!("{name} and "), format!("{name} could not be built"), format!("{name} lost")] {
++                if status.contains(&claim) { return Err(format!("the status blames {name}: {status}")); }
++            }
++        }
++    }
++    Ok(())
++}
++
++fn counts_check(seen: &Seen) -> Result<(), String> {
++    for (status, rows) in seen {
++        let shown = rows.iter().filter(|r| r.contains(" (waiting for ")).count();
++        let said = status.split(". ").find_map(|part| {
++            let words: Vec<_> = part.split_whitespace().collect();
++            match words.as_slice() {
++                [n, "features", "wait", ..] | [n, "feature", "waits", ..] => n.parse::<usize>().ok(),
++                _ => None,
++            }
++        });
++        if let Some(said) = said { if said != shown { return Err(format!("says {said}, shows {shown}: {status}")); } }
++    }
++    Ok(())
++}
++
++#[derive(Clone, Copy, PartialEq)]
++enum Expect { NamedOnce, NothingFailed, OneFailureAndWaiters, Counts }
++
++struct Case<'a> {
++    name: &'a str,
++    start: &'a dyn Fn() -> (Cx, App),
++    edit: &'a dyn Fn(&mut App, &mut Cx),
++    failing: &'a [&'a str],
++    expect: Expect,
++    between: Option<(usize, &'a dyn Fn(&mut App, &mut Cx))>,
++}
++
++fn check_end(case: &Case, receipt: &str, seen: &Seen) -> Result<(), String> {
++    round_check(seen, case.failing)?;
++    let (status, rows) = seen.last().unwrap();
++    match case.expect {
++        Expect::NamedOnce => named_once(receipt, status, rows),
++        Expect::NothingFailed => {
++            if rows.iter().any(|r| r.contains("(failed") || r.contains("(waiting")) || status.contains("failed") || status.contains("left out") {
++                Err(format!("something reads failed: {status} {rows:?}"))
++            } else { Ok(()) }
++        }
++        Expect::OneFailureAndWaiters => {
++            let failed: Vec<_> = rows.iter().filter(|r| r.contains(" (failed")).collect();
++            let summary = status.contains("Extrude 1 failed. ") && status.contains("wait for it");
++            let waits = status.contains("waits for Extrude 1, which failed");
++            if failed.len() != 1 || !(summary || waits) || status.contains("other feature") || status.matches("Extrude 1 failed").count() > 1 {
++                Err(format!("not one failure and its waiters: {status} {failed:?}"))
++            } else { counts_check(seen) }
++        }
++        Expect::Counts => counts_check(seen),
++    }
++}
++
++fn run_case(case: &Case, seeds: u64) -> Vec<String> {
++    let mut faults = Vec::new();
++    let mut settled: Vec<(String, (String, Vec<String>))> = Vec::new();
++    let mut runs: Vec<(String, Seen)> = Vec::new();
++    if case.between.is_none() {
++        for order in ORDERS {
++            let (mut cx, mut app) = (case.start)();
++            (case.edit)(&mut app, &mut cx);
++            let receipt = format!("{}. ", app.ui.label(&cx, ids!(status)).text());
++            let seen = round_in_order(&mut app, &mut cx, order);
++            if let Err(f) = check_end(case, &receipt, &seen) { faults.push(format!("{}, {order:?}: {f}", case.name)); }
++            settled.push((format!("{order:?}"), seen.last().unwrap().clone()));
++            runs.push((format!("{order:?}"), seen));
++        }
++    }
++    for seed in 1..=seeds {
++        let (mut cx, mut app) = (case.start)();
++        (case.edit)(&mut app, &mut cx);
++        let receipt = format!("{}. ", app.ui.label(&cx, ids!(status)).text());
++        let (seen, trace) = round_random(&mut app, &mut cx, seed * 7919, case.between);
++        if let Err(f) = check_end(case, &receipt, &seen) { faults.push(format!("{}, seed {seed} [{trace}]: {f}", case.name)); }
++        settled.push((format!("seed {seed} [{trace}]"), seen.last().unwrap().clone()));
++        runs.push((format!("seed {seed} [{trace}]"), seen));
++    }
++    let (first, first_end) = settled[0].clone();
++    for (order, end) in &settled[1..] {
++        if *end != first_end { faults.push(format!("{}: {order} settles on {end:?}\n    {first} on {first_end:?}", case.name)); }
++    }
++    eprintln!("AD case {}: {} runs, {} faults; settled[0] = {:?}", case.name, settled.len(), faults.len(), first_end);
++    for (order, end) in &settled { eprintln!("AD   {order}: {:?}", end.0); }
++    if std::env::var_os("AD_SEEN").is_some() { for (o, s) in &runs { eprintln!("AD seen {o}: {s:#?}"); } }
++    faults
++}
++
++fn seeds() -> u64 { std::env::var("AD_SEEDS").ok().and_then(|s| s.parse().ok()).unwrap_or(8) }
++
++fn only(name: &str) -> bool { std::env::var("AD_CASE").map_or(true, |c| name.contains(&c)) }
++
++fn finish(faults: Vec<String>) {
++    assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
++}
++
++fn satellite_false() -> (Cx, App) { bracket_with_a_satellite(false) }
++fn satellite_true() -> (Cx, App) { bracket_with_a_satellite(true) }
++
++/// The engineer's six rounds, at the grain of one message.
++#[test]
++fn ad_engineers_rounds_one_message_at_a_time() {
++    let mut faults = Vec::new();
++    let cases = [
++        Case { name: "rolled back", start: &rolled_back_bracket, edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::NamedOnce, between: None },
++        Case { name: "not rolled back", start: &|| opened(BRACKET), edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::NamedOnce, between: None },
++        Case { name: "edges open", start: &bracket_with_edges_open, edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::Counts, between: None },
++        Case { name: "two, rolled back", start: &rolled_back_bracket, edit: &fillet_and_chamfer_too_large, failing: &["Chamfer 1", "Fillet 1"], expect: Expect::NamedOnce, between: None },
++        Case { name: "first solid, opened broken", start: &broken_bracket, edit: &|_, _| {}, failing: &["Extrude 1"], expect: Expect::OneFailureAndWaiters, between: None },
++        Case { name: "first solid, broken by an edit", start: &|| opened(BRACKET), edit: &break_first_profile, failing: &["Extrude 1"], expect: Expect::OneFailureAndWaiters, between: None },
++        Case { name: "satellite on face", start: &satellite_false, edit: &break_first_profile, failing: &["Extrude 1"], expect: Expect::Counts, between: None },
++        Case { name: "satellite on plane", start: &satellite_true, edit: &break_first_profile, failing: &["Extrude 1"], expect: Expect::Counts, between: None },
++    ];
++    for case in &cases { if only(case.name) { faults.extend(run_case(case, seeds())); } }
++    finish(faults);
++}
++
++fn fillet_too_large(app: &mut App, cx: &mut Cx) { type_size(app, cx, FILLET, "50"); }
++
++fn with_second_part() -> (Cx, App) {
++    let (mut cx, mut app) = opened(BRACKET);
++    let other = app.s.doc.add(ShapeKind::Box);
++    app.s.doc.fillet(other, 1., vec![]).unwrap();
++    app.document_changed(&mut cx);
++    assert_round(&round(&mut app, &mut cx), &[]);
++    (cx, app)
++}
++
++fn second_fillet(app: &App) -> ItemId {
++    app.s.doc.items().iter().rev().find(|i| i.name.starts_with("Fillet") && i.id != FILLET).unwrap().id
++}
++
++fn both_parts_fail(app: &mut App, cx: &mut Cx) {
++    let f = second_fillet(app);
++    let _ = crate::fields::apply_field(&mut app.s.doc, f, Field::Size(0), "50");
++    type_size(app, cx, CHAMFER, "15");
++}
++
++fn mirrored() -> (Cx, App) {
++    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
++    let stock = app.s.doc.add(ShapeKind::Box);
++    let first = app.s.doc.fillet(stock, 1., vec![]).unwrap();
++    let hole = app.s.doc.hole(first, 3., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
++    let mirror = app.s.doc.mirror_with_mode(hole, solid_model::Plane3::Yz, 30., true, true).unwrap();
++    app.s.doc.chamfer(mirror, 0.5, vec![]).unwrap();
++    app.s.worker = Some(display_worker());
++    app.document_changed(&mut cx);
++    assert_round(&round(&mut app, &mut cx), &[]);
++    (cx, app)
++}
++
++fn mirrored_first_fails(app: &mut App, cx: &mut Cx) {
++    let first = app.s.doc.items().iter().find(|i| i.name.starts_with("Fillet")).unwrap().id;
++    type_size(app, cx, first, "50");
++}
++
++fn mirrored_last_fails(app: &mut App, cx: &mut Cx) {
++    let last = app.s.doc.items().iter().find(|i| i.name.starts_with("Chamfer")).unwrap().id;
++    type_size(app, cx, last, "40");
++}
++
++fn undo(app: &mut App, cx: &mut Cx) { app.command(cx, Command::Undo); }
++
++/// Rounds the engineer did not write.
++#[test]
++fn ad_new_rounds() {
++    let mut faults = Vec::new();
++    let f = |app: &App, kind: &str| app.s.doc.items().iter().find(|i| i.name.starts_with(kind)).unwrap().name.clone();
++    let _ = f;
++    let cases = [
++        Case { name: "rolled back, only the rolled-back Fillet fails", start: &rolled_back_bracket, edit: &fillet_too_large, failing: &[], expect: Expect::NothingFailed, between: None },
++        Case { name: "two parts fail", start: &with_second_part, edit: &both_parts_fail, failing: &["Chamfer 1", "Fillet 2"], expect: Expect::NamedOnce, between: None },
++        Case { name: "mirror, first fillet fails", start: &mirrored, edit: &mirrored_first_fails, failing: &["Fillet 1"], expect: Expect::Counts, between: None },
++        Case { name: "mirror, last chamfer fails", start: &mirrored, edit: &mirrored_last_fails, failing: &["Chamfer 1"], expect: Expect::NamedOnce, between: None },
++        Case { name: "rolled back, undo after the first take", start: &rolled_back_bracket, edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::NothingFailed, between: Some((1, &undo)) },
++        Case { name: "rolled back, undo after the second take", start: &rolled_back_bracket, edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::NothingFailed, between: Some((2, &undo)) },
++        Case { name: "not rolled back, undo after the second take", start: &|| opened(BRACKET), edit: &chamfer_too_large, failing: &["Chamfer 1"], expect: Expect::NothingFailed, between: Some((2, &undo)) },
++    ];
++    for case in &cases { if only(case.name) { faults.extend(run_case(case, seeds())); } }
++    finish(faults);
++}
++
++/// Rolled back at Cut 1, both of Cut 1's inputs are shown: Hole 1's stock (with Chamfer 1) and
++/// Extrude 3. Chamfer 1 fails and Extrude 3's profile is opened in the same edit.
++fn chamfer_and_extrude3_fail(app: &mut App, cx: &mut Cx) {
++    app.s.doc.sketch_remove_curve(10, 4).unwrap();
++    type_size(app, cx, CHAMFER, "15");
++}
++
++#[test]
++fn ad_two_shown_inputs_fail() {
++    let mut faults = Vec::new();
++    let cases = [
++        Case { name: "rolled back, chamfer and extrude 3", start: &rolled_back_bracket, edit: &chamfer_and_extrude3_fail, failing: &["Chamfer 1", "Extrude 3"], expect: Expect::NamedOnce, between: None },
++        Case { name: "not rolled back, chamfer and extrude 3", start: &|| opened(BRACKET), edit: &chamfer_and_extrude3_fail, failing: &["Chamfer 1", "Extrude 3"], expect: Expect::NamedOnce, between: None },
++    ];
++    for case in &cases { if only(case.name) { faults.extend(run_case(case, seeds())); } }
++    finish(faults);
++}
++
++/// Writes the two-parts document (both failing) for the window probe.
++#[test]
++fn ad_write_two_parts_file() {
++    let Some(out) = std::env::var_os("AD_WRITE") else { return };
++    let (mut cx, mut app) = with_second_part();
++    let f = second_fillet(&app);
++    let _ = crate::fields::apply_field(&mut app.s.doc, f, Field::Size(0), "50");
++    let _ = crate::fields::apply_field(&mut app.s.doc, CHAMFER, Field::Size(0), "15");
++    let _ = &mut cx;
++    std::fs::write(out, app.s.doc.to_json()).unwrap();
++}
++
++/// Two brackets (the second a Duplicate of the first), both Chamfers too large, for the window.
++#[test]
++fn ad_write_two_brackets_file() {
++    let Some(out) = std::env::var_os("AD_WRITE2") else { return };
++    let (mut cx, mut app) = opened(BRACKET);
++    app.pick(&mut cx, Some(FILLET), false);
++    app.command(&mut cx, Command::Duplicate);
++    let _ = round(&mut app, &mut cx);
++    let chamfers: Vec<_> = app.s.doc.items().iter().filter(|i| matches!(i.kind, solid_model::Kind::Chamfer { .. })).map(|i| i.id).collect();
++    eprintln!("AD chamfers {chamfers:?} items {}", app.s.doc.items().len());
++    for id in chamfers { let _ = crate::fields::apply_field(&mut app.s.doc, id, Field::Size(0), "15"); }
++    std::fs::write(out, app.s.doc.to_json()).unwrap();
++}
+diff --color -ruN ref/app/src/refresh/tests/orders.rs copy/app/src/refresh/tests/orders.rs
+--- ref/app/src/refresh/tests/orders.rs	2026-12-06 03:07:50
++++ copy/app/src/refresh/tests/orders.rs	2026-12-06 03:59:05
+@@ -180,3 +180,5 @@
+         }
+     }
+ }
++
++mod ad;
+diff --color -ruN ref/app/src/replies.rs copy/app/src/replies.rs
+--- ref/app/src/replies.rs	2026-12-06 03:07:50
++++ copy/app/src/replies.rs	2026-12-06 03:59:11
+@@ -172,7 +172,10 @@
+                 for (id, result) in built.bodies {
+                     if final_answer { self.s.nested_builds.finish(id); }
+                     // The part's history came first and is final for this row (refreshflake).
+-                    if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
++                    let ad_skip = if std::env::var_os("AD_R2_ERR_ONLY").is_some() { result.is_err() && (self.s.history_covers(id) || self.s.history.row(id).is_some()) }
++                        else { result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() };
++                    if std::env::var_os("AD_TRACE").is_some() { eprintln!("AD nested id={id} ok={} final={final_answer} skip={ad_skip} row={}", result.is_ok(), self.s.history.row(id).is_some()); }
++                    if std::env::var_os("AD_NO_R2").is_none() && ad_skip { continue; }
+                     let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact))
+                         || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
+                     checked.push(id);
+@@ -448,7 +451,7 @@
+         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
+             self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()))
+             .map(|e| e.receipt().to_owned());
+-        self.s.one_wait_summary(&mut failures);
++        if std::env::var_os("AD_NO_R3").is_none() { self.s.one_wait_summary(&mut failures); }
+         let consequence = independent || !failures.is_empty();
+         self.report_combination_notices(checked, &mut failures);
+         if consequence {

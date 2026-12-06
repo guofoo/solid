@@ -1,0 +1,23 @@
+== R2-out Sun Dec  6 04:40:42 PST 2026
+engine exit 101
+model exit 101
+test every_saved_file_main_opens_opens_the_same_here ... FAILED
+test every_tracked_part_round_trips ... FAILED
+test the_lever_fillet_builds_to_the_hand_figure_for_every_boss_tie_length_and_radius ... FAILED
+test two_fixed_things_tied_together_are_one_place_at_the_winners_numbers ... FAILED
+test what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance ... FAILED
+engine passed 447 failed 1
+model passed 210 failed 4
+== R2-out end Sun Dec  6 04:51:29 PST 2026
+== R1-out Sun Dec  6 04:51:30 PST 2026
+engine exit 101
+model exit 101
+test every_saved_file_main_opens_opens_the_same_here ... FAILED
+test every_tracked_part_round_trips ... FAILED
+test making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch ... FAILED
+test part_reference::solve::measurements::a_held_arc_is_refreshed_whole_or_not_at_all ... FAILED
+test what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance ... FAILED
+engine passed 447 failed 1
+model passed 210 failed 4
+== R1-out end Sun Dec  6 05:00:15 PST 2026
+all done Sun Dec  6 05:00:15 PST 2026

@@ -1,0 +1,630 @@
+binary: target-h2 private copy of 798c311f, R1-out
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/h2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.37s
+     Running unittests src/lib.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/b9a18e415cbcf4cc/out/solid_model-b9a18e415cbcf4cc)
+
+running 107 tests
+test document::surface_picks::tests::a_hole_in_a_union_tool_is_removable_without_removing_the_boss ... ok
+test document::delete_plan::tests::an_inner_operands_projected_edge_follows_it_when_the_intersect_goes ... ok
+test document::delete_plan::tests::a_projection_through_a_finish_that_goes_is_repointed_to_the_body_it_passes_on ... ok
+test document::sketch::inspection::tests::every_solver_input_invalidates_the_report_and_readers_keep_their_snapshot ... ok
+test extrusion_tests::editing_depth_keeps_the_side_for_a_joined_boss_cut_and_separate_extrusion ... ok
+test document::delete_plan::tests::a_fixed_sketch_on_a_body_that_goes_is_named_and_goes_and_no_row_keeps_it_as_owner ... ok
+test document::sketch::datums::tests::removing_the_last_datum_relation_restores_the_older_file_version_in_one_edit ... ok
+test document::sketch::datums::tests::fixed_datums_centre_a_rectangle_and_round_trip_without_joining_its_outline ... ok
+test extrusion_tests::legacy_files_from_22_through_27_keep_their_signed_geometry_and_switch_state ... ok
+test extrusion_tests::reversing_an_extrusion_preserves_its_depth_and_undo_restores_its_sign ... ok
+test extrusion_tests::reversing_a_blind_cut_flips_the_cavity_and_preserves_its_depth ... ok
+test extrusion_tests::a_cut_to_a_slanted_flat_face_finishes_every_ray_on_the_named_plane ... ok
+test extrusion_tests::a_new_cut_reverses_relative_to_the_side_chosen_by_the_command ... ok
+test extrusion_tests::an_unattached_sketch_cuts_the_surface_beneath_it_instead_of_a_distant_wall_above ... ok
+test extrusion_tests::reversing_a_seed_rebuilds_the_cut_in_its_mirror_and_pattern ... ok
+test extrusion_tests::a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version ... ok
+test extrusion_tests::a_cut_that_misses_or_has_been_superseded_never_changes_the_document ... ok
+test file::tests::exhausted_item_and_outline_ids_are_refused_on_open ... ok
+16 rectangles: 1 solves in 0.075s
+test extrusion_tests::reverse_applies_to_each_automatic_end_and_keeps_both_sides_symmetric ... ok
+test extrusion_tests::through_all_uses_the_cut_direction_unless_both_sides_is_set_and_reports_misses ... ok
+test file::tests::opening_an_adjusted_circle_marks_it_modified_until_saved ... ok
+test file::tests::recovery_keeps_part_headings_after_a_part_is_removed ... ok
+test file::tests::recovery_snapshot_keeps_identifiers_of_deleted_geometry_and_no_undo_history ... ok
+test extrusion_tests::up_to_next_joins_at_first_contact_but_declines_an_incomplete_or_stepped_boundary ... ok
+test file::tests::allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one ... ok
+test file::tests::save_refuses_an_unreadable_snapshot_before_replacing_the_destination ... ok
+test hole::tests::countersinks_are_iso_15065_and_fit_their_screws ... ok
+test hole::tests::metric_coarse_reference_rows ... ok
+test hole::tests::the_size_list_offers_first_choice_sizes_first_and_every_row_can_still_be_named ... ok
+test document::delete_plan::tests::what_a_row_waits_for_and_what_it_is_built_on_are_one_relation_read_both_ways ... ok
+test document::delete_plan::tests::the_walk_of_the_list_every_reference_kind_occurs_and_its_rule_holds ... ok
+test extrusion_tests::five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two ... ok
+test extrusion_tests::up_to_next_opens_just_the_first_wall_of_an_exact_shell_at_two_and_five ... ok
+test extrusion_tests::a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim ... ok
+test extrusion_tests::a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is_omitted ... ok
+test extrusion_tests::a_face_sketch_cuts_inward_and_joins_outward_on_its_support ... ok
+test file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess ... ok
+test tests::a_copied_cut_and_its_own_cut_input_get_distinct_numbers ... ok
+test tests::a_file_cannot_have_a_combination_with_fewer_than_two_inputs ... ok
+test tests::a_file_cannot_have_a_cycle_even_beside_a_valid_root ... ok
+test tests::a_file_cannot_use_an_input_twice ... ok
+test tests::a_file_refers_only_to_inputs_that_exist ... ok
+test tests::a_frustum_can_be_a_cylinder_or_a_pointed_cone ... ok
+test tests::a_group_is_one_undo_step ... ok
+test tests::a_group_that_changes_nothing_records_nothing ... ok
+test tests::a_nested_cylinder_uses_world_ground_when_its_height_changes ... ok
+test revolve_cut_tests::what_revolve_cut_refuses_changes_nothing ... ok
+test tests::a_new_edit_clears_redo ... ok
+test tests::a_new_item_goes_right_of_whatever_is_there ... ok
+test tests::a_new_shape_goes_to_the_right_of_a_translated_combination ... ok
+test tests::a_nested_document_saves_and_reopens_with_its_input_order_and_placements ... ok
+test tests::added_items_are_named_coloured_and_placed ... ok
+test tests::an_edit_that_changes_nothing_records_nothing ... ok
+test tests::changing_height_keeps_an_unrotated_grounded_primitive_on_the_ground_in_one_step ... ok
+test tests::combine_input_edits_and_removal_undo_and_redo_as_single_steps ... ok
+test tests::combining_refuses_too_few_duplicate_missing_and_non_root_ids ... ok
+test tests::combining_two_roots_makes_a_new_root_and_keeps_its_inputs_in_order ... ok
+test tests::density_is_optional_in_files_and_belongs_to_the_body_through_undo_and_finishing ... ok
+test tests::duplicate_copies_beside_the_original ... ok
+test tests::duplicating_a_combination_copies_and_remaps_its_subtree ... ok
+test tests::duplicating_features_numbers_each_copied_input_across_the_whole_batch ... ok
+test tests::a_version_one_file_opens_with_its_items_unchanged ... ok
+test tests::edits_change_the_item ... ok
+test file::tests::save_refuses_read_only_files_and_preserves_the_existing_mode ... ok
+test file::tests::export_preserves_a_file_installed_after_validation ... ok
+test tests::files_that_cannot_be_opened_say_why ... ok
+test tests::four_roots_can_be_combined_and_combinations_can_be_inputs ... ok
+test revolve_cut_tests::a_groove_moved_off_the_part_passes_the_shaft_on ... ok
+test tests::history_is_capped ... ok
+test tests::ids_are_never_reused ... ok
+test revolve_cut_tests::a_sketch_turned_about_a_fresh_axis_can_be_edited_at_once_and_keeps_its_ids_through_delete_and_undo ... ok
+test tests::json_round_trip_is_exact ... ok
+test tests::mesh_volumes_are_within_one_percent_of_exact_volumes ... ok
+test document::patterns::attached_tests::repeating_an_attached_extrusion_copies_the_operation_and_keeps_one_stock ... ok
+test tests::multi_item_history_names_the_created_feature_deleted_part_and_grouped_move ... ok
+test tests::names_count_up_per_kind_without_repeating ... ok
+test tests::modified_means_different_from_what_is_saved ... ok
+test tests::removing_a_combination_removes_its_whole_subtree ... ok
+test tests::removing_inputs_keeps_the_base_and_at_least_one_tool ... ok
+test tests::revisions_are_not_shared_between_documents ... ok
+test tests::inferred_save_destination_cannot_replace_a_file_created_after_preparation ... ok
+test extrusion_tests::the_cut_preview_is_the_committed_recipe_on_all_six_faces_of_moved_and_turned_stock ... ok
+test tests::save_accepts_a_255_byte_document_name ... ok
+test tests::shapes_describe_themselves ... ok
+test tests::shapes_report_their_exact_measures ... ok
+test tests::the_file_is_readable_json ... ok
+test tests::undo_and_redo_walk_through_every_earlier_state ... ok
+test tests::undo_inside_an_open_group_closes_it_first ... ok
+test tests::with_param_rejects_what_is_not_a_solid ... ok
+test tests::with_param_sets_one_parameter ... ok
+test revolve_cut_tests::references::the_part_the_profile_meets_is_cut_and_a_reference_only_breaks_a_tie ... ok
+32 rectangles: 1 solves in 0.664s
+test document::sketch::fillet::rounding_many_rectangles_solves_the_completed_sketch_once ... ok
+test tests::four_through_holes_cut_the_expected_volume_even_when_hidden ... ok
+test tests::save_and_open ... ok
+test tests::open_and_save_report_file_problems ... ok
+test revolve_cut_tests::a_groove_about_a_centreline_away_from_the_origin_and_on_one_of_two_parts ... ok
+test tests::save_follows_relative_symlinks ... ok
+test document::patterns::attached_tests::a_circular_boss_pattern_uses_the_stock_cylinder_axis_and_keeps_one_disk ... ok
+test file::tests::save_preserves_an_occupied_staging_name ... ok
+test tests::editing_a_hole_rebuilds_the_plate ... ok
+test tests::exact_primitive_volumes_match_each_shapes_formula ... ok
+test tests::every_shape_builds_and_fills_its_half_extents ... ok
+test revolve_cut_tests::the_designers_groove_removes_pi_times_r_squared_difference_times_width_and_follows_its_bottom ... ok
+test file::tests::nesting_commands_stop_before_making_a_revision_unsavable ... ok
+test revolve_cut_tests::a_groove_repeats_as_a_cut_three_at_a_pitch_of_four_and_mirrored ... ok
+test extrusion_tests::up_to_next_uses_only_the_wall_met_by_vents_and_an_open_rim_notch ... ok
+test revolve_cut_tests::v_round_partial_and_stepped_bore_grooves_remove_their_formulas ... ok
+
+test result: ok. 107 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.07s
+
+     Running tests/dimensions.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/628b4978670dfef9/out/dimensions-628b4978670dfef9)
+
+running 14 tests
+test the_typed_rectangle_editor_keeps_its_fields_and_replacing_it_with_a_path_drops_old_relations ... ok
+test checked_outline_edits_return_the_problem_without_consuming_ids_or_history ... ok
+test retyping_a_rectangle_that_has_become_a_path_keeps_its_surviving_constraints ... ok
+test the_tools_expand_outlines_into_shared_points_and_one_ordered_loop_each ... ok
+test a_loose_line_preserves_its_shared_vertex_and_relations_when_the_loop_is_removed ... ok
+test ids_survive_deleting_the_last_entity_undo_branching_and_reopening ... ok
+test version_three_and_four_sketches_expand_like_the_tools_and_keep_outline_ids ... ok
+test open_names_missing_references_broken_loops_and_conflicting_dimensions ... ok
+test moves_retypes_replacements_and_removals_undo_and_redo_exactly ... ok
+test a_dimension_is_named_with_its_value_as_the_panels_show_numbers_and_a_conflict_names_no_ids ... ok
+test every_constraint_kind_round_trips_with_its_ids_values_and_geometry ... ok
+test a_version_four_finishing_feature_keeps_its_migrated_sketch_input ... ok
+test editing_width_rebuilds_the_extrude_and_a_conflict_preserves_history ... ok
+test widening_the_constrained_demo_bracket_matches_retyping_its_corners ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fully_fixed_edits.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/79006c06f056a5c1/out/fully_fixed_edits-79006c06f056a5c1)
+
+running 1 test
+test fully_fixed_edits_match_review_j_baseline has been running for over 60 seconds
+test fully_fixed_edits_match_review_j_baseline ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 94.04s
+
+     Running tests/one_pose.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/180250803c8e7a7f/out/one_pose-180250803c8e7a7f)
+
+running 3 tests
+
+thread 'what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance' (60758270) panicked at crates/model/tests/one_pose.rs:165:83:
+assertion `left == right` failed: coincident: 7 of 85 stored as two numbers
+  left: 7
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_tracked_sketch_keeps_its_freedom_and_redundant_relations ... ok
+test what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance ... FAILED
+test a_saved_pose_opens_and_saves_to_the_same_bytes_twice_over ... ok
+
+failures:
+
+failures:
+    what_the_relations_make_one_is_stored_as_one_and_moved_less_than_the_tolerance
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p solid-model --test one_pose`
+     Running tests/one_pose_lever.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/17477735d8f4072c/out/one_pose_lever-17477735d8f4072c)
+
+running 1 test
+test the_lever_fillet_builds_to_the_hand_figure_for_every_boss_tie_length_and_radius has been running for over 60 seconds
+88 cells; worst -4.783e-4 at r 17.25 OriginAndProjected d 100 R3
+test the_lever_fillet_builds_to_the_hand_figure_for_every_boss_tie_length_and_radius ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 82.81s
+
+     Running tests/opening_quietly.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/0c0f352b540b9e5d/out/opening_quietly-0c0f352b540b9e5d)
+
+running 1 test
+27 versions, 309 cells: 200 quiet, 97 told, 9 refused, all as on main; 47 told a movement one digit from main's
+test a_stored_sketch_inside_its_tolerance_opens_unchanged_and_silent_at_every_version ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/opens_as_main.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/3d3a7e7d7fe564f2/out/opens_as_main-3d3a7e7d7fe564f2)
+
+running 3 tests
+test sketches_authored_through_the_commands_answer_and_solve_as_on_main ... ok
+test freedoms_are_bounded_and_move_the_right_way_as_relations_come_and_go ... ok
+
+thread 'every_saved_file_main_opens_opens_the_same_here' (60764749) panicked at crates/model/tests/opens_as_main.rs:531:5:
+184 lines of 537 files open differently from main and exact2's list:
+not listed: crates/model/tests/fixtures/by-hand-5/cap.solid	same_bytes true	saved_bytes fnv1b2c39ebd07b355b length10951
+not listed: crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	same_bytes true	saved_bytes fnv888c55f0d4848c23 length8974
+not listed: crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv34b684c1bb0fb136 length978
+not listed: crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv489935e9285354e8 length919
+not listed: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	same_bytes true	saved_bytes fnvd816ba37023cce8b length9882
+not listed: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.436288915661359e-15
+not listed: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169564
+not listed: docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	same_bytes true	saved_bytes fnv9da10b7a9f1cc21a length9624
+not listed: docs/notes/2026-12-04/by-hand-9/parts/lever.solid	same_bytes true	saved_bytes fnv9da10b7a9f1cc21a length9624
+not listed: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	same_bytes true	saved_bytes fnvd816ba37023cce8b length9882
+not listed: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.436288915661359e-15
+not listed: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169564
+not listed: docs/notes/2026-12-05/review-t-work/blank-before.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/blank-built.solid	same_bytes true	saved_bytes fnv3ad43e2829dfaa01 length2148
+not listed: docs/notes/2026-12-05/review-t-work/blank-complete.solid	same_bytes true	saved_bytes fnvb06af67025c82924 length1881
+not listed: docs/notes/2026-12-05/review-t-work/blank-one.solid	same_bytes true	saved_bytes fnv6bb4279919be4220 length2045
+not listed: docs/notes/2026-12-05/review-t-work/blank-pretrim.solid	same_bytes true	saved_bytes fnva76be8e7056c6e4a length2141
+not listed: docs/notes/2026-12-05/review-t-work/blank-r1.solid	same_bytes true	saved_bytes fnv6bb4279919be4220 length2045
+not listed: docs/notes/2026-12-05/review-t-work/blank-two.solid	same_bytes true	saved_bytes fnv6bb4279919be4220 length2045
+not listed: docs/notes/2026-12-05/review-t-work/blank-u1.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/blank-u2.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/blank.solid	same_bytes true	saved_bytes fnv3ad43e2829dfaa01 length2148
+not listed: docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	same_bytes true	saved_bytes fnvc78b79c788a9945a length11384
+not listed: docs/notes/2026-12-05/review-t-work/cap-active.solid	same_bytes true	saved_bytes fnvc78b79c788a9945a length11384
+not listed: docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	same_bytes true	saved_bytes fnvd9b8086b405d64d1 length11250
+not listed: docs/notes/2026-12-05/review-t-work/cap-preview.solid	same_bytes true	saved_bytes fnvd9b8086b405d64d1 length11250
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	same_bytes true	saved_bytes fnv301178af5d6e7467 length2130
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.5913322591349974e-15
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999994099744 14.970674458791304
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999994104614 -14.970674458791274
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	same_bytes true	saved_bytes fnva17c09dee018d3af length1882
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.981851285069866e-15
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999989 14.970674458754354
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169576
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000013 -14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	same_bytes true	saved_bytes fnva17c09dee018d3af length1882
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.981851285069866e-15
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999989 14.970674458754354
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169576
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000013 -14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-resized-built.solid	same_bytes true	saved_bytes fnv08e00b1abb7bab88 length2151
+not listed: docs/notes/2026-12-05/review-t-work/cleaned-resized.solid	same_bytes true	saved_bytes fnv08e00b1abb7bab88 length2151
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	same_bytes true	saved_bytes fnv8ebc66a43b22937e length2408
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -1.1183053286322438e-14
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9375000000000022 14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.62500000334754 9.980449638959929
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.937499999999998 -14.970674458754354
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.6250000030633 -9.980449638977749
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.62500000334754 9.980449638959929
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.6250000030633 -9.980449638977749
+not listed: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	radius 1 1 15.000000006168843	radius 1 1 15.000000000000002
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	same_bytes true	saved_bytes fnv8ebc66a43b22937e length2408
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -1.1183053286322438e-14
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9375000000000022 14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.62500000334754 9.980449638959929
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.937499999999998 -14.970674458754354
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.6250000030633 -9.980449638977749
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.62500000334754 9.980449638959929
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.6250000030633 -9.980449638977749
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	radius 1 1 15.000000006168843	radius 1 1 15.000000000000002
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	same_bytes true	saved_bytes fnv02b9b5192cabefde length2412
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -3.0558988523181467e-15
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9375000000000006 14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 7 80.62500000402308 9.980449644810516	point 1 7 80.62500000308015 9.980449638976681
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999999999997 -14.970674458754356
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 9 80.62500000429469 -9.980449644828294	point 1 9 80.62500000334927 -9.980449638959835
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 10 80.625000002951 9.980449646137739	point 1 10 80.62500000308015 9.980449638976681
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 11 80.62500000322191 -9.980449646154918	point 1 11 80.62500000334927 -9.980449638959835
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 1 15.000000006168843	radius 1 1 15.000000000000002
+not listed: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 2 10.000000006868932	radius 1 2 10.000000000000002
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	same_bytes true	saved_bytes fnvd816ba37023cce8b length9882
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.436288915661359e-15
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169564
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	same_bytes true	saved_bytes fnvd816ba37023cce8b length9882
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.436288915661359e-15
+not listed: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169564
+not listed: docs/notes/2026-12-05/review-t-work/main-ordinary.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/replay-receipts.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	same_bytes true	saved_bytes fnvd9b8086b405d64d1 length11250
+not listed: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-built.solid	same_bytes true	saved_bytes fnv3ad43e2829dfaa01 length2148
+not listed: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-pretrim.solid	same_bytes true	saved_bytes fnv4723d97d6b418d49 length2132
+not listed: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-twocuts.solid	same_bytes true	saved_bytes fnvb06af67025c82924 length1881
+not listed: docs/notes/2026-12-05/review-t-work/uninterrupted-lever.solid	same_bytes true	saved_bytes fnv3ad43e2829dfaa01 length2148
+listed, no longer differs: crates/model/tests/fixtures/by-hand-5/cap.solid	same_bytes true	saved_bytes fnv01986a6d70264042 length10913
+listed, no longer differs: crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid	same_bytes true	saved_bytes fnva860566a5ee3fd3a length8955
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv0baf7ad1c3ee7937 length980
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_fixed_Ordinary.solid	same_bytes true	saved_bytes fnvb6fec356bf1171c1 length1175
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnvb84fc1a0d3c3ebcc length1023
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_fixed_Ordinary.solid	same_bytes true	saved_bytes fnv00570ff40946b461 length1061
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_plain_free_Ordinary.solid	same_bytes true	saved_bytes fnv63a5e06052a0b32c length922
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_fixed_Ordinary.solid	same_bytes true	saved_bytes fnvb447911ff9db742b length1117
+listed, no longer differs: crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_free_Ordinary.solid	same_bytes true	saved_bytes fnvca9549e7eb760ac6 length965
+listed, no longer differs: docs/notes/2026-12-03/by-hand-8/parts/clamp-pre-resave.solid	same_bytes true	saved_bytes fnv2279c77ed9d0fe82 length8655
+listed, no longer differs: docs/notes/2026-12-03/by-hand-8/parts/clamp.solid	same_bytes true	saved_bytes fnv2279c77ed9d0fe82 length8655
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever-changed.solid	same_bytes true	saved_bytes fnv216804964f26235c length9546
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid	same_bytes true	saved_bytes fnv8e2e5be2620f43fd length2641
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/lever.solid	same_bytes true	saved_bytes fnv216804964f26235c length9546
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+listed, no longer differs: docs/notes/2026-12-04/by-hand-9/parts/rs-lever-built.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid	same_bytes true	saved_bytes fnv92418116ca369a7b length970
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-before.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-built.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-complete.solid	same_bytes true	saved_bytes fnvff8bd4926df96cee length1832
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-one.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-pretrim.solid	same_bytes true	saved_bytes fnv6a2e94e960e9faab length2102
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-r1.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-two.solid	same_bytes true	saved_bytes fnvd5ea592564b86df0 length2006
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-u1.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank-u2.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/blank.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cap-active-trimmed.solid	same_bytes true	saved_bytes fnv53c15fea4634a4f0 length11329
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cap-active.solid	same_bytes true	saved_bytes fnv53c15fea4634a4f0 length11329
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cap-driving-trim.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cap-preview.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	same_bytes true	saved_bytes fnv08f6afa9613a14a4 length2092
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.591331686615119e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999994099744 14.970674458791306
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-before-trim.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999994104614 -14.970674458791272
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	same_bytes true	saved_bytes fnv30ebfbd7b0223a8f length1845
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.9753220249551834e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999991 14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169574
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer-trimmed.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000009 -14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	same_bytes true	saved_bytes fnv30ebfbd7b0223a8f length1845
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 4.9753220249551834e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999991 14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 7 80.62500000615536 9.980449645709088	point 1 7 80.625 9.980449639169574
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-designer.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000009 -14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-resized-built.solid	same_bytes true	saved_bytes fnv38c7aa493d22c32c length2100
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/cleaned-resized.solid	same_bytes true	saved_bytes fnv38c7aa493d22c32c length2100
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	same_bytes true	saved_bytes fnv56b80c00170ebc25 length2328
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -4.904743355264748e-14
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.937500000000009 14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.625 9.980449639169521
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999999999909 -14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.625 -9.980449639169619
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.625 9.980449639169521
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.625 -9.980449639169619
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-manual-reopened.solid	radius 1 1 15.000000006168843	radius 1 1 15.0
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	same_bytes true	saved_bytes fnv56b80c00170ebc25 length2328
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 -4.904743355264748e-14
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.937500000000009 14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 7 80.62500000429328 9.980449644838945	point 1 7 80.625 9.980449639169521
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9374999999999909 -14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 9 80.62500000401648 -9.980449644969895	point 1 9 80.625 -9.980449639169619
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 10 80.62500000322107 9.980449646164066	point 1 10 80.625 9.980449639169521
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	point 1 11 80.62500000294386 -9.980449646299135	point 1 11 80.625 -9.980449639169619
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-false.solid	radius 1 1 15.000000006168843	radius 1 1 15.0
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	same_bytes true	saved_bytes fnv4dd05dd6446603c2 length2327
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 3 80.00000000419797 7.692675381575787e-12	point 1 3 80.0 7.33409997633248e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 6 0.9374999997991876 14.970674465006542	point 1 6 0.9374999999999983 14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 7 80.62500000402308 9.980449644810516	point 1 7 80.625 9.980449639169578
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 8 0.9374999997996535 -14.970674465006173	point 1 8 0.9375000000000013 -14.970674458754354
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 9 80.62500000429469 -9.980449644828294	point 1 9 80.625 -9.980449639169562
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 10 80.625000002951 9.980449646137739	point 1 10 80.625 9.980449639169578
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	point 1 11 80.62500000322191 -9.980449646154918	point 1 11 80.625 -9.980449639169562
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 1 15.000000006168843	radius 1 1 14.999999999999998
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-after-coincident-true.solid	radius 1 2 10.000000006868932	radius 1 2 10.0
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid	same_bytes true	saved_bytes fnvac52906a735e6f47 length2478
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-main.solid	same_bytes true	saved_bytes fnvac52906a735e6f47 length2478
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/four-trim-replay.solid	same_bytes true	saved_bytes fnvffed4bd0944ba98c length2283
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-branch.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	same_bytes true	saved_bytes fnv7bf9d10906e35bcb length9845
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 3 80.00000000002393 -1.7459434151049927e-9	point 1 3 80.0 -5.480721818645196e-15
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever-built-main.solid	point 1 7 80.62500000025638 9.980449637407396	point 1 7 80.625 9.980449639169565
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/lever.solid	same_bytes true	saved_bytes fnv111ec7df511b9db8 length2705
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/main-ordinary.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/main-snapshot.solid	same_bytes true	saved_bytes fnv8e2e5be2620f43fd length2641
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/replay-receipts.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/resized-extrude.solid	same_bytes true	saved_bytes fnv111ec7df511b9db8 length2705
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/side/rebuilding-before.solid	same_bytes true	saved_bytes fnv06be50cbab0006f9 length11195
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/two-cuts.solid	same_bytes true	saved_bytes fnv326479bc8e354e37 length2443
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-built.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-pretrim.solid	same_bytes true	saved_bytes fnvbce7e8a5040e24cb length2094
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/uninterrupted-lever-twocuts.solid	same_bytes true	saved_bytes fnvff8bd4926df96cee length1832
+listed, no longer differs: docs/notes/2026-12-05/review-t-work/uninterrupted-lever.solid	same_bytes true	saved_bytes fnve78cd4800328ea50 length2100
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_saved_file_main_opens_opens_the_same_here ... FAILED
+
+failures:
+
+failures:
+    every_saved_file_main_opens_opens_the_same_here
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+error: test failed, to rerun pass `-p solid-model --test opens_as_main`
+     Running tests/sketch_file_roundtrip.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/03c075f413ce010c/out/sketch_file_roundtrip-03c075f413ce010c)
+
+running 7 tests
+test a_same_version_save_and_an_undone_edit_keep_the_original_spelling ... ok
+test a_hand_edited_dimension_repairs_once_and_reports_the_movement ... ok
+test a_typed_revolve_profile_with_a_diameter_and_a_point_ring_stays_put ... ok
+test a_face_rebuild_and_an_unrelated_sketch_edit_leave_the_free_ear_where_it_was ... ok
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_fixed_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_Coincident_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_fixed_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/ArcArc_PointOn_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/CircleArc_PointOn_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_fixed_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_Coincident_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/LineArc_PointOn_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_fixed_ZeroLine.solid item 1 keeps its first pose (MergedMisses)
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_plain_free_ZeroLine.solid item 1 keeps its first pose (MergedMisses)
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_fixed_ZeroLine.solid item 1 keeps its first pose (MergedMisses)
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_Ordinary.solid item 1 keeps its first pose (NotConverged)
+crates/model/tests/fixtures/opens-as-main/cells/LineCircle_PointOn_tangent_free_ZeroLine.solid item 1 keeps its first pose (MergedMisses)
+test the_channel_keeps_the_first_saved_pose_of_its_row ... ok
+docs/notes/later/channel-copy.solid item 3 keeps its first pose (NotConverged)
+50 product files saved to their own bytes; 924 old files held to main's save, largest move 1.983958544116149e-7 (docs/notes/2026-12-02/by-hand-4/pillow-h60-approx.solid); 21 sketches keep their first pose; 0 files failed
+
+thread 'every_tracked_part_round_trips' (60764815) panicked at crates/model/tests/sketch_file_roundtrip.rs:196:5:
+assertion `left == right` failed: the old files' sketches whose opened pose is not at the floor
+  left: ["docs/notes/2026-12-02/by-hand-5/channel-changed.solid item 3 NotConverged", "docs/notes/2026-12-02/by-hand-5/channel-v1.solid item 3 NotConverged", "docs/notes/2026-12-02/by-hand-5/channel.solid item 3 NotConverged", "docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/arc-lines/tied-arc-line.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/coarcs/offset-support.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-main.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-replay.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/lever.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/main-snapshot.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body-window-main.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old/end-on-circle.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old/two-arc-chain.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/resized-extrude.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/two-cuts.solid item 1 NotConverged"]
+ right: ["docs/notes/2026-12-02/by-hand-5/channel-changed.solid item 3 NotConverged", "docs/notes/2026-12-02/by-hand-5/channel-v1.solid item 3 NotConverged", "docs/notes/2026-12-02/by-hand-5/channel.solid item 3 NotConverged", "docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid item 1 MovedTooFar", "docs/notes/2026-12-05/review-t-work/arc-lines/tied-arc-line.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/coarcs/offset-support.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-main.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/four-trim-replay.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/lever.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/main-snapshot.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body-window-main.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old/end-on-circle.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/old/two-arc-chain.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/resized-extrude.solid item 1 NotConverged", "docs/notes/2026-12-05/review-t-work/two-cuts.solid item 1 NotConverged"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_tracked_part_round_trips ... FAILED
+docs/notes/later/channel-relation.solid item 3 keeps its first pose (NotConverged)
+test a_note_added_after_the_record_is_held_to_its_own_text ... ok
+
+failures:
+
+failures:
+    every_tracked_part_round_trips
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+
+error: test failed, to rerun pass `-p solid-model --test sketch_file_roundtrip`
+     Running tests/sketch_miss.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/cc9f54751e78651f/out/sketch_miss-cc9f54751e78651f)
+
+running 1 test
+solved: miss 0.0e0 mm, 8000000.000000 +- 8.0e-8, written 7999999.999999998
+stored: miss 9.90e-7 mm, 8000000.000000 +- 2.77e-1, written 8000000
+test a_stored_sketch_off_its_dimensions_writes_no_digit_they_contradict_and_a_solved_one_keeps_its_digits ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sketch_tools.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/561fdcecd5cca89c/out/sketch_tools-561fdcecd5cca89c)
+
+running 44 tests
+test changing_a_circle_radius_keeps_its_free_centre ... ok
+test a_batch_fillet_names_the_corner_whose_trim_would_exhaust_a_dimensioned_side ... ok
+test adding_a_relation_leaves_the_neighbouring_line_in_place_when_one_end_can_move ... ok
+test a_free_length_moves_both_ends_and_a_two_point_distance_keeps_its_reference ... ok
+test conflicting_or_misindexed_drawing_relations_never_commit_a_collapsed_or_unrelated_edge ... ok
+test all_arc_and_stadium_paths_keep_their_geometry_after_saving ... ok
+test a_drawn_axis_revolve_needs_an_available_feature_id ... ok
+test a_free_circle_moves_to_the_picked_plate_side_without_resizing_either ... ok
+test a_relation_that_makes_outlines_overlap_commits_and_undo_restores_buildability ... ok
+test equal_lines_take_the_length_of_the_first_pick ... ok
+test editing_a_corner_angle_keeps_its_free_vertex_in_place ... ok
+test equal_circles_follow_the_dimensioned_radius_whichever_circle_is_picked_first ... ok
+test equal_circles_take_the_radius_of_the_first_pick_in_either_order ... ok
+test a_second_radius_on_an_equal_arc_names_the_existing_driver_and_changes_nothing ... ok
+test a_fillet_preserves_shared_and_constrained_corners_and_refuses_an_unusable_radius_or_non_line_join ... ok
+test exhausting_a_sketch_id_during_a_drawing_edit_preserves_the_whole_document ... ok
+test making_two_lines_perpendicular_preserves_both_lengths ... ok
+test inferring_horizontal_on_a_new_line_keeps_its_existing_joint_still ... ok
+test only_a_loose_line_and_a_nonempty_root_sketch_can_start_an_axis_revolve ... ok
+test a_slanted_slot_follows_its_arc_radius_and_centre_distance ... ok
+test an_oversize_shared_radius_cannot_reverse_a_side_or_enlarge_the_rectangle ... ok
+test outlines_and_slots_can_use_the_last_file_id_once ... ok
+test outline_relations_bind_the_new_segments_and_refusals_leave_no_history_or_ids ... ok
+test resizing_a_fillet_between_sloping_sides_slides_both_contacts_along_the_original_lines ... ok
+test reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes ... ok
+test sketch_buildability_reports_coincident_and_crossing_outlines_without_changing_the_document ... ok
+test the_line_tools_through_click_and_explicit_closing_segment_round_trip_exactly ... ok
+test tangency_moves_a_free_line_to_a_fixed_centre_and_changes_radius_only_when_both_are_held ... ok
+test widening_a_free_rectangle_moves_its_right_side_and_keeps_its_left_side ... ok
+test tangency_keeps_the_radius_when_moving_the_line_requires_other_lengths_to_change ... ok
+test a_fillet_that_outgrows_its_sides_uses_the_free_solution_or_refuses_the_edit_atomically ... ok
+test editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_volume ... ok
+test loose_curves_share_only_requested_points_and_do_not_fill_or_extrude ... ok
+test a_dimension_from_a_fixed_centreline_drives_the_profile_and_its_extrusion ... ok
+test a_shared_radius_resizes_an_equal_free_arc_along_with_the_rounded_corners ... ok
+test an_equal_arc_can_take_its_coincident_endpoint_along_on_a_shared_radius_edit ... ok
+test widening_the_fully_constrained_demo_plates_keeps_the_hole_and_slot_in_place ... ok
+test two_rounded_corners_keep_the_lines_dimensions_and_rebuild_the_extrusion ... ok
+test the_exact_rounded_plate_uses_four_quarter_circles_after_a_radius_edit ... ok
+test extending_the_demo_sweep_keeps_its_start_and_bend_in_place ... ok
+test a_version_six_revolve_and_its_loose_line_open_about_the_original_vertical_axis ... ok
+
+thread 'making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch' (60765067) panicked at crates/model/tests/sketch_tools.rs:803:13:
+Cannot build this sketch because two outlines overlap.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch ... FAILED
+test rounding_the_demo_bracket_rebuilds_the_cut_above_it ... ok
+test a_saved_revolve_keeps_its_axis_slot_fillet_and_all_loose_geometry ... ok
+
+failures:
+
+failures:
+    making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch
+
+test result: FAILED. 43 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+error: test failed, to rerun pass `-p solid-model --test sketch_tools`
+     Running tests/trim_meetings.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/f59a431f716c86d8/out/trim_meetings-f59a431f716c86d8)
+
+running 32 tests
+test fates_table::the_models_list_of_relation_kinds_is_every_kind_of_the_definition ... ok
+test neighbours::three_lines_that_merely_start_at_one_place_stay_free_when_one_is_trimmed ... ok
+test bystanders::three_lines_crossing_at_the_cut_stay_three_free_lines ... ok
+test neighbours::a_line_merely_lying_along_one_cut_whole_is_not_given_its_horizontal ... ok
+test bystanders::a_tangent_at_a_point_made_elsewhere_stays_one_after_an_unrelated_trim ... ok
+test holds_table::trimming_a_line_that_merely_starts_at_the_joint_keeps_the_named_tangent ... ok
+finding 6 receipts: ["Trimmed Line 1 between Line 3 and Line 2. Every relation and dimension stays.", "Trimmed Line 4 between Line 2 and its end. Removed Point on: Point 2, Line 1 (it named the piece the trim removed). Line 1 is no longer held by Point on: Point 2, Line 1."]
+test neighbours::a_dimension_goes_with_the_line_that_goes_and_the_triangle_keeps_its_base ... ok
+test review_t::a_centreline_cuts_and_is_not_cut ... ok
+test bystanders::a_relation_the_receipt_lists_as_removed_is_gone ... ok
+test review_t::a_coincident_between_cutter_ends_stays_and_the_cut_welds_nothing ... ok
+test holds_table::a_typed_zero_and_a_deleted_point_on_leave_the_named_tangent_true ... ok
+test the_closed_forms_agree_with_the_designer_and_with_a_slot ... ok
+test review_t::a_point_on_the_circle_of_an_arc_stays_on_it_when_another_piece_goes ... ok
+test review_t::the_cutter_stays_one_curve_with_its_length_and_relations ... ok
+test review_t::a_tangent_at_a_point_is_saved_under_its_own_file_version ... ok
+test neighbours::a_tangent_whose_contact_survives_on_the_other_piece_survives_the_later_trim ... ok
+test review_t::a_later_cut_takes_with_it_what_the_piece_held_and_hands_nothing_on ... ok
+test trim_table::a_circle_met_at_one_place_only_is_not_cut_and_the_reason_says_what_was_found ... ok
+test trim_table::a_tangent_whose_touch_point_is_cut_away_stays_on_the_pieces_left ... ok
+refused: The sketch cannot follow the changed part edges while holding Diameter 1 = 6 mm.
+replace-2-before: refused
+test a_slot_trimmed_from_two_circles_and_two_lines_keeps_its_tangents_through_a_change ... ok
+test a_belt_round_two_unequal_circles_keeps_its_tangents_through_a_change ... ok
+test review_t::a_relation_beyond_a_curve_makes_no_meeting_and_one_on_it_does ... ok
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: The sketch cannot follow the changed part edges while holding Diameter 1 = 6 mm.
+replace-8-before: refused
+test holds_table::replace_reference_of_the_other_hold_leaves_no_tangent_across_a_gap ... ok
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+test review_t::the_receipt_names_a_row_or_ring_the_cut_ends_and_what_is_left_of_its_ties ... ok
+test the_designers_lever_trims_at_the_tangent_points_into_one_outline_that_stays_tangent ... ok
+test neighbours::trim_hands_no_relation_to_a_neighbour_and_names_what_no_longer_holds_it ... ok
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+test trim_table::trim_cuts_wherever_two_curves_meet_and_keeps_what_is_still_true ... ok
+refused: Select points that stand on their own.
+bystander table: 66 cells
+test bystanders::a_relation_the_person_made_elsewhere_is_what_it_was_after_an_unrelated_trim ... ok
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+refused: Select points that stand on their own.
+cut-place table: 40 cells
+test bystanders::a_new_end_is_tied_once_to_the_curve_it_was_cut_against_and_the_others_stay_free ... ok
+fate table: 189 cells
+test fates_table::every_kind_of_relation_has_one_fate_when_its_curve_is_cut_or_goes ... ok
+refused: Select points that stand on their own.
+tangent-at table: 447 cells, 420 saved true, 27 refused with the old bytes
+test holds_table::a_tangent_at_a_point_holds_its_own_point_through_every_edit ... ok
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+constrain drag: the move stopped at 100 rounds (Options::max_iterations); it keeps its last accepted pose
+drags of the point: 1085 went, 0 refused
+test holds_table::a_one_step_drag_of_the_tangents_point_goes_wherever_a_pose_exists ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+error: 4 targets failed:
+    `-p solid-model --test one_pose`
+    `-p solid-model --test opens_as_main`
+    `-p solid-model --test sketch_file_roundtrip`
+    `-p solid-model --test sketch_tools`

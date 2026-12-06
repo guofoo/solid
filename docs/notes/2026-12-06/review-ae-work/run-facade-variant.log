@@ -1,0 +1,177 @@
+private copy, flag TRUE, rule A once-used half replaced by pair+binormal (match (true,true)); facade kernel_seam_trims
+Sun Dec  6 04:29:48 PST 2026
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep)
+warning: unused variable: `inside`
+   --> vendor/csg_brep/src/topology/edgeuse/p3.rs:959:29
+    |
+959 |                         let inside = |at: f64| at >= lo - pair.slack && at <= hi + pair.slack;
+    |                             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_inside`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `near` and `far` are never read
+   --> vendor/csg_brep/src/topology/edgeuse/p3.rs:372:5
+    |
+368 | struct SeamPair {
+    |        -------- fields in this struct
+...
+372 |     near: f64,
+    |     ^^^^
+373 |     far: f64,
+    |     ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep_model)
+warning: `makepad-csg-brep` (lib) generated 2 warnings (run `cargo fix --lib -p makepad-csg-brep` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 12.94s
+     Running tests/kernel_seam_trims.rs (target/release/build/makepad-csg-brep-model/f5d7601024597197/out/kernel_seam_trims-f5d7601024597197)
+
+running 2 tests
+test an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates ... ok
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on has been running for over 60 seconds
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on ... FAILED
+
+failures:
+
+---- an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on stdout ----
+cylinder | a half turn | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side 1 | -1e-9 mm | not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cylinder | a half turn | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | 1e-9 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cylinder | a half turn | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a half turn | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a third | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a third | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | a quarter | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cylinder | three quarters | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a half turn | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | a half turn | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | a half turn | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | a half turn | side 1 | 1e-9 mm | not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side 1 | -1e-9 mm | not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | a half turn | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a half turn | side -1 | 0e0 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side -1 | 1e-11 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side -1 | -1e-11 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side -1 | 1e-9 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | a half turn | side -1 | 1e-7 mm | not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone | a half turn | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | a third | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | a third | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | a quarter | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | a quarter | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | three quarters | side 1 | -1e-7 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | 0e0 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | 1e-11 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | -1e-11 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | 1e-9 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | -1e-9 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | 1e-7 mm | tessellated, closed, volume as modelled
+cone | three quarters | side -1 | -1e-7 mm | tessellated, closed, volume as modelled
+
+thread '<unnamed>' (58955130) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:216:9:
+9 of 112 cells failed:
+cylinder, a half turn, side 1, seam -1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cylinder, a half turn, side -1, seam 1e-9 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side 1, seam 1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side 1, seam -1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side -1, seam 0e0 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side -1, seam 1e-11 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side -1, seam -1e-11 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side -1, seam 1e-9 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+cone, a half turn, side -1, seam 1e-7 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (58955130) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:31:85:
+called `Result::unwrap()` on an `Err` value: Internal("9 of 112 cells failed:\ncylinder, a half turn, side 1, seam -1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation\ncylinder, a half turn, side -1, seam 1e-9 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side 1, seam 1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side 1, seam -1e-9 mm off: not tessellated: tessellating face 3: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side -1, seam 0e0 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side -1, seam 1e-11 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side -1, seam -1e-11 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side -1, seam 1e-9 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation\ncone, a half turn, side -1, seam 1e-7 mm off: not tessellated: tessellating face 0: 65 of 130 boundary edges did not survive triangulation")
+
+thread 'an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on' (58955128) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:31:111:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 85.83s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --test kernel_seam_trims`
+Sun Dec  6 04:31:28 PST 2026

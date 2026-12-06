@@ -1,0 +1,26 @@
+binary: target-h2 private copy of 798c311f, corpus drop
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/h2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.33s
+     Running tests/opens_as_main.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/3d3a7e7d7fe564f2/out/opens_as_main-3d3a7e7d7fe564f2)
+
+running 3 tests
+test sketches_authored_through_the_commands_answer_and_solve_as_on_main ... ok
+test freedoms_are_bounded_and_move_the_right_way_as_relations_come_and_go ... ok
+test every_saved_file_main_opens_opens_the_same_here ... FAILED
+
+failures:
+
+---- every_saved_file_main_opens_opens_the_same_here stdout ----
+
+thread 'every_saved_file_main_opens_opens_the_same_here' (60768780) panicked at crates/model/tests/opens_as_main.rs:531:5:
+1 lines of 537 files open differently from main and exact2's list:
+not listed: crates/model/tests/fixtures/by-hand-5/cap.solid	radius 3 2 14.99999999499995	radius 3 2 15.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    every_saved_file_main_opens_opens_the_same_here
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: test failed, to rerun pass `-p solid-model --test opens_as_main`

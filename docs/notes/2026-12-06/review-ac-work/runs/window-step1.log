@@ -1,0 +1,24 @@
+## box on branch-5cae727f (binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid, commit 5cae727f)
+# binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid commit ?
+# binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid pid 99305 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/parts/box-branch-5cae727f.solid
+VOL 23120
+STATUS Selected Part 1
+gone yes
+## cyl on branch-5cae727f (binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid, commit 5cae727f)
+# binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid commit ?
+# binary /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/solid pid 99641 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/parts/cyl-branch-5cae727f.solid
+VOL 13257.167
+STATUS Selected Part 1
+gone yes
+## box on main-bc746045 (binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid, commit bc746045)
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid commit ?
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid pid 99859 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/parts/box-main-bc746045.solid
+VOL 23119.999
+STATUS Selected Part 1
+gone yes
+## cyl on main-bc746045 (binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid, commit bc746045)
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid commit ?
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/../main-bin-bc746045/solid pid 174 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/parts/cyl-main-bc746045.solid
+VOL 13257.166
+STATUS Selected Part 1
+gone yes

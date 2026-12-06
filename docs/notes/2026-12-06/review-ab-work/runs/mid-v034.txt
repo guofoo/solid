@@ -1,0 +1,29 @@
+# binary bin-v034/solid (v034)
+v034 A-1 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+v034 A-12 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+v034 A-13 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+v034 A-2 | 1199481.637 | Hole 2|Hole 1|R1|R2 (suppressed)|R3|
+v034 A-23 | 1199481.637 | Hole 2|Hole 1|R1|R2 (suppressed)|R3 (suppressed)|
+v034 A-3 | 1199198.894 | Hole 2|Hole 1|R1|R2|R3 (suppressed)|
+v034 A-none | 1198633.407 | Hole 2|Hole 1|R1|R2|R3|
+v034 B-1 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+v034 B-12 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+v034 B-13 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+v034 B-2 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1|R2 (suppressed)|R3|
+v034 B-23 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1|R2 (suppressed)|R3 (suppressed)|
+v034 B-3 | 1199198.894 | Plane 1|Hole 2|Hole 1|R1|R2|R3 (suppressed)|
+v034 B-none | 1198633.407 | Plane 1|Hole 2|Hole 1|R1|R2|R3|
+v034 C-1 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+v034 C-12 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+v034 C-13 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+v034 C-2 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1|R2 (suppressed)|R3|
+v034 C-23 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1|R2 (suppressed)|R3 (suppressed)|
+v034 C-3 | 1199198.894 | Plane 2|Hole 2|Hole 1|R1|R2|R3 (suppressed)|
+v034 C-none | 1198633.407 | Plane 2|Hole 2|Hole 1|R1|R2|R3|
+v034 D-1 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+v034 D-12 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+v034 D-13 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+v034 D-2 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1|R2 (suppressed)|R3|
+v034 D-23 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1|R2 (suppressed)|R3 (suppressed)|
+v034 D-3 | 1199198.894 | Plane 3|Hole 2|Hole 1|R1|R2|R3 (suppressed)|
+v034 D-none | 1198633.407 | Plane 3|Hole 2|Hole 1|R1|R2|R3|

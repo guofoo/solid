@@ -1,0 +1,19 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/priv/repo/target/release/build/solid-model/95974cea8a73fc77/out/zz_ac_blind-95974cea8a73fc77
+commit: 5cae727f private copy (repair in; Blind does not read the reach)
+Sun Dec  6 03:59:04 PST 2026
+
+running 1 test
+Blind 19.99998: exact=true volume=23120.000880000 shown=23120.001 hand=23120.000880000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+Blind 19.99999: exact=true volume=23120.000440000 shown=23120.000 hand=23120.000440000 off=+3.638e-12 bound=2.5e-10 low y=Some(0.0)
+Blind 20: exact=true volume=23120.000000000 shown=23120.000 hand=23120.000000000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+Blind 20.000005: exact=true volume=23119.999780000 shown=23120.000 hand=23120.000000000 off=-2.200e-4 bound=2.5e-10 low y=Some(-5.000000001587068e-6)
+Blind 20.00001: exact=true volume=23119.999560000 shown=23120.000 hand=23120.000000000 off=-4.400e-4 bound=2.5e-10 low y=Some(-9.999999999621423e-6)
+Blind 20.00002: exact=true volume=23119.999120000 shown=23119.999 hand=23120.000000000 off=-8.800e-4 bound=2.5e-10 low y=Some(-1.9999999999242846e-5)
+Blind 20.000025: exact=true volume=23120.000000000 shown=23120.000 hand=23120.000000000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+Blind 20.00003: exact=true volume=23120.000000000 shown=23120.000 hand=23120.000000000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+Blind 20.0001: exact=true volume=23120.000000000 shown=23120.000 hand=23120.000000000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+Blind 20.001: exact=true volume=23120.000000000 shown=23120.000 hand=23120.000000000 off=+0.000e0 bound=2.5e-10 low y=Some(0.0)
+test ac_blind_near_the_far_face ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s
+
