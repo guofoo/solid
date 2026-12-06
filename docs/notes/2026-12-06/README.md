@@ -421,3 +421,36 @@ are clean.
 - **Worktrees free:** `audit` (AD's, done), `reviewA` (`step2`, merged), `v016` (at the
   tag). `gate` is at `5fd43c5a`.
 - **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.
+
+## State at 12:39: `sketch9` in its second read; `step3` in its third round (N-141); N-139, N-140; briefs drafted
+
+- **`sketch9`**: round 2 came back Yes with one thing left that could not merge (a cue
+  that said "horizontal" before a click that landed off the axis). **Decision N-140**
+  (the cue says what the next act would make); round 3 came back Yes at `e6ddb809`
+  (`sketch9-handback-2.md`, `sketch9-round3.md`, `sketch9-handback-3.md`): 952 app tests
+  and the 25 sketch demos, by the engineer. **Reviewer AF reads rounds 2 and 3 together**
+  (`review-af-brief-2.md`), in the place the engineer left.
+- **`step3`**: round 2 came back No on one kernel test (`step3-handback-2.md`): with only
+  the fit refined, the gate that says "no room" cannot solve on the corner's seam and
+  the refusal changes its kind. I read both kernel commits (N-085). **Decision N-141**:
+  every caller is held to the kernel's tolerance but that one seam; the gate's weakness
+  is kept as fault 7; a stray `vendor/csg_brep/Cargo.lock` comes out; three lines of the
+  volumes table are recorded again in a commit of their own. Round 3 with the same
+  engineer (a fourth would go to a fresh one), about two and a half hours.
+- **`status1`** got an addition (**decision N-139**: a notice is said when the edit
+  changed what it says), kept at the end of `status1-brief.md`.
+- **Drafted for what comes next:** `smalls1-brief.md` (six small ones of by-hand 11; no
+  place yet), `review-ag-brief.md` (for `refgone`'s hand-back; `@HEAD@` and `@CLAIMS@` to
+  fill; worktree `audit`, scratch `reviewAG`).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions; since 08:30) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refgone`, the repair (N-135; since 09:06) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| review AF, second read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `e6ddb809` |
+
+- `sketch9`'s engineer (`a6154529684dc7a35`, `.worktrees/tester`) is idle until AF
+  reports. Decisions run to N-141.
