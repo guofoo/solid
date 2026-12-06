@@ -811,6 +811,6 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - **Next on the tag's path**: reviewer R's verdict on `ff15c1f4`; if Clean, the
   merge of `holes6` and its merged-tree check; then `delete4`'s engineer merges
   `main` (four files) and is reviewed; then the release check.
-- Places at 19:35, five of five, all Claude: reviewer R; reviewer Y; review Z;
+- Places at 19:35, four of five, all Claude: reviewer R; reviewer Y; review Z;
   `exact2`'s follow-up; one free until the next merged-tree check (`delete4` cannot
   use it before `holes6` is on `main`).
