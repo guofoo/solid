@@ -282,6 +282,9 @@ impl ReferenceSketch {
             }
         })?;
         g.apply_solution(&solved);
+        // The pose that follows the part is the pose the body is built from and a repick stores:
+        // settled, as opening settles (N-119; G1). One settle a build, never a drag's tick.
+        g.settle_to_store(&[]);
         for (id, p) in &g.points {
             if pinned
                 .get(id)

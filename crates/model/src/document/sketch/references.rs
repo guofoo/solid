@@ -568,8 +568,6 @@ impl Document {
         };
         sketch.points = solved.points;
         sketch.curves = solved.curves;
-        // A repair that is taken stores its pose: settled, as an edit's is (N-119).
-        sketch.settle(&[]);
         self.change(id, |item| *item = candidate);
         self.sketch_ids.insert(id, ids);
         Ok(recipe.curves[slot].2.description.clone())
