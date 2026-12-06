@@ -632,3 +632,128 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   worktree set and its note on neighbouring work brought up to date). It does not hold
   the tag of v0.34.1: what is not reviewed clean when `holes6` and `fillet2` have
   merged goes to the next point release.
+
+## State at 15:20: `trim2`'s fourth round handed back "Yes" and is with a reviewer who wrote none of it
+
+- **`trim2`, the fresh engineer's hand-back at 15:18: "Can this be merged: Yes"**, head
+  `2511f9cd` (`trim2-handback-4.md`, with the architect's reading). A Tangent at a
+  point gives its own point-on equations (30 pairings regular; 447 cells, 420 saved
+  true and 27 refused with the old bytes); the hook, the conversion and the reader's
+  repair pass are gone; Trim hands nothing on and welds nothing (the invariant over
+  611 trims); the point under the pointer is the thing clicked; Trim and Tangent in a
+  generated exit table of 240 cells; the last review's seven findings each answered;
+  537 files and 288 cells as `main` opens them; the lever's four figures asserted.
+  Left: 86 exit cells of other tools, not repaired, to be confirmed as `main`'s own.
+- **Review Y started at 15:20** (a new Claude reviewer, `a1200f5a02a499d6f`,
+  `.worktrees/reviewB` at `2511f9cd`, `review-y-brief.md`, scratch `reviewY`): the
+  seven findings, files against `main`, every route to a Tangent across a gap, whether
+  each refusal is honest, the relations before and after a trim by id. Its verdict
+  decides whether Trim's repair is in v0.34.1 (N-118).
+- `trim2` merges into `main` without conflict today; it meets `exact2` in
+  `crates/engine/src/sketch/solver.rs`, which is `exact2`'s to resolve.
+- Places at 15:20, five of five, all Claude: `holes6`; `exact2`; reviewer U on
+  `fillet2`; `delete4`; reviewer Y on `trim2`.
+
+## State at 16:38: `fillet2` reviewed Clean and in its merge check; Trim's repair leaves v0.34.1 (N-121); the STEP read-back in diagnosis
+
+- **`fillet2`: reviewer U's replay is Clean** at `19eaec7f` (`review-u-replay.md`,
+  probes and parts in `review-u-replay-work/`). Every figure in a refusal is the
+  body's; R1 to R4 at boss 18 on their hand figures; the repairs taken out fail (A 56
+  of 168 cells, B 32 of 48, C 10 of 96, the recipe 34 of 34 cells). **The merge is
+  staged in the main checkout and its check runs since 16:00** (the scratchpad's
+  `merge-check-fillet2.out`; commit only if every target built, no test failed, 34
+  demos and 39 volumes). One new fault that does not hold it: a refusal ends with the
+  kernel's raw status ("(Fillet Corner Error: Corner Edge Computation Failure)"):
+  `fillet2-followup-brief.md`, for its engineer (`a5f1a3498ab2835c4`) when a place is
+  free, to merge with the next batch. Two that `main` has too: the small boss drops
+  out when the large boss is resized to 17.125 ("Extrude 1 edge (Arc 2 / top) is
+  gone", not traced); and the next item.
+- **A STEP file that may not read back** (review U's finding 7, suspected): the
+  enclosure's export read back at 77,973.774 mm3 against 78,875.077. The changelog
+  says each exported solid is read back first. **Diagnosis `stepback` started at
+  16:40** (Claude `a93caaf24de44c56e`, read-only, `.worktrees/v016` detached at
+  `main`, `stepback-brief.md`). To be known before the tag.
+- **`trim2`: review Y holds it** (`review-y-trim2.md`, `review-y-work/`; 15:20 to
+  16:37). The seven old findings gone; 517 of 517 documents as `main` opens them. Two
+  of the class, both the branch's own: a Trim of an unrelated line rewrites a Tangent
+  at a point the person made elsewhere as a plain Tangent and says every relation
+  stays; a Trim where three lines cross ties the new end to all three (16 freedoms to
+  13). **Decision N-121: Trim's repair is not in v0.34.1**, as N-118 said before the
+  round; the branch waits at `2511f9cd` for the next batch (the same engineer,
+  `a302d57f0d12bcbd3`; file version 45; it takes `exact2`'s side in then).
+- Still at work: `holes6`'s takeover (`a4704c2168d6ec189`, with `cpaxis` to take in),
+  `exact2` (`aab6fa6ab45807002`), `delete4` (`a158272749f52f249`).
+- Places at 16:38, five of five, all Claude: the architect's check of `fillet2`;
+  `holes6`; `exact2`; `delete4`; `stepback`.
+- The tag of v0.34.1 now waits for: `fillet2`'s merge and its follow-up; `holes6`
+  (hand-back, reviewer R's read, merge); what `stepback` finds; then the release
+  check alone, a whole-tree review and the tenth by-hand session. `exact2` and
+  `delete4` are in it only if reviewed clean by then.
+- **`stepback` came back at 16:59: the 901 mm3 is the reviewer's probe**, not the
+  writer or the reader (`stepback-report.md`, `stepback-probes/`): the probe built the
+  last row of the tree, a Cut put in mid-history, where the enclosure's body is its
+  Chamfer; an independent reading of the file gives 77,973.774293, 73 faces, every
+  area equal. All 22 files (23 solids) of the gate, the samples and the exchange
+  samples read back at the digits the window writes (the largest gap 0.000129 mm3).
+  **It does not hold the tag.** For the next batch: no test sends every gate part
+  through export and read-back, and the export's read-back check compares no volume
+  (`StepFile::add`, `crates/engine/src/exact/step.rs`); a lever whose Fillet had
+  failed exports nothing and the message blames the Fillet where the read-back of the
+  part without it failed; and the reader cannot triangulate a flat ring face whose
+  coordinates carry about 1e-9 mm of noise (a kernel or importer fault, N-109).
+- **`fillet2`'s follow-up sent at 16:59** to its engineer (`fillet2-followup-brief.md`).
+- Places at 16:59, five of five: the architect's check of `fillet2`; `holes6`;
+  `exact2`; `delete4`; `fillet2`'s follow-up.
+
+## State at 17:25: `fillet2` merged; `exact2` handed back "Yes" and is with review Z; the notes are not rewritten (N-122)
+
+- **`fillet2` is on `main`: `5cf94c13`**, after the merged-tree check (15:59 to 17:25):
+  every target built; 2,119 tests passed, 0 failed, 13 ignored; demos 34 passed, 0
+  did not, nothing left running; volumes 39 bodies compared, 0 not compared, all as
+  recorded. A frozen build of that tree is in the scratchpad under `main-bin-5cf94c13/`.
+  Its follow-up (the kernel's raw status at the end of a refusal) is with its
+  engineer since 17:00.
+- **`exact2` handed back at 17:17: "Can this be merged: Yes"**, head `5d48141f`
+  (`exact2-handback.md`, with the architect's reading): 88 of 88 lever cells, the
+  worst 4.8e-4 mm3 off; coincident points, equal circles and typed circles stored as
+  one number everywhere; 201 of 285 sketches exact; four sentences changed; ruling 6
+  not done. **Review Z started at 17:19** (a new Claude reviewer, `ac89de48a37c80db8`,
+  `.worktrees/reviewB` at `5d48141f`, `review-z-brief.md`, scratch `reviewZ`).
+- **Decision N-122**: the branch had rewritten 126 parts, 99 of them under
+  `docs/notes/`; the notes are a record and go back as they were, and an old file is
+  held to the old-file rule (numbers move by less than 1e-6 mm, nothing else).
+  `exact2-followup-brief.md`, with the merge of `main` and `fillet2`'s lever cells
+  taken to 0.001: sent to its engineer at 17:25.
+- Decisions N-121 (Trim's repair leaves v0.34.1) and N-122 are recorded.
+- Places at 17:25, five of five, all Claude: `holes6`; `delete4`; `fillet2`'s
+  follow-up; review Z; `exact2`'s follow-up.
+
+## State at 17:27: `delete4` handed back "Yes" and waits for `holes6`; `trim2`'s fifth round started for the next batch
+
+- **`delete4` handed back at 17:25: "Can this be merged: Yes"**, head `1fbebf02`
+  (`delete4-handback.md`, with the architect's reading). The bushing's Fillet goes
+  without a question (48974.71); the plate's "only" and its lost curves (35280,
+  34940.708); the Loft's receipt names its part; 319 cells, "only" withheld in 76.
+  **It does not merge as it stands**: `crates/engine/src/exact.rs` conflicts with
+  `fillet2` on `main`, and it meets `holes6` in `app/src/combine/tree.rs`,
+  `refresh.rs` and `replies.rs`. Its review waits until `holes6` is on `main` and
+  its engineer (`a158272749f52f249`, `.worktrees/v018`) has taken `main` in. It does
+  not hold the tag.
+- **`trim2`, fifth round, started at 17:27** with the fourth round's engineer
+  (`a302d57f0d12bcbd3`, `.worktrees/fixhist`, `trim2-round5-brief.md`): a Trim writes
+  and rewrites only what its cut made; one new end, one tie; the invariant gains the
+  field-for-field comparison and the freedoms; file version 45. The next batch's, not
+  v0.34.1's (N-121).
+- `holes6` is at `2986d65f` with `cpaxis` and `main` merged in, not yet handed back.
+- Places at 17:27, five of five, all Claude: `holes6`; `fillet2`'s follow-up; review Z
+  of `exact2`; `exact2`'s follow-up; `trim2`'s fifth round.
+- Waiting for a place, in order: reviewer R's read of `holes6` (the tag's path:
+  `trim2`'s round gives way if need be); reviewer U's re-read of `fillet2`'s
+  follow-up; `delete4`'s merge of `main` and its review; `edges2`, `finalexact`; the
+  words piece; the STEP read-back test; the engine's followers of `kernel1`.
+- **`fillet2`'s follow-up handed back at 17:33: "Yes"**, head `6f0e1412`
+  (`fillet2-followup-handback.md`): one function cuts the kernel's status from a
+  refusal and keeps the facade's own parenthesis; 304 cells, 286 fail with it out;
+  five real refusals. **With reviewer U for a short re-read since 17:32**
+  (`a0890269eb4a6412d`, `.worktrees/reviewA` at `6f0e1412`). Places: `holes6`;
+  review Z of `exact2`; `exact2`'s follow-up; `trim2`'s fifth round; reviewer U.

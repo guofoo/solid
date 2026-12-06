@@ -71,24 +71,6 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
     remembered_entry(faces,p,n).map(|(_,hit)|hit)
 }
 
-pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
-    let back = outward.map(|v| -v);
-    let faces = mesh.triangles.iter().enumerate().filter(|(i, _)| {
-        let n = mesh.triangle_normal(*i);
-        let a = mesh.triangle_vertices(*i).0;
-        let normal = [n.x, n.y, n.z];
-        dot(normal, back) > 1e-7 && dot(normal, sub([a.x, a.y, a.z], point)) > 1e-8
-    }).map(|(_, t)| ((), t.map(|i| {
-        let p = mesh.vertices[i as usize]; [p.x,p.y,p.z]
-    })));
-    let (_, exit) = entry_on_faces(faces, point, back)
-        .ok_or_else(|| BuildError::new("The support thickness could not be verified."))?;
-    if dot(sub(exit.point, point), back) < 2. * size - 1e-8 {
-        return Err(BuildError::new("The finish reaches through its support."));
-    }
-    Ok(())
-}
-
 impl crate::Solid {
     pub(crate) fn is_hole_row(&self) -> bool {
         let mut solid = self;
@@ -205,21 +187,18 @@ fn fit(
 ) -> Result<(), BuildError> {
     let c = &chains[i];
     let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
-    for ((a, b), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
+    for ((start, end), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
         if stop() {
             return Err(BuildError::new("Build cancelled."));
         }
-        let Some(e) = unit(sub(b, a)) else { continue };
-        let mid = std::array::from_fn(|k| (a[k] + b[k]) * 0.5);
+        let Some(e) = unit(sub(end, start)) else { continue };
+        let mid = std::array::from_fn(|k| (start[k] + end[k]) * 0.5);
         for ray in [cross([n1.x, n1.y, n1.z], e), cross(e, [n2.x, n2.y, n2.z])] {
             if let cad::EdgeShape::Circle { center, radius, .. } = &c.shape {
                 let inward = sub([center.x, center.y, center.z], mid);
                 // The fitted circle and the computed setback can round in opposite directions.
                 if dot(inward, ray) > 0.99 * radius && setback >= radius * (1. - 1e-9) {
-                    let what = if round { "fillet" } else { "chamfer" };
-                    return Err(BuildError::new(format!(
-                        "A {size} mm {what} reaches across the centre of this {radius:.3} mm radius rim."
-                    )));
+                    return Err(crate::finish_refusal::refusal(round, size, None, None));
                 }
             }
             for (j, other) in chains.iter().enumerate().filter(|(j, _)| *j != i) {
@@ -227,8 +206,7 @@ fn fit(
                     let Some(h) = ray_hits_segment(mid, ray, a, b) else { continue };
                     let limit = if chosen[j] { h / 2. } else { h };
                     if setback >= limit - 1e-9 {
-                        let what = if round { "fillet" } else { "chamfer" };
-                        return Err(BuildError::new(format!("A {size} mm {what} does not fit. The distance to the next edge across the face is {h:.3} mm.")));
+                        return Err(crate::finish_refusal::refusal(round, size, None, None));
                     }
                 }
             }
@@ -269,7 +247,7 @@ fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) ->
     let size = std::array::from_fn(|k| hi[k] - lo[k]);
     let narrowest = size.into_iter().fold(f64::INFINITY, f64::min);
     if 2. * r >= narrowest - 1e-9 {
-        return Err(BuildError::new(format!("A {r} mm fillet does not fit across the box's {narrowest:.3} mm face.")));
+        return Err(crate::finish_refusal::refusal(true, r, None, None));
     }
     let at = (axes[0] * (hi[0] + lo[0]) + axes[1] * (hi[1] + lo[1]) + axes[2] * (hi[2] + lo[2])) * 0.5;
     let frame = [[x.x, y.x, axes[2].x, at.x], [x.y, y.y, axes[2].y, at.y], [x.z, y.z, axes[2].z, at.z]];
@@ -312,8 +290,7 @@ pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, 
     for axis in 0..3 {
         let tolerance = 1e-8 * (hi[axis] - lo[axis]).max(1.);
         if new_lo[axis] < lo[axis] - tolerance || new_hi[axis] > hi[axis] + tolerance {
-            let what = if round { "fillet" } else { "chamfer" };
-            return Err(BuildError::new(format!("A {size} mm {what} does not fit here")));
+            return Err(crate::finish_refusal::refusal(round, size, None, None));
         }
     }
     Ok(())
@@ -332,7 +309,7 @@ pub(super) fn blend(
     let bb = mesh.bounding_box();
     let diagonal = (bb.max - bb.min).length();
     if size > diagonal {
-        return Err(BuildError::new(format!("A {size} mm {what} exceeds the body's {diagonal:.3} mm diagonal.")));
+        return Err(crate::finish_refusal::refusal(round, size, None, None));
     }
     let chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
     if chains.is_empty() {
@@ -387,12 +364,7 @@ pub(super) fn blend(
         } else {
             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
         }
-        .map_err(|_| {
-            BuildError::new(format!(
-                "A {size} mm {what} could not follow the picked {:.3} mm edge. Try a smaller size.",
-                c.length()
-            ))
-        })?;
+        .map_err(|_| crate::finish_refusal::refusal(round, size, None, None))?;
         if round {
             // A round can leave isolated planar facets after the tools intersect.
             tool.tags = vec![crate::topology::ROUND; tool.triangles.len()];

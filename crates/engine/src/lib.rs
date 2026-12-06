@@ -49,6 +49,7 @@ mod legacy_picks;
 pub use legacy_picks::LegacyPicks;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
+mod finish_refusal;
 mod footprint;
 mod mesh_engine;
 mod mesh_boolean;
@@ -423,6 +424,7 @@ struct ErrorFeature {
 #[derive(Clone, Debug, PartialEq)]
 enum BuildErrorKind {
     General,
+    MeshFinish,
     InvalidFeature(FeatureRefusal),
     MissingPick,
     Cancelled,

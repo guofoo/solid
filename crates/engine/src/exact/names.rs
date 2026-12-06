@@ -497,3 +497,54 @@ impl EndFaces {
         Some(name)
     }
 }
+
+/// The two faces of a flush wall can share a generator. That identifies the
+/// junction, but a seam may divide it into members. The extra face at each end
+/// distinguishes them. Use vertex incidence: the evaluated endpoints of a
+/// trimmed curve and its tangent neighbour can round to different coordinates.
+pub(super) fn qualify_shared_edges(
+    worker: &makepad_csg_brep_model::engine::Engine,
+    steps: &[g::BrepStep], stop: &dyn Fn() -> bool,
+    mesh: &mut crate::Mesh, members: &HashMap<usize, usize>,
+    edges: &[BrepEntity], multiplicity: &HashMap<Vec<SurfaceName>, usize>,
+) -> Result<(), crate::BuildError> {
+    let pending: Vec<_> = members.iter().filter_map(|(&member, &index)| {
+        let part = &mesh.part_edges[index];
+        let e = &edges[member];
+        (multiplicity[&part.name.faces] > 1 && part.name.ends.is_empty() && e.points.first() != e.points.last())
+            .then_some((member, index, e.at))
+    }).collect();
+    if pending.is_empty() { return Ok(()); }
+
+    // query::edges lists the copy in the same order as display_properties. The
+    // indices only join these two reads of this one body. Persist only face names.
+    let qualified = worker.read_body_cancellable(steps.to_vec(), Some(stop), move |k, b| {
+        use makepad_csg_brep::topology::{brep, vertex};
+        let face_indices: HashMap<_, _> = brep::p1::faces(b, None)?.into_iter().zip(0..).collect();
+        let listed = makepad_csg_brep_model::query::edges(k, b)?;
+        let mut result = Vec::new();
+        for &(member, index, at) in &pending {
+            let Some(edge) = listed.get(member).filter(|e| e.mid == at) else { continue };
+            let [a, z] = b.edge(edge.id)?.vertices;
+            if a == z { continue; }
+            let faces = |v| -> Result<Vec<usize>, makepad_csg_brep_model::BrepError> {
+                Ok(vertex::faces(b, v)?.iter().map(|f| face_indices[f]).collect())
+            };
+            result.push((index, [faces(a)?, faces(z)?]));
+        }
+        Ok(result)
+    })?;
+    for (index, corners) in qualified {
+        let name = &mut mesh.part_edges[index].name;
+        for faces in corners {
+            let mut other: Vec<_> = faces.iter().filter_map(|&i| mesh.face_names[i].as_ref())
+                .flat_map(|n| &n.faces).filter(|f| !name.faces.contains(f)).cloned().collect();
+            other.sort();
+            other.dedup();
+            name.ends.push(other);
+        }
+        name.ends.sort();
+        name.split_junction = name.ends.iter().any(|end| !end.is_empty());
+    }
+    Ok(())
+}

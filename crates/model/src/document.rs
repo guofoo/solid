@@ -750,7 +750,10 @@ impl Document {
         if item.reference_plane().is_some() || self.sketch_has_support(item.id) {
             self.drawing_plane_in_history(item.id, omitted)
         } else {
+            // A failed nested Fillet or Chamfer names the same limiting face as the root
+            // build (fillet2).
             let need_names = self.is_hole_repeater(item.id)
+                || matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. })
                 || self.parent_of(item.id).and_then(|id| self.item(id))
                     .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
             self.history_recipe(item.id, need_names, omitted)
@@ -916,7 +919,9 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
-                if omitted.is_none_or(HashSet::is_empty) { tag.legacy = self.legacy_picks.get(&item.id).cloned(); }
+                // An observer of the file's picks rides only in the display's recipe. The plain
+                // recipe of a file reopened is the recipe it was saved with.
+                if request_tags && omitted.is_none_or(HashSet::is_empty) { tag.legacy = self.legacy_picks.get(&item.id).cloned(); }
                 if !matches!(item.kind, Kind::Combine { .. } | Kind::Hole { radial: Some(_), .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }

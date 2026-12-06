@@ -538,6 +538,7 @@ pub(super) fn lower(
             let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
             let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
+            let mut selected_edges = Vec::new();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
                 let picked = worker.finish_edges(input_steps.clone(), stop)?;
@@ -561,14 +562,7 @@ pub(super) fn lower(
                     if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
                         return Err(explain("the finish is too large for this rim. Try a smaller size"));
                     }
-                    if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
-                        // Keep the existing diameter clearance at a re-entrant circular root.
-                        for id in chain.incident.iter().flatten() {
-                            if let Some(normal) = picked.planes.get(id).copied() {
-                                crate::finish::root_clearance(&input, chain.info.middle, normal, size)?;
-                            }
-                        }
-                    }
+                    selected_edges.extend_from_slice(&chain.ids);
                     length += chain.info.length;
                     if !edges.is_empty() {
                         filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
@@ -590,7 +584,18 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
+            let result = match worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop)) {
+                Err(error) if error.kind == makepad_csg_brep_model::guard::DiagnosticKind::Finish => {
+                    let round = matches!(solid, Solid::Fillet { .. });
+                    let width = match super::finish_width::shortage(worker, input_steps, stop, &selected_edges, origins, size, round) {
+                        Ok(width) => width,
+                        Err(error) if stop() || error.kind == crate::BuildErrorKind::Cancelled => return Err(error),
+                        Err(_) => None,
+                    };
+                    return Err(crate::finish_refusal::refusal(round, size, width, Some(&error.message)));
+                }
+                answer => answer?,
+            };
             crate::finish::check_blend_bounds(
                 &input,
                 &result,

@@ -467,6 +467,31 @@ check and one more hour of the reviewer.
   asks the designer to move the sketch point, including at the seed position of a
   pattern. A circular copy whose angle rounds to 0° or 360° is named by number.
 
+**Fillet and Chamfer at a boss, ledge or pocket**
+
+- Picking either half of a boss junction remembers the web side where it ends. The pick
+  follows changes to boss diameter, centre distance and web thickness. Finishing an edit
+  to the edge set also names the surviving picks on the exact input.
+- If the web grows before the boss, the original point can still locate the junction while
+  its faces change. Documents with the new split-junction names use file version 44.
+  An edit after the original exact build also upgrades those names in files saved by
+  the earlier review build. Undo restores their original bytes.
+- A failed fillet or chamfer reports a shortage measured across the adjoining exact face.
+  On the lever the wall of Extrude 3 is 1 mm high and an R3 fillet needs 3 mm. Where the
+  measured faces have room, the row gives the kernel’s reason. A 6 mm foot fillet or
+  chamfer on a 10 mm plate now builds when it fits above the plate.
+- The width or height in that sentence is the kernel facade's one measure of a face's
+  width, the least distance between the two edges' own curves (`query::face_width_beside`,
+  N-117): the same figure, to 1e-9 mm, for a boss open or closed at its foot, with a
+  rounded or chamfered rim, conical, square, and for a pocket.
+- With kernel2, the R3 fillet at the foot of the lever's large boss builds at every boss
+  radius from 15 to 18 mm (100 mm between centres, 8 mm web). Its volume is held against
+  the hand figure to 0.01 mm3; the worst, at radius 17.03, is 6.7e-3 under, from the boss
+  handed to the kernel 4e-11 mm off the web end's centre (`exact2`, N-119, takes it to 0.001).
+- Opening a file no longer changes the plain recipe of a fillet or chamfer that holds a
+  named pick: the observer of the file's picks rides only in the display's recipe. A
+  version-27 patterned cut with an end-qualified pick compared unequal after reopening.
+
 **Tool picks and selection**
 
 - Blue marks the rows you selected. Amber marks what the open tool has picked. Leaving a tool keeps your selection, and Delete acts on the blue rows. Selecting several rows lists their names in the status.
@@ -544,6 +569,18 @@ designer's lever)
   did not fit (`vendor/csg_brep_model/tests/face_width.rs`, 42 cells).
 
 **Known problems**
+
+- Where a curved face or spline trim has no verified straight normal section (a boss on a
+  sloping face, whose foot is an ellipse), the refusal gives no measured width.
+- With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
+  and more towards the small end, the kernel can refuse the foot fillet with a bare
+  "upstream status 1007", which has no words of its own yet. By reading the engine (not
+  seen by hand), the window can show it in the Fillet or Chamfer row's message and in the
+  status when that row is refused. The
+  designer's sketch leaves 8e-11 mm along the web, which builds.
+- Unedited version-41 files from the first fillet review retain their original bytes.
+  The old reader can report two lost edges on those files. For these review files,
+  let the exact build finish before editing so the saved edit includes the version-44 names.
 
 - A menu command that ends an open tool does not say that the tool was cancelled: Sketch on
   Face, Hole, Shell and Plane from a face's menu, and Edit Edges from a row's menu, end the

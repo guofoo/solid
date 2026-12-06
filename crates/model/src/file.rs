@@ -233,7 +233,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = EXACT_CYLINDER_END_SINCE;
+pub(crate) const VERSION: u64 = SPLIT_JUNCTION_SINCE;
+const SPLIT_JUNCTION_SINCE: u64 = 44;
 const EXACT_CYLINDER_END_SINCE: u64 = 42;
 const PLANE_PROJECTIONS_SINCE: u64 = 41;
 const FIXED_STOCK_SINCE: u64 = 40;
@@ -314,7 +315,8 @@ impl Document {
         let round_edge_dimensions = self.sketches().filter_map(Item::sketch)
             .any(|s| s.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::DistanceToRound(..))));
         let plane_projections = self.sketches().filter_map(Item::sketch).any(|s| !s.projected_sources.is_empty());
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { radial: Some(p), .. } if p.exact_end)) { EXACT_CYLINDER_END_SINCE }
+        let version = if self.items().iter().flat_map(|i| i.pick_names.iter().flatten()).any(|n| n.split_junction) { SPLIT_JUNCTION_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Hole { radial: Some(p), .. } if p.exact_end)) { EXACT_CYLINDER_END_SINCE }
             else if plane_projections { PLANE_PROJECTIONS_SINCE }
             else if self.items().iter().any(|i| i.sketch().is_some_and(|s| s.fixed_stock.is_some())
             || i.pick_names.iter().flatten().any(|n| n.piece_beside.is_some())) { FIXED_STOCK_SINCE }
@@ -673,6 +675,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         return Err("This is not a Solid document.".to_string());
     }
     let version = match root.get("version").and_then(Value::as_u64) {
+        Some(43) => return Err("This version of Solid does not read file version 43. Update Solid to open it.".into()),
         Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
         Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
