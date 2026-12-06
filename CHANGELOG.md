@@ -749,6 +749,17 @@ whole; decisions N-127, N-129, N-131)
 **Known problems**
 
 - **Found before the tag and not repaired in it** (each leads the next point release):
+  - *A sketch calls an edge of the part "gone" that is on the screen* (the tenth by-hand
+    session's worst finding). On a link whose bosses and window take their centres from
+    the web's rims: in the web's sketch, delete one tangent line and draw it again with
+    its Tangents (the same outline, the same area): on Finish the two bosses' sketches
+    and the window's fail, "Extrude 1 edge (Arc 1 / top) is gone", and eleven rows fail
+    or wait behind them, though the arcs were not touched. "Delete Union 1 only" on the
+    same part: the window's sketch fails with the same words while the rim is there, and
+    the bar had named only Hole 1 and Chamfer 1 as what would fail; Replace Reference
+    onto the rim repairs it. A web's end made larger than its boss does the same until
+    the boss is made to match. Undo brings everything back each time. Whether v0.34 does
+    the same is not yet known; its cause is looked for first in the next point release.
   - *A Blind cut typed to within 0.00002 mm past the far face keeps its walls to that depth*
     (kernel fault 6, kept in `vendor/csg_brep_model/tests/kernel_faults.rs`): on the
     designer's 40 x 20 x 30 box, a slot Blind 20.00002 deep reads 23119.99912 for 23120
@@ -793,6 +804,36 @@ whole; decisions N-127, N-129, N-131)
   - *After a Delete, an Undo or a Redo, a build's notice that was already true is said
     again after the receipt* ("Removed Fillet 1. Cut 1: The cut removes no material"), and
     can read as the consequence of what was just done.
+  - *A Circular Pattern's axis cannot be a round face or a rim that a later feature has
+    split.* On a bushing whose bore a groove cuts, clicking the bore answers "Pattern: the
+    side of Revolve 1 along Line 8, the piece beside the side of Revolve 2 along Line 4
+    has split. Choose X, Y or Z in Axis, or recreate the pattern with another pick",
+    though no pattern was made and there is no Axis field to choose in; a flange's rim
+    answers "... is gone". A face or rim that nothing has split works, and so do X, Y, Z.
+  - *Mirror takes one feature.* With a Hole and its Linear Pattern both selected it
+    answers "For Mirror, select a part of its own", which does not say why, and its Plane
+    field has no list (type Front, Top or Right). Mirror the pattern's row alone.
+  - *Fillet pressed with a part selected is refused at the 2 mm it offers, and the tool
+    ends*, where 2 mm does not fit every edge: the radius cannot be lowered there. Press
+    Fillet with nothing selected, type the radius, then pick the part.
+  - *An Extrude or a Revolve from a sketch on a base plane makes a part of its own, also
+    where it stands on a part*; Union joins them (select the part, Shift-click the new
+    one). A sketch on a face joins its part by itself. So since v0.15; it is the first
+    thing a SolidWorks user trips on here, and the next new command (decision N-133).
+  - *Two designers' parts cannot be exported to STEP*: the link, and the lever with its
+    boss changed, each with a fillet at the foot of a boss that the web's sides cut off.
+    The export's own read-back refuses them ("... face #1346: a boundary edge lies off
+    its surface. Nothing of it was written"), and the words name the part's last feature
+    ("Left out Chamfer 1") though the whole part is left out. The kernel fits that edge
+    0.000024 mm off the fillet, in a file that states 0.00001.
+  - *A keyhole whose slot's lines run on into the circle takes four clicks of Trim, not
+    two*: the two overhangs are pieces of their own. The outline and its area come out
+    right.
+  - *Small, from the same session:* Sketch on Face does not work command first (press it
+    again after the face); a Chamfer's panel counts 5 edges where the chain it takes has
+    8; Edit Sketch says "Fully constrained" of a sketch whose curves are lost; a Mirror's
+    "left out" sentences are said again in every later status; with one freedom left
+    along an axis, a drag's words say "Arc 1 can still turn about its centre".
 - **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
   a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
   on relations) between them, the outline stays open at that place and Extrude refuses the
