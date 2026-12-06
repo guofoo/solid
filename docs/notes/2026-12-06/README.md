@@ -168,3 +168,20 @@ and by-hand 10, the integration and the release check's output are in that folde
   report `S/reviewZ/review-z2-exact2a.md`). For v0.34.2.
 - **Places:** five, all reviews: AB (`seedoff`), AC (`through1`), AD (`refreshflake`),
   AE (`step2`), Z (`exact2a`). No engineer is at work; nothing new starts (N-101).
+
+## State at 04:49: two reviews back (AC, AD); N-130
+
+- **`through1`**: review AC clean (`review-ac-through1.md`), but `opens_as_main` is red
+  on `5cae727f` (found by me: two fixtures under a folder `trim2`'s record covers). Back
+  with its engineer since 04:44 for one short round; then reviewer AC reads the delta.
+- **`refreshflake`**: review AD (`review-ad-refreshflake.md`): the repairs hold; a
+  two-part fault that `main` has. Merges as it is with the tag (N-130). Its follow-up
+  `refreshflake2` (`refreshflake2-brief.md`, `.worktrees/v018`, the same engineer) is
+  for v0.34.2.
+- **Still out:** review AB (`seedoff`), review AE (`step2`), review Z2 (`exact2a`).
+- **Places:** five (AB, AE, Z; the engineers of `through1` and `refreshflake2`).
+- **AGENTS.md** says now what "the tests of what it touched" means (N-130).
+- **Plan for the merge:** when AB is clean and `through1`'s delta is read: merge
+  `refreshflake`, `seedoff`, `through1` (the one conflict: two `mod` lines, both kept),
+  the changelog's entries for the two that have none, one merged-tree check. If
+  `through1` is not back by about 06:15, the check starts on the other two.
