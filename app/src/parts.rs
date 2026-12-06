@@ -75,7 +75,7 @@ impl State {
     /// Chamfer (the edge under the pointer is named before the click).
     pub(super) fn pick_tool_active(&self) -> bool {
         self.part_picking() && self.editor.is_none()
-            && (self.end_face_target().is_some() || self.feature_pick.is_some() || self.mirror_waiting() || self.plane_waiting() || self.edge_hole.is_some()
+            && (self.end_face_target().is_some() || self.feature_pick.is_some() || self.pattern_waiting() || self.plane_waiting() || self.edge_hole.is_some()
                 || self.section_face_pending() || self.edge_edit.as_ref().is_some_and(|e| !e.submitted))
     }
 
@@ -230,6 +230,8 @@ impl App {
             self.pick_edge_hole(cx,hit);
         } else if self.s.section_face_pending() {
             self.choose_section_face(cx, Some((hit.body,hit.part)));
+        } else if self.s.circular_waiting() {
+            self.circular_pick(cx, hit);
         } else if self.s.mirror_waiting() {
             self.mirror_face(cx, hit);
         } else if self.s.plane_waiting() {

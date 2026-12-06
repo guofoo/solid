@@ -3,6 +3,7 @@ mod acceptance;
 mod finish_width;
 mod cylinder_ends;
 mod chains;
+mod pattern_axes;
 mod drill;
 mod names;
 mod recipe;
@@ -351,6 +352,9 @@ impl Exact {
         let mut ids = HashMap::new();
         if extrusion_next_faces {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
+        }
+        if !named_faces.is_empty() {
+            mesh.surface_axes = pattern_axes::read(worker, &steps, &properties.faces, &properties.cylinders, stop)?;
         }
         mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
         for face in properties.faces {

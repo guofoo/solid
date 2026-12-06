@@ -25,7 +25,7 @@ impl State {
     }
 
     fn waiting_for_picks(&self) -> bool {
-        self.feature_pick.is_some() || self.plane_waiting() || self.mirror_waiting() || self.revolve_waiting()
+        self.feature_pick.is_some() || self.plane_waiting() || self.pattern_waiting() || self.revolve_waiting()
             || self.edge_edit.is_some() || self.repairing() && self.sketch_pick_target.is_some()
             || self.edge_hole.is_some() || self.end_face_target().is_some()
     }
@@ -55,7 +55,7 @@ impl App {
 
     pub(crate) fn cancel_question(&mut self, cx: &mut Cx, event: &Event) -> bool {
         if self.s.feature_pick.is_some() || !(self.s.revolve_waiting() || self.s.end_face_target().is_some()
-            || self.s.mirror_waiting() || self.s.sketch_pick_target.is_some()) { return false; }
+            || self.s.pattern_waiting() || self.s.sketch_pick_target.is_some()) { return false; }
         self.dismiss_tree_menu(cx, event);
         self.end_visit(cx)
     }
@@ -64,7 +64,7 @@ impl App {
         let repair = self.s.repairing();
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
-        self.cancel_mirror_pick(cx);
+        self.cancel_pattern_pick(cx);
         self.s.revolve_ask = None;
         self.s.edge_hole = None;
         self.edge_reply = None;
@@ -86,7 +86,7 @@ impl App {
         self.end_visit(cx);
         self.s.feature_pick = None;
         self.cancel_plane_pick(cx);
-        self.cancel_mirror_pick(cx);
+        self.cancel_pattern_pick(cx);
         self.cancel_delete_question(cx);
         self.s.end_edge_edit();
         self.s.revolve_ask = None;
