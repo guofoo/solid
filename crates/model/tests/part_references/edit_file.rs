@@ -248,12 +248,12 @@ impl EditFile {
             d.sketch_add_path(sk, [65., 70.], &[Segment::Line { to: [95., 70.] }], &[])
         });
         self.edit("trim a circle into an arc", |d| {
-            d.sketch_trim(sk, circle, [80., 60.])
+            d.trim_checked(sk, circle, [80., 60.])
         });
         self.edit("draw the second cutter", |d| {
             d.sketch_add_path(sk, [80., 65.], &[Segment::Line { to: [80., 85.] }], &[])
         });
-        self.edit("trim an arc", |d| d.sketch_trim(sk, circle, [87., 77.]));
+        self.edit("trim an arc", |d| d.trim_checked(sk, circle, [87., 77.]));
     }
 
     fn snapped_corner(&mut self, sk: u64, edge: &solid_engine::ProjectedEdge) {
@@ -306,7 +306,7 @@ impl EditFile {
         })[0];
         self.edit("trim against the part", |d| {
             let pose = d.sketch_geometry(sk).unwrap();
-            d.edit_on_part(sk, Some(&pose), |c| c.sketch_trim(sk, cut, [-24., 40.]))
+            d.edit_on_part(sk, Some(&pose), |c| c.trim_checked(sk, cut, [-24., 40.]))
         });
         let end = self.curve(sk, cut).ends().unwrap().1;
         let relation = sketch_data(&self.doc, sk).part_links(Some(end), None)[0]

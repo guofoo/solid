@@ -367,7 +367,8 @@ mod tests {
         }
         // What each cell is held to: the exit status, the words, the solids in the file.
         const HOLE: &str = "Hole 1 (failed: The hole axis no longer meets the body.)";
-        const SHELL: &str = "Shell 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm, without Mirror 1 (failed: makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane)";
+        // since main's c25a5326 the shell's Mirror 1 no longer fails: the body is approximate alone
+        const SHELL: &str = "Shell 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm";
         const GROWN: &str = "it read back from STEP as another body (24727.224000 mm³ where the body measures 24000.000000 mm³). Nothing of it was written";
         for (row, (name, parts, status, words, file)) in seen.iter().enumerate() {
             let stem = format!("way{}-{parts}", row / 2);

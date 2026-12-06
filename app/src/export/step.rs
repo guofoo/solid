@@ -480,7 +480,9 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     let window = state.prepare_step().unwrap().recv().unwrap().unwrap().err().unwrap();
     assert_eq!(cli, window);
     assert!(
-        cli.contains("Shell 1: approximate:") && cli.contains("without Mirror 1 (failed: makes nothing:"),
+        // main (c25a5326): Mirror 1 no longer fails; with step2's words a failure would read
+        // "without Mirror 1 (failed: ...)", so the part's words name no Mirror 1 at all
+        cli.contains("Shell 1: approximate:") && !cli.contains("without Mirror 1"),
         "{cli}"
     );
 }

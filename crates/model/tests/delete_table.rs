@@ -624,16 +624,39 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let receipt = match a {
         Answer::Cancel => { if c.d.to_json() != bytes { return Err(format!("{label}: Cancel changed the file")); } return Ok(true); }
         Answer::Only => {
-            if plan.alone_label().is_none() { return Ok(false); }
+            // "Only" is withheld only where the document could not hold the rows left without the
+            // one deleted, and then the bar says why (delete4, ruling 1).
+            // Nothing stands on the row: Delete takes it alone, and there is no "only" to offer.
+            if plan.alone_label().is_none() && plan.built_on.is_empty() { return Ok(false); }
+            if plan.alone_label().is_none() {
+                let why = plan.question().split_once(" cannot go alone: ").map(|(_, why)| why.to_owned());
+                let refused = Document::from_json(&bytes).unwrap().delete_rows(&[delete], &HashSet::new()).is_err();
+                return match (why, refused) {
+                    (Some(why), true) => Err(format!("withheld: {label}: {why}")),
+                    (None, _) => Err(format!("{label}: \"only\" is withheld and the bar does not say why: {}", plan.question())),
+                    (Some(_), false) => Err(format!("{label}: \"only\" is withheld where it can be taken: {}", plan.question())),
+                };
+            }
             // What stood on the row stays, to fail and be repaired.
             gone.remove("dep");
             gone.remove("finish");
+            // The row deleted goes, whichever it is (the finish between, on its own).
+            gone.insert(delete_tag);
             c.d.delete_rows(&[delete], &HashSet::new()).map(|r| r.1)?
         }
         Answer::All if plan.asks() => c.d.delete_planned(&plan).map(|r| r.1)?,
         Answer::All => c.d.delete_unasked(&[delete], &HashSet::new()).map(|r| r.1)?,
     };
     let mut faults = vec![];
+    // What "only" leaves is a file that saves and opens as the same bytes (delete4, ruling 1).
+    if a == Answer::Only {
+        let saved = c.d.to_json();
+        match Document::from_json(&saved) {
+            Ok(d) if d.to_json() == saved => {}
+            Ok(_) => faults.push("the file saved after \"only\" does not open as the same bytes".into()),
+            Err(why) => faults.push(format!("the file saved after \"only\" does not open: {why}")),
+        }
+    }
     // The rows present.
     for (tag, id) in &c.tags {
         let present = c.d.item(*id).is_some();
@@ -680,7 +703,16 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
             if now != expected { faults.push(format!("the finish is on {now:?}, the oracle's on {expected:?}")); }
         }
     }
+    // A Hole on a round face whose end went, left by "only": it is measured from the end that is
+    // there now, so it builds where that end puts it, or fails with its reason. Against the
+    // oracle without it: the same parts, each of no more volume (delete4, ruling 1).
+    let measured_again = a == Answer::Only && e == Entry::CylinderEnd && c.id("dep").is_some_and(|id| c.d.item(id).is_some());
     match (parts(&c.d), parts(&oracle.d)) {
+        (Ok(now), Ok(expected)) if measured_again => {
+            if now.len() != expected.len() || now.iter().zip(&expected).any(|(x, y)| x.volume > y.volume + 1e-6 * y.volume) {
+                faults.push(format!("parts {now:?}, by the oracle without the Hole {expected:?}"));
+            }
+        }
         (Ok(now), Ok(expected)) => {
             if std::env::var("DELETE_TABLE_MEASURE").is_ok() && now.len() == expected.len() {
                 for (x, y) in now.iter().zip(&expected) { println!("MEASURE {label}: {:?}", differences(x, y)); }
@@ -732,15 +764,31 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
         ["dep", "finish"].iter().filter_map(|t| c.id(t)).map(|id| names[&id].clone()).collect()
     } else { vec![] };
     if now_failed.iter().any(|n| !allowed.iter().any(|a| n.starts_with(&format!("{a}:")))) { faults.push(format!("after the delete {now_failed:?} fail")); }
+    // A row that fails says why, and names only a repair there is where it sends the person
+    // (delete4, ruling 2): Release and Replace Reference are on the toolbar of a sketch on a face.
+    for f in &now_failed {
+        let reason = f.split_once(": ").map_or("", |(_, why)| why);
+        if reason.trim().is_empty() { faults.push(format!("{f} fails with no reason")); }
+        for button in ["Release Reference", "Replace Reference"] {
+            if !reason.contains(button) { continue; }
+            // "... Select Sketch 4, press Edit Sketch, ...": the sketch it sends the person to.
+            let sent = reason.split_once("Select ").map(|(_, rest)| rest.split(',').next().unwrap_or("").trim())
+                .and_then(|name| c.d.items().iter().find(|i| i.name == name).map(|i| i.id));
+            if !sent.is_some_and(|id| c.d.sketch_attachment(id).is_some()) { faults.push(format!("{f} names {button}, which its sketch does not offer")); }
+        }
+    }
     // The same bytes after one Undo.
     if !c.d.undo() || c.d.to_json() != bytes { faults.push("Undo does not give the same bytes".into()); }
     if faults.is_empty() { Ok(true) } else { Err(format!("{label}: {}", faults.join("; "))) }
 }
 
+/// The owners of sketches deleted, and the rows deleted with their own sketch, beside a route's part.
+const OWNERS: [&str; 4] = ["Loft", "Sweep", "Extrude with its own sketch selected", "Two sketches selected together"];
+
 /// An owner of sketches deleted, and a row deleted with its own sketch, beside a route's part.
 fn owners() -> Vec<Result<(), String>> {
     let mut out = vec![];
-    for owner in ["Loft", "Sweep", "Extrude with its own sketch selected", "Two sketches selected together"] {
+    for owner in OWNERS {
         let mut c = route(Route::StockChain, &HashSet::new());
         let before = parts(&c.d);
         let d = &mut c.d;
@@ -800,7 +848,7 @@ const FAILING: [&str; 0] = [];
 
 #[test]
 fn the_table_by_every_route_on_real_documents() {
-    let (mut ran, mut answers, mut not_built, mut faults) = (0, 0, vec![], vec![]);
+    let (mut ran, mut answers, mut not_built, mut faults, mut withheld) = (0, 0, vec![], vec![], vec![]);
     // Routes are paired where one varies the other (a tool branch one or two deep, a Pattern's
     // or a Mirror's copy, a Union or an Intersect on top): each pair takes the entries in turn.
     let pairs: [&[Route]; 7] = [&[Route::StockChain], &[Route::ToolBranch, Route::ToolBranchTwoDeep], &[Route::PatternCopy, Route::MirrorCopy],
@@ -819,6 +867,7 @@ fn the_table_by_every_route_on_real_documents() {
                     match run(r, e, p, a) {
                         Ok(true) => { answers += 1; real = true; }
                         Ok(false) => {}
+                        Err(why) if why.starts_with("withheld: ") => withheld.push(why["withheld: ".len()..].to_owned()),
                         Err(why) if why.starts_with("cannot be built") => { not_built.push(format!("{e:?} by {r:?}, {p:?}: {why}")); break; }
                         Err(why) => { faults.push(why); real = true; }
                     }
@@ -834,10 +883,16 @@ fn the_table_by_every_route_on_real_documents() {
             Err(why) => faults.push(why),
         }
     }
-    let cells = 7 * ENTRIES.len() * POSITIONS.len() + 3;
+    // The cells counted from the lists that make them (the record said 318 for 319; review N5).
+    let cells = pairs.len() * ENTRIES.len() * POSITIONS.len() + OWNERS.len();
     assert_eq!(ROUTES.len(), 9, "a new route goes into a pair");
     println!("{cells} cells: {ran} real ({answers} answers), {} cannot be built:", not_built.len());
     for why in &not_built { println!("  {why}"); }
+    if std::env::var("DELETE_TABLE_CELLS").is_err() && std::env::var("DELETE_TABLE_SKIP").is_err() {
+        assert_eq!(ran + not_built.len(), cells, "every cell the lists make is run or says why it cannot be built");
+    }
+    println!("{} cells where \"only\" is withheld, each with the bar's reason:", withheld.len());
+    for why in &withheld { println!("  {why}"); }
     let filtered = std::env::var("DELETE_TABLE_CELLS").is_ok() || std::env::var("DELETE_TABLE_SKIP").is_ok();
     let (known, faults): (Vec<_>, Vec<_>) = faults.into_iter().partition(|f| FAILING.iter().any(|l| f.starts_with(&format!("{l}:"))));
     println!("{} cells listed as failing still fail", known.len());

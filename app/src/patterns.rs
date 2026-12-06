@@ -67,7 +67,7 @@ fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after
     while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
     match seed.kind {
         Kind::Rib { .. } | Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
-        Kind::Hole { .. } | Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
+        Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
         _ => None,
     }
 }
@@ -694,14 +694,22 @@ impl State {
     /// its panel and the status ("3 of 4 copies cut. The copy at 90° lands in ...").
     pub(super) fn copies_cut(&self, id: ItemId) -> Option<(String, String)> {
         let item = self.doc.item(id)?;
-        if item.suppressed || self.failures.contains_key(&id) { return None; }
-        let all = match self.bodies.get(&id) {
-            Some(body) if body.current => &body.mesh.left_out,
-            Some(_) => return None,
-            None => &self.nested_measures.get(&id)?.left_out,
+        if item.suppressed { return None; }
+        let failed = self.failures.get(&id);
+        let (all, holes) = if let Some(error) = failed {
+            let (count, left) = error.hole_failure.as_deref()?;
+            (left, Some(*count))
+        } else {
+            let (left, counts) = match self.bodies.get(&id) {
+                Some(body) if body.current => (&body.mesh.left_out, &body.mesh.hole_counts),
+                Some(_) => return None,
+                None => { let m = self.nested_measures.get(&id)?; (&m.left_out, &m.hole_counts) }
+            };
+            (left, counts.iter().copied().find(|c| c.owner == id))
         };
-        let left: Vec<_> = all.iter().filter(|c| c.owner == id).collect();
-        if left.is_empty() {
+        let has_left = all.iter().any(|c| c.owner == id);
+        let holes = holes.filter(|c| c.owner == id && (c.of > 1 || item.kind.whole_body() == Some(false) || has_left));
+        if holes.is_none() {
             // A repeated Extrude Cut, Revolve Cut or Rib: its tools, counted by the build.
             let report = match self.bodies.get(&id) {
                 Some(body) => body.mesh.combination,
@@ -711,19 +719,32 @@ impl State {
             let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
             return Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} change the part")));
         }
-        let of = left.first()?.of;
-        let cut = of.saturating_sub(left.len() as u32);
-        let unit = if matches!(item.kind, Kind::Hole { .. }) { "holes" } else { "copies" };
-        let words: Vec<_> = left.iter().map(|c| {
+        Some(self.hole_count_words(item, holes?, all))
+    }
+
+    fn hole_count_words(&self, item: &Item, count: solid_engine::HoleCount, all: &[solid_engine::LeftOutCopy]) -> (String, String) {
+        let solid_engine::HoleCount { cut, of, .. } = count;
+        let words = self.omission_words(item, all);
+        let mut detail = format!("{cut} of {of} holes cut");
+        if !words.is_empty() { detail.push_str(". "); detail.push_str(&words.join(". ")); }
+        (format!("{cut} of {of} cut"), detail)
+    }
+
+    fn omission_words(&self, item: &Item, all: &[solid_engine::LeftOutCopy]) -> Vec<String> {
+        let id = item.id;
+        all.iter().filter(|c| c.owner == id).map(|c| {
             // A copy in an earlier entry's cut: that entry named as the window names it.
             let reason = match c.lands_on {
                 Some((owner, slot)) if c.kind == solid_engine::LeftOutKind::Coincides && owner == id =>
-                    solid_engine::coinciding_words(&self.entry_name(item, slot), c.measured),
+                    c.coincides_with(&self.entry_name(item, slot)),
                 _ => c.reason.clone(),
             };
-            format!("{} {reason}", self.copy_words(item, c.slot))
-        }).collect();
-        Some((format!("{cut} of {of} cut"), format!("{cut} of {of} {unit} cut. {}", words.join(". "))))
+            let copy = self.copy_words(item, c.slot);
+            match c.point_description() {
+                Some(drill) => format!("At {}, {drill} {reason}", copy.trim_end_matches(',').to_lowercase()),
+                None => format!("{copy} {reason}"),
+            }
+        }).collect()
     }
 
     /// An entry of the row named inside a sentence: the seed by its own name, a copy as
@@ -742,10 +763,17 @@ impl State {
         match item.kind {
             Kind::Pattern { pattern: PatternKind::Circular { angle, count, .. } | PatternKind::CircularPick { angle, count }, .. } => {
                 let step = angle / f64::from(if angle == 360. { count } else { count.saturating_sub(1).max(1) });
-                format!("The copy turned {}°", show_number(step * f64::from(slot)))
+                let angle = step * f64::from(slot);
+                // Use the ordinal when the panel displays the seed angle.
+                if slot > 0 && matches!(show_number(angle).as_str(), "0" | "360") {
+                    format!("Copy {}", slot + 1)
+                } else {
+                    format!("The copy turned {}°", solid_engine::drill_measure(angle))
+                }
             }
             Kind::Pattern { pattern: PatternKind::LinearGrid { .. }, .. } => format!("The copy in row {}, column {},", slot / 200 + 1, slot % 200 + 1),
             Kind::Pattern { .. } => format!("Copy {}", slot + 1),
+            Kind::Mirror { .. } if slot == 0 => "The seed position".into(),
             Kind::Mirror { .. } => "The mirrored copy".into(),
             Kind::Hole { sketch: Some(sketch), .. } => {
                 let point = match self.doc.item(sketch).map(|i| &i.kind) {
@@ -815,6 +843,15 @@ impl State {
             (stage @ (Stage::Source(..) | Stage::Feature(..)), PatternResult::Body(result)) => (stage, result, None),
             _ => return None,
         };
+        // A part with no surviving drill is still stock for a finish, but
+        // the designer cannot create a feature repeat of that empty row.
+        if let Ok(mesh) = &result {
+            if mesh.hole_counts.iter().any(|c| c.owner == body && c.cut == 0) {
+                let mut reason = vec![format!("{} cuts no hole", item.name)];
+                reason.extend(self.omission_words(&item, &mesh.left_out));
+                return Some(Progress::Status(format!("{} was not made: {}", tool.label(), reason.join(". "))));
+            }
+        }
         Some(match stage {
             Stage::Reference(_) => unreachable!(),
             Stage::Source(world) => {
@@ -897,6 +934,12 @@ impl State {
                             _ => "once".into(),
                         };
                         message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
+                    }
+                }
+                if self.doc.is_hole_repeater(id) {
+                    if let Some((_, holes)) = self.copies_cut(id) {
+                        message.push_str(". ");
+                        message.push_str(&holes);
                     }
                 }
                 Progress::Status(message)

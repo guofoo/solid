@@ -1,3 +1,7 @@
+#[path = "support/trim_check.rs"]
+mod trim_check;
+#[allow(unused_imports)]
+use trim_check::Checked;
 #[path = "support/temp_place.rs"]
 mod temp_place;
 use solid_engine::{Constraint, Engine, MeshEngine, Outline, ProjectedCurve};
@@ -460,7 +464,7 @@ fn a_converted_rectangle_can_be_deleted_but_cannot_be_resized_or_trimmed_in_the_
         )
         .is_err());
     assert!(doc.sketch_fillet_corners(sk, &[corner], 1.).is_err());
-    let why = doc.sketch_trim(sk, ids[0], [0., 0.]).unwrap_err();
+    let why = doc.trim_checked(sk, ids[0], [0., 0.]).unwrap_err();
     assert!(why.contains("Release Reference"), "{why}");
     assert_eq!(doc.to_json(), before);
     doc.sketch_remove_curve(sk, ids[0]).unwrap();

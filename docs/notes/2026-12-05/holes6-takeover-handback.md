@@ -114,3 +114,23 @@ holes6 has taken fillet2's follow-up (6f0e1412). The new head is ff15c1f4, and e
 
 Reviewer R was told of the new head at 19:33 and reads the two commits (`54c05e0c`,
 `ff15c1f4`) at the end of its read; its verdict is for `ff15c1f4`.
+
+## A test on the clock, found by `delete4`'s engineer and repaired: head `770d6065` (21:20)
+
+`delete4`'s engineer, running the model's whole crate on a head that holds `holes6`,
+saw `review_h_ring_counts` fail where reviewer R's run had passed it. Sent to this
+engineer at 20:52. As received:
+
+holes6: the 100-hole ring test is repaired; the new head is 770d6065.
+- What decides it: the first answer's 5 s CPU allowance. holes6's exact/parallel.rs (754809fe) cuts a row's parallel drills as one extruded union, so the ring's exact body costs about 5 s: exact when the machine is quiet, approximate when it is busy. main costs 20 to 26 s, so it is always approximate there. Exact body 54089.135 = hand figure 54089.135, 100(πr² − L(2R·sin(π/100))).
+- Before the repair: 4 of 4 direct runs failed (exact). After: 10 of 10 pass. The test now takes the display worker's final answer for both rings.
+- Kin: 13 other `!exact` assertions, none turned. The 8/6/2-hole cases assert `exact` on a first answer; not turned, not changed.
+- Runs: hole_copies 29, holes_from_planes 19, patterns 30, review_h_grid 2, review_h_ring 2, sketch_holes 12; all pass.
+
+The architect's reading: the product is right and better (a ring of 100 overlapping
+holes is now exact at its hand figure, four to five times cheaper than on `main`);
+the test asked the first answer, which the rules forbid for exactly this reason. One
+commit, one test file. `delete4` took it in (`ac7ef2f7`) and its reviewer (AA) reads
+the commit and works the hand figure as its step 9. The other tests that assert
+`exact` on a first answer (the 8, 6 and 2-hole cases here; `finalexact-brief.md` has
+the rest) are the next batch's.

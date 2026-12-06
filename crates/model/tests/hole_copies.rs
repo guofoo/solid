@@ -22,7 +22,12 @@ use solid_engine::{CylinderHolePick, LeftOutKind, Mesh, MeshEngine, MeshHit, Mes
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 use std::{f64::consts::PI, sync::Arc, time::Duration};
 
-const CPU: Duration = Duration::from_secs(300);
+#[path = "hole_copies/review_r.rs"]
+mod review_r;
+#[path = "hole_copies/two_cuts.rs"]
+mod two_cuts;
+
+const CPU: Duration = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 const R: f64 = 22.5;
 const BORE: f64 = 10.;
 const D: f64 = 4.2;
@@ -107,19 +112,18 @@ fn existing(place: Place) -> Option<(f64, f64)> {
 }
 
 #[derive(Debug, PartialEq)]
-enum Want {
-    /// The row's volume and the kinds of the copies it left out (the rest cut).
-    Built(f64, Vec<LeftOutKind>),
-    /// None of the repeater's copies cuts: it fails, and passes on its seed's body, of this
-    /// volume. Its words are asserted beside it, whole.
-    Fails(&'static str, f64),
+struct Want(f64, Vec<LeftOutKind>);
+
+impl Want {
+    fn matches(&self, hand: &Self) -> bool {
+        (self.0 - hand.0).abs() <= 1e-3 && self.1 == hand.1
+    }
 }
 
 /// The words of each entry left out, in order, as the panel follows "The copy ... " with them
 /// (or the failure's words, whole): the sentence for each kind of place a copy can land.
 const NOTHING: &str = " (under 0.0005 mm3, measured with the drill that cuts)";
 const OFF: &str = "lands off the part and removes nothing: check the pattern's spacing, count or plane";
-fn its_copy(words: &str) -> String { format!("makes nothing: its copy, Hole copy 2, {words}") }
 fn lands_on(name: &str) -> String { format!("lands where {name} has already cut, and removes nothing more") }
 
 fn expected(place: Place, repeater: Repeater, depth: Depth) -> Want {
@@ -146,7 +150,7 @@ fn expected(place: Place, repeater: Repeater, depth: Depth) -> Want {
         _ => one,
     };
     let seed = stock - before - one;
-    let built = |removed: f64, left: Vec<LeftOutKind>| Want::Built(stock - before - removed, left);
+    let built = |removed: f64, left: Vec<LeftOutKind>| Want(stock - before - removed, left);
     match (place, repeater, depth) {
         // Through All: the seed's line goes through both walls, the copy at 180 lies on it.
         // Through All: the seed's line goes through both walls, the copy at 180 lies on it and
@@ -154,25 +158,25 @@ fn expected(place: Place, repeater: Repeater, depth: Depth) -> Want {
         // cut, and a Mirror's one copy makes nothing (review K of hole3, finding 2).
         (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) => built(4. * w(r) - taken, vec![LeftOutKind::Coincides; 2]),
         // (The seed's body: its line through the hole at 180 takes what that hole took.)
-        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => Want::Fails("lands where", seed + taken),
+        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => Want(seed + taken, vec![LeftOutKind::Coincides]),
         (LargerHole, Circular4, Blind) => built(3. * one, vec![LeftOutKind::InVoid]),
         (LargerHole, Circular4, Next) => built(3. * one, vec![LeftOutKind::InVoid]),
-        (LargerHole, Mirror, _) => Want::Fails("lands in Hole 1", seed),
+        (LargerHole, Mirror, _) => Want(seed, vec![LeftOutKind::InVoid]),
         // Up to Next over a smaller hole: the drill's profile meets the bore again before it
         // clears the wall, so where it stops cannot be told; left out and said (a known limit).
         (SmallerHole, Circular4, Next) => built(3. * one, vec![LeftOutKind::PartlyInVoid]),
-        (SmallerHole, Mirror, Next) => Want::Fails("would cut, but is left out", seed),
+        (SmallerHole, Mirror, Next) => Want(seed, vec![LeftOutKind::PartlyInVoid]),
         (Solid | Pocket | SmallerHole, Circular4, _) => built(3. * one + at_180, vec![]),
         (Solid | Pocket | SmallerHole, Mirror, _) => built(one + at_180, vec![]),
         (Solid, AlongAxis(..), _) => built(2. * one, vec![]),
-        (OffPart, AlongAxis(_, 2), _) => Want::Fails("lands off the part", seed),
+        (OffPart, AlongAxis(_, 2), _) => Want(seed, vec![LeftOutKind::OffPart]),
         (OffPart, AlongAxis(_, 3), _) => built(2. * one, vec![LeftOutKind::OffPart]),
         (NoGap, _, Blind) => built(2. * one, vec![]),
         (NoGap, _, ThroughAll) => built(one + 2. * s(R, r), vec![]),
-        (NoGap, _, Next) => Want::Fails("finds no void to stop in", seed),
+        (NoGap, _, Next) => Want(seed, vec![LeftOutKind::NoGap]),
         // A copy on its seed drills the seed's hole again: it removes nothing more, and the
         // Mirror has made nothing (review K of hole3, finding 2).
-        (OnSeed, _, _) => Want::Fails("lands where", seed),
+        (OnSeed, _, _) => Want(seed, vec![LeftOutKind::Coincides]),
         other => unreachable!("{other:?}"),
     }
 }
@@ -190,16 +194,16 @@ fn expected_words(place: Place, repeater: Repeater, depth: Depth) -> Vec<String>
         // Drilled the other way along the same line, so measured (not the same cut).
         (Solid | LargerHole | Pocket | SmallerHole, Circular4, ThroughAll) =>
             vec![format!("{}{NOTHING}", lands_on(seed)), format!("{}{NOTHING}", lands_on("Hole copy 2"))],
-        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => vec![its_copy(&format!("{}{NOTHING}", lands_on(seed)))],
+        (Solid | LargerHole | Pocket | SmallerHole, Mirror, ThroughAll) => vec![format!("{}{NOTHING}", lands_on(seed))],
         // The designer's case (by-hand 8, finding 6): Hole 1's twin is in Hole 1.
         (LargerHole, Circular4, Blind | Next) => vec![in_hole_1],
-        (LargerHole, Mirror, _) => vec![its_copy(&in_hole_1)],
+        (LargerHole, Mirror, _) => vec![in_hole_1],
         (SmallerHole, Circular4, Next) => vec![unresolved.into()],
-        (SmallerHole, Mirror, Next) => vec![its_copy(unresolved)],
-        (OffPart, AlongAxis(_, 2), _) => vec![its_copy(OFF)],
+        (SmallerHole, Mirror, Next) => vec![unresolved.to_owned()],
+        (OffPart, AlongAxis(_, 2), _) => vec![OFF.to_owned()],
         (OffPart, AlongAxis(_, 3), _) => vec![OFF.into()],
-        (NoGap, _, Next) => vec![its_copy("drills into material and finds no void to stop in: Up to Next would go through the part")],
-        (OnSeed, _, _) => vec![its_copy(&lands_on(seed))],
+        (NoGap, _, Next) => vec!["drills into material and finds no void to stop in: Up to Next would go through the part".into()],
+        (OnSeed, _, _) => vec![format!("lands where {seed} has already cut, and can remove less than 0.0005 mm3, by the bound on its cutter")],
         _ => vec![],
     }
 }
@@ -233,46 +237,37 @@ fn case(place: Place, repeater: Repeater, depth: Depth) -> (Want, Vec<String>) {
         Repeater::MirrorOnSeed => doc.mirror_with_mode(seed, Plane3::Xy, 0., true, false),
         Repeater::AlongAxis(spacing, count) => doc.pattern_along_cylinder(seed, spacing, count, axis),
     }.unwrap();
-    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
-        Ok(built) => {
-            assert!(built.exact, "{:?}", built.approximation_reason());
-            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
-            let words = left.iter().map(|c| c.reason.clone()).collect();
-            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), words)
-        }
-        Err(error) => {
-            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
-            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
-            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
-            (Want::Fails("", passed), vec![reason])
-        }
-    }
+    let total = match repeater {
+        Repeater::Circular4 => 4, Repeater::AlongAxis(_, count) => count, _ => 2,
+    };
+    let wanted = total - expected(place, repeater, depth).1.len() as u32;
+    let built = engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU).unwrap();
+    assert!(built.exact, "{:?}", built.approximation_reason());
+    let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+    assert_eq!(count(&built, row), (wanted, total), "{place:?} {repeater:?} {depth:?}");
+    let words = left.iter().map(|c| c.reason.clone()).collect();
+    (Want(built.volume, left.iter().map(|c| c.kind).collect()), words)
 }
 
-#[test]
-fn every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule() {
-    let mut wrong = Vec::new();
-    let mut count = 0;
+fn every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule(table: &mut Table) {
     for &(place, repeater) in &CASES {
         for depth in DEPTHS {
-            count += 1;
-            let (got, words) = case(place, repeater, depth);
-            let want = expected(place, repeater, depth);
-            let said = expected_words(place, repeater, depth);
-            let line = format!("{place:?} {repeater:?} {depth:?}: {got:?} (hand {want:?}): {words:?} (said {said:?})");
-            println!("{line}");
-            // Within 0.001 mm3: the kernel fits the edges where the drills cross the hub
-            // (v0.33.14). The words, whole, for every cell.
-            let right = words == said && match (&got, &want) {
-                (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
-                (Want::Fails(_, v), Want::Fails(_, hand)) => (v - hand).abs() <= 1e-3,
-                _ => false,
-            };
-            if !right { wrong.push(line); }
+            table.cell(format!("{place:?} {repeater:?} {depth:?}"), || {
+                let (got, words) = case(place, repeater, depth);
+                let want = expected(place, repeater, depth);
+                let said = expected_words(place, repeater, depth);
+                let line = format!(
+                    "{place:?} {repeater:?} {depth:?}: {got:?} (hand {want:?}): {words:?} (said {said:?})"
+                );
+
+                // Within 0.001 mm3: the kernel fits the edges where the drills cross the hub
+                // (v0.33.14). The words, whole, for every cell.
+                let right = words == said
+                    && got.matches(&want);
+                assert!(right, "{line}");
+            });
         }
     }
-    assert_eq!(count, CASES.len() * DEPTHS.len());
-    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 /// The designer's case, through a rebuild: when the existing hole moves away, the copy that
@@ -422,13 +417,8 @@ fn flat_expected(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth
     };
     let (on_faces, of) = match repeater { FlatRepeater::Linear3 | FlatRepeater::SketchPoints => (2., 3), _ => (1., 2) };
     let want = match at_place {
-        Ok(cut) => Want::Built(stock - on_faces * on_face - cut, vec![]),
-        // The Circular Pattern's and the Mirror's only copy: the repeater makes nothing.
-        Err(why) if of == 2 => Want::Fails(match why {
-            LeftOutKind::OffPart => "lands off the part", InMaterial => "begins inside the part", NoSeat => "no face at the seed's level",
-            InVoid => "lands in", _ => "would cut",
-        }, stock - on_face),
-        Err(why) => Want::Built(stock - on_faces * on_face, vec![why]),
+        Ok(cut) => Want(stock - on_faces * on_face - cut, vec![]),
+        Err(why) => Want(stock - on_faces * on_face, vec![why]),
     };
     (want, of)
 }
@@ -441,6 +431,7 @@ fn flat_words(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth: D
     let seated = kind == HoleType::Counterbore;
     let words: Option<String> = match place {
         Face => None,
+        OffPart if sketch => Some("lands off the part and removes nothing: move the sketch point onto the part".into()),
         OffPart => Some(OFF.into()),
         Higher if sketch => None,
         Higher => Some("begins inside the part, under the top of Box 3 along its axis, where a drill cannot begin: it is left out".into()),
@@ -453,8 +444,7 @@ fn flat_words(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth: D
         SmallerHole | HalfOverEdge if sketch && depth == Depth::Next => Some("would cut, but is left out: its axis meets no face of the part (it is over a hole narrower than the drill or over an edge), so Up to Next has no wall to start from. Choose Blind or Through All".into()),
         _ => None,
     };
-    let only = matches!(repeater, FlatRepeater::Circular2 | FlatRepeater::Mirror);
-    words.map(|w| if only { its_copy(&w) } else { w }).into_iter().collect()
+    words.into_iter().collect()
 }
 
 fn add_box(doc: &mut Document, size: [f64; 3], at: P3) -> ItemId {
@@ -514,49 +504,34 @@ fn flat_case(kind: HoleType, place: FlatPlace, repeater: FlatRepeater, depth: De
         (hole, row)
     };
     if depth == Depth::Next { assert!(doc.set_hole_to_next(seed, true)); }
-    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
-        Ok(built) => {
-            assert!(built.exact, "{:?}", built.approximation_reason());
-            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
-            let words = left.iter().map(|c| c.reason.clone()).collect();
-            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), left.iter().map(|c| c.of).collect(), words)
-        }
-        Err(error) => {
-            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
-            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
-            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
-            (Want::Fails("", passed), vec![], vec![reason])
-        }
-    }
+    let (expected, total) = flat_expected(kind, place, repeater, depth);
+    let wanted = total - expected.1.len() as u32;
+    let built = engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU).unwrap();
+    assert!(built.exact, "{:?}", built.approximation_reason());
+    let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+    assert_eq!(count(&built, row), (wanted, total), "{kind:?} {place:?} {repeater:?} {depth:?}");
+    let words = left.iter().map(|c| c.reason.clone()).collect();
+    (Want(built.volume, left.iter().map(|c| c.kind).collect()), left.iter().map(|c| c.of).collect(), words)
 }
 
-#[test]
-fn every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule() {
-    let mut wrong = Vec::new();
-    let mut count = 0;
+fn every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule(table: &mut Table) {
     for kind in HOLE_TYPES {
         for place in FLAT_PLACES {
             for repeater in FLAT_REPEATERS {
                 for depth in DEPTHS {
-                    count += 1;
-                    let (got, of, words) = flat_case(kind, place, repeater, depth);
-                    let (want, row_of) = flat_expected(kind, place, repeater, depth);
-                    let said = flat_words(kind, place, repeater, depth);
-                    let line = format!("{kind:?} {place:?} {repeater:?} {depth:?}: {got:?} of {of:?} (hand {want:?} of {row_of}): {words:?} (said {said:?})");
-                    println!("{line}");
-                    let right = words == said && match (&got, &want) {
-                        (Want::Built(v, left), Want::Built(hand, hand_left)) =>
-                            (v - hand).abs() <= 1e-3 && left == hand_left && of.iter().all(|&n| n == row_of),
-                        (Want::Fails(_, v), Want::Fails(_, hand)) => (v - hand).abs() <= 1e-3,
-                        _ => false,
-                    };
-                    if !right { wrong.push(line); }
+                    table.cell(format!("{kind:?} {place:?} {repeater:?} {depth:?}"), || {
+                        let (got, of, words) = flat_case(kind, place, repeater, depth);
+                        let (want, row_of) = flat_expected(kind, place, repeater, depth);
+                        let said = flat_words(kind, place, repeater, depth);
+                        let line = format!("{kind:?} {place:?} {repeater:?} {depth:?}: {got:?} of {of:?} (hand {want:?} of {row_of}): {words:?} (said {said:?})");
+
+                        let right = words == said && got.matches(&want) && of.iter().all(|&n| n == row_of);
+                        assert!(right, "{line}");
+                    });
                 }
             }
         }
     }
-    assert_eq!(count, HOLE_TYPES.len() * FLAT_PLACES.len() * FLAT_REPEATERS.len() * DEPTHS.len());
-    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 /// A repeated Extrude Cut and Revolve Cut: the copies that change the part are counted (the
@@ -711,6 +686,8 @@ fn turned_case(kind: HoleType, axis: TurnAxis, degrees: f64, repeater: FlatRepea
     let hand = 18000. - one(cos_seed) - one(cos_copy) * match repeater { FlatRepeater::Linear3 | FlatRepeater::SketchPoints => 2., _ => 1. };
     match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
         Ok(built) => {
+            let total = match repeater { FlatRepeater::Linear3 | FlatRepeater::SketchPoints => 3, _ => 2 };
+            assert_eq!(count(&built, row), (total, total), "{repeater:?} turned {degrees}");
             let left: Vec<_> = built.left_out.iter().map(|c| c.reason.clone()).collect();
             (if built.exact { Ok(built.volume) } else { Err(format!("not exact: {:?}", built.approximation_reason())) }, hand, left.join("; "))
         }
@@ -718,27 +695,23 @@ fn turned_case(kind: HoleType, axis: TurnAxis, degrees: f64, repeater: FlatRepea
     }
 }
 
-#[test]
-fn every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face() {
-    let mut wrong = Vec::new();
-    let mut count = 0;
+fn every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face(table: &mut Table) {
     for kind in HOLE_TYPES {
         for axis in TURN_AXES {
             for degrees in TURNS {
                 for repeater in FLAT_REPEATERS {
                     for depth in [Depth::Blind, Depth::ThroughAll] {
-                        count += 1;
-                        let (got, hand, left) = turned_case(kind, axis, degrees, repeater, depth);
-                        let line = format!("{kind:?} turned {degrees} about {axis:?} {repeater:?} {depth:?}: {got:?} (hand {hand}) {left}");
-                        println!("{line}");
-                        if !(got.as_ref().is_ok_and(|v| (v - hand).abs() <= 1e-3) && left.is_empty()) { wrong.push(line); }
+                        table.cell(format!("{kind:?} {axis:?} {degrees:?} {repeater:?} {depth:?}"), || {
+                            let (got, hand, left) = turned_case(kind, axis, degrees, repeater, depth);
+                            let line = format!("{kind:?} turned {degrees} about {axis:?} {repeater:?} {depth:?}: {got:?} (hand {hand}) {left}");
+
+                            assert!(got.as_ref().is_ok_and(|v| (v - hand).abs() <= 1e-3) && left.is_empty(), "{line}");
+                        });
                     }
                 }
             }
         }
     }
-    assert_eq!(count, HOLE_TYPES.len() * TURN_AXES.len() * TURNS.len() * FLAT_REPEATERS.len() * 2);
-    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 // Copies that land on each other (review K of hole3, finding 2, and the ruling on it): a copy
@@ -771,7 +744,7 @@ enum Coinciding { GridOnFirst, CopyOnSeed, AboutItsAxis, MirrorOnSeed, Overlappi
 const COINCIDING: [Coinciding; 6] = [Coinciding::GridOnFirst, Coinciding::CopyOnSeed, Coinciding::AboutItsAxis,
     Coinciding::MirrorOnSeed, Coinciding::Overlapping, Coinciding::SketchTwice];
 
-const MORE: &str = "has already cut, and removes nothing more";
+const CONTAINED: &str = "has already cut, and its drill fits entirely within that cut";
 
 /// The row's volume by hand, how many of how many entries it counts as cut, and the words
 /// of each entry it leaves out (or, when the repeater makes nothing, its failure's words and
@@ -785,18 +758,18 @@ fn coinciding_expected(kind: HoleType, arrangement: Coinciding, depth: Depth) ->
     let one = PI * r * r * length + seat.map_or(0., |(big, deep)| PI * (big * big - r * r) * deep);
     let lens = |rho: f64| 2. * rho * rho * (1.5 / rho).acos() - 1.5 * (4. * rho * rho - 9.).sqrt();
     let overlap = lens(r) * (length - seat_depth) + seat.map_or(0., |(big, deep)| lens(big) * deep);
-    let on = |name: &str| format!("lands where {name} {MORE}");
+    let on = |name: &str| format!("lands where {name} {CONTAINED}");
     match arrangement {
-        GridOnFirst => (Want::Built(24000. - 3. * one, vec![LeftOutKind::Coincides; 3]), (3, 6),
+        GridOnFirst => (Want(24000. - 3. * one, vec![LeftOutKind::Coincides; 3]), (3, 6),
             vec![on("Hole 1"), on("Hole copy 2"), on("Hole copy 3")]),
-        CopyOnSeed | MirrorOnSeed => (Want::Fails("", 24000. - one), (1, 2),
-            vec![format!("makes nothing: its copy, Hole copy 2, {}", on("Hole 1"))]),
-        AboutItsAxis => (Want::Fails("", 24000. - one), (1, 4),
-            vec![format!("makes nothing: none of its 3 copies cuts: the first, Hole copy 2, {}", on("Hole 1"))]),
-        Overlapping => (Want::Built(24000. - 2. * one + overlap, vec![]), (2, 2), vec![]),
+        CopyOnSeed | MirrorOnSeed => (Want(24000. - one, vec![LeftOutKind::Coincides]), (1, 2),
+            vec![on("Hole 1")]),
+        AboutItsAxis => (Want(24000. - one, vec![LeftOutKind::Coincides; 3]), (1, 4),
+            vec![on("Hole 1"); 3]),
+        Overlapping => (Want(24000. - 2. * one + overlap, vec![]), (2, 2), vec![]),
         // Two points at one place are one point of the sketch (review F, finding 5): one entry,
         // one hole, and nothing to count.
-        SketchTwice => (Want::Built(24000. - one, vec![]), (1, 1), vec![]),
+        SketchTwice => (Want(24000. - one, vec![]), (1, 1), vec![]),
     }
 }
 
@@ -835,47 +808,28 @@ fn coinciding_case(kind: HoleType, arrangement: Coinciding, depth: Depth) -> (Wa
         (hole, row)
     };
     if depth == Depth::Next { assert!(doc.set_hole_to_next(seed, true)); }
-    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
-        Ok(built) => {
-            assert!(built.exact, "{:?}", built.approximation_reason());
-            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
-            let of = coinciding_expected(kind, arrangement, depth).1 .1;
-            let counted = (of - left.len() as u32, left.first().map_or(of, |c| c.of));
-            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), counted, left.iter().map(|c| c.reason.clone()).collect())
-        }
-        Err(error) => {
-            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
-            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
-            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
-            let of = coinciding_expected(kind, arrangement, depth).1 .1;
-            (Want::Fails("", passed), (1, of), vec![reason])
-        }
-    }
+    let built = engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU).unwrap();
+    assert!(built.exact, "{:?}", built.approximation_reason());
+    let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+    let counted = count(&built,row);
+    (Want(built.volume, left.iter().map(|c| c.kind).collect()), counted, left.iter().map(|c| c.reason.clone()).collect())
 }
 
-#[test]
-fn copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted() {
-    let mut wrong = Vec::new();
-    let mut count = 0;
+fn copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted(table: &mut Table) {
     for kind in [HoleType::Simple, HoleType::Counterbore] {
         for arrangement in COINCIDING {
             for depth in DEPTHS {
-                count += 1;
-                let (got, counted, words) = coinciding_case(kind, arrangement, depth);
-                let (want, hand_counted, hand_words) = coinciding_expected(kind, arrangement, depth);
-                let line = format!("{kind:?} {arrangement:?} {depth:?}: {got:?} {counted:?} {words:?} (hand {want:?} {hand_counted:?} {hand_words:?})");
-                println!("{line}");
-                let right = words == hand_words && counted == hand_counted && match (&got, &want) {
-                    (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
-                    (Want::Fails(_, v), Want::Fails(_, hand)) => (v - hand).abs() <= 1e-3,
-                    _ => false,
-                };
-                if !right { wrong.push(line); }
+                table.cell(format!("{kind:?} {arrangement:?} {depth:?}"), || {
+                    let (got, counted, words) = coinciding_case(kind, arrangement, depth);
+                    let (want, hand_counted, hand_words) = coinciding_expected(kind, arrangement, depth);
+                    let line = format!("{kind:?} {arrangement:?} {depth:?}: {got:?} {counted:?} {words:?} (hand {want:?} {hand_counted:?} {hand_words:?})");
+
+                    let right = words == hand_words && counted == hand_counted && got.matches(&want);
+                    assert!(right, "{line}");
+                });
             }
         }
     }
-    assert_eq!(count, 2 * COINCIDING.len() * DEPTHS.len());
-    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 /// The case as review K built it: a plate 100 x 10 x 60, a Hole of 4 Through All, a Linear
@@ -986,16 +940,16 @@ fn inside_expected(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Wa
         (Inside::PocketWall, _) => (57600., PI * r * r * 40.),
     };
     match repeater {
-        MirrorAcross | TurnedAcross | SameFace => (Want::Built(stock - 2. * one, vec![]), (2, 2), vec![]),
-        OnSeed => (Want::Fails("", stock - one), (1, 2), vec![its_copy(&lands_on("Hole 1"))]),
+        MirrorAcross | TurnedAcross | SameFace => (Want(stock - 2. * one, vec![]), (2, 2), vec![]),
+        OnSeed => (Want(stock - one, vec![LeftOutKind::Coincides]), (1, 2), vec![format!("lands where Hole 1 {CONTAINED}")]),
         // The copies at 90 and 270 begin in the channel's air at z = 1 and -1, facing its sides
         // 9 away: a Blind 3 drill there removes nothing; Through All reaches the side and goes on
         // to the plate's face at 30: 20 of material. The copy at 180 is on the ceiling.
         InTheAir => match depth {
-            Depth::Blind => (Want::Built(stock - 2. * one, vec![LeftOutKind::InVoid; 2]), (2, 4),
+            Depth::Blind => (Want(stock - 2. * one, vec![LeftOutKind::InVoid; 2]), (2, 4),
                 vec![format!("lands in the opening bounded by the top of Box 2 and removes nothing{NOTHING}"),
                      format!("lands in the opening bounded by the bottom of Box 2 and removes nothing{NOTHING}")]),
-            _ => (Want::Built(stock - 2. * one - 2. * PI * r * r * 20., vec![]), (4, 4), vec![]),
+            _ => (Want(stock - 2. * one - 2. * PI * r * r * 20., vec![]), (4, 4), vec![]),
         },
     }
 }
@@ -1006,7 +960,7 @@ fn inside_case(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Want, 
     let mut doc = Document::new();
     let mut engine = MeshEngine::new();
     let blind = match depth { Depth::Blind => Some(3.), _ => None };
-    let (seed, row) = {
+    let row = {
         let plate = add_box(&mut doc, [100., 10., 60.], [0.; 3]);
         let (cavity, at, normal) = match place {
             Inside::ChannelFloor => (add_box(&mut doc, [120., 2., 20.], [0.; 3]), [0., -1., 0.], [0., 1., 0.]),
@@ -1025,44 +979,891 @@ fn inside_case(place: Inside, repeater: InsideRepeater, depth: Depth) -> (Want, 
             OnSeed => doc.pattern(seed, PatternKind::Linear { axis: if pocket { Axis::X } else { Axis::Y }, spacing: if place == Inside::ChannelCeiling { -2. } else { 2. }, count: 2 }),
             InTheAir => doc.pattern(seed, PatternKind::Circular { axis: Axis::X, center: [0.; 3], angle: 360., count: 4 }),
         }.unwrap();
-        (seed, row)
+        row
     };
-    let of = inside_expected(place, repeater, depth).1 .1;
-    match engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU) {
-        Ok(built) => {
-            assert!(built.exact, "{:?}", built.approximation_reason());
-            let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
-            let counted = (of - left.len() as u32, left.first().map_or(of, |c| c.of));
-            (Want::Built(built.volume, left.iter().map(|c| c.kind).collect()), counted, left.iter().map(|c| c.reason.clone()).collect())
+    let built = engine.build_within(&doc.tagged_solid_of(row).unwrap(), CPU).unwrap();
+    assert!(built.exact, "{:?}", built.approximation_reason());
+    let left: Vec<_> = built.left_out.iter().filter(|c| c.owner == row).collect();
+    let counted = count(&built,row);
+    (Want(built.volume, left.iter().map(|c| c.kind).collect()), counted, left.iter().map(|c| c.reason.clone()).collect())
+}
+
+fn a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there(table: &mut Table) {
+    for &(place, repeater) in &INSIDE {
+        for depth in [Depth::Blind, Depth::ThroughAll] {
+            table.cell(format!("{place:?} {repeater:?} {depth:?}"), || {
+                let (got, counted, words) = inside_case(place, repeater, depth);
+                let (want, hand_counted, hand_words) = inside_expected(place, repeater, depth);
+                let line = format!("{place:?} {repeater:?} {depth:?}: {got:?} {counted:?} {words:?} (hand {want:?} {hand_counted:?} {hand_words:?})");
+
+                let right = words == hand_words && counted == hand_counted && got.matches(&want);
+                assert!(right, "{line}");
+            });
         }
-        Err(error) => {
-            let history = doc.build_history(row, &mut engine, &|| false).unwrap();
-            let reason = history.rows[&row].reason().unwrap_or(&error.message).to_owned();
-            let passed = history.rows[&seed].mesh.as_ref().filter(|_| history.omitted.contains(&row)).map_or(0., |m| m.volume);
-            (Want::Fails("", passed), (1, of), vec![reason])
+    }
+}
+
+const REVIEW: &str = "../../../docs/notes/2026-12-04/review-n-work/";
+
+fn reviewed(name: &str) -> Document {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join(REVIEW).join(name);
+    Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn linear(spacing: f64, count: u32) -> solid_model::PatternKind {
+    solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing, count }
+}
+
+fn result(engine: &mut MeshEngine, d: &Document, id: ItemId) -> Result<Arc<Mesh>, String> {
+    engine.build_within(&d.tagged_solid_of(id).unwrap(), CPU).map_err(|e| e.message)
+}
+
+fn count(mesh: &Mesh, id: ItemId) -> (u32, u32) {
+    let c = mesh.hole_counts.iter().find(|c| c.owner == id).expect("row's evaluated hole count");
+    (c.cut, c.of)
+}
+
+#[test]
+fn n6_moves_the_pocket_floor_drill_under_all_three_repeaters() {
+    use solid_model::{Axis, PatternKind};
+    for op in 0..3 {
+        let mut d = reviewed("terrace-command-seed.solid");
+        let seed = d.roots().last().unwrap().id;
+        let row = match op {
+            0 => d.pattern(seed, linear(20., 2)),
+            1 => d.mirror_with_mode(seed, Plane3::Yz, 0., true, false),
+            _ => d.pattern(seed, PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 2 }),
+        }
+        .unwrap();
+        let mut engine = MeshEngine::new();
+        let history = d.build_history(row, &mut engine, &|| false).unwrap();
+        let built = &history.rows[&row];
+        assert!(built.failure.is_none());
+        let mesh = built.mesh.as_ref().unwrap();
+        assert!(mesh.left_out.iter().any(|miss| miss.owner == row && miss.reason.contains("begins inside")));
+        assert_eq!(count(mesh, row), (1, 2));
+        let v = mesh.volume;
+        assert!((v - (48000. - 128. - 24. * PI)).abs() < 0.001, "{v}");
+    }
+}
+
+#[test]
+fn n2_checks_the_whole_counterbore_even_when_the_axis_is_on_stock() {
+    let d = reviewed("seat-command.solid");
+    let m = result(&mut MeshEngine::new(), &d, 3).unwrap();
+    assert!((m.volume - (18000. - 2. * PI * (2.25 * 6. + (16. - 2.25) * 2.))).abs() < 0.001, "{}", m.volume);
+    assert_eq!(count(&m, 3), (2, 3));
+    assert!(m.left_out[0].reason.contains("seat that is not whole"));
+}
+
+#[test]
+fn n9_lateral_translation_keeps_the_raised_pad_whole() {
+    for x in [201000., 1000000.] {
+        for height in [0.0002, 0.002] {
+            translated_station(x, height);
+        }
+    }
+}
+
+fn translated_station(x: f64, height: f64) {
+    let mut d = reviewed("placed-step-0-0.0002.solid");
+    d.set_position(1, [x, 10., 0.]);
+    d.set_shape(
+        2,
+        Shape::Box {
+            width: 8.,
+            height,
+            depth: 8.,
+        },
+    );
+    d.set_position(2, [x + 10., 20. + height / 2., -6.]);
+    d.set_hole_pick(
+        4,
+        solid_engine::FacePick {
+            point: [x - 10., 20., -6.],
+            normal: [0., 1., 0.],
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let history = d.build_history(5, &mut engine, &|| false).unwrap();
+    let built = &history.rows[&5];
+    assert!(built.failure.is_none());
+    let mesh = built.mesh.as_ref().expect("the seed body is retained");
+    let why = &mesh.left_out.iter().find(|miss| miss.owner == 5).unwrap().reason;
+    assert!(why.contains("begins inside"), "x={x} step={height}: {why}");
+    assert_eq!(count(mesh, 5), (1, 2));
+    let hand = 48000. + 64. * height - 24. * PI;
+    println!(
+        "N9 x={x} height={height}: built {} vs {hand}; {}",
+        mesh.volume, why
+    );
+    let triangulation_loss = 24. * (PI - 36. * (PI / 36.).sin());
+    assert!(
+        (mesh.volume - hand).abs() <= triangulation_loss + 0.001,
+        "{} vs {hand}",
+        mesh.volume
+    );
+    let axis = [x + 10., 20. + height, -6.];
+    assert!(mesh
+        .hole_entry(solid_engine::FacePick {
+            point: axis,
+            normal: [0., 1., 0.]
+        })
+        .is_some_and(|(_, f)| (f.point[1] - axis[1]).abs() < 1e-7));
+}
+
+fn assert_step_volume(doc: &Document, root: ItemId, hand: f64, tolerance: f64) {
+    let mut step = solid_engine::StepFile::default();
+    step.add("drilled plate", &doc.tagged_solid_of(root).unwrap(), [0.; 3], [0.; 3]).unwrap();
+    let text = String::from_utf8(step.finish().unwrap()).unwrap();
+    let read = solid_engine::import_step(&text).unwrap();
+    assert!(read.omitted.is_empty(), "{:?}", read.omitted);
+    let [(_, body)] = read.bodies.as_slice() else { panic!("STEP should contain one solid") };
+    assert!((body.volume() - hand).abs() < tolerance, "STEP {} vs {hand}", body.volume());
+}
+
+#[test]
+fn n3_long_near_coincident_drills_cut_a_measurable_crescent() {
+    for (r, h) in [(50., 1000.), (5., 200.)] {
+        for spacing in [0.00001, 0.0000011, 0.000001, 0.0003] {
+            let mut d = Document::new();
+            let stock = add_box(&mut d, [6. * r, h, 6. * r], [0.; 3]);
+            let seed = d
+                .hole(
+                    stock,
+                    2. * r,
+                    None,
+                    solid_engine::FacePick {
+                        point: [0., h / 2., 0.],
+                        normal: [0., 1., 0.],
+                    },
+                )
+                .unwrap();
+            let row = d.pattern(seed, linear(spacing, 2)).unwrap();
+            let mesh = result(&mut MeshEngine::new(), &d, row).unwrap();
+            let extra = h
+                * (2. * r * r * (spacing / (2. * r)).asin()
+                    + spacing * (r * r - spacing * spacing / 4.).sqrt());
+            assert!(extra > 0.0005);
+            let close = spacing < 0.00015;
+            assert_eq!(count(&mesh, row), (if close { 1 } else { 2 }, 2));
+            if close {
+                assert_eq!(mesh.left_out[0].reason, format!("is {spacing} mm from copy 1, closer than two bores can be told apart: it is left out"));
+            } else {
+                assert!(mesh.left_out.is_empty());
+            }
+            // A correct count requires both drill axes on the actual B-rep.
+            let axes: Vec<_> = (0..mesh.face_info.len())
+                .filter_map(|face| mesh.round_face(face))
+                .filter(|wall| (wall.diameter - 2. * r).abs() < 1e-9)
+                .map(|wall| wall.center[0])
+                .collect();
+            for x in [0., spacing].into_iter().take(if close { 1 } else { 2 }) {
+                assert!(
+                    axes.iter().any(|a| (a - x).abs() < spacing / 10.),
+                    "{r} x={x}: {axes:?}"
+                );
+            }
+            let hand = 36. * r * r * h - PI * r * r * h - if close { 0. } else { extra };
+            println!(
+                "r={r} h={h} spacing={spacing}: removed {extra}, built {}, hand {hand}",
+                mesh.volume
+            );
+            assert!((mesh.volume - hand).abs() < 0.0005);
+            assert_step_volume(&d, row, hand, 0.0005);
         }
     }
 }
 
 #[test]
-fn a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there() {
-    let mut wrong = Vec::new();
-    let mut count = 0;
-    for &(place, repeater) in &INSIDE {
-        for depth in [Depth::Blind, Depth::ThroughAll] {
-            count += 1;
-            let (got, counted, words) = inside_case(place, repeater, depth);
-            let (want, hand_counted, hand_words) = inside_expected(place, repeater, depth);
-            let line = format!("{place:?} {repeater:?} {depth:?}: {got:?} {counted:?} {words:?} (hand {want:?} {hand_counted:?} {hand_words:?})");
-            println!("{line}");
-            let right = words == hand_words && counted == hand_counted && match (&got, &want) {
-                (Want::Built(v, left), Want::Built(hand, hand_left)) => (v - hand).abs() <= 1e-3 && left == hand_left,
-                (Want::Fails(_, v), Want::Fails(_, hand)) => (v - hand).abs() <= 1e-3,
-                _ => false,
+fn three_overlapping_drills_retain_the_volumes_of_their_exposed_arcs() {
+    use solid_model::{Axis, PatternKind};
+    for spacing in [0.000001_f64, 0.0000011, 0.00001, 2.] {
+        for circular in [false, true] {
+            let (r, h) = (50_f64, 1000.);
+            let mut doc = Document::new();
+            let plate = add_box(&mut doc, [300., h, 300.], [0.; 3]);
+            let orbit = spacing / 3_f64.sqrt();
+            let at = solid_engine::FacePick { point: [orbit, h / 2., 0.], normal: [0., 1., 0.] };
+            let hole = doc.hole(plate, 2. * r, None, at).unwrap();
+            let pattern = if circular {
+                PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }
+            } else {
+                linear(spacing, 3)
             };
-            if !right { wrong.push(line); }
+            let row = doc.pattern(hole, pattern).unwrap();
+            let m = result(&mut MeshEngine::new(), &doc, row).unwrap();
+            let close=spacing < 0.00015;
+            assert_eq!(count(&m, row), (if close {1} else {3}, 3), "circular={circular}, spacing={spacing}");
+            let rise = ((r - spacing / 2.) * (r + spacing / 2.)).sqrt();
+            let area = if close {PI*r*r} else if circular {
+                // Equilateral triangle of the three outer crossings plus its circular segments.
+                let circumradius = rise + orbit / 2.;
+                let angle = 5. * PI / 3. - 2. * (spacing / (2. * r)).acos();
+                3. * 3_f64.sqrt() * circumradius.powi(2) / 4. + 1.5 * r * r * (angle - angle.sin())
+            } else {
+                PI * r * r + 2. * (2. * r * r * (spacing / (2. * r)).asin() + spacing * rise)
+            };
+            let hand = 90000. * h - h * area;
+            assert!(
+                (m.volume - hand).abs() < 0.001,
+                "circular={circular} spacing={spacing}: {} vs {hand}",
+                m.volume
+            );
+            let point = [-150., 0., 0.];
+            let side = m.face_at(point, [-1., 0., 0.]).unwrap() as usize;
+            assert_eq!(m.face_name(side).expect("retained stock face").faces[0].item, plate);
+            assert_step_volume(&doc, row, hand, 0.001);
         }
     }
-    assert_eq!(count, INSIDE.len() * 2);
-    assert!(wrong.is_empty(), "{} of {count} cells:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+#[test]
+fn the_volume_bound_and_measure_include_the_counterbore_and_the_conical_seat() {
+    let mut table = Table::default();
+    close_seat_volumes(&mut table);
+    table.finish(9);
+}
+
+fn close_seat_volumes(table: &mut Table) {
+    for seat in [Seat::Simple, Seat::Counterbore, Seat::Countersink] {
+        for spacing in [0.000001, 0.0001, 0.0003] {
+            table.cell(format!("seat volume {seat:?} {spacing}"), || {
+                let mut d = Document::new();
+                let stock = add_box(&mut d, [80., 12., 40.], [0.; 3]);
+                let mut e = MeshEngine::new();
+                let seed = station_seed(&mut d, &mut e, stock, Seed::Legacy, &[0.], seat, Depth::Blind);
+                let pattern = d.pattern(seed, linear(spacing, 2)).unwrap();
+                let history = d.build_history(pattern, &mut e, &|| false).unwrap();
+                let row = &history.rows[&pattern];
+                if spacing < 0.00015 {
+                    let mesh = row.mesh.as_ref().unwrap();
+                    let hand = 38400. - (5. * PI * 2.25 + seat.extra());
+                    assert!((mesh.volume - hand).abs() < 0.0005, "{} vs {hand}", mesh.volume);
+                    let count = mesh.hole_counts.iter().find(|c| c.owner == pattern).unwrap();
+                    let left = &mesh.left_out;
+                    assert_eq!((count.cut, count.of), (1, 2));
+                    assert!(left[0].reason.contains("closer than two bores can be told apart"));
+                    assert!(!left[0].reason.contains("removes nothing more"));
+                } else {
+                    assert!(row.failure.is_none(), "{seat:?}: {:?}", row.reason());
+                    let m = row.mesh.as_ref().unwrap();
+                    assert_eq!(count(m, pattern), (2, 2));
+                    // The first-order swept strip is the integral of the diameter
+                    // through the shaft and its seat. The omitted cubic term is
+                    // below 1e-11 mm³ at the largest separation in this test.
+                    let per_mm = match seat {
+                        Seat::Counterbore => 2. * 8. + 3. * 3.,
+                        Seat::Countersink => 2.5 * 5.5 + 2.5 * 3.,
+                        _ => 5. * 3.,
+                    };
+                    let hand = 38400. - (5. * PI * 2.25 + seat.extra()) - spacing * per_mm;
+                    eprintln!(
+                        "seat {seat:?} {spacing}: {:?} {} vs {hand}",
+                        m.approximation_reason(),
+                        m.volume
+                    );
+                    assert!((m.volume - hand).abs() < 0.0005);
+                }
+            });
+        }
+    }
+}
+
+#[test]
+fn overlapping_large_seats_retain_their_own_exposed_material() {
+    use solid_engine::{FacePick, HoleShape};
+    for shape in [
+        HoleShape::Counterbore { diameter: 200., depth: 300. },
+        HoleShape::Countersink { diameter: 200., angle: 90. },
+    ] {
+        for spacing in [0.000001, 0.00001, 0.0001, 0.001, 0.1, 2.] {
+            let mut doc = Document::new();
+            let stock = add_box(&mut doc, [400., 1000., 400.], [0.; 3]);
+            let seed =
+                doc.hole(stock, 100., None, FacePick { point: [0., 500., 0.], normal: [0., 1., 0.] }).unwrap();
+            doc.set_hole_spec(seed, solid_model::HoleSpec { shape, tapped: false, size: None }, 100., None);
+            let row = doc.pattern(seed, linear(spacing, 2)).unwrap();
+            let m = result(&mut MeshEngine::new(), &doc, row).unwrap();
+            let head = match shape {
+                HoleShape::Counterbore { .. } => 300. * PI * (10000. - 2500.),
+                _ => 50. * PI * ((10000. + 5000. + 2500.) / 3. - 2500.),
+            };
+            // Exact swept area of each disk at separation d. Integrate through
+            // the frustum with Simpson's rule; curvature is smooth over this interval.
+            let crescent = |r: f64| {
+                2. * r * r * (spacing / (2. * r)).asin() + spacing * (r * r - spacing * spacing / 4.).sqrt()
+            };
+            let extra = match shape {
+                HoleShape::Counterbore { .. } => 700. * crescent(50.) + 300. * crescent(100.),
+                _ => {
+                    950. * crescent(50.)
+                        + (0..=100)
+                            .map(|i| {
+                                (if i == 0 || i == 100 {
+                                    1.
+                                } else if i % 2 == 0 {
+                                    2.
+                                } else {
+                                    4.
+                                }) * crescent(50. + 0.5 * f64::from(i))
+                            })
+                            .sum::<f64>()
+                            / 6.
+                }
+            };
+            let hand = 160000000. - 2500000. * PI - head - if spacing < 0.00015 {0.} else {extra};
+            println!("{shape:?}, spacing {spacing}: {} against {hand} {:?}", m.volume, m.approximation_reason());
+            assert_eq!(count(&m, row), (if spacing < 0.00015 {1} else {2}, 2));
+            let shown = m.shown_volume(0.);
+            println!("display volume {} error {} shown {}", shown.value, shown.error, shown.shown());
+            assert_step_volume(&doc, row, hand, 0.0005);
+        }
+    }
+}
+
+#[test]
+fn n1_counts_every_point_of_every_position_including_the_seed() {
+    for (spacing, n, cut, missing) in
+        [(14., 3, 5, vec![(2, 2)]), (14., 4, 5, vec![(2, 2), (3, 1), (3, 2)]), (20., 3, 4, vec![(2, 1), (2, 2)])]
+    {
+        let mut d = reviewed("multi-ui.solid");
+        d.set_pattern(4, linear(spacing, n));
+        let mesh = result(&mut MeshEngine::new(), &d, 4).unwrap();
+        assert_eq!(count(&mesh, 4), (cut, 2 * n));
+        assert_eq!(mesh.left_out.iter().map(|c| (c.slot, c.point.unwrap())).collect::<Vec<_>>(), missing);
+        assert!((mesh.volume - (24000. - f64::from(cut) * 80. * PI)).abs() < 0.001);
+    }
+}
+
+#[test]
+fn n4_legacy_hole_row_and_fillet_agree() {
+    let d = reviewed("nested-0-1.solid");
+    let mut e = MeshEngine::new();
+    let m = result(&mut e, &d, 3).unwrap();
+    assert_eq!(count(&m, 3), (3, 4));
+    assert!((m.volume - 22303.540).abs() < 0.001);
+    let m = result(&mut e, &d, 4).unwrap();
+    assert!((m.volume - 22277.788).abs() < 0.001);
+}
+
+#[test]
+fn a_repeater_retries_every_nominal_drill_including_a_missed_seed_station() {
+    for seed in [Seed::Pick, Seed::OnePoint, Seed::TwoPoints, Seed::Legacy] {
+        let mut d = Document::new();
+        let stock = add_box(&mut d, [40., 12., 40.], [0.; 3]);
+        let zs: &[f64] = if seed == Seed::TwoPoints { &[-8., 8.] } else { &[0.] };
+        let mut e = MeshEngine::new();
+        let hole = station_seed(&mut d, &mut e, stock, seed, zs, Seat::Simple, Depth::Blind);
+        // The omitted fourth axis at 23 mirrors to -17.
+        let inner = d.pattern(hole, linear(13., 4)).unwrap();
+        let outer = d.mirror_with_mode(inner, Plane3::Yz, 3., true, false).unwrap();
+        let mesh = result(&mut e, &d, outer).unwrap();
+        // x = -16,-3,10,23 -> 22,9,-4,-17. The first mirrored copy is also
+        // off the part. All three accepted pairs overlap by one millimetre.
+        let k = zs.len() as u32;
+        assert_eq!(count(&mesh, outer), (6 * k, 8 * k), "{seed:?}");
+        let r = 1.5_f64;
+        let crescent = 2. * r * r * (0.5 / r).asin() + (r * r - 0.25).sqrt();
+        let hand = 19200. - f64::from(k) * 15. * (PI * r * r + crescent);
+        assert!((mesh.volume - hand).abs() < 0.001, "{seed:?}: {} vs {hand}", mesh.volume);
+        assert_eq!(mesh.left_out.iter().filter(|c| c.owner == outer).count(), 2 * zs.len());
+    }
+}
+
+#[test]
+fn an_omitted_row_still_supplies_its_nominal_drills_to_a_later_repeater() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = add_box(&mut doc, [40., 12., 40.], [0.; 3]);
+    let seed = station_seed(&mut doc, &mut engine, stock, Seed::Legacy, &[0.], Seat::Simple, Depth::Blind);
+    // The inner row's x=24 misses. Its mirror at -18 cuts. The mirror of the seed (-16) misses at 22.
+    let inner = doc.pattern(seed, linear(40., 2)).unwrap();
+    let outer = doc.mirror_with_mode(inner, Plane3::Yz, 3., true, false).unwrap();
+    let r = 1.5_f64;
+    let extra_area = 2. * r * r * (1. / r).asin() + 2. * (r * r - 1.).sqrt();
+    let expected = 19200. - 5. * (PI * r * r + extra_area);
+    let mesh = result(&mut engine, &doc, outer).unwrap();
+    assert_eq!(count(&mesh, outer), (2, 4));
+    assert!((mesh.volume - expected).abs() < 0.001);
+    let fillet = doc.fillet(outer, 1., vec![[20., 6., 0.]]).unwrap();
+    let history = doc.build_history(fillet, &mut engine, &|| false).unwrap();
+    assert!(history.rows[&inner].failure.is_none());
+    assert_eq!(count(history.rows[&inner].mesh.as_ref().unwrap(), inner), (1, 2));
+    for (id, volume) in [(outer, expected), (fillet, expected - 40. * (1. - PI / 4.))] {
+        let row = &history.rows[&id];
+        assert!(row.failure.is_none(), "{id}: {:?}", row.reason());
+        let body = row.mesh.as_ref().unwrap();
+        assert_eq!(count(body, outer), (2, 4));
+        assert!((body.volume - volume).abs() < 0.001, "{id}: {} versus {volume}", body.volume);
+    }
+}
+
+#[test]
+fn designers_sheave_repeats_three_of_four_to_the_first_void() {
+    let d = Document::from_json(include_str!(
+        "../../../docs/notes/2026-12-03/review-l-probes/win/sheave-pattern.solid"
+    ))
+    .unwrap();
+    let id = d.roots().last().unwrap().id;
+    let m = result(&mut MeshEngine::new(), &d, id).unwrap();
+    assert_eq!(count(&m, id), (3, 4));
+    assert!((m.volume - 53772.33).abs() < 0.005, "{}", m.volume);
+}
+
+#[test]
+fn n2_a_partial_seat_preserves_the_other_bores_and_sinks_at_the_first_void() {
+    for slot in [false, true] {
+        for seat in [Seat::Counterbore, Seat::Countersink] {
+            let mut d = Document::new();
+            let plate = add_box(&mut d, [60., 12., 40.], [0.; 3]);
+            let tunnel = add_box(&mut d, [68., 2., 20.], [0., -1., 0.]);
+            let mut stock = d.combine(CombineMode::Cut, &[plate, tunnel]).unwrap();
+            if slot {
+                let cut = add_box(&mut d, [2., 4., 40.], [28., 6., 0.]);
+                stock = d.combine(CombineMode::Cut, &[stock, cut]).unwrap();
+            }
+            let hole = d
+                .hole(stock, 3., None, solid_engine::FacePick { point: [0., 6., 0.], normal: [0., 1., 0.] })
+                .unwrap();
+            d.set_hole_spec(hole, seat.spec(), 3., None);
+            d.set_hole_to_next(hole, true);
+            let row = d.pattern(hole, linear(if slot { 12.5 } else { 14. }, 3)).unwrap();
+            let m = result(&mut MeshEngine::new(), &d, row).unwrap();
+            let hand = 26400. - if slot { 160. } else { 0. } - 2. * (6. * 2.25 * PI + seat.extra());
+            assert_eq!(count(&m, row), (2, 3));
+            assert!(m.left_out[0].reason.contains("seat that is not whole"));
+            assert!((m.volume - hand).abs() < 0.001, "{seat:?} slot={slot}: {} vs {hand}", m.volume);
+        }
+    }
+}
+
+// All coordinates below are in the unplaced stock. A transverse tunnel supplies a
+// real first void. The left top edge is outside every drill and is always 40 mm long.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Seed {
+    Pick,
+    OnePoint,
+    TwoPoints,
+    Legacy,
+}
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Station {
+    Face,
+    Lower,
+    Higher,
+    Pocket,
+    Edge,
+    Slot,
+    LargerBore,
+    SmallerBore,
+    Outside,
+    Seed,
+}
+use solid_model::HoleKind as Seat;
+
+const SEEDS: [Seed; 4] = [Seed::Pick, Seed::OnePoint, Seed::TwoPoints, Seed::Legacy];
+const STATIONS: [Station; 10] = [
+    Station::Face,
+    Station::Lower,
+    Station::Higher,
+    Station::Pocket,
+    Station::Edge,
+    Station::Slot,
+    Station::LargerBore,
+    Station::SmallerBore,
+    Station::Outside,
+    Station::Seed,
+];
+
+trait TestSeat {
+    fn spec(self) -> solid_model::HoleSpec;
+    fn extra(self) -> f64;
+}
+
+impl TestSeat for Seat {
+    fn spec(self) -> solid_model::HoleSpec {
+        use solid_engine::HoleShape::*;
+        solid_model::HoleSpec {
+            size: (self == Seat::Tapped).then(|| solid_model::Metric::named("M3.5").unwrap()),
+            tapped: self == Seat::Tapped,
+            shape: match self {
+                Seat::Simple | Seat::Tapped => Straight,
+                Seat::Counterbore => Counterbore { diameter: 8., depth: 2. },
+                Seat::Countersink => Countersink { diameter: 8., angle: 90. },
+            },
+        }
+    }
+    fn extra(self) -> f64 {
+        match self {
+            Self::Counterbore => PI * (16. - 2.25) * 2.,
+            Self::Countersink => PI * 2.5 * ((16. + 6. + 2.25) / 3. - 2.25),
+            _ => 0.,
+        }
+    }
+}
+
+fn station_stock(d: &mut Document, station: Station, zs: &[f64]) -> (ItemId, f64) {
+    use Station::*;
+    let plate = add_box(d, [80., 12., 40.], [0.; 3]);
+    let tunnel = add_box(d, [84., 2., 32.], [0., -1., 0.]);
+    let mut stock = d.combine(CombineMode::Cut, &[plate, tunnel]).unwrap();
+    let mut volume = 80. * (40. * 12. - 32. * 2.);
+    let mut block = |size, at, mode, change| {
+        let tool = add_box(d, size, at);
+        stock = d.combine(mode, &[stock, tool]).unwrap();
+        volume += change;
+    };
+    match station {
+        Face | Seed => (),
+        Lower => block([16., 4., 42.], [16., 6., 0.], CombineMode::Cut, -16. * 2. * 40.),
+        Higher => block([16., 4., 40.], [16., 6., 0.], CombineMode::Union, 16. * 2. * 40.),
+        Pocket => block([16., 6., 32.], [16., 6., 0.], CombineMode::Cut, -16. * 3. * 32.),
+        Edge => block([24., 20., 42.], [30., 0., 0.], CombineMode::Cut, -22. * (12. * 40. - 2. * 32.)),
+        Slot => block([2., 4., 42.], [19., 6., 0.], CombineMode::Cut, -2. * 2. * 40.),
+        Outside => block([44., 20., 42.], [30., 0., 0.], CombineMode::Cut, -32. * (12. * 40. - 2. * 32.)),
+        LargerBore | SmallerBore => {
+            let r = if station == LargerBore { 6. } else { 0.75 };
+            for &z in zs {
+                let tool = cylinder(d, r, 20.);
+                d.set_position(tool, [16., 0., z]);
+                stock = d.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+                volume -= PI * r * r * 10.;
+            }
+        }
+    }
+    (stock, volume)
+}
+
+fn station_seed(
+    d: &mut Document,
+    e: &mut MeshEngine,
+    stock: ItemId,
+    seed: Seed,
+    zs: &[f64],
+    seat: Seat,
+    depth: Depth,
+) -> ItemId {
+    let blind = (depth == Depth::Blind).then_some(5.);
+    let face = solid_engine::FacePick { point: [-16., 6., zs[0]], normal: [0., 1., 0.] };
+    let hole = match seed {
+        Seed::OnePoint | Seed::TwoPoints => {
+            let sketch = d.add_sketch_placed(solid_engine::Plane::Xz, [0., 6., 0.], [0.; 3]).unwrap();
+            for &z in zs {
+                d.sketch_add_point(sketch, [-16., -z], &[]).unwrap();
+            }
+            d.hole_at_sketch_points(stock, sketch, seat.spec(), 3., blind).unwrap()
+        }
+        Seed::Pick | Seed::Legacy => {
+            let hole = d.hole(stock, 3., blind, face).unwrap();
+            d.set_hole_spec(hole, seat.spec(), 3., blind);
+            if seed == Seed::Pick {
+                let mesh = build(e, d, stock);
+                let index = mesh.face_at(face.point, face.normal).unwrap() as usize;
+                let mut name = mesh.face_name(index).unwrap().clone();
+                name.set_anchor(face.point);
+                d.set_pick_names(hole, vec![Some(name)]);
+            }
+            hole
+        }
+    };
+    if depth == Depth::Next {
+        assert!(d.set_hole_to_next(hole, true));
+    }
+    hole
+}
+
+fn station_cut(s: Station, seat: Seat, depth: Depth) -> Option<f64> {
+    use Station::*;
+    let full = match depth {
+        Depth::Blind => 5.,
+        Depth::ThroughAll => 10.,
+        Depth::Next => 6.,
+    };
+    let lower = match s {
+        Lower => 2.,
+        Pocket => 3.,
+        _ => 0.,
+    };
+    if matches!(s, Higher | Outside | LargerBore | Seed)
+        || seat.extra() > 0. && matches!(s, Lower | Pocket | Edge | Slot | SmallerBore)
+    {
+        return None;
+    }
+    let area = PI * (2.25 - if s == SmallerBore { 0.75 * 0.75 } else { 0. });
+    Some(area * (full - lower) + seat.extra())
+}
+
+fn station_case(
+    e: &mut MeshEngine,
+    seed: Seed,
+    seat: Seat,
+    depth: Depth,
+    station: Station,
+    repeat: FlatRepeater,
+    fillet: bool,
+) -> Result<(), String> {
+    use solid_model::{Axis, PatternKind};
+    let mut d = Document::new();
+    let zs: &[f64] = if seed == Seed::TwoPoints { &[-8., 8.] } else { &[0.] };
+    let (stock, v) = station_stock(&mut d, station, zs);
+    let hole = station_seed(&mut d, e, stock, seed, zs, seat, depth);
+    let on_seed = station == Station::Seed;
+    let row = match repeat {
+        FlatRepeater::Linear3 => d.pattern(
+            hole,
+            if on_seed { PatternKind::Linear { axis: Axis::Y, spacing: 1., count: 2 } } else { linear(32., 2) },
+        ),
+        FlatRepeater::Circular2 => d.pattern(
+            hole,
+            PatternKind::Circular {
+                axis: Axis::Y,
+                center: [if on_seed { -16. } else { 0. }, 0., 0.],
+                angle: 360.,
+                count: 2,
+            },
+        ),
+        FlatRepeater::Mirror => d.mirror_with_mode(hole, Plane3::Yz, if on_seed { -16. } else { 0. }, true, false),
+        FlatRepeater::SketchPoints => unreachable!("a point of the original Hole is a seed"),
+    }
+    .unwrap();
+    let n = zs.len() as u32;
+    let extra = station_cut(station, seat, depth);
+    let wanted = n + if extra.is_some() { n } else { 0 };
+    let volume = v - f64::from(n) * (station_cut(Station::Face, seat, depth).unwrap() + extra.unwrap_or_default());
+    {
+        let root = if fillet { d.fillet(row, 1., vec![[-40., 6., 0.]]).unwrap() } else { row };
+        let recipe = d.tagged_solid_of(root).unwrap();
+        let (body, report) = match e.build_within(&recipe, CPU) {
+            Ok(m) => {
+                let report = m.hole_counts.iter().find(|r| r.owner == row).copied().ok_or("missing row count")?;
+                (m, report)
+            }
+            Err(err) => {
+                let history = d.build_history(root, e, &|| false).ok_or("no history")?;
+                let failure =
+                    history.rows[&row].failure.as_ref().ok_or_else(|| format!("unexpected failure: {err}"))?;
+                let (report, _) = failure.hole_failure.as_deref().ok_or_else(|| failure.message.clone())?;
+                if history.omitted.contains(&root) && root != row {
+                    return Err(format!("fillet failed: {:?}", history.rows[&root].reason()));
+                }
+                (history.rows[&root].mesh.clone().ok_or("no surviving part")?, *report)
+            }
+        };
+        let hand = volume - if fillet { 40. * (1. - PI / 4.) } else { 0. };
+        if !body.exact || (body.volume - hand).abs() > 0.001 || (report.cut, report.of) != (wanted, 2 * n) {
+            return Err(format!(
+                "fillet={fillet}: built {} vs {hand}, {report:?} vs {wanted}/{}, {:?}",
+                body.volume,
+                2 * n,
+                body.approximation_reason()
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// The collinear overlap and tangency cases from review N. A midpoint splits two
+/// equal circles into the portions closest to each centre. Integrate their chords
+/// between those midpoints, clipped to the plate, independently of the engine.
+fn overlapping_rows_and_tangencies(table: &mut Table) {
+    let mut cells = Vec::new();
+    for count in [3, 5, 8] {
+        for spacing in [0.25, 1., 4.25, 7.8, 10.5, 13.99, 14., 14.01, 18.25, 23.5] {
+            cells.push((7., spacing, count, -24., 7.));
+        }
+    }
+    for spacing in [0.009, 0.09, 0.9, 3.9, 8.49, 8.5, 8.51, 10.] {
+        for start in [4., 28.] {
+            cells.push((4.25, spacing, 4, start, 20.));
+        }
+    }
+    for &(radius, spacing, count, start, depth) in &cells {
+        table.cell(
+            format!("overlap r={radius} spacing={spacing} n={count} at={start}"),
+            || {
+                let sector = |x: f64| {
+                    x * (radius * radius - x * x).max(0.).sqrt() + radius * radius * (x / radius).asin()
+                };
+                let area = |n: u32| {
+                    (0..n)
+                        .map(|i| {
+                            let x = start + f64::from(i) * spacing;
+                            let low = (-40. - x)
+                                .max(-radius)
+                                .max(if i == 0 { -radius } else { -spacing / 2. });
+                            let high =
+                                (40. - x)
+                                    .min(radius)
+                                    .min(if i + 1 == n { radius } else { spacing / 2. });
+                            if high > low {
+                                sector(high) - sector(low)
+                            } else {
+                                0.
+                            }
+                        })
+                        .sum::<f64>()
+                };
+                let holes = (1..=count)
+                    .filter(|&n| depth * (area(n) - area(n - 1)) >= 0.0005)
+                    .count() as u32;
+                let hand = 64000. - depth * area(count);
+                let mut d = Document::new();
+                let stock = add_box(&mut d, [80., 20., 40.], [0.; 3]);
+                let seed = d
+                    .hole(
+                        stock,
+                        2. * radius,
+                        Some(depth),
+                        solid_engine::FacePick {
+                            point: [start, 10., 0.],
+                            normal: [0., 1., 0.],
+                        },
+                    )
+                    .unwrap();
+                let row = d.pattern(seed, linear(spacing, count)).unwrap();
+                let history = d.build_history(row, &mut MeshEngine::new(), &|| false).unwrap();
+                let built = &history.rows[&row];
+                let mesh = built.mesh.as_ref().unwrap();
+                let measured = mesh.shown_volume(0.);
+                let report = built
+                    .failure
+                    .as_ref()
+                    .and_then(|e| e.hole_failure.as_deref())
+                    .map(|(c, _)| *c)
+                    .or_else(|| mesh.hole_counts.iter().find(|c| c.owner == row).copied())
+                    .unwrap();
+                assert_eq!(
+                    (report.cut, report.of),
+                    (holes, count),
+                    "radius {radius}, spacing {spacing}, start {start}, depth {depth}"
+                );
+                assert!(
+                    (measured.value - hand).abs() <= measured.error.max(0.001),
+                    "radius {radius}, spacing {spacing}, count {count}, start {start}: {:?} vs {hand}",
+                    measured
+                );
+            },
+        );
+    }
+}
+
+#[derive(Default)]
+struct Table {
+    cells: usize,
+    wrong: Vec<String>,
+}
+
+impl Table {
+    fn cell(&mut self, name: String, check: impl FnOnce()) {
+        self.cells += 1;
+        if let Err(err) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(check)) {
+            let reason = err
+                .downcast_ref::<String>()
+                .map(String::as_str)
+                .or_else(|| err.downcast_ref::<&str>().copied())
+                .unwrap_or("cell panicked");
+            self.wrong.push(format!("{name}: {reason}"));
+        }
+    }
+
+    fn product(&mut self, name: &str, expected: usize, generate: fn(&mut Table)) {
+        let start = self.cells;
+        generate(self);
+        let actual = self.cells - start;
+        if actual != expected {
+            self.wrong.push(format!("{name}: generated {actual} of {expected} cells"));
+        }
+    }
+
+    fn finish(mut self, expected: usize) {
+        if self.cells != expected {
+            self.wrong.push(format!("whole table: generated {} of {expected} cells", self.cells));
+        }
+        println!("{} repeated Hole cells", self.cells);
+        assert!(
+            self.wrong.is_empty(),
+            "{} of {} cells failed:\n{}",
+            self.wrong.len(),
+            self.cells,
+            self.wrong.join("\n")
+        );
+    }
+}
+
+#[test]
+fn repeated_drill_table() {
+    let mut table = Table::default();
+    overlapping_rows_and_tangencies(&mut table);
+    table.product("round stock", CASES.len() * DEPTHS.len(),
+        every_place_a_repeated_hole_lands_under_every_repeater_and_depth_rule);
+    table.product("flat stock", HOLE_TYPES.len() * FLAT_PLACES.len() * FLAT_REPEATERS.len() * DEPTHS.len(),
+        every_place_a_repeated_hole_on_a_flat_face_lands_under_every_repeater_and_depth_rule);
+    table.product("turned plate", HOLE_TYPES.len() * TURN_AXES.len() * TURNS.len() * FLAT_REPEATERS.len() * 2,
+        every_copy_on_its_seeds_face_of_a_plate_turned_by_a_hair_is_drilled_from_that_face);
+    table.product("coincident drills", 2 * COINCIDING.len() * DEPTHS.len(),
+        copies_that_land_where_an_earlier_one_has_cut_remove_nothing_more_and_are_not_counted);
+    table.product("inside faces", INSIDE.len() * 2,
+        a_hole_on_an_inside_face_repeated_onto_the_opposite_face_cuts_there);
+    for station in STATIONS {
+        for depth in DEPTHS {
+            for seat in Seat::ALL {
+                for seed in SEEDS {
+                    let mut e = MeshEngine::new();
+                    for repeat in FLAT_REPEATERS
+                        .into_iter()
+                        .filter(|r| *r != FlatRepeater::SketchPoints)
+                    {
+                        for fillet in [false, true] {
+                            table.cell(
+                                format!("{seed:?} {seat:?} {depth:?} {repeat:?} {station:?} fillet={fillet}"),
+                                || {
+                                    station_case(&mut e, seed, seat, depth, station, repeat, fillet).unwrap();
+                                },
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for x in [201000., 1000000.] {
+        for height in [0.0002, 0.002] {
+            table.cell(format!("translated higher station x={x}, step={height}"), || {
+                translated_station(x, height)
+            });
+        }
+    }
+    table.cell("legacy row inspected inside Fillet".into(), || {
+        let d = reviewed("nested-0-1.solid");
+        let nested = d.nested_body_recipe(3, &Default::default()).unwrap();
+        let m = MeshEngine::new().build_within(&nested, CPU).unwrap();
+        assert_eq!(count(&m, 3), (3, 4));
+        assert!((m.volume - 22303.540).abs() < 0.001);
+    });
+    review_r::missed_sketch_point_in_a_pattern(&mut table);
+    review_r::round_seats(&mut table);
+    review_r::close_bores(&mut table);
+    close_seat_volumes(&mut table);
+    table.finish(3740);
+}
+
+#[test]
+fn a_zero_turn_names_the_same_opening_wall_as_the_drill_in_its_seed_row() {
+    let mut d = Document::from_json(include_str!("../../../docs/notes/2026-12-05/review-r-work/parts/over-deep-pocket.solid")).unwrap();
+    let stock = d.roots()[0].id;
+    let seed = d.hole(stock, 4., Some(5.), solid_engine::FacePick {
+        point: [-20.,20.,3.], normal: [0.,1.,0.],
+    }).unwrap();
+    let row = d.pattern(seed, linear(20., 2)).unwrap();
+    let outer = d.pattern(row, solid_model::PatternKind::Circular {
+        axis: solid_model::Axis::Y, center: [0.;3], angle: 360., count: 6,
+    }).unwrap();
+    let mut engine = MeshEngine::new();
+    let inner_mesh = result(&mut engine, &d, row).unwrap();
+    let outer_mesh = result(&mut engine, &d, outer).unwrap();
+    let inner = inner_mesh.left_out.iter().find(|c| c.owner == row && c.slot == 1).unwrap();
+    let zero = outer_mesh.left_out.iter().find(|c| c.owner == outer && c.slot == 0 && c.point_description().as_deref() == Some("the hole at point 2 of its seed row")).unwrap();
+    assert_eq!(inner.reason, zero.reason);
+    assert!(inner.reason.contains("front of Pocket tool"), "{}", inner.reason);
 }

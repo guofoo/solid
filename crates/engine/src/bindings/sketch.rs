@@ -41,7 +41,7 @@ impl Bindings {
                 }) {
                     Ok(g) => self.sketch_geometry = Some(Arc::new(g)),
                     Err(e) => {
-                        self.sketch_error = Some(BuildError::new(format!("{}: {}", on.sketch, e.message)))
+                        self.sketch_error = Some(e.in_sketch(&on.sketch))
                     }
                 }
             }
@@ -65,7 +65,7 @@ impl Bindings {
                     Ok(g)
                 }) {
                     Ok(g) => self.sketch_geometry = Some(Arc::new(g)),
-                    Err(e) => self.sketch_error = Some(BuildError::new(format!("{sketch}: {}", e.message))),
+                    Err(e) => self.sketch_error = Some(e.in_sketch(sketch)),
                 }
             }
             return Ok(());
@@ -74,10 +74,10 @@ impl Bindings {
         let Some(refs) = refs else { return Ok(()) };
         let g = refs
             .evaluate(&edges)
-            .map_err(|e| BuildError::new(format!("{sketch}: {}", e.message)))?;
+            .map_err(|e| e.in_sketch(sketch))?;
         let profile = refs
             .profile(&g)
-            .map_err(|e| BuildError::new(format!("{sketch}: {}", e.message)))?;
+            .map_err(|e| e.in_sketch(sketch))?;
         match usage {
             SketchPlaneUse::Place(feature) => match feature.as_mut() {
                 Solid::RevolveAbout {
@@ -171,9 +171,10 @@ impl Bindings {
             // Only the frame and projection catalogue are read from a drawing query.
             return Ok(Solid::Box { size: [1.; 3] });
         }
+        let mirror = matches!(usage, SketchPlaneUse::Mirror { .. });
         let mut feature = frame.place_feature(usage)?;
-        if matches!(feature, Solid::SketchHoles(_)) {
-            self.prepare(&mut feature, hints, stop, build)?;
+        if mirror || matches!(feature, Solid::SketchHoles(_)) {
+            self.prepare_node(&mut feature, hints, stop, build)?;
         }
         Ok(feature)
     }

@@ -714,6 +714,7 @@ fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final
 fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face() {
     let top = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
     let recipe = |picks| Solid::Holes {
+        layout: Default::default(),
         shape: Default::default(),
         solid: Box::new(block()), diameter: 2., depth: None, seed: Some(top(-3.)), picks, ends: vec![],
     };

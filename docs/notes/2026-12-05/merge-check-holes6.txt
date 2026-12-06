@@ -1,0 +1,33 @@
+merge check on 7c22271c + index, start 20:39:35, load 6.57 12.32 13.92
+every target built rc=0 at 20:40:42
+app built rc=0
+tests rc=0 passed=2158 failed=0 ignored=13
+tests done at 22:07:55
+demos rc=0 : demos: 34 passed, 0 did not at 22:29:15
+left running: 0
+merge check end 22:29:15, load 27.96 36.79 32.13
+
+--- volumes:
+volumes: 39 bodies compared, 0 not compared, all as recorded
+volumes: needed more than the first 5 s of CPU (this run):
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16
+  crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid | Mirror 3 #15
+  crates/model/tests/fixtures/by-hand-5/cover-mirror-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/cover-planecut-timeout.solid | Hole 2 #15
+  crates/model/tests/fixtures/by-hand-5/knob-hole-timeout.solid | Hole 1 #13
+  crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14
+  crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14
+  crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/cover-6x4.solid | Mirror 2 #14
+  tools/gate/parts/cover-v1.solid | Mirror 2 #14
+  tools/gate/parts/cover.solid | Mirror 2 #14
+  tools/gate/parts/enclosure.solid | Chamfer 1 #17
+  tools/gate/parts/flange.solid | Cut 2 #15
+  tools/gate/parts/knob2.solid | Circular Pattern 1 #13
+  tools/gate/parts/pb2.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-160-approx.solid | Chamfer 1 #15
+  tools/gate/parts/pillow-v1.solid | Chamfer 1 #15
+  tools/gate/parts/pillow.solid | Chamfer 1 #15
+volumes: 314.2 s of CPU (user and system, the whole test process)
+
+--- after the check: the merge was committed as 2ba0afec; the branch's one further commit (770d6065, one test file) merged as 26754ccd, its test run alone three times on the merged tree: 2 passed, 0 failed each time.

@@ -127,6 +127,13 @@ impl App {
         {
             return true;
         }
+        if let Some(id) = self.pending_command_body(command) {
+            let name = &self.s.doc.item(id).unwrap().name;
+            self.field_answer(cx, &format!("Waiting for the body of {name} before running the command"));
+            self.hold_input_until_edit_answers();
+            self.hold_input(deferred_input::After::Command(command));
+            return true;
+        }
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             if !self.belongs_to_visit(command) { self.end_visit(cx); }
             // Outside a visit (select first), a command or a pick ends Mirror's wait for its
@@ -154,6 +161,11 @@ impl App {
         self.pending_plane=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let handled = self.execute_command(cx, command);
+        if picking::FeaturePicker::from_command(command).is_some() && self.edit_status.is_none() {
+            self.edit_status = Some(EditStatus {
+                revision: self.s.doc.revision(), answer: self.ui.label(cx, ids!(status)).text(), consequence: None,
+            });
+        }
         if !failures.is_empty() {
             self.build_status(cx, failures.join(" "));
         }
@@ -191,7 +203,9 @@ impl App {
             self.document_changed(cx);
         }
         if self.s.blocks_in_sketch(command) {
-            self.status(cx, "Finish the sketch first");
+            // Trim or Tangent stays armed, and the status says what it asks for (ruling 5).
+            let message = self.trim_or_tangent_prompt().map_or("Finish the sketch first".into(), |p| format!("Finish the sketch first. {p}"));
+            self.status(cx, &message);
             return false;
         }
         if !self.s.command_allowed(command) {

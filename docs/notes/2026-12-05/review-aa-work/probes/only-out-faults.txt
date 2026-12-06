@@ -1,0 +1,84 @@
+Stock by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1?
+Stock by StockChain, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Plane 1, Cut 1, Fillet 1 and Hole 1? Box 1 goes with them. That is all of Part 1, and what other parts build on it
+Seed by StockChain, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Mirror 1? Box 1 goes with them
+Seed by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Mirror 1?
+Tool by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1?
+Face by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Chamfer 1?
+Attachment by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Sketch 1?
+PlaneSupport by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Plane 1?
+Projection by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Sketch 1?
+CylinderEnd by StockChain, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Hole 1? Box 1 goes with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by StockChain, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by StockChain, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1 and Hole 1? Box 1 goes with them. That is all of Part 1, as Shift+Delete
+Stock by ToolBranch, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 2 and what is built on it: Cut 1?
+Stock by ToolBranch, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Plane 1, Cut 2, Fillet 1 and Hole 1? Box 1, Cut 1 and Box 2 go with them. That is all of Part 1, and what other parts build on it
+Tool by ToolBranch, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 2 and what is built on it: Cut 1?
+Face by ToolBranchTwoDeep, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 3 and what is built on it: Cut 1 and Chamfer 1?
+Attachment by ToolBranchTwoDeep, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 3 and what is built on it: Cut 1 and Sketch 1?
+PlaneSupport by ToolBranch, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 2 and what is built on it: Cut 1 and Plane 1?
+Projection by ToolBranchTwoDeep, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 3 and what is built on it: Cut 1 and Sketch 1?
+Projection by ToolBranchTwoDeep, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 3 and Sketch 1? Box 1, Cut 2, Box 2, Cut 1 and Box 3 go with them. That is all of Part 1, and what other parts build on it
+CylinderEnd by ToolBranch, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Hole 1? Box 2 goes with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by ToolBranch, Between, Only: "only" is withheld and the bar does not say why: Delete Cut 2 and what is built on it: Hole 1? Box 1, Cut 1 and Box 2 go with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by ToolBranch, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 2 and what is built on it: Cut 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+Stock by PatternCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Linear Pattern 1? Box 1 goes with them
+Stock by PatternCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Linear Pattern 1?
+Stock by PatternCopy, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1, Linear Pattern 1 and Fillet 1? Box 1 goes with them. That is all of Part 1, as Shift+Delete
+Tool by PatternCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Linear Pattern 1? Box 1 goes with them
+Tool by PatternCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Linear Pattern 1?
+Face by MirrorCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Mirror 1 and Chamfer 1? Box 1 goes with them
+Face by MirrorCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Mirror 1 and Chamfer 1?
+Attachment by MirrorCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Mirror 1 and Sketch 1? Box 1 goes with them
+Attachment by MirrorCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Mirror 1 and Sketch 1?
+Attachment by MirrorCopy, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1, Mirror 1 and Sketch 1? Box 1 goes with them. That is all of Part 1, and what other parts build on it
+PlaneSupport by PatternCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Linear Pattern 1 and Plane 1? Box 1 goes with them
+PlaneSupport by PatternCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Linear Pattern 1 and Plane 1?
+Projection by MirrorCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Mirror 1 and Sketch 1? Box 1 goes with them
+Projection by MirrorCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Mirror 1 and Sketch 1?
+CylinderEnd by PatternCopy, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Linear Pattern 1 and Hole 1? Box 1 goes with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by PatternCopy, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Linear Pattern 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by PatternCopy, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1, Linear Pattern 1 and Hole 1? Box 1 goes with them. That is all of Part 1, as Shift+Delete
+Stock by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Fillet 1?
+Stock by FinishBetween, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Plane 1, Cut 1, Fillet 1, Fillet 2 and Hole 1? Box 1 goes with them. That is all of Part 1, and what other parts build on it
+Tool by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Fillet 1?
+Face by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Chamfer 1?
+Attachment by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Sketch 1?
+PlaneSupport by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Plane 1?
+Projection by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Sketch 1?
+Projection by FinishBetween, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1, Fillet 1 and Sketch 1? Box 1 goes with them. That is all of Part 1, and what other parts build on it
+CylinderEnd by FinishBetween, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Fillet 1 and Hole 1? Box 1 goes with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by FinishBetween, Between, Only: "only" is withheld and the bar does not say why: Delete Fillet 1 and what is built on it: Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by FinishBetween, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+Stock by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1?
+Stock by IntersectTop, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Plane 1, Intersect 1, Fillet 1 and Hole 1? Box 1 stays as a part of its own, where it is
+Tool by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1?
+Face by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1 and Chamfer 1?
+Attachment by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1 and Sketch 1?
+Attachment by IntersectTop, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Intersect 1? Box 1 stays as a part of its own, where it is
+PlaneSupport by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1 and Plane 1?
+Projection by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1 and Sketch 1?
+Projection by IntersectTop, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Intersect 1? Box 1 stays as a part of its own, where it is
+CylinderEnd by IntersectTop, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Intersect 1 and what is built on it: Hole 1? Hole 1 is measured from an end of a round face that what goes may make. Box 1 stays as a part of its own, where it is
+CylinderEnd by IntersectTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Intersect 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+Stock by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1?
+Stock by UnionTop, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Union 1 and Fillet 1? Box 1 goes with them. That is all of Part 1, as Shift+Delete
+Seed by UnionTop, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Union 1 and what is built on it: Mirror 1? Box 1 goes with them
+Seed by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Mirror 1?
+Tool by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1?
+Face by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Chamfer 1?
+EdgeEnd by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Chamfer 1?
+Attachment by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Sketch 1?
+PlaneSupport by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Plane 1?
+Projection by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Sketch 1?
+CylinderEnd by UnionTop, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Union 1 and what is built on it: Hole 1? Box 1 goes with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by UnionTop, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Union 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by UnionTop, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Union 1 and Hole 1? Box 1 goes with them. That is all of Part 1, as Shift+Delete
+Stock by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Fillet 1?
+Stock by FilletedCutter, First, Only: "only" is withheld and the bar does not say why: Delete Cylinder 1 and what is built on it: Cut 1 and Fillet 2? Box 1 and Fillet 1 go with them. That is all of Part 1, as Shift+Delete
+Seed by FilletedCutter, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Mirror 1? Box 1 and Fillet 1 go with them
+Seed by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Mirror 1?
+Tool by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1 and Fillet 1?
+Attachment by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Sketch 1?
+PlaneSupport by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Plane 1?
+CylinderEnd by FilletedCutter, StoodOn, Only: "only" is withheld and the bar does not say why: Delete Cut 1 and what is built on it: Hole 1? Box 1 and Fillet 1 go with them. Hole 1 is measured from an end of a round face that what goes may make
+CylinderEnd by FilletedCutter, Maker, Only: "only" is withheld and the bar does not say why: Delete Box 1 and what is built on it: Cut 1, Fillet 1 and Hole 1? Hole 1 is measured from an end of a round face that what goes may make

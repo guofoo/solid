@@ -112,7 +112,7 @@ impl App {
 
     pub(crate) fn revolve_axis_chosen(&mut self, cx: &mut Cx, axis: RevolveAxis) {
         let message = self.s.choose_revolve_axis(axis);
-        self.status(cx, &message);
+        self.field_answer(cx, &message);
         self.document_changed(cx);
     }
 }

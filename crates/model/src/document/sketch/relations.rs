@@ -1,6 +1,28 @@
 use super::*;
 
 impl Sketch {
+    /// One relation of every kind a sketch can hold, by the definition of `Constraint`: the
+    /// list the tables of what becomes of a relation are generated from (trim2, round four,
+    /// ruling 6). The operands are placeholders. A test reads the kinds from the definition
+    /// itself and fails while one is missing here.
+    pub fn relation_kinds() -> Vec<Constraint> {
+        use Constraint::*;
+        let spec = solid_engine::RoundDistance {
+            from: solid_engine::RoundDistanceFrom::Point(1),
+            rim: 1,
+            measure: solid_engine::RoundMeasure::Centre,
+            inside: false,
+        };
+        vec![
+            Fix(1), Coincident(1, 2), PointOn(1, 1), FilletCorner(1, 1, 2), Horizontal(1), Vertical(1),
+            HorizontalPoints(1, 2), VerticalPoints(1, 2), Parallel(1, 2), Perpendicular(1, 2), Tangent(1, 2),
+            TangentAt(1, 2, 1), Equal(1, 2), Length(1, 1.), Distance(1, 2, 1.), DistanceToLine(1, 1, 1.),
+            DistanceToRound(spec, 1.), DiameterToLine(1, 1, 1.), Radius(1, 1.), Angle(1, 2, 1.), Diameter(1, 1.),
+            Midpoint(1, 1), Symmetric(1, 2, 1), TranslationX(1, 2, 1.), TranslationY(1, 2, 1.),
+            OffsetRadius(1, 2, 1.), ArcContact(1, 1),
+        ]
+    }
+
     pub(super) fn try_relation_sizes(
         &self, added: &[Constraint], first_new: u64, held: &[PointId],
     ) -> Option<(Self, Profile)> {

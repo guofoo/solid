@@ -1,0 +1,4 @@
+draft notes (scratch; not the report)
+- step1: 676 tracked parts at 93abbb51; branch save vs main save: skeleton identical 676/676, ints unchanged, 126 files numbers moved, 2036 numbers, worst 1.98e-7 pillow-h60-approx (11.999999801604138 -> 11.999999999999996); lists (state freedom free pts free radii redundant, failing for refused), is_modified, open notes identical 2440 lines; second save = first 676/676; reverse: main opens all 676 branch-saved, same lists, writes same bytes 676/676.
+- step2: lever-changed window: open+quit untouched, title clean; open+Save = probe bytes; Box+Undo -> clean title; Save writes settled pose + next_id 15->16 (undo keeps high-water mark; main's design); crash -> reopen: no recovery offered, file untouched; lever-trim-refused: 4 numbers <=2.2e-12, no 4.1e-4 jump.
+- legacy v7: branch marks modified + note "Profile was adjusted to meet its dimensions. It moved by at most 0.000001 mm", title *; main clean.

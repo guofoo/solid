@@ -128,18 +128,43 @@ impl Span {
         }
     }
 
+    /// Where the two curves meet: a crossing, or a touch (a tangent point) within the
+    /// sketch's tolerance. A touch cuts a curve as a crossing does.
     pub fn intersections(self, other: Self) -> Vec<P2> {
-        let raw = self.support_crossings(other);
-        if raw.len() == 1 && !matches!((self, other), (Self::Line { .. }, Self::Line { .. })) {
-            return Vec::new(); // Touching does not divide a curve into two crossing pieces.
+        self.support_crossings(other).into_iter().filter(|&p| self.reaches(p) && other.reaches(p)).collect()
+    }
+
+    /// The one place where two curves said to be tangent touch, as the relation says it, even
+    /// when the solved pose puts them a hair apart (or a hair across).
+    pub fn touch(self, other: Self) -> Option<P2> {
+        use Span::*;
+        let p = match (self, other) {
+            (Line { a, u }, Round { c, .. }) | (Round { c, .. }, Line { a, u }) => add(a, u, dot(delta(c, a), u) / dot(u, u)),
+            (Round { c, r, .. }, Round { c: q, r: s, .. }) => {
+                let v = delta(q, c);
+                let d = norm(v);
+                if d <= EPS {
+                    return None;
+                }
+                let outside = (d - (r + s)).abs() <= (d - (r - s).abs()).abs();
+                add(c, v, if outside || r >= s { r / d } else { -r / d })
+            }
+            _ => return None,
+        };
+        (self.reaches(p) && other.reaches(p)).then_some(p)
+    }
+
+    /// The distance from the point to the drawn curve, between its ends.
+    pub fn distance(self, p: P2) -> f64 {
+        let t = self.parameter(p);
+        if (0. ..=1.).contains(&t) {
+            norm(delta(self.at(t), p))
+        } else {
+            norm(delta(self.at(0.), p)).min(norm(delta(self.at(1.), p)))
         }
-        raw.into_iter()
-            .filter(|&p| {
-                [self, other].into_iter().all(|span| {
-                    let t = span.parameter(p);
-                    (0. ..=1.).contains(&t)
-                })
-            })
-            .collect()
+    }
+
+    fn reaches(self, p: P2) -> bool {
+        (0. ..=1.).contains(&self.parameter(p))
     }
 }

@@ -426,6 +426,11 @@ impl Sketch {
                 curve(a);
                 curve(b);
             }
+            TangentAt(a, b, p) => {
+                curve(a);
+                curve(b);
+                points.insert(p);
+            }
             Angle(a, b, _) => {
                 if let Some(ends) = self.geometry().angle_far_ends(a, b) {
                     points.extend(ends);
@@ -555,6 +560,7 @@ impl Sketch {
             Parallel(a, b) => format!("Parallel: {}, {}", curve(a), curve(b)),
             Perpendicular(a, b) => format!("Perpendicular: {}, {}", curve(a), curve(b)),
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
+            TangentAt(a, b, p) => format!("Tangent: {}, {} at {}", curve(a), curve(b), point(p)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
@@ -777,6 +783,9 @@ impl Document {
         let changed = self.change(id, |item| {
             item.kind = Kind::Sketch(sketch);
             for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}
+            // A sketch left with no named pick keeps none: the file reads "[null]" as none, and
+            // must open as the bytes it was saved as (delete4: the plate's lost circles deleted).
+            if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
         });
         if changed {
             if let Some(motion) = motion { self.record_sketch_motion(motion); }

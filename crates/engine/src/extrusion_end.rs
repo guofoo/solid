@@ -236,10 +236,7 @@ pub(crate) fn drill_next_depth(mesh: &Mesh, start: P3, drill: P3, radius: f64, s
     // The cut's own checks after the exact drill (N-082): no floor left inside material,
     // and every face of the stock outside the first wall unchanged.
     sweep.set_depth(reach);
-    check.caps.push(cap::EndCap::new(&sweep));
-    if check.first.is_empty() { check.first = first; } else {
-        for (a, b) in check.first.iter_mut().zip(first) { *a |= b; }
-    }
+    check.include(DrillCheck { caps: vec![cap::EndCap::new(&sweep)], first });
     Ok(depth)
 }
 
@@ -252,6 +249,15 @@ pub(crate) struct DrillCheck {
 }
 
 impl DrillCheck {
+    pub(crate) fn include(&mut self, other: Self) {
+        self.caps.extend(other.caps);
+        if self.first.is_empty() {
+            self.first = other.first;
+        } else {
+            for (face, allowed) in self.first.iter_mut().zip(other.first) { *face |= allowed; }
+        }
+    }
+
     pub(crate) fn check(&self, stock: &Mesh, result: &Mesh, stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
         if !result.exact {
             return Err(BuildError::new("The exact build could not verify the Up to Next hole."));

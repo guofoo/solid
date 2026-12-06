@@ -1,6 +1,10 @@
 //! A part that can be exact stays exact (decision N-081): a dimensioned profile resized
 //! through its dimensions, and a Revolve whose profile touches its axis. The fixtures are
 //! the fourth by-hand session's own saved parts, kept under tools/gate/parts.
+#[path = "support/trim_check.rs"]
+mod trim_check;
+#[allow(unused_imports)]
+use trim_check::Checked;
 #[path = "support/temp_place.rs"]
 mod temp_place;
 use solid_engine::{Constraint::*, Engine, Mesh, MeshEngine, Outline, Plane, Segment};
@@ -181,8 +185,8 @@ fn a_slot_a_trimmed_keyhole_and_a_filleted_plate_resized_through_a_dimension_sta
     let c = edges(&d, s, c)[0];
     let rect = d.try_sketch_add(s, Outline::Rect { center: [14., 0.], size: [12., 24.] }).unwrap();
     let rect = edges(&d, s, rect);
-    d.sketch_trim(s, c, [10., 0.]).unwrap();
-    d.sketch_trim(s, rect[3], [8., 0.]).unwrap();
+    d.trim_checked(s, c, [10., 0.]).unwrap();
+    d.trim_checked(s, rect[3], [8., 0.]).unwrap();
     let bottom = rect.iter().copied().find(|&k| match curve(&d, s, k) {
         solid_engine::Curve::Line { a, b } => {
             let g = d.sketch_geometry(s).unwrap();

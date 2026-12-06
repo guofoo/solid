@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 10,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "next_ids": [7, 3, 2], "points": [{"id": 1, "at": [8.660246897250206, -4.99999587740916]}, {"id": 2, "at": [4.9988721550573905, 8.658300553100725]}, {"id": 3, "at": [-0.0011347651980599834, -0.0019494893286267207]}, {"id": 4, "at": [5.030014060847867, 8.64024591983545]}, {"id": 5, "at": [2.8338475772933696, 16.836406460551018]}, {"id": 6, "at": [8.030000000000003, 13.836406460551018]}], "curves": [{"id": 1, "number": 1, "type": "arc", "center": 3, "start": 1, "end": 2, "clockwise": false}, {"id": 2, "number": 2, "type": "arc", "center": 6, "start": 4, "end": 5, "clockwise": true}], "constraints": [{"id": 1, "type": "point_on", "point": 4, "curve": 1}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

@@ -2,12 +2,13 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.1: repairs only (2026-12-03; in work, not tagged)
+## v0.34.1: repairs only (2026-12-03 to 2026-12-05)
 
-The repairs for what the eighth by-hand session and the third pass of the review found in
-v0.34 (decisions N-099, N-100; the list is under v0.34, "Found after the tag"). No new
-command. Each piece is added here as it lands; the tag waits for all of them, a release
-check and one more hour of the reviewer.
+The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
+found in v0.34 (decisions N-099, N-100, N-108; the first list is under v0.34, "Found after
+the tag"). No new command. The version stayed open for three days and holds what was
+reviewed clean by its cut (decision N-123): the pieces below, in the order they landed.
+What missed the cut is listed first under "Known problems".
 
 **The digits a body can bear, and a STEP file that reads back** (landed first)
 
@@ -91,7 +92,7 @@ check and one more hour of the reviewer.
   of the tool and keeps the outer Cut, which goes on cutting with what is left of the tool.
   Before, the outer Cut and everything that stood on it were deleted with it.
 - What Delete does is held by a table of real documents, every way one row stands on another
-  by every route to it (318 cells, 186 of them built, none failing): after each delete the part
+  by every route to it (319 cells, 186 of them built, none failing): after each delete the part
   is measured against the same part built without what went, to its volume and its place in
   the world, and every fault found in Delete this week fails it when put back. A body that
   stays after Delete is where it was: the table had read a move of 0.078 mm, which was its
@@ -324,10 +325,9 @@ check and one more hour of the reviewer.
   off the part, or (Up to Next) with no void to stop in, is left out with those words, and the
   copies that cut are built. Off the part, the words ask to check the spacing, count or plane.
   When the part changes so that the copy has something to cut, it cuts.
-- A repeater none of whose own copies cuts has made nothing: it fails with the true reason
-  ("makes nothing: its copy, Hole copy 2, lands off the part ...") and passes its body on, as a
-  failed row did. A Mirror whose one copy is off the part fails, as before; a Linear Pattern of
-  five with one off the plate builds four and says so, where it failed whole.
+- A Hole repeater whose moved drills all miss passes its input body on and names the misses.
+  A Mirror that keeps the original and misses the part with its copy reports 1 of 2 holes cut.
+  A Linear Pattern of five with one off the plate builds four and says so.
 - A copy is its seed's drill moved: it begins where the seed's begins, moved with the
   pattern, and travels along its axis through air if air is there. Over a pocket 2 deep a
   Blind 8 copy removes the 6 below the pocket's floor, and an Up to Next copy drills from the
@@ -380,10 +380,8 @@ check and one more hour of the reviewer.
   first, and one that would cut from inside the part names the face over it along its axis
   ("begins inside the part, under ... along its axis, where a drill cannot begin"). The designer's cover mirrors its four
   countersunk holes across the top of the plate they are in: each copy stands on a hole that
-  is there, facing up, and its drill would go up into the air beside the corner boss. The row
-  still makes nothing and fails, and now says "Hole copy 5, lands in the side of Extrude 2
-  along Arc 6 and removes nothing"; it said "begins inside the part, under a face higher than
-  the seed's".
+  is there, facing up, and its drill would go up into the air beside the corner boss. Mirror 3 reports 4 of 8 holes cut and names each missed drill. Its volume
+  stays at Mirror 2’s 50774.977578 mm3.
 - A copy over a hole 0.0001 mm narrower than itself cuts the sliver it should (about 0.005
   mm3): what a copy removes is measured with the drill that cuts, which was 0.0001 mm narrower.
   Less than 0.0005 mm3 is taken as nothing, and the words say so: "removes nothing (under
@@ -419,12 +417,9 @@ check and one more hour of the reviewer.
   drilled there (55924.602 mm3, as the two Holes put by hand); it failed with "lands where
   Hole 1 has already cut", which was untrue (review M, N1). The same for a Hole on a pocket's
   wall onto the opposite wall.
-- So a repeater all of whose copies land on what is already cut has made nothing, and says so
-  as one whose copies are off the part does: a Linear Pattern of 2 along Y of a Hole through a
-  plate, a Mirror through the Hole's own axis, a Circular Pattern about the Hole's own axis,
-  and a Mirror of a Hole Through All across a hub onto the Hole's own line fail with
-  "makes nothing: its copy, Hole copy 2, lands where Hole 1 has already cut, and removes
-  nothing more", and pass on the Hole's body. A Circular Pattern of 4 of a Hole Through All
+- A Linear Pattern of 2 along a through hole’s axis, a Mirror through the Hole’s axis,
+  and a Circular Pattern of 2 about that axis each report 1 of 2 holes cut. The moved copy
+  lands where Hole 1 has already cut and removes nothing more. A Circular Pattern of 4 of a Hole Through All
   across a hub reads "2 of 4 cut": the copies at 180 and 270 drill the lines of the seed and
   of the copy at 90 again.
 - A counterbore patterned across a slot is left out with "would have a seat that is not
@@ -442,6 +437,36 @@ check and one more hour of the reviewer.
 - Hole pressed first with a part's row selected, or while rolled back, asks for the face
   ("Click a flat or cylindrical face to drill there"), as with nothing selected; it was refused
   with "Hole needs a selected flat or cylindrical face".
+
+**Repeated Holes keep the seed's level and count every drill**
+
+- A Linear Pattern, a Circular Pattern and a Mirror carry each drill from the surface
+  where its seed started. A copy from a pocket floor into higher stock leaves that
+  stock whole. The pocket-floor example keeps 47,796.602 mm³. A 0.0002 mm pad also
+  stays whole when the plate is moved a kilometre along X.
+- A counterbore or countersink whose rim crosses a slot or the plate edge is left
+  out individually. Two good counterbores in the edge example leave 17,742.389 mm³.
+  With Up to Next, two good bores stop at the tunnel and leave 26,142.389 mm³.
+- The tree, status and Properties count the holes in all positions, including the
+  original. Two sketch points at three positions 14 mm apart report “5 of 6 holes
+  cut” and identify point 2 at copy 3. A later repeater tries each nominal drill
+  again. An older row under a Fillet reports “3 of 4 cut” and 22,303.540 mm³.
+  The sheave still holds 53,772.33 mm³. Its panel reads “3 of 4 holes cut” and
+  identifies the 270° copy that lands in Hole 2.
+- A counterbore patterned around a 30 mm shaft drills all four positions and
+  leaves 27,698.2 mm³. Two along the shaft leave 27,986.27 mm³. A copy
+  entering off the crown or hanging over the end is left out with its reason.
+  With the pattern axis 0.001 mm from the shaft axis, the quarter-turn copies
+  report a 0.001 mm offset. The half-turn copy starts 0.002 mm inside the shaft.
+- Distinct drills closer than 0.00015 mm are left out. The row names the
+  distance and the earlier copy. Three 100 mm bores in a straight line
+  spaced 0.0001 mm apart report two of three cut. At 0.000001 mm spacing
+  just the seed cuts, including with a counterbore or countersink, and the
+  result stays exact for STEP.
+- A failed row describes each omission once. A missed hole in a nested row
+  identifies the drill within its copy. A Hole's own point off the part
+  asks the designer to move the sketch point, including at the seed position of a
+  pattern. A circular copy whose angle rounds to 0° or 360° is named by number.
 
 **Fillet and Chamfer at a boss, ledge or pocket**
 
@@ -480,6 +505,17 @@ check and one more hour of the reviewer.
 - After Delete, nothing is selected. Undo and Redo name the selection they restored.
 - A Boolean tool’s face names the row lit in the tree and the source surface. Delete names every additional row it would remove and asks first, including for Shift+Delete and the face menu. Cancel keeps the saved part intact.
 - Select Other works inside a tool, including for hidden edges. A row or face menu command ends the open tool and acts on the menu target. Escape says which question closed. An open sketch stays available to edit while choosing an axis, another sketch for Sweep or Loft, or a body for Hole. Sweep and Loft pressed with an empty selection ask for their sketches.
+
+**The body after a repeated Hole**
+
+- On the plate with a deep pocket, the row that cuts 1 of 2 holes supplies that same plate to Chamfer, later patterns and export. A six-position Circular Pattern cuts 6 of 12 holes. After a Linear Pattern of that row, the status starts with the new row’s 19 of 36 holes cut.
+- A copy at zero degrees names the same pocket wall as its source drill. A command refusal stays on screen until the next interaction.
+
+**Patterns of a partly cut Hole row**
+
+- Linear Pattern, Circular Pattern and Mirror can use a row as soon as it is selected. A six-position circular pattern of the two-hole row over a deep pocket cuts 6 of 12 holes. When the selected row cut no hole, the command names that row and explains why it could not be repeated.
+- The status reports each row’s omitted holes once. A mirrored counterbore that meets a shaft two degrees from square identifies the change of angle. A turn of 0.0005° and a separation of 0.0001 mm keep their measured digits.
+- A copy that lies partly over earlier drills and partly over material is a cut, measured against everything already cut together: a Mirror of a Linear Pattern of the deep-pocket row now cuts 10 of 12 holes (62682.333 mm3), where the drill beside a pocket wall was left out. Save's "Saved ..." stays on screen when a build reports after it, and the build's words follow it.
 
 **Circular Pattern asks for its axis**
 
@@ -538,7 +574,153 @@ designer's lever)
   3 mm annulus of radius 18 as 2.999 and one of radius 100 as 2.993 and told a 3 mm fillet it
   did not fit (`vendor/csg_brep_model/tests/face_width.rs`, 42 cells).
 
+**Delete: it takes only what stands on the row, says only what is so, and a failed row stays marked** (delete4)
+
+- **A Hole on a round face is asked about only when what goes makes the end it is measured
+  from.** The bushing's foot Fillet, and its groove, now go without the grease Hole, which is
+  measured from the free end: the Fillet alone goes at once and the part reads 48974.71 mm3,
+  as with the Fillet suppressed; the groove goes with its own tool and nothing else. Where the
+  end is made by what goes, the bar names it: "Hole 2 is measured from the end of its round
+  face that Fillet 1 makes". The end is read on the part as the window last built it; a
+  Fillet or Chamfer on the edge between the Hole's face and that end counts as making it.
+- **"Delete ... only" is offered wherever it can be taken**: what stood on the row stays, and
+  fails with its reason or is measured again. It is withheld only where the file could not
+  hold what is left (a feature without the body it is built on, a repeat without its seed),
+  and the bar then says why: "Box 1 cannot go alone: Cut 1 is built on it". In the table of
+  every route, 76 of the 186 built cells withhold it, each for that reason (37 of them "Cut 1
+  is built on it").
+- **A lost curve's repair is named as it is where you are.** A sketch on a plane says "click the
+  lost curve, then press Delete to remove it"; a sketch on a face also names Release Reference
+  and Replace Reference, which its toolbar has. The Hole whose sketch failed, the sketch's own
+  row and Edit Sketch all build their words from the same list of repairs.
+- **A failed row stays marked as long as it fails**: "Rib 1 (failed)" no longer loses its mark
+  when the Hole after it was selected and a sketch was edited and finished with nothing
+  changed; the mark and the words a selected row shows read one record. Selecting "Hole 1
+  (failed)" says why Hole 1 failed, and stays so: the Rib's failure is not said over it.
+- **A receipt says what went and what it took**: "Removed Cut 1 with its tool Extrude 2,
+  Sketch 2", without "Hole 2 stays"; "Removed Mirror 1"; "Deleted 3 rows: Part 2 (Loft 1),
+  Sketch 3 and Sketch 4", naming the part a Loft took with it. It stays on the status, by
+  the one rule for a receipt (holes6): a build's notice ("Cut 1: The cut removes no
+  material") follows it and never takes its place.
+- Deleting a sketch's last lost curve leaves a file that opens as the bytes it was saved as.
+- Held by the designer's bushing, plate, block and Loft as documents
+  (`crates/model/tests/delete_designer_parts.rs`), by the table of every route, whose cells
+  after "only" now check that the file saves and opens and that a failed row names only a
+  repair its sketch offers, and by a table of the five ways the window builds a part again
+  with nothing changed, for each kind of failed row (`app/src/history/failed_marks.rs`).
+
+**Trim cuts wherever two curves meet, changes only the curve clicked, and keeps what is
+still true** (trim2, from by-hand session 9's first finding; rounds after reviews T and Y)
+
+- Trim cuts where a line touches a circle or an arc at a tangent point, where two rounds
+  touch, where another curve's end lies on the curve, and where two ends meet, as well as at
+  a crossing. A meeting is a place both drawn curves pass through, between their ends: a
+  Point on or a Tangent says which point it is and that curves a hair apart there meet, but
+  never makes a meeting on a curve's extension. A centreline or other construction curve
+  cuts as a drawn curve does and is never cut itself; clicked, Trim says so. The sketch's
+  own axes do not cut. The curve nearest the pointer is the curve clicked, whatever its
+  kind, a free-standing point included: a click on a centreline beside a drawn line, or on
+  a point above one, is refused in the model's words and cuts nothing (finding 3; before this
+  repair it cut the line). Delete pressed while Trim is armed ends Trim and says so (finding 7).
+- Only the curve clicked changes. The curve it is cut against stays one curve, with its
+  length, its Parallel and all its relations and dimensions; the new end is tied to it by
+  its own end where they meet at its end, or by a Point on it. Its overhang goes when it is
+  clicked. The keyhole is two clicks in either order; the designer's lever is two clicks on
+  the circles' inner pieces: one closed outline of 2514.416 mm2, fully constrained.
+- Trim moves no relation onto a curve it did not cut. The pieces of one cut are tied to
+  each other as it is made (a line's pieces stay on one line, a circle's on one circle, a
+  Horizontal or Vertical line's pieces stay so, a diameter stays a diameter), and a new end
+  is tied to what it was cut against. A curve that goes whole takes its relations and
+  dimensions with it and the receipt names each; a curve beside it keeps exactly what it
+  had, and if that leaves it freer the receipt says so ("Arc 2 is no longer held by Equal:
+  Arc 1, Arc 2."). A designer who wants a dimension of a piece that went on its neighbour
+  puts it there again. Trim joins nothing it did not cut: three lines that merely start at
+  one place stay three free lines when one is trimmed away (finding 4; they were welded).
+  A new end is tied once, to one curve: where several curves pass through the place it was
+  cut, to the one drawn first, and the receipt says so ("Its new end where Line 2 and Line 3
+  and Line 4 meet is held on Line 2 only"); the others keep the freedoms they had (review Y,
+  finding 2: three crossing lines were made concurrent). A relation the cut did not make is
+  written back field for field, whatever else the Trim does: a Tangent at a point the person
+  made at the joint of a line and an arc stays one when an unrelated line is trimmed
+  (review Y, finding 1: it was saved as a plain Tangent). A relation the cut writes again,
+  such as a T's Point on once the line under it is cut, keeps its id and is not listed as
+  removed (finding 6). A one-step drag of a Tangent's own point at two circles goes wherever
+  the figure can follow (finding 3: the drag solver's first move could stop short).
+  The lever, a slot and a belt round two unequal circles keep all four tangents through a
+  change of size and distance, with their areas as worked by hand.
+- A cut at a touch is saved as a Tangent at a point, file version 45 (43 was this branch's own
+  while it was developed apart; no released build wrote it, it stays refused, and the
+  branch's earlier files with it), and the Tangent
+  command makes it too when the point is clicked first, then the two curves. It holds all
+  that it says by itself: the point on the first curve, the point on the second, and one
+  direction there. No other relation has to stay for it to be true, so deleting a Point on,
+  a typed distance of 0, a deleted point, Replace Reference, a drag or an Undo cannot leave
+  a Tangent across a gap: the edit holds the point on both curves, or is refused in the
+  solver's words with the saved file unchanged (review T's second replay, findings 1 and 6).
+  Older files are read and solved exactly as before: every saved file in the fixtures, the
+  gate's parts, the samples and the by-hand and review folders, and a table of 288 sketches
+  made through the commands, open with the same points, freedoms and redundant list as
+  before this repair, and save the same bytes.
+- The receipt names what was trimmed and every relation that went, with the true reason
+  ("Point 4 and Point 6 met where the cut is and are now one point"), and a Sketch Row or
+  Ring the cut ends, with which of its curves its ties still place, as the sketch holds them
+  ("Sketch Row 1 is no longer a row that can be edited: its ties still fully place Line 1
+  and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
+  not cut.
+
 **Known problems**
+
+- **Found before the tag and not repaired in it** (each leads the next point release):
+  - *A Hole suppressed under a Mirror of a Mirror is still cut by the second Mirror.* The
+    enclosure of the fifth by-hand session (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1):
+    with Hole 1 suppressed the row reads "Mirror 2 (2 of 2 cut)" and the part 78150.489 mm3
+    for 78209.394. Delete the Hole, or suppress the Mirrors too.
+  - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
+    a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
+    a point that two relations put at one place is solved and stored as two places a hair
+    apart. The repair (decision N-119) was not reviewed clean by the cut.
+  - *A STEP export can be refused by its own read-back check* on a body with a plane ring
+    whose coordinates carry noise of 1e-9 mm (the lever whose last Fillet failed: "tessellating
+    face 10: 128 of 255 boundary edges did not survive triangulation"). The file itself is
+    right; the fault is the reader's. The words then blame the Fillet.
+  - *`solid --help`, or any flag the program does not know, opens a window* and prints no
+    usage. The forms are `solid [file]`, `solid --export-step out.step part.solid` and
+    `solid --export-stl out.stl part.solid`.
+  - *After a Delete, an Undo or a Redo, a build's notice that was already true is said
+    again after the receipt* ("Removed Fillet 1. Cut 1: The cut removes no material"), and
+    can read as the consequence of what was just done.
+- **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
+  a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
+  on relations) between them, the outline stays open at that place and Extrude refuses the
+  sketch (review T, finding 6; the same before this repair). On a sketch drawn so, delete
+  the chords before trimming either circle: the designer's lever then gives one closed
+  outline of 2514.416 mm2 in two clicks. Trimming the circles first, then the chords,
+  leaves four open ends.
+- **Trim: a dimension that a cut makes redundant is not named as such.** Trimming a circle
+  between two fixed cutter ends fixes its radius; its diameter is then a redundant driver
+  but the sketch reports none redundant, and a changed diameter is refused as a conflict
+  (finding 11).
+- **A long receipt is cut off at the right edge of the status line** at the usual window
+  width; the whole text is in the window's accessibility tree (finding 13).
+- **Replace Reference names a dimension, not the Tangent, when a Tangent at a point stops
+  it** (review Y, finding 5): the refusal is right, but it reads "while holding Diameter 1 =
+  6 mm"; the words are older than this repair and list the dimensions only.
+- **A one-step drag at a plain Tangent of two circles held by two Point on can stop short**
+  where the figure could follow (as before this repair; the window's drag comes in small steps and
+  goes). The Tangent at a point retries in smaller steps; the plain Tangent does not yet.
+- **A drag of the point of a Tangent at a point between two circles (or a circle and a
+  line) can end with the curves touching on the other side**: the small circle inside the
+  large one, or the circle's centre across the line. Every relation still holds and Undo
+  gives the sketch back. (Before this repair such a drag was refused.) (Review Y's replay, finding 1.)
+- **In a sketch that holds such a Tangent between two rounds, a drag that cannot be made in
+  one move is tried in smaller moves, and where it ends can depend on the path of the
+  pointer**, not only on where the pointer stops (replay, finding 3).
+- **A Trim at a place where several curves cross ties the new end to one of them, the one
+  drawn first; the receipt names it. Deleting that curve later frees the end, and nothing
+  says so** (replay, finding 4).
+- **Files saved by trim2 while it was developed apart** (file version 43, before another piece
+  took 44) are refused: "This version of Solid does not read file version 43" (review Y,
+  finding 4). No released build wrote them.
 
 - Where the engine finds no straight normal section across the face beside the edge (a
   boss on a sloping face, whose foot is an ellipse; a boss on a round face), the row gives
@@ -548,10 +730,9 @@ designer's lever)
   not say which face or that it is a wall.
 - With the lever's boss 1e-9 to 1e-6 mm off the web end's centre across the web, or 1e-8 mm
   and more towards the small end, the kernel can refuse the foot fillet with a bare
-  "upstream status 1007", which has no words of its own yet. By reading the engine (not
-  seen by hand), the window can show it in the Fillet or Chamfer row's message and in the
-  status when that row is refused. The
-  designer's sketch leaves 8e-11 mm along the web, which builds.
+  status and no words of its own. The row then reads "The exact kernel could not make
+  this 3 mm fillet." and the kernel's status goes to the log: true, but it does not say
+  why. The designer's sketch leaves 8e-11 mm along the web, which builds.
 - Unedited version-41 files from the first fillet review retain their original bytes.
   The old reader can report two lost edges on those files. For these review files,
   let the exact build finish before editing so the saved edit includes the version-44 names.
@@ -603,9 +784,18 @@ designer's lever)
 - Measure from a set screw's rim to a hub's end: on two hubs made to the designer's account
   the window measured the nearest distance between the rim and the end, "about 5.35" for a
   rim of 3.3 at 7 from the end, and named both things. The "about 15 to an axis" was not
-  reproduced: the designer's part (`sheave-built.solid`) is not among the session's parts.
+  reproduced and was not tried on the designer's own part, which is among the eighth
+  session's parts (`docs/notes/2026-12-03/by-hand-8/parts/sheave-built.solid`).
   Nothing in Measure was changed.
 - The question on closing with unsaved changes does not name the document yet.
+- Delete pressed on a part whose exact body is not drawn yet asks about every Hole on a round
+  face under the row, with "measured from an end of a round face that what goes may make":
+  which end it is measured from is read on the built part. "Only" then keeps the Hole, measured
+  from the end that is there.
+- A Hole whose sketch failed still adds "Press Use Pick, then click the new flat face" to its
+  reason; Use Pick is in its panel, but it moves the Hole to another face, it does not repair
+  the sketch. Finish Sketch on a sketch whose curve is lost says "Sketch 4: 2 points. Hole 1
+  drills at each" while the sketch still fails.
 - Left out and said, though it would cut: an Up to Next copy whose profile meets a wall again
   before it clears the first (over a smaller hole on a hub, its words quote why), and an Up to
   Next point of a sketch whose axis meets no face (over a narrower hole or the plate's edge:

@@ -1,3 +1,7 @@
+#[path = "support/trim_check.rs"]
+mod trim_check;
+#[allow(unused_imports)]
+use trim_check::Checked;
 use solid_engine::{Constraint::*, Curve, Outline, Plane, Segment, P2};
 use solid_model::{Document, ItemId, LooseCurve, SketchPoint::At, SketchRowDirection::*};
 use std::f64::consts::PI;
@@ -289,20 +293,12 @@ fn trim_builds_the_keyhole_in_either_order_and_preserves_the_larger_piece() {
         let left = edges[3];
         let cut = if circle_first { (c, [10., 0.]) } else { (left, [8., 0.]) };
         let before = d.items().to_vec();
-        d.sketch_trim(s, cut.0, cut.1).unwrap();
+        d.trim_checked(s, cut.0, cut.1).unwrap();
         history(&mut d, &before, "Trim");
-        let second = if circle_first {
-            left
-        } else {
-            d.sketch_geometry(s)
-                .unwrap()
-                .curves
-                .iter()
-                .find(|(id, curve)| *id != c && matches!(curve, Curve::Arc { .. }))
-                .unwrap()
-                .0
-        };
-        d.sketch_trim(s, second, if circle_first { [8., 0.] } else { [10., 0.] })
+        // Trim changes only the clicked curve (trim2, ruling C): the curve met stays whole
+        // until its own overhang is clicked. Two clicks in either order.
+        let second = if circle_first { left } else { c };
+        d.trim_checked(s, second, if circle_first { [8., 0.] } else { [10., 0.] })
             .unwrap();
         assert!(matches!(entity(&d, s, c), Curve::Arc { .. }));
         assert_eq!(drawing(&d, s).outline_marks(), (vec![], vec![]));
@@ -324,8 +320,8 @@ fn trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines() {
         &[Length(base, 30.), Horizontal(base), Vertical(cut1), Vertical(cut2)],
     )
     .unwrap();
-    let result = d.sketch_trim(s, base, [10., 0.]).unwrap();
-    assert!(result.contains("1 dimension and 0 relations"), "{result}");
+    let result = d.trim_checked(s, base, [10., 0.]).unwrap();
+    assert_eq!(result, "Trimmed Line 1 between Line 2 and Line 3. Removed Length 1 = 30 mm (the length of Line 1, which was cut).");
     let (a, b) = entity(&d, s, base).ends().unwrap();
     point_near(xy(&d, s, a), [20., 0.]);
     point_near(xy(&d, s, b), [30., 0.]);
@@ -334,7 +330,9 @@ fn trim_reports_lost_drivers_refuses_tangencies_and_splits_multiple_lines() {
     let c = circle(&mut d, s, [0., 0.], 10.);
     line(&mut d, s, [-20., 10.], [20., 10.]);
     let before = d.to_json();
-    assert!(d.sketch_trim(s, c, [5., 8.]).is_err());
+    // A touch is a meeting now (trim2), but a circle met at one place only has no piece to cut.
+    let why = d.trim_checked(s, c, [5., 8.]).unwrap_err();
+    assert!(why.contains("at one place only"), "{why}");
     assert_eq!(before, d.to_json());
 }
 
@@ -451,12 +449,18 @@ fn split_rounds_keep_contacts_on_the_surviving_arc_and_release_the_rest() {
         .sketch_constrain_many(s, &[PointOn(kept, c), PointOn(lost, c), Diameter(c, 20.)])
         .unwrap();
     line(&mut d, s, [8., -12.], [8., 12.]);
-    let msg = d.sketch_trim(s, c, [10., 0.]).unwrap();
-    assert!(msg.contains("0 dimensions and 1 relation"), "{msg}");
+    // The construction line cuts as a drawn curve does (trim2, ruling D): its end at (10, 0)
+    // is a place where the curves meet, so a click there is refused.
+    assert!(d.trim_checked(s, c, [10., 0.]).unwrap_err().contains("away from the place where the curves meet"));
+    let msg = d.trim_checked(s, c, [10. * 20f64.to_radians().cos(), 10. * 20f64.to_radians().sin()]).unwrap();
+    assert_eq!(msg, format!("Trimmed Circle 1 between Line 1 and Line 2. Removed Point on: Point {lost}, Circle 1 (Point {lost} is now an end of the piece it lay on, which holds it there)."));
     let g = d.sketch_geometry(s).unwrap();
-    assert!(g.constraints.contains(&(relations[0], ArcContact(kept, c))));
+    // A point on the circle stays a point on it (trim2, finding 10: it was turned into a contact).
+    assert!(g.constraints.contains(&(relations[0], PointOn(kept, c))));
     assert!(!g.constraints.iter().any(|(k, _)| *k == relations[1]));
-    assert!(g.constraints.contains(&(relations[2], Radius(c, 10.))));
+    assert!(entity(&d, s, c).ends().is_some_and(|(a, b)| a == lost || b == lost));
+    // A diameter stays a diameter on the arc (trim2; it was turned into a radius).
+    assert!(g.constraints.contains(&(relations[2], Diameter(c, 20.))));
     roundtrip(&d);
 }
 
@@ -465,16 +469,10 @@ fn trim_two_intersecting_circles_into_one_extrudable_outline() {
     let (mut d, s) = part();
     let a = circle(&mut d, s, [0., 0.], 10.);
     let b = circle(&mut d, s, [12., 0.], 10.);
-    d.sketch_trim(s, a, [10., 0.]).unwrap();
-    let new = d
-        .sketch_geometry(s)
-        .unwrap()
-        .curves
-        .into_iter()
-        .find(|(k, _)| *k != a && *k != b)
-        .unwrap()
-        .0;
-    d.sketch_trim(s, new, [2., 0.]).unwrap();
+    d.trim_checked(s, a, [10., 0.]).unwrap();
+    // The second circle stays whole until it is clicked (trim2, ruling C).
+    assert!(matches!(entity(&d, s, b), Curve::Circle { .. }));
+    d.trim_checked(s, b, [2., 0.]).unwrap();
     let f = d.extrude(s, 2.).unwrap();
     let area = 200. * PI - 2. * (100. * 0.6_f64.acos() - 6. * 8.);
     near(d.volume_of(f).unwrap(), 2. * area);
@@ -493,7 +491,7 @@ fn a_corner_angle_follows_the_short_piece_when_a_long_side_is_split() {
     let angle = d.sketch_constrain(s, Angle(long, up, 90.)).unwrap();
     line(&mut d, s, [5., -2.], [5., 3.]);
     line(&mut d, s, [12., -3.], [12., 4.]);
-    d.sketch_trim(s, long, [9., 0.]).unwrap();
+    d.trim_checked(s, long, [9., 0.]).unwrap();
     let (_, Angle(short, other, value)) = d
         .sketch_geometry(s)
         .unwrap()
@@ -565,17 +563,24 @@ fn a_circle_field_edit_propagates_its_full_size_through_mirror_and_offset() {
     roundtrip(&d);
 }
 
+/// Trim joins nothing it did not cut (trim2, round four, ruling 3; review T's second replay,
+/// finding 4): the ends that other lines merely start at where the piece went stay their own.
+/// Main welded them into one point.
 #[test]
-fn trimming_a_line_welds_independently_drawn_endpoints_at_the_boundary() {
+fn trimming_a_line_joins_none_of_the_ends_drawn_at_its_boundary() {
     let (mut d, s) = part();
     let old = line(&mut d, s, [0., 0.], [20., 0.]);
     let other = line(&mut d, s, [0., 0.], [0., 5.]);
     let extra = line(&mut d, s, [-2., -2.], [0., 0.]);
     let (p, _) = entity(&d, s, old).ends().unwrap();
+    let (q, r) = (entity(&d, s, other).ends().unwrap().0, entity(&d, s, extra).ends().unwrap().1);
+    assert!(p != q && q != r && p != r);
     line(&mut d, s, [6., -5.], [6., 5.]);
-    d.sketch_trim(s, old, [3., 0.]).unwrap();
-    assert_eq!(entity(&d, s, other).ends().unwrap().0, p);
-    assert_eq!(entity(&d, s, extra).ends().unwrap().1, p);
+    d.trim_checked(s, old, [3., 0.]).unwrap();
+    assert_eq!(entity(&d, s, other).ends().unwrap().0, q);
+    assert_eq!(entity(&d, s, extra).ends().unwrap().1, r);
+    point_near(xy(&d, s, q), [0., 0.]);
+    point_near(xy(&d, s, r), [0., 0.]);
     roundtrip(&d);
 }
 
@@ -662,7 +667,7 @@ fn a_trimmed_side_keeps_its_named_face_on_the_longer_survivor() {
             &[],
         )
         .unwrap();
-    d.sketch_trim(s, edges[0], [-15., -20.]).unwrap();
+    d.trim_checked(s, edges[0], [-15., -20.]).unwrap();
     let mesh = engine.build(&d.tagged_solid_of(body).unwrap()).unwrap();
     assert!(mesh.exact);
     near(mesh.volume, 24250.);

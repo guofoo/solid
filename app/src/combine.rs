@@ -198,6 +198,8 @@ impl State {
     /// build found (a cut that removes nothing, bodies that do not touch, a copy that misses).
     /// A density is a lasting property of the part and stays in the panel (README tour, 2026-12-03).
     pub(super) fn change_notice(&self, id: ItemId) -> Option<String> {
+        // failure_text already includes this row's measured omissions.
+        if self.failures.contains_key(&id) { return None; }
         self.notices(id, false)
     }
 
@@ -578,6 +580,9 @@ impl State {
         let item = self.doc.item(id)?;
         let note = self.failure_note(id)?;
         if let FailureNote::Reported(error) = note {
+            if error.hole_failure.as_ref().is_some_and(|r| r.0.owner == id) {
+                return self.failure_text(id);
+            }
             if !error.names_feature(&item.name) {
                 return Some(self.failure_with_repair(id, &format!("{} could not be built: {error}", item.name)));
             }
@@ -667,7 +672,15 @@ impl State {
         let mut invalidated = Vec::new();
         let job = self.root_builds.prepare(bodies, |id| {
             if let Some(history) = self.history.parts.remove(&id) {
-                for id in history.rows.keys() { self.failures.remove(id); }
+                // The one record of what the current build fails (delete4, ruling 3): a row this
+                // history held is failed as long as a history still current fails it, the part's
+                // own when this one was a repair input's. The tree's mark reads it.
+                for &id in history.rows.keys() {
+                    match self.history.row(id).and_then(|r| r.failure.clone()) {
+                        Some(reason) => { self.failures.insert(id, reason); }
+                        None => { self.failures.remove(&id); }
+                    }
+                }
                 // A just-validated wrapper may have used this recovered body. Its full history
                 // must establish its own omissions before its geometry can be exported.
                 if let Some(new_root) = root_of(&self.doc, id).filter(|r| r.id != id) {
@@ -813,17 +826,7 @@ impl State {
                 return self.doc.sketch_projection_query(item.id, &bodies, &rolled, omitted);
             }
         }
-        // Centre can attach a persistent face name even to a point-only Hole from an older file.
-        let need_names = self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
-            .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
-        if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
-            self.doc.drawing_plane_in_history(item.id, omitted)
-        } else if need_names || matches!(item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. }) {
-            // The failed nested row identifies the same limiting face as the root build.
-            self.doc.tagged_solid_of(item.id)
-        } else {
-            self.doc.solid_of(item.id)
-        }
+        self.doc.nested_body_recipe(item.id, omitted)
     }
 
     fn prepare_nested(&mut self, bodies: Vec<(ItemId, Solid)>) -> Option<Job> {
@@ -979,6 +982,81 @@ mod tests {
     use solid_model::ShapeKind;
 
     #[test]
+    fn selecting_a_partly_cut_hole_row_names_its_omission_once() {
+        for (file, copy) in [
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Circular-pattern.solid"), "The copy turned 180°"),
+            (include_str!("../../docs/notes/2026-12-05/review-r-work/parts/terrace-one-0-Mirror-pattern.solid"), "The mirrored copy"),
+        ] {
+            let mut state = State::default();
+            state.doc = solid_model::Document::from_json(file).unwrap();
+            let root = state.doc.roots().last().unwrap().id;
+            let history = state.doc.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+            let answer = &history.rows[&root];
+            assert!(answer.failure.is_none());
+            state.accept_body(root, Ok(answer.mesh.as_ref().unwrap().clone()));
+            state.select_row(Some(root), false, false);
+            let words = state.gesture_status();
+            assert!(words.starts_with(&format!("Selected Copies. 1 of 2 holes cut. {copy} begins inside")), "{words}");
+            assert_eq!(words.matches("begins inside").count(), 1, "{words}");
+        }
+    }
+
+    #[test]
+    fn the_selected_mirror_numbers_every_omitted_drill_in_its_seed_row() {
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../crates/model/tests/fixtures/by-hand-5/cover-fresh-hole-timeout.solid")).unwrap();
+        let root = state.doc.roots().last().unwrap().id;
+        let recipe = state.doc.tagged_solid_of(root).unwrap();
+        let mesh = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT).unwrap();
+        // Each of the four moved drills lies in an opening. The body is Mirror 2 of cover-v1.
+        assert!(mesh.exact && (mesh.volume - 50774.977578).abs() < 0.0005);
+        state.accept_body(root, Ok(mesh));
+        let (caption, words) = state.copies_cut(root).unwrap();
+        assert_eq!(caption, "4 of 8 cut");
+        for point in 1..=4 {
+            let drill = format!("At the mirrored copy, the hole at point {point} of its seed row");
+            assert_eq!(words.matches(&drill).count(), 1, "{words}");
+        }
+    }
+
+    #[test]
+    fn a_mirror_keeps_its_seed_row_and_its_moved_row_distinct_in_the_status() {
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../docs/notes/2026-12-04/review-n-work/multi-ui.solid")).unwrap();
+        let mirror = state.doc.mirror_with_mode(4, solid_model::Plane3::Yz, 0., true, false).unwrap();
+        let recipe = state.doc.tagged_solid_of(mirror).unwrap();
+        let result = MeshEngine::new().build_within(&recipe, crate::worker_failures::GATE_WAIT);
+        state.accept_measure(mirror, result);
+        let (_, words) = state.copies_cut(mirror).unwrap();
+        for position in ["the seed position", "the mirrored copy"] {
+            let hole = format!("At {position}, the hole at point 6 of its seed row (sketch point 2)");
+            assert_eq!(words.matches(&hole).count(), 1, "{words}");
+        }
+    }
+
+    #[test]
+    fn n4_inspecting_a_legacy_hole_row_under_a_fillet_reports_its_completed_build() {
+        use solid_engine::Engine;
+        let mut state = State::default();
+        state.doc = solid_model::Document::from_json(include_str!(
+            "../../docs/notes/2026-12-04/review-n-work/nested-0-1.solid")).unwrap();
+        let mut engine = MeshEngine::new();
+        let fillet = state.doc.tagged_solid_of(4).unwrap();
+        assert!((engine.build(&fillet).unwrap().volume - 22277.788).abs() < 0.001);
+        let job = state.nested_job().unwrap();
+        let (_, recipe) = job.bodies.iter().find(|(id, _)| *id == 3).unwrap();
+        let mesh = engine.build(recipe).unwrap();
+        assert!((mesh.volume - 22303.540).abs() < 0.001);
+        state.accept_measure(3, Ok(mesh));
+        let (caption, status) = state.copies_cut(3).unwrap();
+        assert_eq!(caption, "3 of 4 cut");
+        assert!(status.starts_with("3 of 4 holes cut. Copy 4 lands off the part"));
+        assert!(state.measure(state.doc.item(3).unwrap()).contains("22303.54"));
+    }
+
+    #[test]
     fn shallow_nested_measures_stay_eager_in_a_large_document() {
         let mut s = State::default();
         let a = s.doc.add(ShapeKind::Box);
@@ -1108,7 +1186,7 @@ mod tests {
         // v0.34: Delete names what is built on the inputs and asks once (N-091).
         assert_eq!(message, "Nothing is deleted yet: answer Delete 4 or Cancel above");
         assert_eq!(s.delete_question.as_ref().unwrap().question(),
-            "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete");
+            "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete. Box 1, Box 2 and Box 3 cannot go alone: Cut 1 is built on it");
         assert_eq!(s.inputs().rows(), [a, b, c]);
         s.delete_question = None;
         s.set_input_rows(vec![root, a]);
@@ -1270,8 +1348,8 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
     s.doc.fillet(stock, 1., vec![]).unwrap();
     // v0.34: what was a refusal is a question that names what is built on it (N-091).
     for (item, expected) in [
-        (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete"),
-        (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete"),
+        (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete. Sketch 1 cannot go alone: Extrude 1 is built on it"),
+        (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete. Box 1 cannot go alone: Fillet 1 is built on it"),
     ] {
         s.set_input_rows(vec![item]);
         let before = s.doc.revision();
@@ -1297,8 +1375,8 @@ fn every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done() {
     let plane = s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 20. }, vec![]).unwrap();
     let on_plane = s.doc.add_sketch_on_plane(plane).unwrap();
     for (item, expected) in [
-        (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete"),
-        (plane, "Delete Plane 1 and what is built on it: Sketch 2?"),
+        (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete. Revolve 1 cannot go alone: Fillet 1 is built on it"),
+        (plane, "Delete Plane 1 and what is built on it: Sketch 2? Plane 1 cannot go alone: Sketch 2 refers to it"),
     ] {
         s.set_input_rows(vec![item]);
         let before = s.doc.revision();
@@ -1329,7 +1407,8 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     let original = s.doc.items().to_vec();
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
-    assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
+    // The receipt says what went, not the row it stood on (delete4, ruling 4).
+    assert!(message.starts_with("Removed Chamfer 1") && !message.contains("Fillet 1"), "{message}");
     assert!(s.inputs().rows().is_empty());
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());
@@ -1423,7 +1502,7 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let rev=s.doc.revision();
     // v0.34: the repeat goes with its seed, after the question (N-091).
     assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
-    assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1?");
+    assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1? Hole 1 cannot go alone: Linear Pattern 1 repeats it");
     assert_eq!(s.doc.revision(),rev);
     s.set_input_rows(vec![row]);
     assert!(s.delete_selection().contains("Shift+Delete"));
