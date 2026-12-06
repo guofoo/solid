@@ -375,3 +375,49 @@ are clean.
   fresh reviewer each for `refgone`, `sketch9` and `step3` (its kernel commits are read
   by me, N-085). A reviewer takes the place its engineer leaves.
 - **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.
+
+## State at 11:34: `refreshflake2` merged with its claim said exactly (N-137); `status1` started; `step3` back with a ruling (N-138)
+
+- **`sketch9`**, round 1: handed back, read by reviewer AF: Clean with two findings
+  (`sketch9-handback.md`, `review-af-sketch9.md`). Round 2 was sent at about 11:05
+  (`sketch9-round2.md`): a typed segment is square within the Line tool's pixel reach or
+  2 degrees, whichever is wider, with a cue; a direction is added only where the sketch
+  loses a freedom by it; two tests repaired. AF reads the delta when it comes.
+- **`refreshflake2`**: its round on text was handed back (`refreshflake2-handback-2.md`)
+  and read by reviewer AD: **Not clean, and nothing worse than `main`**
+  (`review-ad-refreshflake2.md`). The reported cases are repaired; across edits the
+  status is not a function of the state (a part that was already failing and is not
+  rebuilt goes unsaid; "every other feature is built" beside a suppressed row), on
+  `main` too. **Merged** (`5fd43c5a`) with its changelog piece renamed to what it holds
+  and five things listed as still open. On the merged tree, run by me in the `gate`
+  worktree: the app's whole test crate 945 passed, 0 failed, 2 ignored; the model's
+  `opens_as_main` 3 and `sketch_file_roundtrip` 6 (`precheck-5fd43c5a.out` in the
+  scratchpad).
+- **Decision N-137**: the status is the receipt, then the health, then the notices; the
+  health is made anew at every take from the state of every part by the function that
+  marks the tree. Third round on one class, so it goes to a fresh engineer:
+  **`status1`** (`status1-brief.md`), started at 11:33.
+- **`step3`** handed back **No** (`step3-handback.md`): the cause is shown (the fillet's
+  cut by the extended side face, fitted to 4e-5 mm); the change repairs the link and
+  the lever but one kernel test changes its answer and 1400 cells of the table of
+  tangent ends get a tighter curve. I read both kernel commits (N-085). **Decision
+  N-138**: the trace keeps upstream's tolerance; the step that measures after the fit
+  holds each span to the kernel's approximation tolerance. Sent back to the same
+  engineer at 11:33 (round 2 on this branch; about two and a half hours).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions; since 08:30) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refgone`, the repair (N-135; since 09:06) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 2 (N-138) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `sketch9`, round 2 | engineer `a6154529684dc7a35` | `.worktrees/tester`, branch `sketch9` |
+| `status1` (N-137; `status1-brief.md`) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+
+- **Reviewers when the hand-backs come:** Z (`ac89de48a37c80db8`, `.worktrees/reviewB`)
+  for `exact2a`; AF (`a5d80eb556306b0e9`, `.worktrees/v017`) for `sketch9`'s delta; a
+  fresh reviewer each for `refgone`, `status1` and the rest of `step3` (its kernel
+  commits are read by me). A reviewer takes the place its engineer leaves.
+- **Worktrees free:** `audit` (AD's, done), `reviewA` (`step2`, merged), `v016` (at the
+  tag). `gate` is at `5fd43c5a`.
+- **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.

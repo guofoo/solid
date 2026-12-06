@@ -1,4 +1,4 @@
-# `step3`: first hand-back (received 11:31): No, with the cause shown and a ruling asked
+# `step3`: first hand-back (in hand by 11:32): No, with the cause shown and a ruling asked
 
 From the engineer of `step3` (worktree `.worktrees/v019`, branch `step3`, started 09:19
 from `step3-brief.md`).
@@ -64,7 +64,7 @@ is No. The STEP known problem stays in the changelog.
 
 Logs are in the scratchpad under `step3/`.
 
-## The architect's reading of the two kernel commits (11:40; N-085) and the ruling (N-138)
+## The architect's reading of the two kernel commits (11:32 to 11:33; N-085) and the ruling (N-138)
 
 Read by me: `9fda9f8d` (`fillet_geom/p4.rs` +15, `p5.rs` +3) and `58f07cb6`
 (`surface_intersector/p2.rs` +131).
