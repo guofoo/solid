@@ -45,12 +45,12 @@ impl State {
                     name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
-                    } else if self.failures.contains_key(&item.id) {
+                    } else if let Some(failure) = self.failures.get(&item.id) {
                         if let Some(cause) = self.waits_for(item) { format!("{} (waiting for {})", item.name, cause.name) }
                         else if self.checking_input_history(item.id) || self.input_being_built(item.id) { format!("{} (checking)",item.name) }
                         // A feature that waits for a failed input is checked while the round runs.
                         else if self.failed_input(item.id).is_some() { format!("{} (checking)",item.name) }
-                        else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
+                        else if let Some(why) = failure.given_up() { format!("{} (failed: {why})", item.name) }
                         else if let Some((cut, _)) = self.copies_cut(item.id) { format!("{} (failed, {cut})", item.name) }
                         else { format!("{} (failed)", item.name) }
                     } else if let Some(why) = self.exact_given_up(item.id) {

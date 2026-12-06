@@ -1131,7 +1131,7 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
     let revision = s.doc.revision();
     // v0.34: Delete names the repeating mirror and asks (N-091); Remove Feature still refuses.
     assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
-    assert_eq!(s.delete_question.take().unwrap().question(), "Delete Linear Pattern 1 and what is built on it: Far side?");
+    assert_eq!(s.delete_question.take().unwrap().question(), "Delete Linear Pattern 1 and what is built on it: Far side? Linear Pattern 1 cannot go alone: Far side repeats it");
     assert_eq!(s.remove_feature(), "Linear Pattern 1 was not removed: Far side repeats it. Remove Far side first");
     assert_eq!(s.doc.revision(), revision);
 }

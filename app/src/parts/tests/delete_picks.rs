@@ -130,7 +130,8 @@ fn the_rim_and_wall_of_a_named_hole_delete_one_hole_and_a_plain_mesh_box_still_d
     assert_eq!(s.doc.roots()[0].id, stock);
     s.accept_body(stock, MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()));
     s.pick_part(Some(PickedPart {body: stock, part: Part::Face(0), ..wall}), false);
-    assert_eq!(s.delete_selection(), "Deleted Box 1");
+    // The part goes with its only row, and the receipt says so (delete4, ruling 4).
+    assert_eq!(s.delete_selection(), "Deleted Part 1 (Box 1)");
 }
 
 #[test]

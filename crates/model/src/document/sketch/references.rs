@@ -449,6 +449,8 @@ impl Document {
             if index + 1 < item.pick_names.len() {
                 item.pick_names.remove(index + 1);
             }
+            // As when the curve is deleted: a sketch with no named pick keeps none (delete4).
+            if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
         });
         Ok(())
     }

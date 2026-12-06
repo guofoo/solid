@@ -672,7 +672,15 @@ impl State {
         let mut invalidated = Vec::new();
         let job = self.root_builds.prepare(bodies, |id| {
             if let Some(history) = self.history.parts.remove(&id) {
-                for id in history.rows.keys() { self.failures.remove(id); }
+                // The one record of what the current build fails (delete4, ruling 3): a row this
+                // history held is failed as long as a history still current fails it, the part's
+                // own when this one was a repair input's. The tree's mark reads it.
+                for &id in history.rows.keys() {
+                    match self.history.row(id).and_then(|r| r.failure.clone()) {
+                        Some(reason) => { self.failures.insert(id, reason); }
+                        None => { self.failures.remove(&id); }
+                    }
+                }
                 // A just-validated wrapper may have used this recovered body. Its full history
                 // must establish its own omissions before its geometry can be exported.
                 if let Some(new_root) = root_of(&self.doc, id).filter(|r| r.id != id) {
@@ -1178,7 +1186,7 @@ mod tests {
         // v0.34: Delete names what is built on the inputs and asks once (N-091).
         assert_eq!(message, "Nothing is deleted yet: answer Delete 4 or Cancel above");
         assert_eq!(s.delete_question.as_ref().unwrap().question(),
-            "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete");
+            "Delete Box 1, Box 2 and Box 3 and what is built on them: Cut 1? That is all of Part 1, as Shift+Delete. Box 1, Box 2 and Box 3 cannot go alone: Cut 1 is built on it");
         assert_eq!(s.inputs().rows(), [a, b, c]);
         s.delete_question = None;
         s.set_input_rows(vec![root, a]);
@@ -1340,8 +1348,8 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
     s.doc.fillet(stock, 1., vec![]).unwrap();
     // v0.34: what was a refusal is a question that names what is built on it (N-091).
     for (item, expected) in [
-        (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete"),
-        (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete"),
+        (sketch, "Delete Sketch 1 and what is built on it: Extrude 1? That is all of Part 1, as Shift+Delete. Sketch 1 cannot go alone: Extrude 1 is built on it"),
+        (stock, "Delete Box 1 and what is built on it: Fillet 1? That is all of Part 2, as Shift+Delete. Box 1 cannot go alone: Fillet 1 is built on it"),
     ] {
         s.set_input_rows(vec![item]);
         let before = s.doc.revision();
@@ -1367,8 +1375,8 @@ fn every_refusal_of_delete_and_remove_feature_says_first_what_was_not_done() {
     let plane = s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 20. }, vec![]).unwrap();
     let on_plane = s.doc.add_sketch_on_plane(plane).unwrap();
     for (item, expected) in [
-        (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete"),
-        (plane, "Delete Plane 1 and what is built on it: Sketch 2?"),
+        (revolve, "Delete Revolve 1 and what is built on it: Fillet 1? Sketch 1 goes with them. That is all of Part 1, as Shift+Delete. Revolve 1 cannot go alone: Fillet 1 is built on it"),
+        (plane, "Delete Plane 1 and what is built on it: Sketch 2? Plane 1 cannot go alone: Sketch 2 refers to it"),
     ] {
         s.set_input_rows(vec![item]);
         let before = s.doc.revision();
@@ -1399,7 +1407,8 @@ fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selec
     let original = s.doc.items().to_vec();
     let message = s.delete_selection();
     assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
-    assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
+    // The receipt says what went, not the row it stood on (delete4, ruling 4).
+    assert!(message.starts_with("Removed Chamfer 1") && !message.contains("Fillet 1"), "{message}");
     assert!(s.inputs().rows().is_empty());
     s.doc.remember_selection(&s.inputs().rows().to_vec());
     assert!(s.doc.undo());
@@ -1493,7 +1502,7 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let rev=s.doc.revision();
     // v0.34: the repeat goes with its seed, after the question (N-091).
     assert!(s.delete_selection().starts_with("Nothing is deleted yet"));
-    assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1?");
+    assert_eq!(s.delete_question.take().unwrap().question(),"Delete Hole 1 and what is built on it: Linear Pattern 1? Hole 1 cannot go alone: Linear Pattern 1 repeats it");
     assert_eq!(s.doc.revision(),rev);
     s.set_input_rows(vec![row]);
     assert!(s.delete_selection().contains("Shift+Delete"));
