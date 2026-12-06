@@ -838,3 +838,20 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `main`'s build since 19:58 (30 runs, `flake/main.out` in the scratchpad). To be
   repaired whatever the count (N-078); it is not this batch's until it fails a
   check.
+- **20:03, `step2` started in the place `exact2`'s engineer freed** (a fresh Claude
+  engineer, `.worktrees/reviewA`, branch `step2` from `main`, `step2-brief.md`): the
+  one kernel-side fault that `stepback-report.md` left open. Solid's reader cannot
+  tessellate a plane annulus whose coordinates carry 1e-9 mm of noise
+  (`vendor/csg_brep_model/src/tess.rs:585`), so an export of a right file is refused
+  outright. Cause first, written down; the repair where the cause is (N-109), a
+  `vendor/` change in commits of its own for the architect's reading (N-085); then
+  the read-back check compares volume and area, every release-check part goes
+  through export and read-back, and the export's words blame what failed. It was
+  chosen for the free place because it meets nothing in flight (`holes6`, `delete4`,
+  `exact2` and `trim2` touch neither `vendor/` nor the export). Next batch, not
+  v0.34.1. Waiting for a place after it: `finalexact` (with the test on the clock
+  found today added to it), then `edges2`.
+- `exact2`'s follow-up is complete at `8899bf6a` (a notes file with no record line
+  is held against its own text); reviewer Z has the head.
+- Places at 20:03, five of five, all Claude: reviewer R (`holes6`); reviewer Z
+  (`exact2`); reviewer Y (`trim2`); `delete4`'s merge of `holes6`; `step2`.
