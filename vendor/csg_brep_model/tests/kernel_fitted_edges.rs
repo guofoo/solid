@@ -45,6 +45,13 @@ use std::f64::consts::PI;
 
 /// The kernel's approximation tolerance (`Tolerances::approx_tol_3d`): half the zone tolerance.
 const TOL: f64 = 5e-6;
+/// Kept fault 7 (decision N-141): where a fillet ends on a side face that a corner cuts
+/// (`CalcFilletIntSideFace`: the slanted and the round wall here, not the boss's flat sides,
+/// which `calc_rail_int_extended_edgeuse` cuts), the edge on the fillet's torus is held after its
+/// fit to the fillet solver's tolerance (TOL_FACTOR times the edge's), as on main: the ball-fit
+/// gate cannot solve its sections on such a seam refined to the kernel's. It lies up to 2.53e-5
+/// mm off its torus, over the 1e-5 a STEP file states: a known problem.
+const SIDE_CUT: f64 = 4e-5;
 /// The volume against the same body's before step3's change, relative. Not 1e-9: the measuring
 /// step puts points on the intersection between the trace's, so an edge comes nearer its faces
 /// (up to 2e-5 mm before) and the trim it bounds moves with it, by up to 6.3e-9 of the volume
@@ -386,12 +393,13 @@ fn build(k: &mut Kernel, c: &Cell) -> Result<Built, BrepError> {
     }
 }
 
-/// The refusals the list expects, by cell. A boss of radius 15 cut by the slanted wall, with a
-/// fillet of 3: the merge of the fillet is not a closed solid. (Before step3's change the fillets
-/// of 1 and 2 were refused too, 1 in other words; they now build, to their hand figures.) Every
-/// other cell builds.
+/// The refusals the list expects, by cell. A boss of radius 15 cut by the slanted wall: the
+/// merge of the fillet is not a closed solid, as on main. (With the side-face cut refined to the
+/// kernel's tolerance, step3's second round, the fillets of 1 and 2 built, to their hand
+/// figures; that cut is held to the solver's tolerance since decision N-141, kept fault 7.)
+/// Every other cell builds.
 fn expected_refusal(c: &Cell) -> Option<&'static str> {
-    matches!(c, Cell::Slanted { boss, radius } if *boss == 15. && *radius > 2.)
+    matches!(c, Cell::Slanted { boss, .. } if *boss == 15.)
         .then_some("Fillet Merge Failure: Result Is Not A Closed Manifold Solid")
 }
 
@@ -490,6 +498,8 @@ struct Outcome {
     fitted: Vec<Fitted>,
     /// How far the volume moved from before, relative.
     moved: f64,
+    /// The largest distance of a side-face cut held to [`SIDE_CUT`] (kept fault 7).
+    side_cut: f64,
 }
 
 fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> {
@@ -497,10 +507,10 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
     let Built { mut body, fillet } = build(&mut k, c)?;
     let made = match &fillet {
         Some((picks, _)) if picks.len() != 2 && !matches!(c, Cell::Slanted { .. } | Cell::RoundWall { .. }) => {
-            return Ok(Outcome { wrong: Some(format!("{c}: {} edges of the junction found", picks.len())), volume: None, fitted: Vec::new(), moved: 0. })
+            return Ok(Outcome { wrong: Some(format!("{c}: {} edges of the junction found", picks.len())), volume: None, fitted: Vec::new(), moved: 0., side_cut: 0. })
         }
         Some((picks, _)) if picks.is_empty() => {
-            return Ok(Outcome { wrong: Some(format!("{c}: no edge of the junction found")), volume: None, fitted: Vec::new(), moved: 0. })
+            return Ok(Outcome { wrong: Some(format!("{c}: no edge of the junction found")), volume: None, fitted: Vec::new(), moved: 0., side_cut: 0. })
         }
         Some((picks, radius)) => ops::fillet(&mut k, &mut body, picks, *radius),
         None => Ok(()),
@@ -509,10 +519,10 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
         (Err(e), Some(words)) => {
             let said = format!("{e}");
             let wrong = (!said.contains(words)).then(|| format!("{c}: refused \"{said}\", where the list expects \"{words}\""));
-            Ok(Outcome { wrong, volume: None, fitted: Vec::new(), moved: 0. })
+            Ok(Outcome { wrong, volume: None, fitted: Vec::new(), moved: 0., side_cut: 0. })
         }
-        (Err(e), None) => Ok(Outcome { wrong: Some(format!("{c}: refused: {e}")), volume: None, fitted: Vec::new(), moved: 0. }),
-        (Ok(()), Some(words)) => Ok(Outcome { wrong: Some(format!("{c}: built, where the list expects the refusal \"{words}\"")), volume: None, fitted: Vec::new(), moved: 0. }),
+        (Err(e), None) => Ok(Outcome { wrong: Some(format!("{c}: refused: {e}")), volume: None, fitted: Vec::new(), moved: 0., side_cut: 0. }),
+        (Ok(()), Some(words)) => Ok(Outcome { wrong: Some(format!("{c}: built, where the list expects the refusal \"{words}\"")), volume: None, fitted: Vec::new(), moved: 0., side_cut: 0. }),
         (Ok(()), None) => {
             let volume = query::volume_area(&k, &mut body, 1e-11)?.0;
             let fitted = fitted_edges(&k, &mut body)?;
@@ -534,7 +544,9 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
                 wrong.push("no fitted edge".into());
             }
             for f in &fitted {
-                if f.faces.len() != 2 || f.faces.iter().any(|x| x.1.is_none_or(|d| d > TOL)) {
+                let side_cut = matches!(c, Cell::Slanted { .. } | Cell::RoundWall { .. }) && f.faces.iter().any(|x| x.0 == "torus");
+                let tol = if side_cut { SIDE_CUT } else { TOL };
+                if f.faces.len() != 2 || f.faces.iter().any(|x| x.1.is_none_or(|d| d > tol)) {
                     wrong.push(format!(
                         "the edge {:.3?} -> {:.3?} ({} spans) lies {}",
                         f.from,
@@ -545,7 +557,12 @@ fn check(c: &Cell, before: &HashMap<String, f64>) -> Result<Outcome, BrepError> 
                 }
             }
             let wrong = (!wrong.is_empty()).then(|| format!("{c}: {}", wrong.join("; ")));
-            Ok(Outcome { wrong, volume: Some(volume), fitted, moved })
+            let side_cut = if matches!(c, Cell::Slanted { .. } | Cell::RoundWall { .. }) {
+                fitted.iter().filter(|f| f.faces.iter().any(|x| x.0 == "torus")).map(Fitted::worst).fold(0., f64::max)
+            } else {
+                0.
+            };
+            Ok(Outcome { wrong, volume: Some(volume), fitted, moved, side_cut })
         }
     }
 }
@@ -584,6 +601,7 @@ fn every_fitted_edge_lies_on_both_its_faces() {
     let n = table.len();
     let out = run_table(table);
     let (mut edges, mut spans, mut worst, mut built, mut moved) = (0, 0, 0f64, 0, 0f64);
+    let (mut side_cut, mut over) = (0f64, 0);
     let mut wrong = Vec::new();
     for (c, r) in &out {
         match r {
@@ -594,7 +612,10 @@ fn every_fitted_edge_lies_on_both_its_faces() {
                 }
                 edges += o.fitted.len();
                 spans += o.fitted.iter().map(|f| f.spans).sum::<usize>();
-                worst = o.fitted.iter().map(Fitted::worst).fold(worst, f64::max);
+                side_cut = side_cut.max(o.side_cut);
+                over += o.fitted.iter().filter(|f| f.worst() > 1e-5).count();
+                let held = |f: &&Fitted| o.side_cut == 0. || !f.faces.iter().any(|x| x.0 == "torus");
+                worst = o.fitted.iter().filter(held).map(Fitted::worst).fold(worst, f64::max);
                 if let Some(w) = &o.wrong {
                     wrong.push(w.clone());
                 }
@@ -602,7 +623,7 @@ fn every_fitted_edge_lies_on_both_its_faces() {
             Err(e) => wrong.push(format!("{c}: {e}")),
         }
     }
-    eprintln!("{n} cells, {built} built, the largest volume moved {moved:+.2e} relative; {edges} fitted edges of {spans} spans; the largest distance of a fitted edge from a face {worst:.3e} mm");
+    eprintln!("{n} cells, {built} built, the largest volume moved {moved:+.2e} relative; {edges} fitted edges of {spans} spans; the largest distance of a fitted edge from a face {worst:.3e} mm, of a side-face cut (fault 7) {side_cut:.3e} mm; {over} edges over 1e-5 mm");
     assert!(wrong.is_empty(), "{} of {n} cells are not as the list says:\n{}", wrong.len(), wrong.join("\n"));
 }
 
