@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.34.2: repairs (in work, not tagged)
+
+The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-hand session
+(decision N-133). No new command. Each piece below was read and run on its branch by an
+engineer who did not write it before it merged (decision N-101).
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole

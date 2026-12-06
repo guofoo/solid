@@ -83,7 +83,7 @@ The count that matters is the middle one.
 
 ## What you have
 
-- A worktree for reading and for private probes: @WORKTREE@ (detached at the tag's
+- A worktree for reading and for private probes: /Users/edwardtan/git/solid-new/.worktrees/fixhist (detached at the tag's
   commit; nothing is committed there and no tracked file is left changed when you finish:
   `git status --short` empty). Build there if a probe needs it (`CARGO_BUILD_JOBS=6 cargo
   build --release --offline -p solid -p solid-remote-client`); a test of your own goes in
@@ -91,7 +91,7 @@ The count that matters is the middle one.
 - Your scratch folder: /private/tmp/claude-501/s/283008210176/scratchpad/refgone (make it;
   copies of parts, logs, probes).
 - Frozen builds, each a folder with `solid` and `solid-remote`, under
-  /private/tmp/claude-501/s/283008210176/scratchpad/ : `@BINNAME@` (the tag v0.34.1);
+  /private/tmp/claude-501/s/283008210176/scratchpad/ : `main-bin-v0.34.1` (the tag v0.34.1);
   `reviewAB/bin-v034` (the tag v0.34); between them, in order: `main-bin-bcf42d04`,
   `main-bin-b9f1f85e`, `main-bin-c84ea8e3`, `main-bin-5cf94c13`, `main-bin-26754ccd`,
   `main-bin-bc746045`. (`main-bin` without a suffix is NOT a tag's build; do not use it.)
