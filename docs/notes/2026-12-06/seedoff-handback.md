@@ -80,3 +80,23 @@ Commits on `seedoff`: c948998d, 6623af28, d1ec3a1d, 5028f2be, 0f903fcb, d87e5bde
   `step2`: no conflict; the branches pairwise: one conflict only, `seedoff` with
   `refreshflake` in `app/src/refresh/tests.rs`, where each adds a `mod` line at the end
   (`mod seed_off;`, `mod orders;`): both are kept.
+
+## Second hand-back, at `ba400d1d` (received 05:49), after review AB
+
+Can this be merged: Yes
+
+Commits on `seedoff`:
+- cfc7c470 merges `main` (4a448afd). It changes no program file.
+- ba400d1d deletes the four broken files (Rface-on, Rface-seedsup, Rplane-on, Rplane-seedsup); no list named them. It also adds the comment to the reviewer-file test: an M3 hole and one image of Hole 2 are both 58.905 mm3, so only the D6 cells can tell the wrong feature from the right one.
+
+No program file was touched in this round.
+
+Runs, one at a time in the foreground, at ba400d1d:
+- Model crate whole (`--no-fail-fast`), 04:57 to 05:40: 807 passed, 0 failed, 4 ignored. `every_tracked_part_round_trips` passed.
+- Engine whole, 05:40 to 05:48: 447 passed, 0 failed, 0 ignored.
+
+Not run this round: the app crate, `tools/gate/volumes.sh` and the demos. Their last runs were at d87e5bde, which has the same program files: app 935 passed, 39 volumes as recorded, 15 demos passed. Also not run: a by-hand check in the window, and the frozen build.
+
+**The architect:** to reviewer AB at 05:49 for the delta, its own counts with each side of
+the repair out, the repeats over a picked-axis pattern on the bushing, the remaining
+Circular Pattern files and `tools/gate/volumes.sh`; fifty minutes.
