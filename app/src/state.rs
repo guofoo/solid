@@ -218,7 +218,7 @@ pub(crate) struct State {
     pub(crate) edge_hole: Option<finish::EdgeHole>,
     pub(crate) sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     /// What the status last said of a part that did not build (review I3, finding 11).
-    pub(crate) wait_summary: Option<history::WaitSummary>,
+    pub(crate) sayings: history::Sayings,
     pub(crate) failures: HashMap<ItemId, solid_engine::BuildError>,
     pub(crate) bodies: HashMap<ItemId, BuiltBody>,
     /// Fit was pressed while the document's first part was being built (N-088).
@@ -593,7 +593,7 @@ impl Default for State {
             sketch_pick_target: None,
             edge_hole: None,
             sketch_readout: Default::default(),
-            wait_summary: None,
+            sayings: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
             fit_when_shown: false,

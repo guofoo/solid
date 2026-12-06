@@ -75,17 +75,22 @@ pub(crate) fn round(app: &mut App, cx: &mut Cx) -> Vec<(String, Vec<String>)> {
         if seen.last().is_none_or(|(s, r)| *s != status || *r != rows) {
             seen.push((status, rows.clone()));
         }
-        let quiet = app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
-            && !rows.iter().any(|r| r.ends_with("(checking)"))
-            && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
-                .all(|r| app.s.history.parts.contains_key(&r.id))
-            && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
-                || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)));
-        if quiet { break; }
+        if quiet(app) { break; }
         assert!(std::time::Instant::now() < end, "the round did not end: {seen:#?}");
         std::thread::yield_now();
     }
     seen
+}
+
+/// The round is over: no row is checked or building, the last part's history (when one failed)
+/// has answered, and so has every history asked for in this round.
+fn quiet(app: &mut App) -> bool {
+    app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
+        && !app.s.tree_rows().iter().any(|r| r.name.ends_with("(checking)"))
+        && app.s.doc.roots().iter().filter(|r| r.is_body() && app.s.failures.contains_key(&r.id))
+            .all(|r| app.s.history.parts.contains_key(&r.id))
+        && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
+            || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)))
 }
 
 /// While a round runs, a row says "(failed" and the status names a failure only for a feature
@@ -138,7 +143,7 @@ fn the_designers_bracket_chamfer_too_large_names_only_the_chamfer() {
     type_size(&mut app, &mut cx, CHAMFER, "15");
     // The nested worker's answers are taken before the part's history (refreshflake, C3: this
     // in-between state was seen only when a busy machine happened to give the answers so).
-    let seen = orders::round_in_order(&mut app, &mut cx, orders::ORDERS[0]);
+    let seen = orders::round_in_order(&mut app, &mut cx, orders::WHOLE[0], 1);
     assert_round(&seen, &["Chamfer 1"]);
     // Hole 1 came back failed before Chamfer 1's history did: it is being checked.
     assert!(seen[1].1.iter().any(|r| r == "Hole 1 (checking)"), "{seen:#?}");

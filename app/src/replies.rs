@@ -155,7 +155,7 @@ impl App {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
                 restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
                     .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
-                failures.extend(self.s.install_history(answer));
+                self.s.install_history(answer);
                 scene_changed = true;
             }
         }
@@ -197,10 +197,11 @@ impl App {
             changed |= self.fail_unprepared_replacements(&reason);
             if !hole_worker_stopped && !edge_worker_stopped { failures.push(reason); }
         }
-        if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
+        self.s.record_raw_failures(build_errors);
+        let failing = !failures.is_empty() || self.s.sayings.said;
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
-            (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
-            self.refresh_document(cx, restored_support || (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH));
+            (failing && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
+            self.refresh_document(cx, restored_support || (failing && self.s.doc.items().len() > combine::EAGER_DEPTH));
         }
         if changed {
             if let Some(prior) = prior_measure.filter(|_| scene_changed) {
@@ -222,11 +223,8 @@ impl App {
                 self.status(cx, &self.s.picked_status());
             }
         }
-        self.publish_build_notices(cx, checked, failures, revolve_notices, false);
-        if changed {
-            self.refresh_wait_count(cx);
-            self.refresh_selected_hole_count(cx);
-        }
+        self.publish_notices(cx, checked, failures, revolve_notices, false, changed);
+        if changed { self.refresh_selected_hole_count(cx); }
     }
 
     /// Display results change the view's cached meshes, without editing the document.
@@ -253,12 +251,9 @@ impl App {
             }
             self.refresh_part_ready(cx);
         }
-        failures.extend(self.s.build_failure_status(errors));
-        self.publish_build_notices(cx, checked, failures, Vec::new(), true);
-        if changed {
-            self.refresh_wait_count(cx);
-            self.refresh_selected_hole_count(cx);
-        }
+        self.s.record_raw_failures(errors);
+        self.publish_notices(cx, checked, failures, Vec::new(), true, changed);
+        if changed { self.refresh_selected_hole_count(cx); }
     }
 
     fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
@@ -442,22 +437,47 @@ impl App {
 
     /// Publish the consequences of this batch together. An independently published
     /// display result can also complete the current edit's receipt.
+    ///
+    /// The failing parts' sentences are made from the state (`State::part_sentences`), in the
+    /// tree's order, and lead the consequence; this batch's other notices follow them. When a
+    /// take changes the state and says nothing new, the parts' sentences are made again in
+    /// place, while the status still shows them (refreshflake2, S1).
+    #[cfg(test)]
     pub(super) fn publish_build_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
-        mut failures: Vec<String>, revolved: Vec<String>, independent: bool) {
+        failures: Vec<String>, revolved: Vec<String>, independent: bool) {
+        self.publish_notices(cx, checked, failures, revolved, independent, true);
+    }
+
+    /// `changed`: this take changed what the window holds.
+    fn publish_notices(&mut self, cx: &mut Cx, checked: Vec<ItemId>,
+        mut failures: Vec<String>, revolved: Vec<String>, independent: bool, changed: bool) {
         #[cfg(test)]
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
             self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()))
             .map(|e| e.receipt().to_owned());
-        self.s.one_wait_summary(&mut failures);
-        let consequence = independent || !failures.is_empty();
+        #[cfg(test)]
+        if changed { combine::TAKES.with(|n| n.set(n.get() + 1)); }
+        let said = std::mem::take(&mut self.s.sayings.said);
+        let consequence = independent || said || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
-        if consequence {
+        let parts = if said || !failures.is_empty() || !revolved.is_empty() || changed && !self.s.sayings.shown.is_empty() {
+            self.s.part_sentences()
+        } else { Vec::new() };
+        let with_parts = |notices: Vec<String>| parts.iter().cloned().chain(notices).collect::<Vec<_>>();
+        let shown = refresh::join_status(&parts);
+        // A part's sentence that says nothing now (its rows are being checked) leaves the status.
+        if consequence && (said && !parts.is_empty() || !failures.is_empty() || !revolved.is_empty()) {
             failures.extend(revolved);
-            if !failures.is_empty() { self.build_status(cx, refresh::join_status(&failures)); }
+            self.build_status(cx, refresh::join_status(&with_parts(failures)));
+            self.s.sayings.shown = shown;
         } else if !revolved.is_empty() {
-            self.build_status(cx, refresh::join_status(&revolved));
+            self.build_status(cx, refresh::join_status(&with_parts(revolved)));
+            self.s.sayings.shown = shown;
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            self.build_status(cx, refresh::join_status(&failures));
+            self.build_status(cx, refresh::join_status(&with_parts(failures)));
+            self.s.sayings.shown = shown;
+        } else if changed && !self.s.sayings.shown.is_empty() && shown != self.s.sayings.shown {
+            self.refresh_part_sentences(cx, shown);
         }
         #[cfg(test)]
         if let Some(answer) = primary {
@@ -515,15 +535,17 @@ impl State {
 }
 
 impl App {
-    /// The status of a part that did not build gives the tree's count of waiting rows: when an
-    /// answer from another part changes that count, the status says the new one (review I3,
-    /// finding 11).
-    pub(crate) fn refresh_wait_count(&mut self, cx: &mut Cx) {
-        let Some(old) = self.s.wait_summary.as_ref().map(|w| w.shown.clone()).filter(|s| !s.is_empty()) else { return };
-        let Some(now) = self.s.wait_summary_now() else { return };
+    /// The failing parts' sentences made again from the state, in place of what the status
+    /// showed of them, while it still shows that: a count of waiting rows is the tree's when
+    /// another answer changes it (review I3, finding 11), and a part whose history has answered
+    /// says it (refreshflake2, S1).
+    fn refresh_part_sentences(&mut self, cx: &mut Cx, now: String) {
+        let old = std::mem::replace(&mut self.s.sayings.shown, now.clone());
         let label = self.ui.label(cx, ids!(status)).text();
-        if now != old && label.contains(&old) {
-            self.write_status(cx, &label.replace(&old, &now));
+        if now.is_empty() || !label.contains(&old) { return; }
+        if let Some(edit) = self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            if let Some(consequence) = edit.consequence.as_mut() { *consequence = consequence.replace(&old, &now); }
         }
+        self.write_status(cx, &label.replace(&old, &now));
     }
 }

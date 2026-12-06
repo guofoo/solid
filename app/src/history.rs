@@ -151,13 +151,14 @@ impl State {
         // (delete4, ruling 3: selecting Hole 1 said why Rib 1 failed). When the part's own root
         // is not in this round, this history is the one to say it (above).
         if part_root.is_some() && !speaks_for_part { return None; }
-        if waits {
-            // The count is the tree's, in every part, now (review I3, finding 11); a later
-            // answer that changes it changes the status too (`wait_summary_now`).
-            self.wait_summary = Some(WaitSummary { failed, causes, shown: String::new() });
-            return self.wait_summary_now();
-        }
-        summary
+        // The part's sentence, kept for the round and said with the others (refreshflake2, S1).
+        // A part that did not build gives the tree's count of its waiting rows, in every part,
+        // whenever the status is made (review I3, finding 11; S2: the count is this part's).
+        let saying = Saying::History { text: if waits { failed } else { summary? }, waits: waits.then_some(causes) };
+        let counts = if waits { self.waiting_counts() } else { Default::default() };
+        let text = self.render_saying(&saying, &counts);
+        self.say(part_root.unwrap_or(root), saying);
+        text
     }
 
     /// Whether an installed history is the final word on this row: the row is one of its rows,
@@ -177,43 +178,121 @@ impl State {
         })
     }
 
-    /// The status of a part that did not build: what failed, and how many rows of the tree
-    /// wait for it at this moment. `None` when no row waits.
-    pub(super) fn wait_summary_now(&mut self) -> Option<String> {
-        let summary = self.wait_summary.as_ref()?;
-        let text = match self.waiting_count(&summary.causes) {
-            0 => return None,
-            1 => format!("{}. 1 feature waits for it", summary.failed),
-            n => format!("{}. {n} features wait for it", summary.failed),
-        };
-        self.wait_summary.as_mut().unwrap().shown = text.clone();
-        Some(text)
-    }
+}
+
+/// What the status says of one failing part in this round (refreshflake2, ruling S1).
+#[derive(Clone)]
+pub(crate) enum Saying {
+    /// Its history's sentence. `waits`: the failed features whose waiting rows it counts; the
+    /// count is the tree's when the status is made, and with no row waiting it says nothing.
+    History { text: String, waits: Option<Vec<ItemId>> },
+    /// Its failing rows and their messages, as the workers answered them, until a history
+    /// covers the part: made into a sentence from the state when the status is made.
+    Raw(Vec<(ItemId, String)>),
+}
+
+/// The sentences of the failing parts for one revision of the document, by part (the tree's
+/// root row of the part), each part's latest last. The consequence of a round after the
+/// receipt is made from these and the state, at every take, in the tree's order of parts:
+/// never from the order the answers came in (refreshflake2, review AD: two parts failed in one
+/// edit and an answer taken between their histories, and the status named only the second).
+#[derive(Default)]
+pub(crate) struct Sayings {
+    revision: u64,
+    parts: std::collections::HashMap<ItemId, Vec<Saying>>,
+    /// A part's sentence was added or changed since the status was last made.
+    pub(crate) said: bool,
+    /// The parts' sentences as the status last showed them, to make again when the state moves.
+    pub(crate) shown: String,
 }
 
 impl State {
-    /// A part that did not build is summed up once in a batch of answers, with the tree's count
-    /// after the whole batch (refreshflake: when its history came before a nested answer that
-    /// adds a waiting row, the status said "Extrude 1 failed. 11 features wait for it. Extrude 1
-    /// failed. 12 features wait for it").
-    pub(super) fn one_wait_summary(&mut self, failures: &mut Vec<String>) {
-        let Some(summary) = self.wait_summary.as_ref() else { return };
-        let prefix = format!("{}. ", summary.failed);
-        let is_summary = |f: &String| f.starts_with(&prefix) && (f.ends_with(" features wait for it") || f.ends_with(" feature waits for it"));
-        let Some(first) = failures.iter().position(is_summary) else { return };
-        let Some(now) = self.wait_summary_now() else { return };
-        failures[first] = now;
-        let mut index = 0;
-        failures.retain(|f| { index += 1; index - 1 == first || !is_summary(f) });
+    /// The part a failing row's sentence belongs to: the part of what it waits for, when it
+    /// waits (S2: a row of the tree that waits for a part's failure is that part's count,
+    /// not a sentence of its own), else its own part.
+    fn part_key(&self, id: ItemId) -> ItemId {
+        let at = self.failed_input(id).map_or(id, |cause| cause.id);
+        super::combine::root_of(&self.doc, at).map_or(at, |root| root.id)
     }
-}
 
-/// What the status last said of a part that did not build, to say it again with the tree's
-/// count when another answer changes that count.
-pub(crate) struct WaitSummary {
-    failed: String,
-    causes: Vec<ItemId>,
-    pub(crate) shown: String,
+    fn say(&mut self, part: ItemId, saying: Saying) {
+        if self.sayings.revision != self.doc.revision() {
+            self.sayings.parts.clear();
+            self.sayings.shown.clear();
+            self.sayings.revision = self.doc.revision();
+        }
+        self.sayings.parts.entry(part).or_default().push(saying);
+        self.sayings.said = true;
+    }
+
+    /// The workers' raw failures of this batch, each with the part it belongs to. A part its
+    /// history already covers keeps the history's sentence: the history is final for its rows.
+    pub(super) fn record_raw_failures(&mut self, updates: Vec<(ItemId, String)>) {
+        for (id, message) in updates {
+            if !self.failures.contains_key(&id) { continue; }
+            let part = self.part_key(id);
+            let current = self.sayings.revision == self.doc.revision();
+            let mut raw = match current.then(|| self.sayings.parts.get(&part).and_then(|s| s.last())).flatten() {
+                Some(Saying::History { .. }) => continue,
+                Some(Saying::Raw(raw)) => raw.clone(),
+                None => Vec::new(),
+            };
+            match raw.iter_mut().find(|(row, _)| *row == id) {
+                Some(said) if said.1 == message => continue,
+                Some(said) => said.1 = message,
+                None => raw.push((id, message)),
+            }
+            if current && matches!(self.sayings.parts.get(&part).and_then(|s| s.last()), Some(Saying::Raw(_))) {
+                self.sayings.parts.get_mut(&part).unwrap().pop();
+            }
+            self.say(part, Saying::Raw(raw));
+        }
+    }
+
+    /// One part's sentence now, or `None` when it has nothing to say at this moment.
+    fn render_saying(&self, saying: &Saying, counts: &std::collections::HashMap<ItemId, usize>) -> Option<String> {
+        match saying {
+            Saying::History { text, waits: None } => Some(text.clone()),
+            Saying::History { text, waits: Some(causes) } => match causes.iter().map(|c| counts.get(c).copied().unwrap_or(0)).sum() {
+                0 => None,
+                1 => Some(format!("{text}. 1 feature waits for it")),
+                n => Some(format!("{text}. {n} features wait for it")),
+            },
+            Saying::Raw(raw) => self.build_failure_status(raw.clone()),
+        }
+    }
+
+    /// The failing parts' sentences, in the tree's order of parts: each part that the tree
+    /// still marks failed or waiting says its latest sentence that has something to say. A
+    /// sentence another part has already said joins the sentence before it instead ("Extrude 4
+    /// failed, and 12 features wait for it"): the status says no sentence twice.
+    pub(crate) fn part_sentences(&self) -> Vec<String> {
+        if self.sayings.revision != self.doc.revision() || self.sayings.parts.is_empty() { return Vec::new(); }
+        let failing: std::collections::HashSet<ItemId> = self.failures.keys().map(|&id| self.part_key(id)).collect();
+        let counts = self.waiting_counts();
+        #[cfg(test)]
+        super::combine::WALKS.with(|n| n.set(n.get() + 1));
+        let mut said = std::collections::HashSet::new();
+        let mut parts = Vec::new();
+        for root in self.doc.roots() {
+            if !failing.contains(&root.id) { continue; }
+            let Some(sayings) = self.sayings.parts.get(&root.id) else { continue };
+            let Some(text) = sayings.iter().rev().find_map(|s| self.render_saying(s, &counts)) else { continue };
+            let mut sentences: Vec<String> = Vec::new();
+            for sentence in text.split(". ") {
+                if said.insert(sentence.to_owned()) { sentences.push(sentence.to_owned()); continue; }
+                let Some(last) = sentences.last_mut() else { continue };
+                // "The features after it ..." and "Two 50 mm fillets ..." read on in lower case;
+                // a name ("Box 1 ...") or a number keeps its own.
+                let common = sentence.split(' ').next().is_some_and(|w| w.chars().all(char::is_alphabetic))
+                    && !self.doc.items().iter().any(|i| sentence.starts_with(&i.name));
+                let joined = if common { sentence[..1].to_lowercase() + &sentence[1..] } else { sentence.to_owned() };
+                *last = format!("{last}, and {joined}");
+            }
+            if !sentences.is_empty() { parts.push(sentences.join(". ")); }
+        }
+        parts
+    }
 }
 
 impl State {

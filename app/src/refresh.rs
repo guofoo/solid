@@ -140,7 +140,6 @@ impl App {
         if self.s.confirm_discard == Some(Discard::Reload) && edited {
             self.s.confirm_discard = None;
         }
-        if edited { self.s.wait_summary = None; }
         // A row that came back into view beside a row of its name was given a number: say so
         // once, after what the edit itself said (review I3, finding 12).
         let notes = self.s.doc.take_name_notes();

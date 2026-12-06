@@ -22,6 +22,13 @@ pub(super) fn sketch_area_note(profile: &solid_engine::Profile, area: Option<f64
     format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" })
 }
 
+// Tests only: the walks of the document made to count waiting rows (refreshflake2, S4).
+#[cfg(test)]
+thread_local! {
+    pub(crate) static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(crate) static TAKES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     while let Some(parent) = doc.parent_of(id) {
         id = parent;
@@ -324,11 +331,28 @@ impl State {
     /// How many rows of the tree read "(waiting for X)" with X one of `causes`, in every
     /// part, now: the number the status gives.
     pub(super) fn waiting_count(&self, causes: &[ItemId]) -> usize {
+        #[cfg(test)]
+        WALKS.with(|n| n.set(n.get() + 1));
         let rolled = self.rolled_rows();
         self.doc.items().iter()
             .filter(|i| !rolled.contains(&i.id) && self.tree_shows(i))
             .filter(|i| self.waits_for(i).is_some_and(|cause| causes.contains(&cause.id)))
             .count()
+    }
+
+    /// How many rows of the tree read "(waiting for X)", for each X, now: one walk of the
+    /// document for every part's count (refreshflake2, S4).
+    pub(super) fn waiting_counts(&self) -> std::collections::HashMap<ItemId, usize> {
+        #[cfg(test)]
+        WALKS.with(|n| n.set(n.get() + 1));
+        let mut counts = std::collections::HashMap::new();
+        if self.failures.is_empty() { return counts; }
+        let rolled = self.rolled_rows();
+        for item in self.doc.items() {
+            if !self.failures.contains_key(&item.id) || rolled.contains(&item.id) || !self.tree_shows(item) { continue; }
+            if let Some(cause) = self.waits_for(item) { *counts.entry(cause.id).or_default() += 1; }
+        }
+        counts
     }
 
     /// An item the tree lists as a row of its own (an imported stock's row is its heading).
@@ -542,6 +566,8 @@ impl State {
         let mut causes = Vec::new();
         let mut cause_ids = Vec::new();
         let mut after = 0;
+        #[cfg(test)]
+        WALKS.with(|n| n.set(n.get() + 1));
         for item in self.doc.items() {
             if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
                 || self.input_being_built(item.id)
@@ -587,14 +613,9 @@ impl State {
                 return Some(self.failure_with_repair(id, &format!("{} could not be built: {error}", item.name)));
             }
         }
-        // A row that waits for a failure the status has already counted is counted again,
-        // not named on its own (review I3, finding 11).
-        let waiting = matches!(note, FailureNote::Waiting { .. });
-        let message = self.failure_with_repair(id, &note.into_error().message);
-        if waiting && self.wait_summary.is_some() {
-            if let Some(summary) = self.wait_summary_now() { return Some(summary); }
-        }
-        Some(message)
+        // A row that waits for a failure is its part's to count (`part_key`, refreshflake2 S2:
+        // here it was said with the summary of whichever part's history came last).
+        Some(self.failure_with_repair(id, &note.into_error().message))
     }
 
     // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
