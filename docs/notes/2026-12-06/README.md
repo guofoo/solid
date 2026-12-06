@@ -98,3 +98,20 @@ and by-hand 10, the integration and the release check's output are in that folde
 - **`refreshflake`** (fresh Claude engineer, `.worktrees/v018`, branch `refreshflake` at
   `41359b2f`): `refreshflake-brief.md`.
 - **Five places:** `seedoff`, `exact2a`, `step2`, the triage, `refreshflake`.
+
+## State at 02:21: two repairs hold the tag (`seedoff`, `through1`); the red test's cause is the program's (N-128)
+
+- **Triage of by-hand 10's numbers** (`triage-10.md`, probes in `triage-10-work/`):
+  Through All's wrong body is this release's own (`digits3`): it holds the tag. The Edges
+  length and the false "redundant" Tangent are in v0.34: listed in the changelog.
+- **`through1`** (`through1-brief.md`): the triage's engineer, resumed as the repair's
+  engineer, `.worktrees/v017`, branch `through1` at `bb8a5145`.
+- **`seedoff`**: the engine could not tell its own seed's feature; ruled that the model
+  hands the chain's seed id down beside the owner and the engine repeats under a placement
+  only that seed's feature, with a test of each side holding the fault alone.
+- **`refreshflake`** (`refreshflake-cause.md`): the first test fails by the order of two
+  answers, and the line is `delete4`'s. Repair ruled under an all-orders invariant; joins
+  v0.34.1 if Clean in time.
+- **Five places:** `seedoff`, `through1`, `refreshflake`, `exact2a`, `step2`. Reviewer AB
+  replays `seedoff` when it is handed back; a reviewer for `through1` and `refreshflake`
+  is to be named then; reviewer Z waits for `exact2a`.

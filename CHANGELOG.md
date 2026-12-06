@@ -671,7 +671,24 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1) with Hole 1 suppressed
   reads "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the extra cut is the floor's
   5 mm hole mirrored. Until it is repaired, suppress the repeats with the Hole.
+- **Holds the tag (decision N-128): Through All cuts 0.00002 mm past a small part.** On a
+  part whose largest coordinate is 20 mm or less, a cut made Through All leaves its walls
+  ending a hair below the far face: a 40 x 20 x 30 box with a 2 x 22 slot reads 23119.999
+  mm3 for 23120, a cylinder 13257.166 for 13257.167 (the tenth by-hand session). This
+  release brought it (the half turn of "The digits a body can bear") and v0.34 reads these
+  right, so the tag waits for the repair. A Blind cut to the far face reads right.
 - **Found before the tag and not repaired in it** (each leads the next point release):
+  - *The Edges panel adds up one piece of a rim.* Where the kernel holds a round rim in two
+    pieces (a clamp ring's rim, split by its slit), "Picked: 2 edges, 60.829 mm in all" is
+    said of two rims that are 121.66 mm, and one rim reads 14.706 mm. The Fillet or
+    Chamfer itself takes the whole rim and the volume is right. v0.34 says the same.
+  - *Tangent, the line clicked first, on a line drawn exactly tangent with its end on the
+    circle, is refused as "redundant" when no Tangent holds*; the next clicks are then out
+    of step and can tie two circles. Click the point first, then the line and the circle.
+    v0.34 does the same.
+  - *Rolled back above a feature that then fails, the status may not name the failure*
+    (the tree marks the row): it depends on which of two answers arrives first. This
+    release brought it; its repair is in work.
   - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
     a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
     a point that two relations put at one place is solved and stored as two places a hair

@@ -1,0 +1,54 @@
+== passing run (natural, taskpolicy -b), rolled_back_the_chamfer_alone_reads_failed, after 'Size 15 mm' ==
+[128086.290271791] status := "Size 15 mm"
+[128086.291638833] display poll: revision 3 (current 3) final false bodies []
+[128086.291805375] nested poll: revision 3 (current 3) final false bodies [(3, Ok(false)), (4, Ok(false)), (5, Ok(false)), (6, Ok(false)), (7, Ok(false))]
+[128086.292032125] publish_build_notices: independent false checked [3, 4, 5, 6, 7] failures [] revolved []
+[128086.665298666] nested poll: revision 3 (current 3) final true bodies [(3, Ok(true))]
+[128086.665496208] nested poll: revision 3 (current 3) final true bodies [(4, Ok(true))]
+[128086.665673750] nested poll: revision 3 (current 3) final true bodies [(5, Ok(true))]
+[128086.665840041] nested poll: revision 3 (current 3) final true bodies [(6, Ok(true))]
+[128086.666010333] nested poll: revision 3 (current 3) final true bodies [(7, Ok(true))]
+[128086.666182083] nested poll: revision 3 (current 3) final true bodies [(8, Ok(true))]
+[128086.666420708] publish_build_notices: independent false checked [3, 4, 5, 6, 7, 8] failures [] revolved []
+[128086.676483083] display poll: revision 3 (current 3) final true bodies [(9, Err("The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."))]
+[128086.676913708] request_failed_previews: request Some((3, 5, [9])) failures [9] pending {}
+[128086.677110250] nested poll: revision 3 (current 3) final true bodies [(9, Err("The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."))]
+[128086.677319958] publish_build_notices: independent false checked [9, 9] failures [] revolved []
+[128086.686850458] nested poll: revision 3 (current 3) final true bodies [(14, Err("The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."))]
+[128086.687082583] publish_build_notices: independent false checked [14] failures ["Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."] revolved []
+[128086.687274166] status := "Size 15 mm. Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."
+[128088.38959083] history answer: root 9 revision 3 (current 3) document 5 (current 5) failed rows [14]
+[128088.39253666] install_history said None
+[128088.42606833] nested poll: revision 4 (current 4) final false bodies [(3, Ok(false)), (4, Ok(false))]
+[128088.42859791] publish_build_notices: independent false checked [3, 4] failures [] revolved []
+[128088.323549875] nested poll: revision 4 (current 4) final true bodies [(3, Ok(true))]
+[128088.323797541] nested poll: revision 4 (current 4) final true bodies [(4, Ok(true))]
+[128088.324149333] publish_build_notices: independent false checked [3, 4] failures [] revolved []
+[128088.324477166] nested poll: revision 4 (current 4) final true bodies [(8, Ok(true))]
+[128088.324780583] publish_build_notices: independent false checked [8] failures [] revolved []
+test refresh::tests::rolled_back_the_chamfer_alone_reads_failed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 927 filtered out; finished in 5.49s
+
+
+== failing run (probe: window not served between the stock's failure and the history's answer) ==
+[128191.172843625] status := "Size 15 mm"
+[128191.173384041] display poll: revision 3 (current 3) final false bodies []
+[128191.390507375] display poll: revision 3 (current 3) final true bodies [(9, Err("The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm."))]
+[128191.390645750] request_failed_previews: request Some((3, 5, [9])) failures [9] pending {}
+[128191.390738625] publish_build_notices: independent false checked [9] failures [] revolved []
+PROBE: history asked for; nested worker held; status "Size 15 mm"
+PROBE: history answered; the window is served again
+[128191.762220708] history answer: root 9 revision 3 (current 3) document 5 (current 5) failed rows [14]
+[128191.762332625] install_history said None
+[128191.762971666] nested poll: revision 3 (current 3) final false bodies [(3, Ok(false)), (4, Ok(false)), (5, Ok(false)), (6, Ok(false)), (7, Ok(false))]
+[128191.763368875] publish_build_notices: independent false checked [3, 4, 5, 6, 7] failures [] revolved []
+[128191.763465916] nested poll: revision 4 (current 4) final false bodies [(3, Ok(false)), (4, Ok(false))]
+[128191.763531125] publish_build_notices: independent false checked [3, 4] failures [] revolved []
+[128191.994090916] nested poll: revision 4 (current 4) final true bodies [(3, Ok(true))]
+[128191.994166458] nested poll: revision 4 (current 4) final true bodies [(4, Ok(true))]
+[128191.994264791] publish_build_notices: independent false checked [3, 4] failures [] revolved []
+[128191.994349416] nested poll: revision 4 (current 4) final true bodies [(8, Ok(true))]
+[128191.994426041] publish_build_notices: independent false checked [8] failures [] revolved []
+PROBE seen: [
+final status: Size 15 mm ; final rows: ... Chamfer 1 (failed), Hole 1 (4 of 4 cut) ...
