@@ -1,0 +1,94 @@
+link.solid | as saved | 58163 (58163.4907) | 
+link.solid | Sketch 1 | curve 4 redrawn | 57777.949 (57777.9491) | Fillet 1: Fillet 1: Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.
+link.solid | Sketch 1 | curve 1 redrawn | 40266.589 (40266.5886) | Union 1: Union 1 waits for Sketch 2, which failed: Sketch 2: Extrude 1 edge (Arc 1 / top) is gone. ; Extrude 2: Extrude 2 waits for Sketch 2, which failed: Sketch 2: Extrude 1 edge (Arc 1 / top) is gone. ; Sketch 2: Sketch 2: Extrude 1 edge (Arc 1 / top) is gone. ; Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Cut 1: Cut 1 waits for Sketch 4, which failed: Sketch 4: Extrude 1 edge (Arc 1 / top) is gone. ; Extrude 4: Extrude 4 waits for Sketch 4, which failed: Sketch 4: Extrude 1 edge (Arc 1 / top) is gone. ; Sketch 4: Sketch 4: Extrude 1 edge (Arc 1 / top) is gone. ; Fillet 1: Fillet 1: Extrude 1 edge (Arc 1 / top) is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Hole 1 wall is not there because Hole 1 failed
+link.solid | Sketch 1 | line 4 trimmed away, drawn back | 57777.949 (57777.9491) | Fillet 1: Fillet 1: Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.
+link.solid | Sketch 1 | dimension 16 to 145 | 59269 (59269.1835) | 
+link.solid | Sketch 1 | notch in line 5 | 57323 (57322.5749) | 
+link.solid | Sketch 1 | notch in line 5, taken out | 58163 (58163.4907) | 
+link.solid | Sketch 1 | Extrude 1's end changed | 57777.949 (57777.9491) | Fillet 1: The wall of Extrude 3 is 1 mm high beside this edge. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 1 | Extrude 1's direction | 58163 (58163.4907) | 
+link.solid | Sketch 1 | curves 4 and 5 redrawn | 57777.949 (57777.9491) | Fillet 1: Fillet 1: Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.
+link.solid | Sketch 2 | curve 2 redrawn | 65877 (65877.1479) | Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Hole 1 wall is not there because Hole 1 failed
+link.solid | Sketch 2 | dimension 4 to 48 | 55622.817 (55622.8166) | Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 2 | Extrude 2's end changed | 62639.040 (62639.0402) | Fillet 1: The exact kernel reports that the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet. ; Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Hole 1 wall is gone. The saved pick needs a replacement.
+link.solid | Sketch 2 | dimension 4 to 48 and back to 50 | 58163 (58163.4907) | 
+link.solid | Sketch 3 | curve 2 redrawn | 61736.233 (61736.2328) | Hole 2: Hole 2: the top of Extrude 3 is gone. The saved pick needs a replacement. ; Cut 1: Cut 1 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Extrude 4: Extrude 4 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Sketch 4: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+link.solid | Sketch 3 | dimension 2 to 22 | 59463.814 (59463.8141) | Cut 1: Cut 1 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 has changed its ends. ; Extrude 4: Extrude 4 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 has changed its ends. ; Sketch 4: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 has changed its ends. ; Fillet 1: The face of Extrude 1 is 1 mm wide beside this edge. A 3 mm fillet needs 3 mm.
+link.solid | Sketch 3 | Extrude 3's end changed | 58906.828 (58906.8281) | Fillet 1: Fillet 1: edge at Extrude 1 bottom / Extrude 3 Circle 1 is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is gone. The saved pick needs a replacement.
+link.solid | Union 1 | Delete only | 38002.671 (38002.6706) | Hole 1: Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement. ; Fillet 1: The exact kernel reports that the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet. ; Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Hole 1 wall is not there because Hole 1 failed
+link.solid | Union 1 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Union 1 | suppressed | 38002.671 (38002.6706) | Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Fillet 1: The exact kernel reports that the 3 mm fillet cannot close the corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet. ; Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Hole 1 wall is not there because Hole 1 failed
+link.solid | Union 1 | suppressed, on again | 58163 (58163.4907) | 
+link.solid | Union 2 | Delete only | 58117.118 (58117.1181) | Hole 2: Hole 2: the top of Extrude 3 (removed) is gone. The saved pick needs a replacement. ; Cut 1: Cut 1 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 (removed) Circle 1 is gone. ; Extrude 4: Extrude 4 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 (removed) Circle 1 is gone. ; Sketch 4: Sketch 4: edge at Extrude 1 top / Extrude 3 (removed) Circle 1 is gone. ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 3 (removed) Circle 1 is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+link.solid | Union 2 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Union 2 | suppressed | 58117.118 (58117.1181) | Hole 2: Hole 2: the top of Extrude 3 is gone. The saved pick needs a replacement. ; Cut 1: Cut 1 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Extrude 4: Extrude 4 waits for Sketch 4, which failed: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Sketch 4: Sketch 4: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 3 Circle 1 is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 3 bottom / Hole 2 wall is not there because Hole 2 failed
+link.solid | Union 2 | suppressed, on again | 58163 (58163.4907) | 
+link.solid | Hole 1 | Delete only | 65877 (65877.1479) | Chamfer 1: Chamfer 1: edge at Extrude 2 top / Hole 1 (removed) wall is gone. The saved pick needs a replacement.
+link.solid | Hole 1 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Hole 1 | suppressed | 65877 (65877.1479) | Chamfer 1: Chamfer 1: edge at Extrude 2 top / Hole 1 wall is gone. The saved pick needs a replacement.
+link.solid | Hole 1 | suppressed, on again | 58163 (58163.4907) | 
+link.solid | Hole 2 | Delete only | 59858 (59857.8563) | Chamfer 1: Chamfer 1: edge at Extrude 3 top / Hole 2 (removed) wall is gone. The saved pick needs a replacement.
+link.solid | Hole 2 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Hole 2 | suppressed | 59858 (59857.8563) | Chamfer 1: Chamfer 1: edge at Extrude 3 top / Hole 2 wall is gone. The saved pick needs a replacement.
+link.solid | Hole 2 | suppressed, on again | 58163 (58163.4907) | 
+link.solid | Cut 1 | Delete only | 60427 (60427.4087) | 
+link.solid | Cut 1 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Cut 1 | suppressed | 60427 (60427.4087) | 
+link.solid | Cut 1 | suppressed, on again | 58163 (58163.4907) | 
+link.solid | Hole 3 | Delete only | 58387 (58387.0769) | 
+link.solid | Hole 3 | Delete only, Undo | 58163 (58163.4907) | 
+link.solid | Hole 3 | suppressed | 58387 (58387.0769) | 
+link.solid | Hole 3 | suppressed, on again | 58163 (58163.4907) | 
+cover.solid | as saved | 71686.580 (71686.5801) | 
+cover.solid | Sketch 1 | curve 1 redrawn | 78539.816 (78539.8163) | Union 1: Union 1 waits for Sketch 2, which failed: the top of Extrude 1 is gone. Pick a flat face. ; Extrude 2: Extrude 2 waits for Sketch 2, which failed: the top of Extrude 1 is gone. Pick a flat face. ; Sketch 2: Sketch 2: the top of Extrude 1 is gone. Pick a flat face. ; Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Hole 2: Hole 2: the top of Extrude 1 is gone. The saved pick needs a replacement. ; Circular Pattern 1: Circular Pattern 1: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Cut 1: Cut 1: its tool Extrude 3 failed ; Extrude 3: Extrude 3 waits for Sketch 3, which failed: the top of Extrude 1 is gone. Pick a flat face. ; Sketch 3: Sketch 3: the top of Extrude 1 is gone. Pick a flat face. ; Hole 3: Hole 3: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Circular Pattern 2: Circular Pattern 2: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 2 Circle 2 is gone. The saved pick needs a replacement.
+cover.solid | Sketch 1 | dimension 3 to 104 | 76865.320 (76865.3198) | 
+cover.solid | Sketch 1 | Extrude 1's end changed | 71686.580 (71686.5801) | 
+cover.solid | Sketch 1 | Extrude 1's direction | 71686.580 (71686.5801) | 
+cover.solid | Sketch 2 | curve 2 redrawn | 86956.143 (86956.1429) | Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Circular Pattern 1: Circular Pattern 1: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Hole 3: Hole 3: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Circular Pattern 2: Circular Pattern 2: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 2 Circle 2 is gone. The saved pick needs a replacement.
+cover.solid | Sketch 2 | dimension 4 to 54 | 73649.631 (73649.6307) | 
+cover.solid | Sketch 2 | Extrude 2's end changed | 67916.669 (67916.6689) | 
+cover.solid | Sketch 3 | curve 1 redrawn | 71686.580 (71686.5801) | 
+cover.solid | Sketch 3 | line 2 trimmed away, drawn back | not made: Refused: the constraints cannot all hold. Conflicts with Distance Origin to Line 4 = 42 mm.
+cover.solid | Sketch 3 | dimension 6 to 40 | 70694.258 (70694.2577) | 
+cover.solid | Sketch 3 | notch in line 3 | 71686.580 (71686.5801) | 
+cover.solid | Sketch 3 | notch in line 3, taken out | 71686.580 (71686.5801) | 
+cover.solid | Union 1 | Delete only | 75175.170 (75175.1704) | Hole 1: Hole 1: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement. ; Circular Pattern 1: Circular Pattern 1: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Hole 3: Hole 3: the top of Extrude 2 (removed) is gone. The saved pick needs a replacement. ; Circular Pattern 2: Circular Pattern 2: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 2 (removed) Circle 2 is gone. The saved pick needs a replacement.
+cover.solid | Union 1 | Delete only, Undo | 71686.580 (71686.5801) | 
+cover.solid | Union 1 | suppressed | 75175.170 (75175.1704) | Hole 1: Hole 1: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Circular Pattern 1: Circular Pattern 1: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Hole 3: Hole 3: the top of Extrude 2 is gone. The saved pick needs a replacement. ; Circular Pattern 2: Circular Pattern 2: edge at Extrude 2 top / Hole 1 wall is not there because Hole 1 failed ; Fillet 1: Fillet 1: edge at Extrude 1 top / Extrude 2 Circle 2 is gone. The saved pick needs a replacement.
+cover.solid | Union 1 | suppressed, on again | 71686.580 (71686.5801) | 
+cover.solid | Hole 1 | Delete only | 86879.318 (86879.3182) | Circular Pattern 1: Pattern: edge at Extrude 2 top / Hole 1 (removed) wall is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick. ; Circular Pattern 2: Pattern: edge at Extrude 2 top / Hole 1 (removed) wall is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick.
+cover.solid | Hole 1 | Delete only, Undo | 71686.580 (71686.5801) | 
+cover.solid | Hole 1 | suppressed | 86879.318 (86879.3182) | Circular Pattern 1: Pattern: edge at Extrude 2 top / Hole 1 wall is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick. ; Circular Pattern 2: Pattern: edge at Extrude 2 top / Hole 1 wall is gone. Choose X, Y or Z in Axis, or recreate the pattern with another pick.
+cover.solid | Hole 1 | suppressed, on again | 71686.580 (71686.5801) | 
+cover.solid | Hole 2 | Delete only | not made: "Hole 2 was not deleted: Circular Pattern 1 repeats it. Delete Circular Pattern 1 first"
+cover.solid | Hole 2 | Delete only, Undo | not made: "Hole 2 was not deleted: Circular Pattern 1 repeats it. Delete Circular Pattern 1 first"
+cover.solid | Hole 2 | suppressed | 75879.882 (75879.8820) | 
+cover.solid | Hole 2 | suppressed, on again | 71686.580 (71686.5801) | 
+cover.solid | Cut 1 | Delete only | 74512.345 (74512.3447) | 
+cover.solid | Cut 1 | Delete only, Undo | 71686.580 (71686.5801) | 
+cover.solid | Cut 1 | suppressed | 74512.345 (74512.3447) | 
+cover.solid | Cut 1 | suppressed, on again | 71686.580 (71686.5801) | 
+cover.solid | Hole 3 | Delete only | not made: "Hole 3 was not deleted: Circular Pattern 2 repeats it. Delete Circular Pattern 2 first"
+cover.solid | Hole 3 | Delete only, Undo | not made: "Hole 3 was not deleted: Circular Pattern 2 repeats it. Delete Circular Pattern 2 first"
+cover.solid | Hole 3 | suppressed | 71908.251 (71908.2509) | 
+cover.solid | Hole 3 | suppressed, on again | 71686.580 (71686.5801) | 
+plate.solid | as saved | 94148.332 (94148.3316) | 
+plate.solid | Sketch 1 | curve 1 redrawn | 94438.103 (94438.1030) | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / Line 4) is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+plate.solid | Sketch 1 | line 1 trimmed away, drawn back | 94438.103 (94438.1030) | Fillet 1: Fillet 1: Extrude 1 edge (Line 1 / Line 4) is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+plate.solid | Sketch 1 | dimension 5 to 160 | 101038.332 (101038.3316) | 
+plate.solid | Sketch 1 | notch in line 3 | 93388.103 (93388.1030) | Fillet 1: Fillet 1: Extrude 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+plate.solid | Sketch 1 | notch in line 3, taken out | 94438.103 (94438.1030) | Fillet 1: Fillet 1: Extrude 1 edge (Line 2 / Line 3) is gone. The saved pick needs a replacement. ; Chamfer 1: Chamfer 1: edge at Extrude 2 top / Fillet 1 blend is not there because Fillet 1 failed
+plate.solid | Sketch 1 | Extrude 1's end changed | 94148.332 (94148.3316) | 
+plate.solid | Sketch 1 | Extrude 1's direction | 97588.235 (97588.2346) | Hole 1: The hole entry is outside its named face. ; Linear Pattern 1: Linear Pattern 1: Hole 1 failed, so there is no feature to repeat ; Mirror 1: Mirror 1: Linear Pattern 1 failed, so there is no feature to repeat ; Chamfer 1: Chamfer 1: Extrude 1 edge (Line 1 / bottom) is gone. The saved pick needs a replacement.
+plate.solid | Cut 1 | Delete only | 113261.870 (113261.8696) | Chamfer 1: Chamfer 1: edge at Extrude 2 (removed) top / Fillet 1 blend is gone. The saved pick needs a replacement.
+plate.solid | Cut 1 | Delete only, Undo | 94148.332 (94148.3316) | 
+plate.solid | Cut 1 | suppressed | 113261.870 (113261.8696) | Chamfer 1: Chamfer 1: edge at Extrude 2 bottom / Fillet 1 blend is gone. The saved pick needs a replacement.
+plate.solid | Cut 1 | suppressed, on again | 94148.332 (94148.3316) | 
+plate.solid | Cut 2 | Delete only | 95708.332 (95708.3316) | 
+plate.solid | Cut 2 | Delete only, Undo | 94148.332 (94148.3316) | 
+plate.solid | Cut 2 | suppressed | 95708.332 (95708.3316) | 
+plate.solid | Cut 2 | suppressed, on again | 94148.332 (94148.3316) | 
+plate.solid | Cut 3 | Delete only | 98426.703 (98426.7032) | 
+plate.solid | Cut 3 | Delete only, Undo | 94148.332 (94148.3316) | 
+plate.solid | Cut 3 | suppressed | 98426.703 (98426.7032) | 
+plate.solid | Cut 3 | suppressed, on again | 94148.332 (94148.3316) | 

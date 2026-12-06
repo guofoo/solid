@@ -8,6 +8,46 @@ The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-han
 (decision N-133). No new command. Each piece below was read and run on its branch by an
 engineer who did not write it before it merged (decision N-101).
 
+**An edge that is on the screen is found again** (decision N-135, branch `refgone`)
+
+- *What the designer did and saw* (the tenth by-hand session's worst finding; v0.34.1's
+  known problem "A sketch calls an edge of the part 'gone' that is on the screen" is
+  repaired here, and was older than v0.34 for the redrawn line). On the link whose bosses and window take their centres from the
+  web's rims: in the web's sketch, one tangent line deleted and drawn again with its
+  Tangents (the same outline): on Finish the two bosses' sketches and the window's failed,
+  "Extrude 1 edge (Arc 1 / top) is gone", and eleven rows failed or waited behind them,
+  though the arcs were not touched. "Delete Union 1 only": the window's sketch failed with
+  the same words while the rim was there. A web's end made larger than its boss did the
+  same. Each was one rule: an edge was found again only if the faces at both of its ends
+  were, name for name, the ones it had when it was picked. A redrawn neighbour is a new
+  curve with a new name, and the seam where a flush boss meets the rim comes and goes.
+- *What they see now.* The faces at an edge's ends are evidence, not a condition: an end
+  speaks against an edge only where its face is one that its feature still makes (read
+  from the body's own recipe, at no extra build, and only where the ends do not match as
+  before). The line redrawn: the bosses, the window and every row behind them build, and
+  only Fillet 1 fails (below). "Delete Union 1 only": the window's sketch builds; Hole 1
+  and Chamfer 1 fail, which the bar names, and Fillet 1, which now finds its edges, is
+  refused by the kernel ("The exact kernel reports that the 3 mm fillet cannot close the
+  corner at (141.114, -3.000, -11.948), where 2 of the selected edges meet."). The rule is
+  in one place (`crates/engine/src/edge_match.rs`) and is asked by a sketch's references
+  to the part, by Fillet and Chamfer, by a pattern's direction or axis and by every other
+  build that finds an edge by its name. An edge whose ends speak against every edge
+  between its faces now says so: "Fillet 1: Extrude 1 edge (Arc 1 / top) has changed its
+  ends. The saved pick needs a replacement." Every reference found before is found on the
+  same edge. Held by `crates/model/tests/refgone.rs`: 94 cells generated from the lists of
+  the designer's three parts and their everyday edits, each asserting which rows build,
+  the words of each that does not and the volume, and the cells N-135 adds.
+- *Left as known* (N-135's list). A Fillet with one pick on one of two pieces of a rim,
+  told from the other piece only by an end that was redrawn, says "has split": the link's
+  Fillet 1 after the line is redrawn ("Fillet 1: Extrude 1 edge (Arc 1 / top) has split.
+  The saved pick needs a replacement."); pick the rim again. An edge whose end a feature
+  inserted before it has clipped is refused ("has changed its ends"), as is the boss's
+  junction circle when the small boss is made smaller than the web's end (Sketch 4).
+  Outside N-135: a reference to a face made by the very curve that is redrawn (a circle or
+  an arc deleted and drawn again, a notch's line replaced) still says "is gone", since the
+  face is named by its curve and the curve is new. Delete's bar reads the items a
+  reference names and so cannot name a row that the kernel then refuses (Fillet 1 above).
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
