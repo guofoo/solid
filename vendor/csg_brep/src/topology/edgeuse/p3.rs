@@ -932,9 +932,10 @@ pub fn create_uv_trim_curve(
             // returned: both are made and the binormal picks this use's, as for the drop's own
             // pair above. An edge its face uses once belongs on the side where its face is: of
             // the drop's place and the seam a period over it takes the one that lies in the
-            // face's own domain; if both do or neither does, the drop's own trim stands, as
-            // upstream. The binormal is not asked for it: on a face that spans half a turn its
-            // two tests tie (the candidate a period over is clamped to the face's far end).
+            // face's own domain. The binormal is not asked when only one does: on a face that
+            // spans half a turn its two tests tie (the candidate a period over is clamped to
+            // the face's far end). When both do, it is asked (below); when neither does, the
+            // drop's own trim stands, as upstream.
             // `face_domain` is the face's `uv_domain`: the surface's natural domain when the
             // surface was set (SetSurface; the STEP reader's faces), narrowed only where an
             // operation set it (a boolean's half bore: 2 pi..4 pi of 0..4 pi). The natural
@@ -956,7 +957,22 @@ pub fn create_uv_trim_curve(
                             (face_domain.v_min(), face_domain.v_max())
                         };
                         let inside = |at: f64| at >= lo - pair.slack && at <= hi + pair.slack;
-                        uv_curves = vec![if !inside(pair.near) && inside(pair.far) { pair.moved } else { kept }];
+                        match (inside(pair.near), inside(pair.far)) {
+                            (false, true) => uv_curves = vec![pair.moved],
+                            (true, true) => {
+                                // The face's domain holds both places (the whole period: a
+                                // face the STEP reader made). The clamp then moves neither, both
+                                // are asked at the same point in space, the binormal (across
+                                // the edge, so along the cross-boundary derivative) makes an
+                                // angle of 0 or pi with it, and its two tests cannot tie.
+                                uv_curves = vec![pair.exact, pair.moved];
+                                pick_seam_curve(k, b, eu, &surface, &face_domain, &edge_domain, &mut uv_curves, fail)?;
+                                if uv_curves.len() != 1 {
+                                    uv_curves = vec![kept];
+                                }
+                            }
+                            _ => uv_curves = vec![kept],
+                        }
                     }
                 }
             }
