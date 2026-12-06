@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 35,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xz", "datums": [null, 8, 13], "next_ids": [30, 15, 28], "points": [{"id": 1, "at": [-60.0, 40.0]}, {"id": 3, "at": [-64.0, 10.0]}, {"id": 4, "at": [-56.0, 10.0]}, {"id": 6, "at": [-60.0, 10.0]}, {"id": 8, "at": [-64.0, 30.834848610088322]}, {"id": 9, "at": [-56.0, 30.834848610088322]}, {"id": 11, "at": [40.0, -40.0]}, {"id": 12, "at": [10.0, -40.0]}, {"id": 13, "at": [10.0, 0.0]}, {"id": 14, "at": [-1.0, 0.0]}, {"id": 15, "at": [1.0, 0.0]}, {"id": 16, "at": [50.0, -50.0]}, {"id": 18, "at": [70.0, -70.0]}, {"id": 19, "at": [70.0, -30.0]}, {"id": 20, "at": [55.0, -65.0]}, {"id": 21, "at": [85.0, -35.0]}, {"id": 22, "at": [70.0, -50.0]}, {"id": 23, "at": [-80.0, -80.0]}, {"id": 24, "at": [0.0, -80.0]}, {"id": 25, "at": [0.0, -1.0]}, {"id": 26, "at": [0.0, 1.0]}, {"id": 27, "at": [-40.0, -90.0]}, {"id": 29, "at": [-40.0, -80.0]}], "curves": [{"id": 1, "number": 3, "type": "arc", "center": 1, "start": 8, "end": 9, "clockwise": true}, {"id": 2, "number": 1, "type": "line", "a": 3, "b": 8}, {"id": 3, "number": 1, "type": "arc", "center": 6, "start": 4, "end": 3, "clockwise": true}, {"id": 4, "number": 2, "type": "line", "a": 9, "b": 4}, {"id": 6, "number": 3, "type": "line", "a": 12, "b": 11, "drawing": true}, {"id": 7, "number": 4, "type": "line", "a": 12, "b": 13, "drawing": true}, {"id": 8, "number": 5, "type": "line", "a": 14, "b": 15, "construction": true, "guide": true}, {"id": 9, "number": 6, "type": "line", "a": 16, "b": 22, "drawing": true}, {"id": 10, "number": 7, "type": "line", "a": 18, "b": 19, "drawing": true}, {"id": 11, "number": 8, "type": "line", "a": 20, "b": 21, "drawing": true}, {"id": 12, "number": 9, "type": "line", "a": 23, "b": 24, "construction": true}, {"id": 13, "number": 10, "type": "line", "a": 25, "b": 26, "construction": true, "guide": true}, {"id": 14, "number": 11, "type": "line", "a": 27, "b": 29, "drawing": true}], "constraints": [{"id": 1, "number": 1, "type": "diameter", "curve": 1, "value": 20.0}, {"id": 3, "type": "vertical", "curve": 2}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "number": 2, "type": "diameter", "curve": 3, "value": 8.0}, {"id": 6, "type": "tangent", "a": 2, "b": 3}, {"id": 7, "type": "tangent", "a": 3, "b": 4}, {"id": 10, "type": "parallel", "a": 2, "b": 4}, {"id": 13, "type": "horizontal", "curve": 6}, {"id": 15, "type": "vertical", "curve": 7}, {"id": 16, "type": "fix", "point": 14}, {"id": 17, "type": "fix", "point": 15}, {"id": 18, "type": "point_on", "point": 13, "curve": 8}, {"id": 19, "type": "horizontal", "curve": 9}, {"id": 20, "type": "vertical", "curve": 10}, {"id": 21, "type": "point_on", "point": 22, "curve": 10}, {"id": 22, "type": "horizontal", "curve": 12}, {"id": 23, "type": "fix", "point": 25}, {"id": 24, "type": "fix", "point": 26}, {"id": 25, "type": "point_on", "point": 24, "curve": 13}, {"id": 26, "type": "vertical", "curve": 14}, {"id": 27, "type": "point_on", "point": 29, "curve": 12}], "outlines": [{"id": 3, "curves": [2, 1, 4, 3]}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

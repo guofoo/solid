@@ -544,7 +544,8 @@ What missed the cut is listed first under "Known problems".
 designer's lever)
 
 - A 3 mm fillet at the foot of a round boss standing on the round end of a web, the boss as
-  wide as the end, now builds at every size: a boss of radius 17.125 to 18 was refused ("A 3
+  wide as the end, now builds at every size tried on the designer's lever (not on every
+  part: see "Known problems"): a boss of radius 17.125 to 18 was refused ("A 3
   mm fillet does not fit", from about 17.1 in the designer's document). Radius 17.125 reads
   34153.453 mm3 (34,153.453 by hand), 17.5 34951.484, 18 36032.753. The fillet ends where
   the web's straight side leaves the boss tangent to it; the kernel read the convexity of
@@ -762,7 +763,11 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   (12.500, 27.272, 4.000), where the selected edge ends"). The side's plane meets the boss
   along two lines a few hundredths of a micrometre apart, or misses it, and the corner's edge
   down the side is not found. The app's sketch leaves 8e-11 mm, which builds today on the
-  designer's lever; kept, ignored, in `kernel_tangent_end.rs` (kernel2).
+  designer's lever; kept, ignored, in `kernel_tangent_end.rs` (kernel2). **A part drawn
+  wholly in the app meets it**: the tenth by-hand session's link (bosses of 50 on a web 6
+  thick, 140 between centres) refuses a 2 mm fillet at the boss's foot ("cannot end at
+  (2.321, -3.000, 24.892), where the selected edge ends") where 2.5 and 3 mm build; the
+  words then offer Use Pick, which is no repair. Use a slightly larger fillet.
 - **The designer's lever with a boss of radius 16.5 reads 32847.968 mm3 for 32,847.973** (5.4e-3
   under; every other size within 6e-4). The same body built by the kernel from its exact
   sizes reads 32847.973; the document's is the one the app's sketch gives. Not changed by
