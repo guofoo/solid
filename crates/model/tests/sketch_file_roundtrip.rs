@@ -90,6 +90,20 @@ fn old_file_round_trips(path: &str, text: &str, kept: &mut Vec<String>) -> Resul
 fn held_to_own_text(path: &str, text: &str, save: impl Fn(&str) -> Result<String, String>) -> Result<f64, String> {
     let saved = save(text)?;
     let ((masked, pose), (own, was)) = (old_files::split(&saved), old_files::split(text));
+    // The text other than pose numbers is held to its own only where main holds a file to its own
+    // bytes: unmodified by opening, nothing unknown, no pattern previews, saved at the version it
+    // was written in (main's every_tracked_part_round_trips). A file of an older version, or one
+    // that opening changes, is held, as on main, to a save that reopens as itself, and here also
+    // to its pose numbers where the save keeps them.
+    let version = |text: &str| makepad_strict_json::parse_depth(text.trim_start_matches('\u{feff}').as_bytes(), 32).unwrap()
+        .get("version").unwrap().as_u64().unwrap();
+    let opened = Document::from_json(text)?;
+    if opened.is_modified() || opened.unknown_fields().is_some() || text.contains("\"pattern_previews\"") || version(text) != version(&saved) {
+        let largest = if pose.keys().eq(was.keys()) { pose.iter().map(|(k, v)| (v - was[k]).abs()).fold(0., f64::max) } else { 0. };
+        if largest >= 1e-6 { return Err(format!("not in old_files.txt, and a pose number moved by {largest:e}")); }
+        if save(&saved)? != saved { return Err("a second open and save changed the bytes".into()); }
+        return Ok(largest);
+    }
     if masked != own { return Err("not in old_files.txt, and its save differs from its own text other than in its sketches' pose numbers".into()); }
     if pose.keys().ne(was.keys()) { return Err("not in old_files.txt, and its save's pose numbers are not its own".into()); }
     let largest = pose.iter().map(|(k, v)| (v - was[k]).abs()).fold(0., f64::max);
