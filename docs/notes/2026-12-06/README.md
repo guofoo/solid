@@ -80,3 +80,21 @@ and by-hand 10, the integration and the release check's output are in that folde
   `seedoff`.
 - **Five places:** AB's second hour, `seedoff`, `exact2a`, `step2`, the triage.
   `exact2a`'s engineer was asked to try the session's `link-r2-fails.solid` on its head.
+
+## State at 02:02: AB's second hour found nothing more that holds; `refreshflake` started
+
+- **Review AB, second hour (01:51 to 02:01):** appended to `review-ab-final-tree.md`;
+  parts, probes and logs in `review-ab-work/`. The loss-of-work replays held (a tool
+  body's face then Delete; Plane with a face picked, left two ways; Revolve and Revolve
+  Cut left three ways each; Edges open with another row pressed; "Delete Union 1 only" at
+  its hand figure 56640; a size typed during a rebuild). Two new parts at their hand
+  figures (72026.542, 75523.887, 55995.752), each out to STEP and back at the same volume.
+  Small: a Trim receipt that says a pair of lines twice; one left-out copy given two true
+  reasons on two rebuilds; Undo of a sketch edit gives back the sketch but not the file's
+  id counters (v0.34 the same). Not run: the lever as a new part; a recent file while a
+  tool waits; Use Pick; the plate's repair after "only"; one file with everything new.
+- **So the tag waits for `seedoff`**, and for the triage's answer on by-hand 10's two
+  numbers. AB replays its 37 cases on `seedoff` when it is handed back.
+- **`refreshflake`** (fresh Claude engineer, `.worktrees/v018`, branch `refreshflake` at
+  `41359b2f`): `refreshflake-brief.md`.
+- **Five places:** `seedoff`, `exact2a`, `step2`, the triage, `refreshflake`.
