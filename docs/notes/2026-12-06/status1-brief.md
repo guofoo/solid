@@ -187,3 +187,33 @@ it is out); the reviewer's findings 1 to 5, each in a line; the places that hand
 text, gone or kept; the cost of one edit in counts; each demo or test whose expected
 status changed; the statuses on the window; the suites and the demos with counts from
 the logs; what is left.
+
+## Addition sent at 11:37: point 4 said exactly (decision N-139)
+
+Sent to the engineer after the start, before its first hand-back. It replaces the one
+sentence of point 4 "a function of what the edit rebuilt".
+
+A notice (a repeat's count with its reason, a Union's "adds no material" or "does not
+touch", a Revolve's) is a fact of a row; the tree and the row's panel show it at all
+times. The status says it (a) for the row the command itself made, changed or switched
+on, in its receipt, as now; and (b) for every other row whose notice after the edit has
+settled differs from what it was when the last edit settled (a count that changed, one
+that appeared, a warning that is new), in the tree's order, the first three and then a
+count of the rest. A notice that did not change is not said. It is a function of two
+settled states, so the settled status is one string in every order of answers.
+
+Three cases by name in the table:
+1. Hole 1 switched on under Mirror 1 and Mirror 2 (the by-hand session's enclosure:
+   today "Hole 1 enabled. Mirror 1: 2 of 2 holes cut" and never Mirror 2's "4 of 4"):
+   both Mirrors' counts are said.
+2. A Chamfer's size typed beside a Hole of four (the reviewer's "Size 1 mm. Hole 1: 4 of
+   4 holes cut", there in some orders only): Hole 1's count is not said, in any order.
+3. A point added to the sketch a Hole reads (`demos/v0.31.sh`, about line 276): "Hole
+   1: 5 of 5 holes cut" is said. That demo and `demos/v0.11.sh`, `v0.16.sh`,
+   `v0.20.sh` read counts: they pass unchanged, or each changed expectation is in the
+   hand-back, old and new.
+
+Asked back: every kind of notice there is today, with where each is made, and for each
+whether (b) fits it. "What it was when the last edit settled" for a document just opened
+is what the opening build settled to; for an edit made before the last one settled, the
+last state that did settle.
