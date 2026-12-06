@@ -3,7 +3,8 @@
 //! it, and the act commits it: with a text in the field, Return or a click (`typed_line`,
 //! `typed_click`, N-147), whose end is tied to nothing; with none, a click (`place_untied`),
 //! whose end is tied to what the pointer is on, said and lit only then (`field_makes_next`).
-//! Nothing else works out a Line's next segment, its relation or its words.
+//! Nothing else works out a Line's next segment, its relation or its words. The Rectangle, the
+//! Centre Rectangle, the Circle and the Slot take the same rule from `next_shape` (N-147).
 use super::*;
 use relations::Axis;
 
@@ -98,7 +99,86 @@ impl Drawing {
     /// Whether the field's text makes the next act (N-147): a click there is the Return the
     /// field makes, and the end it makes is tied to nothing the pointer is on.
     pub(crate) fn field_makes_next(&self) -> bool {
-        !self.field.trim().is_empty() && self.takes_line_size()
+        !self.field.trim().is_empty() && self.reads_field()
+    }
+
+    /// Whether Return reads the Size field now, while a shape is in work: the Line's length
+    /// between corners; the Rectangle's, the Centre Rectangle's and the Circle's size after the
+    /// first click; the Slot's width after both centres. The Path, the Centreline and an arc
+    /// read none (Return there says so, and a click is a click).
+    pub(crate) fn reads_field(&self) -> bool {
+        match self.tool {
+            SketchTool::Line => self.takes_line_size(),
+            SketchTool::Rectangle | SketchTool::CentreRectangle | SketchTool::Circle => self.in_progress(),
+            SketchTool::Slot => self.corners.len() >= 2,
+            _ => false,
+        }
+    }
+
+    /// The shape a Rectangle, Centre Rectangle, Circle or Slot makes with `text`, as Return makes
+    /// it, or the words it says instead; `None` where Return reads no size (N-147).
+    pub(crate) fn typed_shape(&self, text: &str) -> Option<Result<Shape, String>> {
+        let &a = self.corners.first()?;
+        let size = match self.tool {
+            SketchTool::Slot => {
+                let &b = self.corners.get(1)?;
+                let hint = "Enter a positive slot width";
+                return Some(match read_value(text, Quantity::Length) {
+                    Ok(width) if width.is_finite() && width > 0. => Ok(Shape::Slot(a, b, width)),
+                    Ok(_) => Err(hint.into()),
+                    Err(error) => Err(error.explain(text, || hint.into())),
+                });
+            }
+            SketchTool::Rectangle | SketchTool::CentreRectangle => {
+                let text = text.trim();
+                let message = "Enter two positive rectangle sizes, such as 40 x 20";
+                let values = if let Some((w, h)) = text.split_once(['x', 'X']) {
+                    let value = |part: &str| read_value(part, Quantity::Length)
+                        .map_err(|e| e.explain(part, || message.into()));
+                    value(w).and_then(|w| Ok([w, value(h)?]))
+                } else {
+                    crate::field_number::read_pair(text, Quantity::Length, Quantity::Length, message)
+                };
+                let size = match values {
+                    Ok([w, h]) if w > 0. && h > 0. => [w, h],
+                    Err(why) => return Some(Err(why)),
+                    _ => return Some(Err(message.into())),
+                };
+                let p = self.pointer.unwrap_or(a);
+                Outline::Rect {
+                    size,
+                    center: if self.tool == SketchTool::CentreRectangle { a } else { std::array::from_fn(|i| a[i] + if p[i] < a[i] { -size[i] / 2. } else { size[i] / 2. }) },
+                }
+            }
+            SketchTool::Circle => {
+                let hint = "Enter a positive circle diameter";
+                match read_value(text, Quantity::Length) {
+                    Ok(diameter) if diameter > 0. => Outline::Circle { center: a, radius: diameter / 2. },
+                    Ok(_) => return Some(Err(hint.into())),
+                    Err(error) => return Some(Err(error.explain(text, || hint.into()))),
+                }
+            }
+            _ => return None,
+        };
+        Some(size.validate().map(|()| Shape::Outline(size)).map_err(|error| error.message))
+    }
+
+    /// The shape the next act of a Rectangle, Centre Rectangle, Circle or Slot makes: with a
+    /// size in the field, that size (Return or a click); with none, the click's at the pointer.
+    /// `None` for the other tools and stages. The status says it and the preview draws it.
+    pub(crate) fn next_shape(&self) -> Option<Result<Shape, String>> {
+        if !matches!(self.tool, SketchTool::Rectangle | SketchTool::CentreRectangle | SketchTool::Circle | SketchTool::Slot) {
+            return None;
+        }
+        let (&a, p) = self.corners.first().zip(self.pointer)?;
+        if self.field_makes_next() { return self.typed_shape(&self.field); }
+        Some(Ok(match self.tool {
+            SketchTool::Slot => {
+                let &b = self.corners.get(1)?;
+                Shape::Slot(a, b, super::slot_width(a, b, p))
+            }
+            _ => Shape::Outline(self.two_point(a, p)),
+        }))
     }
 
     /// Whether the Size field holds no text, as the drawing last read it.
@@ -123,6 +203,26 @@ impl Drawing {
     /// The next segment as the cue shows it: by the field's text and Alt as they are now.
     pub(crate) fn shown_next(&self) -> Option<Next> {
         self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
+    }
+}
+
+/// A shape the next act of a Rectangle, Centre Rectangle, Circle or Slot makes.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Shape {
+    Outline(Outline),
+    /// The two centres and the width.
+    Slot(P2, P2, f64),
+}
+
+/// The words for a shape: what the status says of the next one.
+pub(crate) fn shape_words(tool: SketchTool, shape: &Shape) -> String {
+    let n = super::super::show_number;
+    match (tool, shape) {
+        (_, Shape::Slot(_, _, width)) => format!("Slot width {} mm", n(*width)),
+        (_, Shape::Outline(Outline::Circle { radius, .. })) => format!("Circle diameter {} mm", n(2. * radius)),
+        (SketchTool::CentreRectangle, Shape::Outline(Outline::Rect { size, .. })) => format!("Centre Rectangle {} x {} mm", n(size[0]), n(size[1])),
+        (_, Shape::Outline(Outline::Rect { size, .. })) => format!("Rectangle {} x {} mm", n(size[0]), n(size[1])),
+        (_, Shape::Outline(other)) => unreachable!("{other:?}"),
     }
 }
 

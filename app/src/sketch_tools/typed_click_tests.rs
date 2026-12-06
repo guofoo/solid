@@ -195,3 +195,76 @@ fn f1_on_a_line_a_typed_length_says_and_lights_no_tie() {
     assert!(clicked.lit);
     assert!(near(clicked.end, [35., 6.]) && clicked.tied, "{:?}", clicked.end);
 }
+
+/// F2, by each act: Rectangle (or Centre Rectangle) from (-60, -40), the pointer at (-50, -30),
+/// "60 40" typed. The status and the preview are the 60 x 40 the act makes; the field is empty
+/// after. Returns the status and the made outline's bounds.
+fn f2(tool: SketchTool, by_click: bool) -> (String, [P2; 2], [P2; 2], String) {
+    let (mut cx, mut app, id) = open();
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(tool))));
+    click(&mut cx, &mut app, [-60., -40.]);
+    hover(&mut cx, &mut app, [-50., -30.]);
+    type_in(&mut cx, &mut app, "60 40");
+    let said = status(&cx, &app);
+    let shown = app.s.editor.as_ref().unwrap().drawing.preview().outlines[0].bounds();
+    if by_click {
+        click(&mut cx, &mut app, [-50., -30.]);
+    } else {
+        let input = app.ui.text_input(cx_ref(&mut cx), ids!(sketch_size));
+        let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(), TextInputAction::Returned("60 40".into(), Default::default())));
+        app.handle_actions(&mut cx, &actions);
+    }
+    let made = app.s.doc.profile_of(id).unwrap().outlines[0].bounds();
+    (said, shown, made, field(&mut cx, &app))
+}
+
+fn cx_ref(cx: &mut Cx) -> &mut Cx {
+    cx
+}
+
+#[test]
+fn f2_a_rectangle_with_60_40_typed_says_and_draws_the_60_by_40_it_makes() {
+    for by_click in [true, false] {
+        let (said, shown, made, field) = f2(SketchTool::Rectangle, by_click);
+        assert_eq!(said, "Rectangle 60 x 40 mm");
+        assert_eq!(made, [[-60., -40.], [0., 0.]], "by click {by_click}");
+        assert_eq!(shown, made);
+        assert_eq!(field, "");
+    }
+}
+
+#[test]
+fn f2_a_centre_rectangle_with_60_40_typed_says_and_draws_the_60_by_40_it_makes() {
+    for by_click in [true, false] {
+        let (said, shown, made, field) = f2(SketchTool::CentreRectangle, by_click);
+        assert_eq!(said, "Centre Rectangle 60 x 40 mm");
+        assert_eq!(made, [[-90., -60.], [-30., -20.]], "by click {by_click}");
+        assert_eq!(shown, made);
+        assert_eq!(field, "");
+    }
+}
+
+/// A rectangle's size typed with the pointer on a point: no tail, no marker; with the field
+/// blank the click's tail and marker are there. (A circle's rim point is tied to nothing, so it
+/// has neither.)
+#[test]
+fn a_rectangle_with_its_size_typed_says_and_lights_no_tie() {
+    for text in ["60 40", ""] {
+        let (mut cx, mut app, _) = open();
+        click(&mut cx, &mut app, [30., 2.]);
+        click(&mut cx, &mut app, [40., 10.]);
+        app.sketch_key(&mut cx, KeyCode::Escape, false);
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))));
+        click(&mut cx, &mut app, [0., 0.]);
+        hover(&mut cx, &mut app, [30., 2.]);
+        type_in(&mut cx, &mut app, text);
+        let said = status(&cx, &app);
+        if text.is_empty() {
+            assert!(said.starts_with("Rectangle 30 x 2 mm. The point goes on Point ") && said.ends_with(KEY), "{said}");
+            assert!(app.next_point_on().is_some());
+        } else {
+            assert_eq!(said, "Rectangle 60 x 40 mm");
+            assert!(app.next_point_on().is_none());
+        }
+    }
+}
