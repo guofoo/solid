@@ -1121,9 +1121,11 @@ the next: an Extrude that joins the part it stands on (decision N-133).
     Showing Fillet 1"; "Extrude 2 and 2 other features failed. Showing Union 1" with
     Union 1 failed. The tree is right; the sentence is not.
   - *A chain of lines drawn by typed lengths gets no Horizontal or Vertical relations*
-    on steps drawn square (a clicked line does). Adding them by hand is slow: a click on
-    a line that lies on an axis or under a dimension's label does nothing and says
-    nothing.
+    on steps drawn square (a clicked line does). The session also reported that a click
+    on a line that lies on an axis or under a dimension's label does nothing and says
+    nothing; an engineer and a reviewer could not make that happen again in 56 tries on
+    the same build (the session drove the window by scripted clicks), so it is not
+    confirmed. A Dimension click on nothing did say nothing.
   - *Chamfer pressed while a new Box is still selected chamfers every edge at 1 mm at
     once* (the twin of Fillet with a part selected, above). Undo restores it.
   - *A sketch point cannot be made Coincident with an edge of the part*: the edge has to
