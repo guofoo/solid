@@ -757,3 +757,28 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   five real refusals. **With reviewer U for a short re-read since 17:32**
   (`a0890269eb4a6412d`, `.worktrees/reviewA` at `6f0e1412`). Places: `holes6`;
   review Z of `exact2`; `exact2`'s follow-up; `trim2`'s fifth round; reviewer U.
+
+## State at 17:54: `fillet2`'s follow-up re-read Clean and in its merge check; `holes6`'s engineer found idle and resumed
+
+- **`holes6`: its engineer had run nothing since 15:20** and had not handed back (the
+  notices said it was waiting on its own runs; none was running). From its branch and
+  logs: the repairs committed by 13:33 (`a50cb05a`, `efab90f9`, `eb11b567`), `cpaxis`
+  merged with one repair after it (`3f4ee3b1`), `main` merged at 15:20 (`2986d65f`),
+  the app's crate passed on its second run (919, 0 failed), 44 Circular Pattern files
+  swept; its one run of the demos, before `3f4ee3b1`, ended 31 passed, 3 did not.
+  **Resumed at 17:50** with what is left: `main` once more (it now conflicts with
+  `fillet2` in `CHANGELOG.md`, `app/src/combine.rs`, `crates/engine/src/finish.rs`),
+  the three demos, the runs in the foreground, the hand-back. Lesson: an agent's
+  "waiting on its own background work" is checked against its worktree's processes
+  and its scratch folder after half an hour, not taken as said.
+- **`fillet2`'s follow-up: reviewer U's re-read is Clean** at `6f0e1412` (the section
+  at the end of `review-u-replay.md`): no refusal on the window shows "Error:", a
+  status number or a kernel type name; 286 of 304 cells and 5 of 5 part refusals fail
+  with the repair out. Low, for the words piece: two notes the cut does not know
+  ("(Corner case not implemented)", "((null))"), two kernel errors it does not know,
+  the readable "Fillet Error: ..." notes cut to the log; and the changelog's known
+  problem still says the window can show "1007", which is now false (to be corrected
+  in the tag's entry). **Its merge is staged and its check runs since 17:54.**
+- Places at 17:54, five of five, all Claude: the architect's check of `fillet2`'s
+  follow-up; `holes6`; review Z of `exact2`; `exact2`'s follow-up; `trim2`'s fifth
+  round.
