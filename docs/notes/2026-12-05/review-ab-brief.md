@@ -112,6 +112,19 @@ bore that raises the written volume; a count in a unit nobody entered) and revie
 (a Mirror of a Linear Pattern that left out a drill that cuts): each by its part, the
 volume against the hand figure in that report.
 
+**3b. A wrong part found two hours ago on `main`, to be scoped, not yet repaired**
+(`review-aa-delete4.md`, its side finding; the part is
+`review-aa-work/parts/` or `docs/notes/2026-12-02/` by-hand-5's `enclosure-utn.solid`):
+Hole 1, Mirror 1 of Hole 1, Mirror 2 of Mirror 1. With Hole 1 **suppressed**, Mirror 2
+still cuts two holes ("Mirror 2 (2 of 2 cut)", 78150.489 mm3 for 78209.394). Confirm it
+on this build, then say (a) whether the frozen v0.34 build (`main-bin/solid`) does the
+same, and (b) how far the class reaches: a suppressed seed under one Mirror, under a
+Linear and a Circular Pattern, under a pattern of a pattern, a Mirror of a pattern; a
+suppressed Mirror or pattern under another; a seed that fails instead of being
+suppressed; a rolled-back seed. One line per case: what is cut, what the row says, the
+volume. This one is known and will be listed; it does not by itself decide your first
+line, but its reach does matter: say plainly if any case of it is new since v0.34.
+
 **4. Three new parts, as a designer would build them**, with volumes worked by hand first
 (state the closed form; check it twice):
 - a lever of two bosses joined by a web drawn as two circles and two tangent lines and
@@ -148,7 +161,11 @@ of 1e-9 mm can be refused by the export's own read-back check
   `[makepad-remote] pid=N`. Drive it with `./target/release/solid-remote N <command>`
   (`help` lists them). Stop every app you start with `solid-remote N quit` and confirm
   with pgrep that it has gone. Never kill or pkill. Another `solid` process on this
-  machine is not yours: never touch it.
+  machine is not yours: never touch it. **Never start the binary in any other form: it
+  has no `--help`, and `solid --help`, `solid` alone or any flag it does not know opens a
+  real window on the owner's screen that you cannot close.** The only command-line forms
+  are the one above, `solid --export-step <out> <file>` and `solid --export-stl <out>
+  <file>`.
 - Never press Open, Import STEP, Save As, Export STL or Export STEP in a window, and
   never Save a document with no path.
 - A check that a body is exact uses the display worker's final answer. Times from `date`.

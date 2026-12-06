@@ -35,6 +35,10 @@ panel, look at a picture from two sides).
 - Start it with its window hidden, always, with private folders, and always with a file path:
   `MAKEPAD_HIDE_WINDOWS=1 SOLID_DATA_DIR=<your work folder>/data SOLID_LOCK_DIR=<your work folder>/locks <BIN>/solid --remote <file.solid> > app.log 2>&1 &`
   It prints `[makepad-remote] pid=N`. A file that does not exist yet is created on Save.
+  **Never start it in any other form: it has no `--help`, and `solid --help`, `solid`
+  alone or any flag it does not know opens a real window on the owner's screen that you
+  cannot close.** The only other command-line forms are the two exports named in the
+  rules below.
 - Drive it with `<BIN>/solid-remote N <command>`. `help` lists the commands. The ones you
   need: `ui find role=static_text` (every text in the window: tree, panel, status bar),
   `ui find role=button`, `ui act q='role=button name="Extrude"' press wait=1`, `ui type ...`
