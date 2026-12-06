@@ -1,0 +1,39 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/copy/target/release/build/solid/22a474a707a4fcc1/out/solid-22a474a707a4fcc1 (private copy of 1163069b, R1 R2 R3 all out = main's product code for this path)
+Sun Dec  6 04:17:28 PST 2026
+
+running 1 test
+AD case two parts fail: 8 runs, 8 faults; settled[0] = ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+AD   [[Display], [Nested], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display], [History], [Nested]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Nested], [Display], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display, Nested], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display], [Nested, History]]: "Size 15 mm. Sketch 4 failed. 1 other feature failed. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1. Hole 1: 4 of 4 holes cut"
+AD   seed 1 [DNNNNNNNNDNNDNNHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 2 [DNNNNNNNNNNNNDDHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 3 [DNNNNNNNDNNDNNNHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+
+thread 'refresh::tests::orders::ad::ad_new_rounds' (57709167) panicked at app/src/refresh/tests/orders/ad.rs:166:5:
+8 faults:
+two parts fail, [[Display], [Nested, History]]: the status blames Sketch 4: Size 15 mm. Sketch 4 failed. 1 other feature failed. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1. Hole 1: 4 of 4 holes cut
+two parts fail, seed 1 [DNNNNNNNNDNNDNNHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 2 [DNNNNNNNNNNNNDDHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 3 [DNNNNNNNDNNDNNNHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail: [[Display], [Nested, History]] settles on ("Size 15 mm. Sketch 4 failed. 1 other feature failed. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1. Hole 1: 4 of 4 holes cut", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 1 [DNNNNNNNNDNNDNNHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 2 [DNNNNNNNNNNNNDDHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 3 [DNNNNNNNDNNDNNNHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::orders::ad::ad_new_rounds ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::orders::ad::ad_new_rounds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 937 filtered out; finished in 50.85s
+
+Sun Dec  6 04:18:20 PST 2026
