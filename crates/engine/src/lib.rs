@@ -22,7 +22,7 @@ pub use exact_cost::{exact_cost, ExactCost};
 #[doc(hidden)]
 pub use exact::integral::integrate_exact;
 pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
-pub use exact::step::{StepError, StepFile, StepOmission};
+pub use exact::step::{read_back_differs, StepError, StepFile, StepOmission};
 mod names;
 mod pick_words;
 pub use pick_words::FaceWords;

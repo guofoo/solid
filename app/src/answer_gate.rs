@@ -1,11 +1,13 @@
 //! Tests only: the answers of the window's workers held and released by kind, so that a test
 //! takes them in an order it chooses instead of the order a busy machine happens to give
 //! (refreshflake). The workers go on building; only the window's taking of their answers is
-//! held. With no gate in place (the program, and every other test) nothing changes.
+//! held. A kind is let through whole, or for a number of messages (one message is one reply
+//! of a display worker, or one part's history), then held again (refreshflake2). With no gate
+//! in place (the program, and every other test) nothing changes.
 
 use super::*;
 use solid_engine::{Built, Worker};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 /// The kinds of answer a round of building gives the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -23,6 +25,8 @@ pub(crate) const ANSWERS: [Answer; 3] = [Answer::Display, Answer::Nested, Answer
 #[derive(Default)]
 pub(crate) struct AnswerGate {
     pub(crate) held: HashSet<Answer>,
+    /// A kind let through for this many more messages, then held.
+    budget: HashMap<Answer, usize>,
     display: VecDeque<(Built, bool)>,
     nested: VecDeque<(Built, bool)>,
     history: VecDeque<history::EvaluatedPart>,
@@ -34,6 +38,17 @@ pub(crate) struct AnswerGate {
 impl AnswerGate {
     pub(crate) fn holding_all() -> Self {
         Self { held: ANSWERS.into_iter().collect(), ..Default::default() }
+    }
+
+    /// One message of this kind was let through: count it against the kind's budget.
+    fn spent(&mut self, answer: Answer) {
+        if let Some(left) = self.budget.get_mut(&answer) {
+            *left -= 1;
+            if *left == 0 {
+                self.budget.remove(&answer);
+                self.held.insert(answer);
+            }
+        }
     }
 }
 
@@ -54,21 +69,36 @@ impl State {
     pub(crate) fn gated_display(&mut self) -> Option<(Built, bool)> {
         self.fill_gate();
         if !self.gate_open(Answer::Display) { return None; }
-        self.gate.as_mut().unwrap().display.pop_front()
+        let gate = self.gate.as_mut().unwrap();
+        let reply = gate.display.pop_front()?;
+        gate.spent(Answer::Display);
+        Some(reply)
     }
 
     pub(crate) fn gated_nested(&mut self) -> Option<(Built, bool)> {
         self.fill_gate();
         if !self.gate_open(Answer::Nested) { return None; }
-        self.gate.as_mut().unwrap().nested.pop_front()
+        let gate = self.gate.as_mut().unwrap();
+        let reply = gate.nested.pop_front()?;
+        gate.spent(Answer::Nested);
+        Some(reply)
     }
 
     pub(crate) fn gated_history(&mut self) -> Vec<history::EvaluatedPart> {
         self.fill_gate();
-        if !self.gate_open(Answer::History) { return Vec::new(); }
-        self.gate.as_mut().unwrap().history.drain(..).collect()
+        let mut answers = Vec::new();
+        let current = (self.root_builds.revision, self.doc.revision());
+        while self.gate_open(Answer::History) {
+            let gate = self.gate.as_mut().unwrap();
+            let Some(answer) = gate.history.pop_front() else { break };
+            // A history for an earlier round is passed on (the window drops it) and not counted.
+            if (answer.revision, answer.document) == current { gate.spent(Answer::History); }
+            answers.push(answer);
+        }
+        answers
     }
 
+    /// The repair previews come with the histories they follow and are not counted.
     pub(crate) fn gated_preview(&mut self) -> Option<Built> {
         self.fill_gate();
         if !self.gate_open(Answer::History) { return None; }
@@ -98,15 +128,42 @@ impl State {
         }
     }
 
+    /// The kinds with a message waiting in the gate.
+    pub(crate) fn gate_waiting(&mut self) -> Vec<Answer> {
+        self.fill_gate();
+        let gate = self.gate.as_ref().unwrap();
+        ANSWERS.into_iter().filter(|answer| match answer {
+            Answer::Display => !gate.display.is_empty(),
+            Answer::Nested => !gate.nested.is_empty(),
+            Answer::History => !gate.history.is_empty() || !gate.previews.is_empty(),
+        }).collect()
+    }
+
+    /// The histories of the present round waiting in the gate.
+    pub(crate) fn gate_histories(&mut self) -> usize {
+        self.fill_gate();
+        let current = (self.root_builds.revision, self.doc.revision());
+        self.gate.as_ref().unwrap().history.iter().filter(|a| (a.revision, a.document) == current).count()
+    }
+
     /// Let this kind through for the next take of answers; a history is marked as let through.
     pub(crate) fn gate_release(&mut self, answer: Answer) {
         let request = self.history.request.clone();
         let gate = self.gate.as_mut().unwrap();
         gate.held.remove(&answer);
+        gate.budget.remove(&answer);
         if answer == Answer::History { gate.released = request; }
     }
 
+    /// Let `count` messages of this kind through, then hold it again.
+    pub(crate) fn gate_release_some(&mut self, answer: Answer, count: usize) {
+        self.gate_release(answer);
+        self.gate.as_mut().unwrap().budget.insert(answer, count);
+    }
+
     pub(crate) fn gate_hold_all(&mut self) {
-        self.gate.as_mut().unwrap().held = ANSWERS.into_iter().collect();
+        let gate = self.gate.as_mut().unwrap();
+        gate.held = ANSWERS.into_iter().collect();
+        gate.budget.clear();
     }
 }

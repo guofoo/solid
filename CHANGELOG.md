@@ -8,6 +8,85 @@ The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-han
 (decision N-133). No new command. Each piece below was read and run on its branch by an
 engineer who did not write it before it merged (decision N-101).
 
+**A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
+
+- A file Solid writes is now read by Solid's own reader when its coordinates carry rounding
+  noise along a round face's seam. Before, a plane ring or a round face whose edge lay within
+  0.00001 mm of a cylinder's or a cone's seam was trimmed on the wrong side of the seam and
+  refused ("128 of 255 boundary edges did not survive triangulation"): the designer's lever
+  whose last Fillet failed could not be exported at all. It now writes, and reads back at the
+  window's volume (24131.42 mm3). This repairs v0.34.1's known problem "A STEP export can be
+  refused by its own read-back check". The repair is in the geometry kernel (decisions N-109,
+  N-129): an edge on the seam that its face uses twice takes both sides and the kernel picks
+  one; one its face uses once takes the side where its face lies. Held by three tables: 128
+  faces bounding a hole or ring x 4 places x 4 noises (35 refused before, 3 now), 64 sectors
+  of a cylinder or cone written and read back with noise, and the kernel's 112 cells.
+- The export's read-back now compares what it reads with the body written: the count of
+  solids, the volume and the area. A body that would read back as another is not written.
+- When the whole part is left out, the words name the part as the tree does ("Left out
+  Part 1: it would not read back from STEP (...). Nothing of it was written"), not its last
+  feature, which read as that one feature dropped. Each failed feature is named with its own
+  reason ("without Hole 1 (failed: the top of Extrude 2 is gone. ...); Cut 3 (failed: its
+  tool Extrude 5 waits for Sketch 5, which failed)"), each name once.
+- Known problems: the link and the lever with its boss changed are still refused by the
+  read-back (an edge fitted 0.000024 mm off the fillet's torus, in a file that states
+  0.00001; a kernel piece of its own); only their words change. Three faces with 0.0000001
+  mm of noise are still refused, in words (the plane with three holes at 80 mm, the lever at
+  80 and 1000 mm). A file read with that noise can be accepted with its volume right and
+  built again only approximately. An encoding error still names the part's last feature
+  ("Could not export Chamfer 1: ...").
+
+**Every part that fails in an edit is said, whichever answer comes first** (refreshflake2, from review AD)
+
+- Repairs v0.34.1's known problem *When two parts fail in one edit, the status can name only
+  one of them*. Each failing part keeps its own sentence for the revision: what its history
+  says, or its raw failure until the history has answered. What the status says after the
+  receipt is made from those sentences each time the window takes answers: one sentence for
+  each part, in the tree's order of parts. Before, it was replaced by the last batch of
+  answers. Two parts that fail in one edit are both named, and two parts that fail alike are
+  each said.
+- The count of rows that wait belongs to its own part: "Extrude 1 failed. 12 features wait
+  for it. Extrude 4 failed. 11 features wait for it". A row that waits, answered after the
+  histories, no longer brings another part's count with it. Before, when two parts failed at
+  their first feature, the status could say "Extrude 4 failed. 11 features wait for it" while
+  twelve rows waited for Extrude 1, which it never named.
+- A count that changes is said again only while the status the build wrote still stands.
+  The receipt keeps its own words even when they hold the part's sentence. A name with a
+  full stop in it ("Boss. Left") is said whole.
+- Held by tables that take each round's answers in every order of their kinds, whole and one
+  message at a time, and every cut of the histories into takes
+  (`app/src/refresh/tests/orders.rs`). There are 20 rounds: one, two and three parts; a
+  first solid beside another failing part; a part not shown; a part with two causes; names
+  with full stops; a receipt that holds the part's words. The "edges open" round of v0.34.1
+  is taken out, because a person cannot reach that state on the window: pressing a row
+  closes Edges. The rolled-back round still covers its case.
+- "Showing X" names the row whose body is on the screen: the last row of the part that built,
+  read from the same history as the body. It no longer names a row that failed. The
+  eleventh by-hand session found three cases that are now repaired:
+  - "Fillet 1 and Hole 1 failed. Showing Fillet 1" now reads "Showing Box 1".
+  - A hinge rolled back with its tool drafted said "Showing Union 1". It now reads "Showing
+    Extrude 1".
+  - The link redrawn said "Showing Fillet 1". It now reads "Showing Hole 3".
+  The order tables hold all three rounds, and every round checks that the row shown is one
+  the tree does not mark failed, waiting, suppressed or rolled back.
+- Still open, found by the review of this piece and on v0.34.1 too (they go to one piece
+  that makes what the status says of failures a function of the document's state after
+  every edit, `status1`, decision N-137):
+  - *A part that was already failing, and that an edit does not rebuild, is not named
+    after that edit.* With Fillet 1 of Part 1 failed, typing Box 2's height gives "Height
+    20 mm" and nothing of Part 1; the tree marks "Fillet 1 (failed)". So "every failing
+    part is said" holds on opening a file and for the parts an edit rebuilds, not after
+    every edit.
+  - *"Hole 1 suppressed. Fillet 1 failed and is left out. Every other feature of Part 1
+    is built"*, while Hole 1 is suppressed and so is not built.
+  - A sentence about a failure can stand after an edit that clears the failure and
+    writes no status of its own (seen in a test only; seven edits tried on the window
+    each wrote a true status).
+  - A Hole's notice ("Hole 1: 4 of 4 holes cut") can follow an unrelated status in some
+    orders and not in others.
+  - The table of two parts that fail alike cannot see a sentence folded into another: it
+    passes with the old folding put back.
+
 **What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
 
 - Points that a Coincident ties together are now stored with the same numbers, and so are circles
@@ -1089,6 +1168,63 @@ the old ones were repaired. What a designer reaches for first is not a repair. T
 batch finishes the repairs in work (v0.34.2), takes the designer's worst finding first (a
 sketch that calls an edge gone), and then builds one new thing, alone and reviewed before
 the next: an Extrude that joins the part it stands on (decision N-133).
+
+**Used by hand after the tag** (the eleventh by-hand session, 2026-12-06 from 08:30 to
+09:19, on the tagged build; the report, its parts and pictures are in
+`docs/notes/2026-12-06/by-hand-11/`).
+
+- **Its marks: 22 of 25, 21 of 25 and 13 of 20** (19, 20 and 13 on the candidate). "No,
+  not yet without a guide": what trips a SolidWorks user first is now the sketcher. The
+  grade above was given on the candidate's marks, before anyone had used the tagged
+  build, and stays as given (one grade for a batch); on these marks it would read 79.
+- **The three repairs the tag was held for hold on the window.** Through All from four
+  faces of a box, both ways from a middle plane, a round cut and a Hole, on a cylinder
+  and on parts 5, 2 and 800 mm across, Up to Next and Up to Face on a slanted face: each
+  volume the hand figure (23120, 13257.167), each far side clean. The enclosure with its
+  Hole switched off reads 77614.977 by hand, and a plate of the tester's own with the
+  seed off and with the middle row off reads its hand figures; resaved byte for byte.
+  The rolled-back bracket's sentence is word for word.
+- **Two new parts were finished**, a hinge leaf (7636.894) and a stepped shaft
+  (48083.4), each at its hand figure, changed hard (14324.39 and 70537.1 by hand),
+  saved, reopened and resaved byte for byte, and written to STEP and read back at the
+  same volume. About 45 volumes were worked by hand and all were right; no work was
+  lost; a crash was recovered whole.
+- **Two lines of the known problems above are no longer as written.** After a Hole is
+  switched on the status now adds the next repeat's restored count ("Hole 1 enabled.
+  Mirror 1: 2 of 2 holes cut"), but still not the counts of the repeats after it. And
+  Mirror with one feature selected offers Front plane, Top plane and Right plane as
+  buttons.
+- **Found by it and not repaired:**
+  - *"Showing X" names a row that has itself failed*: "Fillet 1 and Hole 1 failed.
+    Showing Fillet 1"; "Extrude 2 and 2 other features failed. Showing Union 1" with
+    Union 1 failed. The tree is right; the sentence is not.
+  - *A chain of lines drawn by typed lengths gets no Horizontal or Vertical relations*
+    on steps drawn square (a clicked line does). The session also reported that a click
+    on a line that lies on an axis or under a dimension's label does nothing and says
+    nothing; an engineer and a reviewer could not make that happen again in 56 tries on
+    the same build (the session drove the window by scripted clicks), so it is not
+    confirmed. A Dimension click on nothing did say nothing.
+  - *Chamfer pressed while a new Box is still selected chamfers every edge at 1 mm at
+    once* (the twin of Fillet with a part selected, above). Undo restores it.
+  - *A sketch point cannot be made Coincident with an edge of the part*: the edge has to
+    be brought in with Convert first, and the tie is then held by a number, so the
+    intent is lost when the part changes.
+  - *Undo of a sketch edit takes one press for each step of it*, and the first presses
+    after a redraw change nothing that can be seen.
+  - *True to the model, and said nowhere:* a Hole placed on an end face that a boss
+    shares with the plate stays when the boss is switched off, and cuts the plate's
+    edge; a keyway cut from a plane offset from a base plane does not follow the
+    shaft's diameter and can end as a closed pocket inside it (there is no plane
+    tangent to a round face).
+  - Small ones: a typed depth of 20.00002 is shown as 20; a Hole across a cylinder shows
+    180 in Angle while its sentence says 0; a Hole's panel, while the tool is open, says
+    "The feature could not be identified" of a box's top; a Hole on a 2 mm part is
+    refused at its default diameter with no way to set it first; "From end" shows six
+    decimals of a click; a Hole or a Chamfer that is too large advises Use Pick; Reverse
+    Direction is on the Union's row, not on the Extrude's where Depth is typed; a Mirror
+    on a Plane is put in the tree above that Plane; the part's panel says "12 of 12
+    holes cut" on a part with 14; for a second or two after an edit the repeats' rows
+    drop their counts.
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

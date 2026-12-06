@@ -1,0 +1,57 @@
+{
+  "format": "solid-document",
+  "version": 28,
+  "units": "mm",
+  "next_id": 7,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Chamfer 1",
+      "pick_names": [{"faces":[{"item":1,"role":"front"},{"item":1,"role":"top"}],"description":"Box 1 edge (front / top)","curve_labels":[null,null]}],
+      "chamfer": {"source": 1, "size": 10.0, "edges": [[0.0, 10.0, 15.0]]},
+      "suppressed": false,
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"bottom"}],"description":"the bottom of Box 1","curve_labels":[null]}],
+      "sketch": {"plane": "xz", "datums": [6, null, null], "support":{"body":3,"origin":[0.0, -10.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, -1.0, 0.0],"separate":false}, "next_ids": [7, 6, 10], "points": [{"id": 1, "at": [0.0, 0.0]}, {"id": 2, "at": [-1.0, -11.0]}, {"id": 3, "at": [1.0, -11.0]}, {"id": 4, "at": [1.0, 11.0]}, {"id": 5, "at": [-1.0, 11.0]}, {"id": 6, "at": [0.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 2, "b": 3}, {"id": 2, "number": 2, "type": "line", "a": 3, "b": 4}, {"id": 3, "number": 3, "type": "line", "a": 4, "b": 5}, {"id": 4, "number": 4, "type": "line", "a": 5, "b": 2}, {"id": 5, "number": 5, "type": "line", "a": 2, "b": 4, "construction": true, "guide": true}], "constraints": [{"id": 1, "type": "horizontal", "curve": 1}, {"id": 2, "type": "vertical", "curve": 2}, {"id": 3, "type": "horizontal", "curve": 3}, {"id": 4, "type": "vertical", "curve": 4}, {"id": 5, "number": 1, "type": "length", "curve": 1, "value": 2.0}, {"id": 6, "number": 2, "type": "length", "curve": 2, "value": 22.0}, {"id": 7, "type": "midpoint", "point": 1, "curve": 5}, {"id": 8, "type": "fix", "point": 6}, {"id": 9, "type": "coincident", "a": 1, "b": 6}], "outlines": [{"id": 1, "curves": [1, 2, 3, 4], "rectangle": true}]},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [180.0, -0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Extrude 1",
+      "extrude": {"sketch": 4, "height": -10.0, "both": false, "draft": 0.0},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [168, 156, 200],
+      "visible": true
+    },
+    {
+      "id": 6,
+      "name": "Cut 1",
+      "pick_names": [{"faces":[{"item":3,"role":"blend","parents":[{"item":1,"role":"front","arity":0},{"item":1,"role":"top","arity":0}]}],"description":"the blend of Chamfer 1","curve_labels":[null]}],
+      "combine": {"mode": "cut", "inputs": [3, 5], "end": "up_to_face", "negative_default": true},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

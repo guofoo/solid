@@ -295,3 +295,228 @@ and by-hand 10, the integration and the release check's output are in that folde
   sentences again. Each is a probe for its reviewer (a name or a message that holds
   ". "; two parts with the same sentence and nothing before it; the old text twice in
   the label; a state the hash leaves out).
+
+## State at 08:30: `v0.34.1` is tagged; five places on v0.34.2
+
+**The release check** of the merged tree `081a57b0` ran alone from 06:35 to 08:27 and
+passed: 34 of 34 demos, 2335 tests and none failed (8 ignored), 4 of 4 extra runs of
+v0.34's demo, the solver comparison 809, 39 volumes as recorded, nothing left running
+(`release-check-v0.34.1-tag.txt`). `opens_as_main` (3) and `sketch_file_roundtrip` (6)
+passed once more on the final tree. **The tag `v0.34.1`** is on `a756a38f` (words only
+after the checked tree: the changelog's paragraph on the hold, the eighth grade, the
+README's status, the roadmap's rows, decision N-133). **The eighth grade: 75 of 100**
+(19, 20, 13, 16, 7). A frozen build of the tag is in the scratchpad under
+`main-bin-v0.34.1/`. `main` is at `46549ded`: the tag plus the changelog's heading for
+v0.34.2.
+
+**Running since 08:30, five places** (N-096):
+
+| What | Who | Where | Owed |
+| --- | --- | --- | --- |
+| `exact2a` (the settle of a sketch, N-132) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, from `8ba5e650` | merge `main`; engine, model plain and with the comparison, app, volumes, sketch demos; my five questions. Then reviewer Z (`ac89de48a37c80db8`) reads the round |
+| `step2` (the STEP seam; the export's words) | engineer `a9c9ed3f97b0655ce` | `.worktrees/reviewA`, from `b2344071` | merge `main` with `vendor/` unchanged; engine, app, volumes, the exporting demos; the list of changed sentences. Then reviewer AE (`a666287dcf801bb80`) reads the words round, and I read the volumes |
+| `refreshflake2` (two failing parts) | engineer `abcfc2addadec10bd` | `.worktrees/v018`, from `d5f4a9bd` | merge `main`; my four questions on the handling of text (a full stop in a name, the same sentence in two parts, the old text twice in the label, what the stamp leaves out); the order tables, app, 11 demos. Then reviewer AD (`ac68215f28af8ef2b`). Third round on this class: a "No" sends the whole to a fresh engineer (N-103) |
+| By-hand session 11, on the tag | tester `a56daf917a21d493a` | scratch `tester11/`, reads `.worktrees/v016` (at the tag) | `by-hand-11-brief.md`; report in `tester11/report.md` |
+| `refgone`, diagnosis only | engineer `a22e52ff0dbc17ed4` | scratch `refgone/`, `.worktrees/fixhist` (at the tag) | `refgone-triage-brief.md`; report in `refgone/refgone-triage.md`; then my ruling, then the repair on a branch of its own |
+
+**Waiting for a place:** `step3` (`step3-brief.md`; the kernel's fitted edge where a
+fillet meets a side face); the filter of a refusal's list on `exact2`; a Circular
+Pattern's axis on a split face; the false "redundant" Tangent; the Edges panel's length.
+**Mine while they run:** the interface of v0.35's one new command (an Extrude that joins
+the part it stands on), from `merge-result-survey.md`; it starts when v0.34.2's reviews
+are clean.
+
+## State at 09:06: the diagnosis of the edge called gone is back (N-135); `step2` in its second read; N-134
+
+- **`refgone`**: the read-only diagnosis came back at 09:00 (`refgone-triage.md`): one
+  rule behind the designer's three cases (the faces at an edge's ends are a condition of
+  finding it again), case 1 older than v0.34, cases 2 and 3 this batch's since
+  `fillet2`'s split-junction names; over 71 everyday edits 811 references survive, 75
+  are rightly gone and 31 are called gone while exactly one edge between the same faces
+  is there. **Decision N-135** is my rule for the repair (the ends are evidence, and
+  only where the end's face is one its feature still makes); the same engineer
+  (`a22e52ff0dbc17ed4`) builds it on the branch `refgone` in `.worktrees/fixhist`
+  (`refgone-brief.md`).
+- **`step2`** handed back on its merged head `d66ba971` (`step2-handback-4.md`, with my
+  reading: the kernel diff is the one I read, the volumes table on the merged head is 39
+  as recorded; my sentence that no repair of the tag touches `vendor/` was wrong).
+  Reviewer AE (`a666287dcf801bb80`, `.worktrees/v019` at `d66ba971`) reads the words
+  round; report `S/reviewAE/review-ae-step2-second.md`. On "Clean" it merges.
+- **Decision N-134**: the rule of v0.35's one new command (a boss joins the part it
+  meets, by the one rule a cut uses); brief drafted, `join1-brief.md`. Not started.
+- **Still out:** `exact2a` and `refreshflake2` (engineers on their runs), by-hand
+  session 11.
+- **Places:** five (`exact2a`, `refreshflake2`, `refgone`, review AE, by-hand 11).
+
+## State at 09:24: `step2` merged; by-hand 11 back (22, 21, 13); `step3` and `sketch9` started; N-136
+
+- **`step2` is merged** (`5309ecaf`) after review AE's second read came back Clean
+  (`review-ae-step2-second.md`). The merged program is the reviewed head's (no diff
+  outside `docs/`). A frozen build of that tree: `main-bin-5309ecaf/` in the scratchpad.
+- **By-hand session 11** on the tag came back at 09:19 (`by-hand-11/`): 22, 21, 13; the
+  three repairs hold; a hinge leaf and a stepped shaft finished. Its parts open on
+  `main` (`every_tracked_part_round_trips` run before the commit). The changelog's entry
+  for v0.34.1 has a block "Used by hand after the tag". **Decision N-136** sorts what it
+  found: the grade of record stays 75 (79 on these marks); `sketch9` started;
+  "Showing X" to `refreshflake2`; Reverse Direction into `join1` (N-134, point 8);
+  `smalls1` waits; the candidates for the next new command.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refreshflake2` (five questions, runs owed) | engineer `abcfc2addadec10bd` | `.worktrees/v018` |
+| `refgone`, the repair (N-135; `refgone-brief.md`) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, the kernel's fitted edge (`step3-brief.md`) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `sketch9`, typed chains and silent clicks (`sketch9-brief.md`) | engineer `a6154529684dc7a35` | `.worktrees/tester`, branch `sketch9` |
+
+- **Reviewers when the hand-backs come:** Z (`ac89de48a37c80db8`, `.worktrees/reviewB`)
+  for `exact2a`; AD (`ac68215f28af8ef2b`, `.worktrees/audit`) for `refreshflake2`; a
+  fresh reviewer each for `refgone`, `sketch9` and `step3` (its kernel commits are read
+  by me, N-085). A reviewer takes the place its engineer leaves.
+- **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.
+
+## State at 11:34: `refreshflake2` merged with its claim said exactly (N-137); `status1` started; `step3` back with a ruling (N-138)
+
+- **`sketch9`**, round 1: handed back, read by reviewer AF: Clean with two findings
+  (`sketch9-handback.md`, `review-af-sketch9.md`). Round 2 was sent at about 11:05
+  (`sketch9-round2.md`): a typed segment is square within the Line tool's pixel reach or
+  2 degrees, whichever is wider, with a cue; a direction is added only where the sketch
+  loses a freedom by it; two tests repaired. AF reads the delta when it comes.
+- **`refreshflake2`**: its round on text was handed back (`refreshflake2-handback-2.md`)
+  and read by reviewer AD: **Not clean, and nothing worse than `main`**
+  (`review-ad-refreshflake2.md`). The reported cases are repaired; across edits the
+  status is not a function of the state (a part that was already failing and is not
+  rebuilt goes unsaid; "every other feature is built" beside a suppressed row), on
+  `main` too. **Merged** (`5fd43c5a`) with its changelog piece renamed to what it holds
+  and five things listed as still open. On the merged tree, run by me in the `gate`
+  worktree: the app's whole test crate 945 passed, 0 failed, 2 ignored; the model's
+  `opens_as_main` 3 and `sketch_file_roundtrip` 6 (`precheck-5fd43c5a.out` in the
+  scratchpad).
+- **Decision N-137**: the status is the receipt, then the health, then the notices; the
+  health is made anew at every take from the state of every part by the function that
+  marks the tree. Third round on one class, so it goes to a fresh engineer:
+  **`status1`** (`status1-brief.md`), started at 11:33.
+- **`step3`** handed back **No** (`step3-handback.md`): the cause is shown (the fillet's
+  cut by the extended side face, fitted to 4e-5 mm); the change repairs the link and
+  the lever but one kernel test changes its answer and 1400 cells of the table of
+  tangent ends get a tighter curve. I read both kernel commits (N-085). **Decision
+  N-138**: the trace keeps upstream's tolerance; the step that measures after the fit
+  holds each span to the kernel's approximation tolerance. Sent back to the same
+  engineer at 11:33 (round 2 on this branch; about two and a half hours).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions; since 08:30) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refgone`, the repair (N-135; since 09:06) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 2 (N-138) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `sketch9`, round 2 | engineer `a6154529684dc7a35` | `.worktrees/tester`, branch `sketch9` |
+| `status1` (N-137; `status1-brief.md`) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+
+- **Reviewers when the hand-backs come:** Z (`ac89de48a37c80db8`, `.worktrees/reviewB`)
+  for `exact2a`; AF (`a5d80eb556306b0e9`, `.worktrees/v017`) for `sketch9`'s delta; a
+  fresh reviewer each for `refgone`, `status1` and the rest of `step3` (its kernel
+  commits are read by me). A reviewer takes the place its engineer leaves.
+- **Worktrees free:** `audit` (AD's, done), `reviewA` (`step2`, merged), `v016` (at the
+  tag). `gate` is at `5fd43c5a`.
+- **Not started:** `join1` (v0.35; when v0.34.2's reviews are clean), `smalls1`.
+
+## State at 12:39: `sketch9` in its second read; `step3` in its third round (N-141); N-139, N-140; briefs drafted
+
+- **`sketch9`**: round 2 came back Yes with one thing left that could not merge (a cue
+  that said "horizontal" before a click that landed off the axis). **Decision N-140**
+  (the cue says what the next act would make); round 3 came back Yes at `e6ddb809`
+  (`sketch9-handback-2.md`, `sketch9-round3.md`, `sketch9-handback-3.md`): 952 app tests
+  and the 25 sketch demos, by the engineer. **Reviewer AF reads rounds 2 and 3 together**
+  (`review-af-brief-2.md`), in the place the engineer left.
+- **`step3`**: round 2 came back No on one kernel test (`step3-handback-2.md`): with only
+  the fit refined, the gate that says "no room" cannot solve on the corner's seam and
+  the refusal changes its kind. I read both kernel commits (N-085). **Decision N-141**:
+  every caller is held to the kernel's tolerance but that one seam; the gate's weakness
+  is kept as fault 7; a stray `vendor/csg_brep/Cargo.lock` comes out; three lines of the
+  volumes table are recorded again in a commit of their own. Round 3 with the same
+  engineer (a fourth would go to a fresh one), about two and a half hours.
+- **`status1`** got an addition (**decision N-139**: a notice is said when the edit
+  changed what it says), kept at the end of `status1-brief.md`.
+- **Drafted for what comes next:** `smalls1-brief.md` (six small ones of by-hand 11; no
+  place yet), `review-ag-brief.md` (for `refgone`'s hand-back; `@HEAD@` and `@CLAIMS@` to
+  fill; worktree `audit`, scratch `reviewAG`).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `exact2a` (runs owed, five questions; since 08:30) | engineer `aab6fa6ab45807002` | `.worktrees/v015` |
+| `refgone`, the repair (N-135; since 09:06) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| review AF, second read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `e6ddb809` |
+
+- `sketch9`'s engineer (`a6154529684dc7a35`, `.worktrees/tester`) is idle until AF
+  reports. Decisions run to N-141.
+
+## State at 12:51: `refgone` in its round 2 (N-142); `exact2a` back Yes and in review Z's third read
+
+- **`refgone`** handed back No with one ruling asked (`refgone-handback.md`): N-135 as
+  written refused the designer's third case (a boss's rim that became a whole circle),
+  and Fillet 1's two halves still said "has split". I read `edge_match.rs` on the
+  branch. **Decision N-142**: a closed rim between a plane and a cylinder, cone or
+  sphere is the whole curve; a row's references are resolved together; Delete's bar
+  follows the rule. Round 2 with the same engineer (`refgone-round2.md`), about two and
+  a half hours. `review-ag-brief.md` gets the two additions' hazards when the head
+  comes.
+- **`exact2a`** handed back Yes at `3fbb9351` (`exact2a-handback-3.md`): engine 449,
+  model 817 plain and with the comparison, app 941, volumes 39, 30 demos, on a head
+  that holds `main` as of `46549ded`. **Reviewer Z's third read** (`review-z3-brief.md`)
+  includes the model's two file tests on the tree trial-merged with today's `main`
+  (N-130).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `refgone`, round 2 (N-142) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| review AF, second read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `e6ddb809` |
+| review Z, third read of `exact2a` | reviewer `ac89de48a37c80db8` | `.worktrees/reviewB` at `3fbb9351` |
+
+- Idle until their reviews report: `exact2a`'s engineer (`aab6fa6ab45807002`,
+  `.worktrees/v015`), `sketch9`'s (`a6154529684dc7a35`, `.worktrees/tester`).
+- **When two or more branches are clean at once** they are integrated on one branch by
+  one engineer with every side's tests run on it (N-069), then the release check runs
+  alone. Decisions run to N-142.
+
+## State at 13:01: `sketch9` not clean after its second read (N-144), to a fresh engineer; N-143 on `refgone`
+
+- **`sketch9`**: review AF's second read is **Not clean** (`review-af-sketch9-2.md`, its
+  five parts in `review-af-2-parts/`, each checked to open on `main` before the
+  commit). Its first two findings are repaired and hold. New: with "20 45" typed the cue
+  says "horizontal" and a line at 45 degrees is made; with "50" typed the status says
+  the pointer's 30 mm; and a typed chain of 20 closed in the channel's large sketch
+  takes 150 s against 8 s on `main` (k + 1 inspections for k directions). **Decision
+  N-144**: one function makes the segment the next act would make and the preview and
+  status are drawn from it; a direction is tried only where the segment's far end is
+  tied to something already there. Past the third round, so a **fresh engineer,
+  `sketch9b`** (`sketch9b-brief.md`), on the same branch in `.worktrees/tester`, about
+  three hours.
+- **`refgone`**: its engineer probed the body before building N-142's second point and
+  showed it answers a case that does not exist (Fillet 1 has one pick with two
+  candidates). **Decision N-143**: that point is withdrawn; among candidates the ends
+  leave standing, the one on which the pick's stored click lies is the edge. The
+  addition is at the end of `refgone-round2.md`.
+- Seen by AF on the way, not `sketch9`'s: an outline that touches itself at its own
+  corners is accepted (on `main` too) and features after it fail with words: to the
+  solver's engineer after `exact2a`, and into the changelog's known problems.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `refgone`, round 2 (N-142, N-143) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `sketch9b` (N-144; since 13:01) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| review Z, third read of `exact2a` | reviewer `ac89de48a37c80db8` | `.worktrees/reviewB` at `3fbb9351` |
+
+- Done and idle: `sketch9`'s first engineer (`a6154529684dc7a35`), reviewer AF
+  (`a5d80eb556306b0e9`, `.worktrees/v017`; it reads `sketch9b`'s delta when it comes),
+  `exact2a`'s engineer (`aab6fa6ab45807002`). Decisions run to N-144.

@@ -993,6 +993,11 @@ impl Document {
         self.index.locations.get(&id).map(|&slot| &self.items[slot])
     }
 
+    /// Where the item stands in `items()`: the document's order of its rows.
+    pub fn position(&self, id: ItemId) -> Option<usize> {
+        self.index.locations.get(&id).copied()
+    }
+
     /// Increases on every change, including undo and redo. No two documents in one run of the
     /// program share a revision, so it also tells a new or opened document from the one before.
     pub fn revision(&self) -> u64 {
