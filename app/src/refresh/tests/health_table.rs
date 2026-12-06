@@ -777,3 +777,35 @@ fn twofail_steps_status_by_status() {
     let w = receipt(&app); look(&mut app, &mut cx, &w, "Undo twice");
     assert!(faults.is_empty(), "{}", faults.join("\n"));
 }
+
+/// What one edit of a 30-row part costs the window's thread (N-137 point 8): walks of the
+/// document by the marks (the tree's and the health's) and parts' sentences made, from the
+/// edit to its settled status.
+#[test]
+fn the_cost_of_one_edit_of_a_thirty_row_part() {
+    use crate::combine::{tree::MARKS, TAKES};
+    use crate::health::SENTENCES;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.worker = Some(display_worker());
+    let part = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_shape(part, solid_model::Shape::Box { width: 300., height: 10., depth: 300. });
+    app.s.doc.set_position(part, [0.; 3]);
+    // 28 holes on the top and one whose entry is off the part: 30 rows, one failing.
+    let mut last = part;
+    for i in 0..28 {
+        let at = [-135. + 10. * i as f64, 5., 0.];
+        last = app.s.doc.hole(last, 2., None, solid_engine::FacePick { point: at, normal: [0., 1., 0.] }).unwrap();
+    }
+    app.s.doc.hole(last, 2., None, solid_engine::FacePick { point: [1000., 5., 0.], normal: [0., 1., 0.] }).unwrap();
+    app.document_changed(&mut cx);
+    settled(&mut app, &mut cx);
+    let rows = app.s.tree_rows().len();
+    let count = |cell: &'static std::thread::LocalKey<std::cell::Cell<usize>>| cell.with(std::cell::Cell::get);
+    let before = [count(&MARKS), count(&SENTENCES), count(&TAKES)];
+    let words = size(&mut app, &mut cx, "Box 1", 1, "12");
+    settled(&mut app, &mut cx);
+    let [marks, sentences, takes] = [count(&MARKS) - before[0], count(&SENTENCES) - before[1], count(&TAKES) - before[2]];
+    let status = app.ui.label(&cx, ids!(status)).text();
+    eprintln!("cost of one edit of a {rows}-row part: {marks} walks of the marks, {sentences} parts' sentences made, {takes} takes that changed the window; \"{status}\"");
+    assert!(status.starts_with(&words) && status.contains("Hole 29"), "{status}");
+}
