@@ -76,9 +76,11 @@ kernel's approximation tolerance and the trace's own).
 - The 0.9 is accepted as what it says it is: the step measures at 12 points, and the
   curve between them may bulge; the table measures apart from the step and is the proof.
 - **The test that moved shows a weakness of the gate, not of the fit.** The seam is
-  nearer its faces than on `main`; the gate that reads it solves one section of nine on
-  `main` and none on the refined seam, and a section it cannot solve counts as fitting.
-  Its answer on `main` hangs on one solve. That is not repaired in this piece.
+  nearer its faces than on `main`; the gate that reads it solves its first section on `main`
+  and none of its nine on the refined seam, and a section it cannot solve counts as
+  fitting. How many of the nine solve on `main` the hand-back does not say: asked. If
+  it is the one, the gate's answer on `main` hangs on one solve. That is not repaired in
+  this piece.
 - **The ruling (N-141):** the step holds every fitted intersection curve to the kernel's
   tolerance, as round 2 built it, **but for the one seam the gate reads** (the two-point
   intersection of `calc_corner_edge_geom`), which is held to its trace's own tolerance
