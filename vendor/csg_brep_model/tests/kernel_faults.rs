@@ -323,3 +323,52 @@ fn a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face() {
         .collect();
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// Fault 7 (not repaired; step3, decision N-141): the ball-fit gate on a seam refined to the
+/// kernel's tolerance. A box 60 x 40 x 20, its top edge at y = 40 rounded r5, then its top edge
+/// at x = 60 rounded r3 (the kernel's `ball_fit_tests`): the r3 round ends on the r5 round, and
+/// the seam between them is cut by `CalcFilletIntSideFace` (blend/fillet_geom/p5.rs) and fitted
+/// at the fillet solver's tolerance (4e-5 mm). Measured after its fit to the kernel's own (5e-6),
+/// it takes 8 points more (11 to 19), and the ball-fit gate (`ball_fits_its_faces`,
+/// blend/fillet_solver/ball_fit.rs) then solves none of its nine sections along the seam, where
+/// it solves one on the seam as fitted (the first, at (59.9816, 39.4229, 17.3320), where the r5
+/// face is narrower than an r3.1 ball). A section it cannot solve judges nothing (ball_fit.rs:
+/// `if !ops.point_on_plane_solve(..)? { continue; }`), so an r3.1 round of the seam passed the
+/// gate and failed later at its corner (VertexProblem) instead of NoRoom. That cut is held to
+/// the solver's tolerance after its fit (`SurfaceIntersector::fit_to_trace_tolerance`), so the
+/// seam is as on main: it lies 1.975e-5 mm off its rounds (2001 points, each round in closed
+/// form), over the 1e-5 a STEP file states. The switch is inside the kernel; this test cannot
+/// turn it, and holds the seam to the kernel's tolerance, which it is not.
+#[test]
+#[ignore = "fault 7, not repaired: a corner's side-face cut is fitted to 4e-5 mm, as the ball-fit gate needs"]
+fn a_corner_seam_between_two_rounds_lies_on_both_within_the_kernels_tolerance() {
+    run(|| {
+        let mut k = new_kernel();
+        let mut b = ops::make_box(&mut k, [60., 40., 20.])?;
+        ops::place(&mut k, &mut b, [30., 20., 10.], [0.; 3])?;
+        // the top edge along x at y = 40, then the top edge along y at x = 60 (by then shortened
+        // by the first round)
+        for (along, r) in [([0., 40., 20.], 5.), ([60., 0., 20.], 3.)] {
+            let on = |m: [f64; 3]| (0..3).all(|i| along[i] == 0. || (m[i] - along[i]).abs() < 1e-6);
+            let e = query::edges(&k, &mut b)?.into_iter().find(|e| on(e.mid)).map(|e| e.id);
+            let e = e.ok_or_else(|| BrepError::Kernel(format!("no edge along {along:?}")))?;
+            ops::fillet(&mut k, &mut b, &[e], r)?;
+        }
+        // the r5 round about the line y = 35, z = 15 (along x); the r3 round about x = 57,
+        // z = 17 (along y)
+        let off5 = |p: [f64; 3]| ((p[1] - 35.).hypot(p[2] - 15.) - 5.).abs();
+        let off3 = |p: [f64; 3]| ((p[0] - 57.).hypot(p[2] - 17.) - 3.).abs();
+        let mut seams = Vec::new();
+        for e in query::edges(&k, &mut b)? {
+            let Some(points) = query::sampled(&k, &b, e.id, 2000)? else { continue };
+            if points.iter().all(|&p| off5(p) < 1e-3 && off3(p) < 1e-3) {
+                let worst = points.iter().map(|&p| off5(p).max(off3(p))).fold(0., f64::max);
+                println!("the seam {:.4?} -> {:.4?} ({}) lies {worst:.3e} mm off its rounds", points[0], points[2000], curve_kind(&b, e.id));
+                seams.push(worst);
+            }
+        }
+        assert_eq!(seams.len(), 1, "seams {seams:?}");
+        assert!(seams[0] <= 5e-6, "the seam lies {:.3e} mm off its rounds", seams[0]);
+        Ok(())
+    });
+}
