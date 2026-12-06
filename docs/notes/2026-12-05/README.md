@@ -814,3 +814,10 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Places at 19:35, four of five, all Claude: reviewer R; reviewer Y; review Z;
   `exact2`'s follow-up; one free until the next merged-tree check (`delete4` cannot
   use it before `holes6` is on `main`).
+- **19:36, the free place goes to `delete4`** (a change to the reading in
+  `delete4-handback.md`, which had it wait for `holes6` on `main`): its engineer
+  merges the branch `holes6` (`ff15c1f4`) now and resolves the four files
+  (`app/src/combine/tree.rs`, `app/src/refresh.rs`, `app/src/replies.rs`,
+  `crates/engine/src/exact.rs`), as `holes6`'s engineer did with `fillet2`'s
+  follow-up, so that its review can start an hour or two sooner. The risk taken: if
+  reviewer R asks `holes6` for changes, `delete4` merges it once more. Five of five.
