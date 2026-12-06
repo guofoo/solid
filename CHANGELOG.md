@@ -773,9 +773,12 @@ whole; decisions N-127, N-129, N-131)
   - *When two parts fail in one edit, the status can name only one of them* (the tree
     marks both rows): it depends on whether another answer from the background is taken
     between the two parts' own. Seen where the tests let the answers through one at a
-    time, not on the window (review AD; decision N-130). The repair for one failing part
-    is in this release ("What failed is said whichever answer comes first"); this is its
-    next round.
+    time, not on the window (review AD; decision N-130). Where two parts each fail at
+    their first feature, the status can give one part's failure with the other's count
+    of waiting rows ("Extrude 4 failed. 11 features wait for it" while twelve rows wait
+    for Extrude 1) and not name the first at all (found in the tests of the next round).
+    The repair for one failing part is in this release ("What failed is said whichever
+    answer comes first"); this is its next round.
   - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
     a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
     a point that two relations put at one place is solved and stored as two places a hair
