@@ -33,8 +33,10 @@ engineer who did not write it before it merged (decision N-101).
 - Known problems:
   - *A fillet that ends on a slanted or a round wall at a corner* leaves the edge where it
     meets that wall up to 0.000025 mm off the fillet (9 junctions of the table, 18
-    edges, 1.37e-5 to 2.53e-5 mm), as before. Whether such a part is left out of a STEP
-    file was not tried by hand; the read-back checks edges to 0.00001 mm. That edge is held to the fillet's own tolerance on purpose: refined
+    edges, 1.37e-5 to 2.53e-5 mm), as before. Such a part is left out of a STEP file:
+    "Left out Part 1: it would not read back from STEP (Solid 1 '...' was left out: face
+    #424: a boundary edge lies off its surface). Nothing of it was written" (the boss 10
+    against the slanted wall rounded R1, a cell of the app's export test). That edge is held to the fillet's own tolerance on purpose: refined
     nearer, the fillet's check that a ball of the next radius fits (kept fault 7) cannot
     solve its sections on it and lets a fillet through that then fails at its corner.
     The kernel's test keeps the seam between two rounds at 1.975e-5 mm off.
