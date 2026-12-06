@@ -318,11 +318,11 @@ impl MeshEngine {
                 Err(e) => match self.exact_until(&prepared, stop, &deadline, false)? {
                     Refinement::Ready(mesh) => mesh,
                     Refinement::TimedOut => return Err(timeout_error(deadline.timeout())),
-                    Refinement::Unsupported(_) => return Err(e),
+                    Refinement::Unsupported(why) => return Err(approximation::finish_error(e, why.as_ref())),
                 },
             },
             Ok(Some(mesh)) => mesh,
-            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { e })?,
+            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error(deadline.timeout()) } else { approximation::finish_error(e, reason.as_ref()) })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, deadline.timeout())).ok_or_else(|| timeout_error(deadline.timeout())),
             Err(e) => return Err(e),
         };
@@ -373,7 +373,7 @@ impl MeshEngine {
         match self.exact_until(solid, stop, &deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
-                let mut mesh = preview?;
+                let mut mesh = preview.map_err(|e| approximation::finish_error(e, Some(&reason)))?;
                 self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
                 Ok(settled(mesh, reason))
             },
@@ -472,6 +472,7 @@ impl Engine for MeshEngine {
             }
             Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error(deadline.timeout())),
             Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
+            Err(e) if let Refinement::Unsupported(why) = refinement => Err(approximation::finish_error(e, why.as_ref())),
             Err(e) => Err(e),
         }
     }
