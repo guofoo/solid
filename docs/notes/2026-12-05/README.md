@@ -821,3 +821,20 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `crates/engine/src/exact.rs`), as `holes6`'s engineer did with `fillet2`'s
   follow-up, so that its review can start an hour or two sooner. The risk taken: if
   reviewer R asks `holes6` for changes, `delete4` merges it once more. Five of five.
+- **19:58, `exact2`'s follow-up handed back "Yes"** at `91681569`
+  (`exact2-followup-handback.md`, with the architect's reading): 108 notes files put
+  back; the round-trip test holds 636 old files to a record of `main`'s saves
+  (largest move 1.98e-7 mm); the lever's eleven cells hold at 0.001 (worst -4.8e-4).
+  **One thing went back at once**: a notes file with no line in the record failed the
+  test, so every part added to the notes would have broken the suite; it is to be
+  held against its own text instead. **For reviewer Z** (told at 19:59, to read the
+  delta after its review at `5d48141f`): 16 files whose stored edge pick moved
+  1.4e-6 mm, which the last release's reader has not been run on; 21 sketches that
+  keep their first pose.
+- **A test on the clock, on `main` since 2026-12-03**:
+  `the_designers_bracket_chamfer_too_large_names_only_the_chamfer`
+  (`app/src/refresh/tests.rs`) asserts that some sample of a round showed "Hole 1
+  (checking)". It failed once in `exact2`'s runs and passed 3 of 3 after. Counted on
+  `main`'s build since 19:58 (30 runs, `flake/main.out` in the scratchpad). To be
+  repaired whatever the count (N-078); it is not this batch's until it fails a
+  check.
