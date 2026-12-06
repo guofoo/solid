@@ -1042,8 +1042,9 @@ impl FilletBrep {
         )?;
         let has_curve = edge::curve(self.brep(), e)?.is_some_and(is_b_spline);
 
-        // get tolerance
-        let approx_tol = fs1.approx_tol_3d;
+        // get tolerance (not upstream (step3): the kernel's approximation tolerance, as for
+        // the same cut in `calc_rail_int_extended_edgeuse`)
+        let approx_tol = super::p4::side_cut_tol(k, fs1.approx_tol_3d);
         let mut new_curves: Option<SrfSrfCurves> = None;
 
         // when filletEdge does not yet have a 3DCurve
