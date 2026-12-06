@@ -26,15 +26,32 @@ engineer who did not write it before it merged (decision N-101).
   so ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and
   the status gives the angle ("Segment 18.028 mm at 3.18 degrees, 2 corners"), and the click
   lands there with no relation, so a slope of 2 mm in 50 is drawn by two clicks. With text in
-  the field the next act is Return, and the preview and the status are the segment it makes:
+  the field the next act is Return or a click, and the preview and the status are the segment
+  either makes:
   "Segment 50 mm, horizontal, 1 corner" with the preview 50 mm long (before, the pointer's 30
   mm), "Segment 20 mm at 45 degrees" for "20 45" (before, "horizontal" along the axis, and Return
   made 45 degrees), "Segment 20 mm at 0 degrees" with the pointer on the start, and, with text
   Return cannot read, Return's own words with no preview. One function makes that segment
-  (`Drawing::next_line`): the status says it, the preview draws it, Return commits it, and a
-  click keeps its relation. Near the start, within the reach of both axes, only the 2 degrees
+  (`Drawing::next_line`): the status says it, the preview draws it, Return or a click commits
+  it, and a click keeps its relation. Near the start, within the reach of both axes, only the 2 degrees
   count. Alt draws where the pointer shows with no direction, and the cue turns as soon as Alt
   goes down, before Return.
+- A size typed in the field is the size whichever act follows (N-147). For a Line segment,
+  type the length (or a length and an angle), point where it goes, and press Return or click:
+  both make the typed segment, and either empties the field. Before, a click with "50" in the
+  field made the pointer's segment while the status said "Segment 50 mm, horizontal", and the
+  50 stayed for every later click. With text the field cannot read, neither Return nor a click
+  makes anything and the status says why in the field's words; empty the field (Escape in it,
+  or delete the text) and a click places a point by the pointer again. The words "The point goes
+  on ...; hold Alt to place it free" and the lit place are now said and drawn only where the next
+  act ties its point there: a click with the field empty. With a size typed the end goes where
+  the size puts it, tied to nothing, and neither is shown (before, they named what the pointer
+  was on, on main too). The same holds for the other tools whose Return reads the field while a
+  shape is in work: the Rectangle and the Centre Rectangle ("60 40" now says "Rectangle 60 x 40
+  mm" and draws it, where it said "Rectangle 10 x 10 mm" and drew the pointer's square, on main
+  too), the Circle (the diameter) and the Slot (the width, after both centres): the status and
+  the preview are the shape Return or a click then makes. The Path, the Centreline and an arc
+  read no size: a click there is a click whatever the field holds.
 - A direction a chain would get by itself is added only if the sketch has one freedom fewer
   with it, asked of the sketch on a copy before the chain is added (N-145): where a segment
   brings nothing but its join, its length and its direction (its far end is new and tied to
@@ -59,10 +76,13 @@ engineer who did not write it before it merged (decision N-101).
   before their prompt.
 - Held by tables built through the tools: 216 chains (clicked or typed x nine directions x
   four starts x three ends), 15 square chains, 48 pointers one, two and four grid steps off at
-  four distances and two zooms by the next act, 384 cells of the Size field's text (nothing, "50",
-  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the same pointers, each asserting that the
-  end made is the preview's end and that the status is the made segment's words, review AF's
-  section-3 rows by name, the designer's profile and review AF's run one grid step off by name,
+  four distances and two zooms by the next act, 720 cells of the Size field's text (nothing, "50",
+  "20 45", "20 3", "20 0", "20 90", "0.5in", "abc") by the act (a click; Return) by the same
+  pointers, each asserting that the end made is the preview's end, that the status is the made
+  segment's words and that the field is empty after an act that made something, 144 cells of the
+  Rectangle, the Centre Rectangle, the Circle and the Slot by their texts, acts and four pointers,
+  review AF's section-3 rows and its third read's F1 (on a point, an axis and a line, each beside
+  the field left blank), F2 and F3 by name, the designer's profile and review AF's run one grid step off by name,
   cells through the window for a line between held ends, a chain between partly held ends and
   Alt going down before Return, the fallback that keeps a path's joints when a tangency
   conflicts, five cells of tangent joints, the inspections a chain's close asks, and 200 clicks
@@ -83,7 +103,12 @@ engineer who did not write it before it merged (decision N-101).
   click's rule from its ends, and the trial may leave its direction out as held by the others,
   where the cue had said "horizontal".
 - Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
-  but its receipt does not count the sizes.
+  but its receipt does not count the sizes. A typed segment's end, or a typed shape's corner,
+  that lands exactly on a point or a line is not tied to it (N-147): tie it by hand. Alt held
+  only with the Return (not pressed before it) draws free where the cue had said "horizontal":
+  the cue cannot show a key it has not been told of. A Rectangle, Circle or Slot clicked with
+  the field empty still says "Rectangle 0 x 0 mm" before a click on its first corner, and the
+  click's refusal after it.
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
