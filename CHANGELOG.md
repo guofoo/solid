@@ -27,11 +27,20 @@ engineer who did not write it before it merged (decision N-101).
   full stop in it ("Boss. Left") is said whole.
 - Held by tables that take each round's answers in every order of their kinds, whole and one
   message at a time, and every cut of the histories into takes
-  (`app/src/refresh/tests/orders.rs`). There are 17 rounds: one, two and three parts; a
+  (`app/src/refresh/tests/orders.rs`). There are 20 rounds: one, two and three parts; a
   first solid beside another failing part; a part not shown; a part with two causes; names
   with full stops; a receipt that holds the part's words. The "edges open" round of v0.34.1
   is taken out, because a person cannot reach that state on the window: pressing a row
   closes Edges. The rolled-back round still covers its case.
+- "Showing X" names the row whose body is on the screen: the last row of the part that built,
+  read from the same history as the body. It no longer names a row that failed. The
+  eleventh by-hand session found three cases that are now repaired:
+  - "Fillet 1 and Hole 1 failed. Showing Fillet 1" now reads "Showing Box 1".
+  - A hinge rolled back with its tool drafted said "Showing Union 1". It now reads "Showing
+    Extrude 1".
+  - The link redrawn said "Showing Fillet 1". It now reads "Showing Hole 3".
+  The order tables hold all three rounds, and every round checks that the row shown is one
+  the tree does not mark failed, waiting, suppressed or rolled back.
 - Still open: a Hole's notice ("Hole 1: 4 of 4 holes cut") can follow an unrelated status in
   some orders and not in others (review AD, finding 2).
 
