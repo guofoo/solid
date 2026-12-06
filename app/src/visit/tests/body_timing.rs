@@ -479,13 +479,26 @@ fn cell(
         if source == Source::Row && cut == Cut::Some && tool == Tool::Chamfer {
             panic!("Chamfer on the review part made nothing: {shown}");
         }
-        let reason = match tool {
-            Tool::Chamfer => "A 1 mm chamfer does not fit.",
-            Tool::Fillet => "A 2 mm fillet ",
-            Tool::Rib => "Rib is open at its ",
-            _ => panic!("{tool:?} command made nothing: {shown}"),
-        };
-        assert!(shown.starts_with(reason), "{tool:?}: {shown}");
+        if matches!(tool, Tool::Chamfer | Tool::Fillet) {
+            // A finish refusal has one writer (fillet2, `finish_refusal::refusal`): the
+            // exact body's width beside the edge, the exact kernel's reason, or, with
+            // neither, no figure from the triangle model.
+            let size = if tool == Tool::Chamfer { "1 mm chamfer" } else { "2 mm fillet" };
+            let width = shown.split(". ").next().unwrap_or("").ends_with(" beside this edge")
+                && (shown.contains(&format!(". A {size} needs ")) || shown.contains(&format!(". Two {size}s need ")));
+            assert!(
+                width
+                    || shown.starts_with(&format!("The exact kernel reports that the {size} "))
+                    || shown.starts_with(&format!("The triangle model could not verify the {size}.")),
+                "{tool:?}: {shown}"
+            );
+        } else {
+            let reason = match tool {
+                Tool::Rib => "Rib is open at its ",
+                _ => panic!("{tool:?} command made nothing: {shown}"),
+            };
+            assert!(shown.starts_with(reason), "{tool:?}: {shown}");
+        }
     }
     // Other rows may finish in another batch. Their notices follow the complete
     // command receipt and are subject to the same sentence and boundary checks.
