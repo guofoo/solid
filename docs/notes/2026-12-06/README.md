@@ -158,3 +158,13 @@ and by-hand 10, the integration and the release check's output are in that folde
   the whole suite, every demo; `tools/gate/volumes.sh`, 41 lines) → the release check
   alone (`S/run/gate5.sh`, the other workers paused) → changelog, README, ROADMAP, the
   eighth grade, the tag `v0.34.1`.
+
+## State at 04:09: `exact2a` handed back; five reviews running
+
+- **`exact2a`** handed back "Yes" at `798c311f` (`exact2a-handback.md`, with my reading:
+  a program change after the merge that settles an edit twice, a loosened expectation of
+  one of `trim2`'s tests, the link's R2 fillet 0.007 mm3 from its hand figure): reviewer
+  Z's second part (`review-z2-brief.md`, `.worktrees/reviewB` detached at the head,
+  report `S/reviewZ/review-z2-exact2a.md`). For v0.34.2.
+- **Places:** five, all reviews: AB (`seedoff`), AC (`through1`), AD (`refreshflake`),
+  AE (`step2`), Z (`exact2a`). No engineer is at work; nothing new starts (N-101).
