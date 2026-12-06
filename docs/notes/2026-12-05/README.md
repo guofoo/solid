@@ -751,3 +751,9 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `trim2`'s round gives way if need be); reviewer U's re-read of `fillet2`'s
   follow-up; `delete4`'s merge of `main` and its review; `edges2`, `finalexact`; the
   words piece; the STEP read-back test; the engine's followers of `kernel1`.
+- **`fillet2`'s follow-up handed back at 17:33: "Yes"**, head `6f0e1412`
+  (`fillet2-followup-handback.md`): one function cuts the kernel's status from a
+  refusal and keeps the facade's own parenthesis; 304 cells, 286 fail with it out;
+  five real refusals. **With reviewer U for a short re-read since 17:32**
+  (`a0890269eb4a6412d`, `.worktrees/reviewA` at `6f0e1412`). Places: `holes6`;
+  review Z of `exact2`; `exact2`'s follow-up; `trim2`'s fifth round; reviewer U.
