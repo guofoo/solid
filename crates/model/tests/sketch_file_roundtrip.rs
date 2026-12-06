@@ -4,6 +4,81 @@ use solid_engine::{Constraint, Outline, Plane};
 use std::path::Path;
 use std::process::Command;
 
+#[path = "old_files/mod.rs"]
+mod old_files;
+
+/// The old files' sketches whose opened pose is not at the floor: solving on from the
+/// adapter's stop at 1e-15 relative did not converge in its three rounds of 100 steps
+/// (NotConverged), or would move a number by more than the tolerance (MovedTooFar), so the
+/// first pose, made one, stands (N-119, ruling 3). `lever-trim-refused` is one_pose.rs's.
+const KEPT_FIRST_POSE: &[&str] = &[
+    "docs/notes/2026-12-02/by-hand-5/channel-changed.solid item 3 NotConverged",
+    "docs/notes/2026-12-02/by-hand-5/channel-v1.solid item 3 NotConverged",
+    "docs/notes/2026-12-02/by-hand-5/channel.solid item 3 NotConverged",
+    "docs/notes/2026-12-04/by-hand-9/parts/lever-trim-refused.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/arc-lines/coincident-arc-line.solid item 1 MovedTooFar",
+    "docs/notes/2026-12-05/review-t-work/arc-lines/tied-arc-line.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/coarcs/offset-support.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/four-trim-extrude.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/four-trim-main-saved.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/four-trim-main.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/four-trim-replay-saved.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/four-trim-replay.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/lever.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/main-snapshot.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/old-body-window-main-saved.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/old-body-window-main.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/old-body/tangent-extruded.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/old/end-on-circle.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/old/two-arc-chain.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/resized-extrude.solid item 1 NotConverged",
+    "docs/notes/2026-12-05/review-t-work/two-cuts.solid item 1 NotConverged",
+];
+
+/// An old file, opened and saved: every pose number moves by less than 0.000001 mm from what
+/// `main` saved; nothing else differs from `main`'s save; the freedoms and lists are `main`'s;
+/// the pose opened is the pose a solve of it settles to, at the floor; a second open and save
+/// writes the first save's bytes. Returns the largest move; a sketch not at the floor is added
+/// to `kept`.
+fn old_file_round_trips(path: &str, text: &str, kept: &mut Vec<String>) -> Result<f64, String> {
+    use solid_engine::{Curve, SettleOutcome};
+    let record = include_str!("old_files.txt").lines().find(|l| l.split('\t').next() == Some(path))
+        .ok_or("not in old_files.txt")?;
+    let mut fields = record.split('\t').skip(1);
+    let (hash, moved, lists) = (fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap_or(""));
+    let doc = Document::from_json(text)?;
+    let saved = doc.save_snapshot().into_document().to_json();
+    let (masked, pose) = old_files::split(&saved);
+    if format!("{:016x}", old_files::hash(&masked)) != hash {
+        return Err("the save differs from main's other than in its sketches' pose numbers".into());
+    }
+    let mut was = old_files::split(text).1;
+    for entry in moved.split(',').filter(|e| !e.is_empty()) {
+        let (key, value) = entry.split_once('=').unwrap();
+        let k: Vec<&str> = key.split('/').collect();
+        was.insert((k[0].parse().unwrap(), k[1].chars().next().unwrap(), k[2].parse().unwrap(), k[3].parse().unwrap()), value.parse().unwrap());
+    }
+    if pose.keys().ne(was.keys()) { return Err("the save's pose numbers are not main's".into()); }
+    let largest = pose.iter().map(|(k, v)| (v - was[k]).abs()).fold(0., f64::max);
+    if largest >= 1e-6 { return Err(format!("a pose number moved by {largest:e}")); }
+    let now = old_files::lists(&doc);
+    if now != lists { return Err(format!("the lists changed: {now} (main: {lists})")); }
+    for item in doc.items() {
+        if item.is_body() { continue; }
+        let Some(g) = doc.sketch_geometry(item.id) else { continue };
+        // The window's own inspection of the opened pose, with the part's references held.
+        let Some(solved) = doc.sketch_state(item.id) else { continue };
+        let radii: Vec<_> = g.curves.iter().filter_map(|&(id, c)| match c { Curve::Circle { radius, .. } => Some((id, radius)), _ => None }).collect();
+        if g.points.iter().any(|p| !solved.points.contains(p)) || radii.iter().any(|r| !solved.radii.contains(r)) {
+            return Err(format!("item {}: the pose opened is not the pose a solve settles it to", item.id));
+        }
+        if solved.settled != SettleOutcome::Floor(0) { kept.push(format!("{path} item {} {:?}", item.id, solved.settled)); }
+    }
+    let again = Document::from_json(&saved)?.save_snapshot().into_document().to_json();
+    if again != saved { return Err("a second open and save changed the bytes".into()); }
+    Ok(largest)
+}
+
 fn tree(doc: &Document) -> Vec<(ItemId, String, Option<ItemId>)> {
     doc.items().iter().map(|item| (item.id, item.name.clone(), doc.parent_of(item.id))).collect()
 }
@@ -18,7 +93,17 @@ fn every_tracked_part_round_trips() {
     let paths: Vec<_> = list.split_terminator('\0').collect();
     assert!(!paths.is_empty(), "no tracked Solid documents found");
     let mut failures = Vec::new();
+    let (mut product, mut old, mut largest, mut kept) = (0, 0, (0f64, String::new()), Vec::new());
     for path in &paths {
+        if old_files::is_old(path) {
+            old += 1;
+            match old_file_round_trips(path, &std::fs::read_to_string(root.join(path)).unwrap(), &mut kept) {
+                Ok(moved) => if moved > largest.0 { largest = (moved, path.to_string()) },
+                Err(error) => failures.push(format!("{path}: {error}")),
+            }
+            continue;
+        }
+        product += 1;
         let run = || -> Result<(), String> {
             let text = std::fs::read_to_string(root.join(path)).unwrap();
             let doc = Document::from_json(&text)?;
@@ -50,7 +135,10 @@ fn every_tracked_part_round_trips() {
             failures.push(format!("{path}: {error}"));
         }
     }
-    assert!(failures.is_empty(), "Checked {} tracked files:\n{}", paths.len(), failures.join("\n"));
+    println!("{product} product files saved to their own bytes; {old} old files held to main's save, largest move {:e} ({}); {} sketches keep their first pose; {} files failed", largest.0, largest.1, kept.len(), failures.len());
+    for failure in &failures { println!("{failure}"); }
+    assert_eq!(kept, KEPT_FIRST_POSE, "the old files' sketches whose opened pose is not at the floor");
+    assert!(failures.is_empty(), "Checked {} tracked files ({} failed):\n{}", paths.len(), failures.len(), failures.join("\n"));
 }
 
 #[test]
@@ -62,7 +150,12 @@ fn the_channel_keeps_the_first_saved_pose_of_its_row() {
     let geometry = doc.sketch_geometry(3).unwrap();
     assert_eq!(geometry.points[0], (1, [-9.00000007752565, -116.94999999999655]));
     assert_eq!(geometry.inspect(None).unwrap().points, geometry.points);
-    assert_eq!(doc.to_json(), text);
+    // An old file (N-122): opening settles its other sketches by less than the tolerance
+    // (N-119), so the save is the file's own text but for those numbers.
+    let (saved, moved) = old_files::split(&doc.to_json());
+    let (stored, was) = old_files::split(&text);
+    assert_eq!(saved, stored);
+    assert!(moved.iter().all(|(k, v)| (v - was[k]).abs() < 1e-6));
 }
 
 #[test]
