@@ -689,8 +689,25 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // A Chamfer on an edge where the Intersect met its operand has no edge left when the
     // Intersect goes: it fails and passes its body on, so the oracle leaves it out.
     if r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) { skip.insert("dep"); }
+    // N-135: an end whose face can no longer be made says nothing. The Chamfer stood on an edge
+    // whose end was a face of the box a Union put on top; "only" that Union goes, the box with
+    // it, and the edge between the same two faces is still there, the only one: the Chamfer
+    // keeps it and builds. The oracle chamfers that edge, found by the same lasting name.
+    let edge_stays = a == Answer::Only && e == Entry::EdgeEnd && r == Route::UnionTop && p == Position::StoodOn;
+    if edge_stays { skip.remove("dep"); }
     let mut oracle = route(r, &skip);
-    if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
+    if edge_stays {
+        let name = c.id("dep").and_then(|id| c.d.item(id)).and_then(|i| i.pick_names.first().cloned().flatten())
+            .ok_or(format!("{label}: the Chamfer has no lasting name"))?;
+        let top = oracle.top.ok_or(format!("{label}: the oracle has no part"))?;
+        let mesh = build(&oracle.d, top)?;
+        let solid_engine::NamedEdge::Found(edge) = mesh.named_edge(&name, "Chamfer") else {
+            return Err(format!("{label}: the oracle has no edge {}", name.description));
+        };
+        let id = oracle.d.chamfer(top, 0.1, vec![mesh.edge_info[edge].middle]).ok_or(format!("{label}: no Chamfer in the oracle"))?;
+        oracle.d.set_pick_names(id, vec![Some(name)]);
+        oracle.tags.insert("dep", id);
+    } else if !skip.contains("dep") { entry(&mut oracle, e).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     else if e == Entry::Tool { other_box(&mut oracle.d); }
     else if e == Entry::Stock && !skip.contains("hole") { stock_hole(&mut oracle).map_err(|why| format!("{label}: the oracle: {why}"))?; }
     // The oracle finishes the same edge as the document, by its lasting name: a finish on another

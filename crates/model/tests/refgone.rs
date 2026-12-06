@@ -55,22 +55,44 @@ fn built_with(d: &Document) -> (Built, Vec<HistoryBuild>) {
     (Built { failing, volumes, written }, histories)
 }
 
-/// The stored edge references of failing rows that are called gone, split or changed while
-/// an edge between the same two faces stands on the row's input (the diagnosis's middle count).
-fn lost_while_there(d: &Document, b: &Built, histories: &[HistoryBuild]) -> Vec<String> {
+/// The diagnosis's three counts over the stored edge references (two faces) of every row:
+/// found; called gone, split or changed while an edge between the same two faces stands on
+/// the row's input (each listed); rightly gone (no such edge); and those of rows that wait
+/// for a failed row, which are not asked.
+#[derive(Default, Debug)]
+struct Counts { found: usize, middle: Vec<String>, gone: usize, waiting: usize }
+
+fn lost_while_there(d: &Document, b: &Built, histories: &[HistoryBuild], counts: &mut Counts) -> Vec<String> {
     let mut left = vec![];
     for item in d.items().iter().filter(|i| !i.suppressed) {
-        let Some((_, words)) = b.failing.iter().find(|f| f.0 == item.name) else { continue };
+        let Some((_, words)) = b.failing.iter().find(|f| f.0 == item.name) else {
+            counts.found += item.pick_names.iter().flatten().filter(|n| n.faces.len() == 2).count();
+            continue
+        };
+        // The body the row reads: a feature's first input; a sketch's support, or else the
+        // last body built before it in the tree (what a sketch on a plane projects).
+        let order = d.tree_order();
+        let before = order.iter().position(|&i| i == item.id).map_or(&order[..0], |at| &order[..at]);
         let input = histories.iter().find_map(|h| {
             if let Some(m) = h.sketch_supports.get(&item.id) { return Some(m.clone()); }
-            let first = d.inputs_of(item.id).first().map(|i| i.id).or_else(|| d.support_ids(item.id).first().copied())?;
-            h.rows.get(&first)?.mesh.clone()
+            if let Some(first) = d.inputs_of(item.id).first().map(|i| i.id).or_else(|| d.support_ids(item.id).first().copied()) {
+                return h.rows.get(&first)?.mesh.clone();
+            }
+            before.iter().rev().filter(|&&i| d.item(i).is_some_and(|it| it.is_body()))
+                .find_map(|i| h.rows.get(i)?.mesh.clone())
         });
         for name in item.pick_names.iter().flatten().filter(|n| n.faces.len() == 2) {
             let said = ["is gone", "has split", "has changed its ends"].iter()
                 .any(|w| words.contains(&format!("{} {w}", name.description)));
             let there = input.as_ref().is_some_and(|m| m.edge_names.iter().flatten().any(|e| e.faces == name.faces));
-            if said && there { left.push(format!("{}: {words}", item.name)); }
+            let waits = words.contains("waits for") || words.contains("because") || words.contains(" failed, so ");
+            match (said, there) {
+                (true, true) => left.push(format!("{}: {words}", item.name)),
+                (true, false) => counts.gone += 1,
+                (false, _) if waits => counts.waiting += 1,
+                // The row fails for another reason (a kernel refusal, a size): its edge was found.
+                (false, _) => counts.found += 1,
+            }
         }
     }
     left
@@ -359,6 +381,7 @@ fn the_designers_parts_edited_every_everyday_way_build_as_the_table_says() {
     let mut saved = std::collections::HashMap::new();
     let mut not_as_saved = vec![];
     let mut left = vec![];
+    let mut counts = Counts::default();
     for (file, cell, r, same_shape) in cells() {
         let line = match &r {
             Ok(d) => {
@@ -368,16 +391,19 @@ fn the_designers_parts_edited_every_everyday_way_build_as_the_table_says() {
                 if same_shape && !(b.failing.is_empty() && b.written == base.written) {
                     not_as_saved.push(cell.clone());
                 }
-                for l in lost_while_there(d, &b, &histories) { left.push(format!("{cell}: {l}")); }
+                for l in lost_while_there(d, &b, &histories, &mut counts) { left.push(format!("{cell}: {l}")); }
                 b.line(&cell)
             }
             Err(e) => format!("{cell} | not made: {e}"),
         };
         lines.push(line);
     }
+    counts.middle = left.clone();
+    eprintln!("edge references: {} found, {} called lost while an edge between their faces is there, {} rightly gone, {} in rows that wait",
+        counts.found, counts.middle.len(), counts.gone, counts.waiting);
     let now = lines.join("\n");
     if let Ok(path) = std::env::var("REFGONE_TABLE") {
-        std::fs::write(path, format!("{now}\n--- called lost while an edge between the faces is there:\n{}\n", left.join("\n"))).unwrap();
+        std::fs::write(path, format!("{now}\n--- {counts:?}\n--- called lost while an edge between the faces is there:\n{}\n", left.join("\n"))).unwrap();
     }
     let expected: Vec<&str> = TABLE.lines().collect();
     let differ: Vec<_> = lines.iter().zip(&expected).filter(|(a, b)| a.as_str() != **b)
