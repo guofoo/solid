@@ -727,3 +727,27 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Decisions N-121 (Trim's repair leaves v0.34.1) and N-122 are recorded.
 - Places at 17:25, five of five, all Claude: `holes6`; `delete4`; `fillet2`'s
   follow-up; review Z; `exact2`'s follow-up.
+
+## State at 17:27: `delete4` handed back "Yes" and waits for `holes6`; `trim2`'s fifth round started for the next batch
+
+- **`delete4` handed back at 17:25: "Can this be merged: Yes"**, head `1fbebf02`
+  (`delete4-handback.md`, with the architect's reading). The bushing's Fillet goes
+  without a question (48974.71); the plate's "only" and its lost curves (35280,
+  34940.708); the Loft's receipt names its part; 319 cells, "only" withheld in 76.
+  **It does not merge as it stands**: `crates/engine/src/exact.rs` conflicts with
+  `fillet2` on `main`, and it meets `holes6` in `app/src/combine/tree.rs`,
+  `refresh.rs` and `replies.rs`. Its review waits until `holes6` is on `main` and
+  its engineer (`a158272749f52f249`, `.worktrees/v018`) has taken `main` in. It does
+  not hold the tag.
+- **`trim2`, fifth round, started at 17:27** with the fourth round's engineer
+  (`a302d57f0d12bcbd3`, `.worktrees/fixhist`, `trim2-round5-brief.md`): a Trim writes
+  and rewrites only what its cut made; one new end, one tie; the invariant gains the
+  field-for-field comparison and the freedoms; file version 45. The next batch's, not
+  v0.34.1's (N-121).
+- `holes6` is at `2986d65f` with `cpaxis` and `main` merged in, not yet handed back.
+- Places at 17:27, five of five, all Claude: `holes6`; `fillet2`'s follow-up; review Z
+  of `exact2`; `exact2`'s follow-up; `trim2`'s fifth round.
+- Waiting for a place, in order: reviewer R's read of `holes6` (the tag's path:
+  `trim2`'s round gives way if need be); reviewer U's re-read of `fillet2`'s
+  follow-up; `delete4`'s merge of `main` and its review; `edges2`, `finalexact`; the
+  words piece; the STEP read-back test; the engine's followers of `kernel1`.
