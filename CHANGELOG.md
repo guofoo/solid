@@ -521,7 +521,8 @@ designer's lever)
   fails with its reason or is measured again. It is withheld only where the file could not
   hold what is left (a feature without the body it is built on, a repeat without its seed),
   and the bar then says why: "Box 1 cannot go alone: Cut 1 is built on it". In the table of
-  every route, WITHHELD of the cells that answer "only" withhold it, each for that reason.
+  every route, 76 of the 186 built cells withhold it, each for that reason (37 of them "Cut 1
+  is built on it").
 - **A lost curve's repair is named as it is where you are.** A sketch on a plane says "click the
   lost curve, then press Delete to remove it"; a sketch on a face also names Release Reference
   and Replace Reference, which its toolbar has. The Hole whose sketch failed, the sketch's own
