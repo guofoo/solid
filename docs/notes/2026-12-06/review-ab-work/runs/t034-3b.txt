@@ -1,0 +1,7 @@
+t034 MM-on | 77973.774 | Hole 1 (M3 tapped)|Mirror 1|Mirror 2|Cut 3|
+t034 MM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+t034 MM-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3|
+t034 ML-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+t034 LL-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+t034 LM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+t034 CM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|

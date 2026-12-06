@@ -1,0 +1,18 @@
+# branch edges: binary /Users/edwardtan/git/solid-new/.worktrees/audit/target/release/solid (worktree HEAD 1163069b520fb95f5115958c2719ba14beac8243 for the branch build; main-bin-bc746045 for main)
+# binary /Users/edwardtan/git/solid-new/.worktrees/audit/target/release/solid pid 86448 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/files/branch-edges/bracket.solid
+
+## opened
+status sequence: ['Opened bracket.solid']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+
+## Edges (Edit Edges) on Fillet 1
+status sequence: ['Fillet 1: 1 edge. Checking its edges on the exact body; click when the part is drawn exactly', 'Fillet 1: 1 edge. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Escape keeps it as it was']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+-- Chamfer 1 pressed with Edit Edges open: texts: ['bracket.solid - Solid [remote]', 'Selected Chamfer 1. Fillet 1 kept its edges. Edges cancelled', 'Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm', 'Objects', 'Properties', 'Name', 'Size (mm)', 'Size', '1 edge', '100 x 65 x 50 mm, volume 98654 mm3', 'Mass 98.654 g', 'area 26191.597 mm2, centre (0, 20.176, -9.744)', 'Chamfer 1 position in Part 1 (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+text fields: ['#12e text_field ="Chamfer 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#14a text_field ="1" focusable,editable 1154,256 156x22 [focus,set_value,set_text_selection,replace_text]', '#19a text_field ="0" focusable,editable 1154,620 156x22 [focus,set_value,set_text_selection,replace_text]', '#19e text_field ="0" focusable,editable 1154,652 156x22 [focus,set_value,set_text_selection,replace_text]', '#1a2 text_field ="0" focusable,editable 1154,684 156x22 [focus,set_value,set_text_selection,replace_text]', '#1a7 text_field ="0" focusable,editable 1154,764 156x15 [focus,set_value,set_text_selection,replace_text]']
+
+## Chamfer 1 typed 15 with Edit Edges open
+status sequence: ['Size 15 mm', 'Size 15 mm. Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+-- after: texts: ['bracket.solid * - Solid [remote]', 'Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built', 'Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm', 'Objects', 'Properties', 'Name', 'Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Size (mm)', 'Size', '1 edge', '100 x 65 x 50 mm, volume 98704 mm3', 'Mass 98.704 g', 'area 26251.176 mm2, centre (0, 20.171, -9.727)', 'The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Chamfer 1 position in Part 1 (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+# quit

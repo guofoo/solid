@@ -1,0 +1,8 @@
+1e01e088 MM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+1e01e088 RPxy-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+bcf42d04 MM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+bcf42d04 RPxy-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+c84ea8e3 MM-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+c84ea8e3 RPxy-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+b9f1f85e MM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+b9f1f85e RPxy-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|

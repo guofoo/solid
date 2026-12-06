@@ -1,0 +1,33 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/copy/target/release/build/solid/22a474a707a4fcc1/out/solid-22a474a707a4fcc1 (private copy of 1163069b with AD toggles)
+=== NONE Sun Dec  6 04:00:46 PST 2026
+test refresh::tests::orders::a_first_solid_that_cannot_build_in_every_order ... ok
+test refresh::tests::orders::two_failures_one_above_and_one_below_the_bar_in_every_order ... ok
+test refresh::tests::orders::rolled_back_above_a_feature_that_fails_names_it_in_every_order ... ok
+test refresh::tests::orders::the_part_not_rolled_back_names_its_failure_once_in_every_order ... ok
+test refresh::tests::orders::an_input_shown_as_a_part_of_its_own_names_a_failure_under_it_once_in_every_order ... ok
+test refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 930 filtered out; finished in 46.80s
+=== AD_NO_R1 Sun Dec  6 04:01:33 PST 2026
+test refresh::tests::orders::a_first_solid_that_cannot_build_in_every_order ... ok
+test refresh::tests::orders::rolled_back_above_a_feature_that_fails_names_it_in_every_order ... FAILED
+test refresh::tests::orders::two_failures_one_above_and_one_below_the_bar_in_every_order ... FAILED
+test refresh::tests::orders::the_part_not_rolled_back_names_its_failure_once_in_every_order ... ok
+test refresh::tests::orders::an_input_shown_as_a_part_of_its_own_names_a_failure_under_it_once_in_every_order ... ok
+test refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order ... ok
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 930 filtered out; finished in 49.64s
+=== AD_NO_R2 Sun Dec  6 04:02:22 PST 2026
+test refresh::tests::orders::a_first_solid_that_cannot_build_in_every_order ... ok
+test refresh::tests::orders::two_failures_one_above_and_one_below_the_bar_in_every_order ... FAILED
+test refresh::tests::orders::rolled_back_above_a_feature_that_fails_names_it_in_every_order ... FAILED
+test refresh::tests::orders::the_part_not_rolled_back_names_its_failure_once_in_every_order ... FAILED
+test refresh::tests::orders::an_input_shown_as_a_part_of_its_own_names_a_failure_under_it_once_in_every_order ... FAILED
+test refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order ... ok
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 930 filtered out; finished in 39.54s
+=== AD_NO_R3 Sun Dec  6 04:03:02 PST 2026
+test refresh::tests::orders::a_first_solid_that_cannot_build_in_every_order ... FAILED
+test refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order ... FAILED
+test refresh::tests::orders::rolled_back_above_a_feature_that_fails_names_it_in_every_order ... ok
+test refresh::tests::orders::two_failures_one_above_and_one_below_the_bar_in_every_order ... ok
+test refresh::tests::orders::the_part_not_rolled_back_names_its_failure_once_in_every_order ... ok
+test refresh::tests::orders::an_input_shown_as_a_part_of_its_own_names_a_failure_under_it_once_in_every_order ... ok
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 930 filtered out; finished in 28.94s

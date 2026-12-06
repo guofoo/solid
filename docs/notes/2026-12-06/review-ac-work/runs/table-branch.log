@@ -1,0 +1,31 @@
+binary: /Users/edwardtan/git/solid-new/.worktrees/fixhist/target/release/build/solid-model/ca4acee6bde48b23/out/through_ends-ca4acee6bde48b23
+commit: 5cae727f (worktree fixhist), repair in
+Sun Dec  6 03:54:18 PST 2026
+
+running 2 tests
+test the_designers_box_and_the_cylinder_read_their_hand_figures ... ok
+test a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end has been running for over 60 seconds
+test a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 270.12s
+
+      270.54 real       230.21 user         4.88 sys
+           530038784  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               75307  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   1  voluntary context switches
+              628765  involuntary context switches
+       3260070488280  instructions retired
+        738512964449  cycles elapsed
+           356025808  peak memory footprint
+exit 0
+Sun Dec  6 03:58:49 PST 2026

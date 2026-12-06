@@ -1,0 +1,10 @@
+# head fbd91829
+# binary bin-head/solid pid 41275 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2o.solid
+ROWS ['Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Rib 1', 'Sketch 3', 'Hole 1', 'Sketch 4', 'Cut 1', 'Extrude 3', 'Sketch 5', 'Fillet 1', 'Chamfer 1'] VOL 62517.531
+ASK Nothing is deleted yet: answer Delete 6 or Cancel above ['Delete 6', 'Delete Union 1 only', 'Cancel']
+AFTER Removed Union 1 with its tool Extrude 2, Sketch 2 >> Removed Union 1 with its tool Extrude 2, Sketch 2. Rib 1 could not be built: Rib is open at its first end: the line does not reach the part. >> Removed Union 1 with its tool Extrude 2, Sketch 2. Rib 1 and 3 other features failed. Showing Fillet 1
+ROWS ['Part 1', 'Extrude 1', 'Sketch 1', 'Rib 1 (failed)', 'Sketch 3', 'Hole 1 (failed)', 'Sketch 4 (failed)', 'Cut 1', 'Extrude 3', 'Sketch 5', 'Fillet 1', 'Chamfer 1 (failed)'] VOL 56640
+gone from file ['Sketch 2', 'Extrude 2', 'Union 1']
+# binary bin-head/solid pid 41818 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2o-reopen.solid
+REOPEN Opened p2o-reopen.solid. Rib 1 and 3 other features failed. Showing Fillet 1
+ROWS ['Part 1', 'Extrude 1', 'Sketch 1', 'Rib 1 (failed)', 'Sketch 3', 'Hole 1 (failed)', 'Sketch 4 (failed)', 'Cut 1', 'Extrude 3', 'Sketch 5', 'Fillet 1', 'Chamfer 1 (failed)'] VOL 56640

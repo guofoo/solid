@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.1: repairs only (2026-12-03 to 2026-12-05)
+## v0.34.1: repairs only (2026-12-03 to 2026-12-06; in work, not tagged)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
 found in v0.34 (decisions N-099, N-100, N-108; the first list is under v0.34, "Found after
@@ -30,15 +30,6 @@ What missed the cut is listed first under "Known problems".
   by a curve it fitted, and the window now allows for it on every such edge.
 - A large flat plate keeps its three decimals: 34,567.8987 x 30,432.1689 x 0.3211 wrote
   337789540 and now writes 337789535.907, its true volume.
-- A part drawn on the Right plane is measured true. The kernel built a sketch on Right by
-  turning it over as a scale of (-1, 1, -1), and measured what was cut through such a part a
-  little wrong: by-hand session 8's bracket read 96,115.9209 where it holds 96,115.920554
-  (worked step by step; the designer's hand gave .9203), and its STEP file read 96,115.9163.
-  It is now built by a half turn: the window, the part opened from its STEP file and the
-  independent reader all give 96,115.920554, and the window writes 96115.921. The same holds
-  for every kind of solid drawn on Right: a Loft there read its area 0.0003 mm2 short, a
-  hole through a plate drawn there 0.0005 mm3 off once written to STEP. A part saved by
-  v0.34 opens in the same place and saves as the same bytes.
 - A ball or a round part built from triangles is written to the ten mm3 where its facets bear
   that out, not the hundred: two balls of radius 10 read "about 8400" for 8,377.58, and now
   "about 8380".
@@ -553,7 +544,8 @@ What missed the cut is listed first under "Known problems".
 designer's lever)
 
 - A 3 mm fillet at the foot of a round boss standing on the round end of a web, the boss as
-  wide as the end, now builds at every size: a boss of radius 17.125 to 18 was refused ("A 3
+  wide as the end, now builds at every size tried on the designer's lever (not on every
+  part: see "Known problems"): a boss of radius 17.125 to 18 was refused ("A 3
   mm fillet does not fit", from about 17.1 in the designer's document). Radius 17.125 reads
   34153.453 mm3 (34,153.453 by hand), 17.5 34951.484, 18 36032.753. The fillet ends where
   the web's straight side leaves the boss tangent to it; the kernel read the convexity of
@@ -670,11 +662,33 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
 
 **Known problems**
 
+- **Holds the tag (decisions N-125, N-127): with a Hole switched off, a repeat that stands
+  on its repeat cuts an image of another feature of the part.** Found by the reviews of
+  2026-12-05 and 2026-12-06; this release brought it (its own repair of Circular Pattern's
+  axis), and v0.34 builds these parts right, so the tag waits for the repair. With a Hole
+  suppressed, a Mirror or a Circular Pattern of its Mirror or its Pattern, or one Mirror on
+  a reference plane, repeats the feature that was made before that Hole. The fifth by-hand
+  session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1) with Hole 1 suppressed
+  reads "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the extra cut is the floor's
+  5 mm hole mirrored. Until it is repaired, suppress the repeats with the Hole.
+- **Holds the tag (decision N-128): Through All cuts 0.00002 mm past a small part.** On a
+  part whose largest coordinate is 20 mm or less, a cut made Through All leaves its walls
+  ending a hair below the far face: a 40 x 20 x 30 box with a 2 x 22 slot reads 23119.999
+  mm3 for 23120, a cylinder 13257.166 for 13257.167 (the tenth by-hand session). This
+  release brought it (the half turn of "The digits a body can bear") and v0.34 reads these
+  right, so the tag waits for the repair. A Blind cut to the far face reads right.
 - **Found before the tag and not repaired in it** (each leads the next point release):
-  - *A Hole suppressed under a Mirror of a Mirror is still cut by the second Mirror.* The
-    enclosure of the fifth by-hand session (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1):
-    with Hole 1 suppressed the row reads "Mirror 2 (2 of 2 cut)" and the part 78150.489 mm3
-    for 78209.394. Delete the Hole, or suppress the Mirrors too.
+  - *The Edges panel adds up one piece of a rim.* Where the kernel holds a round rim in two
+    pieces (a clamp ring's rim, split by its slit), "Picked: 2 edges, 60.829 mm in all" is
+    said of two rims that are 121.66 mm, and one rim reads 14.706 mm. The Fillet or
+    Chamfer itself takes the whole rim and the volume is right. v0.34 says the same.
+  - *Tangent, the line clicked first, on a line drawn exactly tangent with its end on the
+    circle, is refused as "redundant" when no Tangent holds*; the next clicks are then out
+    of step and can tie two circles. Click the point first, then the line and the circle.
+    v0.34 does the same.
+  - *Rolled back above a feature that then fails, the status may not name the failure*
+    (the tree marks the row): it depends on which of two answers arrives first. This
+    release brought it; its repair is in work.
   - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
     a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
     a point that two relations put at one place is solved and stored as two places a hair
@@ -766,7 +780,11 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   (12.500, 27.272, 4.000), where the selected edge ends"). The side's plane meets the boss
   along two lines a few hundredths of a micrometre apart, or misses it, and the corner's edge
   down the side is not found. The app's sketch leaves 8e-11 mm, which builds today on the
-  designer's lever; kept, ignored, in `kernel_tangent_end.rs` (kernel2).
+  designer's lever; kept, ignored, in `kernel_tangent_end.rs` (kernel2). **A part drawn
+  wholly in the app meets it**: the tenth by-hand session's link (bosses of 50 on a web 6
+  thick, 140 between centres) refuses a 2 mm fillet at the boss's foot ("cannot end at
+  (2.321, -3.000, 24.892), where the selected edge ends") where 2.5 and 3 mm build; the
+  words then offer Use Pick, which is no repair. Use a slightly larger fillet.
 - **The designer's lever with a boss of radius 16.5 reads 32847.968 mm3 for 32,847.973** (5.4e-3
   under; every other size within 6e-4). The same body built by the kernel from its exact
   sizes reads 32847.973; the document's is the one the app's sketch gives. Not changed by

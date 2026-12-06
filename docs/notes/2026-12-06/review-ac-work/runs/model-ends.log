@@ -1,0 +1,126 @@
+binary: cargo test --release -p solid-model (7 files) in /Users/edwardtan/git/solid-new/.worktrees/fixhist
+commit: 5cae727f
+Sun Dec  6 04:28:14 PST 2026
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.90s
+     Running tests/hole_specs.rs (target/release/build/solid-model/18657ae0412c1d59/out/hole_specs-18657ae0412c1d59)
+
+running 4 tests
+test a_countersink_from_a_file_of_v0_30_6_keeps_the_diameter_it_was_made_with ... ok
+test a_through_all_cut_and_an_m3_tapped_hole_keep_their_own_depths_after_a_resize ... ok
+test a_diameter_driven_circle_and_a_screw_hole_round_trip_together ... ok
+test only_special_holes_need_the_new_version_and_a_custom_tapped_hole_keeps_its_thread ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+     Running tests/holes_from_planes.rs (target/release/build/solid-model/36eb2db7eaf80a66/out/holes_from_planes-36eb2db7eaf80a66)
+
+running 19 tests
+test the_closed_form_and_the_numerical_integral_agree ... ok
+test up_to_next_into_a_solid_block_is_refused_with_what_would_work ... ok
+test a_hole_on_a_face_up_to_next_stops_in_the_cavity_under_it ... ok
+test two_points_apart_stay_two_holes_far_from_the_origin_along_each_axis ... ok
+test the_boss_grows_through_the_plane_and_the_hole_still_starts_on_it ... ok
+test two_points_over_walls_of_different_thickness_each_start_on_their_own_face ... ok
+test a_point_in_the_opening_of_a_bore_is_in_the_air_at_every_azimuth ... ok
+test two_points_up_to_next_stop_each_at_their_own_wall ... ok
+test off_the_centre_line_the_oil_hole_enters_and_leaves_at_a_slant ... ok
+test a_plane_below_the_part_drills_from_its_side_and_reverse_direction_from_the_other ... ok
+test a_mirror_of_an_oil_hole_off_the_centre_line_makes_its_twin ... ok
+test a_point_just_inside_a_round_cap_drills_at_every_azimuth_and_just_outside_is_refused ... ok
+test a_counterbore_or_countersink_on_a_round_entry_names_the_face_it_cannot_seat_on ... ok
+test a_point_over_the_edge_of_the_boss_drills_with_half_the_drill_in_the_air ... ok
+test up_to_next_off_the_centre_line_from_below_and_mirrored ... ok
+test an_oil_hole_up_to_next_ends_in_the_bore_and_follows_the_boss_and_the_bore ... ok
+test files_of_versions_30_through_33_open_to_the_same_parts ... ok
+test an_oil_hole_from_a_plane_over_a_round_boss_drills_into_the_bore ... ok
+test up_to_next_does_not_nick_a_spherical_wall_behind_the_first has been running for over 60 seconds
+test up_to_next_does_not_nick_a_spherical_wall_behind_the_first ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.96s
+
+     Running tests/hub_up_to_next.rs (target/release/build/solid-model/e637e000261d2190/out/hub_up_to_next-e637e000261d2190)
+
+running 4 tests
+test the_same_hub_revolved_half_way_takes_the_hole_from_every_side_it_has ... ok
+test a_bore_with_two_keyways_takes_the_hole_from_every_side ... ok
+test the_tapped_hole_up_to_next_builds_from_every_side_of_the_hub ... ok
+test an_extrude_cut_up_to_next_in_place_of_the_hole_cuts_the_same_from_every_side ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.85s
+
+     Running tests/patterns.rs (target/release/build/solid-model/ddfa65af4ee9311e/out/patterns-ddfa65af4ee9311e)
+
+running 30 tests
+test each_pattern_kind_numbers_its_own_names_and_open_keeps_an_older_name ... ok
+test both_pattern_kinds_and_mirror_round_trip_with_their_properties ... ok
+test a_pattern_step_too_small_to_tell_the_copies_apart_is_refused ... ok
+test document_copy_budget_checks_creation_inner_edits_duplicates_and_open ... ok
+test invalid_arguments_and_unchanged_properties_leave_geometry_and_history_alone ... ok
+test opening_each_feature_requires_one_existing_unshared_body ... ok
+test opening_rejects_invalid_pattern_and_mirror_properties ... ok
+test a_rotated_source_stays_put_and_its_copies_move_along_world_x ... ok
+test a_new_body_clears_every_tool_in_a_nested_feature_union ... ok
+test patterns_and_mirrors_can_use_the_last_file_id_only_once ... ok
+test a_literal_version_five_solved_sketch_keeps_its_points_constraints_and_parent ... ok
+test suppression_of_a_boolean_seed_requires_a_reader_that_understands_it ... ok
+test a_quarter_circle_includes_both_ends_and_rotates_the_source ... ok
+test removing_and_duplicating_patterns_and_mirrors_operates_on_the_whole_tree ... ok
+test mirroring_half_an_l_doubles_its_volume_and_can_feed_a_fillet ... ok
+test a_nested_pattern_feeds_a_fillet_and_keeps_new_items_clear_of_its_bounds ... ok
+test suppressing_and_releasing_either_feature_preserves_the_placed_source ... ok
+test switching_a_boolean_repeat_keeps_placement_history_and_all_tools ... ok
+test copies_touching_a_block_keep_it_exact_and_say_when_they_change_nothing ... ok
+test a_hole_copy_over_its_seeds_face_is_on_that_face ... ok
+test mirroring_a_placed_blind_hole_reflects_its_entry_and_its_normal ... ok
+test patterning_a_drilled_hole_removes_four_holes_from_one_plate ... ok
+test a_hole_copy_outside_the_plate_names_its_instance_and_uses_the_copy_budget ... ok
+test a_circular_hole_pattern_turns_the_pick_about_the_offset_axis_of_one_flange ... ok
+test a_cut_copy_that_changes_the_bracket_is_exact_or_says_why_not ... ok
+test changing_the_count_rebuilds_the_row_of_holes_in_the_plate ... ok
+test identical_blind_bore_bottom_rims_refuse_the_same_limiting_fillet ... ok
+test linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reopen ... ok
+test a_cut_copy_that_only_touches_the_bracket_leaves_it_exact_as_it_was ... ok
+test a_bolt_circle_uses_the_offset_axis_and_cuts_six_holes_from_a_flange ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+
+     Running tests/sketch_holes.rs (target/release/build/solid-model/3210098f8ee0fa73/out/sketch_holes-3210098f8ee0fa73)
+
+running 12 tests
+test a_sketch_hole_reopens_with_its_point_and_an_editable_pattern_in_version_31 ... ok
+test neighbours_none_one_forty_and_two_in_one_place ... ok
+test a_hole_on_a_face_takes_its_positions_from_a_new_sketch_and_undo_puts_it_back ... ok
+test a_point_on_the_centre_of_a_boss_rim_is_a_concentric_hole_that_follows_the_boss ... ok
+test a_mixed_mirror_drills_the_reflected_point_and_moves_it_with_its_seed ... ok
+test a_named_hole_face_stays_on_its_point_and_is_gone_with_it ... ok
+test neighbours_at_the_edge_of_the_face ... ok
+test rolled_back_mirrored_undone_and_deleted ... ok
+test a_sketch_on_a_plane_drills_to_the_part_wherever_the_plane_lies ... ok
+test the_top_of_a_plate_drilled_at_sketch_points_can_carry_a_new_sketch ... ok
+test a_point_ring_drills_six_then_eight_holes_and_keeps_its_existing_point_ids ... ok
+test four_points_dimensioned_to_the_edges_make_one_counterbored_hole_feature ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.51s
+
+     Running tests/up_to_next.rs (target/release/build/solid-model/ec5e1cc89a83f0ed/out/up_to_next-ec5e1cc89a83f0ed)
+
+running 15 tests
+test a_boss_aimed_at_the_round_side_names_it_and_asks_for_a_flat_face ... ok
+test one_outline_can_clear_its_wall_exactly_as_another_reaches_the_next_face ... ok
+test separate_outlines_clear_different_thicknesses_and_an_overhanging_outline_only_cuts_material ... ok
+test an_up_to_next_cut_inserted_at_the_rollback_position_survives_roll_forward ... ok
+test a_round_tool_excludes_its_box_corners_and_detects_a_post_just_inside_its_circle ... ok
+test a_tilted_round_end_cannot_hide_a_second_wall_between_its_rim_chords ... ok
+test a_round_backing_that_the_tool_just_grazes_cannot_be_cut_as_a_second_wall ... ok
+test a_cutter_inside_a_round_opening_does_not_hit_the_facets_of_its_rim ... ok
+test a_perpendicular_drill_follows_the_bore_on_or_off_axis_from_air_or_inside_material ... ok
+test a_clear_conical_bore_has_a_stopping_gap_at_the_seam_and_the_exposed_generator ... ok
+test the_raised_pillow_block_and_larger_bore_accept_the_same_oil_hole_from_a_higher_plane ... ok
+test a_second_cone_torus_or_spline_wall_is_protected_with_one_or_two_outlines has been running for over 60 seconds
+test a_tool_grazing_a_spherical_second_wall_never_nicks_it has been running for over 60 seconds
+test the_back_wall_cut_clears_the_wall_with_the_chamfer_before_it_or_after_it has been running for over 60 seconds
+test the_oil_hole_leaves_the_first_wall_into_the_bore has been running for over 60 seconds
+test the_oil_hole_leaves_the_first_wall_into_the_bore ... ok
+test a_second_cone_torus_or_spline_wall_is_protected_with_one_or_two_outlines ... ok
+test the_back_wall_cut_clears_the_wall_with_the_chamfer_before_it_or_after_it ... ok
+STOPPED by the reviewer at Sun Dec  6 04:39:45 PST 2026: time

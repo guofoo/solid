@@ -1,0 +1,33 @@
+# main rolled: binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid (worktree HEAD 1163069b520fb95f5115958c2719ba14beac8243 for the branch build; main-bin-bc746045 for main)
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid pid 19052 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/files/main-rolled/bracket.solid
+
+## opened
+status sequence: ['Opened bracket.solid']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+
+## rolled back at Cut 1
+status sequence: ['Rolled back to before Cut 1. Roll Forward shows the whole part']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 4 (rolled back)', 'Fillet 1 (rolled back)']
+text fields: ['#12e text_field ="Chamfer 1" focusable,editable 1154,174 156x22 [focus,set_value,set_text_selection,replace_text]', '#14a text_field ="1" focusable,editable 1154,256 156x22 [focus,set_value,set_text_selection,replace_text]', '#19a text_field ="0" focusable,editable 1154,620 156x22 [focus,set_value,set_text_selection,replace_text]', '#19e text_field ="0" focusable,editable 1154,652 156x22 [focus,set_value,set_text_selection,replace_text]', '#1a2 text_field ="0" focusable,editable 1154,684 156x22 [focus,set_value,set_text_selection,replace_text]', '#1a7 text_field ="0" focusable,offscreen,editable [focus,set_value,set_text_selection,replace_text]']
+
+## Chamfer 1 typed 15 (rolled back)
+status sequence: ['Size 15 mm', 'Size 15 mm. Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 4 (rolled back)', 'Fillet 1 (rolled back)']
+
+## selected Chamfer 1 (failed)
+status sequence: ['Selected Chamfer 1. The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1 (rolled back)', 'Extrude 3 (rolled back)', 'Sketch 4 (rolled back)', 'Fillet 1 (rolled back)']
+-- properties: texts: ['bracket.solid * - Solid [remote]', 'Rolled back to before Cut 1. Roll forward before exporting', 'Selected Chamfer 1. The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.', 'Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm', 'Objects', 'Properties', 'Name', 'Size (mm)', 'Size', '1 edge', '100 x 65 x 50 mm, volume 98704 mm3', 'Mass 98.704 g', 'area 26251.176 mm2, centre (0, 20.171, -9.727)', 'The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm.', 'Chamfer 1 position in Part 1 (mm)', 'X', 'Y', 'Z', 'Rotation (degrees)', 'X', 'Y', 'Z', 'Density (g/cm³)', 'Colour']
+
+## Roll Forward
+status sequence: ['Rolled forward to the whole part', 'Chamfer 1 failed. The features after it are being checked', 'Chamfer 1 failed and is left out. Every other feature of Part 1 is built']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+
+## Undo
+status sequence: ['Undo edit to Chamfer 1. Selected Fillet 1', 'Undo edit to Chamfer 1. Selected Fillet 1. Hole 1: 4 of 4 holes cut']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+
+## Undo again
+status sequence: ['Nothing to undo']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1']
+# quit

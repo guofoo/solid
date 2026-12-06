@@ -1,0 +1,5 @@
+# head fbd91829
+# binary bin-head/solid pid 139 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2p-Escape.solid
+[Escape] Plane: Plane: click a flat face, Shift-click two parallel faces for a plane m | shift-click: Picked: the top of Cutter. Shift-click a parallel face for a plane midway between them, or press Return for a plane on t | cancel buttons ['Cancel Plane'] | after: Plane cancelled | Delete: Select something to delete [] | gone from file: []
+# binary bin-head/solid pid 2489 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2p-Cancel.solid
+[Cancel] Plane: Plane: click a flat face, Shift-click two parallel faces for a plane m | shift-click: Picked: the top of Cutter. Shift-click a parallel face for a plane midway between them, or press Return for a plane on t | cancel buttons ['Cancel Plane'] | after: Plane cancelled | Delete: Select something to delete [] | gone from file: []

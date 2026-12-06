@@ -1,0 +1,11 @@
+h2 allsup | 78209.394 | Hole 1 (suppressed)|Mirror 1 (suppressed)|Mirror 2 (suppressed)|Cut 3|
+h2 D6-allsup | 78183.476 | Hole 1 (suppressed)|Mirror 1 (suppressed)|Mirror 2 (suppressed)|Cut 3|
+h2 D6-seedsup | 78098.653 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (2 of 2 cut)|Cut 3|
+h2 Y-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (suppressed)|Cut 3|
+h2 Y-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (suppressed)|Cut 3|
+h2 F70n-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (suppressed)|Cut 3|
+h2 F70n-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (suppressed)|Cut 3|
+h2 F70p-on | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (1 of 2 cut)|Mirror 2 (suppressed)|Cut 3|
+h2 F70p-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (suppressed)|Cut 3|
+h2 Rplane-on |  | 
+h2 Rplane-seedsup |  | 

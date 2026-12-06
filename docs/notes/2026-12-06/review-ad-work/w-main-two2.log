@@ -1,0 +1,7 @@
+# main two2: binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid (worktree HEAD 1163069b520fb95f5115958c2719ba14beac8243 for the branch build; main-bin-bc746045 for main)
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid pid 8969 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/files/main-two2/bracket.solid
+
+## opened
+status sequence: ['Opened bracket.solid', 'Opened bracket.solid. Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Opened bracket.solid. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Chamfer 2 failed and is left out. Every other feature of Part 2 is built']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1', 'Part 2', 'Extrude 4', 'Sketch 5', 'Union 2', 'Extrude 5']
+# quit

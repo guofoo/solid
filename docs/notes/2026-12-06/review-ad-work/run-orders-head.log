@@ -1,0 +1,14 @@
+binary: /Users/edwardtan/git/solid-new/.worktrees/audit/target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c commit: 1163069b520fb95f5115958c2719ba14beac8243
+Sun Dec  6 03:56:36 PST 2026
+
+running 6 tests
+test refresh::tests::orders::a_first_solid_that_cannot_build_in_every_order ... ok
+test refresh::tests::orders::rolled_back_above_a_feature_that_fails_names_it_in_every_order ... ok
+test refresh::tests::orders::two_failures_one_above_and_one_below_the_bar_in_every_order ... ok
+test refresh::tests::orders::the_part_not_rolled_back_names_its_failure_once_in_every_order ... ok
+test refresh::tests::orders::an_input_shown_as_a_part_of_its_own_names_a_failure_under_it_once_in_every_order ... ok
+test refresh::tests::orders::the_status_counts_the_waiting_rows_in_every_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 928 filtered out; finished in 33.99s
+
+Sun Dec  6 03:57:11 PST 2026

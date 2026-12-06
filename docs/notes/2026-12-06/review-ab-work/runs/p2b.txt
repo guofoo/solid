@@ -1,0 +1,1 @@
+[plane-escape] Plane: Plane: click a flat face, Shift-click two parallel faces for | shift-click: Nothing selected. Plane cancelled | Escape: Nothing selected | Delete: Select something to delete [] | rows gone from the file: []

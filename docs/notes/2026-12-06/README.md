@@ -1,0 +1,187 @@
+# Notes of 2026-12-06
+
+The day before: `../2026-12-05/README.md` (its last state is 22:33; the briefs of review AB
+and by-hand 10, the integration and the release check's output are in that folder).
+
+## State at 01:07: the candidate passed its release check and is `main`; the tag waits for two reads; the next point release has started
+
+- **The release check** of `bc746045` (N-123) ran alone 23:26 to 01:01: fail=0 (34 demos,
+  2311 tests, 4 extra runs, 794 with the solver comparison, 39 volumes):
+  `../2026-12-05/release-check-v0.34.1-cut.txt`. `main` was fast-forwarded to it, then:
+  `92ac5f55` (notes), `fbd91829` (the changelog in the order of the cut), `e8ed997d`
+  (the two briefs filled in). The checked build is frozen at
+  `/private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/`.
+- **Between `main` and the tag `v0.34.1`:** review AB of the whole (a fresh Claude
+  reviewer, worktree `.worktrees/v016` at `fbd91829`, due 02:45, report
+  `S/reviewAB/review-ab-final-tree.md`; it also answers N-125: does v0.34 have the
+  suppressed Hole under a Mirror of a Mirror) and by-hand session 10 (a fresh Claude
+  designer, the frozen build, `S/tester10`, reading `.worktrees/v017` detached at
+  `fbd91829`, due 03:00). Then: the changelog's results paragraph and the eighth grade,
+  the README's status line, the ROADMAP's rows, the annotated tag.
+- **The next point release (N-126), five places in use with the two reads:**
+  - `seedoff` (fresh Claude engineer, `.worktrees/tester`, branch `seedoff` at
+    `e8ed997d`): `seedoff-brief.md`.
+  - `exact2a` (the engineer of `exact2`, `.worktrees/v015`): the first head `be062280`
+    merged with `main`, then its runs; `exact2-filter-answers.md` has why the filter is
+    held. Reviewer Z (`.worktrees/reviewB`) reads it when it is handed back and a place
+    is free.
+  - `step2` (`.worktrees/reviewA`): second round per `../2026-12-05/step2-round2-brief.md`,
+    then a merge of `main` and its runs; then the architect's N-085 reading.
+- **Waiting for a place:** the cause of the load-sensitive tests in
+  `app/src/refresh/tests.rs` (N-125); `solid --help` prints the usage and exits; the
+  words piece; `finalexact`; `edges2`; the import closure check (step2's ruling E).
+- **Open with the owner, none blocking:** the npm cache folder left by the `patch` slip;
+  whether a release check may share the machine; the architect's readings N-107 and
+  N-109 to N-126; `measure` shelved; whether `docs/notes/` should be ignored by git;
+  whether the tag `v0.34` stays.
+
+## State at 01:52: review AB holds the tag (N-127); `seedoff` is the one thing in the way
+
+- **Review AB, first hour (01:03 to 01:49): HELD.** `review-ab-final-tree.md`, with its 51
+  parts of part 3b and its probes in `review-ab-work/`. The suppressed-seed wrong part is
+  new since v0.34 (built from the tag: right in 13 of 13), brought by `cpaxis`
+  (`c84ea8e3`, the `Solid::Placed` arm of `Repeat::feature`). Everything else it ran held:
+  review N's five parts and review R's chain at their hand figures, 21 files round-tripped,
+  Trim's receipts, Delete on counted Hole rows, four exits of Circular Pattern.
+- **Its three rule breaks, told to the owner:** three runs on a stale build (re-run on the
+  candidate; only the re-runs are reported); one Save pressed on an Untitled document
+  ("Save cancelled", nothing written that it can find); twice a stuck probe ended with
+  TaskStop, which ended the hidden app it had started without `quit`. The rules were
+  restated to it with a check for each.
+- **AB's second hour** (resumed at about 01:55, due 03:00): the parts it did not run (most
+  of part 2, part 4, the rest of part 1), appended to its report under "Second hour".
+- **`seedoff`** (`seedoff-brief.md`, `seedoff-cause-and-ruling.md`): told at about 01:53
+  that it holds the tag, with AB's bisect, cases and files, and the ruling that both sides
+  of the seam say it (N-127).
+- **Unchanged:** by-hand 10 (due 03:00), `exact2a` (merging `main`, then its runs),
+  `step2` (second round). Waiting for a place: `refreshflake-brief.md`; reviewer Z for
+  `exact2a`.
+- **The changelog** says "in work, not tagged" again, names the holder in true words, and
+  has the Right-plane bullet once.
+
+## State at 01:55: by-hand 10 is in (19, 20, 13); its two wrong numbers are being checked against v0.34
+
+- **By-hand session 10** (01:03 to 01:51, on the candidate's frozen build):
+  `by-hand-10/by-hand-10.md` with 22 parts and 50 pictures. Three parts finished, about
+  40 volumes at their hand figures, every unedited save the same bytes, Undo and Redo
+  always whole, crash recovery works, every Delete bar counted right. No loss of work.
+  Marks 19/25, 20/25, 13/20 (session 9: 21, 21, 14). Its worst: a redrawn sketch line, or
+  "Delete Union 1 only", fails later sketches with "... edge is gone" while the edge is
+  on screen; a 2 mm boss fillet refused on a part drawn wholly in the app (the changelog's
+  "every size" was narrowed and the case added to the known problem); Circular Pattern
+  refuses a round face that a later feature split; a Tangent refused as redundant that is
+  not; the Edges panel's length (60.829 for 121.66); Through All writes 23119.999 for 23120.
+  It could not write `report.md` and its STEP export from the command line was refused by
+  the session's permission check twice; it did not work round either, so no STEP figures.
+- **Triage** (`triage-10-brief.md`, a fresh Claude engineer, read-only, `.worktrees/v017`,
+  due about 75 minutes after 01:55): for the Through All digit, the Edges length and the
+  false "redundant", whether v0.34 (built from the tag) has each, the first build that
+  does, and the cause. N-125 then says whether either number holds the tag beside
+  `seedoff`.
+- **Five places:** AB's second hour, `seedoff`, `exact2a`, `step2`, the triage.
+  `exact2a`'s engineer was asked to try the session's `link-r2-fails.solid` on its head.
+
+## State at 02:02: AB's second hour found nothing more that holds; `refreshflake` started
+
+- **Review AB, second hour (01:51 to 02:01):** appended to `review-ab-final-tree.md`;
+  parts, probes and logs in `review-ab-work/`. The loss-of-work replays held (a tool
+  body's face then Delete; Plane with a face picked, left two ways; Revolve and Revolve
+  Cut left three ways each; Edges open with another row pressed; "Delete Union 1 only" at
+  its hand figure 56640; a size typed during a rebuild). Two new parts at their hand
+  figures (72026.542, 75523.887, 55995.752), each out to STEP and back at the same volume.
+  Small: a Trim receipt that says a pair of lines twice; one left-out copy given two true
+  reasons on two rebuilds; Undo of a sketch edit gives back the sketch but not the file's
+  id counters (v0.34 the same). Not run: the lever as a new part; a recent file while a
+  tool waits; Use Pick; the plate's repair after "only"; one file with everything new.
+- **So the tag waits for `seedoff`**, and for the triage's answer on by-hand 10's two
+  numbers. AB replays its 37 cases on `seedoff` when it is handed back.
+- **`refreshflake`** (fresh Claude engineer, `.worktrees/v018`, branch `refreshflake` at
+  `41359b2f`): `refreshflake-brief.md`.
+- **Five places:** `seedoff`, `exact2a`, `step2`, the triage, `refreshflake`.
+
+## State at 02:21: two repairs hold the tag (`seedoff`, `through1`); the red test's cause is the program's (N-128)
+
+- **Triage of by-hand 10's numbers** (`triage-10.md`, probes in `triage-10-work/`):
+  Through All's wrong body is this release's own (`digits3`): it holds the tag. The Edges
+  length and the false "redundant" Tangent are in v0.34: listed in the changelog.
+- **`through1`** (`through1-brief.md`): the triage's engineer, resumed as the repair's
+  engineer, `.worktrees/v017`, branch `through1` at `bb8a5145`.
+- **`seedoff`**: the engine could not tell its own seed's feature; ruled that the model
+  hands the chain's seed id down beside the owner and the engine repeats under a placement
+  only that seed's feature, with a test of each side holding the fault alone.
+- **`refreshflake`** (`refreshflake-cause.md`): the first test fails by the order of two
+  answers, and the line is `delete4`'s. Repair ruled under an all-orders invariant; joins
+  v0.34.1 if Clean in time.
+- **Five places:** `seedoff`, `through1`, `refreshflake`, `exact2a`, `step2`. Reviewer AB
+  replays `seedoff` when it is handed back; a reviewer for `through1` and `refreshflake`
+  is to be named then; reviewer Z waits for `exact2a`.
+
+## State at 03:52: `through1`, `refreshflake` and `step2` handed back; two reviews running
+
+- **`through1`** handed back "Yes" at `5cae727f` (`through1-handback.md`; the engine
+  change and the kept kernel case read by me): in review AC (`review-ac-brief.md`, a
+  fresh Claude reviewer, `.worktrees/fixhist` detached at the head, report
+  `S/reviewAC/review-ac-through1.md`).
+- **`refreshflake`** handed back "Yes, after review" at `1163069b`
+  (`refreshflake-handback.md`; the product side read by me): in review AD
+  (`review-ad-brief.md`, a fresh Claude reviewer, `.worktrees/audit` detached at the
+  head, report `S/reviewAD/review-ad-refreshflake.md`).
+- **`step2`**, second round, handed back at `c0f91bf0` (`step2-handback-2.md`): the
+  kernel change read by me, the departure from ruling A accepted, the kernel's own tests
+  2589 passed with the same names as `main`'s. Waits for a reviewer's place (v0.34.2)
+  and the volumes table on the merged tree.
+- **Still at work:** `seedoff` (head `d87e5bde` at 03:21, on its closing runs),
+  `exact2a` (head `798c311f`, on its runs). Reviewer AB replays `seedoff` when it is
+  handed back.
+- **Places:** `seedoff`, `exact2a`, review AC, review AD: four; the fifth is kept for
+  `seedoff`'s review.
+
+## State at 04:00: all four branches handed back; four reviews running; N-129
+
+- **`seedoff`** handed back "Yes" at `d87e5bde` (`seedoff-handback.md`, with my reading
+  of its product side): reviewer AB (who found the fault, wrote none of the repair)
+  replays its 37 cases on it in `.worktrees/v016`; report
+  `S/reviewAB/review-ab-seedoff.md`. Also asked: the middle case at v0.34, the candidate
+  and the branch (a change of what an old file builds, for the changelog), and the route
+  of a seed that fails.
+- **`step2`** in review AE (`review-ae-brief.md`, a fresh Claude reviewer,
+  `.worktrees/v019` detached at `c0f91bf0`, report `S/reviewAE/review-ae-step2.md`).
+- **`through1`** in review AC, **`refreshflake`** in review AD (as above).
+- **`exact2a`**: its engineer is still on its runs (head `798c311f`).
+- **N-129** recorded: the STEP seam's rule for an edge used once (my ruling A corrected);
+  one repeat rule with no exception by depth or route; v0.34.1 unchanged.
+- **Trial merges in memory:** one conflict among all the waiting branches, two `mod`
+  lines in `app/src/refresh/tests.rs` (`seedoff` with `refreshflake`): both kept.
+- **Places:** five in use (reviews AB, AC, AD, AE; `exact2a`). Nothing new starts.
+- **Next, in order:** AC and AB clean → merge `through1` and `seedoff` (and
+  `refreshflake` if AD is clean by then) → the merged-tree check (`S/run/merge-check.sh`:
+  the whole suite, every demo; `tools/gate/volumes.sh`, 41 lines) → the release check
+  alone (`S/run/gate5.sh`, the other workers paused) → changelog, README, ROADMAP, the
+  eighth grade, the tag `v0.34.1`.
+
+## State at 04:09: `exact2a` handed back; five reviews running
+
+- **`exact2a`** handed back "Yes" at `798c311f` (`exact2a-handback.md`, with my reading:
+  a program change after the merge that settles an edit twice, a loosened expectation of
+  one of `trim2`'s tests, the link's R2 fillet 0.007 mm3 from its hand figure): reviewer
+  Z's second part (`review-z2-brief.md`, `.worktrees/reviewB` detached at the head,
+  report `S/reviewZ/review-z2-exact2a.md`). For v0.34.2.
+- **Places:** five, all reviews: AB (`seedoff`), AC (`through1`), AD (`refreshflake`),
+  AE (`step2`), Z (`exact2a`). No engineer is at work; nothing new starts (N-101).
+
+## State at 04:49: two reviews back (AC, AD); N-130
+
+- **`through1`**: review AC clean (`review-ac-through1.md`), but `opens_as_main` is red
+  on `5cae727f` (found by me: two fixtures under a folder `trim2`'s record covers). Back
+  with its engineer since 04:44 for one short round; then reviewer AC reads the delta.
+- **`refreshflake`**: review AD (`review-ad-refreshflake.md`): the repairs hold; a
+  two-part fault that `main` has. Merges as it is with the tag (N-130). Its follow-up
+  `refreshflake2` (`refreshflake2-brief.md`, `.worktrees/v018`, the same engineer) is
+  for v0.34.2.
+- **Still out:** review AB (`seedoff`), review AE (`step2`), review Z2 (`exact2a`).
+- **Places:** five (AB, AE, Z; the engineers of `through1` and `refreshflake2`).
+- **AGENTS.md** says now what "the tests of what it touched" means (N-130).
+- **Plan for the merge:** when AB is clean and `through1`'s delta is read: merge
+  `refreshflake`, `seedoff`, `through1` (the one conflict: two `mod` lines, both kept),
+  the changelog's entries for the two that have none, one merged-tree check. If
+  `through1` is not back by about 06:15, the check starts on the other two.

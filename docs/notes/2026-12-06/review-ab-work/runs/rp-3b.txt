@@ -1,0 +1,11 @@
+h3 RP-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+h3 RP-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1 (1 of 2 cut)|Cut 3|
+h3 RPxy-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+h3 RPxy-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1 (2 of 2 cut)|Cut 3|
+t034b RP-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+t034b RP-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+t034b RPxy-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+t034b RPxy-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+h3 RPxy-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3|
+t034b RPxy-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3|
+t034b MM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3|
