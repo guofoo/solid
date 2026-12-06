@@ -21,12 +21,15 @@ engineer who did not write it before it merged (decision N-101).
   freedom. It now reads "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1
   coincident with the origin", fully constrained, with nothing added by hand. A clicked
   segment's rule is unchanged (within 2 degrees).
-- The cue: while a Line or Path segment is in reach of an axis its preview is drawn along the
-  axis and the status says so ("Segment 18 mm, horizontal, 2 corners"); out of reach the preview
-  follows the pointer and the status gives the angle ("Segment 18.439 mm at 12.529 degrees, 2
-  corners"), as a typed length and angle would read. Alt, held over the sketch or on the Return
-  of a typed length, draws where the pointer shows with no direction, and the status gives the
-  angle.
+- The cue says what the next act would make (N-140). With the Size field empty the next act is a
+  click: within 2 degrees of an axis the preview is drawn along it and the status says so
+  ("Segment 18 mm, horizontal, 2 corners"); outside, the preview goes through the pointer and the
+  status gives the angle ("Segment 18.028 mm at 3.18 degrees, 2 corners"), and the click lands
+  there with no relation, so a slope of 2 mm in 50 is drawn by two clicks. With a length typed
+  in the field the next act is Return, and the preview and the status follow the typed reach.
+  One function decides the cue and the segment for each act. Near the start, within the reach of
+  both axes, only the 2 degrees count. Alt draws where the pointer shows with no direction, and
+  the status gives the angle.
 - A direction a chain would get by itself is added only if the sketch has one freedom fewer
   with it, asked of the sketch on a copy before the chain is added (one solve with none of the
   chain's directions and one more for each). So the closing side of a square chain whose other
@@ -51,14 +54,13 @@ engineer who did not write it before it merged (decision N-101).
 - Known problems: a click in a relation tool on a line under a label or on an axis did not
   fail on this build in any place tried (it picks what Select picks); the designer's silent
   clicks were not made again. "The relation is redundant" for Horizontal on the 25 mm step
-  is true: the closing side, the last vertical and its length already hold it. In a Line's
-  segment between the snap's reach and 2 degrees, a click (not a typed length) ends where it
-  is clicked with no relation, although the preview and the status showed the axis. A
-  Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes, but its
-  receipt does not count the sizes. Vertical on a free horizontal line lying on the sketch's
+  is true: the closing side, the last vertical and its length already hold it. Vertical on a free horizontal line lying on the sketch's
   horizontal axis is refused ("Line 1 needs two different endpoints"), and Horizontal on one
   on the vertical axis; the solver's. The trial runs on the window's thread: k + 1 solves of
-  the sketch for a chain with k directions.
+  the sketch for a chain with k directions (9 for the designer's profile, about 0.5 ms; 41 for
+  a chain of 40 segments, about 35 ms of CPU).
+- Known: a Rectangle or Centre Rectangle typed as "60 40" holds its square and its two sizes,
+  but its receipt does not count the sizes.
 
 **A STEP file Solid writes reads back, and the export's words when a part is left out** (step2)
 
