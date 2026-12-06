@@ -84,6 +84,21 @@ and `refgone-handback.md` (what the engineer says was done and lists as left).
    now find one edge; Delete's bar ("Delete Union 1 only") on the repaired link and Undo
    of it; an edge of an imported STEP body (no feature made its faces: what do its ends
    say?).
+9a. **The two additions to the rule (decisions N-142 and N-143; read both).**
+    *A rim that became whole:* a closed candidate between a plane and a cylinder, a cone
+    or a sphere is taken whatever the stored ends say. Hunt the other loop: a torus on a
+    plane; a cross hole through a round shaft with a keyway cutting one rim; a boss with
+    an elliptical or a spline outline; a cone's rim. Each as a real document: is a
+    closed candidate ever taken that is not the curve the piece lay on?
+    *A pick found by where it was clicked:* among several candidates the ends leave
+    standing, the one on which the stored click lies. Hunt the stale click: the part
+    made longer, mirrored, moved; the cut between two pieces moved past the click (the
+    engineer lists this as the case the rule leaves: confirm it is the only one, and
+    that the changelog says it in words a designer can match); a click at the junction;
+    a file whose picks store no point. And that the click is never asked for a
+    reference that is found today (the engineer counts the calls: check the count).
+    *Delete's bar:* the cells where the bar and the build differ, in both directions,
+    counted by you.
 10. **Runs** (one at a time, in the foreground of your own turn, each written whole to a
     log with the commit at its top; the machine is shared with four other workers): the
     new table; the model's `opens_as_main` and `sketch_file_roundtrip`; the engine's
