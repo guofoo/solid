@@ -99,6 +99,12 @@ impl State {
         }
         let failed_items: Vec<_> = history.failed_items(&self.doc).collect();
         let part = self.doc.item(root)?;
+        // A body built as a part of its own, for a part whose own root is not built in this
+        // round (rolled back, its stock is the body shown), speaks for the part: nothing else
+        // will (refreshflake: a Chamfer above the bar that failed was named only when the nested
+        // worker's answer happened to come before this history).
+        let part_root = super::combine::root_of(&self.doc, root).map(|r| r.id).filter(|&r| r != root);
+        let speaks_for_part = part_root.is_some_and(|r| !self.root_builds.submitted.iter().flatten().any(|(id, _)| *id == r));
         let failed = match failed_items.as_slice() {
             [] => String::new(),
             [one] if matches!(one.kind, solid_model::Kind::Hole { .. })
@@ -130,17 +136,21 @@ impl State {
         } else {
             // Say what was left out and what was built (N-090): the part's own heading,
             // since the last row's name reads as one feature.
-            let heading = self.doc.part_name(root).unwrap_or_else(|| part.name.clone());
+            let heading = match self.rollback.and_then(|anchor| self.doc.item(anchor)).filter(|_| part_root.is_some()) {
+                Some(anchor) => format!("before {}", anchor.name),
+                None => format!("of {}", self.doc.part_name(root).unwrap_or_else(|| part.name.clone())),
+            };
             Some(format!(
-                "{failed} and {} left out. Every other feature of {heading} is built",
+                "{failed} and {} left out. Every other feature {heading} is built",
                 if failed_items.len() == 1 { "is" } else { "are" }
             ))
         };
         self.history.parts.insert(root, history);
         // A row's input built as a part of its own, to show it or to repair the row, says nothing:
         // its failures are the part's, already said, and the selected row says why it failed
-        // (delete4, ruling 3: selecting Hole 1 said why Rib 1 failed).
-        if self.doc.parent_of(root).is_some() { return None; }
+        // (delete4, ruling 3: selecting Hole 1 said why Rib 1 failed). When the part's own root
+        // is not in this round, this history is the one to say it (above).
+        if part_root.is_some() && !speaks_for_part { return None; }
         if waits {
             // The count is the tree's, in every part, now (review I3, finding 11); a later
             // answer that changes it changes the status too (`wait_summary_now`).
@@ -148,6 +158,23 @@ impl State {
             return self.wait_summary_now();
         }
         summary
+    }
+
+    /// Whether an installed history is the final word on this row: the row is one of its rows,
+    /// or it stands below the history's root. A raw nested answer for such a row, taken after
+    /// the history, neither fails it nor says anything (refreshflake: in one order of answers a
+    /// sketch the history built was said to fail).
+    pub(super) fn history_covers(&self, id: ItemId) -> bool {
+        self.history.parts.iter().any(|(&root, part)| part.rows.contains_key(&id) || part.sketch_supports.contains_key(&id) || {
+            let mut tree = vec![root];
+            let mut seen = std::collections::HashSet::new();
+            let mut found = false;
+            while let Some(next) = tree.pop() {
+                if next == id { found = true; break; }
+                if seen.insert(next) { tree.extend(self.doc.inputs_of(next).into_iter().map(|i| i.id)); }
+            }
+            found
+        })
     }
 
     /// The status of a part that did not build: what failed, and how many rows of the tree
@@ -161,6 +188,23 @@ impl State {
         };
         self.wait_summary.as_mut().unwrap().shown = text.clone();
         Some(text)
+    }
+}
+
+impl State {
+    /// A part that did not build is summed up once in a batch of answers, with the tree's count
+    /// after the whole batch (refreshflake: when its history came before a nested answer that
+    /// adds a waiting row, the status said "Extrude 1 failed. 11 features wait for it. Extrude 1
+    /// failed. 12 features wait for it").
+    pub(super) fn one_wait_summary(&mut self, failures: &mut Vec<String>) {
+        let Some(summary) = self.wait_summary.as_ref() else { return };
+        let prefix = format!("{}. ", summary.failed);
+        let is_summary = |f: &String| f.starts_with(&prefix) && (f.ends_with(" features wait for it") || f.ends_with(" feature waits for it"));
+        let Some(first) = failures.iter().position(is_summary) else { return };
+        let Some(now) = self.wait_summary_now() else { return };
+        failures[first] = now;
+        let mut index = 0;
+        failures.retain(|f| { index += 1; index - 1 == first || !is_summary(f) });
     }
 }
 
