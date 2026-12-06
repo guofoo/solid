@@ -96,6 +96,9 @@ const OP_FLUSH: &str = "intersect::surface_intersector::p2::SurfaceIntersector::
 const POST_FIT_POINTS: usize = 12;
 /// Not upstream (step3): how many times a span off the tolerance after the fit is halved.
 const POST_FIT_SPLITS: usize = 8;
+/// Not upstream (step3): the share of the tolerance a span is held to after the fit, for what
+/// lies between the points it is measured at.
+const POST_FIT_MARGIN: f64 = 0.9;
 const OP_CLASSIFY: &str = "intersect::surface_intersector::p2::SurfaceIntersector::classify_boundary_start_point_intersection";
 
 /// `SM_PB_SAMPLECOUNT`: sample points per boundary bounding plane.
@@ -1006,7 +1009,9 @@ impl SurfaceIntersector<'_> {
         Ok(Some(m))
     }
 
-    /// Not upstream (step3): the curve points with every span within this_approx_tol_3d as
+    /// Not upstream (step3): the curve points with every span within the kernel's
+    /// approximation tolerance (`Tolerances::approx_tol_3d`), or this_approx_tol_3d where that
+    /// is tighter, as
     /// [`SurfaceIntersector::span_gap`] measures it. The merged end (`merged`: the index of
     /// the point that ends it and the point skipped) gets its point back when it is off; any
     /// other span off is split at its middle ([`SurfaceIntersector::span_middle`]), each
@@ -1018,7 +1023,11 @@ impl SurfaceIntersector<'_> {
         mut pnts: Vec<TsectPnt>,
         merged: Option<(usize, TsectPnt)>,
     ) -> Result<Vec<TsectPnt>> {
-        let tol = self.this_approx_tol_3d;
+        // the kernel's approximation tolerance, or the trace's own where that is tighter,
+        // whoever the caller (decision N-138); the trace itself keeps its own. A span is
+        // measured at POST_FIT_POINTS points and may bulge a little between them (5.015e-6
+        // mm against 5e-6 in step3's table): it is held to POST_FIT_MARGIN of the tolerance.
+        let tol = POST_FIT_MARGIN * self.this_approx_tol_3d.min(k.tolerances.approx_tol_3d);
         if let Some((end, skipped)) = merged {
             if let (Some(a), Some(b)) = (pnts.get(end.wrapping_sub(1)), pnts.get(end)) {
                 if self.span_gap(k, a, b)? > tol {
