@@ -63,6 +63,7 @@ fn cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane() {
                 position: [0.; 3],
                 rotation: [0.; 3],
                 whole_body: true,
+                seed: None,
             };
             assert!(
                 engine
@@ -119,6 +120,7 @@ fn a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor() {
             position: [0.; 3],
             rotation: [0.; 3],
             whole_body: false,
+            seed: Some(11),
         };
         let mesh = engine
             .build(
@@ -269,6 +271,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
             position: [0.; 3],
             rotation: [0.; 3],
             whole_body: true,
+            seed: None,
         };
         check(
             &mut engine,

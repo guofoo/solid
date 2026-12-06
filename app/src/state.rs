@@ -178,6 +178,9 @@ pub(crate) struct State {
     pub(crate) nested_worker: Option<DisplayWorker>,
     pub(crate) failed_worker: Option<Worker>,
     pub(crate) history: history::History,
+    /// Tests only: the workers' answers held and released by kind (`answer_gate`).
+    #[cfg(test)]
+    pub(crate) gate: Option<crate::answer_gate::AnswerGate>,
     pub(crate) modifier_worker: Option<TaskWorker<patterns::ModifierReply>>,
     pub(crate) modifier_request: u64,
     pub(crate) pending_modifier: Option<finish::PendingModifier>,
@@ -555,6 +558,8 @@ impl Default for State {
             nested_worker: None,
             failed_worker: None,
             history: Default::default(),
+            #[cfg(test)]
+            gate: None,
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,

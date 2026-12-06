@@ -1,0 +1,10 @@
+gate v0.34.1-tag on 081a57b0 start 06:34:52, load 4.15 13.33 16.43
+demo scripts: demos: 34 passed, 0 did not (of 34) at 06:45:41
+tests rc=0 passed=2335 failed=0 ignored=8 at 07:39:44
+extra runs of v0.34: passed=4 failed=0
+solver comparison rc=0 passed=809 failed=0 at 08:26:15
+volumes: 39 bodies compared, 0 not compared, all as recorded
+volumes: needed more than the first 5 s of CPU (this run):
+  crates/model/tests/fixtures/by-hand-5/cap.solid | Hole 2 #16
+left running: 0
+gate v0.34.1-tag fail=0 end 08:27:27, load 6.58 5.54 5.20

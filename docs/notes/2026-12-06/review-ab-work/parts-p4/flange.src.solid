@@ -1,0 +1,177 @@
+{
+  "format": "solid-document",
+  "version": 25,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Disc",
+      "shape": {
+        "type": "cylinder",
+        "radius": 50.0,
+        "height": 10.0
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Notch tool",
+      "shape": {
+        "type": "box",
+        "width": 20.0,
+        "height": 20.0,
+        "depth": 20.0
+      },
+      "position": [
+        -35.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Notch",
+      "combine": {
+        "mode": "cut",
+        "inputs": [
+          1,
+          2
+        ]
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Hole 1",
+      "pick_names": [
+        {
+          "faces": [
+            {
+              "item": 1,
+              "role": "top"
+            }
+          ],
+          "description": "the top",
+          "curve_labels": [
+            null
+          ],
+          "anchor": [
+            35.0,
+            5.0,
+            0.0
+          ]
+        }
+      ],
+      "hole": {
+        "source": 3,
+        "diameter": 8.0,
+        "depth": null,
+        "at": {
+          "point": [
+            35.0,
+            5.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Bolt circle",
+      "pattern": {
+        "source": 4,
+        "whole_body": false,
+        "type": "circular",
+        "axis": "y",
+        "center": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "angle": 360.0,
+        "count": 6
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    }
+  ]
+}

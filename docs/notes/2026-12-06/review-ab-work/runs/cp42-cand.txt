@@ -1,0 +1,43 @@
+# binary bin-head cand
+# binary bin-head/solid pid 38137 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/01-knob-v1_.solid
+01-knob-v1_.solid	21954	Opened 01-knob-v1_.solid
+# binary bin-head/solid pid 85770 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/02-knob_.solid
+02-knob_.solid	33410	Opened 02-knob_.solid
+# binary bin-head/solid pid 41634 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/03-cap_.solid
+03-cap_.solid	85877.942	Opened 03-cap_.solid
+# binary bin-head/solid pid 72411 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/04-knob-hole-timeout_.solid
+04-knob-hole-timeout_.solid	21954	Opened 04-knob-hole-timeout_.solid
+# binary bin-head/solid pid 2934 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/05-knob2_.solid
+05-knob2_.solid	22036	Opened 05-knob2_.solid
+# binary bin-head/solid pid 6683 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/06-flange_.solid
+06-flange_.solid	255840.38	Opened 06-flange_.solid
+# binary bin-head/solid pid 8314 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/07-knob2_.solid
+07-knob2_.solid	22036	Opened 07-knob2_.solid
+# binary bin-head/solid pid 15121 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/08-cap-changed_.solid
+08-cap-changed_.solid	54100.532	Opened 08-cap-changed_.solid
+# binary bin-head/solid pid 19757 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/09-cap-probe_.solid
+09-cap-probe_.solid	85877.942	Opened 09-cap-probe_.solid
+# binary bin-head/solid pid 24274 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/10-cap-probe2_.solid
+10-cap-probe2_.solid	85877.942	Opened 10-cap-probe2_.solid
+# binary bin-head/solid pid 27378 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/11-cap-v1_.solid
+11-cap-v1_.solid	54100.532	Opened 11-cap-v1_.solid
+# binary bin-head/solid pid 29991 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/12-cap_.solid
+12-cap_.solid	85877.942	Opened 12-cap_.solid
+# binary bin-head/solid pid 32570 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/13-knob-hole-timeout_.solid
+13-knob-hole-timeout_.solid	21954	Opened 13-knob-hole-timeout_.solid
+# binary bin-head/solid pid 40319 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/14-knob-probe_.solid
+14-knob-probe_.solid	33410	Opened 14-knob-probe_.solid
+# binary bin-head/solid pid 46128 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/15-knob-v1_.solid
+15-knob-v1_.solid	21954	Opened 15-knob-v1_.solid
+# binary bin-head/solid pid 51991 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/16-knob_.solid
+16-knob_.solid	33410	Opened 16-knob_.solid
+# binary bin-head/solid pid 65257 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/17-cap-n1_.solid
+17-cap-n1_.solid	85877.942	Opened 17-cap-n1_.solid
+# binary bin-head/solid pid 68972 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/18-knob-n2_.solid
+18-knob-n2_.solid	21954	Opened 18-knob-n2_.solid
+# binary bin-head/solid pid 77686 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/19-bg_.solid
+19-bg_.solid	41677.64	Opened 19-bg_.solid
+# binary bin-head/solid pid 82073 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/20-bushing-built_.solid
+20-bushing-built_.solid	41677.64	Opened 20-bushing-built_.solid
+# binary bin-head/solid pid 85742 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/cp42-cand/21-bushing-changed_.solid
+21-bushing-changed_.solid	49074.2	Opened 21-bushing-changed_.solid

@@ -59,6 +59,8 @@ mod dimension_edit;
 mod deferred_input;
 mod refresh;
 mod replies;
+#[cfg(test)]
+mod answer_gate;
 mod picks;
 use state::selection;
 mod visit;

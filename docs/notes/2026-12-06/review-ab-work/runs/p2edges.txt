@@ -1,0 +1,4 @@
+# head fbd91829
+# binary bin-head/solid pid 39989 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p2e.solid
+edge buttons ['Shaded Edges', 'Edges']
+Edges: Fillet 1: 4 edges. Click an edge to add it, a lit edge to take it away. Return or Finish applies; Es | Hole 2 pressed: Selected Hole 2. Fillet 1 kept its edges. Edges cancelled | Name field ['Hole 2'] | Delete: Removed Hole 2. Shift+Delete removes the whole part [] | gone from file: ['Hole 2']

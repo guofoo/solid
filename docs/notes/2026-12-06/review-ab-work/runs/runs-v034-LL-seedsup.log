@@ -1,0 +1,4 @@
+[makepad-remote] pid=24672 app=solid socket=/tmp/makepad-501/makepad-remote-24672.sock
+[makepad-remote] remote quit
+[I] /Users/edwardtan/git/mp/makepad/platform/src/cx_api.rs:1661:13 - the app quits: asked (App) at /Users/edwardtan/git/mp/makepad/platform/src/remote.rs:3248:20, and nothing kept it
+[I] /Users/edwardtan/git/mp/makepad/platform/src/os/hal/event_loop.rs:575:17 - hal: the app quit
