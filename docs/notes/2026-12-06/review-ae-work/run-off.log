@@ -1,0 +1,384 @@
+private copy /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy = git archive c0f91bf0 with uv_trim_seam_within_zone_tol default FALSE (repair out); own target
+Sun Dec  6 04:19:18 PST 2026
+   Compiling makepad-csg-brep v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep)
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep_model)
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 11.34s
+     Running tests/rev_ae.rs (target/release/build/solid-model/0d6b25fc67f32948/out/rev_ae-0d6b25fc67f32948)
+
+running 3 tests
+test ae_readback ... ok
+FILE /Users/edwardtan/git/solid-new/crates/engine/tests/step_fixtures/sphere-seam.step | 1 bodies | Ball: vol 523.598775601 area 314.159265376 faces 1 (built again exact=true closed vol 523.598775601)
+FILE /Users/edwardtan/git/solid-new/crates/engine/tests/step_fixtures/cylinder-seam.step | 1 bodies | Boss: vol 37.699111844 area 62.831853073 faces 3 (built again exact=true closed vol 37.699111843)
+FILE /Users/edwardtan/git/solid-new/crates/engine/tests/step_fixtures/inch-tetrahedron.stp | 1 bodies | Gauge 'A' Ø😀: vol 2731.177333333 area 1526.464949506 faces 4 (built again exact=true closed vol 2731.177333333)
+SIDE sphere r10 | 0e0 | written vol 4188.790205 | OK vol rel 5.41e-12 area rel 5.38e-11 faces 1/1 exact=true closed
+FILE /Users/edwardtan/git/solid-new/crates/engine/tests/step_fixtures/cone-apex.step | 1 bodies | Cone with vertex loop: vol 1047.197551227 area 758.447559193 faces 2 (built again exact=true closed vol 1047.197551195)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/open-flange-nonotch.step | 1 bodies | flange-nonotch: vol 75523.887392246 area 19754.334606143 faces 9 (built again exact=true closed vol 75523.887392246)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/plate.src.step | 1 bodies | plate.src: vol 55995.752280743 area 16182.654824567 faces 23 (built again exact=true closed vol 55995.752280743)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/flange-nonotch.step | 1 bodies | flange-nonotch: vol 75523.887392246 area 19754.334606143 faces 9 (built again exact=true closed vol 75523.887392246)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/flange.src.step | 1 bodies | flange.src: vol 72026.542216829 area 19603.538158782 faces 12 (built again exact=true closed vol 72026.542216829)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/open-plate.src.step | 1 bodies | plate.src: vol 55995.752280743 area 16182.654824567 faces 23 (built again exact=true closed vol 55995.752280743)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-06/review-ab-work/parts-p4/open-flange.src.step | 1 bodies | flange.src: vol 72026.542216829 area 19603.538158782 faces 12 (built again exact=true closed vol 72026.542216829)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/three-deep-imported.step | 1 bodies | three-deep: vol 63396.814210605 area 11803.185789495 faces 22 (built again exact=true closed vol 63396.814210605)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/through-stepped-imported.step | 1 bodies | through-stepped: vol 71497.345175424 area 12852.389342125 faces 12 (built again exact=true closed vol 71497.345175424)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/seat-over-fillet-imported.step | 1 bodies | seat-over-fillet: vol 17813.252205346 area 5445.473430662 faces 11 (built again exact=true closed vol 17813.252205335)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/cbore-overlap-5-imported.step | 1 bodies | cbore-overlap-5: vol 17768.486959223 area 5547.267915203 faces 13 (built again exact=true closed vol 17768.486959223)
+SIDE sphere r10 | 1e-9 | written vol 4188.790205 | OK vol rel 5.41e-12 area rel 5.38e-11 faces 1/1 exact=true closed
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/three-points-one-off-imported.step | 1 bodies | three-points-one-off: vol 22994.690350840 area 6104.778684255 faces 10 (built again exact=true closed vol 22994.690350840)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-05/review-r-work/parts/round-face-circular4-imported.step | 1 bodies | round-face-circular4: vol 27564.698010681 area 5819.869953518 faces 7 (built again exact=true closed vol 27564.698010681)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/by-hand-9/parts/bushing.step | 1 bodies | bushing-built: vol 41677.635175367 area 15415.633878246 faces 26 (built again exact=true closed vol 41677.635175121)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/by-hand-9/parts/bracket.step | 1 bodies | bracket: vol 96115.920554144 area 26732.821807937 faces 24 (built again exact=true closed vol 96115.920554244)
+SIDE sphere r10 | 1e-7 | written vol 4188.790205 | OK vol rel 5.41e-12 area rel 5.38e-11 faces 1/1 exact=true closed
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/by-hand-9/parts/block-changed.step | 1 bodies | block-changed: vol 62813.888089528 area 18688.114671207 faces 39 (built again exact=true closed vol 62813.888089599)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/by-hand-9/parts/clamp.step | 1 bodies | clamp-built: vol 42349.600921979 area 11312.907441298 faces 19 (built again exact=true closed vol 42349.600922133)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-04/by-hand-9/parts/lever-changed.step | 1 bodies | lever-changed: vol 31661.841318827 area 11227.193572882 faces 18 (built again exact=true closed vol 31661.841318742)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/clamp-built.step | REFUSED: Solid 1 'clamp-built' was left out: face #352: a boundary edge lies off its surface
+SIDE sphere r10 | 1e-6 | written vol 4188.790205 | OK vol rel 5.40e-12 area rel 5.38e-11 faces 1/1 exact=true closed
+SIDE sphere r10 | 1e-5 | written vol 4188.790205 | REFUSED: Solid 1 'sphere r10' was left out: face #20: edge #15: a boundary vertex is off curve #14
+SIDE sphere with a bore along Y: built approximately, vol 3624.019488806213
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/sheave.step | 1 bodies | sheave: vol 76727.341227097 area 29031.531991248 faces 24 (built again exact=true closed vol 76727.341227097)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/bracket.step | 1 bodies | bracket: vol 96115.920922873 area 26732.821930817 faces 24 (built again exact=true closed vol 96115.920922784)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/plate.step | 1 bodies | plate: vol 62517.530620472 area 20161.399462693 faces 25 (built again exact=true closed vol 62517.530620472)
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/clamp.step | REFUSED: Solid 1 'clamp' was left out: face #373: a boundary edge lies off its surface
+FILE /Users/edwardtan/git/solid-new/docs/notes/2026-12-03/by-hand-8/parts/clamp-nochamfer.step | 1 bodies | clamp-nochamfer: vol 42412.525157930 area 11383.579202180 faces 15 (built again exact=true closed vol 42412.525158007)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/by-hand-5-cap.branch.step | 1 bodies | by-hand-5-cap: vol 85877.942337148 area 24683.324328501 faces 28 (built again exact=true closed vol 85877.942335569)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/by-hand-5-channel.branch.step | 1 bodies | by-hand-5-channel: vol 195020.237841660 area 104952.599728325 faces 116 (built again exact=true closed vol 195020.237841660)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/by-hand-5-enclosure-utn.branch.step | 1 bodies | by-hand-5-enclosure-utn: vol 77973.774293283 area 53416.500037117 faces 73 (built again exact=true closed vol 77973.774293058)
+SIDE torus 18/4 | 0e0 | written vol 5684.892135 | OK vol rel 9.63e-13 area rel 4.50e-11 faces 1/1 exact=true closed
+SIDE torus 18/4 | 1e-9 | written vol 5684.892135 | OK vol rel 1.09e-10 area rel 2.18e-11 faces 1/1 exact=true closed
+SIDE torus 18/4 | 1e-7 | written vol 5684.892135 | OK vol rel 3.11e-9 area rel 5.23e-10 faces 1/1 exact=true closed
+SIDE torus 18/4 | 1e-6 | written vol 5684.892135 | OK vol rel 2.67e-7 area rel 5.39e-8 faces 1/1 exact=true closed
+SIDE torus 18/4 | 1e-5 | written vol 5684.892135 | REFUSED: Solid 1 'torus 18/4' was left out: face #26: an edge endpoint lies off its surface
+SIDE cone cut 1e-3 below apex: built approximately, vol 2091.737825943533
+SIDE cone cut 1e-2 below apex: built approximately, vol 2091.737825682331
+SIDE pointed cone | 0e0 | written vol 2094.395102 | OK vol rel 0.00e0 area rel 2.32e-11 faces 2/2 exact=true closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/by-hand-5-knob-probe.branch.step | 1 bodies | by-hand-5-knob-probe: vol 33409.439606615 area 7855.110131869 faces 41 (built again exact=false closed vol 33422.725046383)
+SIDE pointed cone | 1e-9 | written vol 2094.395102 | OK vol rel 3.56e-12 area rel 1.81e-10 faces 2/2 exact=true closed
+SIDE pointed cone | 1e-7 | written vol 2094.395102 | REFUSED: Solid 1 'pointed cone' was left out: The exact triangles disagree with the body's volume.
+SIDE pointed cone | 1e-6 | written vol 2094.395102 | REFUSED: Solid 1 'pointed cone' was left out: The exact triangles disagree with the body's volume.
+SIDE pointed cone | 1e-5 | written vol 2094.395102 | REFUSED: Solid 1 'pointed cone' was left out: face #26: edge #22: a boundary vertex is off curve #21
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-bush1.branch.step | 1 bodies | parts-bush1: vol 41677.635175359 area 15415.633878501 faces 26 (built again exact=true closed vol 41677.635175113)
+SIDE cylinder, radial hole through its seam (seam in two edges) | 0e0 | written vol 6220.432092 | OK vol rel 2.69e-12 area rel 5.19e-11 faces 4/4 exact=true closed
+SIDE cylinder, radial hole through its seam (seam in two edges) | 1e-9 | written vol 6220.432092 | REFUSED: Solid 1 'cylinder, radial hole through its seam (seam in two edges)' was left out: tessellating face 3: 4 of 258 boundary edges did not survive triangulation
+SIDE cylinder, radial hole through its seam (seam in two edges) | 1e-7 | written vol 6220.432092 | REFUSED: Solid 1 'cylinder, radial hole through its seam (seam in two edges)' was left out: tessellating face 3: 4 of 258 boundary edges did not survive triangulation
+SIDE cylinder, radial hole through its seam (seam in two edges) | 1e-6 | written vol 6220.432092 | REFUSED: Solid 1 'cylinder, radial hole through its seam (seam in two edges)' was left out: face #360: edge #356: unsupported spline trim across its seam
+SIDE cylinder, radial hole through its seam (seam in two edges) | 1e-5 | written vol 6220.432092 | REFUSED: Solid 1 'cylinder, radial hole through its seam (seam in two edges)' was left out: face #17: an edge endpoint lies off its surface
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-bushing-changed.branch.step | 1 bodies | parts-bushing-changed: vol 49074.200393874 area 19843.427207374 faces 21 (built again exact=true closed vol 49074.200393717)
+SIDE cylinder, notch across its seam (edges cross the seam) | 0e0 | written vol 6180.660659 | OK vol rel 1.47e-16 area rel 2.24e-11 faces 8/8 exact=true closed
+SIDE cylinder, notch across its seam (edges cross the seam) | 1e-9 | written vol 6180.660659 | REFUSED: Solid 1 'cylinder, notch across its seam (edges cross the seam)' was left out: tessellating face 0: 128 of 278 boundary edges did not survive triangulation
+SIDE cylinder, notch across its seam (edges cross the seam) | 1e-7 | written vol 6180.660659 | REFUSED: Solid 1 'cylinder, notch across its seam (edges cross the seam)' was left out: tessellating face 0: 128 of 278 boundary edges did not survive triangulation
+SIDE cylinder, notch across its seam (edges cross the seam) | 1e-6 | written vol 6180.660659 | REFUSED: Solid 1 'cylinder, notch across its seam (edges cross the seam)' was left out: tessellating face 0: 129 of 278 boundary edges did not survive triangulation
+SIDE cylinder, notch across its seam (edges cross the seam) | 1e-5 | written vol 6180.660659 | REFUSED: Solid 1 'cylinder, notch across its seam (edges cross the seam)' was left out: face #92: edge #80: edge vertices or sense disagree with line #79
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-clamp.branch.step | 1 bodies | parts-clamp: vol 42349.600921979 area 11312.907441298 faces 19 (built again exact=true closed vol 42349.600922133)
+SIDE cylinder, slanted cut (ellipse across the seam) | 0e0 | written vol 3088.532427 | OK vol rel 2.37e-14 area rel 9.95e-12 faces 3/3 exact=true closed
+SIDE cylinder, slanted cut (ellipse across the seam) | 1e-9 | written vol 3088.532427 | OK vol rel 6.03e-11 area rel 3.55e-11 faces 3/3 exact=true closed
+SIDE cylinder, slanted cut (ellipse across the seam) | 1e-7 | written vol 3088.532427 | OK vol rel 3.00e-9 area rel 1.45e-9 faces 3/3 exact=true closed
+SIDE cylinder, slanted cut (ellipse across the seam) | 1e-6 | written vol 3088.532427 | REFUSED: Solid 1 'cylinder, slanted cut (ellipse across the seam)' was left out: tessellating face 1: 3 of 250 boundary edges did not survive triangulation
+SIDE cylinder, slanted cut (ellipse across the seam) | 1e-5 | written vol 3088.532427 | REFUSED: Solid 1 'cylinder, slanted cut (ellipse across the seam)' was left out: face #42: edge #36: edge vertices or sense disagree with line #35
+SIDE block, a full bore and a half bore | 0e0 | written vol 21643.805510 | OK vol rel 0.00e0 area rel 6.56e-12 faces 9/9 exact=true closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-cover-changed.branch.step | 1 bodies | parts-cover-changed: vol 71686.580083016 area 20889.009682012 faces 37 (built again exact=true closed vol 71686.580083038)
+SIDE block, a full bore and a half bore | 1e-9 | written vol 21643.805510 | OK vol rel 3.51e-11 area rel 4.10e-11 faces 9/9 exact=true closed
+SIDE block, a full bore and a half bore | 1e-7 | written vol 21643.805510 | OK vol rel 4.59e-9 area rel 4.53e-10 faces 9/9 exact=false closed
+SIDE block, a full bore and a half bore | 1e-6 | written vol 21643.805510 | REFUSED: Solid 1 'block, a full bore and a half bore' was left out: tessellating face 5: 128 of 258 boundary edges did not survive triangulation
+SIDE block, a full bore and a half bore | 1e-5 | written vol 21643.805510 | REFUSED: Solid 1 'block, a full bore and a half bore' was left out: face #40: edge #36: edge vertices or sense disagree with line #35
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-hf.branch.step | 1 bodies | parts-hf: vol 5247.894567709 area 1679.071423520 faces 3 (built again exact=true closed vol 5247.894567709)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-p4-flange-nonotch.branch.step | 1 bodies | parts-p4-flange-nonotch: vol 75523.887392246 area 19754.334606143 faces 9 (built again exact=true closed vol 75523.887392246)
+SIDE cylinder, half bore on its seam | 0e0 | written vol 6162.860285 | OK vol rel 9.18e-13 area rel 3.60e-12 faces 4/4 exact=true closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-p4-flange-saved.branch.step | 1 bodies | parts-p4-flange-saved: vol 72026.542216829 area 19603.538158782 faces 12 (built again exact=true closed vol 72026.542216829)
+SIDE cylinder, half bore on its seam | 1e-9 | written vol 6162.860285 | OK vol rel 4.46e-11 area rel 1.82e-11 faces 4/4 exact=true closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-p4-flange.src.branch.step | 1 bodies | parts-p4-flange.src: vol 72026.542216829 area 19603.538158782 faces 12 (built again exact=true closed vol 72026.542216829)
+SIDE cylinder, half bore on its seam | 1e-7 | written vol 6162.860285 | OK vol rel 2.04e-9 area rel 6.92e-10 faces 4/4 exact=false closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-p4-plate.src.branch.step | 1 bodies | parts-p4-plate.src: vol 55995.752280743 area 16182.654824567 faces 23 (built again exact=true closed vol 55995.752280743)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-p4-why.branch.step | 1 bodies | parts-p4-why: vol 55200.000000000 area 15520.000000000 faces 10 (built again exact=true closed vol 55200.000000000)
+SIDE cylinder, half bore on its seam | 1e-6 | written vol 6162.860285 | OK vol rel 7.72e-8 area rel 4.89e-8 faces 4/4 exact=true closed
+SIDE cylinder, half bore on its seam | 1e-5 | written vol 6162.860285 | REFUSED: Solid 1 'cylinder, half bore on its seam' was left out: face #26: edge #22: a boundary vertex is off curve #21
+SIDE boss on a plate | 0e0 | written vol 25884.955592 | OK vol rel 1.41e-16 area rel 2.77e-12 faces 8/8 exact=true closed
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-plate-changed.branch.step | 1 bodies | parts-plate-changed: vol 94148.331622646 area 27502.672246377 faces 46 (built again exact=true closed vol 94148.331622654)
+SIDE boss on a plate | 1e-9 | written vol 25884.955592 | OK vol rel 1.72e-11 area rel 2.67e-11 faces 8/8 exact=true closed
+SIDE boss on a plate | 1e-7 | written vol 25884.955592 | OK vol rel 3.47e-9 area rel 2.17e-9 faces 8/8 exact=true closed
+SIDE boss on a plate | 1e-6 | written vol 25884.955592 | REFUSED: Solid 1 'boss on a plate' was left out: the file encloses 25884.957693055 mm³ but the built solid measures 24000.000526503 mm³
+SIDE boss on a plate | 1e-5 | written vol 25884.955592 | REFUSED: Solid 1 'boss on a plate' was left out: face #40: edge #22: edge vertices or sense disagree with line #21
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-sh3.branch.step | 1 bodies | parts-sh3: vol 53926.874460254 area 20503.283534919 faces 24 (built again exact=true closed vol 53926.874460254)
+SIDE lever without Fillet 1: not written: it would not read back from STEP (Solid 1 'lever without Fillet 1' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/out/parts-sheave-rc.branch.step | 1 bodies | parts-sheave-rc: vol 53926.874460254 area 20503.283534919 faces 24 (built again exact=true closed vol 53926.874460254)
+FILE /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s1/lever-branch.step | REFUSED: Solid 1 'lever-firstround' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation
+test ae_read_files ... ok
+test ae_side has been running for over 60 seconds
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid | 0e0 | written vol 53926.874462 | OK vol rel 4.02e-11 area rel 6.33e-11 faces 24/24 exact=true closed
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid | 1e-9 | written vol 53926.874462 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid' was left out: the file encloses 53926.874542318 mm³ but the built solid measures 53987.872347691 mm³
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid | 1e-7 | written vol 53926.874462 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid' was left out: face #660: edge #656: unsupported spline trim across its seam
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid | 1e-6 | written vol 53926.874462 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid' was left out: face #660: edge #656: unsupported spline trim across its seam
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid | 1e-5 | written vol 53926.874462 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/parts-sheave-rc.solid' was left out: face #52: edge #13: a boundary vertex is off curve #12
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid | 0e0 | written vol 85877.942336 | OK vol rel 1.75e-11 area rel 2.50e-11 faces 28/28 exact=true closed
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid | 1e-9 | written vol 85877.942336 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid' was left out: tessellating face 7: 1 of 258 boundary edges did not survive triangulation
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid | 1e-7 | written vol 85877.942336 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid' was left out: the file encloses 85877.942495703 mm³ but the built solid measures 86606.276503490 mm³
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid | 1e-6 | written vol 85877.942336 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid' was left out: the file encloses 85877.943108739 mm³ but the built solid measures 84546.841454461 mm³
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid | 1e-5 | written vol 85877.942336 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-cap.solid' was left out: face #72: edge #13: a boundary vertex is off curve #12
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid | 0e0 | written vol 33409.439451 | OK vol rel 4.67e-9 area rel 1.82e-9 faces 41/41 exact=false closed
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid | 1e-9 | written vol 33409.439451 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid' was left out: the file encloses 33409.440316075 mm³ but the built solid measures 33483.705649837 mm³
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid | 1e-7 | written vol 33409.439451 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid' was left out: face #231: edge #227: unsupported spline trim across its seam
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid | 1e-6 | written vol 33409.439451 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid' was left out: face #231: edge #227: unsupported spline trim across its seam
+SIDE doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid | 1e-5 | written vol 33409.439451 | REFUSED: Solid 1 'doc /private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/s3/parts/by-hand-5-knob-probe.solid' was left out: face #39: edge #35: a boundary vertex is off curve #34
+test ae_side ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 205.75s
+
+     Running tests/step_seams.rs (target/release/build/solid-model/bfbb7ecef98581e8/out/step_seams-bfbb7ecef98581e8)
+
+running 2 tests
+cylinder sector, a half turn, towards +Z | as written | read back
+cylinder sector, a half turn, towards +Z | 1e-11 | read back
+plane annulus | at the origin | as written | read back
+cylinder sector, a half turn, towards +Z | 1e-9 | read back
+cylinder sector, a half turn, towards +Z | 1e-7 | read back
+plane annulus | at the origin | 1e-11 | read back
+cylinder sector, a half turn, towards -Z | as written | read back
+cylinder sector, a half turn, towards -Z | 1e-11 | read back
+cylinder sector, a half turn, towards -Z | 1e-9 | read back
+plane annulus | at the origin | 1e-9 | read back
+cylinder sector, a half turn, towards -Z | 1e-7 | read back
+plane annulus | at the origin | 1e-7 | refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388955326 mm³ but the built solid measures 6283.185318426 mm³
+cylinder sector, a third, towards +Z | as written | read back
+cylinder sector, a third, towards +Z | 1e-11 | read back
+plane annulus | at 80 mm | as written | read back
+cylinder sector, a third, towards +Z | 1e-9 | read back
+cylinder sector, a third, towards +Z | 1e-7 | read back
+plane annulus | at 80 mm | 1e-11 | read back
+cylinder sector, a third, towards -Z | as written | read back
+plane annulus | at 80 mm | 1e-9 | refused: Solid 1 'plane annulus' was left out: tessellating face 0: 120 of 258 boundary edges did not survive triangulation
+cylinder sector, a third, towards -Z | 1e-11 | read back
+cylinder sector, a third, towards -Z | 1e-9 | refused: Solid 1 'cylinder sector, a third, towards -Z' was left out: tessellating face 0: 34 of 66 boundary edges did not survive triangulation
+plane annulus | at 80 mm | 1e-7 | refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388957048 mm³ but the built solid measures 6283.185281335 mm³
+cylinder sector, a third, towards -Z | 1e-7 | read back
+cylinder sector, a quarter, towards +Z | as written | read back
+cylinder sector, a quarter, towards +Z | 1e-11 | read back
+plane annulus | at 1000 mm | as written | read back
+cylinder sector, a quarter, towards +Z | 1e-9 | read back
+cylinder sector, a quarter, towards +Z | 1e-7 | read back
+cylinder sector, a quarter, towards -Z | as written | read back
+plane annulus | at 1000 mm | 1e-11 | read back
+cylinder sector, a quarter, towards -Z | 1e-11 | read back
+cylinder sector, a quarter, towards -Z | 1e-9 | read back
+cylinder sector, a quarter, towards -Z | 1e-7 | read back
+plane annulus | at 1000 mm | 1e-9 | refused: Solid 1 'plane annulus' was left out: the boundary does not enclose a positive solid
+cylinder sector, three quarters, towards +Z | as written | read back
+plane annulus | at 1000 mm | 1e-7 | refused: Solid 1 'plane annulus' was left out: the boundary does not enclose a positive solid
+cylinder sector, three quarters, towards +Z | 1e-11 | read back
+cylinder sector, three quarters, towards +Z | 1e-9 | read back
+plane annulus | turned 13, 27, -38 degrees | as written | read back
+cylinder sector, three quarters, towards +Z | 1e-7 | read back
+cylinder sector, three quarters, towards -Z | as written | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-11 | read back
+cylinder sector, three quarters, towards -Z | 1e-11 | read back
+cylinder sector, three quarters, towards -Z | 1e-9 | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-9 | refused: Solid 1 'plane annulus' was left out: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cylinder sector, three quarters, towards -Z | 1e-7 | read back
+plane annulus | turned 13, 27, -38 degrees | 1e-7 | refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388926777 mm³ but the built solid measures 5637.121512452 mm³
+plane face with three holes | at the origin | as written | read back
+plane face with three holes | at the origin | 1e-11 | read back
+plane face with three holes | at the origin | 1e-9 | refused: Solid 1 'plane face with three holes' was left out: tessellating face 8: 129 of 258 boundary edges did not survive triangulation
+plane face with three holes | at the origin | 1e-7 | refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938342069 mm³ but the built solid measures 11717.256666297 mm³
+cone sector, a half turn, towards +Z | as written | read back
+plane face with three holes | at 80 mm | as written | read back
+plane face with three holes | at 80 mm | 1e-11 | read back
+plane face with three holes | at 80 mm | 1e-9 | refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938130431 mm³ but the built solid measures 11371.681468465 mm³
+plane face with three holes | at 80 mm | 1e-7 | refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938232420 mm³ but the built solid measures 11717.256703928 mm³
+cone sector, a half turn, towards +Z | 1e-11 | read back
+plane face with three holes | at 1000 mm | as written | read back
+plane face with three holes | at 1000 mm | 1e-11 | read back
+plane face with three holes | at 1000 mm | 1e-9 | refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938130054 mm³ but the built solid measures 11591.592954460 mm³
+plane face with three holes | at 1000 mm | 1e-7 | read back
+plane face with three holes | turned 13, 27, -38 degrees | as written | read back
+cone sector, a half turn, towards +Z | 1e-9 | read back
+plane face with three holes | turned 13, 27, -38 degrees | 1e-11 | read back
+plane face with three holes | turned 13, 27, -38 degrees | 1e-9 | refused: Solid 1 'plane face with three holes' was left out: tessellating face 8: 1 of 258 boundary edges did not survive triangulation
+plane face with three holes | turned 13, 27, -38 degrees | 1e-7 | refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938078335 mm³ but the built solid measures 11640.135435208 mm³
+cylinder band | at the origin | as written | read back
+cylinder band | at the origin | 1e-11 | read back
+cylinder band | at the origin | 1e-9 | read back
+cylinder band | at the origin | 1e-7 | read back
+cone sector, a half turn, towards +Z | 1e-7 | read back
+cylinder band | at 80 mm | as written | read back
+cylinder band | at 80 mm | 1e-11 | read back
+cylinder band | at 80 mm | 1e-9 | read back
+cylinder band | at 80 mm | 1e-7 | read back
+cylinder band | at 1000 mm | as written | read back
+cylinder band | at 1000 mm | 1e-11 | read back
+cylinder band | at 1000 mm | 1e-9 | read back
+cylinder band | at 1000 mm | 1e-7 | refused: Solid 1 'cylinder band' was left out: The exact triangles do not form a closed, oriented surface.
+cylinder band | turned 13, 27, -38 degrees | as written | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-11 | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-9 | read back
+cylinder band | turned 13, 27, -38 degrees | 1e-7 | refused: Solid 1 'cylinder band' was left out: tessellating face 0: 120 of 258 boundary edges did not survive triangulation
+cylinder band on a plate (a boss) | at the origin | as written | read back
+cylinder band on a plate (a boss) | at the origin | 1e-11 | read back
+cylinder band on a plate (a boss) | at the origin | 1e-9 | read back
+cylinder band on a plate (a boss) | at the origin | 1e-7 | refused: Solid 1 'cylinder band on a plate (a boss)' was left out: tessellating face 6: 145 of 258 boundary edges did not survive triangulation
+cylinder band on a plate (a boss) | at 80 mm | as written | read back
+cone sector, a half turn, towards -Z | as written | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-11 | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-9 | read back
+cylinder band on a plate (a boss) | at 80 mm | 1e-7 | read back
+cylinder band on a plate (a boss) | at 1000 mm | as written | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-11 | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-9 | read back
+cylinder band on a plate (a boss) | at 1000 mm | 1e-7 | refused: Solid 1 'cylinder band on a plate (a boss)' was left out: tessellating face 6: 129 of 258 boundary edges did not survive triangulation
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | as written | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-11 | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-9 | read back
+cylinder band on a plate (a boss) | turned 13, 27, -38 degrees | 1e-7 | read back
+cone sector, a half turn, towards -Z | 1e-11 | read back
+cone band | at the origin | as written | read back
+cone sector, a half turn, towards -Z | 1e-9 | read back
+cone band | at the origin | 1e-11 | read back
+cone sector, a half turn, towards -Z | 1e-7 | read back
+cone band | at the origin | 1e-9 | read back
+cone band | at the origin | 1e-7 | read back
+cone sector, a third, towards +Z | as written | read back
+cone band | at 80 mm | as written | read back
+cone band | at 80 mm | 1e-11 | read back
+cone sector, a third, towards +Z | 1e-11 | read back
+cone band | at 80 mm | 1e-9 | read back
+cone sector, a third, towards +Z | 1e-9 | read back
+cone band | at 80 mm | 1e-7 | read back
+cone sector, a third, towards +Z | 1e-7 | read back
+cone band | at 1000 mm | as written | read back
+cone band | at 1000 mm | 1e-11 | read back
+cone sector, a third, towards -Z | as written | read back
+cone band | at 1000 mm | 1e-9 | read back
+cone sector, a third, towards -Z | 1e-11 | read back
+cone band | at 1000 mm | 1e-7 | read back
+cone band | turned 13, 27, -38 degrees | as written | read back
+cone sector, a third, towards -Z | 1e-9 | read back
+cone band | turned 13, 27, -38 degrees | 1e-11 | read back
+test a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding has been running for over 60 seconds
+test every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding has been running for over 60 seconds
+cone band | turned 13, 27, -38 degrees | 1e-9 | read back
+cone sector, a third, towards -Z | 1e-7 | read back
+cone band | turned 13, 27, -38 degrees | 1e-7 | read back
+cone sector, a quarter, towards +Z | as written | read back
+cone sector, a quarter, towards +Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at the origin | as written | read back
+cone sector, a quarter, towards +Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-11 | read back
+cone sector, a quarter, towards +Z | 1e-7 | read back
+cone sector, a quarter, towards -Z | as written | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-9 | read back
+cone sector, a quarter, towards -Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at the origin | 1e-7 | read back
+cone sector, a quarter, towards -Z | 1e-9 | read back
+cone sector, a quarter, towards -Z | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | as written | read back
+cone sector, three quarters, towards +Z | as written | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-11 | read back
+cone sector, three quarters, towards +Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-9 | read back
+cone sector, three quarters, towards +Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-7 | refused: Solid 1 'torus patch (a round on a cylinder's rim)' was left out: tessellating face 1: 128 of 258 boundary edges did not survive triangulation
+cone sector, three quarters, towards +Z | 1e-7 | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | as written | read back
+cone sector, three quarters, towards -Z | as written | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-11 | read back
+cone sector, three quarters, towards -Z | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-9 | read back
+cone sector, three quarters, towards -Z | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-7 | refused: Solid 1 'torus patch (a round on a cylinder's rim)' was left out: tessellating face 3: 128 of 320 boundary edges did not survive triangulation
+cone sector, three quarters, towards -Z | 1e-7 | read back
+1 of 64 cells failed
+
+thread 'a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding' (58288938) panicked at crates/model/tests/step_seams.rs:263:5:
+1 of 64 cells failed:
+cylinder sector, a third, towards -Z | 1e-9: refused: Solid 1 'cylinder sector, a third, towards -Z' was left out: tessellating face 0: 34 of 66 boundary edges did not survive triangulation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding ... FAILED
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | as written | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-11 | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-9 | read back
+torus patch (a round on a cylinder's rim) | turned 13, 27, -38 degrees | 1e-7 | read back
+torus | at the origin | as written | read back
+torus | at the origin | 1e-11 | read back
+torus | at the origin | 1e-9 | read back
+torus | at the origin | 1e-7 | read back
+torus | at 80 mm | as written | read back
+torus | at 80 mm | 1e-11 | read back
+torus | at 80 mm | 1e-9 | read back
+torus | at 80 mm | 1e-7 | read back
+torus | at 1000 mm | as written | read back
+torus | at 1000 mm | 1e-11 | read back
+torus | at 1000 mm | 1e-9 | read back
+torus | at 1000 mm | 1e-7 | read back
+torus | turned 13, 27, -38 degrees | as written | read back
+torus | turned 13, 27, -38 degrees | 1e-11 | read back
+torus | turned 13, 27, -38 degrees | 1e-9 | refused: Solid 1 'torus' was left out: tessellating face 0: 248 of 512 boundary edges did not survive triangulation
+torus | turned 13, 27, -38 degrees | 1e-7 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | as written | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-11 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-9 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-7 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | as written | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-11 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-9 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | as written | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-11 | read back
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-9 | refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 4: 88 of 382 boundary edges did not survive triangulation
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7 | refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: the file encloses 24131.419305480 mm³ but the built solid measures 23817.260660743 mm³
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | as written | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-11 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-9 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-7 | not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+not made by the modeller: ["plane face with a hole touching its outer boundary at a point: built only approximately"]
+35 of 128 cells failed
+
+thread 'every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding' (58288939) panicked at crates/model/tests/step_seams.rs:205:5:
+assertion `left == right` failed: 35 of 128 cells failed:
+plane annulus | at the origin | 1e-7: refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388955326 mm³ but the built solid measures 6283.185318426 mm³
+plane annulus | at 80 mm | 1e-9: refused: Solid 1 'plane annulus' was left out: tessellating face 0: 120 of 258 boundary edges did not survive triangulation
+plane annulus | at 80 mm | 1e-7: refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388957048 mm³ but the built solid measures 6283.185281335 mm³
+plane annulus | at 1000 mm | 1e-9: refused: Solid 1 'plane annulus' was left out: the boundary does not enclose a positive solid
+plane annulus | at 1000 mm | 1e-7: refused: Solid 1 'plane annulus' was left out: the boundary does not enclose a positive solid
+plane annulus | turned 13, 27, -38 degrees | 1e-9: refused: Solid 1 'plane annulus' was left out: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+plane annulus | turned 13, 27, -38 degrees | 1e-7: refused: Solid 1 'plane annulus' was left out: the file encloses 4712.388926777 mm³ but the built solid measures 5637.121512452 mm³
+plane face with three holes | at the origin | 1e-9: refused: Solid 1 'plane face with three holes' was left out: tessellating face 8: 129 of 258 boundary edges did not survive triangulation
+plane face with three holes | at the origin | 1e-7: refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938342069 mm³ but the built solid measures 11717.256666297 mm³
+plane face with three holes | at 80 mm | 1e-9: refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938130431 mm³ but the built solid measures 11371.681468465 mm³
+plane face with three holes | at 80 mm | 1e-7: refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938232420 mm³ but the built solid measures 11717.256703928 mm³
+plane face with three holes | at 1000 mm | 1e-9: refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938130054 mm³ but the built solid measures 11591.592954460 mm³
+plane face with three holes | turned 13, 27, -38 degrees | 1e-9: refused: Solid 1 'plane face with three holes' was left out: tessellating face 8: 1 of 258 boundary edges did not survive triangulation
+plane face with three holes | turned 13, 27, -38 degrees | 1e-7: refused: Solid 1 'plane face with three holes' was left out: the file encloses 11088.938078335 mm³ but the built solid measures 11640.135435208 mm³
+cylinder band | at 1000 mm | 1e-7: refused: Solid 1 'cylinder band' was left out: The exact triangles do not form a closed, oriented surface.
+cylinder band | turned 13, 27, -38 degrees | 1e-7: refused: Solid 1 'cylinder band' was left out: tessellating face 0: 120 of 258 boundary edges did not survive triangulation
+cylinder band on a plate (a boss) | at the origin | 1e-7: refused: Solid 1 'cylinder band on a plate (a boss)' was left out: tessellating face 6: 145 of 258 boundary edges did not survive triangulation
+cylinder band on a plate (a boss) | at 1000 mm | 1e-7: refused: Solid 1 'cylinder band on a plate (a boss)' was left out: tessellating face 6: 129 of 258 boundary edges did not survive triangulation
+torus patch (a round on a cylinder's rim) | at 80 mm | 1e-7: refused: Solid 1 'torus patch (a round on a cylinder's rim)' was left out: tessellating face 1: 128 of 258 boundary edges did not survive triangulation
+torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-7: refused: Solid 1 'torus patch (a round on a cylinder's rim)' was left out: tessellating face 3: 128 of 320 boundary edges did not survive triangulation
+torus | turned 13, 27, -38 degrees | 1e-9: refused: Solid 1 'torus' was left out: tessellating face 0: 248 of 512 boundary edges did not survive triangulation
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | as written: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-11: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-9: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-7: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | as written: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-11: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-9: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 128 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-9: refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 4: 88 of 382 boundary edges did not survive triangulation
+the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7: refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: the file encloses 24131.419305480 mm³ but the built solid measures 23817.260660743 mm³
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | as written: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-11: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-9: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-7: not written: it would not read back from STEP (Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: tessellating face 10: 90 of 255 boundary edges did not survive triangulation). Nothing of it was written
+  left: ["plane annulus | at the origin | 1e-7", "plane annulus | at 80 mm | 1e-9", "plane annulus | at 80 mm | 1e-7", "plane annulus | at 1000 mm | 1e-9", "plane annulus | at 1000 mm | 1e-7", "plane annulus | turned 13, 27, -38 degrees | 1e-9", "plane annulus | turned 13, 27, -38 degrees | 1e-7", "plane face with three holes | at the origin | 1e-9", "plane face with three holes | at the origin | 1e-7", "plane face with three holes | at 80 mm | 1e-9", "plane face with three holes | at 80 mm | 1e-7", "plane face with three holes | at 1000 mm | 1e-9", "plane face with three holes | turned 13, 27, -38 degrees | 1e-9", "plane face with three holes | turned 13, 27, -38 degrees | 1e-7", "cylinder band | at 1000 mm | 1e-7", "cylinder band | turned 13, 27, -38 degrees | 1e-7", "cylinder band on a plate (a boss) | at the origin | 1e-7", "cylinder band on a plate (a boss) | at 1000 mm | 1e-7", "torus patch (a round on a cylinder's rim) | at 80 mm | 1e-7", "torus patch (a round on a cylinder's rim) | at 1000 mm | 1e-7", "torus | turned 13, 27, -38 degrees | 1e-9", "the first-round lever without Fillet 1 (the diagnosis) | at the origin | as written", "the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-11", "the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-9", "the first-round lever without Fillet 1 (the diagnosis) | at the origin | 1e-7", "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | as written", "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-11", "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-9", "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7", "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-9", "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7", "the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | as written", "the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-11", "the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-9", "the first-round lever without Fillet 1 (the diagnosis) | turned 13, 27, -38 degrees | 1e-7"]
+ right: ["plane face with three holes | at 80 mm | 1e-7", "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7", "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7"]
+test every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding ... FAILED
+
+failures:
+
+failures:
+    a_face_that_uses_an_edge_along_the_seam_once_reads_back_whatever_its_rounding
+    every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 284.48s
+
+error: test failed, to rerun pass `-p solid-model --test step_seams`
+Sun Dec  6 04:27:40 PST 2026
