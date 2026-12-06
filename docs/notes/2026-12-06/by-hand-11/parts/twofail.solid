@@ -1,0 +1,59 @@
+{
+  "format": "solid-document",
+  "version": 14,
+  "units": "mm",
+  "next_id": 6,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 40.0, "height": 2.0, "depth": 30.0},
+      "position": [0.0, -9.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Fillet 1",
+      "pick_names": [{"faces":[{"item":1,"role":"front"},{"item":1,"role":"top"}],"description":"Box 1 edge (front / top)","curve_labels":[null,null]}],
+      "fillet": {"source": 1, "radius": 3.0, "edges": [[0.0, 10.0, 15.0]]},
+      "suppressed": false,
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Hole 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"}],"description":"the top of Box 1","curve_labels":[null],"anchor":[15.0, 10.0, 0.0]}],
+      "hole": {"source": 2, "diameter": 5.0, "depth": null, "at": {"point": [15.0, 10.0, 0.0], "normal": [0.0, 1.0, 0.0]}},
+      "suppressed": false,
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 4,
+      "name": "Box 2",
+      "shape": {"type": "box", "width": 40.0, "height": 2.0, "depth": 30.0},
+      "position": [0.0, -9.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    },
+    {
+      "id": 5,
+      "name": "Fillet 2",
+      "pick_names": [{"faces":[{"item":4,"role":"front"},{"item":4,"role":"top"}],"description":"Box 2 edge (front / top)","curve_labels":[null,null]}],
+      "fillet": {"source": 4, "radius": 3.0, "edges": [[0.0, 10.0, 15.0]]},
+      "suppressed": false,
+      "position": [60.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 150, 152],
+      "visible": true
+    }
+  ]
+}
