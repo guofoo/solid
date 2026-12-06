@@ -64,7 +64,7 @@ the solver's.
 
 ## The architect's reading (14:18)
 
-- Both rules are built as ruled, in 53 minutes of the three hours, and the engineer's
+- Both rules are built as ruled, between 13:01 and 14:18 of the three hours, and the engineer's
   first act was to break my second rule with a case before building it (N-145).
 - The channel's close: 21.9 s against `main`'s 7.4 s, with 2 inspections where there
   were 22. What is left is one inspection's own cost in that sketch (about 4.9 s of
