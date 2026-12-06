@@ -140,17 +140,27 @@ fn what_stays_keeps_its_place_in_the_world() {
 
 #[test]
 fn neither_the_end_faces_of_a_named_edge_nor_a_face_pieces_borders_hold_a_row() {
-    // Finding 14 named the Chamfer for the cutter's face at its edge's end. N-142 (3): an
-    // edge is found again by its two faces, and its ends only choose among pieces, so what
-    // made an end going does not hold the row: the Chamfer stays and is rebuilt (it finds the
-    // whole edge again, or says why).
+    // Review J's second pass, finding 14, had the bar name the Chamfer for the cutter's face
+    // at its edge's end. N-142 (3) withdrew that: an edge is found again by its two faces, and
+    // its ends only choose among pieces, so what made an end going does not hold the row. The
+    // Chamfer stays, and is rebuilt on the whole edge once the cut that shortened it is gone.
     let mut d = Document::new();
+    // A block 40 x 20 x 30 about the origin; a 10 mm box across the middle of its top front
+    // edge, which leaves the edge in two pieces.
     let block = d.add(ShapeKind::Box);
+    d.set_shape(block, Shape::Box { width: 40., height: 20., depth: 30. });
+    d.set_position(block, [0.; 3]);
     let notch = d.add(ShapeKind::Box);
+    d.set_shape(notch, Shape::Box { width: 10., height: 10., depth: 10. });
+    d.set_position(notch, [0., 10., 15.]);
     let cut = d.combine(CombineMode::Cut, &[block, notch]).unwrap();
-    let chamfer = d.chamfer(cut, 1., vec![[30., 5., 12.]]).unwrap();
-    let mut name = PickName::new(vec![face(block), face(block)], "the remainder".into());
-    name.ends = vec![vec![face(notch)], vec![]];
+    // The Chamfer on the left piece, named from the build: one end is the notch's face.
+    let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    let mesh = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap().rows[&cut].mesh.clone().unwrap();
+    let at = [-10., 10., 15.];
+    let name = mesh.edge_name(mesh.edge_at(at).expect("the top front edge") as usize).expect("its name");
+    assert!(name.ends.iter().flatten().any(|f| f.item == notch), "{name:?}");
+    let chamfer = d.chamfer(cut, 1., vec![at]).unwrap();
     d.set_pick_names(chamfer, vec![Some(name)]);
     // A sketch on a piece of a divided face names the notch as a border: when the notch goes
     // the face is whole again, and the sketch stays.
@@ -162,6 +172,14 @@ fn neither_the_end_faces_of_a_named_edge_nor_a_face_pieces_borders_hold_a_row() 
         assert!(plan.built_on.is_empty(), "{}", plan.question());
         assert!(d.item(chamfer).is_some());
         assert!(d.item(sketch).is_some());
+        // What is built: the Chamfer, now on the block, builds on the whole top front edge.
+        // By hand: the block less a 1 x 1 mm triangle along all 40 mm, 40 x 20 x 30 - 20.
+        let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+        let h = d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap();
+        let row = &h.rows[&chamfer];
+        assert_eq!(row.reason(), None);
+        let volume = row.mesh.as_ref().unwrap().volume;
+        assert!((volume - (40. * 20. * 30. - 0.5 * 40.)).abs() < 1e-6, "{volume}");
     });
 }
 
