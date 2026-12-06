@@ -31,3 +31,19 @@ demos, the app's if the bar's words change; the three cases on the hidden window
 count of failing cells with each addition out; the three counts again. `main` merged
 into the branch before the final runs. About two and a half hours; at most 350 words
 back.
+
+## Addition at 12:53: the second point is withdrawn (decision N-143)
+
+The engineer probed the body before building point 2 and reported: on the saved link,
+Fillet 1 holds 4 picks, each in a face pair of its own (the top half-rim "Extrude 1 edge
+(Arc 1 / top)" with ends [junction, Line 2 (2:side#4)]; the top boss circle; the bottom
+half-rim; the bottom boss circle). Each half-rim pick has 2 candidates between its faces:
+ends [junction, Line 2] and [junction, Line 3 (2:side#5)]; Fillet 1 holds only the Line 2
+half. After Line 2 is redrawn: [junction, 2:side#7] and [junction, Line 3]. One reference,
+two candidates: "has split" by the letter. The Fillet's stored click point is (14.72, 4,
+-13.54) in the feature frame; the candidates' middles are at z = -16.71 and +16.71.
+
+Ruled (N-143): point 2 (a row's references resolved as a group) is not built. Among the
+candidates the ends leave standing, the one on which the pick's stored click lies is the
+edge, when it lies on exactly one (within the tolerance by which a click is on an edge,
+measured to the candidate's curve); on none or on two, "has split". Points 1 and 3 stand.
