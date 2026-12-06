@@ -295,3 +295,33 @@ and by-hand 10, the integration and the release check's output are in that folde
   sentences again. Each is a probe for its reviewer (a name or a message that holds
   ". "; two parts with the same sentence and nothing before it; the old text twice in
   the label; a state the hash leaves out).
+
+## State at 08:30: `v0.34.1` is tagged; five places on v0.34.2
+
+**The release check** of the merged tree `081a57b0` ran alone from 06:35 to 08:27 and
+passed: 34 of 34 demos, 2335 tests and none failed (8 ignored), 4 of 4 extra runs of
+v0.34's demo, the solver comparison 809, 39 volumes as recorded, nothing left running
+(`release-check-v0.34.1-tag.txt`). `opens_as_main` (3) and `sketch_file_roundtrip` (6)
+passed once more on the final tree. **The tag `v0.34.1`** is on `a756a38f` (words only
+after the checked tree: the changelog's paragraph on the hold, the eighth grade, the
+README's status, the roadmap's rows, decision N-133). **The eighth grade: 75 of 100**
+(19, 20, 13, 16, 7). A frozen build of the tag is in the scratchpad under
+`main-bin-v0.34.1/`. `main` is at `46549ded`: the tag plus the changelog's heading for
+v0.34.2.
+
+**Running since 08:30, five places** (N-096):
+
+| What | Who | Where | Owed |
+| --- | --- | --- | --- |
+| `exact2a` (the settle of a sketch, N-132) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, from `8ba5e650` | merge `main`; engine, model plain and with the comparison, app, volumes, sketch demos; my five questions. Then reviewer Z (`ac89de48a37c80db8`) reads the round |
+| `step2` (the STEP seam; the export's words) | engineer `a9c9ed3f97b0655ce` | `.worktrees/reviewA`, from `b2344071` | merge `main` with `vendor/` unchanged; engine, app, volumes, the exporting demos; the list of changed sentences. Then reviewer AE (`a666287dcf801bb80`) reads the words round, and I read the volumes |
+| `refreshflake2` (two failing parts) | engineer `abcfc2addadec10bd` | `.worktrees/v018`, from `d5f4a9bd` | merge `main`; my four questions on the handling of text (a full stop in a name, the same sentence in two parts, the old text twice in the label, what the stamp leaves out); the order tables, app, 11 demos. Then reviewer AD (`ac68215f28af8ef2b`). Third round on this class: a "No" sends the whole to a fresh engineer (N-103) |
+| By-hand session 11, on the tag | tester `a56daf917a21d493a` | scratch `tester11/`, reads `.worktrees/v016` (at the tag) | `by-hand-11-brief.md`; report in `tester11/report.md` |
+| `refgone`, diagnosis only | engineer `a22e52ff0dbc17ed4` | scratch `refgone/`, `.worktrees/fixhist` (at the tag) | `refgone-triage-brief.md`; report in `refgone/refgone-triage.md`; then my ruling, then the repair on a branch of its own |
+
+**Waiting for a place:** `step3` (`step3-brief.md`; the kernel's fitted edge where a
+fillet meets a side face); the filter of a refusal's list on `exact2`; a Circular
+Pattern's axis on a split face; the false "redundant" Tangent; the Edges panel's length.
+**Mine while they run:** the interface of v0.35's one new command (an Extrude that joins
+the part it stands on), from `merge-result-survey.md`; it starts when v0.34.2's reviews
+are clean.
