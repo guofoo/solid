@@ -43,10 +43,13 @@ Set by the owner on 2026-11-30.
   is not delegated.
 - **An engineer runs the tests and the demo scripts of what it touched; the architect runs
   the whole suite and every demo once on the merged tree; a release check runs alone**
-  (decision N-103). After a third round on one class of fault the work goes to a fresh
-  engineer, briefed from the reviewer's report. A reviewer replays the known faults,
-  puts each back to see the tests fail, goes one step to the side, and lists every probe
-  it did not run.
+  (decision N-103). "What it touched" is the whole test crate of every crate whose
+  `tests/` or fixtures it touched, and a file added under a folder that a recorded corpus
+  covers is checked against that record (decision N-130: a clean review of a branch with
+  a red test that neither its engineer nor its reviewer had run). After a third round on
+  one class of fault the work goes to a fresh engineer, briefed from the reviewer's
+  report. A reviewer replays the known faults, puts each back to see the tests fail, goes
+  one step to the side, and lists every probe it did not run.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
   one side of it, with a description of the other side.
