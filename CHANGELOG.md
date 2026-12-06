@@ -45,7 +45,7 @@ engineer who did not write it before it merged (decision N-101).
   the words of each that does not and the volume as the window writes it, and the cells
   N-135 adds (a piece cut away with the face at its end: refused, nothing rounded; an end
   clipped; a telling end redrawn; two picks that find one edge; a save and reopen in the
-  middle of five edits). With the repair taken out, 10 of the 94 cells and 5 of the 7 other
+  middle of five edits). With the repair taken out, 11 of the 96 cells and 5 of the 7 other
   tests fail. One cell of the delete table changes with it: a Chamfer on an edge whose end
   stood on a box a Union put on top now builds when that Union alone is deleted, since the
   edge between the same two faces is still there.
