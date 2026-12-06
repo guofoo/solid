@@ -454,3 +454,34 @@ are clean.
 
 - `sketch9`'s engineer (`a6154529684dc7a35`, `.worktrees/tester`) is idle until AF
   reports. Decisions run to N-141.
+
+## State at 12:51: `refgone` in its round 2 (N-142); `exact2a` back Yes and in review Z's third read
+
+- **`refgone`** handed back No with one ruling asked (`refgone-handback.md`): N-135 as
+  written refused the designer's third case (a boss's rim that became a whole circle),
+  and Fillet 1's two halves still said "has split". I read `edge_match.rs` on the
+  branch. **Decision N-142**: a closed rim between a plane and a cylinder, cone or
+  sphere is the whole curve; a row's references are resolved together; Delete's bar
+  follows the rule. Round 2 with the same engineer (`refgone-round2.md`), about two and
+  a half hours. `review-ag-brief.md` gets the two additions' hazards when the head
+  comes.
+- **`exact2a`** handed back Yes at `3fbb9351` (`exact2a-handback-3.md`): engine 449,
+  model 817 plain and with the comparison, app 941, volumes 39, 30 demos, on a head
+  that holds `main` as of `46549ded`. **Reviewer Z's third read** (`review-z3-brief.md`)
+  includes the model's two file tests on the tree trial-merged with today's `main`
+  (N-130).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `refgone`, round 2 (N-142) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| review AF, second read of `sketch9` | reviewer `a5d80eb556306b0e9` | `.worktrees/v017` at `e6ddb809` |
+| review Z, third read of `exact2a` | reviewer `ac89de48a37c80db8` | `.worktrees/reviewB` at `3fbb9351` |
+
+- Idle until their reviews report: `exact2a`'s engineer (`aab6fa6ab45807002`,
+  `.worktrees/v015`), `sketch9`'s (`a6154529684dc7a35`, `.worktrees/tester`).
+- **When two or more branches are clean at once** they are integrated on one branch by
+  one engineer with every side's tests run on it (N-069), then the release check runs
+  alone. Decisions run to N-142.
