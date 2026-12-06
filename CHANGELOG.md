@@ -1091,6 +1091,61 @@ batch finishes the repairs in work (v0.34.2), takes the designer's worst finding
 sketch that calls an edge gone), and then builds one new thing, alone and reviewed before
 the next: an Extrude that joins the part it stands on (decision N-133).
 
+**Used by hand after the tag** (the eleventh by-hand session, 2026-12-06 from 08:30 to
+09:19, on the tagged build; the report, its parts and pictures are in
+`docs/notes/2026-12-06/by-hand-11/`).
+
+- **Its marks: 22 of 25, 21 of 25 and 13 of 20** (19, 20 and 13 on the candidate). "No,
+  not yet without a guide": what trips a SolidWorks user first is now the sketcher. The
+  grade above was given on the candidate's marks, before anyone had used the tagged
+  build, and stays as given (one grade for a batch); on these marks it would read 79.
+- **The three repairs the tag was held for hold on the window.** Through All from four
+  faces of a box, both ways from a middle plane, a round cut and a Hole, on a cylinder
+  and on parts 5, 2 and 800 mm across, Up to Next and Up to Face on a slanted face: each
+  volume the hand figure (23120, 13257.167), each far side clean. The enclosure with its
+  Hole switched off reads 77614.977 by hand, and a plate of the tester's own with the
+  seed off and with the middle row off reads its hand figures; resaved byte for byte.
+  The rolled-back bracket's sentence is word for word.
+- **Two new parts were finished**, a hinge leaf (7636.894) and a stepped shaft
+  (48083.4), each at its hand figure, changed hard (14324.39 and 70537.1 by hand),
+  saved, reopened and resaved byte for byte, and written to STEP and read back at the
+  same volume. About 45 volumes were worked by hand and all were right; no work was
+  lost; a crash was recovered whole.
+- **Two lines of the known problems above are no longer as written.** After a Hole is
+  switched on the status now adds the next repeat's restored count ("Hole 1 enabled.
+  Mirror 1: 2 of 2 holes cut"), but still not the counts of the repeats after it. And
+  Mirror with one feature selected offers Front plane, Top plane and Right plane as
+  buttons.
+- **Found by it and not repaired:**
+  - *"Showing X" names a row that has itself failed*: "Fillet 1 and Hole 1 failed.
+    Showing Fillet 1"; "Extrude 2 and 2 other features failed. Showing Union 1" with
+    Union 1 failed. The tree is right; the sentence is not.
+  - *A chain of lines drawn by typed lengths gets no Horizontal or Vertical relations*
+    on steps drawn square (a clicked line does). Adding them by hand is slow: a click on
+    a line that lies on an axis or under a dimension's label does nothing and says
+    nothing.
+  - *Chamfer pressed while a new Box is still selected chamfers every edge at 1 mm at
+    once* (the twin of Fillet with a part selected, above). Undo restores it.
+  - *A sketch point cannot be made Coincident with an edge of the part*: the edge has to
+    be brought in with Convert first, and the tie is then held by a number, so the
+    intent is lost when the part changes.
+  - *Undo of a sketch edit takes one press for each step of it*, and the first presses
+    after a redraw change nothing that can be seen.
+  - *True to the model, and said nowhere:* a Hole placed on an end face that a boss
+    shares with the plate stays when the boss is switched off, and cuts the plate's
+    edge; a keyway cut from a plane offset from a base plane does not follow the
+    shaft's diameter and can end as a closed pocket inside it (there is no plane
+    tangent to a round face).
+  - Small ones: a typed depth of 20.00002 is shown as 20; a Hole across a cylinder shows
+    180 in Angle while its sentence says 0; a Hole's panel, while the tool is open, says
+    "The feature could not be identified" of a box's top; a Hole on a 2 mm part is
+    refused at its default diameter with no way to set it first; "From end" shows six
+    decimals of a click; a Hole or a Chamfer that is too large advises Use Pick; Reverse
+    Direction is on the Union's row, not on the Extrude's where Depth is typed; a Mirror
+    on a Plane is put in the tree above that Plane; the part's panel says "12 of 12
+    holes cut" on a part with 14; for a second or two after an edit the repeats' rows
+    drop their counts.
+
 ## v0.34 "Straight on the part" (2026-12-03)
 
 - Click a cylindrical face and press **Hole**, or press **Hole** and click first. The drill
