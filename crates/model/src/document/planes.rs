@@ -297,7 +297,7 @@ impl Document {
         let solid = self.recipe_using(body, true, &mut sources)?;
         let mut tag = self.new_feature_tag("Mirror");
         tag.set_display_up([0.,1.,0.]);
-        let usage = Self::mirror_plane_use(&input, self.default_whole_repeat(body), solid, 0., true, Some(tag.item));
+        let usage = Self::mirror_plane_use(&input, self.default_whole_repeat(body), solid, 0., true, Some(tag.item), self.feature_seed(body));
         Some(self.on_reference_plane(plane, None, usage, &mut sources)?.tagged(tag))
     }
 
@@ -331,6 +331,7 @@ impl Document {
         offset: f64,
         keep: bool,
         owner: Option<u64>,
+        seed: ItemId,
     ) -> SketchPlaneUse {
         let repeat = Repeat {
             operation: RepeatOperation::Mirror {
@@ -341,6 +342,7 @@ impl Document {
             position: input.position,
             rotation: input.rotation,
             whole_body,
+            seed: (!whole_body).then_some(seed),
         };
         SketchPlaneUse::Mirror {
             source: Box::new(source),

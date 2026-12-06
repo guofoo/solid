@@ -608,3 +608,65 @@ fn a_seed_that_fails_or_meets_no_material_hands_on_nothing_through_every_route()
         }
     }
 }
+
+/// Review AB's files (`reviewAB/probes/variants.py`, `variants2.py`, from the enclosure): the
+/// chain over Hole 1 made Mirror-Mirror (MM), Mirror alone (M, Mirror 2 deleted so Cut 3 fails
+/// in every build), Linear (L), Circular (C), Linear-Linear (LL), Mirror over Linear (ML), Linear
+/// over Mirror (LM), Circular over Mirror (CM), a Mirror on Plane 1 on YZ (RP) and on XY (RPxy),
+/// on a face offset -70 and +70 (F70n, F70p), on YZ with Mirror 2 off (Y); each with every row
+/// on, the seed off, Mirror 1 off, the seed's face name broken. D6: Hole 2 made dia 6, so an
+/// image of Hole 2 (pi x 9 x 3) differs from an M3 hole (pi x 1.5625 x 12). Each figure is the
+/// reviewer's on v0.34's tag build or on the candidate where the two agree; the seed off is the
+/// part with no Hole 1 copies (78209.394, 78809.394 where Cut 3 fails, 78183.476 for D6). No row
+/// over a row that is off has a count.
+#[test]
+fn review_ab_files_hold_their_figures() {
+    let (none, cut3_fails, d6) = (78209.394, 78809.394, 78183.476);
+    let m3 = PI * 1.25 * 1.25 * 12.;
+    let mut cells: Vec<(String, f64)> = Vec::new();
+    for (shape, on, m1sup, fails) in [("MM", none - 4. * m3, none - m3, none), ("M", cut3_fails - 2. * m3, cut3_fails - m3, cut3_fails),
+        ("L", cut3_fails - m3, cut3_fails - m3, cut3_fails), ("C", cut3_fails - 2. * m3, cut3_fails - m3, cut3_fails),
+        ("LL", none - 2. * m3, none - m3, none), ("ML", none - 2. * m3, none - m3, none),
+        ("LM", none - 4. * m3, none - m3, none), ("CM", none - 4. * m3, none - m3, none)] {
+        let seedsup = if matches!(shape, "M" | "L" | "C") { cut3_fails } else { none };
+        cells.extend([(format!("{shape}-on"), on), (format!("{shape}-seedsup"), seedsup), (format!("{shape}-m1sup"), m1sup), (format!("{shape}-seedfail"), fails)]);
+    }
+    for (name, on) in [("Y", none - 2. * m3), ("F70n", none - 2. * m3), ("F70p", none - m3), ("RP", none - 2. * m3), ("RPxy", none - 2. * m3)] {
+        cells.extend([(format!("{name}-on"), on), (format!("{name}-seedsup"), none)]);
+    }
+    cells.extend([("RPxy-seedfail".into(), none), ("allsup".into(), none), ("D6-allsup".into(), d6), ("D6-seedsup".into(), d6)]);
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/seed_off/review_ab");
+    let docs: Vec<Document> = cells.iter().map(|(name, _)| {
+        Document::from_json(&std::fs::read_to_string(dir.join(format!("{name}.solid"))).unwrap()).unwrap_or_else(|e| panic!("{name}: {e:?}"))
+    }).collect();
+    let built = finals(docs.iter().enumerate().map(|(i, d)| (i as u64, d.tagged_solid_of(root(d)).unwrap())).collect());
+    let mut wrong = Vec::new();
+    for (i, (name, hand)) in cells.iter().enumerate() {
+        let doc = &docs[i];
+        // A part whose seed fails, or whose Cut 3 fails (Mirror 2 deleted), is built as the
+        // window builds it: through its history, the failed rows passed over.
+        let history;
+        let mesh = match &built[&(i as u64)] {
+            Ok(mesh) if mesh.exact => mesh,
+            Ok(mesh) => { wrong.push(format!("{name}: not exact: {:?}", mesh.approximation_reason())); continue; }
+            Err(_) => {
+                history = doc.build_history(root(doc), &mut MeshEngine::new(), &|| false).unwrap();
+                match history.rows[&root(doc)].mesh.as_ref() {
+                    Some(mesh) if mesh.exact => mesh,
+                    other => { wrong.push(format!("{name}: through its history: {:?}", other.map(|m| m.approximation_reason()))); continue; }
+                }
+            }
+        };
+        if (mesh.volume - hand).abs() > 1e-3 { wrong.push(format!("{name}: {:.3} for {hand:.3}", mesh.volume)); }
+        let off = |id: ItemId| doc.item(id).is_some_and(|it| it.suppressed);
+        for row in [9, 10] {
+            let below_off = (row == 10 && (off(8) || off(9))) || (row == 9 && off(8));
+            if doc.item(row).is_none() || off(row) || !below_off { continue; }
+            let counted: Vec<_> = mesh.hole_counts.iter().filter(|c| c.owner == row).map(|c| (c.cut, c.of)).collect();
+            if !counted.is_empty() { wrong.push(format!("{name}: row {row} repeats nothing but counts {counted:?}")); }
+            if !doc.repeats_nothing(row) { wrong.push(format!("{name}: row {row} is not said to repeat nothing")); }
+        }
+    }
+    println!("review AB: {} files, {} wrong", cells.len(), wrong.len());
+    assert!(wrong.is_empty(), "{} of {} files:\n{}", wrong.len(), cells.len(), wrong.join("\n"));
+}

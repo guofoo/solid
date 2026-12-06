@@ -145,7 +145,8 @@ impl Creation {
         self
     }
 
-    fn preview(&self, source: Solid, item: &Item, whole_body: bool, mut tag: solid_engine::NodeTag) -> Solid {
+    /// `seed`: the chain's seed below `item` (`Document::feature_seed`), named to the engine.
+    fn preview(&self, source: Solid, item: &Item, seed: ItemId, whole_body: bool, mut tag: solid_engine::NodeTag) -> Solid {
         let (kind, pick) = match *self {
             Self::OnPlane(_) => unreachable!("the document applies the reference plane"),
             Self::OnFace(ref name) => (Kind::Mirror {
@@ -164,7 +165,7 @@ impl Creation {
             Self::Mirror { plane, whole_body } => (Kind::Mirror { source: item.id, whole_body, plane, offset: 0., keep: true }, None),
         };
         tag.set_display_up([0.,1.,0.]);
-        kind.repeated_by(item, source, pick.cloned(), Some(tag.item))
+        kind.repeated_by(item, source, pick.cloned(), Some(tag.item), seed)
             .expect("pattern or mirror of a built body").tagged(tag)
     }
 
@@ -474,6 +475,7 @@ impl State {
             let hit = edge.hit;
             let displayed = edge.displayed.clone();
             let item = hole.into_owned();
+            let chain_seed = self.doc.feature_seed(item.id);
             let tag = self.doc.new_feature_tag(tool.label());
             let (_, seed) = job.bodies.into_iter().next().unwrap();
             self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
@@ -488,7 +490,7 @@ impl State {
                             Creation::LinearEdge { edge, spacing, count: LINEAR_COUNT },
                     };
                     let creation = creation.with_start(start);
-                    let recipe = creation.preview(seed, &item, whole_body, tag);
+                    let recipe = creation.preview(seed, &item, chain_seed, whole_body, tag);
                     let built = engine.build_cancellable(&recipe, stop);
                     Ok(CheckedReference { creation, built })
                 })();
@@ -622,7 +624,7 @@ impl State {
                 Creation::AlongCylinder { name, spacing, count }
             }.with_start(start);
             let source = self.displayed_solid(body, true).ok_or_else(need)?;
-            let solid = creation.preview(source, &item, whole_body, self.doc.new_feature_tag(tool.label()));
+            let solid = creation.preview(source, &item, self.doc.feature_seed(item.id), whole_body, self.doc.new_feature_tag(tool.label()));
             return Ok(self.stage_pattern(body, Stage::Feature(creation, None), solid, None));
         }
         let immediate_mirror = matches!(tool, PatternTool::Mirror) && (!item.kind.repeatable() || radial.is_some());
@@ -634,7 +636,7 @@ impl State {
         let (stage, solid) = match world {
             WorldPattern::Mirror(plane) if immediate_mirror => {
                 let creation = Creation::Mirror { plane, whole_body };
-                let solid = creation.preview(source, &item, whole_body, self.doc.new_feature_tag(tool.label()));
+                let solid = creation.preview(source, &item, self.doc.feature_seed(item.id), whole_body, self.doc.new_feature_tag(tool.label()));
                 (Stage::Feature(creation, None), solid)
             }
             world => {
@@ -863,7 +865,7 @@ impl State {
                 let creation = if let Some((axis, spacing)) = hole_row {
                     Creation::Linear { axis, spacing, count: LINEAR_COUNT }
                 } else { Creation::from_source(world, &item, &mesh, whole_body) }.with_start(pending.start);
-                let solid = creation.preview(self.displayed_solid(body, true)?, &item, whole_body, self.doc.new_feature_tag(tool.label()));
+                let solid = creation.preview(self.displayed_solid(body, true)?, &item, self.doc.feature_seed(item.id), whole_body, self.doc.new_feature_tag(tool.label()));
                 let feature_mode = !whole_body;
                 let fallback = feature_mode.then_some(mesh);
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid, None))

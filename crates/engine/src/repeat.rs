@@ -142,6 +142,10 @@ pub struct Repeat {
     pub position: P3,
     pub rotation: P3,
     pub whole_body: bool,
+    /// The chain's seed, as the document walks it: the first row below this repeat that is not
+    /// a feature repeat. Handed for every feature repeat, `None` for a whole body. A placed
+    /// input is repeated only when what lies under the placement is this row's (seedoff).
+    pub seed: Option<u64>,
 }
 
 impl Repeat {
@@ -285,9 +289,18 @@ impl Repeat {
             Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, Some(at), &[at], &[], Default::default()),
             Solid::Holes { solid, shape, diameter, depth, seed, picks, ends, layout } => self.holes(*solid, shape, diameter, depth, seed, &picks, &ends, layout),
             Solid::Placed { solid, position, rotation } => {
+                // A placed input is a picked-axis pattern's copies, landed in their turned seed's
+                // frame and moved once. Repeat what lies under the placement only if it is the
+                // chain's own seed's (its first tag); any other row's feature (the stock that a
+                // switched-off row hands on) or one with no tag is passed through (seedoff).
                 let mut core = solid.as_ref();
-                while let Solid::Placed { solid, .. } | Solid::Tagged { solid, .. } = core { core = solid; }
-                if matches!(core, Solid::Holes { .. } | Solid::Hole { .. } | Solid::Boolean { .. } | Solid::Rib { .. }) {
+                let mut first_tag = None;
+                while let Solid::Placed { solid, .. } | Solid::Tagged { solid, .. } = core {
+                    if let Solid::Tagged { tag, .. } = core { first_tag.get_or_insert(tag.item); }
+                    core = solid;
+                }
+                let own = self.seed.is_some() && first_tag == self.seed;
+                if own && matches!(core, Solid::Holes { .. } | Solid::Hole { .. } | Solid::Boolean { .. } | Solid::Rib { .. }) {
                     let (position, rotation) = crate::compose_placements((self.position, self.rotation), (position, rotation));
                     Self { position, rotation, ..self.clone() }.feature(*solid, owner)
                 } else {
