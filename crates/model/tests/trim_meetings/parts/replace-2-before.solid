@@ -1,0 +1,27 @@
+{
+  "format": "solid-document",
+  "version": 45,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Box 1",
+      "shape": {"type": "box", "width": 2.0, "height": 10.0, "depth": 60.0},
+      "position": [0.0, 5.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Sketch 1",
+      "pick_names": [{"faces":[{"item":1,"role":"top"}],"description":"the top of Box 1","curve_labels":[null]},{"faces":[{"item":1,"role":"right"},{"item":1,"role":"top"}],"description":"Box 1 edge (right / top)","curve_labels":[null,null]}],
+      "sketch": {"plane": "xz", "part_curves":[[1,1]], "support":{"body":1,"origin":[0.0, 5.0, 0.0],"u":[1.0, 0.0, 0.0],"normal":[0.0, 1.0, 0.0],"separate":false}, "next_ids": [5, 3, 5], "points": [{"id": 1, "at": [1.0, 30.0]}, {"id": 2, "at": [1.0, -30.0]}, {"id": 3, "at": [-2.0, 0.0]}, {"id": 4, "at": [1.0, 0.0]}], "curves": [{"id": 1, "number": 1, "type": "line", "a": 1, "b": 2, "construction": true}, {"id": 2, "number": 1, "type": "circle", "center": 3, "radius": 3.0}], "constraints": [{"id": 1, "type": "point_on", "point": 4, "curve": 1}, {"id": 2, "type": "point_on", "point": 4, "curve": 2}, {"id": 3, "type": "tangent_at", "a": 1, "b": 2, "point": 4}, {"id": 4, "number": 1, "type": "diameter", "curve": 2, "value": 6.0}], "outlines": [{"id": 1, "curves": [2]}]},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, -0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}

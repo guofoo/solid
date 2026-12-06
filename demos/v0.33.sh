@@ -164,7 +164,7 @@ with opened('fillet-trim-parallel') as w:
     w.expect('Two outlines overlap')
     w.press('Trim')
     w.point(36, 0)
-    w.expect('Trimmed the curve')
+    w.expect('Trimmed Circle ')
     w.frame('first-trim-click')
     w.point(48, 0)
     w.expect('1 closed outline, area')

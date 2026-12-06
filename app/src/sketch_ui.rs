@@ -417,6 +417,19 @@ impl App {
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         self.s.begin_interaction(Interaction::Canvas);
+        // Delete while Trim or Tangent is armed ends it, and says so: the next click selects,
+        // it does not cut or pick for the relation, and what the command had picked is not
+        // what is deleted (trim2, round four, ruling 5; finding 7).
+        if effect == Effect::Delete {
+            if let Some(name) = self.trim_or_tangent_armed() {
+                if let Some(e) = &mut self.s.editor { e.drawing.choose(SketchTool::Pick); }
+                self.cancel_sketch_picks(cx);
+                let message = format!("{name} ended. {}", self.s.delete_sketch_picks());
+                self.sketch_status(cx, &message, None);
+                self.document_changed(cx);
+                return;
+            }
+        }
         let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
@@ -441,7 +454,12 @@ impl App {
             }
             Effect::Trim(at, reach) => {
                 let answer = self.s.trim_at(at, reach);
-                format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+                // A refusal that already says what to click is not told twice.
+                if answer.trim_end_matches('.').ends_with("to trim") {
+                    answer
+                } else {
+                    format!("{}. Click the next piece to trim.", answer.trim_end_matches('.'))
+                }
             }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
@@ -466,6 +484,24 @@ impl App {
         self.sketch_status(cx, &message, None);
         self.document_changed(cx);
     }
+    /// "Trim" while Trim is armed, "Tangent" while the Tangent command gathers its picks.
+    pub(super) fn trim_or_tangent_armed(&self) -> Option<&'static str> {
+        let e = self.s.editor.as_ref()?;
+        match e.pick_session.as_ref().map(|s| s.command()) {
+            Some(picking::PickCommand::Relation(dimensions::Command::Tangent)) => Some("Tangent"),
+            None if e.drawing.tool == SketchTool::Trim => Some("Trim"),
+            _ => None,
+        }
+    }
+
+    /// What Trim or Tangent, still armed, asks for next.
+    pub(super) fn trim_or_tangent_prompt(&self) -> Option<&'static str> {
+        match self.trim_or_tangent_armed()? {
+            "Trim" => Some("Click a piece to trim."),
+            _ => self.sketch_pick_prompt(),
+        }
+    }
+
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
         if self.hold_input(deferred_input::After::SketchKey(key, alt)) { return true; }
         if self.s.feature_pick.is_some() && self.feature_pick_key(cx, key) { return true; }

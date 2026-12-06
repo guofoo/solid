@@ -322,6 +322,22 @@ impl Command {
                 })
                 .collect();
         }
+        // Tangent at a point both curves pass through (trim2): the relation itself holds the
+        // point on each curve and the tangency there (round four, ruling 1).
+        if let (Self::Tangent, [P(p), C(a), C(b)]) = (self, picks) {
+            if !(round(*a) || round(*b)) || a == b {
+                return Err(self.need().into());
+            }
+            for k in [*a, *b] {
+                let c = curve(k).unwrap();
+                let end = c.ends().is_some_and(|(s, e)| s == *p || e == *p);
+                let near = curve_distance(g, c, point(g, *p)).is_some_and(|d| d <= 1e-4);
+                if !end && !near {
+                    return Err("Tangent at a point needs a point both curves pass through".into());
+                }
+            }
+            return Ok(vec![Constraint::TangentAt(*a, *b, *p)]);
+        }
         let c = match (self, picks) {
             (Self::Midpoint, [P(p), C(l)] | [C(l), P(p)]) if line(*l) => Constraint::Midpoint(*p,*l),
             (Self::Parallel, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Parallel(*a, *b),

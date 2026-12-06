@@ -426,6 +426,11 @@ impl Sketch {
                 curve(a);
                 curve(b);
             }
+            TangentAt(a, b, p) => {
+                curve(a);
+                curve(b);
+                points.insert(p);
+            }
             Angle(a, b, _) => {
                 if let Some(ends) = self.geometry().angle_far_ends(a, b) {
                     points.extend(ends);
@@ -555,6 +560,7 @@ impl Sketch {
             Parallel(a, b) => format!("Parallel: {}, {}", curve(a), curve(b)),
             Perpendicular(a, b) => format!("Perpendicular: {}, {}", curve(a), curve(b)),
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
+            TangentAt(a, b, p) => format!("Tangent: {}, {} at {}", curve(a), curve(b), point(p)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),

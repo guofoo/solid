@@ -167,7 +167,7 @@ impl<'a> Curves<'a> {
                     Vertical(a) => (self.midpoint(a), "V"),
                     Parallel(a, _) => (self.midpoint(a), "Par"),
                     Perpendicular(a, _) => (self.midpoint(a), "Perp"),
-                    Tangent(a, _) => (self.midpoint(a), "Tan"),
+                    Tangent(a, _) | TangentAt(a, _, _) => (self.midpoint(a), "Tan"),
                     Equal(a, _) => (self.midpoint(a), "Eq"),
                     FilletCorner(p, _, _) => (at(p), "On"),
                     ArcContact(_,a) | PointOn(_, a) => (self.midpoint(a), "On"),

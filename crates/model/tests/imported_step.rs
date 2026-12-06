@@ -287,14 +287,14 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    // Version 43 is reserved for the trim reader while it is developed separately.
+    // Version 43 was trim2's own while it was developed apart, and no released build wrote it.
     let reserved = bytes.replace("\"version\": 25,", "\"version\": 43,");
     assert!(Document::from_json(&reserved).err().unwrap().contains("does not read file version 43"));
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 45,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 46,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 45 must be refused");
-    assert!(refusal.contains("file version 45") && refusal.contains("reads up to version 44"));
+        .expect("version 46 must be refused");
+    assert!(refusal.contains("file version 46") && refusal.contains("reads up to version 45"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };
