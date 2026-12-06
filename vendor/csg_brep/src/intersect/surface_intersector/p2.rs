@@ -1027,7 +1027,13 @@ impl SurfaceIntersector<'_> {
         // whoever the caller (decision N-138); the trace itself keeps its own. A span is
         // measured at POST_FIT_POINTS points and may bulge a little between them (5.015e-6
         // mm against 5e-6 in step3's table): it is held to POST_FIT_MARGIN of the tolerance.
-        let tol = POST_FIT_MARGIN * self.this_approx_tol_3d.min(k.tolerances.approx_tol_3d);
+        let tol = POST_FIT_MARGIN
+            * if self.fit_to_trace_tolerance {
+                // a corner's seam (decision N-141, kept fault 7)
+                self.this_approx_tol_3d
+            } else {
+                self.this_approx_tol_3d.min(k.tolerances.approx_tol_3d)
+            };
         if let Some((end, skipped)) = merged {
             if let (Some(a), Some(b)) = (pnts.get(end.wrapping_sub(1)), pnts.get(end)) {
                 if self.span_gap(k, a, b)? > tol {

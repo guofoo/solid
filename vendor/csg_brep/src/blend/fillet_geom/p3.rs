@@ -806,6 +806,7 @@ impl FilletBrep {
                 SrfSrfOptions {
                     skip_two_pnts_intersection: false,
                     ref_point: None,
+                    fit_to_trace_tolerance: false,
                 },
             );
             let (curve_3d, uv_curve1, uv_curve2) = match xsect {
