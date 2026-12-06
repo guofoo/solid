@@ -178,3 +178,20 @@ rows on the window, each in a line; the inspections at a close, before and after
 counts, and the channel case in seconds beside `main`'s; whether the tables agree both
 ways; each demo or test whose expectation changed; the suites and the demos with counts
 from the logs; what is left.
+
+## Addition at 13:09: rule 2 said exactly (decision N-145)
+
+The engineer's first word, at 13:08, seven minutes in, nothing built: rule 2 cannot be
+kept as written. A clicked line to a free point can have a redundant direction when it is
+joined by an inferred Tangent to an arc whose shape is already held. Its cell (a unit
+test; `sketch9b/probe2.log`, `probe3.log`, `probe_tests.rs` in the scratchpad): two fixed
+lines L1 (10,-20)-(10,20) and L2 (8,10)-(30,10); Line from the origin; click (10,0); A,
+an arc end at (10,10), its through point at (15,5); a click at (0,10), a free point;
+Escape. On `e6ddb809`, each direction tried: Line 2 gets no Horizontal, Tangent(4,5) is
+kept, freedom 1. With every direction kept untried: Horizontal(5) is kept and the
+document leaves Tangent(4,5) out, freedom 1. The relations differ.
+
+Ruled: a segment's direction is kept untried only when its far end is new and tied to
+nothing **and** the segment has no inferred relation of its own beside its join (no
+tangency at either joint, nor any other); every other segment is tried as before. The
+engineer's case is a cell by name. Rule 1 does not depend on this.
