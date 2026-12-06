@@ -369,17 +369,16 @@ const NOT_AS_SAVED: &[(&str, &str)] = &[
     ("plate.solid | Sketch 1 | notch in line 3, taken out", "renamed"),
 ];
 
-/// The middle count after N-135: each reference still called lost while an edge between its
-/// two faces is there, with the point of N-135 that leaves it there.
+/// The middle count after N-135 and N-142: each reference still called lost while an edge
+/// between its two faces is there, with the point of N-135 that leaves it there.
 const LEFT_BY_N135: &[(&str, &str, &str)] = &[
     ("link.solid | Sketch 1 | curve 4 redrawn", "Fillet 1", "(5) has split"),
     ("link.solid | Sketch 1 | line 4 trimmed away, drawn back", "Fillet 1", "(5) has split"),
-    // The designer's third case: the web's end made larger than the small boss. The boss's
-    // rim on the web's top is a whole circle; the web's two lines that ended it are still made
-    // and stand at no end of it, so they speak against it (2), and nothing else is left (6).
-    ("link.solid | Sketch 1 | dimension 4 to 26", "Sketch 4", "(2, 6) has changed its ends"),
     ("link.solid | Sketch 1 | curves 4 and 5 redrawn", "Fillet 1", "(5) has split"),
-    ("link.solid | Sketch 3 | dimension 2 to 22", "Sketch 4", "(2, 6) has changed its ends"),
+    // N-142 took two off this list: the designer's third case (the web's end made larger than
+    // the small boss) and the small boss made smaller than the web's end. The boss's rim on
+    // the web's top became a whole circle, between a plane and a cylinder, and Sketch 4 finds
+    // it though the web's two lines that ended it stand at no end of it.
 ];
 
 #[test]
@@ -594,4 +593,251 @@ fn delete_union_1_only_on_the_link_fails_only_what_the_bar_names_or_what_cannot_
     // Sketch 4, which stood on the seam, builds; Fillet 1 finds its four edges and the exact
     // kernel refuses the 3 mm rounds without the boss (as v0.34 did, "does not fit").
     assert!(b.failing[1].1.contains("exact kernel"), "{:?}", b.failing[1]);
+}
+
+// ---------------------------------------------------------------- the designer's case 1 (N-146)
+
+/// Case 1 by the designer's steps (Edit Sketch 1, Line 2 deleted and drawn again on its ends,
+/// its two Tangents made again): Fillet 1 holds one half of the rim at Arc 1, told from the
+/// other half only by its end at Line 2, and asks for its pick once. Every other row builds,
+/// and the part is the part without Fillet 1.
+#[test]
+fn case_1_line_2_redrawn_fails_fillet_1_alone_and_the_part_is_the_part_without_it() {
+    let mut d = open("link.solid");
+    Edit::Redraw(4).apply(&mut d, "Sketch 1").unwrap();
+    let b = built(&d);
+    assert_eq!(b.failing, [("Fillet 1".to_owned(),
+        "Fillet 1: Extrude 1 edge (Arc 1 / top) has split. The saved pick needs a replacement.".to_owned())]);
+    let fillet = by_name(&d, "Fillet 1");
+    assert!(d.set_suppressed(fillet, true));
+    let without = built(&d);
+    assert!(without.failing.is_empty(), "{without:?}");
+    assert!((b.volumes[0] - without.volumes[0]).abs() < 1e-6 * without.volumes[0], "{b:?} {without:?}");
+    assert!((b.volumes[0] - 57777.949).abs() < 5e-4, "{}", b.volumes[0]);
+}
+
+/// The file the designer saved in the middle of case 1: on main 13 rows failed; now Fillet 1
+/// alone, at the volume of the part without it.
+#[test]
+fn link_redraw_broken_fails_fillet_1_alone() {
+    let d = open("link-redraw-broken.solid");
+    let b = built(&d);
+    let names: Vec<_> = b.failing.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!(names, ["Fillet 1"], "{b:?}");
+    assert!(b.failing[0].1.contains("has split. The saved pick needs a replacement."), "{b:?}");
+    assert!((b.volumes[0] - 58001.535).abs() < 5e-4, "{}", b.volumes[0]);
+}
+
+// ---------------------------------------------------------------- a rim that became whole (N-142, 1)
+
+fn history(d: &Document) -> HistoryBuild {
+    let root = d.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    d.build_history(root, &mut MeshEngine::new(), &|| false).unwrap()
+}
+
+/// Sketch 4's projected arc on the boss's rim (curve 2: centre 4, ends 5 and 6), as built.
+fn solved(d: &Document, h: &HistoryBuild, s: ItemId) -> std::sync::Arc<solid_engine::SketchGeometry> {
+    use solid_engine::Engine;
+    let q = d.drawing_plane_in_history(s, &h.omitted).expect("Sketch 4 has its query");
+    let m = MeshEngine::new().build(&q).expect("Sketch 4 builds");
+    assert!(m.sketch_error.is_none(), "{:?}", m.sketch_error);
+    m.sketch_geometry.clone().expect("a solved sketch")
+}
+
+fn rim_arc(d: &Document, h: &HistoryBuild) -> ([f64; 2], [f64; 2], [f64; 2]) {
+    let g = solved(d, h, by_name(d, "Sketch 4"));
+    let Curve::Arc { center, start, end, .. } = crv(&g, 2) else { panic!("curve 2 is not an arc") };
+    (pt(&g, center), pt(&g, start), pt(&g, end))
+}
+
+fn angle(c: [f64; 2], p: [f64; 2]) -> f64 { (p[1] - c[1]).atan2(p[0] - c[0]) }
+
+/// The designer's third case: Diameter 2, the web's end at the small boss, from 24 to 26. The
+/// boss's rim on the web's top, an arc between the web's two side lines, becomes a whole
+/// circle. Sketch 4's reference to it is found; its construction arc keeps its extent on the
+/// circle; the slot of Sketch 4 is cut where it was, by a hand figure.
+#[test]
+fn case_3_the_rim_that_became_whole_is_found_and_the_slot_is_cut_by_the_hand_figure() {
+    let saved = open("link.solid");
+    let (c0, s0, e0) = rim_arc(&saved, &history(&saved));
+    // Where the sketch last held the arc: its stored points (written when Sketch 4 was last
+    // edited, before the boss was moved to the web's end; a build does not write them).
+    let held = geometry(&saved, by_name(&saved, "Sketch 4"));
+    let (hc, hs, he) = (pt(&held, 4), pt(&held, 5), pt(&held, 6));
+    let mut d = open("link.solid");
+    Edit::Dimension(4, 26.).apply(&mut d, "Sketch 1").unwrap();
+    let h = history(&d);
+    let b = built(&d);
+    // Fillet 1's 3 mm rounds do not fit the 1 mm of web left beside the boss: the kernel's
+    // own refusal, by name. Nothing else fails.
+    assert_eq!(b.failing.len(), 1, "{b:?}");
+    assert_eq!(b.failing[0].0, "Fillet 1");
+    assert!(b.failing[0].1.contains("is 1 mm wide beside this edge"), "{b:?}");
+    // The arc: the rim's centre (the web's end, 140 mm along) and radius (the boss, 24 mm);
+    // its ends where the sketch last held them about its own centre, put onto the rim.
+    let (c, s, e) = rim_arc(&d, &h);
+    assert!((c[0] - 140.).abs() < 1e-6 && c[1].abs() < 1e-6, "{c:?}");
+    for (p, p0) in [(s, hs), (e, he)] {
+        assert!(((p[0] - c[0]).hypot(p[1] - c[1]) - 12.).abs() < 1e-6, "{p:?}");
+        assert!((angle(c, p) - angle(hc, p0)).abs() < 1e-6, "{p:?} from {p0:?}");
+    }
+    // A second build and a save and reopen put them in the same place: nothing creeps.
+    assert_eq!(rim_arc(&d, &history(&d)), (c, s, e));
+    let place = temp_place::TempPlace::new("refgone-rim");
+    std::fs::create_dir_all(&place).unwrap();
+    let path = place.join("case3.solid");
+    d.save(&path).unwrap();
+    let reopened = Document::open(&path).unwrap();
+    assert_eq!(rim_arc(&reopened, &history(&reopened)), (c, s, e));
+    let reopened_twice = { let p2 = place.join("again.solid"); let mut r = Document::open(&path).unwrap(); r.save(&p2).unwrap(); Document::open(&p2).unwrap() };
+    assert_eq!(rim_arc(&reopened_twice, &history(&reopened_twice)), (c, s, e));
+    // Sketch 4's outline, the slot: two half circles of 5 mm about the points 15 mm either side
+    // of the middle of the line from the origin to the rim's centre, 70 mm along.
+    let s4 = by_name(&d, "Sketch 4");
+    let g = solved(&d, &h, s4);
+    for (curve, x) in [(4, 55.), (5, 85.)] {
+        let Curve::Arc { center, .. } = crv(&g, curve) else { panic!() };
+        let p = pt(&g, center);
+        assert!((p[0] - x).abs() < 1e-6 && p[1].abs() < 1e-6, "slot end {curve} at {p:?}");
+    }
+    // Cut 1 against its stock (Hole 2): the slot through the web, 6 mm thick, less what Hole 3
+    // (7 mm, through the web at 70 mm along and 8 mm aside) took already, which is the segment
+    // of Hole 3 over the slot's straight side 5 mm aside.
+    let slot = 30. * 10. + std::f64::consts::PI * 25.;
+    let (r, dist) = (3.5_f64, 3.0_f64);
+    let segment = r * r * (dist / r).acos() - dist * (r * r - dist * dist).sqrt();
+    let by_hand = 6. * (slot - segment);
+    let cut = h.rows[&by_name(&d, "Cut 1")].mesh.as_ref().unwrap().volume;
+    let stock = h.rows[&by_name(&d, "Hole 2")].mesh.as_ref().unwrap().volume;
+    assert!((stock - cut - by_hand).abs() < 1e-6 * stock, "Cut 1 took {}, by hand {by_hand}", stock - cut);
+    // There and back: the web's end made 24 again, the rim is cut again by the web's sides,
+    // and the arc's ends are at its corners again, as saved.
+    let mut back = open("link.solid");
+    Edit::DimensionThere(4, 26., 24.).apply(&mut back, "Sketch 1").unwrap();
+    assert!(built(&back).failing.is_empty());
+    let (cb, sb, eb) = rim_arc(&back, &history(&back));
+    for (p, q) in [(cb, c0), (sb, s0), (eb, e0)] {
+        assert!((p[0] - q[0]).hypot(p[1] - q[1]) < 1e-6, "{p:?} as saved {q:?}");
+    }
+}
+
+/// A Fillet whose pick on the boss's rim stores the web's two sides as its ends (a Fillet's own
+/// pick of a rim in one piece stores none; this one is named as Sketch 4 names the rim): with
+/// the web's end made larger, the rim is whole and the Fillet rounds all of it, the same as
+/// the rim picked on the changed part.
+#[test]
+fn case_3_a_fillet_on_the_rim_rounds_the_whole_rim() {
+    // Fillet 1 at 0.5 mm, which fits the 1 mm of web beside the boss, with each of its picks
+    // named as the stock names them now (the rim's pick then stores its two ends).
+    fn repicked(mut d: Document) -> Document {
+        let f = by_name(&d, "Fillet 1");
+        assert!(d.set_fillet(f, 0.5));
+        let stock = stock_mesh(&d, d.inputs_of(f)[0].id);
+        let names = d.item(f).unwrap().pick_names.iter().map(|n| {
+            let n = n.as_ref()?;
+            let NamedEdge::Found(i) = stock.named_edge(n, "Fillet 1") else { panic!("{} not found", n.description) };
+            stock.edge_name(i)
+        }).collect();
+        d.set_pick_names(f, names);
+        d
+    }
+    let mut picked = repicked(open("link.solid"));
+    let f = by_name(&picked, "Fillet 1");
+    let rim = picked.item(by_name(&picked, "Sketch 4")).unwrap().pick_names[2].clone().unwrap();
+    let mut names = picked.item(f).unwrap().pick_names.clone();
+    names[1] = Some(rim.clone());
+    picked.set_pick_names(f, names);
+    assert!(built(&picked).failing.is_empty(), "{:?}", built(&picked));
+    assert_eq!(rim.description, "edge at Extrude 1 top / Extrude 3 Circle 1");
+    assert_eq!(rim.ends.len(), 2, "the rim's pick stores the web's two sides: {rim:?}");
+    let mut d = picked;
+    Edit::Dimension(4, 26.).apply(&mut d, "Sketch 1").unwrap();
+    let b = built(&d);
+    assert!(b.failing.is_empty(), "{b:?}");
+    let f = by_name(&d, "Fillet 1");
+    let stock = stock_mesh(&d, d.inputs_of(f)[0].id);
+    let NamedEdge::Found(i) = stock.named_edge(&rim, "Fillet 1") else { panic!("the rim is not found") };
+    assert!(stock.is_whole_rim(i));
+    // The oracle: the same part with the rim picked on it as it is now (a whole circle).
+    let mut today = open("link.solid");
+    Edit::Dimension(4, 26.).apply(&mut today, "Sketch 1").unwrap();
+    let today = repicked(today);
+    let oracle = built(&today);
+    assert!(oracle.failing.is_empty(), "{oracle:?}");
+    assert!((b.volumes[0] - oracle.volumes[0]).abs() < 1e-6 * oracle.volumes[0], "{b:?} {oracle:?}");
+}
+
+fn edge_where(mesh: &solid_engine::Mesh, pred: impl Fn(&PickName) -> bool) -> Option<([f64; 3], PickName, usize)> {
+    (0..mesh.edge_info.len()).filter_map(|i| { let n = mesh.edge_name(i)?; pred(&n).then_some((mesh.edge_info[i].middle, n, i)) }).next()
+}
+
+/// A closed rim between a plane and a torus: a cylinder whose top rim is filleted, its top
+/// cut down through the fillet (the cut's flat face meets the fillet's torus in a circle, at
+/// an angle), then a slot across that cuts the circle into two arcs; a Chamfer on one of them.
+/// The slot moved off the part: the circle is whole, between a plane and a torus, and the
+/// Chamfer is refused; nothing is chamfered.
+#[test]
+fn a_closed_rim_between_a_plane_and_a_torus_is_refused() {
+    let mut d = Document::new();
+    let cyl = d.add(ShapeKind::Cylinder);
+    d.set_shape(cyl, Shape::Cylinder { radius: 20., height: 20. });
+    d.set_position(cyl, [0.; 3]);
+    let m = stock_mesh(&d, cyl);
+    let (at, name, _) = edge_where(&m, |n| n.description.contains("top")).expect("the top rim");
+    let fillet = d.fillet(cyl, 3., vec![at]).unwrap();
+    d.set_pick_names(fillet, vec![Some(name)]);
+    let lid = d.add(ShapeKind::Box);
+    d.set_shape(lid, Shape::Box { width: 60., height: 10., depth: 60. });
+    d.set_position(lid, [0., 14., 0.]);
+    let lowered = d.combine(CombineMode::Cut, &[fillet, lid]).unwrap();
+    let slot = d.add(ShapeKind::Box);
+    d.set_shape(slot, Shape::Box { width: 60., height: 4., depth: 4. });
+    d.set_position(slot, [0., 9., 0.]);
+    let cut = d.combine(CombineMode::Cut, &[lowered, slot]).unwrap();
+    let m = stock_mesh(&d, cut);
+    let torus_rim = |n: &PickName| n.faces.len() == 2 && n.faces.iter().any(|f| f.role == "blend") && n.faces.iter().any(|f| f.item == lid) && n.ends.len() == 2;
+    let (at, name, i) = edge_where(&m, torus_rim).unwrap_or_else(|| panic!("no arc between the cut's face and the blend: {:?}",
+        (0..m.edge_info.len()).filter_map(|i| m.edge_name(i).map(|n| (n.description, n.ends.len(), m.edge_info[i].middle))).collect::<Vec<_>>()));
+    assert!(!m.is_whole_rim(i));
+    let chamfer = d.chamfer(cut, 0.5, vec![at]).unwrap();
+    d.set_pick_names(chamfer, vec![Some(name.clone())]);
+    assert!(built(&d).failing.is_empty(), "{:?}", built(&d));
+    d.set_position(slot, [0., 9., 100.]);
+    let h = history(&d);
+    let stock = h.rows[&cut].mesh.clone().unwrap();
+    let whole = (0..stock.edge_info.len()).find(|&i| stock.edge_name(i).is_some_and(|n| n.faces == name.faces)).expect("the circle");
+    assert!(!stock.is_whole_rim(whole), "a plane and a torus");
+    let row = &h.rows[&chamfer];
+    // The words name the edge as the build describes it today.
+    let why = row.reason().unwrap_or("");
+    assert!(why.starts_with("Chamfer 1: edge at Fillet 1 blend / ") && why.ends_with(" has changed its ends. The saved pick needs a replacement."), "{why}");
+    let passed = row.mesh.as_ref().unwrap();
+    assert!((passed.volume - stock.volume).abs() < 1e-9 * stock.volume);
+}
+
+/// The two rims of a cross hole through a round shaft: closed curves between two cylinders,
+/// never the whole of a curve where a plane meets a round face, so N-142 never finds one in
+/// place of a piece. (A pick cannot store a name for either: the two rims are alike, so the
+/// body offers none, and a keyway's walls are not kept as the ends of the upper rim's pieces;
+/// the refusal with a keyway could not be built as a stored reference.)
+#[test]
+fn a_cross_hole_rim_is_not_a_whole_rim() {
+    let mut d = Document::new();
+    let shaft = d.add(ShapeKind::Cylinder);
+    d.set_shape(shaft, Shape::Cylinder { radius: 10., height: 100. });
+    d.set_rotation(shaft, [0., 0., 90.]);
+    d.set_position(shaft, [0.; 3]);
+    let hole = d.add(ShapeKind::Cylinder);
+    d.set_shape(hole, Shape::Cylinder { radius: 3., height: 40. });
+    d.set_position(hole, [0.; 3]);
+    let drilled = d.combine(CombineMode::Cut, &[shaft, hole]).unwrap();
+    let m = stock_mesh(&d, drilled);
+    let rim = |n: &PickName| n.faces.iter().any(|f| f.item == hole) && n.faces.iter().any(|f| f.item == shaft);
+    let rims: Vec<_> = (0..m.edge_info.len()).filter(|&i| m.edge_names[i].as_ref().is_some_and(rim)).collect();
+    assert_eq!(rims.len(), 3, "the lower rim, and the upper in two pieces at the seam");
+    assert!(rims.iter().all(|&i| !m.is_whole_rim(i) && m.edge_name(i).is_none()));
+    // The shaft's own end rims, between a plane and a cylinder, are.
+    let ends: Vec<_> = (0..m.edge_info.len()).filter(|&i| m.edge_name(i).is_some_and(|n| n.faces.iter().all(|f| f.item == shaft))).collect();
+    assert_eq!(ends.len(), 2);
+    assert!(ends.iter().all(|&i| m.is_whole_rim(i)));
 }

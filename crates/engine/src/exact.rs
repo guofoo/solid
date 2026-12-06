@@ -361,6 +361,7 @@ impl Exact {
         mesh.fitted = crate::digits::fitted_trims(&properties.edges, &properties.faces, &properties.cylinders, [lo, hi]);
         for face in properties.faces {
             mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new(), straight_trims: Vec::new() });
+            mesh.quadric.push(matches!(face.kind, "cone" | "sphere") || properties.cylinders.contains_key(&face.id));
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));

@@ -531,7 +531,8 @@ fn close(a: &[Part], b: &[Part]) -> bool {
 
 /// The tags that go, by hand, for each position: never read from the planner.
 fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>, &'static str), String> {
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    // An edge's end is not a reference between rows (N-142): its maker going leaves the row.
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
     let copies = matches!(r, Route::PatternCopy | Route::MirrorCopy);
     let cutter = |out: &mut Vec<&'static str>| {
         out.push("maker");
@@ -601,6 +602,28 @@ fn goes(r: Route, e: Entry, p: Position, c: &Cell) -> Result<(Vec<&'static str>,
     })
 }
 
+/// Delete's bar against the build (N-142, point 3), in every cell: the rows the bar names as
+/// built on the row deleted, against the rows that fail once that row alone is taken out (on a
+/// copy, whatever the answer). Each mismatch is kept, by cell and row, with the row's reason.
+#[derive(Default)]
+struct BarAgainstBuild { cells: usize, names_a_row_that_builds: Vec<String>, fails_unnamed: Vec<String> }
+static BAR: std::sync::Mutex<BarAgainstBuild> = std::sync::Mutex::new(BarAgainstBuild { cells: 0, names_a_row_that_builds: vec![], fails_unnamed: vec![] });
+
+fn bar_against_build(bytes: &str, delete: ItemId, built_on: &[ItemId], names: &HashMap<ItemId, String>, label: &str) {
+    let mut alone = Document::from_json(bytes).unwrap();
+    if alone.delete_rows(&[delete], &HashSet::new()).is_err() { return; }
+    let failing = failed(&alone);
+    let fails = |name: &str| failing.iter().find(|f| f.starts_with(&format!("{name}: ")));
+    let mut bar = BAR.lock().unwrap();
+    bar.cells += 1;
+    for id in built_on {
+        if fails(&names[id]).is_none() { bar.names_a_row_that_builds.push(format!("{label}: {} builds", names[id])); }
+    }
+    for f in &failing {
+        if !built_on.iter().any(|id| f.starts_with(&format!("{}: ", names[id]))) { bar.fails_unnamed.push(format!("{label}: {f}")); }
+    }
+}
+
 /// One cell and one answer: Ok(true) when it ran, Ok(false) when the answer is not offered.
 fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut c = route(r, &HashSet::new());
@@ -620,6 +643,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let names: HashMap<ItemId, String> = c.d.items().iter().map(|i| (i.id, i.name.clone())).collect();
     let bytes = c.d.to_json();
     let plan = c.d.delete_plan(&[delete], &HashSet::new())?;
+    if a == Answer::All { bar_against_build(&bytes, delete, &plan.built_on, &names, &label.replace(", All", "")); }
     let mut gone: HashSet<&'static str> = gone_tags.into_iter().collect();
     let receipt = match a {
         Answer::Cancel => { if c.d.to_json() != bytes { return Err(format!("{label}: Cancel changed the file")); } return Ok(true); }
@@ -674,7 +698,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let mut skip = gone.clone();
     // With "only", what stood on the row stays and fails, passing its body on: the oracle leaves
     // it out, and keeps what does not stand on the row (a Tool's Cut, a Stock's finish).
-    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::EdgeEnd | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
+    let breaks = matches!(e, Entry::Seed | Entry::Face | Entry::Attachment | Entry::PlaneSupport | Entry::Projection | Entry::CylinderEnd);
     if a == Answer::Only {
         if breaks { skip.insert("dep"); }
         if r == Route::FinishBetween && matches!(p, Position::StoodOn | Position::Maker) {
@@ -689,12 +713,14 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     // A Chamfer on an edge where the Intersect met its operand has no edge left when the
     // Intersect goes: it fails and passes its body on, so the oracle leaves it out.
     if r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) { skip.insert("dep"); }
-    // N-135: an end whose face can no longer be made says nothing. The Chamfer stood on an edge
-    // whose end was a face of the box a Union put on top; "only" that Union goes, the box with
-    // it, and the edge between the same two faces is still there, the only one: the Chamfer
-    // keeps it and builds. The oracle chamfers that edge, found by the same lasting name.
-    let edge_stays = a == Answer::Only && e == Entry::EdgeEnd && r == Route::UnionTop && p == Position::StoodOn;
-    if edge_stays { skip.remove("dep"); }
+    // N-142 (3): the Chamfer on an edge whose end the maker made stays when the maker goes,
+    // with either answer, and is rebuilt. Where it builds, the oracle chamfers the edge its
+    // lasting name finds there (N-135: an end whose face can no longer be made says nothing);
+    // where it fails, the oracle is without it, and the bar's count below says so.
+    let dep_stays = e == Entry::EdgeEnd && matches!(p, Position::StoodOn | Position::Maker) && c.id("dep").is_some_and(|id| c.d.item(id).is_some());
+    let dep_fails = dep_stays && failed(&c.d).iter().any(|f| f.starts_with(&format!("{}: ", names[&c.id("dep").unwrap()])));
+    let edge_stays = dep_stays && !dep_fails && !skip.contains("dep");
+    if dep_stays && dep_fails { skip.insert("dep"); }
     let mut oracle = route(r, &skip);
     if edge_stays {
         let name = c.id("dep").and_then(|id| c.d.item(id)).and_then(|i| i.pick_names.first().cloned().flatten())
@@ -776,7 +802,7 @@ fn run(r: Route, e: Entry, p: Position, a: Answer) -> Result<bool, String> {
     let now_failed = failed(&c.d);
     // A Chamfer on an edge where the Intersect met its operand has no edge left: it fails, as
     // what merely comes later does (N-050).
-    let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd);
+    let lost_edge = r == Route::IntersectTop && p == Position::StoodOn && matches!(e, Entry::Face | Entry::EdgeEnd) || dep_fails;
     let allowed: Vec<_> = if a == Answer::Only || lost_edge {
         ["dep", "finish"].iter().filter_map(|t| c.id(t)).map(|id| names[&id].clone()).collect()
     } else { vec![] };
@@ -911,6 +937,12 @@ fn the_table_by_every_route_on_real_documents() {
     println!("{} cells where \"only\" is withheld, each with the bar's reason:", withheld.len());
     for why in &withheld { println!("  {why}"); }
     let filtered = std::env::var("DELETE_TABLE_CELLS").is_ok() || std::env::var("DELETE_TABLE_SKIP").is_ok();
+    {
+        let bar = BAR.lock().unwrap();
+        println!("the bar against the build, over {} cells: {} where the bar names a row that builds, {} where a row fails that the bar did not name",
+            bar.cells, bar.names_a_row_that_builds.len(), bar.fails_unnamed.len());
+        for m in bar.names_a_row_that_builds.iter().chain(&bar.fails_unnamed) { println!("  BAR {m}"); }
+    }
     let (known, faults): (Vec<_>, Vec<_>) = faults.into_iter().partition(|f| FAILING.iter().any(|l| f.starts_with(&format!("{l}:"))));
     println!("{} cells listed as failing still fail", known.len());
     if !filtered { assert_eq!(known.len(), FAILING.len(), "a listed cell passes now: take it off the list\n{known:?}"); }

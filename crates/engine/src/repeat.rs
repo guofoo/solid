@@ -589,6 +589,11 @@ impl crate::Mesh {
         if self.straight_edge(edge).is_none() { return Err(format!("{} is not a straight edge.", name.description)); }
         Ok(StraightEdge(name))
     }
+    /// Whether display edge `edge` is a closed curve between a plane and a cylinder, a cone or a
+    /// sphere: the whole of the one curve where its two faces meet (N-142).
+    pub fn is_whole_rim(&self, edge: usize) -> bool {
+        self.part_edges.iter().find(|p| p.display_edge == Some(edge)).is_some_and(|p| self.whole_rim(p))
+    }
     pub fn round_edge(&self, edge: usize) -> Option<crate::RoundGeometry> {
         self.round_edges.get(edge).copied().flatten()
     }

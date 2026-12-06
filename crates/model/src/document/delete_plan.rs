@@ -13,7 +13,7 @@
 //! | Sketch: an Extrude's, Revolve's, Sweep's or Loft's sketch | either goes | yes |
 //! | A Rib's or a Hole-at-points' sketch | the sketch goes: the feature goes; the feature goes out of a part that stays: the sketch stays, loose where it is, and waits for nothing | yes, or "stays" |
 //! | Face in a lasting name, and each face inside it (its parents) | the row that made the face goes | yes |
-//! | End face of a named edge (an edge's ends; a face's piece borders do not count, the face reunites) | the row that made it goes | yes |
+//! | End face of a named edge (an edge's ends) | never: an edge is found again by its two faces, and its ends only choose among pieces (N-135); a row whose end face goes is rebuilt and says if it fails (N-142) | no: not a reference between rows |
 //! | Sketch on a face: its attachment | the body is gone (a finish taken out re-points it) | yes |
 //! | Plane on a face: its support | the body is gone (re-pointed likewise) | yes |
 //! | Sketch or Mirror on a reference plane: its link | the plane goes | yes |
@@ -42,7 +42,6 @@ pub enum Reference {
     Tool,
     Sketch,
     Face,
-    EdgeEnd,
     Attachment,
     PlaneSupport,
     PlaneLink,
@@ -101,8 +100,9 @@ impl DeletePlan {
     pub fn revision(&self) -> u64 { self.revision }
 }
 
-/// Every row a lasting name depends on: each face and the faces inside it, then for an edge the
-/// faces at its ends. A face name's piece borders are left out: when they go, the face is whole.
+/// Every row a lasting name depends on: each face and the faces inside it. An edge's ends are
+/// left out (N-142): what makes an end going does not take the edge, which is found again by its
+/// two faces. A face name's piece borders are left out: when they go, the face is whole.
 fn named_items(name: &solid_engine::PickName) -> Vec<(Reference, ItemId)> {
     fn walk(face: &solid_engine::SurfaceName, kind: Reference, out: &mut Vec<(Reference, ItemId)>) {
         out.push((kind, face.item));
@@ -110,9 +110,6 @@ fn named_items(name: &solid_engine::PickName) -> Vec<(Reference, ItemId)> {
     }
     let mut out = Vec::new();
     for face in &name.faces { walk(face, Reference::Face, &mut out); }
-    if name.faces.len() >= 2 {
-        for face in name.ends.iter().flatten() { walk(face, Reference::EdgeEnd, &mut out); }
-    }
     out
 }
 
@@ -718,7 +715,7 @@ mod tests {
             }
         }
         use Reference::*;
-        let all: HashSet<_> = [Stock, Seed, Tool, Sketch, Face, EdgeEnd, Attachment, PlaneSupport, PlaneLink, FixedStock, Projection, CylinderEnd].into();
+        let all: HashSet<_> = [Stock, Seed, Tool, Sketch, Face, Attachment, PlaneSupport, PlaneLink, FixedStock, Projection, CylinderEnd].into();
         assert_eq!(kinds, all);
     }
 

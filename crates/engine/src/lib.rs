@@ -355,6 +355,9 @@ pub struct Mesh {
     pub(crate) cylinder_frames: Vec<Option<radial_hole::CylinderFrame>>,
     pub(crate) surface_axes: std::collections::HashMap<usize, (P3, P3)>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
+    /// Per face: a cylinder, a cone or a sphere, which meets a plane in at most one closed
+    /// curve (N-142).
+    pub(crate) quadric: Vec<bool>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
     pub repaired_hole_entry: Option<(FacePick, bool)>,

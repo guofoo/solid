@@ -360,7 +360,8 @@ impl ReferenceSketch {
         let others: Vec<&PickName> = others.iter().copied().filter(|o| *o != name).collect();
         let at_end = |i: usize, f: &crate::SurfaceName| edges[i].corner_faces.iter().flatten()
             .any(|g| probe.same_faces(std::slice::from_ref(g), std::slice::from_ref(f)));
-        match find(pool(), name, &Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near) }) {
+        let whole = |i: usize| edges[i].whole;
+        match find(pool(), name, &Context { same: &same, makers, at_end: &at_end, others: &others, near: Some(&near), whole: &whole }) {
             EdgeMatch::Found(i) => Ok((&edges[i], false)),
             EdgeMatch::Gone => Err("is gone".into()),
             EdgeMatch::Split => Err("has split".into()),
@@ -463,6 +464,25 @@ impl ReferenceSketch {
                         clockwise,
                     };
                 }
+                // N-142: the rim the arc was on became whole. The arc keeps its extent on it: its
+                // centre is the rim's, and each end keeps the angle the sketch last held it at
+                // about the arc's own centre, put onto the rim. Read from the stored sketch, so
+                // every build of one document puts them in the same place.
+                (Curve::Arc { center, start, end, .. }, Some(ProjectedCurve::Circle { center: p, radius })) if edge.whole => {
+                    let held = |id: u32| g.points.iter().find(|r| r.0 == id).map(|r| r.1)
+                        .ok_or_else(|| BuildError::new("The referenced sketch point is missing."));
+                    let c = held(center)?;
+                    pin(center, p)?;
+                    for id in [start, end] {
+                        let q = held(id)?;
+                        let (dx, dy) = (q[0] - c[0], q[1] - c[1]);
+                        let l = dx.hypot(dy);
+                        if l <= crate::SMALLEST_LENGTH {
+                            return Err(BuildError::new(format!("{} has no place for its arc's ends.", name.description)));
+                        }
+                        pin(id, [p[0] + dx / l * radius, p[1] + dy / l * radius])?;
+                    }
+                }
                 _ => {
                     return Err(BuildError::new(format!(
                         "{} no longer projects to the same kind of sketch curve.",
@@ -540,7 +560,7 @@ mod measurements {
             let [a, b] = [[-15., 0.], [-15., height]];
             ProjectedEdge { name: name.clone(), curve: Some(ProjectedCurve::Line { a, b }),
                 source: None, seen_edge_on: false, boundary: true, unique: true, depth: [0.; 2], faces: [0; 2],
-                corner_faces: Default::default(), trace: std::sync::Arc::new([a, b]), makers: None }
+                corner_faces: Default::default(), trace: std::sync::Arc::new([a, b]), makers: None, whole: false }
         };
         assert_eq!(recipe.evaluate(&[edge(12.)]).unwrap(), g);
         let carried = recipe.evaluate(&[edge(16.)]).unwrap();

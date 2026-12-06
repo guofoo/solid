@@ -98,6 +98,8 @@ pub struct ProjectedEdge {
     pub trace: std::sync::Arc<[P2]>,
     /// What the projected body's recipe still makes (N-135).
     pub(crate) makers: Option<std::sync::Arc<crate::Makers>>,
+    /// The whole of the one curve where its plane and its round face meet (N-142).
+    pub(crate) whole: bool,
 }
 
 impl ProjectedEdge {
@@ -355,6 +357,17 @@ impl Mesh {
         Ok(self.project_catalogue(frame, Some(source), |_| false))
     }
 
+    /// A closed part edge between a plane and a cylinder, a cone or a sphere: the whole of the
+    /// one curve where its two faces meet (N-142).
+    pub(crate) fn whole_rim(&self, e: &PartEdge) -> bool {
+        let closed = matches!(e.shape, SpatialCurve::Round { closed: true, .. })
+            || e.points.len() > 2 && { let d = sub(e.points[0], *e.points.last().unwrap()); dot(d, d) < 1e-12 };
+        let plane = |f: u32| self.face_info.get(f as usize).is_some_and(|i| i.normal.is_some());
+        let round = |f: u32| self.quadric.get(f as usize).copied().unwrap_or(false);
+        let [a, b] = e.faces;
+        closed && (plane(a) && round(b) || plane(b) && round(a))
+    }
+
     fn project_catalogue(&self, frame: SketchFrame, source: Option<u64>, boundary: impl Fn(&PartEdge) -> bool) -> Vec<ProjectedEdge> {
         let (u, v, n) = frame.axes();
         let mut edges: Vec<_> = self
@@ -378,6 +391,7 @@ impl Mesh {
                     }).collect(),
                     curve,
                     makers: self.makers.clone(),
+                    whole: self.whole_rim(e),
                 }
             })
             .collect();
@@ -407,6 +421,7 @@ impl Mesh {
                 trace: [a, b].into(),
                 curve: Some(ProjectedCurve::Line { a, b }),
                 makers: self.makers.clone(),
+                whole: false,
             })
         }).collect::<Vec<_>>();
         edges.extend(faces);
@@ -570,7 +585,8 @@ impl Mesh {
         use crate::edge_match::{find, Context, EdgeMatch};
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
         let at_end = |i: usize, f: &crate::SurfaceName| self.part_edges[i].corner_faces.iter().flatten().any(|g| g == f);
-        let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None };
+        let whole = |i: usize| self.whole_rim(&self.part_edges[i]);
+        let cx = Context { same: &same, makers: self.makers.as_deref(), at_end: &at_end, others: &[], near: None, whole: &whole };
         let e = match find(self.part_edges.iter().enumerate().map(|(i, e)| (i, &e.name)), name, &cx) {
             EdgeMatch::Found(i) => &self.part_edges[i],
             EdgeMatch::Gone => return Err(BuildError::new(format!(

@@ -79,19 +79,29 @@ fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
     ends
 }
 
+/// What the one rule asks of a body about its edges (`edge_match::Context`), for `index`.
+pub(crate) struct EdgeAsk<'a> {
+    makers: Option<&'a crate::Makers>,
+    at_end: &'a dyn Fn(usize, &crate::SurfaceName) -> bool,
+    whole: &'a dyn Fn(usize) -> bool,
+    others: &'a [&'a PickName],
+}
+
 /// An edge of `mesh` by its stored name: the lookup behind [`Mesh::named_edge`] alone.
 pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName]) -> Result<usize, BuildError> {
+    let part = |i: usize| mesh.part_edges.iter().find(|p| p.display_edge == Some(i));
     // The faces met at each end of a display edge, from the part edge it shows.
-    let at_end = |i: usize, f: &crate::SurfaceName| mesh.part_edges.iter().find(|p| p.display_edge == Some(i))
-        .is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
-    index(mesh.edge_candidates(), name, label, help, Some((mesh.makers.as_deref(), &at_end, others)))
+    let at_end = |i: usize, f: &crate::SurfaceName| part(i).is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
+    let whole = |i: usize| part(i).is_some_and(|p| mesh.whole_rim(p));
+    let ask = EdgeAsk { makers: mesh.makers.as_deref(), at_end: &at_end, whole: &whole, others };
+    index(mesh.edge_candidates(), name, label, help, Some(ask))
 }
 
 /// A face (`edge` None) or an edge by its stored name. An edge that its literal name and the
 /// older fallbacks do not find is asked of the one rule, N-135 (`edge_match`), with what the
 /// body's recipe still makes and the row's other stored edges.
 fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str,
-    edge: Option<(Option<&crate::Makers>, &dyn Fn(usize, &crate::SurfaceName) -> bool, &[&PickName])>) -> Result<usize, BuildError> {
+    edge: Option<EdgeAsk>) -> Result<usize, BuildError> {
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
     let hits = (literal.next(),literal.next());
@@ -151,10 +161,11 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
             )).with_feature(label));
         }
     }
-    if let Some((makers, at_end, others)) = edge.filter(|_| name.faces.len() == 2 && name.corner_first().is_none()) {
+    if let Some(ask) = edge.filter(|_| name.faces.len() == 2 && name.corner_first().is_none()) {
         use crate::edge_match::{find, Context, EdgeMatch};
         let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
-        let found = find(names.clone(), name, &Context { same: &same, makers, at_end, others, near: None });
+        let found = find(names.clone(), name, &Context { same: &same, makers: ask.makers, at_end: ask.at_end,
+            others: ask.others, near: None, whole: ask.whole });
         let words = match found {
             EdgeMatch::Found(i) => return Ok(i),
             EdgeMatch::Split => return Err(BuildError::new(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),

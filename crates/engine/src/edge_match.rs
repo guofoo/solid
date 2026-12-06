@@ -10,9 +10,13 @@
 //! 4. Several left: the one whose ends are the stored ends exactly. That is the rule until
 //!    N-135, so a name found before is found on the same edge, and found first, at no cost.
 //! 5. Still several: an edge another reference of the same row finds by its own ends is not a
-//!    candidate; then, where the caller knows where the edge last was, the nearest piece;
-//!    else the edge has split.
+//!    candidate; then, where the caller knows where the edge last was (a sketch's curve), the
+//!    nearest piece; else the edge has split.
 //! 6. Candidates there and every one spoken against: the edge has changed its ends.
+//!
+//! And (N-142): a closed candidate between a plane and a cylinder, a cone or a sphere is the
+//! whole of the one curve where those two faces meet, so every piece that ever lay between them
+//! lay on it, and stored ends say nothing against it.
 use crate::names::NodeTag;
 use crate::{PickName, SurfaceName};
 use std::collections::HashSet;
@@ -82,7 +86,11 @@ pub(crate) struct Context<'a> {
     pub others: &'a [&'a PickName],
     /// Where the edge last was: a distance for a candidate, smaller is nearer (step 5).
     pub near: Option<&'a dyn Fn(usize) -> Option<f64>>,
+    /// Whether candidate `i` is closed and lies between a plane and a cylinder, a cone or a
+    /// sphere (N-142). Asked only once the exact ends have not decided.
+    pub whole: &'a dyn Fn(usize) -> bool,
 }
+
 
 
 /// The ends are the stored ends exactly (a name stored without ends takes any).
@@ -110,7 +118,7 @@ pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clon
     };
     let telling: Vec<&SurfaceName> = name.ends.iter().flatten()
         .filter(|f| !name.faces.contains(f) && makers.makes(f)).collect();
-    let kept: Vec<_> = pair.iter().filter(|(i, _)| telling.iter().all(|f| (cx.at_end)(*i, f))).copied().collect();
+    let kept: Vec<_> = pair.iter().filter(|(i, _)| (cx.whole)(*i) || telling.iter().all(|f| (cx.at_end)(*i, f))).copied().collect();
     match kept.as_slice() {
         [] => return EdgeMatch::Changed,
         [(i, _)] => return EdgeMatch::Found(*i),
@@ -163,7 +171,7 @@ mod tests {
     fn run(edges: &[PickName], name: &PickName, made: Option<&Makers>, others: &[&PickName]) -> EdgeMatch {
         let same = |a: &[SurfaceName], b: &[SurfaceName]| a == b;
         let at_end = |i: usize, f: &SurfaceName| edges[i].ends.iter().flatten().any(|g| g == f);
-        find(edges.iter().enumerate(), name, &Context { same: &same, makers: made, at_end: &at_end, others, near: None })
+        find(edges.iter().enumerate(), name, &Context { same: &same, makers: made, at_end: &at_end, others, near: None, whole: &|_| false })
     }
 
     #[test]
@@ -187,6 +195,25 @@ mod tests {
         let mut m = makers(&[1, 5, 9]);
         m.0.insert((7, None));
         assert_eq!(run(&[right], &left, Some(&m), &[]), EdgeMatch::Changed);
+    }
+
+    /// N-142: a closed candidate between a plane and a cylinder, a cone or a sphere is the whole
+    /// of the curve its two faces meet in: the stored ends (still made, at no end of it) say
+    /// nothing against it. Between other kinds of faces they still do.
+    #[test]
+    fn a_rim_that_became_whole_is_found_between_a_plane_and_a_round_face_only() {
+        let stored = edge([vec![face(2, "side", Some(4))], vec![face(2, "side", Some(5))]]);
+        let mut closed = edge([vec![], vec![]]);
+        closed.ends.clear();
+        let edges = [closed];
+        let same = |a: &[SurfaceName], b: &[SurfaceName]| a == b;
+        let at_end = |_: usize, _: &SurfaceName| false;
+        let m = makers(&[1, 4, 5]);
+        for (whole, answer) in [(true, EdgeMatch::Found(0)), (false, EdgeMatch::Changed)] {
+            let whole = move |_: usize| whole;
+            let cx = Context { same: &same, makers: Some(&m), at_end: &at_end, others: &[], near: None, whole: &whole };
+            assert_eq!(find(edges.iter().enumerate(), &stored, &cx), answer);
+        }
     }
 
     #[test]
