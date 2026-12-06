@@ -1,0 +1,11 @@
+binary: target-h2 private copy of 798c311f
+   Compiling solid-engine v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/h2/crates/engine)
+   Compiling solid-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/h2/crates/model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3.99s
+     Running tests/rz_probe.rs (/private/tmp/claude-501/s/283008210176/scratchpad/reviewZ/target-h2/release/build/solid-model/e1e9dccd9ca0ed38/out/rz_probe-e1e9dccd9ca0ed38)
+
+running 1 test
+test rz_probe ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
