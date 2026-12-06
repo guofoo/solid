@@ -39,6 +39,10 @@ fn settle(cx: &mut Cx, app: &mut App, what: &str) {
         let rows = app.s.tree_rows();
         let quiet = app.s.root_builds.pending.is_empty() && app.s.nested_builds.pending.is_empty()
             && (app.s.failures.is_empty() || app.s.history.parts.contains_key(&root))
+            // Every history asked for in this round has answered (refreshflake: a body built
+            // as a part of its own has a history of its own).
+            && app.s.history.request.as_ref().is_none_or(|(revision, document, roots)| *revision != app.s.root_builds.revision
+                || *document != app.s.doc.revision() || roots.iter().all(|id| app.s.history.parts.contains_key(id)))
             && !rows.iter().any(|r| r.name.contains("(checking)") || r.build_note.is_some());
         if quiet { return; }
         assert!(std::time::Instant::now() < until, "{what}: waiting for the build to settle: {:?}",
