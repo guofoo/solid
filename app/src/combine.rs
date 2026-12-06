@@ -341,15 +341,16 @@ impl State {
             .count()
     }
 
-    /// The rows that failed or wait, in the tree's order of the document, without a walk of
-    /// it: a row that reads "(waiting for X)" or "(failed)" is one of these (refreshflake2, S4).
+    /// The rows that failed or wait, in the document's order (as a walk of `items()` gives
+    /// them, on every run), without a walk of it: a row that reads "(waiting for X)" or
+    /// "(failed)" is one of these (refreshflake2, S4).
     pub(super) fn failing_items(&self) -> Vec<&Item> {
         #[cfg(test)]
         VISITS.with(|n| n.set(n.get() + self.failures.len()));
-        let mut items: Vec<&Item> = self.failures.keys().filter_map(|&id| self.doc.item(id)).collect();
-        // The items are one slice: their addresses are their order in it.
-        items.sort_by_key(|item| *item as *const Item as usize);
-        items
+        let mut items: Vec<(usize, &Item)> = self.failures.keys()
+            .filter_map(|&id| Some((self.doc.position(id)?, self.doc.item(id)?))).collect();
+        items.sort_unstable_by_key(|(at, _)| *at);
+        items.into_iter().map(|(_, item)| item).collect()
     }
 
     /// How many rows of the tree read "(waiting for X)", for each X, now: one look at the

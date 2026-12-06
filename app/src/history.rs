@@ -202,14 +202,15 @@ pub(crate) struct Sayings {
     parts: std::collections::HashMap<ItemId, Vec<Saying>>,
     /// A part's sentence was added or changed since the status was last made.
     pub(crate) said: bool,
-    /// Sentences said in this revision, all told.
-    version: usize,
     /// The tree's parts, in its order, for this revision.
     roots: Vec<ItemId>,
-    /// What the parts' sentences were last made from (`State::sayings_stamp`).
-    pub(crate) stamp: u64,
-    /// The parts' sentences as the status last showed them, to make again when the state moves.
-    pub(crate) shown: String,
+    /// The parts' sentences the status last gave, one value a part, in the tree's order.
+    pub(crate) shown: Vec<String>,
+    /// The other notices of the batch that last spoke (a worker that stopped, a combination's
+    /// notice), said after the parts' sentences until another batch speaks.
+    pub(crate) notices: Vec<String>,
+    /// The status as the consequence last wrote it: it is made again only while it stands.
+    pub(crate) written: String,
 }
 
 impl State {
@@ -223,8 +224,7 @@ impl State {
 
     fn say(&mut self, part: ItemId, saying: Saying) {
         if self.sayings.revision != self.doc.revision() {
-            self.sayings.parts.clear();
-            self.sayings.shown.clear();
+            self.sayings = Sayings::default();
             self.sayings.revision = self.doc.revision();
             #[cfg(test)]
             super::combine::WALKS.with(|n| n.set(n.get() + 1));
@@ -232,24 +232,6 @@ impl State {
         }
         self.sayings.parts.entry(part).or_default().push(saying);
         self.sayings.said = true;
-        self.sayings.version += 1;
-    }
-
-    /// What the failing parts' sentences are made from, as one number: the revisions, the
-    /// failing rows, the bodies still building, the histories asked for and answered, and the
-    /// sentences said. The same number, the same sentences: a take that changes none of these
-    /// makes nothing again (S4).
-    pub(crate) fn sayings_stamp(&self) -> u64 {
-        use std::hash::{Hash, Hasher};
-        let mut hash = std::collections::hash_map::DefaultHasher::new();
-        (self.doc.revision(), self.root_builds.revision, self.nested_builds.revision, self.rollback).hash(&mut hash);
-        (&self.history.request, self.history.receive.is_some(), self.sayings.revision, self.sayings.version).hash(&mut hash);
-        let sorted = |ids: &mut dyn Iterator<Item = ItemId>| { let mut ids: Vec<_> = ids.collect(); ids.sort_unstable(); ids };
-        sorted(&mut self.failures.keys().copied()).hash(&mut hash);
-        sorted(&mut self.history.parts.keys().copied()).hash(&mut hash);
-        sorted(&mut self.root_builds.pending.iter().copied()).hash(&mut hash);
-        sorted(&mut self.nested_builds.pending.iter().copied()).hash(&mut hash);
-        hash.finish()
     }
 
     /// The workers' raw failures of this batch, each with the part it belongs to. A part its
@@ -290,9 +272,7 @@ impl State {
     }
 
     /// The failing parts' sentences, in the tree's order of parts: each part that the tree
-    /// still marks failed or waiting says its latest sentence that has something to say. A
-    /// sentence another part has already said joins the sentence before it instead ("Extrude 4
-    /// failed, and 12 features wait for it"): the status says no sentence twice.
+    /// still marks failed or waiting says its latest sentence that has something to say.
     pub(crate) fn part_sentences(&self) -> Vec<String> {
         if self.sayings.revision != self.doc.revision() || self.sayings.parts.is_empty() { return Vec::new(); }
         let failing: std::collections::HashSet<ItemId> = self.failures.keys().map(|&id| self.part_key(id))
@@ -303,25 +283,11 @@ impl State {
             self.waiting_counts()
         } else { Default::default() };
         let order: Vec<ItemId> = self.sayings.roots.iter().copied().filter(|id| failing.contains(id)).collect();
-        let mut said = std::collections::HashSet::new();
-        let mut parts = Vec::new();
-        for part in order {
-            let Some(sayings) = self.sayings.parts.get(&part) else { continue };
-            let Some(text) = sayings.iter().rev().find_map(|s| self.render_saying(s, &counts)) else { continue };
-            let mut sentences: Vec<String> = Vec::new();
-            for sentence in text.split(". ") {
-                if said.insert(sentence.to_owned()) { sentences.push(sentence.to_owned()); continue; }
-                let Some(last) = sentences.last_mut() else { continue };
-                // "The features after it ..." and "Two 50 mm fillets ..." read on in lower case;
-                // a name ("Box 1 ...") or a number keeps its own.
-                let common = sentence.split(' ').next().is_some_and(|w| w.chars().all(char::is_alphabetic))
-                    && !self.doc.items().iter().any(|i| sentence.starts_with(&i.name));
-                let joined = if common { sentence[..1].to_lowercase() + &sentence[1..] } else { sentence.to_owned() };
-                *last = format!("{last}, and {joined}");
-            }
-            if !sentences.is_empty() { parts.push(sentences.join(". ")); }
-        }
-        parts
+        // One value a part, as its saying makes it: the text is never taken apart here, and
+        // two parts that say the same words are both said (the architect's review, b).
+        order.into_iter().filter_map(|part| {
+            self.sayings.parts.get(&part)?.iter().rev().find_map(|s| self.render_saying(s, &counts))
+        }).collect()
     }
 }
 

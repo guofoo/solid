@@ -463,32 +463,23 @@ impl App {
         let consequence = independent || said || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
         let speaks = said || !failures.is_empty() || !revolved.is_empty();
-        let stamp = if speaks || changed && !self.s.sayings.shown.is_empty() { Some(self.s.sayings_stamp()) } else { None };
-        let parts = match stamp {
-            Some(stamp) if speaks || stamp != self.s.sayings.stamp => {
-                self.s.sayings.stamp = stamp;
-                self.s.part_sentences()
-            }
-            // Nothing the sentences are made from has moved: they are what the status shows.
-            Some(_) => self.s.sayings.shown.split(". ").map(str::to_owned).filter(|_| !self.s.sayings.shown.is_empty()).collect(),
-            None => Vec::new(),
-        };
-        let with_parts = |notices: Vec<String>| parts.iter().cloned().chain(notices).collect::<Vec<_>>();
-        let shown = refresh::join_status(&parts);
+        // The status the consequence last wrote still stands: what the parts say is made again
+        // from the state when it changes (a count of waiting rows, a history that answered).
+        let standing = changed && !self.s.sayings.written.is_empty()
+            && self.ui.label(cx, ids!(status)).text() == self.s.sayings.written;
+        let parts = if speaks || standing { self.s.part_sentences() } else { Vec::new() };
         // A part's sentence that says nothing now (its rows are being checked) leaves the status.
-        if consequence && (said && !parts.is_empty() || !failures.is_empty() || !revolved.is_empty()) {
+        let notices = if consequence && (said && !parts.is_empty() || !failures.is_empty() || !revolved.is_empty()) {
             failures.extend(revolved);
-            self.build_status(cx, refresh::join_status(&with_parts(failures)));
-            self.s.sayings.shown = shown;
+            Some(failures)
         } else if !revolved.is_empty() {
-            self.build_status(cx, refresh::join_status(&with_parts(revolved)));
-            self.s.sayings.shown = shown;
+            Some(revolved)
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            self.build_status(cx, refresh::join_status(&with_parts(failures)));
-            self.s.sayings.shown = shown;
-        } else if changed && !self.s.sayings.shown.is_empty() && shown != self.s.sayings.shown {
-            self.refresh_part_sentences(cx, shown);
-        }
+            Some(failures)
+        } else if standing && !parts.is_empty() && parts != self.s.sayings.shown {
+            Some(self.s.sayings.notices.clone())
+        } else { None };
+        if let Some(notices) = notices { self.write_consequence(cx, parts, notices); }
         #[cfg(test)]
         if let Some(answer) = primary {
             crate::tests::status::receipt(&answer, &self.ui.label(cx, ids!(status)).text());
@@ -545,17 +536,18 @@ impl State {
 }
 
 impl App {
-    /// The failing parts' sentences made again from the state, in place of what the status
-    /// showed of them, while it still shows that: a count of waiting rows is the tree's when
-    /// another answer changes it (review I3, finding 11), and a part whose history has answered
-    /// says it (refreshflake2, S1).
-    fn refresh_part_sentences(&mut self, cx: &mut Cx, now: String) {
-        let old = std::mem::replace(&mut self.s.sayings.shown, now.clone());
-        let label = self.ui.label(cx, ids!(status)).text();
-        if now.is_empty() || !label.contains(&old) { return; }
-        if let Some(edit) = self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
-            if let Some(consequence) = edit.consequence.as_mut() { *consequence = consequence.replace(&old, &now); }
-        }
-        self.write_status(cx, &label.replace(&old, &now));
+    /// The consequence after the receipt: the failing parts' sentences, one value a part in the
+    /// tree's order, then the batch's other notices, joined once, here, where the status is
+    /// written (the architect's review of refreshflake2: no text is taken apart or replaced).
+    fn write_consequence(&mut self, cx: &mut Cx, parts: Vec<String>, notices: Vec<String>) {
+        let pieces: Vec<&String> = parts.iter().chain(&notices).collect();
+        #[cfg(test)]
+        crate::tests::status::parts_said(&parts);
+        self.build_status(cx, refresh::join_status(&pieces));
+        #[cfg(test)]
+        crate::tests::status::parts_said(&[]);
+        self.s.sayings.written = self.ui.label(cx, ids!(status)).text();
+        self.s.sayings.shown = parts;
+        self.s.sayings.notices = notices;
     }
 }

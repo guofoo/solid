@@ -210,6 +210,7 @@ fn named_once(receipt: &str, status: &str, rows: &[String]) -> Result<(), String
         return Err(format!("{twice} is named twice: {status}"));
     }
     if failed.is_empty() { return Err(format!("no row reads failed: {rows:?}")); }
+    // Every sample after the receipt keeps it whole (N-116), checked by `every_order`.
     for row in rows.iter().filter(|r| !r.contains(" (failed")) {
         let name = row.split(" (").next().unwrap();
         if [" failed", " could not be built", " lost", " and "].iter().any(|claim| notice.contains(&format!("{name}{claim}"))) {
@@ -222,9 +223,12 @@ fn named_once(receipt: &str, status: &str, rows: &[String]) -> Result<(), String
 /// Every count of waiting rows the status gives for a failed feature is the number of rows the
 /// tree shows waiting for it then; a count for "failed inputs" is no more than the tree shows
 /// waiting in all.
-fn counts_shown(seen: &Seen) -> Result<(), String> {
+fn counts_shown(seen: &Seen, receipt: &str) -> Result<(), String> {
     for (status, rows) in seen {
-        let joined = status.replace(" failed, and ", " failed. ");
+        // The receipt is what the person did, whatever its words: the counts follow it.
+        let alone = !receipt.is_empty() && status == receipt.trim_end_matches(". ");
+        let said = if alone { "" } else { status.strip_prefix(receipt).unwrap_or(status) };
+        let joined = said.replace(" failed, and ", " failed. ");
         let sentences: Vec<_> = joined.split(". ").collect();
         for pair in sentences.windows(2) {
             let words: Vec<_> = pair[1].split_whitespace().collect();
@@ -256,6 +260,10 @@ pub(super) struct Round {
     failing: &'static [&'static str],
     receipt: &'static str,
     histories: usize,
+    /// A notice of another piece of work that follows the parts' sentences in some orders and
+    /// not in others (review AD, finding 2: "Hole 1: 4 of 4 holes cut" after a receipt it has
+    /// nothing to do with); the settled statuses are compared without it.
+    notice: Option<&'static str>,
 }
 
 /// Each order from a fresh window: the same settled status and tree, which names every failed
@@ -282,8 +290,12 @@ fn every_order(round: &Round) -> usize {
         let (status, rows) = seen.last().unwrap().clone();
         if trace { eprintln!("settled: {status}"); }
         if let Err(fault) = named_once(round.receipt, &status, &rows) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
-        if let Err(fault) = counts_shown(&seen) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
-        settled.push((order, (status, rows)));
+        if let Err(fault) = counts_shown(&seen, round.receipt) { faults.push(format!("{}, {order:?}: {fault}", round.name)); }
+        if let Some((status, _)) = seen.iter().skip_while(|(s, _)| round.receipt.is_empty() || !s.starts_with(round.receipt)).find(|(s, _)| !s.starts_with(round.receipt)) {
+            faults.push(format!("{}, {order:?}: the receipt was lost: {status}", round.name));
+        }
+        let compared = round.notice.and_then(|notice| status.strip_suffix(notice)).map_or(status.clone(), |s| s.trim_end_matches(". ").to_owned());
+        settled.push((order, (compared, rows)));
     }
     if let Some((first, first_end)) = settled.first() {
         for (order, end) in &settled[1..] {
@@ -398,23 +410,23 @@ fn both_first_profiles_fail(app: &mut App, cx: &mut Cx) {
 }
 
 const ROUNDS_ONE_PART: [Round; 7] = [
-    Round { name: "rolled back", start: rolled_back_bracket, edit: chamfer_too_large, failing: &["Chamfer 1"], receipt: "Size 15 mm. ", histories: 1 },
-    Round { name: "not rolled back", start: || opened(BRACKET), edit: chamfer_too_large, failing: &["Chamfer 1"], receipt: "Size 15 mm. ", histories: 1 },
-    Round { name: "two, rolled back", start: rolled_back_bracket, edit: fillet_and_chamfer_too_large, failing: &["Chamfer 1", "Fillet 1"], receipt: "Size 15 mm. ", histories: 1 },
-    Round { name: "a part with two causes", start: || opened(BRACKET), edit: fillet_and_chamfer_too_large, failing: &["Chamfer 1", "Fillet 1"], receipt: "Size 15 mm. ", histories: 1 },
-    Round { name: "first solid, opened broken", start: broken_bracket_opened, edit: nothing, failing: &["Extrude 1"], receipt: "", histories: 1 },
-    Round { name: "first solid, broken by an edit", start: || opened(BRACKET), edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 1 },
-    Round { name: "satellite on a face", start: satellite_on_face, edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 2 },
+    Round { name: "rolled back", start: rolled_back_bracket, edit: chamfer_too_large, failing: &["Chamfer 1"], receipt: "Size 15 mm. ", histories: 1, notice: None },
+    Round { name: "not rolled back", start: || opened(BRACKET), edit: chamfer_too_large, failing: &["Chamfer 1"], receipt: "Size 15 mm. ", histories: 1, notice: None },
+    Round { name: "two, rolled back", start: rolled_back_bracket, edit: fillet_and_chamfer_too_large, failing: &["Chamfer 1", "Fillet 1"], receipt: "Size 15 mm. ", histories: 1, notice: None },
+    Round { name: "a part with two causes", start: || opened(BRACKET), edit: fillet_and_chamfer_too_large, failing: &["Chamfer 1", "Fillet 1"], receipt: "Size 15 mm. ", histories: 1, notice: None },
+    Round { name: "first solid, opened broken", start: broken_bracket_opened, edit: nothing, failing: &["Extrude 1"], receipt: "", histories: 1, notice: None },
+    Round { name: "first solid, broken by an edit", start: || opened(BRACKET), edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 1, notice: None },
+    Round { name: "satellite on a face", start: satellite_on_face, edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 2, notice: None },
 ];
 
 const ROUNDS_MORE_PARTS: [Round; 7] = [
-    Round { name: "satellite on a plane", start: satellite_on_plane, edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 2 },
-    Round { name: "the bracket and a box", start: bracket_and_a_box, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2"], receipt: "Size 15 mm. ", histories: 2 },
-    Round { name: "two brackets", start: two_brackets, edit: both_chamfers_fail, failing: &["Chamfer 1", "Chamfer 2"], receipt: "Size 15 mm. ", histories: 2 },
-    Round { name: "three parts", start: bracket_and_two_boxes, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2", "Fillet 3"], receipt: "Size 15 mm. ", histories: 3 },
-    Round { name: "a failing part that is not shown", start: bracket_and_a_hidden_box, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2"], receipt: "Size 15 mm. ", histories: 2 },
-    Round { name: "a first solid beside another failing part", start: broken_bracket_and_a_box, edit: first_profile_and_box_fail, failing: &["Extrude 1", "Fillet 2"], receipt: "", histories: 2 },
-    Round { name: "two first solids", start: two_brackets_one_suppressed, edit: both_first_profiles_fail, failing: &["Extrude 1", "Extrude 4"], receipt: "", histories: 2 },
+    Round { name: "satellite on a plane", start: satellite_on_plane, edit: break_first_profile, failing: &["Extrude 1"], receipt: "", histories: 2, notice: None },
+    Round { name: "the bracket and a box", start: bracket_and_a_box, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2"], receipt: "Size 15 mm. ", histories: 2, notice: None },
+    Round { name: "two brackets", start: two_brackets, edit: both_chamfers_fail, failing: &["Chamfer 1", "Chamfer 2"], receipt: "Size 15 mm. ", histories: 2, notice: None },
+    Round { name: "three parts", start: bracket_and_two_boxes, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2", "Fillet 3"], receipt: "Size 15 mm. ", histories: 3, notice: None },
+    Round { name: "a failing part that is not shown", start: bracket_and_a_hidden_box, edit: boxes_and_chamfer_fail, failing: &["Chamfer 1", "Fillet 2"], receipt: "Size 15 mm. ", histories: 2, notice: None },
+    Round { name: "a first solid beside another failing part", start: broken_bracket_and_a_box, edit: first_profile_and_box_fail, failing: &["Extrude 1", "Fillet 2"], receipt: "", histories: 2, notice: None },
+    Round { name: "two first solids", start: two_brackets_one_suppressed, edit: both_first_profiles_fail, failing: &["Extrude 1", "Extrude 4"], receipt: "", histories: 2, notice: None },
 ];
 
 /// Every round asked for is run, and what failed in each is said together.
@@ -462,3 +474,64 @@ fn a_failing_part_that_is_not_shown_is_named_in_every_order() { run(&ROUNDS_MORE
 
 #[test]
 fn a_first_solid_beside_another_failing_part_in_every_order() { run(&ROUNDS_MORE_PARTS, &[5, 6]); }
+
+// Review of refreshflake2 by the architect (2026-12-06), questions a to c: the parts'
+// sentences must not be taken apart and put together as text. Each round is built through the
+// document's commands and taken in every order.
+
+/// A row's name, through the Name field as a person types it, with its receipt.
+fn rename(app: &mut App, cx: &mut Cx, name: &str, to: &str) {
+    let id = by_name(app, name);
+    let message = crate::fields::apply_field(&mut app.s.doc, id, Field::Name, to);
+    assert_eq!(message, format!("Renamed to {to}"));
+    app.status(cx, &message);
+    app.document_changed(cx);
+}
+
+/// (a) The bracket and a box, Chamfer 1 named "Boss. Left" and Fillet 2 "Boss. Right": names
+/// that hold a full stop and a space, in two parts.
+fn bosses_with_full_stops() -> (Cx, App) {
+    let (mut cx, mut app) = bracket_and_a_box();
+    rename(&mut app, &mut cx, "Chamfer 1", "Boss. Left");
+    rename(&mut app, &mut cx, "Fillet 2", "Boss. Right");
+    assert_round(&round(&mut app, &mut cx), &[]);
+    (cx, app)
+}
+
+fn both_bosses_fail(app: &mut App, cx: &mut Cx) {
+    let right = by_name(app, "Boss. Right");
+    let _ = crate::fields::apply_field(&mut app.s.doc, right, Field::Size(0), "50");
+    type_size(app, cx, CHAMFER, "15");
+}
+
+/// (b) Two boxes made by the same steps fail for the same reason, with nothing said before:
+/// no receipt, the edit made to the document alone.
+fn both_boxes_fail_unsaid(app: &mut App, cx: &mut Cx) {
+    for name in ["Fillet 2", "Fillet 3"] {
+        let id = by_name(app, name);
+        let _ = crate::fields::apply_field(&mut app.s.doc, id, Field::Size(0), "50");
+    }
+    app.document_changed(cx);
+}
+
+/// (c) A receipt that holds what the status says of the part a moment before it says the
+/// tree's count: a row renamed so, after the first profile was opened.
+fn receipt_holds_the_count(app: &mut App, cx: &mut Cx) {
+    break_first_profile(app, cx);
+    rename(app, cx, "Sketch 3", "Extrude 1 failed. 11 features wait for it here");
+}
+
+const ROUNDS_TEXT: [Round; 3] = [
+    Round { name: "names with full stops", start: bosses_with_full_stops, edit: both_bosses_fail, failing: &["Boss. Left", "Boss. Right"], receipt: "Size 15 mm. ", histories: 2, notice: None },
+    Round { name: "two boxes alike, nothing said before", start: bracket_and_two_boxes, edit: both_boxes_fail_unsaid, failing: &["Fillet 2", "Fillet 3"], receipt: "", histories: 2, notice: Some("Hole 1: 4 of 4 holes cut") },
+    Round { name: "a receipt that holds the count", start: || opened(BRACKET), edit: receipt_holds_the_count, failing: &["Extrude 1"], receipt: "Renamed to Extrude 1 failed. 11 features wait for it here. ", histories: 1, notice: None },
+];
+
+#[test]
+fn a_name_with_a_full_stop_is_said_whole_in_every_order() { run(&ROUNDS_TEXT, &[0]); }
+
+#[test]
+fn two_parts_that_fail_alike_are_both_said_in_every_order() { run(&ROUNDS_TEXT, &[1]); }
+
+#[test]
+fn a_receipt_that_holds_the_parts_words_stands_in_every_order() { run(&ROUNDS_TEXT, &[2]); }
