@@ -1,0 +1,36 @@
+Sun Dec  6 01:06:25 PST 2026
+MM-on | 77973.774 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)|Cut 3| | STATUS: Opened h-MM-on.solid
+MM-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (2 of 2 cut)|Cut 3| | STATUS: Opened h-MM-seedsup.solid
+MM-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3| | STATUS: Opened h-MM-m1sup.solid
+MM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3| | STATUS: Opened h-MM-seedfail.solid
+M-on | 78691.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Cut 3 (failed)| | STATUS: Opened h-M-on.solid
+M-seedsup | 78809.394 | Hole 1 (suppressed)|Mirror 1|Cut 3 (failed)| | STATUS: Opened h-M-seedsup.solid
+M-m1sup | 78750.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Cut 3 (failed)| | STATUS: Opened h-M-m1sup.solid
+M-seedfail | 78809.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3 (failed)| | STATUS: Opened h-M-seedfail.solid
+L-on | 78750.489 | Hole 1 (M3 tapped)|Mirror 1 (1 of 2 cut)|Cut 3 (failed)| | STATUS: Opened h-L-on.solid
+L-seedsup | 78809.394 | Hole 1 (suppressed)|Mirror 1|Cut 3 (failed)| | STATUS: Opened h-L-seedsup.solid
+L-m1sup | 78750.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Cut 3 (failed)| | STATUS: Opened h-L-m1sup.solid
+L-seedfail | 78809.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3 (failed)| | STATUS: Opened h-L-seedfail.solid
+C-on | 78691.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Cut 3 (failed)| | STATUS: Opened h-C-on.solid
+C-seedsup | 78809.394 | Hole 1 (suppressed)|Mirror 1|Cut 3 (failed)| | STATUS: Opened h-C-seedsup.solid
+C-m1sup | 78750.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Cut 3 (failed)| | STATUS: Opened h-C-m1sup.solid
+C-seedfail | 78809.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3 (failed)| | STATUS: Opened h-C-seedfail.solid
+LL-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (1 of 2 cut)|Mirror 2 (2 of 4 cut)|Cut 3| | STATUS: Opened h-LL-on.solid
+LL-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (1 of 2 cut)|Cut 3| | STATUS: Opened h-LL-seedsup.solid
+LL-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3| | STATUS: Opened h-LL-m1sup.solid
+LL-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3| | STATUS: Opened h-LL-seedfail.solid
+ML-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (1 of 2 cut)|Mirror 2 (2 of 4 cut)|Cut 3| | STATUS: Opened h-ML-on.solid
+ML-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (2 of 2 cut)|Cut 3| | STATUS: Opened h-ML-seedsup.solid
+ML-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3| | STATUS: Opened h-ML-m1sup.solid
+ML-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3| | STATUS: Opened h-ML-seedfail.solid
+LM-on | 77973.774 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)|Cut 3| | STATUS: Opened h-LM-on.solid
+LM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (1 of 2 cut)|Cut 3| | STATUS: Opened h-LM-seedsup.solid
+LM-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3| | STATUS: Opened h-LM-m1sup.solid
+LM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3| | STATUS: Opened h-LM-seedfail.solid
+CM-on | 77973.774 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)|Cut 3| | STATUS: Opened h-CM-on.solid
+CM-seedsup | 78150.489 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (2 of 2 cut)|Cut 3| | STATUS: Opened h-CM-seedsup.solid
+CM-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3| | STATUS: Opened h-CM-m1sup.solid
+CM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3| | STATUS: Opened h-CM-seedfail.solid
+Sun Dec  6 01:10:07 PST 2026
+
+[exited with code 0]

@@ -193,3 +193,101 @@ built). Probes in `reviewAB/probes/`, parts in `reviewAB/parts/` (3b in `parts/v
 `reviewAB/runs/`.
 
 Ended Sun Dec  6 01:49:41 PST 2026.
+
+# Second hour
+
+Started 01:51, ended 02:01. Every run on `reviewAB/bin-head/solid`, byte-identical to
+the worktree's build of fbd91829 (`cmp`), and every probe log starts with `# head fbd91829` and
+`# binary ...`. The driver (`probes/w.py`) now refuses to Save unless the window's title is the
+file's own name, and on a stuck wait it ends the app with `solid-remote N quit` before it stops.
+No app was ended any other way this hour, no Save was pressed on a document without a path, and
+no checkout was made.
+
+**Second hour: nothing new that holds.** Two small findings, both about wording:
+
+- **S1. Wrong behaviour, cosmetic, CONFIRMED (Trim, trim2's own; v0.34 not compared, its Trim is
+  another).** When the trimmed circle's two crossings both lie where two overlapping lines meet
+  (a drawn line snapped onto the projected part edge), the receipt repeats itself: "Trimmed
+  Circle 1 between Line 2 and Line 3 and Line 2 and Line 3. Its new end where Line 2 and Line 3
+  meet is held on Line 2 only. Its new end where Line 2 and Line 3 meet is held on Line 2 only."
+  What it says is true of the file (both new ends `point_on` curve id 3 = Line 2); the two ends
+  are not told apart. Steps: `probes/p1trimpart.py` on review N's `terrace-command.solid`; file
+  `parts/p1tp-after.solid`.
+- **S2. Cosmetic, CONFIRMED, not compared with the older builds.** One left-out copy gets two
+  reasons on two rebuilds with nothing about it changed: after a Circle is added to Sketch 1,
+  "Copy 2 begins inside the part, under a face higher than the seed's"; after the next Line,
+  "... under the top of Box 1 along its axis". Both are true.
+
+## Part 2, the losses of work (candidate; saved file before and after each)
+
+- **A Boolean's tool face, then Delete** (review N's `cutter-ui.solid`, Top, Fit, a click in the
+  middle of the pocket floor): status "Selected the face of Cut pocket (the top of Cutter)",
+  Name field "Cut pocket"; Delete asks "answer Delete 3 or Cancel"; Cancel; the file keeps every row. **Held.**
+- **Plane, a face Shift-picked first, then Escape / Cancel Plane, then Delete** (same part, same
+  click): "Picked: the top of Cutter. Shift-click a parallel face ..." (frames
+  `runs/p2p-*-picked.png`); after either exit "Plane cancelled"; Delete "Select something to
+  delete"; nothing gone from the file. **Held** (both).
+- **Revolve and Revolve Cut, unused Sketch 1 picked in the tool, left by Escape, by Extrude, by
+  Undo, then Delete** (six runs): each "Picked: Sketch 1. ... needs an axis", then "... cancelled",
+  Delete "Select something to delete", the file keeps Sketch 1 and Box 1. **Held.** (With the sketch
+  selected before Revolve, Escape gives it back selected and Delete removes it with "Deleted
+  Sketch 1", which is the selection-restore rule.)
+- **Edges open on Fillet 1, another row (Hole 2) pressed, Delete** (enclosure): "Selected Hole 2.
+  Fillet 1 kept its edges. Edges cancelled"; Delete "Removed Hole 2"; only Hole 2 is gone from
+  the file. **Held.** Not run: another part's heading with Shift+Delete (the file has one part).
+- **"Delete Union 1 only" on the designer's plate** (`by-hand-8/parts/plate.solid`, 62517.531): the
+  question offers Delete 6, Delete Union 1 only and Cancel; only: "Removed Union 1 with its tool
+  Extrude 2, Sketch 2 ... Rib 1 and 3 other features failed. Showing Fillet 1"; Rib 1, Hole 1,
+  Sketch 4, Chamfer 1 failed; the file loses exactly Union 1, Extrude 2 and Sketch 2. Volume
+  **56640**: by hand the 120 × 60 × 8 plate 57600, less the slot (14 × 6 + π·3²)·8 = 898.195, less
+  four R3 vertical corner fillets 4·(9 − 9π/4)·8 = 61.805: 56640.000. Reopened: the same. **Held.**
+  (The changelog's 35,280 is review AA's resized plate, not this file.) Not run: the repair
+  after it (Edit Sketch 4, Release Reference).
+- **A size typed while the part rebuilds** (designer's clamp, 42349.6): Extrude 1 depth 36 → 37
+  Return, and 39 Return while the window was still building (seen busy both times): settles at
+  "Depth 39 mm", the file holds height 39, 46669.6 (= 42349.6 + 3·(50·30 − 2·30) = + 4320, the
+  slit 2 mm through 30), the same on reopen. **Held.**
+- Not run: a recent file opened while a tool waits; Use Pick on a sketch.
+
+## Part 4, new parts (built as files, not in the window: no time to draw them)
+
+- **Flange** (`parts/p4/flange.src.solid`): disc r 50 × 10, a 20 × 20 notch through at x = −35, a
+  Ø8 through Hole at (35, 0) on the top, a Circular Pattern of 6 about Y (the chosen axis).
+  Hand: π·50²·10 − 20·20·10 − 5·π·4²·10 = 78539.816 − 4000 − 2513.274 = **72026.542**; window
+  72026.542, "Bolt circle (5 of 6 cut)", the 180° copy "lands in the opening bounded by the back
+  of Notch tool". The notch deleted ("Delete 2": "Deleted 2 rows: Notch and Notch tool. Bolt
+  circle: 6 of 6 holes cut"): hand 78539.816 − 6·502.655 = **75523.887**; window 75523.887.
+- **Plate** (`parts/p4/plate.src.solid`): 100 × 10 × 60, a 20 × 4 × 40 pocket in the middle, a Ø4
+  through counterbore Ø8 × 2 at (−40, −15), Linear Pattern Z 30 × 2, Mirror across YZ. Hand:
+  60000 − 3200 − 4·(π·2²·10 + π·(4² − 2²)·2) = 60000 − 3200 − 804.248 = **55995.752**; window
+  55995.752, "Linear Pattern 1 (2 of 2 cut)", "Mirror 1 (4 of 4 cut)". (My first file ran the
+  pocket across the whole plate, which splits the top face; the Hole then failed with "the top
+  of Plate has split ... Press Use Pick", which is right for a file that names the whole face.)
+- **STEP** (`solid --export-step`, each "Exported 1 body"), each read back hidden: flange
+  72026.542, flange without the notch 75523.887, plate 55995.752. All equal.
+- **Lever, not run** (two bosses with a trimmed web and Fillets at their feet; time).
+
+## Part 1, what was not run in the first hour
+
+- **Trim on the sketch a Hole and a pattern stand on** (terrace-command: Hole 1 at Sketch 1's
+  point, Linear Pattern "(1 of 2 cut)", 47796.602): Edit Sketch, Circle Ø40, Line (it snapped to
+  the part's edge), Trim the circle: the receipt S1; Finish: "Sketch 1 has no closed outline to
+  extrude" (the arc's ends lie inside Line 3, which is not cut there: Line 3's tails would need
+  their own Trim); the Hole and the pattern stand, rows and volume unchanged (47796.602); Undo
+  "Undo Trim", Redo "Redo Trim", each with the pattern's notice after the receipt. **Undo does
+  not give the bytes before**: after every Undo the file differs only in the sketch's id counters
+  (`next_ids` and a new `next_outline_id`). v0.34 does the same (`probes/undoids.py`: "Undo
+  bytes = before: False" on both), so it is older than this release, and no row or number differs.
+- **One file with a Circular Pattern on a chosen axis and a Hole row with a copy left out**
+  (the flange, saved by the candidate as version 14): `main-bin-5cf94c13` opens it as the same
+  body (72026.542, "5 of 6 copies cut"); v0.34 opens it with "Bolt circle failed. Hole copy 4
+  does not land on the part ..." and 74037.162 (the seed alone). That is a different body, but
+  v0.34 says so and marks the row failed. Not built: a file that also holds a Tangent at a point
+  (version 45; both older builds refuse a version-45 file in words, first hour).
+
+## Counts, second hour
+
+Part 2: 13 runs. Part 4: 2 parts, 3 bodies, 3 STEP exports read back. Part 1: 2 Trim runs, 1
+cross-build open. Undo-bytes check on 2 builds. Not run: the lever; a recent file while a tool
+waits; Use Pick; the plate's repair; Shift+Delete on another part's heading; a file holding
+everything new at once.

@@ -54,7 +54,7 @@ class W:
     def title(self):
         m=re.search(r'static_text "(.*) - Solid \[remote\]"', self.ui()); return m[1] if m else ''
     def save(self, copy=None):
-        t=self.title(); assert t.endswith('.solid') and t!='Untitled' and os.path.basename(self.path)==t, 'refusing to Save: title '+t
+        t=self.title().removesuffix(' *'); assert t.endswith('.solid') and t!='Untitled' and os.path.basename(self.path)==t, 'refusing to Save: title '+t
         m=os.stat(self.path).st_mtime_ns if os.path.exists(self.path) else 0
         self.press('Save'); self.wait(lambda: os.path.exists(self.path) and os.stat(self.path).st_mtime_ns!=m and 'Saved' in self.status(), 'save')
         if copy: open(copy,'wb').write(open(self.path,'rb').read())

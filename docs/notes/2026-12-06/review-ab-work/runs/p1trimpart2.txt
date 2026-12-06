@@ -1,0 +1,27 @@
+# head fbd91829
+# binary bin-head/solid pid 50193 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p1tp.solid
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
+-- select Sketch 1: Selected Sketch 1
+-- Edit Sketch: Pick: click an outline to edit it
+-- Circle: Outline added: 1 coincident. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under a face higher than the seed's, where a drill cannot begin: it is left out
+-- Line: Kept as an open path. An outline must be closed to extrude. Snapped to the part >> Kept as an open path. An outline must be closed to extrude. Snapped to the part. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under the top of Box 1 along its axis, where a drill
+-- Trim: Trimmed Circle 1 between Line 2 and Line 3 and Line 2 and Line 3. Its new end where Line 2 and Line 3 meet is held on Line 2 only. Its new end where Line 2 and Line 3 meet is held on Line 2 only. Ever >> Trimmed Circle 1 between Line 2 and Line 3 and Line 2 and Line 3. Its new end where Line 2 and Line 3 meet is held on Line 2 only. Its new end where Line 2 and Line 3 meet is held on Line 2 only. Ever
+-- Escape: Pick: click an outline to edit it
+-- Finish: Sketch 1 has no closed outline to extrude
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
+-- Undo (of Finish/trim): Undo Trim. Selected Part 1 >> Undo Trim. Selected Part 1. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under the top of Box 1 along its axis, where a drill cannot begin: it is left out
+-- Redo: Redo Trim. Selected Part 1 >> Redo Trim. Selected Part 1. Linear Pattern 1: 1 of 2 holes cut. Copy 2 begins inside the part, under the top of Box 1 along its axis, where a drill cannot begin: it is left out
+   undo 1 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 2 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 3 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 4 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 5 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 6 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 7 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 8 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 9 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 10 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 11 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+   undo 12 ['Sketch 1', 'Linear Pattern 1 (1 of 2 cut)']
+bytes before NOT reached; undos 12 Saved /private/tmp/claude-501/s/283008210176/scratchpad/reviewAB/parts/p1tp.solid
+ROWS ['Part 1', 'Box 1', 'Cut 1', 'Box 2', 'Hole 1', 'Sketch 1', 'Linear Pattern 1 (1 of 2 cut)'] VOL 47796.602
