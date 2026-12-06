@@ -188,6 +188,9 @@ impl Repeat {
         loop {
             match input {
                 Solid::Tagged { solid, .. } => input = solid,
+                // A feature's placed input is taken apart only when it is the chain's own
+                // seed's; another row's is repeated as nothing, by the `Placed` arm (seedoff).
+                Solid::Placed { solid, .. } if !self.whole_body && !self.owns(solid) => break,
                 Solid::Placed { solid, position, rotation } => {
                     pose = crate::compose_placements(pose, (*position, *rotation));
                     *input = std::mem::replace(solid.as_mut(), Solid::Invalid("Missing placed input.".into()));
@@ -196,6 +199,18 @@ impl Repeat {
             }
         }
         (pose != ([0.; 3], [0.; 3])).then_some(pose)
+    }
+
+    /// Whether what lies under a placement is the chain's own seed's: its first tag is the
+    /// seed the document named. Another row's, an untagged one, or none named is not (seedoff).
+    fn owns(&self, mut under: &Solid) -> bool {
+        loop {
+            match under {
+                Solid::Tagged { tag, .. } => return self.seed == Some(tag.item),
+                Solid::Placed { solid, .. } => under = solid,
+                _ => return false,
+            }
+        }
     }
 
     pub(crate) fn place(&self, solid: Solid) -> Solid {
@@ -294,13 +309,8 @@ impl Repeat {
                 // chain's own seed's (its first tag); any other row's feature (the stock that a
                 // switched-off row hands on) or one with no tag is passed through (seedoff).
                 let mut core = solid.as_ref();
-                let mut first_tag = None;
-                while let Solid::Placed { solid, .. } | Solid::Tagged { solid, .. } = core {
-                    if let Solid::Tagged { tag, .. } = core { first_tag.get_or_insert(tag.item); }
-                    core = solid;
-                }
-                let own = self.seed.is_some() && first_tag == self.seed;
-                if own && matches!(core, Solid::Holes { .. } | Solid::Hole { .. } | Solid::Boolean { .. } | Solid::Rib { .. }) {
+                while let Solid::Placed { solid, .. } | Solid::Tagged { solid, .. } = core { core = solid; }
+                if self.owns(&solid) && matches!(core, Solid::Holes { .. } | Solid::Hole { .. } | Solid::Boolean { .. } | Solid::Rib { .. }) {
                     let (position, rotation) = crate::compose_placements((self.position, self.rotation), (position, rotation));
                     Self { position, rotation, ..self.clone() }.feature(*solid, owner)
                 } else {
