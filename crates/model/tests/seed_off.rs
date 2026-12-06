@@ -47,7 +47,7 @@
 //! of its own and says it repeats nothing, every live repeat below it has its count of holes
 //! cut; the saved document opens to the same bytes and builds the same body; switching every row
 //! back on gives the first document back, byte for byte.
-use solid_engine::{DisplayWorker, Engine, FacePick, Job, Mesh, MeshEngine, Outline, Plane, Segment, Solid, P3};
+use solid_engine::{DisplayWorker, FacePick, Job, Mesh, MeshEngine, Outline, Plane, Segment, Solid, P3};
 use solid_model::{Axis, CombineMode, Document, HoleSpec, ItemId, Kind, PatternDirection, PatternKind, PlaneSupport, Plane3, ReferencePlane};
 use std::collections::HashMap;
 use std::f64::consts::PI;
