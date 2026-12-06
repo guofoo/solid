@@ -200,6 +200,9 @@ impl Drawing {
             self.field = text;
             return Some(Effect::Say(refused(&why)));
         }
+        // The pointer stays where the click was, away from the corner the size put: the next
+        // cue measures to it, not to the new corner (N-148).
+        if self.in_progress() { self.hover(p); }
         Some(effect)
     }
 

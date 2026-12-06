@@ -92,6 +92,8 @@ fn f3_a_click_with_50_typed_makes_the_50_and_empties_the_field() {
     assert_eq!(status(&cx, &app), "Segment 50 mm, horizontal, 1 corner");
     click(&mut cx, &mut app, [30., 2.]);
     assert_eq!(field(&mut cx, &app), "");
+    // The next cue, before the pointer moves: a click where it is, from the new corner.
+    assert_eq!(status(&cx, &app), "Segment 20.1 mm at 174.289 degrees, 2 corners");
     assert_eq!(hover(&mut cx, &mut app, [80., 30.]), "Segment 42.426 mm at 45 degrees, 2 corners");
     app.sketch_key(&mut cx, KeyCode::Escape, false);
     let (end, tied) = last_end(&app, id);
