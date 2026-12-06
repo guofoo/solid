@@ -135,7 +135,10 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
     `docs/notes/<date>/`: every review, audit, by-hand report, engineer's report and brief
     is kept there, on this machine (owner, 2026-12-02: "all notes should be kept locally").
     The architect saves them at every pause without being asked, because they are written
-    in a session folder that a reboot clears. Engineers do not add to it.
+    in a session folder that a reboot clears. Engineers do not add to it. A part goes in
+    under the name `.solid` only if it opens on `main`: it is staged, the model's
+    `every_tracked_part_round_trips` is run, and it is committed only if that passes
+    (decisions N-122, N-131); one that does not open is kept under another name.
 
 ## Checking the running app
 
