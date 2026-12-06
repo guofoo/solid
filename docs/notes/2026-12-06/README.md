@@ -229,3 +229,17 @@ and by-hand 10, the integration and the release check's output are in that folde
   release check alone on that tree** (`S/run/gate5.sh`: every demo, the whole suite,
   the solver comparison, the volumes: it is the merged-tree check too), every other
   worker told to stand still first.
+
+## State at 06:23: `through1` merged; a short check of the merged tree passed
+
+- **`main` holds the candidate, `refreshflake` (`e4eb3361`) and `through1`
+  (`6aac8fbc`; reviewer AC's delta read clean, appended to `review-ac-through1.md`).**
+- **A short check on `fd6117cc`** (the main checkout, 06:13 to 06:23, by
+  `S/precheck-6aac8fbc.out`): every target built, no warnings; `opens_as_main` 3,
+  `sketch_file_roundtrip` 6, `worker_snapshots` 2, `through_ends` 2 (271 s),
+  `up_to_next` 15, the app's `refresh::` tests 43; none failed. It is not the whole
+  suite: the release check runs that.
+- **Waiting for:** reviewer AB's last read of `seedoff` (`ba400d1d`), then its merge
+  and the release check alone.
+- **Standing still with runs owed:** `exact2a` (`8ba5e650`), `step2`'s words
+  (`b2344071`, `step2-handback-3.md`); `refreshflake2`'s engineer on single tests.
