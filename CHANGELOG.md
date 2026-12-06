@@ -8,6 +8,33 @@ The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-han
 (decision N-133). No new command. Each piece below was read and run on its branch by an
 engineer who did not write it before it merged (decision N-101).
 
+**Every failing part is said, whichever answer comes first** (refreshflake2, from review AD)
+
+- Repairs v0.34.1's known problem *When two parts fail in one edit, the status can name only
+  one of them*. Each failing part keeps its own sentence for the revision: what its history
+  says, or its raw failure until the history has answered. What the status says after the
+  receipt is made from those sentences each time the window takes answers: one sentence for
+  each part, in the tree's order of parts. Before, it was replaced by the last batch of
+  answers. Two parts that fail in one edit are both named, and two parts that fail alike are
+  each said.
+- The count of rows that wait belongs to its own part: "Extrude 1 failed. 12 features wait
+  for it. Extrude 4 failed. 11 features wait for it". A row that waits, answered after the
+  histories, no longer brings another part's count with it. Before, when two parts failed at
+  their first feature, the status could say "Extrude 4 failed. 11 features wait for it" while
+  twelve rows waited for Extrude 1, which it never named.
+- A count that changes is said again only while the status the build wrote still stands.
+  The receipt keeps its own words even when they hold the part's sentence. A name with a
+  full stop in it ("Boss. Left") is said whole.
+- Held by tables that take each round's answers in every order of their kinds, whole and one
+  message at a time, and every cut of the histories into takes
+  (`app/src/refresh/tests/orders.rs`). There are 17 rounds: one, two and three parts; a
+  first solid beside another failing part; a part not shown; a part with two causes; names
+  with full stops; a receipt that holds the part's words. The "edges open" round of v0.34.1
+  is taken out, because a person cannot reach that state on the window: pressing a row
+  closes Edges. The rolled-back round still covers its case.
+- Still open: a Hole's notice ("Hole 1: 4 of 4 holes cut") can follow an unrelated status in
+  some orders and not in others (review AD, finding 2).
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
