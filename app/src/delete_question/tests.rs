@@ -190,5 +190,8 @@ fn the_bushings_fillet_goes_alone_and_its_receipt_stays_when_the_part_is_built_a
     // The receipt stands; a build's notice follows it, never in its place (holes6's one rule,
     // `App::build_status`).
     let settled = app.ui.label(&cx, ids!(status)).text();
-    crate::tests::status::receipt(&receipt, &settled);
+    // The hint after the receipt gives way to the notice (`EditStatus::receipt`).
+    let receipt = receipt.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&receipt);
+    crate::tests::status::receipt(receipt, &settled);
+    assert_eq!(settled, "Removed Fillet 1. Cut 1: The cut removes no material");
 }
