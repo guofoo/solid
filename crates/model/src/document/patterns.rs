@@ -246,16 +246,10 @@ impl Kind {
         }
     }
 
-    /// Evaluate a pattern or mirror in its own frame, including its input placement.
-    pub fn repeated_solid(&self, input: &Item, source: Solid) -> Option<Solid> {
-        self.repeated_solid_on_edge(input, source, None)
-    }
-
-    pub fn repeated_solid_on_edge(&self, input: &Item, source: Solid, name: Option<PickName>) -> Option<Solid> {
-        self.repeated_by(input, source, name, None)
-    }
-
-    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>) -> Option<Solid> {
+    /// Evaluate a pattern or mirror in its own frame, including its input placement. `seed` is
+    /// the chain's seed below `input` (`Document::feature_seed`); a feature repeat names it to
+    /// the engine, which repeats that row's feature or nothing (seedoff).
+    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>, seed: ItemId) -> Option<Solid> {
         let whole_body = self.whole_body()?;
         if !whole_body && input.suppressed { return Some(input.place(source)); }
         let operation = match *self {
@@ -282,7 +276,7 @@ impl Kind {
             Self::Mirror { plane, offset, keep, .. } => RepeatOperation::Mirror { plane, offset, keep },
             _ => return None,
         };
-        let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body };
+        let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body, seed: (!whole_body).then_some(seed) };
         let repeated = (whole_body || input.kind.repeatable()).then(|| repeat.solid_for(source, owner)).flatten();
         Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
             "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
@@ -315,6 +309,29 @@ impl Document {
             let Some(seed) = item.stock_input().and_then(|id| self.item(id)) else { return false };
             if matches!(seed.kind, Kind::Hole { .. }) { return !seed.suppressed; }
             item = seed;
+        }
+        false
+    }
+
+    /// The seed of a chain of feature repeats that stands on `input`: the first row from `input`
+    /// down that is not a feature repeat (`input` itself when it is not one).
+    pub fn feature_seed(&self, mut input: ItemId) -> ItemId {
+        while let Some(item) = self.item(input).filter(|item| item.kind.whole_body() == Some(false)) {
+            let Some(next) = item.stock_input() else { break };
+            input = next;
+        }
+        input
+    }
+
+    /// A feature repeat with nothing to repeat: a row of its chain, from its input down to its
+    /// seed, is switched off. It makes nothing and hands its stock on unchanged, so it has no
+    /// count and no notice of its own (seedoff, rulings 1 and 2).
+    pub fn repeats_nothing(&self, id: ItemId) -> bool {
+        let Some(mut item) = self.item(id) else { return false };
+        while item.kind.whole_body() == Some(false) {
+            let Some(input) = item.stock_input().and_then(|id| self.item(id)) else { return false };
+            if input.suppressed { return true; }
+            item = input;
         }
         false
     }

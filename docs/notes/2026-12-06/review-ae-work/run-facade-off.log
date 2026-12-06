@@ -1,0 +1,49 @@
+private copy, flag FALSE (repair out); facade kernel_seam_trims via -p
+Sun Dec  6 04:28:10 PST 2026
+   Compiling makepad-csg-brep-model v0.1.0 (/private/tmp/claude-501/s/283008210176/scratchpad/reviewAE/copy/vendor/csg_brep_model)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1.99s
+     Running tests/kernel_seam_trims.rs (target/release/build/makepad-csg-brep-model/f5d7601024597197/out/kernel_seam_trims-f5d7601024597197)
+
+running 2 tests
+test an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates ... FAILED
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on has been running for over 60 seconds
+test an_edge_its_face_uses_once_along_the_seam_takes_the_side_its_face_is_on ... ok
+
+failures:
+
+---- an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates stdout ----
+cylinder | 0e0 mm | tessellated, volume and area as closed forms
+cylinder | 1e-11 mm | tessellated, volume and area as closed forms
+cylinder | 1e-10 mm | tessellated, volume and area as closed forms
+cylinder | 1e-9 mm | not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cylinder | 1e-7 mm | not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cylinder | 1e-6 mm | not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cone | 0e0 mm | tessellated, volume and area as closed forms
+cone | 1e-11 mm | tessellated, volume and area as closed forms
+cone | 1e-10 mm | tessellated, volume and area as closed forms
+cone | 1e-9 mm | tessellated, volume and area as closed forms
+cone | 1e-7 mm | tessellated, volume and area as closed forms
+cone | 1e-6 mm | not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+
+thread '<unnamed>' (58841220) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:118:9:
+4 of 12 cells failed:
+cylinder, seam 1e-9 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cylinder, seam 1e-7 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cylinder, seam 1e-6 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+cone, seam 1e-6 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (58841220) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:31:85:
+called `Result::unwrap()` on an `Err` value: Internal("4 of 12 cells failed:\ncylinder, seam 1e-9 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation\ncylinder, seam 1e-7 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation\ncylinder, seam 1e-6 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation\ncone, seam 1e-6 mm off: not tessellated: tessellating face 0: 128 of 258 boundary edges did not survive triangulation")
+
+thread 'an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates' (58841217) panicked at vendor/csg_brep_model/tests/kernel_seam_trims.rs:31:111:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    an_edge_a_hair_off_the_parametric_seam_is_a_seam_and_its_face_tessellates
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 91.13s
+
+error: test failed, to rerun pass `-p makepad-csg-brep-model --test kernel_seam_trims`
+Sun Dec  6 04:29:43 PST 2026

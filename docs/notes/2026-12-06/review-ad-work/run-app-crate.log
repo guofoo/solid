@@ -1,0 +1,4 @@
+binary: /Users/edwardtan/git/solid-new/.worktrees/audit/target/release/build/solid/9e5edb5abfffd64c/out/solid-9e5edb5abfffd64c commit: 1163069b520fb95f5115958c2719ba14beac8243
+Sun Dec  6 04:27:46 PST 2026
+test result: ok. 932 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1071.86s
+Sun Dec  6 04:45:38 PST 2026

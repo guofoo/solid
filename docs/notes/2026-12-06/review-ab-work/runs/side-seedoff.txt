@@ -1,0 +1,13 @@
+# binary bin-seedoff/solid (seedoff)
+seedoff boss-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+seedoff boss-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+seedoff boss-placed-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+seedoff boss-placed-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+seedoff boss-placed-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+seedoff boss-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+seedoff cut-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+seedoff cut-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+seedoff cut-placed-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+seedoff cut-placed-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+seedoff cut-placed-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+seedoff cut-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|

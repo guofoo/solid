@@ -275,3 +275,51 @@ fn a_frustum_cut_along_its_axis_holds_its_closed_form() {
         Ok(())
     });
 }
+
+/// A block 40 x 20 x 30 (y from 0 to 20) less a slot 2 x 22 whose top lies on the block's top and
+/// whose floor lies `d` below the block's bottom: the volume, less its closed form 24000 - 880,
+/// and the least y of the body's box. `turn` gives the slot a half turn about X first, as the
+/// engine builds a cut going into the part (digits3).
+fn slot_past_the_floor(d: f64, turn: bool) -> (f64, f64) {
+    let out = std::sync::Arc::new(std::sync::Mutex::new((0., 0.)));
+    let found = out.clone();
+    run(move || {
+        let mut k = new_kernel();
+        let mut block = ops::make_box(&mut k, [40., 20., 30.])?;
+        ops::place(&mut k, &mut block, [0., 10., 0.], [0.; 3])?;
+        let mut slot = ops::make_box(&mut k, [2., 20. + d, 22.])?;
+        ops::place(&mut k, &mut slot, [0., (20. - d) / 2., 0.], [if turn { 180. } else { 0. }, 0., 0.])?;
+        let mut b = ops::boolean(&mut k, ops::BoolMode::Difference, block, slot)?;
+        let volume = query::volume_area(&k, &mut b, 1e-11)?.0;
+        let bounds = makepad_csg_brep::query::api_queries::brep_bounding_box(&k, &b, true)?;
+        *found.lock().unwrap() = (volume - 23120., bounds.min().y);
+        Ok(())
+    });
+    let result = *out.lock().unwrap();
+    result
+}
+
+/// Fault 6 (not repaired; through1, by-hand session 10): a cut whose floor lies a hair past the
+/// face it leaves by. Up to twice the zone tolerance (2e-5 mm here) the kernel keeps the cut's
+/// walls down to its floor: the body's box reaches the floor, 5e-6 to 2e-5 below the block, with
+/// or without the half turn; from 3e-5 it ends at the block. The facade's volume of that body
+/// reads exact; the engine's measure of the same cut on the designer's box read 23119.999 for
+/// 23120 (the two walls facing z, 2 x 2 x 11 x 2e-5 = 8.8e-4 mm3). The engine ends a tool it
+/// is free to end clear of the band (`reach_past` in `crates/engine/src/extrusion_end.rs`); a
+/// Blind depth typed within it still meets it.
+#[test]
+#[ignore = "fault 6, not repaired: a cut's floor 2e-5 mm past a face keeps its walls down to the floor"]
+fn a_cut_whose_floor_lies_a_hair_past_the_far_face_ends_at_that_face() {
+    let wrong: Vec<String> = [false, true]
+        .into_iter()
+        .flat_map(|turn| [5e-6, 1e-5, 2e-5, 3e-5, 4e-5, 1e-4, 1e-2].map(|d| (turn, d)))
+        .map(|(turn, d)| {
+            let (miss, low) = slot_past_the_floor(d, turn);
+            let line = format!("floor {d:e} mm past (half turn: {turn}): {miss:+e} mm3 off, the body reaches y = {low:e}");
+            println!("{line}");
+            (miss.abs() > 1e-6 || low < -1e-9).then_some(line)
+        })
+        .flatten()
+        .collect();
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

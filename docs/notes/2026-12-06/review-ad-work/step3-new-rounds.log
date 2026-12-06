@@ -1,0 +1,106 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/copy/target/release/build/solid/22a474a707a4fcc1/out/solid-22a474a707a4fcc1 (private copy of 1163069b with AD toggles; all repairs in)
+Sun Dec  6 04:08:20 PST 2026
+
+running 1 test
+AD case rolled back, only the rolled-back Fillet fails: 11 runs, 0 faults; settled[0] = ("Radius 50 mm. Hole 1: 4 of 4 holes cut", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1 (rolled back)", "Extrude 3 (rolled back)", "Sketch 4 (rolled back)", "Fillet 1 (rolled back)"])
+AD   [[Display], [Nested], [History]]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   [[Display], [History], [Nested]]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   [[Nested], [Display], [History]]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   [[Display, Nested], [History]]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   [[Display], [Nested, History]]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 1 [NDNNNNNNNND]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 2 [NDNNNNNNNND]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 3 [NDDNNNNNNNN]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 4 [NDDNNNNNNNN]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 5 [NDNNNNNNNND]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+AD   seed 6 [NDDNNNNNNNN]: "Radius 50 mm. Hole 1: 4 of 4 holes cut"
+test refresh::tests::orders::ad::ad_new_rounds has been running for over 60 seconds
+AD case two parts fail: 11 runs, 12 faults; settled[0] = ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+AD   [[Display], [Nested], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display], [History], [Nested]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Nested], [Display], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display, Nested], [History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   [[Display], [Nested, History]]: "Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 1 [DNNNNNNNDNNDNNNHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 2 [DNNNNNNNDNNDNNNHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 3 [DNDDNNNNNNNNNNNHNHHNNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 4 [DNNNNNNNDNNDNNNHNHNHNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 5 [DNNNNNNNNNNNNDDHNHNHNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD   seed 6 [DNNNNNNNNNDNNDNHNHNHNNNN]: "Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1"
+AD case mirror, first fillet fails: 11 runs, 0 faults; settled[0] = ("Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built", ["Part 1", "Box 1", "Fillet 1 (failed)", "Hole 1", "Mirror 1", "Chamfer 1"])
+AD   [[Display], [Nested], [History]]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   [[Display], [History], [Nested]]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   [[Nested], [Display], [History]]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   [[Display, Nested], [History]]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   [[Display], [Nested, History]]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 1 [NDNNNDHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 2 [NDDNNNHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 3 [NDDNNNHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 4 [NDDNNNHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 5 [NDNNNDHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD   seed 6 [NDNNNDHH]: "Radius 50 mm. Fillet 1 failed and is left out. Every other feature of Part 1 is built"
+AD case mirror, last chamfer fails: 11 runs, 0 faults; settled[0] = ("Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1", ["Part 1", "Box 1", "Fillet 1", "Hole 1", "Mirror 1", "Chamfer 1 (failed)"])
+AD   [[Display], [Nested], [History]]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   [[Display], [History], [Nested]]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   [[Nested], [Display], [History]]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   [[Display, Nested], [History]]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   [[Display], [Nested, History]]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 1 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 2 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 3 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 4 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 5 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD   seed 6 [DDHH]: "Size 40 mm. Chamfer 1 failed. The triangle model could not verify the 40 mm chamfer. Showing Mirror 1"
+AD case rolled back, undo after the first take: 6 runs, 0 faults; settled[0] = ("Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1 (rolled back)", "Extrude 3 (rolled back)", "Sketch 4 (rolled back)", "Fillet 1 (rolled back)"])
+AD   seed 1 [NUDDNNNNNNNNND]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 2 [NUDDNDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 3 [DUDNNNNNNNNND]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 4 [NUNDDNNNNNNNND]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 5 [NUDDNDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 6 [NUDDNDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD case rolled back, undo after the second take: 6 runs, 0 faults; settled[0] = ("Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1 (rolled back)", "Extrude 3 (rolled back)", "Sketch 4 (rolled back)", "Fillet 1 (rolled back)"])
+AD   seed 1 [DNUNDDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 2 [NDUNDNNNNNNDNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 3 [NDUNDDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 4 [NDUDNNNNNNNNND]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 5 [NDUDNDNNNNNNNN]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD   seed 6 [NDUDNNNNNNNNND]: "Undo edit to Chamfer 1. Selected Hole 1. Hole 1: 4 of 4 holes cut"
+AD case not rolled back, undo after the second take: 6 runs, 0 faults; settled[0] = ("Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1"])
+AD   seed 1 [DNUDNNNNNNNNNNNND]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+AD   seed 2 [DNUDNDNNNNNNNNNNN]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+AD   seed 3 [DNUDNNNNNNNNNNNND]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+AD   seed 4 [DNUDNNNNNNNNNNDNN]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+AD   seed 5 [DNUDNNNNNNNNDNNNN]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+AD   seed 6 [DNUDNDNNNNNNNNNNN]: "Undo edit to Chamfer 1. Nothing selected. Hole 1: 4 of 4 holes cut"
+
+thread 'refresh::tests::orders::ad::ad_new_rounds' (57344300) panicked at app/src/refresh/tests/orders/ad.rs:166:5:
+12 faults:
+two parts fail, seed 1 [DNNNNNNNDNNDNNNHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 2 [DNNNNNNNDNNDNNNHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 3 [DNDDNNNNNNNNNNNHNHHNNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 4 [DNNNNNNNDNNDNNNHNHNHNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 5 [DNNNNNNNNNNNNDDHNHNHNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail, seed 6 [DNNNNNNNNNDNNDNHNHNHNNNN]: 1 failed rows of ["Chamfer 1", "Fillet 2"] are not named: Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1
+two parts fail: seed 1 [DNNNNNNNDNNDNNNHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 2 [DNNNNNNNDNNDNNNHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 3 [DNDDNNNNNNNNNNNHNHHNNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 4 [DNNNNNNNDNNDNNNHNHNHNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 5 [DNNNNNNNNNNNNDDHNHNHNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+two parts fail: seed 6 [DNNNNNNNNNDNNDNHNHNHNNNN] settles on ("Size 15 mm. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+    [[Display], [Nested], [History]] on ("Size 15 mm. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1", ["Plane 1", "Part 1", "Extrude 1", "Sketch 1", "Union 1", "Extrude 2", "Sketch 2", "Mirror 1", "Chamfer 1 (failed)", "Hole 1 (4 of 4 cut)", "Sketch 3", "Cut 1", "Extrude 3", "Sketch 4", "Fillet 1", "Part 2", "Box 1", "Fillet 2 (failed)"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test refresh::tests::orders::ad::ad_new_rounds ... FAILED
+
+failures:
+
+failures:
+    refresh::tests::orders::ad::ad_new_rounds
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 935 filtered out; finished in 529.35s
+
+Sun Dec  6 04:17:09 PST 2026

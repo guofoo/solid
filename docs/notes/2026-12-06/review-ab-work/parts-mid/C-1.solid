@@ -1,0 +1,261 @@
+{
+  "format": "solid-document",
+  "version": 29,
+  "units": "mm",
+  "next_id": 30,
+  "items": [
+    {
+      "id": 1,
+      "name": "Block",
+      "shape": {
+        "type": "box",
+        "width": 300.0,
+        "height": 20.0,
+        "depth": 200.0
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Hole 2",
+      "pick_names": [
+        {
+          "faces": [
+            {
+              "item": 1,
+              "role": "top"
+            }
+          ],
+          "description": "the top of Block",
+          "curve_labels": [
+            null
+          ],
+          "anchor": [
+            -100.0,
+            10.0,
+            -70.0
+          ]
+        }
+      ],
+      "hole": {
+        "source": 1,
+        "diameter": 10.0,
+        "depth": 3.0,
+        "at": {
+          "point": [
+            -100.0,
+            10.0,
+            -70.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 3,
+      "name": "Hole 1",
+      "pick_names": [
+        {
+          "faces": [
+            {
+              "item": 1,
+              "role": "top"
+            }
+          ],
+          "description": "the top of Block",
+          "curve_labels": [
+            null
+          ],
+          "anchor": [
+            20.0,
+            10.0,
+            30.0
+          ]
+        }
+      ],
+      "hole": {
+        "source": 2,
+        "diameter": 6.0,
+        "depth": 5.0,
+        "at": {
+          "point": [
+            20.0,
+            10.0,
+            30.0
+          ],
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 10,
+      "name": "R1",
+      "mirror": {
+        "source": 3,
+        "whole_body": false,
+        "plane": "yz",
+        "offset": 0.0,
+        "keep": true
+      },
+      "suppressed": true,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 20,
+      "name": "Plane 2",
+      "plane": {
+        "offset": 0.0,
+        "base": "xy"
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    },
+    {
+      "id": 11,
+      "name": "R2",
+      "mirror": {
+        "source": 10,
+        "whole_body": false,
+        "plane": "xy",
+        "offset": 0.0,
+        "keep": true
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true,
+      "plane_link": {
+        "plane": 20,
+        "separate": false
+      }
+    },
+    {
+      "id": 12,
+      "name": "R3",
+      "pattern": {
+        "source": 11,
+        "whole_body": false,
+        "type": "linear",
+        "axis": "x",
+        "spacing": 70.0,
+        "count": 2
+      },
+      "suppressed": false,
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        138,
+        160,
+        186
+      ],
+      "visible": true
+    }
+  ]
+}

@@ -2,13 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.1: repairs only (2026-12-03 to 2026-12-06; in work, not tagged)
+## v0.34.2: repairs (in work, not tagged)
+
+The repairs that missed v0.34.1's cut, and the worst finding of the tenth by-hand session
+(decision N-133). No new command. Each piece below was read and run on its branch by an
+engineer who did not write it before it merged (decision N-101).
+
+## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
 found in v0.34 (decisions N-099, N-100, N-108; the first list is under v0.34, "Found after
 the tag"). No new command. The version stayed open for three days and holds what was
 reviewed clean by its cut (decision N-123): the pieces below, in the order they landed.
 What missed the cut is listed first under "Known problems".
+
+**Held after its cut for two faults of its own** (decisions N-125, N-127, N-128). The
+candidate of the cut passed its release check, and the reviews of it and the tenth by-hand
+session then found two faults that this release had brought and v0.34 does not have: a
+repeat that stands on a suppressed Hole's repeat cut an image of another feature, and
+Through All ended 0.00002 mm past a small part. The tag waited for both. They are repaired
+below ("A repeat over a row that made nothing repeats nothing", "A cut that goes through
+ends clear of the part"), with the status that depended on which answer arrived first
+("What failed is said whichever answer comes first"). Each was read and run on its branch
+by a reviewer who wrote none of it (reviews AB, AC and AD), and read a second time where
+the first read sent it back. The release check on the tagged tree, alone on the machine:
+34 demo scripts, each judged by its exit status and its last line; 2335 tests passed
+and none failed (8 ignored); v0.34's demo four more times; the solver comparison
+(809 passed); the table of volumes (39 bodies as recorded). The three repairs were
+not used by hand on the window after they merged: the tenth by-hand session ran on the
+candidate, before them, and its marks are the grade's.
 
 **The digits a body can bear, and a STEP file that reads back** (landed first)
 
@@ -660,18 +682,136 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
   not cut.
 
+**What failed is said whichever answer comes first** (refreshflake; decisions N-125, N-128, N-130)
+
+- With a part rolled back and a feature below the bar failing (the designer's bracket,
+  rolled back at Cut 1, Chamfer 1 typed 15 mm), the status named the failed feature only if
+  one of two answers from the background happened to arrive before the other; in the other
+  order it settled on "Size 15 mm" alone while the tree marked "Chamfer 1 (failed)". On a
+  busy machine that order came often enough to turn one of this release's own tests red
+  (decision N-125). The body shown in a rolled-back part's place now speaks for the part:
+  "Size 15 mm. Chamfer 1 failed and is left out. Every other feature before Cut 1 is
+  built".
+- Two more faults of the same kind, seen once the answers could be held and let through in
+  a chosen order: a sketch that the part's own history had built was said to fail when
+  its answer came after that history; and a part that could not build was summed up twice
+  with two counts ("Extrude 1 failed. 12 features wait for it. Extrude 1 failed. 11 ...").
+  Each is now said once.
+- Held by tables that take a round's answers in five orders of their kinds
+  (`app/src/refresh/tests/orders.rs`), for the bracket rolled back and not, two failures, a
+  first solid that cannot build and a satellite on a face: the same settled status and
+  tree in every order, every row the tree marks failed named once. The review took the
+  same rounds one message at a time as well (104 runs, none differing); those orders join
+  the tables in the next release. The three refresh tests no longer depend on the clock.
+- **With one part failing.** When two parts fail in one edit and another answer is taken
+  between their two histories, the status can still name only the second (the tree marks
+  both); see Known problems.
+
+**A cut that goes through ends clear of the part** (through1, from by-hand session 10;
+decision N-128)
+
+- A cut made Through All reads its true volume on a part of any size. It went past the face
+  it leaves by 1e-6 of the part's largest coordinate: 0.00002 mm on a 20 mm part, inside the
+  geometry kernel's tolerance for two faces being one. Since this release builds a cut going
+  into the part as an exact half turn ("The digits a body can bear", above), the kernel took
+  the cut's end for the part's face and left the cut's walls ending 0.00002 mm below it. The
+  designer's 40 x 20 x 30 box with a 2 x 22 slot read 23119.999 mm3 for 23120, and a
+  cylinder of radius 15 and height 20 with the same slot 13257.166 for 13257.167; both now
+  read their hand figures. Every end the program is free to place (Through All, Through All
+  both ways, an Up to Next that leaves by the part's last face, and an Up to Face on a slanted
+  face before it is trimmed to that face) now goes past by a thousand times the kernel's
+  tolerance for a part of that size: 0.01 mm on a part up to 500 mm, 0.1 mm up to 50000 mm
+  and 1 mm beyond (parts of that size are outside the range the kernel builds exact).
+- Held by a table of 2871 cells built through the document's commands
+  (`crates/model/tests/through_ends.rs`): the part's size from 0.5 to 5000 mm; a box about the
+  origin, a box away from it, a cylinder from a sketch and a box with a pocket in the face the
+  cut leaves by; a slot, a rectangle and a circle; from each of the six faces; Through All,
+  both ways, Blind to the far face, Up to Next, and a Hole Through All from a flat and from a
+  round face. Each cell checks on the display worker's final answer that the body is exact,
+  its volume, area and walls are the hand figures within the body's own bound, and its box
+  does not reach past the part. The candidate before this repair failed 710 of them: 60 at
+  0.5 mm, 96 at 1, 96 at 2, 126 at 5, 126 at 10, 126 at 15, 80 at 20 and none from 25 up;
+  235 Through All, 240 both ways, 235 Up to Next, none Blind or Hole. 168 cells the kernel
+  does not build exact (parts of 2 mm and less with details of hundredths of a millimetre,
+  and the Hole across the cylinder at 0.5 and 5000 mm) are held to the bound each body states
+  for its volume and to the part's box; 48 Up to Next cuts on parts of 0.5 to 2 mm are refused
+  in words ("The exact build could not verify the Up to Next cut."). Both counts are asserted.
+  The box with a pocket meets the fault in none of its cells: every outline lies inside the
+  pocket, and no cut leaves by the exit face itself.
+
+**A repeat over a row that made nothing repeats nothing** (seedoff, from the review of the
+whole; decisions N-127, N-129, N-131)
+
+- With a Hole switched off (Suppress), a Mirror or a pattern that stood on that Hole's own
+  Mirror or pattern cut an image of another feature of the part: the one made before the
+  Hole. The fifth by-hand session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1)
+  with Hole 1 suppressed read "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the
+  extra cut was an image of the floor's Ø5 hole. A Mirror on a reference plane did it one
+  row up; a Cut or a boss as the seed did it as a Hole did; and with a repeat switched off
+  in the middle of a chain of three, a row above it repeated the seed again. None of this
+  was in a tag: it came into this release's own candidate with its repair of Circular
+  Pattern's axis, the review of the whole found it, and the tag waited (decision N-127).
+  v0.34 builds every one of these parts as they are built now.
+- The rule is one, at any depth and by any route: a Mirror or a pattern of a feature
+  repeats what the row below it made. A row that is switched off, or left out because it
+  failed, made nothing; a repeat on a row that made nothing makes nothing, hands the part
+  on as it got it, and reads its bare name with no count. So nothing above the first
+  switched-off row of a chain repeats, as what stands on a suppressed feature is
+  suppressed with it in SolidWorks.
+- Both sides of the seam hold it, each alone: the document names to the geometry the seed
+  of each chain, and the geometry repeats under a placement only that seed's own feature.
+- Held by a table of 2,079 cells built through the document's commands
+  (`crates/model/tests/seed_off.rs`: six kinds of seed, nine routes, chains of one to three
+  repeats, each row and pair of rows switched off, six features under the seed, none of
+  the seed's own volume), each asserting the exact body against a hand figure, the rows'
+  words, and that the file reopens to the same bytes and comes back byte for byte when
+  everything is switched on again; and by the review's 47 files and the enclosure. On the
+  candidate 498 of the cells fail.
+
 **Known problems**
 
-- **Holds the tag (decisions N-125, N-127): with a Hole switched off, a repeat that stands
-  on its repeat cuts an image of another feature of the part.** Found by the reviews of
-  2026-12-05 and 2026-12-06; this release brought it (its own repair of Circular Pattern's
-  axis), and v0.34 builds these parts right, so the tag waits for the repair. With a Hole
-  suppressed, a Mirror or a Circular Pattern of its Mirror or its Pattern, or one Mirror on
-  a reference plane, repeats the feature that was made before that Hole. The fifth by-hand
-  session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1) with Hole 1 suppressed
-  reads "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the extra cut is the floor's
-  5 mm hole mirrored. Until it is repaired, suppress the repeats with the Hole.
 - **Found before the tag and not repaired in it** (each leads the next point release):
+  - *A sketch calls an edge of the part "gone" that is on the screen* (the tenth by-hand
+    session's worst finding). On a link whose bosses and window take their centres from
+    the web's rims: in the web's sketch, delete one tangent line and draw it again with
+    its Tangents (the same outline, the same area): on Finish the two bosses' sketches
+    and the window's fail, "Extrude 1 edge (Arc 1 / top) is gone", and eleven rows fail
+    or wait behind them, though the arcs were not touched. "Delete Union 1 only" on the
+    same part: the window's sketch fails with the same words while the rim is there, and
+    the bar had named only Hole 1 and Chamfer 1 as what would fail; Replace Reference
+    onto the rim repairs it. A web's end made larger than its boss does the same until
+    the boss is made to match. Undo brings everything back each time. Whether v0.34 does
+    the same is not yet known; its cause is looked for first in the next point release.
+  - *A Blind cut typed to within 0.00002 mm past the far face keeps its walls to that depth*
+    (kernel fault 6, kept in `vendor/csg_brep_model/tests/kernel_faults.rs`): on the
+    designer's 40 x 20 x 30 box, a slot Blind 20.00002 deep reads 23119.99912 for 23120
+    and its box reaches 0.00002 below the part; 20.00003 reads right. From 20.000005 to
+    20.00001 the body is wrong in the same way and the window still writes 23120 (review
+    AC). Type the far face's depth exactly, or use Through All.
+  - *After a suppressed Hole is switched on again the status does not add the repeats'
+    restored counts* ("Hole 1 enabled"), though after a Mirror is switched on it does
+    ("Mirror 1 enabled. Mirror 1: 2 of 2 holes cut"). The rows show the counts either way.
+  - *Up to Next is refused on a part half a millimetre across with a pocket beside the
+    cut*: "Up to Next would change the side of Extrude 1 along Line 4 beyond the first
+    wall. Choose Blind or Up to Face." The cut is a good one; the check is too careful
+    (six cells of a table kept for the next release; before this release the same).
+  - *The Edges panel adds up one piece of a rim.* Where the kernel holds a round rim in two
+    pieces (a clamp ring's rim, split by its slit), "Picked: 2 edges, 60.829 mm in all" is
+    said of two rims that are 121.66 mm, and one rim reads 14.706 mm. The Fillet or
+    Chamfer itself takes the whole rim and the volume is right. v0.34 says the same.
+  - *Tangent, the line clicked first, on a line drawn exactly tangent with its end on the
+    circle, is refused as "redundant" when no Tangent holds*; the next clicks are then out
+    of step and can tie two circles. Click the point first, then the line and the circle.
+    v0.34 does the same.
+  - *When two parts fail in one edit, the status can name only one of them* (the tree
+    marks both rows): it depends on whether another answer from the background is taken
+    between the two parts' own. Seen where the tests let the answers through one at a
+    time, not on the window (review AD; decision N-130). Where two parts each fail at
+    their first feature, the status can give one part's failure with the other's count
+    of waiting rows ("Extrude 4 failed. 11 features wait for it" while twelve rows wait
+    for Extrude 1) and not name the first at all (found in the tests of the next round).
+    The repair for one failing part is in this release ("What failed is said whichever
+    answer comes first"); this is its next round.
   - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
     a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
     a point that two relations put at one place is solved and stored as two places a hair
@@ -686,6 +826,37 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   - *After a Delete, an Undo or a Redo, a build's notice that was already true is said
     again after the receipt* ("Removed Fillet 1. Cut 1: The cut removes no material"), and
     can read as the consequence of what was just done.
+  - *A Circular Pattern's axis cannot be a round face or a rim that a later feature has
+    split.* On a bushing whose bore a groove cuts, clicking the bore answers "Pattern: the
+    side of Revolve 1 along Line 8, the piece beside the side of Revolve 2 along Line 4
+    has split. Choose X, Y or Z in Axis, or recreate the pattern with another pick",
+    though no pattern was made and there is no Axis field to choose in; a flange's rim
+    answers "... is gone". A face or rim that nothing has split works, and so do X, Y, Z.
+  - *Mirror takes one feature.* With a Hole and its Linear Pattern both selected it
+    answers "For Mirror, select a part of its own", which does not say why, and its Plane
+    field has no list (type Front, Top or Right). Mirror the pattern's row alone.
+  - *Fillet pressed with a part selected is refused at the 2 mm it offers, and the tool
+    ends*, where 2 mm does not fit every edge: the radius cannot be lowered there. Press
+    Fillet with nothing selected, type the radius, then pick the part.
+  - *An Extrude or a Revolve from a sketch on a base plane makes a part of its own, also
+    where it stands on a part*; Union joins them (select the part, Shift-click the new
+    one). A sketch on a face joins its part by itself. So in every version so far; it is
+    the first thing a SolidWorks user trips on here, and the next new command (decision
+    N-133).
+  - *Two designers' parts cannot be exported to STEP*: the link, and the lever with its
+    boss changed, each with a fillet at the foot of a boss that the web's sides cut off.
+    The export's own read-back refuses them ("... face #1346: a boundary edge lies off
+    its surface. Nothing of it was written"), and the words name the part's last feature
+    ("Left out Chamfer 1") though the whole part is left out. The kernel fits that edge
+    0.000024 mm off the fillet, in a file that states 0.00001.
+  - *A keyhole whose slot's lines run on into the circle takes four clicks of Trim, not
+    two*: the two overhangs are pieces of their own. The outline and its area come out
+    right.
+  - *Small, from the same session:* Sketch on Face does not work command first (press it
+    again after the face); a Chamfer's panel counts 5 edges where the chain it takes has
+    8; Edit Sketch says "Fully constrained" of a sketch whose curves are lost; a Mirror's
+    "left out" sentences are said again in every later status; with one freedom left
+    along an axis, a drag's words say "Arc 1 can still turn about its centre".
 - **Trim: two ends held by a Coincident are still two ends to the outline finder.** Where
   a trim leaves an end a hair from another curve's end with only a Coincident (or two Point
   on relations) between them, the outline stays open at that place and Extrude refuses the
@@ -871,6 +1042,26 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   a planar Hole's X and Y (or Edge 1 and 2), a sketch Hole's Points and Sketch rows, a
   primitive's sizes, a Shell's or Rib's thickness, a Plane's rows, a circular pattern's and a
   pattern along an edge or a cylinder's rows, and a sketch's point and outline fields.
+
+**Architect's grade, given on 2026-12-06 at 08:27 on this release: 75 of 100** (90
+passes; decision N-046). The grades before it: 76 on v0.34, 83 on v0.33.5, 85 on v0.33.1,
+78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 19 of 25 (the tester's mark, on the candidate) | A link, a bearing cover and a slotted plate were finished and changed hard, every stage at its hand figure; but the fillet at a boss as wide as the web's end did not build "at every size" (the changed link at 2 mm), a Circular Pattern's axis cannot be a round face or rim that a later feature split, a keyhole took four clicks of Trim for two, and Mirror takes one feature |
+| It tells the truth | 20 of 25 (the tester's mark, on the candidate) | About 40 volumes matched the hand figure to the last digit shown, resaves were byte for byte and no work was lost; but the Edges panel says 60.829 mm for two rims of 121.66, Through All wrote 23119.999 for 23120 (repaired since, and not marked again), and after one sketch line is redrawn or after "Delete ... only" the words call an edge "gone" that is on the screen |
+| A SolidWorks user needs no guide | 13 of 20 (the tester's mark, on the candidate) | Two fewer than on v0.34: an Extrude from a sketch on a plane makes a part of its own to be joined by hand; redrawing one line of a sketch breaks every sketch that referred to the body; Tangent and Trim work in one order of clicks and not the other; a Hole cannot be tied to a pitch circle |
+| The code can be kept | 16 of 20 | Each class repaired here is held by a table generated from the lists that define it (2,079 cells of repeats, 2,871 of cuts that go through, the orders of answers), three kernel faults were repaired in the kernel and no kernel type crossed the seam; but what the status says after a build is still put together from single slots and has needed a third round (two failing parts), the sketch's settle sits where a drag pays for it (decision N-132, not merged), and the engine reads the kernel's tolerance for itself |
+| The record is honest | 7 of 10 | The tag waited for two faults its own reviews found, and every claim a reviewer corrected was corrected before the tag; but a decision of mine said a repair changes what released files build when it changes none (N-129, corrected by N-131), a commit of mine to the notes left `main` failing a test for three hours, and one branch was reviewed clean with a red test that nobody had run (N-130) |
+
+Three days of repairs only repaired each way of losing work that the reviews of v0.34
+had found (the tenth by-hand session lost none), and the grade did not move: the designer
+built three parts they had not built before and met new everyday trips at about the rate
+the old ones were repaired. What a designer reaches for first is not a repair. The next
+batch finishes the repairs in work (v0.34.2), takes the designer's worst finding first (a
+sketch that calls an edge gone), and then builds one new thing, alone and reviewed before
+the next: an Extrude that joins the part it stands on (decision N-133).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 

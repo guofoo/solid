@@ -1,0 +1,15 @@
+# main two: binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid (worktree HEAD 1163069b520fb95f5115958c2719ba14beac8243 for the branch build; main-bin-bc746045 for main)
+# binary /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-bc746045/solid pid 94199 file /private/tmp/claude-501/s/283008210176/scratchpad/reviewAD/files/main-two/bracket.solid
+
+## opened
+status sequence: ['Opened bracket.solid', 'Opened bracket.solid. Fillet 2 could not be built: The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Opened bracket.solid. Chamfer 1 could not be built: The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick', 'Opened bracket.solid. Chamfer 1 failed and is left out. Every other feature of Part 1 is built. Fillet 2 failed. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Showing Box 1']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1', 'Part 2', 'Box 1', 'Fillet 2 (failed)']
+
+## selected Chamfer 1 (failed)
+status sequence: ['Selected Chamfer 1. The face of Extrude 1 is 10 mm wide beside this edge. A 15 mm chamfer needs 15 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1', 'Part 2', 'Box 1', 'Fillet 2 (failed)']
+
+## selected Fillet 2 (failed)
+status sequence: ['Selected Fillet 2. The face of Box 1 is 20 mm wide beside this edge. Two 50 mm fillets need 100 mm. Press Use Pick, then click the new edges. Shift-click to add a reference, then press Return or Use Pick']
+rows: ['Plane 1', 'Part 1', 'Extrude 1', 'Sketch 1', 'Union 1', 'Extrude 2', 'Sketch 2', 'Mirror 1', 'Chamfer 1 (failed)', 'Hole 1 (4 of 4 cut)', 'Sketch 3', 'Cut 1', 'Extrude 3', 'Sketch 4', 'Fillet 1', 'Part 2', 'Box 1', 'Fillet 2 (failed)']
+# quit

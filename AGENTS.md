@@ -43,10 +43,13 @@ Set by the owner on 2026-11-30.
   is not delegated.
 - **An engineer runs the tests and the demo scripts of what it touched; the architect runs
   the whole suite and every demo once on the merged tree; a release check runs alone**
-  (decision N-103). After a third round on one class of fault the work goes to a fresh
-  engineer, briefed from the reviewer's report. A reviewer replays the known faults,
-  puts each back to see the tests fail, goes one step to the side, and lists every probe
-  it did not run.
+  (decision N-103). "What it touched" is the whole test crate of every crate whose
+  `tests/` or fixtures it touched, and a file added under a folder that a recorded corpus
+  covers is checked against that record (decision N-130: a clean review of a branch with
+  a red test that neither its engineer nor its reviewer had run). After a third round on
+  one class of fault the work goes to a fresh engineer, briefed from the reviewer's
+  report. A reviewer replays the known faults, puts each back to see the tests fail, goes
+  one step to the side, and lists every probe it did not run.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
   one side of it, with a description of the other side.
@@ -132,7 +135,10 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
     `docs/notes/<date>/`: every review, audit, by-hand report, engineer's report and brief
     is kept there, on this machine (owner, 2026-12-02: "all notes should be kept locally").
     The architect saves them at every pause without being asked, because they are written
-    in a session folder that a reboot clears. Engineers do not add to it.
+    in a session folder that a reboot clears. Engineers do not add to it. A part goes in
+    under the name `.solid` only if it opens on `main`: it is staged, the model's
+    `every_tracked_part_round_trips` is run, and it is committed only if that passes
+    (decisions N-122, N-131); one that does not open is kept under another name.
 
 ## Checking the running app
 

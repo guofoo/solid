@@ -1,0 +1,39 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/priv/repo/target/release/build/solid-model/bd6e0e459772ba03/out/zz_ac_probes-bd6e0e459772ba03
+commit: 5cae727f private copy + reviewer probes; repair out (AC_OLD_REACH set when out)
+Sun Dec  6 03:47:39 PST 2026
+
+running 1 test
+ok   far 5 mm part, slot from top, Through All: exact=true volume=361.250000000 hand=361.250000000 shown=361.250 bound=3.9e-12 past=0.000e0 
+ok   far 5 mm part, slot from bottom, Through All: exact=true volume=361.250000000 hand=361.250000000 shown=361.250 bound=3.9e-12 past=6.736e-16 
+ok   far 5 mm part, slot from +x, Through All: exact=true volume=347.500000000 hand=347.500000000 shown=347.500 bound=4.0e-12 past=0.000e0 
+ok   far 5 mm part, slot from top, both ways: exact=true volume=361.250000000 hand=361.250000000 shown=361.250 bound=3.9e-12 past=0.000e0 
+ok   far 5 mm part, slot from top, Up to Next: exact=true volume=361.250000000 hand=361.250000000 shown=361.250 bound=3.9e-12 past=0.000e0 
+ok   stepped part, slot from the step's top, Through All: exact=true volume=28680.000000000 hand=28680.000000000 shown=28680.000 bound=3.1e-10 past=0.000e0 
+ok   stepped part, slot from the step's top, Up to Next: exact=true volume=28680.000000000 hand=28680.000000000 shown=28680.000 bound=3.1e-10 past=0.000e0 
+ok   stepped part, slot from the low top, Through All: exact=true volume=29120.000000000 hand=29120.000000000 shown=29120.000 bound=3.1e-10 past=0.000e0 
+ok   pocketed bottom, slot from top, Through All: exact=true volume=22040.000000000 hand=22040.000000000 shown=22040.000 bound=2.6e-10 past=3.184e-15 
+ok   pocketed bottom, slot from top, Up to Next: exact=true volume=22040.000000000 hand=22040.000000000 shown=22040.000 bound=2.6e-10 past=3.184e-15 
+BAD  outline past two sides (2 x 40), Through All: exact=true volume=22800.000000000 hand=22800.000000000 shown=22800.000 bound=2.3e-10 past=5.000e-6 reaches 5.000e-6 past the part
+BAD  outline past two sides (50 x 2), Through All: exact=true volume=22399.998800000 hand=22400.000000000 shown=22399.999 bound=2.6e-10 past=5.000e-6 volume off -1.200e-3 (bound 2.6e-10); reaches 5.000e-6 past the part
+BAD  mid-plane sketch, Through All both ways: exact=true volume=23120.000000000 hand=23120.000000000 shown=23120.000 bound=2.5e-10 past=2.000e-5 reaches 2.000e-5 past the part
+BAD  mid-plane sketch, Through All one way: exact=true volume=23560.000000000 hand=23560.000000000 shown=23560.000 bound=2.4e-10 past=2.000e-5 reaches 2.000e-5 past the part
+BAD  mid-plane sketch, Through All one way, reversed: exact=true volume=23560.000000000 hand=23560.000000000 shown=23560.000 bound=2.4e-10 past=2.000e-5 reaches 2.000e-5 past the part
+ok   slanted Up to Face at 5 deg: exact=true volume=31518.166477979 hand=31518.166477979 shown=31518.166 bound=3.2e-10 past=NaN 
+ok   slanted Up to Face at 20 deg: exact=true volume=31489.194669212 hand=31489.194669212 shown=31489.195 bound=3.1e-10 past=NaN 
+ok   slanted Up to Face at 45 deg: exact=true volume=31321.177490061 hand=31321.177490061 shown=31321.177 bound=3.1e-10 past=NaN 
+BAD  two Through All cuts from opposite faces, crossing: exact=true volume=22319.999120000 hand=22320.000000000 shown=22319.999 bound=2.6e-10 past=2.000e-5 volume off -8.800e-4 (bound 2.6e-10); reaches 2.000e-5 past the part
+BAD  two Through All slots from opposite faces, side by side 5 mm: exact=true volume=22239.999120000 hand=22240.000000000 shown=22239.999 bound=2.6e-10 past=2.000e-5 volume off -8.800e-4 (bound 2.6e-10); reaches 2.000e-5 past the part
+ok   beside a wall 0.005 past the exit, Through All: exact=true volume=23123.000000000 hand=23123.000000000 shown=23123.000 bound=2.5e-10 past=0.000e0 
+ok   beside a wall 0.005 past the exit, Up to Next: exact=true volume=23123.000000000 hand=23123.000000000 shown=23123.000 bound=2.5e-10 past=0.000e0 
+BAD  slot through the ledge 0.005 deeper, Through All: exact=true volume=23122.779120000 hand=23122.780000000 shown=23122.779 bound=2.5e-10 past=2.000e-5 volume off -8.800e-4 (bound 2.5e-10); reaches 2.000e-5 past the part
+BAD  the cut part, a second part 0.005 below its exit: exact=true volume=23119.999120000 hand=23120.000000000 shown=23119.999 bound=2.5e-10 past=2.000e-5 volume off -8.800e-4 (bound 2.5e-10); reaches 2.000e-5 past the part
+ok   the second part 0.005 below the exit: exact=true volume=12000.000000000 hand=12000.000000000 shown=12000.000 bound=1.2e-10 past=9.949e-16 
+ok   a Hole Through All, a row of 3 by a linear pattern: exact=true volume=23246.017763141 hand=23246.017763138 shown=23246.018 bound=1.7e-6 past=3.553e-15 
+BAD  a Through All slot, a row of 3 by a linear pattern: exact=true volume=21359.997360000 hand=21360.000000000 shown=21359.997 bound=2.7e-10 past=2.000e-5 volume off -2.640e-3 (bound 2.7e-10); reaches 2.000e-5 past the part
+ok   22 mm box, circle r 3 from top, Through All: exact=true volume=31321.964654588 hand=31321.964654589 shown=31321.965 bound=1.9e-6 past=3.674e-16 
+ac probes: 28 probes, 10 wrong
+test ac_probes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.63s
+
+Sun Dec  6 03:47:51 PST 2026

@@ -802,6 +802,9 @@ impl Document {
             }
         }
         let mut built = HashMap::new();
+        // The rows that made nothing of their own: switched off, passed over after a failure,
+        // or a feature repeat standing on such a row (seedoff, ruling 1).
+        let mut made_nothing = HashSet::new();
         for item in order.into_iter().rev() {
             let tag_for = || {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
@@ -810,6 +813,7 @@ impl Document {
             };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let pass_stock = item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id));
+            if pass_stock { made_nothing.insert(item.id); }
             let solid = match &item.kind {
                 Kind::Imported(source) => Some(Solid::Embedded(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),
@@ -863,11 +867,23 @@ impl Document {
                             name
                         });
                         let source = built.remove(source)?;
-                        let solid = if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
+                        // A feature repeat repeats what the row below it made. A row that made
+                        // nothing hands its stock on, and so does every repeat above it: none
+                        // takes the feature that happens to top that stock (seedoff, ruling 1).
+                        let solid = if item.kind.whole_body() == Some(false) && made_nothing.contains(&input.id) {
+                            made_nothing.insert(item.id);
+                            input.place(source)
+                        } else if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
                             self.on_reference_plane(link.plane, Some(item.id),
-                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id)), sources)?
+                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id), self.feature_seed(input.id)), sources)?
                         } else {
-                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id))?
+                            {
+                            // The engine repeats a placed input only under its seed's tag, so a
+                            // repeat about a picked line (the one whose input is placed) is always
+                            // built in a tagged recipe: a pick name makes the recipe tagged.
+                            assert!(tagged || name.is_none(), "{} has a pick but its recipe has no tags", item.name);
+                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id), self.feature_seed(input.id))?
+                        }
                         };
                         let solid = if tagged {solid.tagged(tag_for())} else {solid};
                         built.insert(item.id, solid);

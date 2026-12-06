@@ -1,0 +1,13 @@
+# binary bin-v034/solid (v034)
+v034 boss-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+v034 boss-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+v034 boss-placed-m1 | 1200164.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+v034 boss-placed-on | 1201364.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+v034 boss-placed-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+v034 boss-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+v034 cut-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+v034 cut-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+v034 cut-placed-m1 | 1199564.381 | Hole 2|Seed|Tool|Mirror 1 (suppressed)|Mirror 2|
+v034 cut-placed-on | 1198964.381 | Hole 2|Seed|Tool|Mirror 1|Mirror 2|
+v034 cut-placed-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|
+v034 cut-seed | 1199764.381 | Hole 2|Seed (suppressed)|Tool|Mirror 1|Mirror 2|

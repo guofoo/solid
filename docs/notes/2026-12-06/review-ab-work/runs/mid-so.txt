@@ -1,0 +1,29 @@
+# binary bin-seedoff/solid (so)
+so A-1 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+so A-12 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+so A-13 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+so A-2 | 1199481.637 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+so A-23 | 1199481.637 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+so A-3 | 1199198.894 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+so A-none | 1198633.407 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+so B-1 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+so B-12 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+so B-13 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+so B-2 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+so B-23 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+so B-3 | 1199198.894 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+so B-none | 1198633.407 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+so C-1 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+so C-12 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+so C-13 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+so C-2 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+so C-23 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+so C-3 | 1199198.894 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+so C-none | 1198633.407 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+so D-1 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3|
+so D-12 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+so D-13 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+so D-2 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+so D-23 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+so D-3 | 1199198.894 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+so D-none | 1198633.407 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
