@@ -660,6 +660,31 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
   not cut.
 
+**What failed is said whichever answer comes first** (refreshflake; decisions N-125, N-128, N-130)
+
+- With a part rolled back and a feature below the bar failing (the designer's bracket,
+  rolled back at Cut 1, Chamfer 1 typed 15 mm), the status named the failed feature only if
+  one of two answers from the background happened to arrive before the other; in the other
+  order it settled on "Size 15 mm" alone while the tree marked "Chamfer 1 (failed)". On a
+  busy machine that order came often enough to turn one of this release's own tests red
+  (decision N-125). The body shown in a rolled-back part's place now speaks for the part:
+  "Size 15 mm. Chamfer 1 failed and is left out. Every other feature before Cut 1 is
+  built".
+- Two more faults of the same kind, seen once the answers could be held and let through in
+  a chosen order: a sketch that the part's own history had built was said to fail when
+  its answer came after that history; and a part that could not build was summed up twice
+  with two counts ("Extrude 1 failed. 12 features wait for it. Extrude 1 failed. 11 ...").
+  Each is now said once.
+- Held by tables that take a round's answers in five orders of their kinds
+  (`app/src/refresh/tests/orders.rs`), for the bracket rolled back and not, two failures, a
+  first solid that cannot build and a satellite on a face: the same settled status and
+  tree in every order, every row the tree marks failed named once. The review took the
+  same rounds one message at a time as well (104 runs, none differing); those orders join
+  the tables in the next release. The three refresh tests no longer depend on the clock.
+- **With one part failing.** When two parts fail in one edit and another answer is taken
+  between their two histories, the status can still name only the second (the tree marks
+  both); see Known problems.
+
 **Known problems**
 
 - **Holds the tag (decisions N-125, N-127): with a Hole switched off, a repeat that stands
@@ -686,9 +711,12 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
     circle, is refused as "redundant" when no Tangent holds*; the next clicks are then out
     of step and can tie two circles. Click the point first, then the line and the circle.
     v0.34 does the same.
-  - *Rolled back above a feature that then fails, the status may not name the failure*
-    (the tree marks the row): it depends on which of two answers arrives first. This
-    release brought it; its repair is in work.
+  - *When two parts fail in one edit, the status can name only one of them* (the tree
+    marks both rows): it depends on whether another answer from the background is taken
+    between the two parts' own. Seen where the tests let the answers through one at a
+    time, not on the window (review AD; decision N-130). The repair for one failing part
+    is in this release ("What failed is said whichever answer comes first"); this is its
+    next round.
   - *The designer's lever reads its volume wrong in the third decimal at some sizes, and at
     a web radius of 17.03 or 17.125 loses a sketch and a hole* (29472.409 for 29786.568):
     a point that two relations put at one place is solved and stored as two places a hair

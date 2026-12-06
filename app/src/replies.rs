@@ -141,7 +141,7 @@ impl App {
             .filter_map(|&(id, note)| Some(format!("{}: {note}", self.s.doc.item(id)?.name))).collect();
         changed |= !revolve_notices.is_empty();
         let update_history = scene_changed;
-        if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
+        if let Some(built) = self.s.next_failed_preview() {
             if built.revision == self.s.root_builds.revision {
                 for (root, result) in built.bodies {
                     if let Ok(mesh) = result { self.s.accept_failed_preview(root, mesh); }
@@ -149,7 +149,7 @@ impl App {
                 scene_changed = true;
             }
         }
-        let answers: Vec<_> = self.s.history.receive.iter().flat_map(|rx| rx.try_iter()).collect();
+        let answers = self.s.next_history_answers();
         let mut restored_support = false;
         for answer in answers {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
@@ -167,10 +167,12 @@ impl App {
         }
         if update_history { failures.extend(self.s.request_failed_previews().err()); }
         if scene_changed { self.show_scene(cx); changed = true; }
-        while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
+        while let Some((built, final_answer)) = self.s.next_nested_answer() {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    // The part's history came first and is final for this row (refreshflake).
+                    if result.is_err() && self.s.history_covers(id) || self.s.history.row(id).is_some() { continue; }
                     let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact))
                         || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
                     checked.push(id);
@@ -336,7 +338,7 @@ impl App {
     fn take_display_bodies(&mut self, cx: &mut Cx, failures: &mut Vec<String>, build_errors: &mut Vec<(ItemId, String)>,
         checked: &mut Vec<ItemId>) -> bool {
         let mut scene_changed = false;
-        while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
+        while let Some((built, final_answer)) = self.s.next_display_answer() {
             let Some(built) = self.s.current_result(built) else { continue };
             let mut ready = Vec::new();
             self.s.added.retain(|id| {
@@ -446,6 +448,7 @@ impl App {
         let primary = self.edit_status.as_ref().filter(|e| e.revision == self.s.doc.revision() &&
             self.ui.label(cx, ids!(status)).text().starts_with(e.receipt()))
             .map(|e| e.receipt().to_owned());
+        self.s.one_wait_summary(&mut failures);
         let consequence = independent || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
         if consequence {
@@ -483,6 +486,33 @@ impl App {
 
 #[cfg(test)]
 mod tests;
+
+/// The workers' answers, one place each, so that a test can hold them (`answer_gate`).
+impl State {
+    fn next_display_answer(&mut self) -> Option<(solid_engine::Built, bool)> {
+        #[cfg(test)]
+        if self.gate.is_some() { return self.gated_display(); }
+        self.worker.as_ref().and_then(DisplayWorker::poll)
+    }
+
+    fn next_nested_answer(&mut self) -> Option<(solid_engine::Built, bool)> {
+        #[cfg(test)]
+        if self.gate.is_some() { return self.gated_nested(); }
+        self.nested_worker.as_ref().and_then(DisplayWorker::poll)
+    }
+
+    fn next_history_answers(&mut self) -> Vec<history::EvaluatedPart> {
+        #[cfg(test)]
+        if self.gate.is_some() { return self.gated_history(); }
+        self.history.receive.iter().flat_map(|rx| rx.try_iter()).collect()
+    }
+
+    fn next_failed_preview(&mut self) -> Option<solid_engine::Built> {
+        #[cfg(test)]
+        if self.gate.is_some() { return self.gated_preview(); }
+        self.failed_worker.as_ref().and_then(Worker::poll)
+    }
+}
 
 impl App {
     /// The status of a part that did not build gives the tree's count of waiting rows: when an
