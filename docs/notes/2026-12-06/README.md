@@ -135,3 +135,26 @@ and by-hand 10, the integration and the release check's output are in that folde
   handed back.
 - **Places:** `seedoff`, `exact2a`, review AC, review AD: four; the fifth is kept for
   `seedoff`'s review.
+
+## State at 04:00: all four branches handed back; four reviews running; N-129
+
+- **`seedoff`** handed back "Yes" at `d87e5bde` (`seedoff-handback.md`, with my reading
+  of its product side): reviewer AB (who found the fault, wrote none of the repair)
+  replays its 37 cases on it in `.worktrees/v016`; report
+  `S/reviewAB/review-ab-seedoff.md`. Also asked: the middle case at v0.34, the candidate
+  and the branch (a change of what an old file builds, for the changelog), and the route
+  of a seed that fails.
+- **`step2`** in review AE (`review-ae-brief.md`, a fresh Claude reviewer,
+  `.worktrees/v019` detached at `c0f91bf0`, report `S/reviewAE/review-ae-step2.md`).
+- **`through1`** in review AC, **`refreshflake`** in review AD (as above).
+- **`exact2a`**: its engineer is still on its runs (head `798c311f`).
+- **N-129** recorded: the STEP seam's rule for an edge used once (my ruling A corrected);
+  one repeat rule with no exception by depth or route; v0.34.1 unchanged.
+- **Trial merges in memory:** one conflict among all the waiting branches, two `mod`
+  lines in `app/src/refresh/tests.rs` (`seedoff` with `refreshflake`): both kept.
+- **Places:** five in use (reviews AB, AC, AD, AE; `exact2a`). Nothing new starts.
+- **Next, in order:** AC and AB clean → merge `through1` and `seedoff` (and
+  `refreshflake` if AD is clean by then) → the merged-tree check (`S/run/merge-check.sh`:
+  the whole suite, every demo; `tools/gate/volumes.sh`, 41 lines) → the release check
+  alone (`S/run/gate5.sh`, the other workers paused) → changelog, README, ROADMAP, the
+  eighth grade, the tag `v0.34.1`.
