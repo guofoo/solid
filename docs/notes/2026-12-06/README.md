@@ -555,3 +555,35 @@ are clean.
 - **For the integration (N-069):** once `exact2a` is in, a `.solid` fixture saved by a
   build without the settle and added under a folder the model's corpus tests read fails
   the bytes check. `step3`, `refgone` and `status1` each add fixtures.
+
+## State at 14:36: `sketch9` back for a second round with its fresh engineer (N-147); four branches in their final runs
+
+- **`sketch9`**: `sketch9b` came back Yes at `16472f76` (14:18; `sketch9b-handback.md`).
+  Review AF's third read (`review-af-sketch9-3.md`, parts in `review-af-3-parts/`): the
+  branch's repairs hold; three places left where the screen and the line differ. F3 is
+  my ruling's and is worse than `main` for a designer who types a length and then
+  clicks. **Decision N-147**: a size in the field is the size whichever act follows (a
+  click makes what Return makes and empties the field); the tail and the snap marker
+  come from the act's value (F1); the same for the other tools that read the field
+  (F2), cut to a piece of its own if the box runs out. Round 2 sent at 14:36
+  (`sketch9b-round2.md`), about two hours; then reviewer AF's delta read.
+- **`refgone`**: code done at `737e129f` (`main` merged in); final runs to about 16:20
+  (`refgone-round2.md`, the progress word). Then review AG from `review-ag-brief.md`.
+- **`exact2a`**: its engineer merges `main`, holds `step2`'s fixture like the 12 moving
+  cells and reruns; I read the delta and merge.
+- **`step3`** round 3 (N-141) and **`status1`** (N-137, N-139): in their test runs.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `sketch9b`, round 2 (N-147; since 14:36) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| `refgone`, round 2, final runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle: reviewers AF (`a5d80eb556306b0e9`, `.worktrees/v017` at `16472f76`) and Z
+  (`ac89de48a37c80db8`, `.worktrees/reviewB`). Decisions run to N-147.
+- This session's shell now starts in `.worktrees/tester` (a `cd` of mine carried): every
+  command of mine uses absolute paths and `git -C` on the shared checkout, and cargo is
+  run with `--manifest-path` and the runner given by its absolute path.
