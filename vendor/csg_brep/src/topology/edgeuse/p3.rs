@@ -349,6 +349,19 @@ fn seam_curves(k: &Kernel, uv_curve: &Curve, delta: Vec3) -> Result<Vec<Curve>> 
     Ok(vec![other, copy])
 }
 
+/// Whether the face of `eu` uses its edge twice (a seam by topology).
+fn is_seam_of_its_face(b: &Brep, eu: EdgeuseId) -> Result<bool> {
+    let Some(fu) = faceuse(b, eu)? else { return Ok(false) };
+    let Some(e) = edge(b, eu)? else { return Ok(false) };
+    let mut uses = 0;
+    for u in crate::topology::edge::edgeuses(b, e, None, None)? {
+        if faceuse(b, u)? == Some(fu) {
+            uses += 1;
+        }
+    }
+    Ok(uses >= 2)
+}
+
 /// The two UV curves of an edge on a seam: the drop's own (`exact`) and the same moved
 /// across the domain so that it starts on the other boundary (`moved`), and how far in
 /// space the moved one lies from the drop's points one period over (`moved_by`).
@@ -361,13 +374,20 @@ struct SeamPair {
 /// Not upstream (step2): the seam pair of `uv_curve`, the one UV curve an edge dropped to,
 /// when the surface is periodic across it, the curve runs along it (longer than a point) and
 /// every point of it lies within the zone tolerance, in space, of the surface's parametric
-/// seam, and within a millionth of the period in parameters (`None` otherwise). The zone tolerance is the kernel's distance below which two points
-/// are one point: an edge that close to the seam is on it, as the drop itself would have said
+/// seam, and within a millionth of the period in parameters (`None` otherwise); the other
+/// side is the seam a period over, towards the middle of `face_domain`. The zone tolerance is
+/// the kernel's distance below which two points are one point: an edge that close to the seam is on it, as the drop itself would have said
 /// (two curves) had its start point come within its point-solve tolerance (a hundredth of the
 /// edge tolerance, 1e-11 mm for an edge the STEP reader makes) of the seam. The test is made
 /// in space, on samples of the curve against the same parameters with the closed one on the
 /// boundary, so it holds on a cone, where a step in U is shorter towards the apex.
-fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Result<Option<SeamPair>> {
+fn seam_pair_within_zone(
+    k: &Kernel,
+    surface: &Surface,
+    face_domain: &crate::geom::extent2d::Extent2d,
+    uv_curve: &Curve,
+    seam_by_topology: bool,
+) -> Result<Option<SeamPair>> {
     const SAMPLES: u32 = 8;
     let domain = surface.natural_uv_domain_with_nurb(k)?;
     let zone = crate::geom::tol::zone_tol_3d(k, SmallTopoType::NormalSize);
@@ -393,8 +413,19 @@ fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Res
         let (lo, hi) = if along_u { (domain.u_min(), domain.u_max()) } else { (domain.v_min(), domain.v_max()) };
         let at = |q: Point2| if along_u { q.x } else { q.y };
         let with = |q: Point2, value: f64| if along_u { Point2::new(value, q.y) } else { Point2::new(q.x, value) };
+        // The period: the natural domain may hold more than one turn (a cylinder's can run
+        // 0..4 pi), so the seams are lo + j P for the shortest P = (hi - lo) / n that closes.
+        let middle = samples[SAMPLES as usize / 2];
+        let mut period = hi - lo;
+        for n in [4.0, 3.0, 2.0] {
+            let p = (hi - lo) / n;
+            if surface.evaluate_point(k, with(middle, lo))?.distance(surface.evaluate_point(k, with(middle, lo + p))?) <= zone * 1e-3 {
+                period = p;
+                break;
+            }
+        }
         let first = at(samples[0]);
-        let (near, far) = if (first - lo).abs() <= (hi - first).abs() { (lo, hi) } else { (hi, lo) };
+        let near = lo + ((first - lo) / period).round() * period;
         // On the seam in space (within the zone tolerance) and in parameters: within a
         // millionth of the period, a turn of 3.6e-4 degrees, far beyond any rounding a file
         // carries and far short of a curve that runs round a surface so thin that all of it
@@ -406,10 +437,28 @@ fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Res
             off = off.max(surface.evaluate_point(k, domain.clamp_point(*q))?.distance(surface.evaluate_point(k, on_seam)?));
             turn = turn.max((at(*q) - near).abs());
         }
-        if off > zone || turn > 1e-6 * (hi - lo) {
+        if off > zone || turn > 1e-6 * period {
             continue;
         }
-        let shift = far - first;
+        // An edge its face uses once, dropped exactly onto the seam, is where the drop put
+        // it: the drop's answer stands (a hole's half bore ends on its seam). Only one a hair
+        // off it, on the side the drop's point solve could not tell, is offered the other.
+        if !seam_by_topology && turn <= EFF_ZERO * period {
+            continue;
+        }
+        // The other side: the seam a period over, inside the natural domain, the one nearer the
+        // middle of the face's own domain.
+        let (face_lo, face_hi) = if along_u { (face_domain.u_min(), face_domain.u_max()) } else { (face_domain.v_min(), face_domain.v_max()) };
+        let centre = 0.5 * (face_lo + face_hi);
+        let slack = EFF_ZERO_SQRT * period;
+        let Some(far) = [near - period, near + period]
+            .into_iter()
+            .filter(|m| *m >= lo - slack && *m <= hi + slack)
+            .min_by(|a, b| (a - centre).abs().total_cmp(&(b - centre).abs()))
+        else {
+            continue;
+        };
+        let shift = far - near;
         let delta = if along_u { Vec3::new(shift, 0.0, 0.0) } else { Vec3::new(0.0, shift, 0.0) };
         let mut moved = uv_curve.clone();
         let mut axis = Axis2Placement::default();
@@ -419,12 +468,11 @@ fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Res
         {
             return Ok(None);
         }
-        // the moved curve must start on the far boundary and keep the other parameter
+        // the moved curve must start a period over and keep the other parameter
         let start = moved.evaluate_point(k, moved.natural_interval().min())?;
         let start = Point2::new(start.x, start.y);
         let other = |q: Point2| if along_u { q.y } else { q.x };
-        let size = (far - near).abs();
-        if (at(start) - far).abs() > EFF_ZERO_SQRT * size || (other(start) - other(samples[0])).abs() > EFF_ZERO_SQRT * size {
+        if (at(start) - (first + shift)).abs() > slack || (other(start) - other(samples[0])).abs() > slack {
             return Ok(None);
         }
         let mut moved_by = 0.0_f64;
@@ -906,7 +954,7 @@ pub fn create_uv_trim_curve(
             // pair above: a seam's two uses then run on their two boundaries, and an edge used
             // once on the side its face lies.
             if uv_curves.len() == 1 && k.fixes.uv_trim_seam_within_zone_tol {
-                if let Some(pair) = seam_pair_within_zone(k, &surface, &uv_curves[0])? {
+                if let Some(pair) = seam_pair_within_zone(k, &surface, &face_domain, &uv_curves[0], is_seam_of_its_face(b, eu)?)? {
                     let kept = uv_curves.pop().ok_or_else(|| null("CreateUVTrimCurve: no UV curve"))?;
                     let (exact, moved) = (pair.exact.clone(), pair.moved.clone());
                     uv_curves = vec![exact, moved];
