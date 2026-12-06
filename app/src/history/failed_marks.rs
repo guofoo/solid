@@ -16,20 +16,17 @@ enum Again { EditSketchAndFinish, EditEdgesAndCancel, UndoThenRedo, SuppressAndU
 const AGAIN: [Again; 5] = [Again::EditSketchAndFinish, Again::EditEdgesAndCancel, Again::UndoThenRedo,
     Again::SuppressAndUnsuppressAnother, Again::SaveAndReopen];
 
-/// The failed rows, by kind, and words of each one's own reason.
+/// The failed rows, by kind, and words of each one's own reason, in the order they are selected:
+/// the Hole first, which builds Rib 1 as a part of its own.
 const FAILED: [(&str, &str); 4] = [
-    ("Rib 1", "Rib is open"),
     ("Hole 1", "its sketch Sketch 4 failed"),
+    ("Rib 1", "Rib is open"),
     ("Sketch 4", "Extrude 2 (removed) edge"),
     ("Chamfer 1", "Chamfer 1"),
 ];
 
 fn by_name(app: &App, name: &str) -> ItemId {
     app.s.doc.items().iter().find(|i| i.name == name).unwrap().id
-}
-
-fn row_name(app: &App, id: ItemId) -> String {
-    app.s.tree_rows().into_iter().find(|r| !r.heading && r.id == id).unwrap().name
 }
 
 /// Replies from the workers until nothing is building or being checked, and the part's own
@@ -111,19 +108,9 @@ fn plate_after_only() -> (Cx, App) {
 /// reason, after `way`.
 fn check(cx: &mut Cx, app: &mut App, label: &str) -> Vec<String> {
     let mut faults = vec![];
-    let marked: Vec<_> = app.s.tree_rows().into_iter().filter(|r| !r.heading && r.name.ends_with("(failed)")).map(|r| r.name).collect();
-    let expected: Vec<_> = FAILED.iter().map(|(name, _)| format!("{name} (failed)")).collect();
-    let mut sorted = marked.clone();
-    sorted.sort();
-    let mut wanted = expected.clone();
-    wanted.sort();
-    if sorted != wanted { faults.push(format!("{label}: the tree marks {marked:?}, where {expected:?} fail")); }
-    let root = app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
-    let counted = app.s.history.parts[&root].failed_items(&app.s.doc).count();
-    if counted != marked.len() { faults.push(format!("{label}: the history counts {counted} failed rows, the tree marks {}", marked.len())); }
+    marks(app, label, &mut faults);
     for (name, own) in FAILED {
         let id = by_name(app, name);
-        if !row_name(app, id).ends_with("(failed)") { continue; }
         app.command(cx, Command::Pick(Some(id), false));
         settle(cx, app, &format!("{label}: selecting {name}"));
         let status = app.ui.label(cx, ids!(status)).text();
@@ -132,8 +119,24 @@ fn check(cx: &mut Cx, app: &mut App, label: &str) -> Vec<String> {
             faults.push(format!("{label}: selected {name}, the status says \"{status}\""));
         }
         if !words.contains(own) { faults.push(format!("{label}: {name}'s words are \"{words}\"")); }
+        // Selecting a failed row builds its inputs to show them; the marks stay.
+        marks(app, &format!("{label}, {name} selected"), &mut faults);
     }
     faults
+}
+
+/// The tree marks the four failed rows, and the part's history counts as many.
+fn marks(app: &App, label: &str, faults: &mut Vec<String>) {
+    let marked: Vec<_> = app.s.tree_rows().into_iter().filter(|r| !r.heading && r.name.ends_with("(failed)")).map(|r| r.name).collect();
+    let expected: Vec<_> = FAILED.iter().map(|(name, _)| format!("{name} (failed)")).collect();
+    let mut sorted = marked.clone();
+    sorted.sort();
+    let mut wanted = expected.clone();
+    wanted.sort();
+    if sorted != wanted { faults.push(format!("{label}: the tree marks {marked:?}, where {expected:?} fail")); }
+    let root = app.s.doc.roots().into_iter().find(|r| r.is_body()).unwrap().id;
+    let counted = app.s.history.parts.get(&root).map_or(0, |h| h.failed_items(&app.s.doc).count());
+    if counted != marked.len() { faults.push(format!("{label}: the history counts {counted} failed rows, the tree marks {}", marked.len())); }
 }
 
 #[test]
