@@ -13,9 +13,33 @@ pub fn is_old(path: &str) -> bool {
     path.starts_with("docs/notes/") || path.starts_with("crates/model/tests/fixtures/by-hand-5/")
         // fillet2's lever with a hair 1e-8 mm across, kept as main wrote it (recorded at f8f9954b).
         || path == "crates/model/tests/lever_fillet/hair-across-1e-8.solid"
-        // trim2's record of how main opens its cells: the cells as main (v0.34.1) wrote them, held
-        // to their own text, which is main's save (opens_as_main's corpus.txt: "same_bytes true").
-        || path.starts_with("crates/model/tests/fixtures/opens-as-main/")
+        // Of trim2's cells as main (v0.34.1) wrote them, the 12 whose save on this build moves a
+        // pose number (by less than the tolerance, N-119); the other 276 save to their own bytes.
+        || moving_cell(path).is_some()
+}
+
+/// trim2's opens-as-main cells that this build's save moves, each with the largest move of a
+/// pose number (mm), as measured at 05:43 on 2026-12-06 (G6). Held to their own text, as old
+/// files are; every other cell keeps the byte check of a product file.
+pub const MOVING_CELLS: [(&str, f64); 12] = [
+    ("ArcArc_Coincident_plain_fixed_Ordinary", 1.7763568394002505e-13),
+    ("ArcArc_Coincident_plain_free_Ordinary", 5.398348434937361e-12),
+    ("ArcArc_Coincident_tangent_fixed_Ordinary", 8.524736472281802e-12),
+    ("ArcArc_Coincident_tangent_free_Ordinary", 8.524736472281802e-12),
+    ("CircleArc_PointOn_plain_free_Ordinary", 5.632827537738194e-12),
+    ("CircleArc_PointOn_tangent_fixed_Ordinary", 9.043059634450401e-10),
+    ("CircleCircle_None_tangent_free_Ordinary", 3.419486915845482e-12),
+    ("LineArc_Coincident_plain_fixed_Ordinary", 1.7763568394002505e-14),
+    ("LineArc_Coincident_plain_free_Ordinary", 5.3290705182007514e-14),
+    ("LineArc_Coincident_tangent_fixed_Ordinary", 1.1212364370294381e-11),
+    ("LineArc_Coincident_tangent_free_Ordinary", 1.1212364370294381e-11),
+    ("LineCircle_None_tangent_free_Ordinary", 6.95266066941258e-12),
+];
+
+/// The largest move recorded for a moving cell at `path`.
+pub fn moving_cell(path: &str) -> Option<f64> {
+    let name = path.strip_prefix("crates/model/tests/fixtures/opens-as-main/cells/")?.strip_suffix(".solid")?;
+    MOVING_CELLS.iter().find(|(cell, _)| *cell == name).map(|&(_, largest)| largest)
 }
 
 fn num(v: &Value) -> Option<f64> {

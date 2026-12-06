@@ -1,5 +1,5 @@
 //! Read tracked parts through the same native reader and writer as the window.
-use solid_model::{Document, ItemId};
+use solid_model::{Document, ItemId, Kind};
 use solid_engine::{Constraint, Outline, Plane};
 use std::path::Path;
 use std::process::Command;
@@ -75,7 +75,8 @@ fn old_file_round_trips(path: &str, text: &str, kept: &mut Vec<String>) -> Resul
         if g.points.iter().any(|p| !solved.points.contains(p)) || radii.iter().any(|r| !solved.radii.contains(r)) {
             return Err(format!("item {}: the pose opened is not the pose a solve settles it to", item.id));
         }
-        if solved.settled != SettleOutcome::Floor(0) { kept.push(format!("{path} item {} {:?}", item.id, solved.settled)); }
+        let settled = settle_outcome(&doc, item.id);
+        if let Some(settled) = settled.filter(|s| *s != SettleOutcome::Floor(0)) { kept.push(format!("{path} item {} {:?}", item.id, settled)); }
     }
     let again = Document::from_json(&saved)?.save_snapshot().into_document().to_json();
     if again != saved { return Err("a second open and save changed the bytes".into()); }
@@ -96,11 +97,22 @@ fn held_to_own_text(path: &str, text: &str, save: impl Fn(&str) -> Result<String
     if save(&saved)? != saved { return Err("a second open and save changed the bytes".into()); }
     let doc = Document::from_json(text)?;
     for item in doc.items() {
-        if let Some(s) = doc.sketch_state(item.id).filter(|s| !matches!(s.settled, solid_engine::SettleOutcome::Floor(_))) {
-            println!("{path} item {} keeps its first pose ({:?})", item.id, s.settled);
+        if doc.sketch_state(item.id).is_none() { continue; }
+        if let Some(s) = settle_outcome(&doc, item.id).filter(|s| !matches!(s, solid_engine::SettleOutcome::Floor(_))) {
+            println!("{path} item {} keeps its first pose ({:?})", item.id, s);
         }
     }
     Ok(largest)
+}
+
+/// What a settle of the pose as it stands answers (N-119), with the part's references held as
+/// the window holds them. A solve that stores nothing settles nothing (G1), so the outcome is
+/// asked of the stored pose itself.
+fn settle_outcome(doc: &Document, item: ItemId) -> Option<solid_engine::SettleOutcome> {
+    let Kind::Sketch(s) = &doc.item(item)?.kind else { return None };
+    let mut g = s.geometry();
+    s.hold_part(&mut g);
+    Some(g.settle_to_store(&[]))
 }
 
 #[test]
@@ -154,7 +166,14 @@ fn every_tracked_part_round_trips() {
         if old_files::is_old(path) {
             old += 1;
             match old_file_round_trips(path, &std::fs::read_to_string(root.join(path)).unwrap(), &mut kept) {
-                Ok(moved) => if moved > largest.0 { largest = (moved, path.to_string()) },
+                Ok(moved) => {
+                    if moved > largest.0 { largest = (moved, path.to_string()) }
+                    // A moving cell moves, and by no more than its record (G6).
+                    if let Some(most) = old_files::moving_cell(path) {
+                        println!("moving cell {path}: largest move {moved:e}");
+                        if moved == 0. || moved > most { failures.push(format!("{path}: a listed moving cell moves by {moved:e} (listed: {most:e})")); }
+                    }
+                }
                 Err(error) => failures.push(format!("{path}: {error}")),
             }
             continue;
