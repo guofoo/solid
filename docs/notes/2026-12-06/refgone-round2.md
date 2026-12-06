@@ -100,3 +100,20 @@ Commit `737e129f`, then `main` merged in with no conflicts.
 Answered: go on to the end and hand back when everything has run; the whole model crate
 before the window cases, so that a red test shows early; the bar's 8 and 2 beside the
 counts before, into the changelog's known list, not repaired in this round.
+
+## Second progress word (read at 15:47): the model's crate red on one test, the old rule written down
+
+Head `959e680c`: 825 passed, 1 failed, 4 ignored. The failing test is `delete_references`'
+`the_end_faces_of_a_named_edge_count_and_a_face_pieces_borders_do_not` (finding 14 of
+review J's second pass): it asserted that the bar names a Chamfer because the cutter's
+face is one end of its edge, which N-142 (3) withdraws. The engineer rewrote it to the
+rule as `neither_the_end_faces_of_a_named_edge_nor_a_face_pieces_borders_hold_a_row`
+(`built_on` empty; the Chamfer and the sketch stay); that file gives 10 of 10; the
+mutation record's T14 was the same rule and is marked withdrawn by N-142. Every other
+test file of the crate passed, the delete table (13 min, 106 bar cells) and `refgone` (14
+of 14) among them. Next: engine and volumes, the window cases, the demos.
+
+Answered: accepted if the rewritten test also asserts what is built after the delete (the
+Chamfer builds on the same edge, now whole, and the volume is a hand figure); if the
+Chamfer does not build there, that is a finding and not a test to rewrite. Listed in the
+hand-back among the changed expectations, with review J's finding 14 named.
