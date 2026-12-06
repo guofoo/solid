@@ -77,7 +77,12 @@ line it names before you rely on it**).
     from a sketch on the base plane that joins it (one part, the volume by hand), a
     second boss clear of it (two parts, the sentence), Separate body, Undo of each, save
     and reopen. It ends with `demo_passed`.
-11. The changelog's entry `## v0.35` (in work, not tagged): what a user can now do, how
+11. **The boss's own row carries what the designer changes next** (N-134, 8): with the
+    Extrude (or the Revolve) of a joined boss selected, the panel shows Depth, End and
+    Reverse Direction and each acts as it does from the Union's row today (the eleventh
+    by-hand session looked for Reverse where Depth is typed and found it on the Union's
+    row). One set of handlers, two rows that show it; a test per control from each row.
+12. The changelog's entry `## v0.35` (in work, not tagged): what a user can now do, how
     (a how-to of four lines), and what is known not to work (N-134, 5 and 6).
 
 ## Evidence
