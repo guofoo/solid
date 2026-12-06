@@ -72,3 +72,7 @@ Can this be merged: Yes, but only if you accept that I departed from ruling A in
   from my copy at low priority since 03:45), and the volumes table on the merged tree
   before the merge. Then a reviewer who wrote none of it (v0.34.2; after the tag's own
   reviews have their places).
+- **The kernel's own tests, run by me at 03:45** on a copy of `step2`'s `vendor/csg_brep`
+  (`c0f91bf0`): 2589 passed, 0 failed, 0 ignored; the same 2589 names as the last run on
+  `main`'s kernel. So the kernel part is accepted (N-085); the volumes table is compared
+  on the merged tree before the merge, and a reviewer reads the whole first.
