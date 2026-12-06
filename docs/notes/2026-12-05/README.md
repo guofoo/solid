@@ -782,3 +782,35 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
 - Places at 17:54, five of five, all Claude: the architect's check of `fillet2`'s
   follow-up; `holes6`; review Z of `exact2`; `exact2`'s follow-up; `trim2`'s fifth
   round.
+
+## State at 19:35: `fillet2`'s follow-up merged (`16040fe4`); `holes6` handed back and is in its fifth read; `trim2`'s fifth round handed back and is in its replay
+
+- **`fillet2`'s follow-up is on `main`** (`16040fe4`, the merge of `6f0e1412`): the
+  merged-tree check, 17:54 to 19:35: 2,121 tests, 0 failed; demos 34 of 34; volumes 39
+  as recorded (`merge-check-fillet2b.txt`).
+- **`holes6` handed back "Yes" at 18:50** (`holes6-takeover-handback.md`, with the
+  architect's reading): finding 1 repaired by a new measure
+  (`crates/engine/src/hole_copies/section.rs`: what a copy removes, against all the
+  earlier cuts near it together), the two status repairs, `cpaxis` and `fillet2`
+  merged in with both sides' tables kept. At 18:55 it was asked not to wait for
+  `main` and to take in `fillet2`'s follow-up from the branch: head **`ff15c1f4`**
+  (19:32), the app's crate 920 passed, 0 failed. **Reviewer R reads it**
+  (`review-r-replay5-brief.md`, since 18:53, `.worktrees/tester`), asked in
+  particular: the hand figure (its 62682.31 against the cell's 62682.333); whether
+  the measure is exact or bounded and whether "no answer" can still become "removes
+  nothing"; and the hand-back's line that the stated error of a body that is not
+  exact runs up to 4% short when two drills touch.
+- **`trim2`'s fifth round handed back "Yes" at 18:55**, head `3fc56c09`
+  (`trim2-handback-5.md`): a Trim rewrites only what its cut made; a new end gets
+  one tie, to the lowest-id curve through the place; the refused drag goes by a
+  retry in the engine; file version 45. Not in v0.34.1 (N-121). **Reviewer Y
+  replays it** (`review-y-replay-brief.md`, since 19:33, in `.worktrees/v016`).
+  It conflicts with `exact2` in one file: whichever merges second resolves it.
+- Still out: review Z of `exact2` (since 17:20) and `exact2`'s follow-up (its head
+  is `b0095576`, its runs going).
+- **Next on the tag's path**: reviewer R's verdict on `ff15c1f4`; if Clean, the
+  merge of `holes6` and its merged-tree check; then `delete4`'s engineer merges
+  `main` (four files) and is reviewed; then the release check.
+- Places at 19:35, five of five, all Claude: reviewer R; reviewer Y; review Z;
+  `exact2`'s follow-up; one free until the next merged-tree check (`delete4` cannot
+  use it before `holes6` is on `main`).
