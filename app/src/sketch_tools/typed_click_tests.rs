@@ -110,7 +110,7 @@ fn a_click_with_text_that_cannot_be_read_makes_nothing_and_says_why() {
     click(&mut cx, &mut app, [0., 0.]);
     hover(&mut cx, &mut app, [30., 2.]);
     type_in(&mut cx, &mut app, "abc");
-    let why = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45";
+    let why = ABC;
     assert_eq!(status(&cx, &app), why);
     click(&mut cx, &mut app, [30., 2.]);
     assert_eq!(status(&cx, &app), why);
@@ -159,7 +159,8 @@ const KEY: &str = "; hold Alt to place it free";
 #[test]
 fn f1_on_a_point_a_typed_length_says_and_lights_no_tie() {
     let typed = f1_step([30., 2.], "50");
-    assert_eq!(typed.status, "Segment 50 mm, horizontal, 1 corner");
+    // What the click would have tied it to, said as set aside (N-148).
+    assert!(typed.status.starts_with("Segment 50 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on Point ") && typed.status.ends_with(", at (30, 2)"), "{}", typed.status);
     assert!(!typed.lit);
     assert!(near(typed.end, [50., 0.]) && !typed.tied, "{:?}", typed.end);
     let clicked = f1_step([30., 2.], "");
@@ -173,7 +174,7 @@ fn f1_on_a_point_a_typed_length_says_and_lights_no_tie() {
 #[test]
 fn f1_on_the_axis_a_typed_length_says_and_lights_no_tie() {
     let typed = f1_step([30., 0.], "50");
-    assert_eq!(typed.status, "Segment 50 mm, horizontal, 1 corner");
+    assert_eq!(typed.status, "Segment 50 mm, horizontal, 1 corner. The typed size is used; empty the Size field to place the point on the Horizontal axis, at (30, 0)");
     assert!(!typed.lit);
     assert!(near(typed.end, [50., 0.]) && !typed.tied, "{:?}", typed.end);
     let clicked = f1_step([30., 0.], "");
@@ -188,7 +189,7 @@ fn f1_on_the_axis_a_typed_length_says_and_lights_no_tie() {
 #[test]
 fn f1_on_a_line_a_typed_length_says_and_lights_no_tie() {
     let typed = f1_step([35., 6.], "50");
-    assert_eq!(typed.status, "Segment 50 mm at 9.728 degrees, 1 corner");
+    assert_eq!(typed.status, "Segment 50 mm at 9.728 degrees, 1 corner. The typed size is used; empty the Size field to place the point on Line 1, at (35, 6)");
     assert!(!typed.lit);
     // 50 mm along the pointer's direction, (35, 6) / 35.511.
     let end = typed.end;
@@ -266,8 +267,127 @@ fn a_rectangle_with_its_size_typed_says_and_lights_no_tie() {
             assert!(said.starts_with("Rectangle 30 x 2 mm. The point goes on Point ") && said.ends_with(KEY), "{said}");
             assert!(app.next_point_on().is_some());
         } else {
-            assert_eq!(said, "Rectangle 60 x 40 mm");
+            assert!(said.starts_with("Rectangle 60 x 40 mm. The typed size is used; empty the Size field to place the point on Point "), "{said}");
             assert!(app.next_point_on().is_none());
         }
     }
+}
+
+/// A double click through the window: the first press a click, the second the same click with
+/// the event's count of two.
+fn double_click(cx: &mut Cx, app: &mut App, at: P2) {
+    click(cx, app, at);
+    viewport(cx, app, ViewportAction::SketchClick { point: at, raw: at, reach: AF, snap: Snap::Grid, additive: false, double: true });
+}
+
+/// D1 (review AF's fourth read): Line, (0, 0) and (20, 0), "50" typed, a double click at
+/// (20, 30). The first click makes the typed (20, 0)-(20, 50) and empties the field; the second
+/// ends the chain there and makes nothing.
+#[test]
+fn d1_a_double_click_with_50_typed_makes_the_50_and_ends_the_chain() {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, [0., 0.]);
+    click(&mut cx, &mut app, [20., 0.]);
+    hover(&mut cx, &mut app, [20., 30.]);
+    type_in(&mut cx, &mut app, "50");
+    assert_eq!(status(&cx, &app), "Segment 50 mm, vertical, 2 corners");
+    double_click(&mut cx, &mut app, [20., 30.]);
+    assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress(), "{}", status(&cx, &app));
+    assert_eq!(field(&mut cx, &app), "");
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let at = |p: u32| g.points.iter().find(|(k, _)| *k == p).unwrap().1;
+    let lines: Vec<(u32, [P2; 2])> = g.curves.iter().filter_map(|(k, c)| c.ends().map(|(a, b)| (*k, [at(a), at(b)]))).collect();
+    assert_eq!(lines.iter().map(|(_, l)| *l).collect::<Vec<_>>(), [[[0., 0.], [20., 0.]], [[20., 0.], [20., 50.]]]);
+    let second = lines[1].0;
+    assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Vertical(second)));
+    assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Length(second, 50.)));
+}
+
+const ABC: &str = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45. Escape empties the Size field";
+
+/// D3: a text the field cannot read, a refused click, then Escape in the view: the field is
+/// emptied, the chain kept, and the next click is the pointer's.
+#[test]
+fn d3_escape_after_a_refused_click_empties_the_field_and_keeps_the_chain() {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, [0., 0.]);
+    hover(&mut cx, &mut app, [30., 2.]);
+    type_in(&mut cx, &mut app, "abc");
+    assert_eq!(status(&cx, &app), ABC);
+    click(&mut cx, &mut app, [30., 2.]);
+    assert_eq!(status(&cx, &app), ABC);
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+    assert_eq!(field(&mut cx, &app), "");
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.corners.len(), 1);
+    assert_eq!(status(&cx, &app), "Segment 30.067 mm at 3.814 degrees, 1 corner");
+    click(&mut cx, &mut app, [30., 2.]);
+    app.sketch_key(&mut cx, KeyCode::Escape, false);
+    assert!(near(last_end(&app, id).0, [30., 2.]));
+}
+
+/// D3 with "50" typed and the key focus in the view: Escape empties the field and keeps the
+/// chain; the next click is the pointer's.
+#[test]
+fn d3_escape_with_50_typed_empties_the_field_and_keeps_the_chain() {
+    let (mut cx, mut app, id) = open();
+    click(&mut cx, &mut app, [0., 0.]);
+    hover(&mut cx, &mut app, [30., 2.]);
+    type_in(&mut cx, &mut app, "50");
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+    assert_eq!(field(&mut cx, &app), "");
+    assert_eq!(app.s.editor.as_ref().unwrap().drawing.corners.len(), 1);
+    click(&mut cx, &mut app, [30., 2.]);
+    app.sketch_key(&mut cx, KeyCode::Escape, false);
+    assert!(near(last_end(&app, id).0, [30., 2.]));
+}
+
+/// Escape with the field empty does what it did: it ends the chain, kept as an open path.
+#[test]
+fn escape_with_the_field_empty_ends_the_chain_as_before() {
+    let (mut cx, mut app, _) = open();
+    click(&mut cx, &mut app, [0., 0.]);
+    click(&mut cx, &mut app, [30., 2.]);
+    assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+    assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress());
+    assert_eq!(status(&cx, &app), "Kept as an open path. An outline must be closed to extrude");
+}
+
+/// D2, by target and by the field's text: where a click with the field empty would tie the
+/// point (a point, a line, an axis) or close the chain (its first corner) and a size is typed,
+/// the status says that the typed size is used and how to place the point there; never with the
+/// field blank or the text refused.
+#[test]
+fn where_a_typed_size_sets_aside_a_tie_the_status_says_so() {
+    let mut failures = Vec::new();
+    let targets: [(&str, P2, &str); 4] = [
+        ("a point", [30., 2.], "place the point on Point "),
+        ("a line", [35., 6.], "place the point on Line 1, at (35, 6)"),
+        ("an axis", [30., 0.], "place the point on the Horizontal axis, at (30, 0)"),
+        ("the first corner", [-20., -20.], "close the outline on its first corner"),
+    ];
+    for (target, pointer, place) in targets {
+        for text in ["", "50", "abc"] {
+            let (mut cx, mut app, _) = open();
+            click(&mut cx, &mut app, [30., 2.]);
+            click(&mut cx, &mut app, [40., 10.]);
+            app.sketch_key(&mut cx, KeyCode::Escape, false);
+            line_tool(&mut cx, &mut app);
+            if target == "the first corner" {
+                for p in [[-20., -20.], [20., -20.], [20., 20.]] { click(&mut cx, &mut app, p); }
+            } else {
+                click(&mut cx, &mut app, [0., 0.]);
+            }
+            hover(&mut cx, &mut app, pointer);
+            type_in(&mut cx, &mut app, text);
+            let said = status(&cx, &app);
+            let sentence = format!("The typed size is used; empty the Size field to {place}");
+            let ok = match text {
+                "" => !said.contains("typed size") && (target == "the first corner" || said.contains("The point goes on")),
+                "50" => said.starts_with("Segment 50 mm") && said.contains(&format!(". {sentence}")),
+                _ => said == ABC,
+            };
+            if !ok { failures.push(format!("{target}, {text:?}: {said}")); }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

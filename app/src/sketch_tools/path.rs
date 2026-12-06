@@ -5,10 +5,12 @@ impl Drawing {
         self.tool == SketchTool::Line && self.in_progress() && !self.arc_armed()
     }
 
-    pub(crate) fn double_click_line(&mut self, at: P2, reach: f64) -> Option<Effect> {
-        (self.takes_line_size() && !self.segments.is_empty()
-            && distance(at, *self.corners.last().unwrap()) <= reach)
-            .then(|| self.finish_path(None))
+    /// The second click of a double click (the event's own count: a second press within the
+    /// platform's double-click time and distance of the first): it makes no segment and ends
+    /// the chain where the first click left it, whatever that click made (N-148). Not where the
+    /// last corner is: a click with a size typed puts its corner away from the pointer.
+    pub(crate) fn double_click_line(&mut self) -> Option<Effect> {
+        (self.takes_line_size() && !self.segments.is_empty()).then(|| self.finish_path(None))
     }
 
     /// Return with a length (and an angle) in the Size field: commits the segment the cue showed

@@ -88,7 +88,7 @@ impl Drawing {
         if to == from { return Some(Next::Say("Choose a length that gives two different ends".into())); }
         if to == self.corners[0] {
             if matches!(self.segments.as_slice(), [Segment::Line { .. }]) {
-                return Some(Next::Say("An outline needs at least three corners. Choose another endpoint or press Escape to keep the path.".into()));
+                return Some(Next::Say("An outline needs at least three corners. Choose another length or angle".into()));
             }
         } else if self.corners.contains(&to) {
             return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
@@ -196,14 +196,42 @@ impl Drawing {
         let effect = self.typed_with(&text, at.free);
         self.record_return(at.free);
         self.completed_by_click = false;
-        if matches!(effect, Effect::Say(_)) { self.field = text; }
+        if let Effect::Say(why) = effect {
+            self.field = text;
+            return Some(Effect::Say(refused(&why)));
+        }
         Some(effect)
+    }
+
+    /// Whether the field's size makes the next act and that act makes something.
+    pub(crate) fn typed_next_makes(&self) -> bool {
+        self.field_makes_next() && match self.tool {
+            SketchTool::Line => matches!(self.shown_next(), Some(Next::Line(_))),
+            _ => matches!(self.next_shape(), Some(Ok(_))),
+        }
+    }
+
+    /// Whether a click here with the field empty would close the chain on its first corner,
+    /// where the typed size makes a segment that does not (N-148, D2): the pointer within the
+    /// reach of the first corner, with corners enough to close.
+    pub(crate) fn typed_passes_the_start(&self) -> bool {
+        let (Some(&start), Some(p)) = (self.corners.first(), self.pointer) else { return false };
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        self.tool == SketchTool::Line && self.typed_next_makes() && (curved || self.corners.len() >= 3)
+            && distance(p, start) <= self.reach
+            && !matches!(self.shown_next(), Some(Next::Line(line)) if line.to == start)
     }
 
     /// The next segment as the cue shows it: by the field's text and Alt as they are now.
     pub(crate) fn shown_next(&self) -> Option<Next> {
         self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
     }
+}
+
+/// The words of an act the field's text refuses, said before it and by a click: the field's
+/// own words, and that Escape takes the text back (N-148).
+pub(crate) fn refused(why: &str) -> String {
+    format!("{}. Escape empties the Size field", why.trim_end_matches('.'))
 }
 
 /// A shape the next act of a Rectangle, Centre Rectangle, Circle or Slot makes.

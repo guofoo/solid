@@ -32,6 +32,9 @@ fn texts(tool: SketchTool) -> Vec<(&'static str, Option<[f64; 2]>)> {
 enum By {
     Click,
     Return,
+    /// A click, then the second click of a double click: for these tools a click again, which
+    /// begins the next shape where the first ended (on `main` too, with the field empty).
+    DoubleClick,
 }
 
 struct Cell {
@@ -39,6 +42,10 @@ struct Cell {
     shown: Option<[P2; 2]>,
     made: Result<[P2; 2], String>,
     field_after: String,
+    returned: bool,
+    /// The corners in work after the act: the next shape begun by a double click's second
+    /// click, or the corners kept by a refusal.
+    corners_after: usize,
 }
 
 fn act(tool: SketchTool, pointer: P2, text: &str, by: By) -> Cell {
@@ -54,7 +61,7 @@ fn act(tool: SketchTool, pointer: P2, text: &str, by: By) -> Cell {
     let shown = d.preview().outlines.iter().map(Outline::bounds).collect::<Vec<_>>();
     assert!(shown.len() <= 1);
     let effect = match by {
-        By::Click => d.place(pointer, 0.1, Placement::default()),
+        By::Click | By::DoubleClick => d.place(pointer, 0.1, Placement::default()),
         By::Return => {
             // The window empties the field after a Return that made something (`size_action`).
             let effect = d.typed_with(text, false);
@@ -72,7 +79,11 @@ fn act(tool: SketchTool, pointer: P2, text: &str, by: By) -> Cell {
             Ok(profile.outlines[0].bounds())
         }
     };
-    Cell { status, shown: shown.first().copied(), made, field_after }
+    if by == By::DoubleClick {
+        let second = d.double_click_line().unwrap_or_else(|| d.place(pointer, 0.1, Placement::default()));
+        assert!(matches!(second, Effect::Preview | Effect::Say(_)), "{tool:?} {text:?}: {second:?}");
+    }
+    Cell { status, shown: shown.first().copied(), made, field_after, returned: by == By::Return, corners_after: d.corners.len() }
 }
 
 /// The status of a shape, from its made bounds alone.
@@ -122,7 +133,7 @@ fn the_status_and_the_preview_are_the_shape_the_next_act_makes() {
     let mut failures = Vec::new();
     for tool in TOOLS {
         for (text, size) in texts(tool) {
-            let acts: &[By] = if text.is_empty() { &[By::Click] } else { &[By::Click, By::Return] };
+            let acts: &[By] = if text.is_empty() { &[By::Click, By::DoubleClick] } else { &[By::Click, By::Return, By::DoubleClick] };
             for &by in acts {
                 for pointer in POINTERS {
                     cells += 1;
@@ -142,12 +153,20 @@ fn the_status_and_the_preview_are_the_shape_the_next_act_makes() {
                             Err(words) => {
                                 if makes { return Err(format!("made nothing: {words}")); }
                                 if cell.shown.is_some() { return Err(format!("a preview {:?} where the act makes nothing", cell.shown)); }
-                                if cell.status != *words { return Err(format!("status {:?}, the act says {words:?}", cell.status)); }
+                                let said = if cell.returned { super::next::refused(words) } else { words.clone() };
+                                if cell.status != said { return Err(format!("status {:?}, the act says {said:?}", cell.status)); }
                                 if cell.field_after != text { return Err(format!("the field holds {:?}, not {text:?}", cell.field_after)); }
                             }
                         }
                         Ok(())
                     };
+                    // After a double click: the next shape begun at the pointer where one was
+                    // made; the corners kept where the act was refused.
+                    let begun = if cell.made.is_ok() { 1 } else if tool == SketchTool::Slot { 2 } else { 1 };
+                    let check = || check().and_then(|()| match by {
+                        By::DoubleClick if cell.corners_after != begun => Err(format!("{} corners in work after the double click, not {begun}", cell.corners_after)),
+                        _ => Ok(()),
+                    });
                     if let Err(why) = check() {
                         failures.push(format!("{tool:?} {text:?} by {by:?} at {pointer:?}: {why}"));
                     }
@@ -155,8 +174,9 @@ fn the_status_and_the_preview_are_the_shape_the_next_act_makes() {
             }
         }
     }
-    // 4 tools by 4 pointers by (a click for each of 5 texts, and Return for the 4 not blank).
-    assert_eq!(cells, 144);
+    // 4 tools by 4 pointers by (a click and a double click for each of 5 texts, and Return for
+    // the 4 not blank).
+    assert_eq!(cells, 224);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 

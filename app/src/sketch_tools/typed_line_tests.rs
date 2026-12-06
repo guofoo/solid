@@ -202,9 +202,9 @@ fn double_click_finishes_a_mixed_chain_at_its_last_corner() {
     let mut drawing = Drawing::default();
     drawing.click([2., 3.], 0.1);
     assert_eq!(drawing.typed("60 0"), Effect::Preview);
-    assert!(drawing.double_click_line([22., 13.], 0.1).is_none());
+    // A double click: its first click a click, its second the end of the chain (N-148).
     assert_eq!(drawing.click([62., 43.], 0.1), Effect::Preview);
-    let effect = drawing.double_click_line([62., 43.], 0.1).unwrap();
+    let effect = drawing.double_click_line().unwrap();
     drawing.commit(&mut doc, sk, effect);
     assert_eq!(doc.sketch_paths(sk), [vec![1, 2]]);
     assert!(!drawing.in_progress());

@@ -306,7 +306,7 @@ impl App {
                             continue;
                         }
                         if double {
-                            if let Some(effect) = e.drawing.double_click_line(point, reach) {
+                            if let Some(effect) = e.drawing.double_click_line() {
                                 self.drawing_effect(cx, effect);
                                 continue;
                             }

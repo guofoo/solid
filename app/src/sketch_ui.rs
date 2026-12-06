@@ -7,6 +7,8 @@ use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
 /// How a person keeps a point placed on a curve free of it (N-093).
 const ON_CURVE_KEY: &str = "; hold Alt to place it free";
+/// Where a typed size sets aside what a click would have tied the point to (N-148).
+const TYPED_SIZE_USED: &str = "The typed size is used; empty the Size field to";
 
 pub(super) fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: SketchLook) -> Option<SceneSketch> {
     #[cfg(test)]
@@ -434,6 +436,19 @@ impl App {
     /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
+        // With a size typed the end goes where the size puts it: where a click with the field
+        // empty would have tied the point, or closed the chain, say that (N-148, D2).
+        if e.drawing.typed_next_makes() {
+            let status = status.trim_end_matches('.');
+            if e.drawing.typed_passes_the_start() {
+                return format!("{status}. {TYPED_SIZE_USED} close the outline on its first corner");
+            }
+            if let Some(on) = e.on_curve.as_ref() {
+                let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
+                return format!("{status}. {TYPED_SIZE_USED} place the point {words}");
+            }
+            return status.to_owned();
+        }
         let Some(on) = self.next_point_on() else { return status };
         let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
         format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
@@ -558,6 +573,15 @@ impl App {
         if e.drag.is_some() || e.drawing.tool == SketchTool::Dimension {
             return false;
         }
+        if key == KeyCode::Escape && e.drawing.reads_field()
+            && !self.ui.text_input(cx, ids!(sketch_size)).text().trim().is_empty() {
+            // A text in the field is taken back first, wherever the key focus is; the chain
+            // stays (N-148). The cue reads the empty field.
+            self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+            self.show_drawing_cue(cx);
+            return true;
+        }
+        let e = self.s.editor.as_mut().unwrap();
         let effect = match key {
             KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {
                 e.choosing_reference = false;

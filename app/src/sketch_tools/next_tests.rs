@@ -38,6 +38,10 @@ struct Cell {
     /// The field's text after the act: emptied by an act that made something, kept by one
     /// that did not (N-147).
     field_after: String,
+    /// The act was Return: its refusal is said before it with the way out (N-148).
+    returned: bool,
+    /// A double click left the chain open (it must end it, N-148).
+    left_open: bool,
     status: String,
     shown: Option<P2>,
     made: Result<(P2, Option<Dir>), String>,
@@ -62,12 +66,14 @@ fn made_line(doc: &Document, id: ItemId) -> (P2, Option<Dir>) {
 enum By {
     Click,
     Return,
+    /// A click, then the second click of a double click: the end of the chain (N-148).
+    DoubleClick,
 }
 
 /// The acts there are for a text: with none, a click (Return with none closes or ends the
 /// outline); with one, a click or Return, which make the same segment (N-147).
 fn acts(text: &str) -> &'static [By] {
-    if text.trim().is_empty() { &[By::Click] } else { &[By::Click, By::Return] }
+    if text.trim().is_empty() { &[By::Click, By::DoubleClick] } else { &[By::Click, By::Return, By::DoubleClick] }
 }
 
 /// From the origin, with the Size field holding `text` and the pointer at `pointer`: the cue, and
@@ -90,8 +96,21 @@ fn act_by(reach: f64, free: bool, pointer: P2, text: &str, by: By) -> Cell {
         _ => panic!("{o:?}"),
     }).collect::<Vec<_>>();
     assert!(shown.len() <= 1);
+    let mut left_open = false;
     let effect = match by {
         By::Click => d.place(pointer, 0.1, Placement { point: None, free }),
+        By::DoubleClick => {
+            // As the window takes it: the first press a click, the second `double_click_line`
+            // or, where that does nothing, a click again.
+            let first = d.place(pointer, 0.1, Placement { point: None, free });
+            let second = d.double_click_line().unwrap_or_else(|| d.place(pointer, 0.1, Placement { point: None, free }));
+            match (first, second) {
+                // The ended chain, committed as the window commits the second click.
+                (Effect::Preview, ended @ Effect::Path { .. }) => ended,
+                (Effect::Preview, _) => { left_open = true; Effect::Preview }
+                (first, _) => first,
+            }
+        }
         By::Return => {
             // The window empties the field after a Return that made something (`size_action`).
             let effect = d.typed_with(text, free);
@@ -106,10 +125,15 @@ fn act_by(reach: f64, free: bool, pointer: P2, text: &str, by: By) -> Cell {
             d.commit(&mut doc, id, effect);
             Ok(made_line(&doc, id))
         }
+        ended @ Effect::Path { .. } => {
+            d.commit(&mut doc, id, ended);
+            assert!(!d.in_progress());
+            Ok(made_line(&doc, id))
+        }
         Effect::Say(words) => Err(words),
         other => panic!("{other:?}"),
     };
-    Cell { clicked: text.trim().is_empty(), field_after, status, shown: shown.first().copied(), made }
+    Cell { clicked: text.trim().is_empty() && by != By::Return, returned: by == By::Return, left_open, field_after, status, shown: shown.first().copied(), made }
 }
 
 /// The status of a segment, from the made segment alone: from the origin to `end`, with its
@@ -133,6 +157,7 @@ fn near(p: P2, q: P2) -> bool {
 fn agrees(cell: &Cell, text: &str) -> Result<(), String> {
     let field = if cell.made.is_ok() { "" } else { text };
     if cell.field_after != field { return Err(format!("the field holds {:?} after the act, not {field:?}", cell.field_after)); }
+    if cell.left_open { return Err("the double click left the chain open".into()); }
     match &cell.made {
         Ok((end, dir)) => {
             if !cell.shown.is_some_and(|s| near(s, *end)) { return Err(format!("preview {:?}, made {end:?}", cell.shown)); }
@@ -146,7 +171,8 @@ fn agrees(cell: &Cell, text: &str) -> Result<(), String> {
         }
         Err(words) => {
             if cell.shown.is_some() { return Err(format!("a preview {:?} where Return makes nothing", cell.shown)); }
-            if cell.status != *words { return Err(format!("status {:?}, Return says {words:?}", cell.status)); }
+            let said = if cell.returned { super::next::refused(words) } else { words.clone() };
+            if cell.status != said { return Err(format!("status {:?}, the act says {said:?}", cell.status)); }
         }
     }
     Ok(())
@@ -201,8 +227,9 @@ fn the_preview_and_the_status_are_the_segment_the_next_act_makes() {
         }
       }
     }
-    // 8 texts by 48 pointers, and a click besides for the 7 texts that are not blank.
-    assert_eq!(cells, 720);
+    // 48 pointers by: a click and a double click for each of the 8 texts, and Return for the 7
+    // that are not blank.
+    assert_eq!(cells, 1104);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 

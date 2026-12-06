@@ -355,12 +355,14 @@ impl Drawing {
         };
         // The shape the next act makes, said (N-147).
         if let Some(shape) = self.next_shape() {
-            return shape.map_or_else(|why| why, |shape| next::shape_words(self.tool, &shape));
+            return shape.map_or_else(|why| next::refused(&why), |shape| next::shape_words(self.tool, &shape));
         }
         match self.tool {
             // The segment the next act makes, said (N-144).
             SketchTool::Line | SketchTool::Path => match self.shown_next() {
                 Some(next::Next::Line(line)) => next::words(&line, self.corners.len()),
+                // With a text in the field, its refusal, and the way out (N-148).
+                Some(next::Next::Say(words)) if self.field_makes_next() => next::refused(&words),
                 Some(next::Next::Say(words)) => words,
                 None => unreachable!(),
             },
