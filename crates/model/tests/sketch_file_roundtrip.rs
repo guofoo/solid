@@ -4,6 +4,8 @@ use solid_engine::{Constraint, Outline, Plane};
 use std::path::Path;
 use std::process::Command;
 
+#[path = "support/temp_place.rs"]
+mod temp_place;
 #[path = "old_files/mod.rs"]
 mod old_files;
 
@@ -42,8 +44,9 @@ const KEPT_FIRST_POSE: &[&str] = &[
 /// to `kept`.
 fn old_file_round_trips(path: &str, text: &str, kept: &mut Vec<String>) -> Result<f64, String> {
     use solid_engine::{Curve, SettleOutcome};
-    let record = include_str!("old_files.txt").lines().find(|l| l.split('\t').next() == Some(path))
-        .ok_or("not in old_files.txt")?;
+    let Some(record) = include_str!("old_files.txt").lines().find(|l| l.split('\t').next() == Some(path)) else {
+        return held_to_own_text(path, text, |text| Ok(Document::from_json(text)?.save_snapshot().into_document().to_json()));
+    };
     let mut fields = record.split('\t').skip(1);
     let (hash, moved, lists) = (fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap_or(""));
     let doc = Document::from_json(text)?;
@@ -77,6 +80,59 @@ fn old_file_round_trips(path: &str, text: &str, kept: &mut Vec<String>) -> Resul
     let again = Document::from_json(&saved)?.save_snapshot().into_document().to_json();
     if again != saved { return Err("a second open and save changed the bytes".into()); }
     Ok(largest)
+}
+
+/// A note added after the record (N-122: adding a note breaks nothing) is held against its own
+/// text: saved (by `save`), its text with the sketch pose numbers masked is its own so masked;
+/// each pose number is within 0.000001 mm of its own; a second save writes the first's bytes. A
+/// sketch that keeps its first pose is printed, not failed. Returns the largest move.
+fn held_to_own_text(path: &str, text: &str, save: impl Fn(&str) -> Result<String, String>) -> Result<f64, String> {
+    let saved = save(text)?;
+    let ((masked, pose), (own, was)) = (old_files::split(&saved), old_files::split(text));
+    if masked != own { return Err("not in old_files.txt, and its save differs from its own text other than in its sketches' pose numbers".into()); }
+    if pose.keys().ne(was.keys()) { return Err("not in old_files.txt, and its save's pose numbers are not its own".into()); }
+    let largest = pose.iter().map(|(k, v)| (v - was[k]).abs()).fold(0., f64::max);
+    if largest >= 1e-6 { return Err(format!("not in old_files.txt, and a pose number moved by {largest:e}")); }
+    if save(&saved)? != saved { return Err("a second open and save changed the bytes".into()); }
+    let doc = Document::from_json(text)?;
+    for item in doc.items() {
+        if let Some(s) = doc.sketch_state(item.id).filter(|s| !matches!(s.settled, solid_engine::SettleOutcome::Floor(_))) {
+            println!("{path} item {} keeps its first pose ({:?})", item.id, s.settled);
+        }
+    }
+    Ok(largest)
+}
+
+#[test]
+fn a_note_added_after_the_record_is_held_to_its_own_text() {
+    let source = "docs/notes/2026-12-02/by-hand-5/channel.solid";
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let text = std::fs::read_to_string(root.join(source)).unwrap();
+    assert!(include_str!("old_files.txt").lines().any(|l| l.starts_with(source)), "a recorded old file");
+    let place = temp_place::TempPlace::new("note-added");
+    let save = |text: &str| Ok(Document::from_json(text)?.save_snapshot().into_document().to_json());
+    let round = |name: &str, text: &str| {
+        std::fs::write(place.join(name), text).unwrap();
+        let path = format!("docs/notes/later/{name}");
+        let mut kept = Vec::new();
+        old_file_round_trips(&path, &std::fs::read_to_string(place.join(name)).unwrap(), &mut kept)
+    };
+    // A copy under a new name, with no line in the record, passes.
+    assert!(round("channel-copy.solid", &text).is_ok(), "{:?}", round("channel-copy.solid", &text));
+    // One pose number moved by 2e-6 in the copy: opening repairs it, the save moves it back by
+    // more than the tolerance, and that fails.
+    let moved = text.replacen("\"at\": [-75.0, 25.0]", "\"at\": [-75.000002, 25.0]", 1);
+    assert_ne!(moved, text);
+    let error = round("channel-moved.solid", &moved).unwrap_err();
+    assert!(error.contains("moved by"), "{error}");
+    // One relation changed after the save: the save differs in more than pose numbers.
+    std::fs::write(place.join("channel-relation.solid"), &text).unwrap();
+    let copy = std::fs::read_to_string(place.join("channel-relation.solid")).unwrap();
+    let error = held_to_own_text("docs/notes/later/channel-relation.solid", &copy, |text| {
+        save(text).map(|saved| saved.replacen("\"value\": 15.0", "\"value\": 16.0", 1))
+    }).unwrap_err();
+    assert!(error.contains("other than in its sketches' pose numbers"), "{error}");
+    assert!(held_to_own_text("docs/notes/later/channel-relation.solid", &copy, save).is_ok());
 }
 
 fn tree(doc: &Document) -> Vec<(ItemId, String, Option<ItemId>)> {
