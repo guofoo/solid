@@ -2,13 +2,29 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.34.1: repairs only (2026-12-03 to 2026-12-06; in work, not tagged)
+## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
 found in v0.34 (decisions N-099, N-100, N-108; the first list is under v0.34, "Found after
 the tag"). No new command. The version stayed open for three days and holds what was
 reviewed clean by its cut (decision N-123): the pieces below, in the order they landed.
 What missed the cut is listed first under "Known problems".
+
+**Held after its cut for two faults of its own** (decisions N-125, N-127, N-128). The
+candidate of the cut passed its release check, and the reviews of it and the tenth by-hand
+session then found two faults that this release had brought and v0.34 does not have: a
+repeat that stands on a suppressed Hole's repeat cut an image of another feature, and
+Through All ended 0.00002 mm past a small part. The tag waited for both. They are repaired
+below ("A repeat over a row that made nothing repeats nothing", "A cut that goes through
+ends clear of the part"), with the status that depended on which answer arrived first
+("What failed is said whichever answer comes first"). Each was read and run on its branch
+by a reviewer who wrote none of it (reviews AB, AC and AD), and read a second time where
+the first read sent it back. The release check on the tagged tree, alone on the machine:
+34 demo scripts, each judged by its exit status and its last line; 2335 tests passed
+and none failed (8 ignored); v0.34's demo four more times; the solver comparison
+(809 passed); the table of volumes (39 bodies as recorded). The three repairs were
+not used by hand on the window after they merged: the tenth by-hand session ran on the
+candidate, before them, and its marks are the grade's.
 
 **The digits a body can bear, and a STEP file that reads back** (landed first)
 
@@ -1020,6 +1036,26 @@ whole; decisions N-127, N-129, N-131)
   a planar Hole's X and Y (or Edge 1 and 2), a sketch Hole's Points and Sketch rows, a
   primitive's sizes, a Shell's or Rib's thickness, a Plane's rows, a circular pattern's and a
   pattern along an edge or a cylinder's rows, and a sketch's point and outline fields.
+
+**Architect's grade, given on 2026-12-06 at 08:27 on this release: 75 of 100** (90
+passes; decision N-046). The grades before it: 76 on v0.34, 83 on v0.33.5, 85 on v0.33.1,
+78 on v0.32, 72 on v0.30.6, 66 on v0.30.5.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 19 of 25 (the tester's mark, on the candidate) | A link, a bearing cover and a slotted plate were finished and changed hard, every stage at its hand figure; but the fillet at a boss as wide as the web's end did not build "at every size" (the changed link at 2 mm), a Circular Pattern's axis cannot be a round face or rim that a later feature split, a keyhole took four clicks of Trim for two, and Mirror takes one feature |
+| It tells the truth | 20 of 25 (the tester's mark, on the candidate) | About 40 volumes matched the hand figure to the last digit shown, resaves were byte for byte and no work was lost; but the Edges panel says 60.829 mm for two rims of 121.66, Through All wrote 23119.999 for 23120 (repaired since, and not marked again), and after one sketch line is redrawn or after "Delete ... only" the words call an edge "gone" that is on the screen |
+| A SolidWorks user needs no guide | 13 of 20 (the tester's mark, on the candidate) | Two fewer than on v0.34: an Extrude from a sketch on a plane makes a part of its own to be joined by hand; redrawing one line of a sketch breaks every sketch that referred to the body; Tangent and Trim work in one order of clicks and not the other; a Hole cannot be tied to a pitch circle |
+| The code can be kept | 16 of 20 | Each class repaired here is held by a table generated from the lists that define it (2,079 cells of repeats, 2,871 of cuts that go through, the orders of answers), three kernel faults were repaired in the kernel and no kernel type crossed the seam; but what the status says after a build is still put together from single slots and has needed a third round (two failing parts), the sketch's settle sits where a drag pays for it (decision N-132, not merged), and the engine reads the kernel's tolerance for itself |
+| The record is honest | 7 of 10 | The tag waited for two faults its own reviews found, and every claim a reviewer corrected was corrected before the tag; but a decision of mine said a repair changes what released files build when it changes none (N-129, corrected by N-131), a commit of mine to the notes left `main` failing a test for three hours, and one branch was reviewed clean with a red test that nobody had run (N-130) |
+
+Three days of repairs only repaired each way of losing work that the reviews of v0.34
+had found (the tenth by-hand session lost none), and the grade did not move: the designer
+built three parts they had not built before and met new everyday trips at about the rate
+the old ones were repaired. What a designer reaches for first is not a repair. The next
+batch finishes the repairs in work (v0.34.2), takes the designer's worst finding first (a
+sketch that calls an edge gone), and then builds one new thing, alone and reviewed before
+the next: an Extrude that joins the part it stands on (decision N-133).
 
 ## v0.34 "Straight on the part" (2026-12-03)
 
