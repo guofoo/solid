@@ -139,9 +139,11 @@ fn what_stays_keeps_its_place_in_the_world() {
 }
 
 #[test]
-fn the_end_faces_of_a_named_edge_count_and_a_face_pieces_borders_do_not() {
-    // Finding 14: a Chamfer on the remainder of an edge that a notch shortened names the
-    // cutter's face as one end.
+fn neither_the_end_faces_of_a_named_edge_nor_a_face_pieces_borders_hold_a_row() {
+    // Finding 14 named the Chamfer for the cutter's face at its edge's end. N-142 (3): an
+    // edge is found again by its two faces, and its ends only choose among pieces, so what
+    // made an end going does not hold the row: the Chamfer stays and is rebuilt (it finds the
+    // whole edge again, or says why).
     let mut d = Document::new();
     let block = d.add(ShapeKind::Box);
     let notch = d.add(ShapeKind::Box);
@@ -157,7 +159,8 @@ fn the_end_faces_of_a_named_edge_count_and_a_face_pieces_borders_do_not() {
     piece.ends = vec![vec![face(notch)]];
     d.set_pick_names(sketch, vec![Some(piece)]);
     deleted(&mut d, &[cut], "edge-end", |d, plan| {
-        assert_eq!(plan.built_on, [chamfer], "{}", plan.question());
+        assert!(plan.built_on.is_empty(), "{}", plan.question());
+        assert!(d.item(chamfer).is_some());
         assert!(d.item(sketch).is_some());
     });
 }
