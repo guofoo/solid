@@ -361,7 +361,7 @@ struct SeamPair {
 /// Not upstream (step2): the seam pair of `uv_curve`, the one UV curve an edge dropped to,
 /// when the surface is periodic across it, the curve runs along it (longer than a point) and
 /// every point of it lies within the zone tolerance, in space, of the surface's parametric
-/// seam (`None` otherwise). The zone tolerance is the kernel's distance below which two points
+/// seam, and within a millionth of the period in parameters (`None` otherwise). The zone tolerance is the kernel's distance below which two points
 /// are one point: an edge that close to the seam is on it, as the drop itself would have said
 /// (two curves) had its start point come within its point-solve tolerance (a hundredth of the
 /// edge tolerance, 1e-11 mm for an edge the STEP reader makes) of the seam. The test is made
@@ -395,12 +395,18 @@ fn seam_pair_within_zone(k: &Kernel, surface: &Surface, uv_curve: &Curve) -> Res
         let with = |q: Point2, value: f64| if along_u { Point2::new(value, q.y) } else { Point2::new(q.x, value) };
         let first = at(samples[0]);
         let (near, far) = if (first - lo).abs() <= (hi - first).abs() { (lo, hi) } else { (hi, lo) };
+        // On the seam in space (within the zone tolerance) and in parameters: within a
+        // millionth of the period, a turn of 3.6e-4 degrees, far beyond any rounding a file
+        // carries and far short of a curve that runs round a surface so thin that all of it
+        // lies within the zone tolerance of its seam (a revolve 2e-6 mm from its axis).
         let mut off = 0.0_f64;
+        let mut turn = 0.0_f64;
         for q in &samples {
             let on_seam = with(*q, near);
             off = off.max(surface.evaluate_point(k, domain.clamp_point(*q))?.distance(surface.evaluate_point(k, on_seam)?));
+            turn = turn.max((at(*q) - near).abs());
         }
-        if off > zone {
+        if off > zone || turn > 1e-6 * (hi - lo) {
             continue;
         }
         let shift = far - first;
