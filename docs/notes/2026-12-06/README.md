@@ -243,3 +243,25 @@ and by-hand 10, the integration and the release check's output are in that folde
   and the release check alone.
 - **Standing still with runs owed:** `exact2a` (`8ba5e650`), `step2`'s words
   (`b2344071`, `step2-handback-3.md`); `refreshflake2`'s engineer on single tests.
+
+## State at 06:35: all three merged; the release check of v0.34.1 is running alone
+
+- **`main` holds the candidate and the three repairs**: `refreshflake` (`e4eb3361`),
+  `through1` (`6aac8fbc`), `seedoff` (`416a3408`; reviewer AB's second read clean,
+  appended to `review-ab-seedoff.md`). Then `0e5072fc` (one unused import out of
+  `crates/model/tests/seed_off.rs`: the only warning of the merged tree) and
+  `081a57b0` (the changelog's known problem on two failing parts, widened).
+- **A short check on `416a3408`** (06:26 to 06:34, `S/precheck-416a3408.out`): every
+  target built; `opens_as_main` 3, `sketch_file_roundtrip` 6, `worker_snapshots` 2,
+  `seed_off` 13, the app's `refresh::` 44 and `circular_axis` 9; none failed.
+- **The release check** (`S/run/gate5.sh v0.34.1-tag v0.34 4`, in `.worktrees/gate` at
+  `081a57b0`) started at 06:35 with nothing else building or running; about 100 minutes.
+  Its output: `S/gate/v0.34.1-tag.out`. It is the whole suite and every demo on the
+  merged tree as well (N-103).
+- **Standing still until it ends** (each has handed back with its runs owed):
+  `exact2a` at `8ba5e650`, `step2` at `b2344071` (`step2-handback-3.md`),
+  `refreshflake2` at `d5f4a9bd` (`refreshflake2-handback.md`). After it: "go on" to
+  the three, one whole run at a time each.
+- **After a pass:** the changelog's paragraph on the hold and the check
+  (`S/drafts/changelog-tag-0341.md`), the eighth grade, the header, the README's status
+  line, the roadmap's row, the decision's row, the tag `v0.34.1`.
