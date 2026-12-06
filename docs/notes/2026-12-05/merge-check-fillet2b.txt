@@ -1,0 +1,8 @@
+merge check on 167d98c5 + index, start 17:54:41, load 5.90 11.00 12.19
+every target built rc=0 at 17:55:02
+app built rc=0
+tests rc=0 passed=2121 failed=0 ignored=13
+tests done at 19:14:15
+demos rc=0 : demos: 34 passed, 0 did not at 19:33:03
+left running: 0
+merge check end 19:33:04, load 21.62 23.54 24.61
