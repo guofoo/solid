@@ -519,8 +519,9 @@ designer's lever)
   Fillet or Chamfer on the edge between the Hole's face and that end counts as making it.
 - **"Delete ... only" is offered wherever it can be taken**: what stood on the row stays, and
   fails with its reason or is measured again. It is withheld only where the file could not
-  hold what is left (a repeat without its seed, a feature without its sketch), and the bar
-  then says why: "Box 1 cannot go alone: Cut 1 is built on it".
+  hold what is left (a feature without the body it is built on, a repeat without its seed),
+  and the bar then says why: "Box 1 cannot go alone: Cut 1 is built on it". In the table of
+  every route, WITHHELD of the cells that answer "only" withhold it, each for that reason.
 - **A lost curve's repair is named as it is where you are.** A sketch on a plane says "click the
   lost curve, then press Delete to remove it"; a sketch on a face also names Release Reference
   and Replace Reference, which its toolbar has. The Hole whose sketch failed, the sketch's own

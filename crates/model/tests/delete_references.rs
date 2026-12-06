@@ -72,7 +72,8 @@ fn a_filleted_cutter_goes_with_its_cut_and_is_named() {
     // From the first feature: the whole part goes, Box 2 too, and the bar says so.
     deleted(&mut d, &[block], "nested-cutter-first", |d, plan| {
         assert_eq!(plan.confirm_label(), "Delete 5");
-        assert!(plan.question().ends_with("That is all of Part 1, as Shift+Delete"), "{}", plan.question());
+        // "Only" is withheld, and the bar says why (delete4, ruling 1).
+        assert!(plan.question().ends_with("That is all of Part 1, as Shift+Delete. Box 1 cannot go alone: Cut 1 is built on it"), "{}", plan.question());
         assert!(d.items().is_empty());
     });
     // Without the Chamfer there is no question, and the receipt names every row under the tool.
@@ -115,7 +116,7 @@ fn what_stays_keeps_its_place_in_the_world() {
     let world = d.world_matrix(cylinder);
     deleted(&mut d, &[block], "intersect-stock", |d, plan| {
         assert_eq!(plan.rows, [block, both]);
-        assert_eq!(plan.question(), "Delete Box 1 and what is built on it: Intersect 1? Cylinder 1 stays as a part of its own, where it is");
+        assert_eq!(plan.question(), "Delete Box 1 and what is built on it: Intersect 1? Cylinder 1 stays as a part of its own, where it is. Box 1 cannot go alone: Intersect 1 is built on it");
         assert_eq!(d.parent_of(cylinder), None);
         let now = d.world_matrix(cylinder);
         for (a, b) in now.iter().flatten().zip(world.iter().flatten()) { assert!((a - b).abs() < 1e-9, "{now:?} {world:?}"); }
