@@ -485,3 +485,38 @@ are clean.
 - **When two or more branches are clean at once** they are integrated on one branch by
   one engineer with every side's tests run on it (N-069), then the release check runs
   alone. Decisions run to N-142.
+
+## State at 13:01: `sketch9` not clean after its second read (N-144), to a fresh engineer; N-143 on `refgone`
+
+- **`sketch9`**: review AF's second read is **Not clean** (`review-af-sketch9-2.md`, its
+  five parts in `review-af-2-parts/`, each checked to open on `main` before the
+  commit). Its first two findings are repaired and hold. New: with "20 45" typed the cue
+  says "horizontal" and a line at 45 degrees is made; with "50" typed the status says
+  the pointer's 30 mm; and a typed chain of 20 closed in the channel's large sketch
+  takes 150 s against 8 s on `main` (k + 1 inspections for k directions). **Decision
+  N-144**: one function makes the segment the next act would make and the preview and
+  status are drawn from it; a direction is tried only where the segment's far end is
+  tied to something already there. Past the third round, so a **fresh engineer,
+  `sketch9b`** (`sketch9b-brief.md`), on the same branch in `.worktrees/tester`, about
+  three hours.
+- **`refgone`**: its engineer probed the body before building N-142's second point and
+  showed it answers a case that does not exist (Fillet 1 has one pick with two
+  candidates). **Decision N-143**: that point is withdrawn; among candidates the ends
+  leave standing, the one on which the pick's stored click lies is the edge. The
+  addition is at the end of `refgone-round2.md`.
+- Seen by AF on the way, not `sketch9`'s: an outline that touches itself at its own
+  corners is accepted (on `main` too) and features after it fail with words: to the
+  solver's engineer after `exact2a`, and into the changelog's known problems.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `refgone`, round 2 (N-142, N-143) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `sketch9b` (N-144; since 13:01) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| review Z, third read of `exact2a` | reviewer `ac89de48a37c80db8` | `.worktrees/reviewB` at `3fbb9351` |
+
+- Done and idle: `sketch9`'s first engineer (`a6154529684dc7a35`), reviewer AF
+  (`a5d80eb556306b0e9`, `.worktrees/v017`; it reads `sketch9b`'s delta when it comes),
+  `exact2a`'s engineer (`aab6fa6ab45807002`). Decisions run to N-144.
