@@ -312,6 +312,10 @@ impl App {
                             }
                         }
                         let free = snap == solid_viewport::Snap::Free;
+                        // With a size in the field a click is its Return (N-147): read the field
+                        // as the click finds it.
+                        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
+                        e.drawing.set_field(&field);
                         // What the click lands on, decided by the document as the hover was
                         // (N-095): the place and its ties, never worked out again below.
                         let on = if e.drawing.tool == SketchTool::Trim { None } else { self.s.on_curve_at(raw, point, reach, snap) };
@@ -326,6 +330,13 @@ impl App {
                         let point = on.as_ref().map_or(point, |on| on.at);
                         let at_origin = point == [0.; 2] && (matches!(snap, solid_viewport::Snap::Point(_))
                             || on.as_ref().is_some_and(|on| on.ties.contains(&sketch_tools::on_curve::Tie::Origin)));
+                        if e.drawing.field_makes_next() {
+                            // The typed segment, tied to nothing the pointer is on.
+                            let effect = e.drawing.place_landed(point, reach, sketch_tools::Placement { point: None, free }, Vec::new(), Vec::new());
+                            if e.drawing.field_is_empty() { self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, ""); }
+                            self.drawing_effect(cx, effect);
+                            continue;
+                        }
                         if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
                             && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
                             && self.s.nested_builds.pending.contains(&e.id) {

@@ -329,7 +329,7 @@ impl App {
                     SketchLook::Preview,
                 ));
             }
-            if let Some((on, sk)) = e.on_curve.as_ref().zip(sketch(&self.s.doc, e.id)) {
+            if let Some((on, sk)) = self.next_point_on().zip(sketch(&self.s.doc, e.id)) {
                 sketches.extend(self.lit_curves(e.id, sk, on));
             }
         }
@@ -414,11 +414,19 @@ impl App {
         if !held { self.status(cx, &status); }
         self.show_preview(cx);
     }
+    /// What the next act ties its point to, said by the status's tail and lit as the marker:
+    /// what the pointer is on, where that act is a click; nothing where the field's size makes
+    /// it, as its end is tied to nothing (N-147).
+    pub(super) fn next_point_on(&self) -> Option<&sketch_tools::on_curve::OnCurve> {
+        let e = self.s.editor.as_ref()?;
+        e.on_curve.as_ref().filter(|_| !e.drawing.field_makes_next())
+    }
     /// The tool's words, with the curve the next point will be tied to and the key that
-    /// places it free (N-093).
+    /// places it free (N-093); none where the field's size makes the next act, whose end is
+    /// tied to nothing (N-147).
     pub(super) fn on_curve_status(&self, status: String) -> String {
         let Some(e) = &self.s.editor else { return status };
-        let Some(on) = e.on_curve.as_ref() else { return status };
+        let Some(on) = self.next_point_on() else { return status };
         let words = sketch_tools::on_curve::words(&self.s.doc, e.id, on);
         format!("{}. The point goes {words}{ON_CURVE_KEY}", status.trim_end_matches('.'))
     }

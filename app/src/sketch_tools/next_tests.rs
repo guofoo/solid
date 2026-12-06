@@ -33,7 +33,11 @@ enum Dir {
 /// (its end and its direction relation), or the words Return said instead.
 #[derive(Debug)]
 struct Cell {
+    /// A click with no text: its own refusals are not said before it.
     clicked: bool,
+    /// The field's text after the act: emptied by an act that made something, kept by one
+    /// that did not (N-147).
+    field_after: String,
     status: String,
     shown: Option<P2>,
     made: Result<(P2, Option<Dir>), String>,
@@ -53,9 +57,26 @@ fn made_line(doc: &Document, id: ItemId) -> (P2, Option<Dir>) {
     (end, dirs.first().copied())
 }
 
+/// The act that follows the cue: a click at the pointer, or Return in the field.
+#[derive(Debug, PartialEq, Clone, Copy)]
+enum By {
+    Click,
+    Return,
+}
+
+/// The acts there are for a text: with none, a click (Return with none closes or ends the
+/// outline); with one, a click or Return, which make the same segment (N-147).
+fn acts(text: &str) -> &'static [By] {
+    if text.trim().is_empty() { &[By::Click] } else { &[By::Click, By::Return] }
+}
+
 /// From the origin, with the Size field holding `text` and the pointer at `pointer`: the cue, and
-/// what the next act (a click for no text, else Return) then makes.
+/// what the next act then makes.
 fn act(reach: f64, free: bool, pointer: P2, text: &str) -> Cell {
+    act_by(reach, free, pointer, text, if text.trim().is_empty() { By::Click } else { By::Return })
+}
+
+fn act_by(reach: f64, free: bool, pointer: P2, text: &str, by: By) -> Cell {
     let mut doc = Document::new();
     let id = doc.add_sketch(Plane::Xy);
     let mut d = Drawing::default();
@@ -69,11 +90,16 @@ fn act(reach: f64, free: bool, pointer: P2, text: &str) -> Cell {
         _ => panic!("{o:?}"),
     }).collect::<Vec<_>>();
     assert!(shown.len() <= 1);
-    let effect = if text.trim().is_empty() {
-        d.place(pointer, 0.1, Placement { point: None, free })
-    } else {
-        d.typed_with(text, free)
+    let effect = match by {
+        By::Click => d.place(pointer, 0.1, Placement { point: None, free }),
+        By::Return => {
+            // The window empties the field after a Return that made something (`size_action`).
+            let effect = d.typed_with(text, free);
+            if !matches!(effect, Effect::Say(_)) { d.set_field(""); }
+            effect
+        }
     };
+    let field_after = d.field.clone();
     let made = match effect {
         Effect::Preview => {
             let effect = d.escape();
@@ -83,7 +109,7 @@ fn act(reach: f64, free: bool, pointer: P2, text: &str) -> Cell {
         Effect::Say(words) => Err(words),
         other => panic!("{other:?}"),
     };
-    Cell { clicked: text.trim().is_empty(), status, shown: shown.first().copied(), made }
+    Cell { clicked: text.trim().is_empty(), field_after, status, shown: shown.first().copied(), made }
 }
 
 /// The status of a segment, from the made segment alone: from the origin to `end`, with its
@@ -104,7 +130,9 @@ fn near(p: P2, q: P2) -> bool {
 
 /// The cell's own checks: the preview's end is the made end, and the status is the oracle's
 /// words for the made segment (or, where Return makes nothing, its own words and no preview).
-fn agrees(cell: &Cell) -> Result<(), String> {
+fn agrees(cell: &Cell, text: &str) -> Result<(), String> {
+    let field = if cell.made.is_ok() { "" } else { text };
+    if cell.field_after != field { return Err(format!("the field holds {:?} after the act, not {field:?}", cell.field_after)); }
     match &cell.made {
         Ok((end, dir)) => {
             if !cell.shown.is_some_and(|s| near(s, *end)) { return Err(format!("preview {:?}, made {end:?}", cell.shown)); }
@@ -129,13 +157,14 @@ fn the_preview_and_the_status_are_the_segment_the_next_act_makes() {
     let mut cells = 0;
     let mut failures = Vec::new();
     for text in TEXTS {
+      for &by in acts(text) {
         for (px_per_mm, typed_in_reach) in ZOOMS {
             let reach = 8. / px_per_mm;
             for (s, steps) in OFF_STEPS.into_iter().enumerate() {
                 for (a, along) in ALONG.into_iter().enumerate() {
                     for (axis, pointer, unit) in [(Dir::H, [along, steps], [1., 0.]), (Dir::V, [steps, -along], [0., -1.])] {
                         cells += 1;
-                        let cell = act(reach, false, pointer, text);
+                        let cell = act_by(reach, false, pointer, text, by);
                         // By hand: what the act makes.
                         let along_pointer = |length: f64, square: bool| {
                             let towards = if square { unit } else { [pointer[0] / pointer[0].hypot(pointer[1]), pointer[1] / pointer[0].hypot(pointer[1])] };
@@ -163,15 +192,17 @@ fn the_preview_and_the_status_are_the_segment_the_next_act_makes() {
                             (Err(_), Err(())) => Ok(()),
                             (made, want) => Err(format!("made {made:?}, by hand {want:?}")),
                         };
-                        if let Err(why) = by_hand.and_then(|()| agrees(&cell)) {
-                            failures.push(format!("{text:?} at {px_per_mm} px/mm, {steps} off at {along} mm, {axis:?}: {why}"));
+                        if let Err(why) = by_hand.and_then(|()| agrees(&cell, text)) {
+                            failures.push(format!("{text:?} by {by:?} at {px_per_mm} px/mm, {steps} off at {along} mm, {axis:?}: {why}"));
                         }
                     }
                 }
             }
         }
+      }
     }
-    assert_eq!(cells, 384);
+    // 8 texts by 48 pointers, and a click besides for the 7 texts that are not blank.
+    assert_eq!(cells, 720);
     assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }
 
@@ -188,7 +219,7 @@ fn row(reach: f64, free: bool, pointer: P2, text: &str, status: &str, made: Resu
         (Err(words), Err(want)) => assert_eq!(words, want),
         (made, want) => panic!("made {made:?}, want {want:?}"),
     }
-    agrees(&cell).unwrap();
+    agrees(&cell, text).unwrap();
 }
 
 const AF: f64 = 8. / 3.288;

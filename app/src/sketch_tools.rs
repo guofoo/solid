@@ -869,6 +869,8 @@ pub(crate) mod next;
 mod next_tests;
 #[cfg(test)]
 mod trial_tests;
+#[cfg(test)]
+mod typed_click_tests;
 
 #[cfg(test)]
 mod key_order_tests {

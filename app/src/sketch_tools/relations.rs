@@ -276,6 +276,7 @@ impl Drawing {
     /// Place a point that lands on the curves `on`; the point is tied to them when the
     /// drawing is added (N-093).
     pub fn place_tied(&mut self, p: P2, reach: f64, at: Placement, on: Ties) -> Effect {
+        if let Some(effect) = self.typed_click(p, at) { return effect; }
         let i = self.placements.len();
         self.ties.retain(|(k, _)| *k < i);
         if !on.is_empty() { self.ties.push((i, on)); }
@@ -496,6 +497,7 @@ impl Drawing {
     /// Place a point the document decided (N-095): at `p`, tied to the sketch's curves `on` and
     /// to the part's edges `part` (converted into the sketch when the drawing is added).
     pub(crate) fn place_landed(&mut self, p: P2, reach: f64, placement: Placement, on: Ties, part: Vec<crate::part_sketch::Snap>) -> Effect {
+        if let Some(effect) = self.typed_click(p, placement) { return effect; }
         let i = self.placements.len();
         self.part_snaps.retain(|(k, _)| *k < i);
         self.part_snaps.extend(part.into_iter().map(|snap| (i, snap)));

@@ -1,8 +1,9 @@
 //! The segment the Line tool's next act would make (N-144, rule 1): one value, from the last
 //! corner, the pointer, the text of the Size field and Alt. The status says it, the preview draws
-//! it, and the act commits it (a typed length by Return, `Drawing::typed_line`; a click,
-//! `Drawing::place_untied`). Nothing else works out a Line's next segment, its relation or its
-//! words.
+//! it, and the act commits it: with a text in the field, Return or a click (`typed_line`,
+//! `typed_click`, N-147), whose end is tied to nothing; with none, a click (`place_untied`),
+//! whose end is tied to what the pointer is on, said and lit only then (`field_makes_next`).
+//! Nothing else works out a Line's next segment, its relation or its words.
 use super::*;
 use relations::Axis;
 
@@ -92,6 +93,31 @@ impl Drawing {
             return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
         }
         Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle }))
+    }
+
+    /// Whether the field's text makes the next act (N-147): a click there is the Return the
+    /// field makes, and the end it makes is tied to nothing the pointer is on.
+    pub(crate) fn field_makes_next(&self) -> bool {
+        !self.field.trim().is_empty() && self.takes_line_size()
+    }
+
+    /// Whether the Size field holds no text, as the drawing last read it.
+    pub(crate) fn field_is_empty(&self) -> bool {
+        self.field.trim().is_empty()
+    }
+
+    /// A click at `p` while the field makes the next act (N-147): the act Return is, with the
+    /// pointer at the click and Alt as it is held; what it makes empties the field. `None`
+    /// where a click is a click.
+    pub(super) fn typed_click(&mut self, p: P2, at: Placement) -> Option<Effect> {
+        if !self.field_makes_next() { return None; }
+        self.hover(p);
+        let text = std::mem::take(&mut self.field);
+        let effect = self.typed_with(&text, at.free);
+        self.record_return(at.free);
+        self.completed_by_click = false;
+        if matches!(effect, Effect::Say(_)) { self.field = text; }
+        Some(effect)
     }
 
     /// The next segment as the cue shows it: by the field's text and Alt as they are now.
