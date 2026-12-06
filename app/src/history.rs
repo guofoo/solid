@@ -202,6 +202,12 @@ pub(crate) struct Sayings {
     parts: std::collections::HashMap<ItemId, Vec<Saying>>,
     /// A part's sentence was added or changed since the status was last made.
     pub(crate) said: bool,
+    /// Sentences said in this revision, all told.
+    version: usize,
+    /// The tree's parts, in its order, for this revision.
+    roots: Vec<ItemId>,
+    /// What the parts' sentences were last made from (`State::sayings_stamp`).
+    pub(crate) stamp: u64,
     /// The parts' sentences as the status last showed them, to make again when the state moves.
     pub(crate) shown: String,
 }
@@ -220,9 +226,30 @@ impl State {
             self.sayings.parts.clear();
             self.sayings.shown.clear();
             self.sayings.revision = self.doc.revision();
+            #[cfg(test)]
+            super::combine::WALKS.with(|n| n.set(n.get() + 1));
+            self.sayings.roots = self.doc.roots().into_iter().map(|r| r.id).collect();
         }
         self.sayings.parts.entry(part).or_default().push(saying);
         self.sayings.said = true;
+        self.sayings.version += 1;
+    }
+
+    /// What the failing parts' sentences are made from, as one number: the revisions, the
+    /// failing rows, the bodies still building, the histories asked for and answered, and the
+    /// sentences said. The same number, the same sentences: a take that changes none of these
+    /// makes nothing again (S4).
+    pub(crate) fn sayings_stamp(&self) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut hash = std::collections::hash_map::DefaultHasher::new();
+        (self.doc.revision(), self.root_builds.revision, self.nested_builds.revision, self.rollback).hash(&mut hash);
+        (&self.history.request, self.history.receive.is_some(), self.sayings.revision, self.sayings.version).hash(&mut hash);
+        let sorted = |ids: &mut dyn Iterator<Item = ItemId>| { let mut ids: Vec<_> = ids.collect(); ids.sort_unstable(); ids };
+        sorted(&mut self.failures.keys().copied()).hash(&mut hash);
+        sorted(&mut self.history.parts.keys().copied()).hash(&mut hash);
+        sorted(&mut self.root_builds.pending.iter().copied()).hash(&mut hash);
+        sorted(&mut self.nested_builds.pending.iter().copied()).hash(&mut hash);
+        hash.finish()
     }
 
     /// The workers' raw failures of this batch, each with the part it belongs to. A part its
@@ -268,15 +295,18 @@ impl State {
     /// failed, and 12 features wait for it"): the status says no sentence twice.
     pub(crate) fn part_sentences(&self) -> Vec<String> {
         if self.sayings.revision != self.doc.revision() || self.sayings.parts.is_empty() { return Vec::new(); }
-        let failing: std::collections::HashSet<ItemId> = self.failures.keys().map(|&id| self.part_key(id)).collect();
-        let counts = self.waiting_counts();
-        #[cfg(test)]
-        super::combine::WALKS.with(|n| n.set(n.get() + 1));
+        let failing: std::collections::HashSet<ItemId> = self.failures.keys().map(|&id| self.part_key(id))
+            .filter(|part| self.sayings.parts.contains_key(part)).collect();
+        // The tree's count of waiting rows, in one walk, only when a part's sentence gives one
+        // (S4); the tree's order of parts is taken once a revision (`say`).
+        let counts = if self.sayings.parts.values().flatten().any(|s| matches!(s, Saying::History { waits: Some(_), .. })) {
+            self.waiting_counts()
+        } else { Default::default() };
+        let order: Vec<ItemId> = self.sayings.roots.iter().copied().filter(|id| failing.contains(id)).collect();
         let mut said = std::collections::HashSet::new();
         let mut parts = Vec::new();
-        for root in self.doc.roots() {
-            if !failing.contains(&root.id) { continue; }
-            let Some(sayings) = self.sayings.parts.get(&root.id) else { continue };
+        for part in order {
+            let Some(sayings) = self.sayings.parts.get(&part) else { continue };
             let Some(text) = sayings.iter().rev().find_map(|s| self.render_saying(s, &counts)) else { continue };
             let mut sentences: Vec<String> = Vec::new();
             for sentence in text.split(". ") {

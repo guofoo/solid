@@ -244,6 +244,8 @@ impl App {
             failures.extend(self.s.request_failed_previews().err());
         }
         if changed {
+            #[cfg(test)]
+            combine::TREES.with(|n| n.set(n.get() + 1));
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             // The sketch's readout belongs to its current edit or inspection.
             if self.s.editor.is_none() && self.dimension_edit.is_none() {
@@ -460,9 +462,17 @@ impl App {
         let said = std::mem::take(&mut self.s.sayings.said);
         let consequence = independent || said || !failures.is_empty();
         self.report_combination_notices(checked, &mut failures);
-        let parts = if said || !failures.is_empty() || !revolved.is_empty() || changed && !self.s.sayings.shown.is_empty() {
-            self.s.part_sentences()
-        } else { Vec::new() };
+        let speaks = said || !failures.is_empty() || !revolved.is_empty();
+        let stamp = if speaks || changed && !self.s.sayings.shown.is_empty() { Some(self.s.sayings_stamp()) } else { None };
+        let parts = match stamp {
+            Some(stamp) if speaks || stamp != self.s.sayings.stamp => {
+                self.s.sayings.stamp = stamp;
+                self.s.part_sentences()
+            }
+            // Nothing the sentences are made from has moved: they are what the status shows.
+            Some(_) => self.s.sayings.shown.split(". ").map(str::to_owned).filter(|_| !self.s.sayings.shown.is_empty()).collect(),
+            None => Vec::new(),
+        };
         let with_parts = |notices: Vec<String>| parts.iter().cloned().chain(notices).collect::<Vec<_>>();
         let shown = refresh::join_status(&parts);
         // A part's sentence that says nothing now (its rows are being checked) leaves the status.

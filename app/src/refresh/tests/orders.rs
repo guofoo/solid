@@ -134,10 +134,13 @@ fn display_then_histories(app: &mut App, cx: &mut Cx, seen: &mut Seen, order: Or
 /// `histories` is the number of histories the round asks for at once (for `Cut`).
 pub(super) fn round_in_order(app: &mut App, cx: &mut Cx, order: Order, histories: usize) -> Seen {
     let counted = |cell: &'static std::thread::LocalKey<std::cell::Cell<usize>>| cell.with(std::cell::Cell::get);
-    let (walks, takes) = (counted(&crate::combine::WALKS), counted(&crate::combine::TAKES));
+    use crate::combine::{TAKES, TREES, VISITS, WALKS};
+    let before = [&TAKES, &WALKS, &TREES, &VISITS].map(counted);
     let seen = take_in_order(app, cx, order, histories);
     if std::env::var_os("SOLID_ORDERS_COST").is_some() {
-        eprintln!("cost {order:?}: {} takes that changed the window, {} walks to count waiting rows", counted(&crate::combine::TAKES) - takes, counted(&crate::combine::WALKS) - walks);
+        let [takes, walks, trees, visits] = [&TAKES, &WALKS, &TREES, &VISITS].map(counted);
+        eprintln!("cost {order:?}: {} takes that changed the window, {} walks to say the parts, {} tree walks, {} failing rows looked at",
+            takes - before[0], walks - before[1], trees - before[2], visits - before[3]);
     }
     seen
 }

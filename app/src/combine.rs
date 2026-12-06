@@ -22,11 +22,14 @@ pub(super) fn sketch_area_note(profile: &solid_engine::Profile, area: Option<f64
     format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" })
 }
 
-// Tests only: the walks of the document made to count waiting rows (refreshflake2, S4).
+// Tests only: what a take costs (refreshflake2, S4): walks of the document to say the parts'
+// failures, takes that changed the window, walks the tree's rows made, failing rows looked at.
 #[cfg(test)]
 thread_local! {
     pub(crate) static WALKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub(crate) static TAKES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(crate) static TREES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub(crate) static VISITS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
@@ -331,25 +334,32 @@ impl State {
     /// How many rows of the tree read "(waiting for X)" with X one of `causes`, in every
     /// part, now: the number the status gives.
     pub(super) fn waiting_count(&self, causes: &[ItemId]) -> usize {
-        #[cfg(test)]
-        WALKS.with(|n| n.set(n.get() + 1));
         let rolled = self.rolled_rows();
-        self.doc.items().iter()
+        self.failing_items().into_iter()
             .filter(|i| !rolled.contains(&i.id) && self.tree_shows(i))
             .filter(|i| self.waits_for(i).is_some_and(|cause| causes.contains(&cause.id)))
             .count()
     }
 
-    /// How many rows of the tree read "(waiting for X)", for each X, now: one walk of the
-    /// document for every part's count (refreshflake2, S4).
-    pub(super) fn waiting_counts(&self) -> std::collections::HashMap<ItemId, usize> {
+    /// The rows that failed or wait, in the tree's order of the document, without a walk of
+    /// it: a row that reads "(waiting for X)" or "(failed)" is one of these (refreshflake2, S4).
+    pub(super) fn failing_items(&self) -> Vec<&Item> {
         #[cfg(test)]
-        WALKS.with(|n| n.set(n.get() + 1));
+        VISITS.with(|n| n.set(n.get() + self.failures.len()));
+        let mut items: Vec<&Item> = self.failures.keys().filter_map(|&id| self.doc.item(id)).collect();
+        // The items are one slice: their addresses are their order in it.
+        items.sort_by_key(|item| *item as *const Item as usize);
+        items
+    }
+
+    /// How many rows of the tree read "(waiting for X)", for each X, now: one look at the
+    /// failing rows for every part's count (refreshflake2, S4).
+    pub(super) fn waiting_counts(&self) -> std::collections::HashMap<ItemId, usize> {
         let mut counts = std::collections::HashMap::new();
         if self.failures.is_empty() { return counts; }
         let rolled = self.rolled_rows();
-        for item in self.doc.items() {
-            if !self.failures.contains_key(&item.id) || rolled.contains(&item.id) || !self.tree_shows(item) { continue; }
+        for item in self.failing_items() {
+            if rolled.contains(&item.id) || !self.tree_shows(item) { continue; }
             if let Some(cause) = self.waits_for(item) { *counts.entry(cause.id).or_default() += 1; }
         }
         counts
@@ -566,10 +576,8 @@ impl State {
         let mut causes = Vec::new();
         let mut cause_ids = Vec::new();
         let mut after = 0;
-        #[cfg(test)]
-        WALKS.with(|n| n.set(n.get() + 1));
-        for item in self.doc.items() {
-            if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
+        for item in self.failing_items() {
+            if item.suppressed || self.checking_input_history(item.id)
                 || self.input_being_built(item.id)
                 || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
             if self.failed_input(item.id).is_none() { causes.push(&item.name); cause_ids.push(item.id); }

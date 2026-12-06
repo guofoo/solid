@@ -333,6 +333,8 @@ impl App {
 
     pub(crate) fn refresh_panels(&mut self, cx: &mut Cx) {
         let _timer = solid_engine::sketch_trace::span("panel");
+        #[cfg(test)]
+        combine::TREES.with(|n| n.set(n.get() + 1));
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
         self.refresh_selection_panels(cx);
         self.refresh_title(cx);
