@@ -1,0 +1,207 @@
+//! step2: a STEP file Solid writes, Solid reads back, whatever rounding its coordinates carry.
+//!
+//! The first-round lever (`step_seams/lever-firstround.solid`, a reviewer's file) exported
+//! without its failed Fillet 1 was refused by Solid's own reader: the boss's cylinder is closed
+//! by a seam edge whose ends the writer put 8.7e-10 mm off the cylinder's parametric seam, the
+//! kernel's trim builder took the seam for an ordinary line and gave both of its uses one trim,
+//! and the face's loop folded over itself in the preview tessellation (`tessellating face 10:
+//! 128 of 255 boundary edges did not survive triangulation`). The repair is in the kernel
+//! (`uv_trim_seam_within_zone_tol`): an edge within the zone tolerance of a periodic surface's
+//! parametric seam is given both sides of the seam, and the binormal picks each use's side.
+//!
+//! The table: the faces a part can have that bound a hole or a ring (rows, each a real part built
+//! by the modeller) x where the body sits x the noise every coordinate of the written file is
+//! moved by (seeded). Each cell writes the body with Solid's writer, moves the file's points,
+//! reads it with Solid's reader, and holds the body read to the writer's volume and area within
+//! 1e-6 relative, its face count to the writer's, and the reader's preview mesh closed (the
+//! importer refuses a preview that is not closed and oriented; the body is also built again
+//! from what was read, and that mesh is checked here edge by edge).
+use solid_engine::{import_step, BoolMode, Engine, Mesh, MeshEngine, Solid, StepFile};
+use solid_model::Document;
+use std::collections::{HashMap, HashSet};
+
+fn cylinder(radius: f64, top_radius: f64, height: f64) -> Solid {
+    Solid::Cylinder { radius, top_radius, height }
+}
+fn placed(solid: Solid, position: [f64; 3]) -> Solid {
+    Solid::Placed { solid: solid.into(), position, rotation: [0.; 3] }
+}
+fn difference(a: Solid, tools: Vec<Solid>) -> Solid {
+    Solid::Boolean { mode: BoolMode::Difference, a: a.into(), tools }
+}
+
+/// The lever's body as the export writes it when Fillet 1 fails: the part without it.
+fn lever() -> Solid {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/step_seams/lever-firstround.solid");
+    let doc = Document::open(std::path::Path::new(path)).unwrap();
+    let fillet = doc.roots().into_iter().find(|r| r.is_body() && r.visible).unwrap().id;
+    let omitted: HashSet<_> = [fillet].into_iter().collect();
+    doc.history_recipe(fillet, true, &omitted).unwrap()
+}
+
+/// The faces that bound a hole or a ring, each in a part the modeller builds.
+fn faces() -> Vec<(&'static str, Solid)> {
+    vec![
+        // a tube: its ends are plane annuli, its walls cylinder bands
+        ("plane annulus", difference(cylinder(10., 10., 20.), vec![cylinder(5., 5., 40.)])),
+        (
+            "plane face with three holes",
+            difference(
+                Solid::Box { size: [40., 10., 30.] },
+                vec![
+                    placed(cylinder(3., 3., 20.), [-10., 0., 0.]),
+                    placed(cylinder(4., 4., 20.), [6., 0., 6.]),
+                    placed(cylinder(2., 2., 20.), [10., 0., -8.]),
+                ],
+            ),
+        ),
+        ("cylinder band", cylinder(10., 10., 20.)),
+        (
+            "cylinder band on a plate (a boss)",
+            Solid::Boolean {
+                mode: BoolMode::Union,
+                a: Solid::Box { size: [60., 10., 40.] }.into(),
+                tools: vec![placed(cylinder(10., 10., 12.), [15., 5., 0.])],
+            },
+        ),
+        ("cone band", cylinder(10., 5., 20.)),
+        ("torus patch (a round on a cylinder's rim)", Solid::Fillet { solid: cylinder(10., 10., 20.).into(), radius: 2., edges: vec![[10., 10., 0.]] }),
+        ("torus", Solid::Torus { radius: 18., tube: 4. }),
+        (
+            "plane face with a hole touching its outer boundary at a point",
+            difference(Solid::Box { size: [40., 10., 30.] }, vec![placed(cylinder(5., 5., 20.), [-15., 0., 0.])]),
+        ),
+        ("the first-round lever without Fillet 1 (the diagnosis)", lever()),
+    ]
+}
+
+const PLACES: [(&str, [f64; 3], [f64; 3]); 4] = [
+    ("at the origin", [0.; 3], [0.; 3]),
+    ("at 80 mm", [80., 0., 0.], [0.; 3]),
+    ("at 1000 mm", [1000., 0., 0.], [0.; 3]),
+    ("turned 13, 27, -38 degrees", [41., -7., 13.], [13., 27., -38.]),
+];
+
+/// Cells still refused with the repair in, each with why (step2's hand-back lists them): noise
+/// of 1e-7 mm on every coordinate, a hundred times the reader's working edge tolerance (1e-9
+/// mm), puts a circle so far off its cylinder that the kernel's drop finds no curve at all and
+/// its fallback trim runs the circle from the seam to itself. Not the seam fault repaired here;
+/// the table holds that they stay exactly these, so a change either way is seen.
+const STILL_REFUSED: [&str; 3] = [
+    "plane face with three holes | at 80 mm | 1e-7",
+    "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7",
+    "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7",
+];
+
+const NOISE: [(&str, f64); 4] = [("as written", 0.), ("1e-11", 1e-11), ("1e-9", 1e-9), ("1e-7", 1e-7)];
+
+/// SplitMix64, seeded per cell: the same file every run.
+struct Seeded(u64);
+impl Seeded {
+    fn next(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^= z >> 31;
+        (z >> 11) as f64 / (1u64 << 53) as f64 * 2. - 1.
+    }
+}
+
+/// Every coordinate of every CARTESIAN_POINT moved by up to `amount` mm.
+fn moved(text: &str, amount: f64, seed: u64) -> (String, usize) {
+    if amount == 0. {
+        return (text.to_owned(), 0);
+    }
+    let mut random = Seeded(seed);
+    let mut count = 0;
+    let lines = text.lines().map(|line| {
+        let Some(at) = line.find("=CARTESIAN_POINT('',(") else { return line.to_owned() };
+        let open = at + "=CARTESIAN_POINT('',(".len();
+        let close = open + line[open..].find(')').unwrap();
+        let numbers: Vec<String> = line[open..close]
+            .split(',')
+            .map(|n| {
+                count += 1;
+                let x: f64 = n.trim().parse().unwrap_or_else(|_| panic!("a coordinate {n:?} in {line}"));
+                // fixed notation, as the writer's own: STEP reals need the point, not an exponent
+                format!("{:.22}", x + amount * random.next())
+            })
+            .collect();
+        format!("{}{}{}", &line[..open], numbers.join(","), &line[close..])
+    });
+    (lines.collect::<Vec<_>>().join("\n") + "\n", count)
+}
+
+/// Every edge of the mesh used once each way, the positions welded where they are equal.
+fn closed(mesh: &Mesh) -> Result<(), String> {
+    let mut id = HashMap::new();
+    let vertices: Vec<u32> = mesh.positions.iter().map(|p| {
+        let next = id.len() as u32;
+        *id.entry(p.map(f32::to_bits)).or_insert(next)
+    }).collect();
+    let mut edges: HashMap<(u32, u32), i32> = HashMap::new();
+    for t in mesh.indices.chunks_exact(3) {
+        for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+            let (a, b) = (vertices[a as usize], vertices[b as usize]);
+            *edges.entry((a.min(b), a.max(b))).or_default() += if a < b { 1 } else { -1 };
+        }
+    }
+    let open = edges.values().filter(|n| **n != 0).count();
+    if open > 0 { Err(format!("{open} of {} mesh edges are not used once each way", edges.len())) } else { Ok(()) }
+}
+
+fn cell(name: &str, solid: &Solid, place: [[f64; 3]; 2], noise: f64, seed: u64) -> Result<(), String> {
+    let built = MeshEngine::new().build(&Solid::Placed { solid: solid.clone().into(), position: place[0], rotation: place[1] }).map_err(|e| format!("not built: {}", e.message))?;
+    let mut file = StepFile::default();
+    let (volume, area) = file.add(name, solid, place[0], place[1]).map_err(|e| format!("not written: {e}"))?;
+    let text = String::from_utf8(file.finish().map_err(|e| format!("not finished: {e}"))?).unwrap();
+    let (text, moved_points) = moved(&text, noise, seed);
+    assert!(noise == 0. || moved_points > 0);
+    let back = import_step(&text).map_err(|e| format!("refused: {e}"))?;
+    if !back.omitted.is_empty() || back.bodies.len() != 1 {
+        return Err(format!("{} bodies read, left out {:?}", back.bodies.len(), back.omitted));
+    }
+    let body = &back.bodies[0].1;
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-6 * b.abs();
+    if !near(body.volume(), volume) || !near(body.area(), area) {
+        return Err(format!("read {:.6} mm3 {:.6} mm2, written {volume:.6} mm3 {area:.6} mm2", body.volume(), body.area()));
+    }
+    if body.face_count() != built.face_info.len() {
+        return Err(format!("read {} faces, written {}", body.face_count(), built.face_info.len()));
+    }
+    let again = MeshEngine::new().build(&Solid::Imported(body.clone())).map_err(|e| format!("not built again: {}", e.message))?;
+    closed(&again).map_err(|e| format!("built again: {e}"))
+}
+
+#[test]
+fn every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whatever_its_rounding() {
+    let mut failed = Vec::new();
+    let mut cells = 0;
+    let mut not_made = Vec::new();
+    for (row, (face, solid)) in faces().into_iter().enumerate() {
+        // The modeller decides whether a part has the face: one it refuses has no cell.
+        match MeshEngine::new().build(&solid) {
+            Ok(m) if m.exact => {}
+            Ok(_) => { not_made.push(format!("{face}: built only approximately")); continue }
+            Err(e) => { not_made.push(format!("{face}: {}", e.message)); continue }
+        }
+        for (column, (place, position, rotation)) in PLACES.iter().enumerate() {
+            for (level, (noise_name, noise)) in NOISE.iter().enumerate() {
+                cells += 1;
+                let seed = (row * 100 + column * 10 + level) as u64 + 1;
+                let result = cell(face, &solid, [*position, *rotation], *noise, seed);
+                println!("{face} | {place} | {noise_name} | {}", result.as_ref().map_or_else(|e| e.as_str(), |_| "read back"));
+                if let Err(e) = result {
+                    failed.push((format!("{face} | {place} | {noise_name}"), e));
+                }
+            }
+        }
+    }
+    println!("not made by the modeller: {not_made:?}");
+    println!("{} of {cells} cells failed", failed.len());
+    let named: Vec<&str> = failed.iter().map(|(cell, _)| cell.as_str()).collect();
+    let words: Vec<String> = failed.iter().map(|(cell, e)| format!("{cell}: {e}")).collect();
+    assert_eq!(named, STILL_REFUSED, "{} of {cells} cells failed:\n{}", failed.len(), words.join("\n"));
+    assert!(cells >= 8 * PLACES.len() * NOISE.len(), "{cells} cells; not made: {not_made:?}");
+}
