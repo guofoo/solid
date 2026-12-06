@@ -1,0 +1,97 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/priv/repo/target/release/build/solid-model/7fd92ce244c479c2/out/zz_ac_sizes-7fd92ce244c479c2
+commit: 5cae727f private copy; side sizes; repair OUT (AC_OLD_REACH=1)
+Sun Dec  6 03:49:35 PST 2026
+
+running 2 tests
+test a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end ... FAILED
+test the_designers_box_and_the_cylinder_read_their_hand_figures ... FAILED
+
+failures:
+
+---- a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end stdout ----
+FAIL size 60000 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+FAIL size 60000 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: not made: the stock is not exact: Some("a dimension is outside the exact size range")
+LIST size 60000 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 60000 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: failed: Up to Next would change the side of Extrude 1 along Circle 1 beyond the first wall. Choose Blind or Up to Face.
+LIST size 60000 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 60000 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: failed: Up to Next would change the side of Extrude 1 along Circle 1 beyond the first wall. Choose Blind or Up to Face.
+LIST size 60000 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 60000 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: failed: Up to Next would change the side of Extrude 1 along Circle 1 beyond the first wall. Choose Blind or Up to Face.
+LIST size 60000 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 60000 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: failed: Up to Next would change the side of Extrude 1 along Circle 1 beyond the first wall. Choose Blind or Up to Face.
+through ends: 588 cells, 40 failing, 4 listed (not exact)
+failing by size: {" 60000": 40}
+failing by end: {ThroughAll: 12, ThroughAllBoth: 12, UpToNext: 16}
+
+thread 'a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end' (55904893) panicked at crates/model/tests/zz_ac_sizes.rs:473:5:
+assertion `left == right` failed: 40 of 588 cells failed (listed above)
+  left: 40
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_designers_box_and_the_cylinder_read_their_hand_figures stdout ----
+
+thread 'the_designers_box_and_the_cylinder_read_their_hand_figures' (55928687) panicked at crates/model/tests/zz_ac_sizes.rs:500:9:
+box-throughall-23119.999.solid: 23119.999120000000 for 23120.000000000000
+
+
+failures:
+    a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end
+    the_designers_box_and_the_cylinder_read_their_hand_figures
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.64s
+
+       69.65 real        96.40 user         2.18 sys
+           387809280  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               35196  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+              214001  involuntary context switches
+       1391599785916  instructions retired
+        289086909653  cycles elapsed
+           286753872  peak memory footprint
+exit 101
+Sun Dec  6 03:50:45 PST 2026

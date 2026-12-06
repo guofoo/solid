@@ -1,0 +1,996 @@
+binary: /private/tmp/claude-501/s/283008210176/scratchpad/reviewAC/priv/repo/target/release/build/solid-model/f7ee642dd94155b8/out/through_ends-f7ee642dd94155b8
+commit: 5cae727f private copy, AC_OLD_REACH=1 (both reaches put back)
+Sun Dec  6 03:38:52 PST 2026
+
+running 2 tests
+test a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end ... FAILED
+test the_designers_box_and_the_cylinder_read_their_hand_figures ... FAILED
+
+failures:
+
+---- a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end stdout ----
+FAIL size 0.5 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.361256222513 for 0.361256250000 (bound 3.887e-15); area 3.794776200 for 3.794775000 (bound 3.795e-9); walls 0.599751199 for 0.599750000 (bound 3.795e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.341249932500 for 0.341250000000 (bound 4.088e-15); area 3.640001050 for 3.640000000 (bound 3.640e-9); walls 0.525001050 for 0.525000000 (bound 3.640e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.361256222513 for 0.361256250000 (bound 3.887e-15); area 3.794776200 for 3.794775000 (bound 3.795e-9); walls 0.599751200 for 0.599750000 (bound 3.795e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.341249932500 for 0.341250000000 (bound 4.088e-15); area 3.640001050 for 3.640000000 (bound 3.640e-9); walls 0.525001050 for 0.525000000 (bound 3.640e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 0.355119569228 for 0.355119608989 (bound 2.389e-11); area 3.523908316 for 3.523907609 (bound 3.524e-9); walls 1.063669098 for 0.353429174 (bound 3.524e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 0.5 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Centred | Circle | from [1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 0.5 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 0.341249966250 for 0.341250000000 (bound 4.088e-15); area 3.932500750 for 3.932500000 (bound 3.933e-9); walls 0.750000750 for 0.750000000 (bound 3.933e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Centred | Circle | from [-1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, 1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 3.838100833 for 3.838100000 (bound 3.838e-9); walls 0.624750833 for 0.624750000 (bound 3.838e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 3.835000900 for 3.835000000 (bound 3.835e-9); walls 0.675000900 for 0.675000000 (bound 3.835e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Centred | Circle | from [0.0, 0.0, -1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 0.5 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, 1.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 0.5 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, -1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 0.5 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, -1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, -1.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 0.5 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 0.5 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [-1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, 1.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Away | Circle | from [0.0, 0.0, -1.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 0.5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.374374045050 for 0.374374081699 (bound 4.603e-11); area 3.851294220 for 3.851292654 (bound 3.851e-9); walls 0.783001566 for 0.783000000 (bound 3.851e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.347698991700 for 0.347699081699 (bound 4.443e-11); area 3.561593854 for 3.561592654 (bound 3.562e-9); walls 0.600001200 for 0.600000000 (bound 3.562e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.374374045050 for 0.374374081699 (bound 4.603e-11); area 3.851294220 for 3.851292654 (bound 3.851e-9); walls 0.783001566 for 0.783000000 (bound 3.851e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.347698991700 for 0.347699081699 (bound 4.443e-11); area 3.561593854 for 3.561592654 (bound 3.562e-9); walls 0.600001200 for 0.600000000 (bound 3.562e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+FAIL size 0.5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 0.357356093661 for 0.357356164346 (bound 5.208e-11); area 3.471460825 for 3.471459882 (bound 3.471e-9); walls 1.185952169 for 0.471238898 (bound 3.471e-9); the body reaches 1.000e-6 mm past the part
+LIST size 0.5 | Cylinder | Circle | from [1.0, 0.0, 0.0] | HoleRound: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 0.5 | Pocketed | Slot | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [-1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, 1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 0.5 | Pocketed | Circle | from [0.0, 0.0, -1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+FAIL size 1 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 2.890049890050 for 2.890050000000 (bound 3.110e-14); area 15.179102399 for 15.179100000 (bound 1.518e-8); walls 2.399002399 for 2.399000000 (bound 1.518e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 2.729999730000 for 2.730000000000 (bound 3.270e-14); area 14.560002100 for 14.560000000 (bound 1.456e-8); walls 2.100002100 for 2.100000000 (bound 1.456e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 2.840956712868 for 2.840956871912 (bound 1.911e-10); area 14.095631852 for 14.095630438 (bound 1.410e-8); walls 4.254674980 for 1.413716694 (bound 1.410e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 2.890049945025 for 2.890050000000 (bound 3.110e-14); area 16.122051616 for 16.122050000 (bound 1.612e-8); walls 3.232001616 for 3.232000000 (bound 1.612e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 2.729999865000 for 2.730000000000 (bound 3.270e-14); area 15.730001500 for 15.730000000 (bound 1.573e-8); walls 3.000001500 for 3.000000000 (bound 1.573e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: volume 2.858628259902 for 2.858628330588 (bound 1.278e-10); area 14.743584865 for 14.743583923 (bound 1.474e-8); walls 3.314270700 for 1.884955592 (bound 1.474e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 15.352401666 for 15.352400000 (bound 1.535e-8); walls 2.499001666 for 2.499000000 (bound 1.535e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 15.340001800 for 15.340000000 (bound 1.534e-8); walls 2.700001800 for 2.700000000 (bound 1.534e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: area 14.272345967 for 14.272345025 (bound 1.427e-8); walls 3.343031802 for 1.413716694 (bound 1.427e-8); the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, -1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 0.044389941183 for 0.044389951124 (bound 2.986e-12); area 0.880977256 for 0.880976902 (bound 8.810e-10); walls 0.265917451 for 0.088357293 (bound 8.810e-10); the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.042656241563 for 0.042656250000 (bound 5.109e-16); area 0.983125375 for 0.983125000 (bound 9.831e-10); walls 0.187500375 for 0.187500000 (bound 9.831e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 1 | Away | Circle | from [1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 1 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.042656241563 for 0.042656250000 (bound 5.109e-16); area 0.983125375 for 0.983125000 (bound 9.831e-10); walls 0.187500375 for 0.187500000 (bound 9.831e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 1 | Away | Circle | from [-1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 1 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 0.958750450 for 0.958750000 (bound 9.588e-10); walls 0.168750450 for 0.168750000 (bound 9.588e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 1 | Away | Circle | from [0.0, 0.0, 1.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+LIST size 1 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 1 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 0.958750450 for 0.958750000 (bound 9.588e-10); walls 0.168750450 for 0.168750000 (bound 9.588e-10); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.000e-6 mm past the part
+LIST size 1 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 1 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 1 | Away | Circle | from [0.0, 0.0, -1.0] | HoleFlat: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 1 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 2.994992507000 for 2.994992653590 (bound 3.683e-10); area 15.405173746 for 15.405170614 (bound 1.541e-8); walls 3.132003132 for 3.132000000 (bound 1.541e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 2.781592293600 for 2.781592653590 (bound 3.555e-10); area 14.246373014 for 14.246370614 (bound 1.425e-8); walls 2.400002400 for 2.400000000 (bound 1.425e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 1 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 2.858849032032 for 2.858849314767 (bound 4.167e-10); area 13.885841414 for 13.885839529 (bound 1.389e-8); walls 4.743806792 for 1.884955592 (bound 1.389e-8); the body reaches 1.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 23.120399120400 for 23.120400000000 (bound 2.488e-13); area 60.716409596 for 60.716400000 (bound 6.072e-8); walls 9.596009596 for 9.596000000 (bound 6.072e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 21.839997840000 for 21.840000000000 (bound 2.616e-13); area 58.240008400 for 58.240000000 (bound 5.824e-8); walls 8.400008400 for 8.400000000 (bound 5.824e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 22.727653702943 for 22.727654975296 (bound 1.529e-9); area 56.382527407 for 56.382521752 (bound 5.638e-8); walls 17.018699919 for 5.654866776 (bound 5.638e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 23.120399560200 for 23.120400000000 (bound 2.488e-13); area 64.488206464 for 64.488200000 (bound 6.449e-8); walls 12.928006464 for 12.928000000 (bound 6.449e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 21.839998920000 for 21.840000000000 (bound 2.616e-13); area 62.920006000 for 62.920000000 (bound 6.292e-8); walls 12.000006000 for 12.000000000 (bound 6.292e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: volume 22.869026079213 for 22.869026644708 (bound 1.022e-9); area 58.974339461 for 58.974335691 (bound 5.897e-8); walls 13.257082800 for 7.539822369 (bound 5.897e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 61.409606664 for 61.409600000 (bound 6.141e-8); walls 9.996006664 for 9.996000000 (bound 6.141e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 61.360007200 for 61.360000000 (bound 6.136e-8); walls 10.800007200 for 10.800000000 (bound 6.136e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: area 57.089383869 for 57.089380099 (bound 5.709e-8); walls 13.372127208 for 5.654866776 (bound 5.709e-8); the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, -1.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 0.355119529467 for 0.355119608989 (bound 2.389e-11); area 3.523909023 for 3.523907609 (bound 3.524e-9); walls 1.063669805 for 0.353429174 (bound 3.524e-9); the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.341249932500 for 0.341250000000 (bound 4.088e-15); area 3.932501500 for 3.932500000 (bound 3.933e-9); walls 0.750001500 for 0.750000000 (bound 3.933e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 2 | Away | Circle | from [1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 0.341249932500 for 0.341250000000 (bound 4.088e-15); area 3.932501500 for 3.932500000 (bound 3.933e-9); walls 0.750001500 for 0.750000000 (bound 3.933e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [-1.0, 0.0, 0.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 2 | Away | Circle | from [-1.0, 0.0, 0.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 3.835001800 for 3.835000000 (bound 3.835e-9); walls 0.675001800 for 0.675000000 (bound 3.835e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, 1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 2 | Away | Circle | from [0.0, 0.0, 1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("a sketch detail is smaller than the exact surface tolerance")
+LIST size 2 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 2 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 3.835001800 for 3.835000000 (bound 3.835e-9); walls 0.675001800 for 0.675000000 (bound 3.835e-9); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 2.000e-6 mm past the part
+LIST size 2 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, -1.0] | BlindToFar: not exact: Some("the exact surface failed its triangle check")
+LIST size 2 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 2 | Away | Circle | from [0.0, 0.0, -1.0] | HoleFlat: not exact: Some("the exact surface failed its triangle check")
+FAIL size 2 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 23.959940055999 for 23.959941228718 (bound 2.946e-9); area 61.620694985 for 61.620682457 (bound 6.162e-8); walls 12.528012528 for 12.528000000 (bound 6.162e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 22.252738348799 for 22.252741228718 (bound 2.844e-9); area 56.985492057 for 56.985482457 (bound 5.699e-8); walls 9.600009600 for 9.600000000 (bound 5.699e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 2 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 22.870792256257 for 22.870794518134 (bound 3.333e-9); area 55.543365655 for 55.543358115 (bound 5.554e-8); walls 18.975227168 for 7.539822369 (bound 5.554e-8); the body reaches 2.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 361.256236256250 for 361.256250000000 (bound 3.887e-12); area 379.477559975 for 379.477500000 (bound 3.795e-7); walls 59.975059975 for 59.975000000 (bound 3.795e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 341.249966250000 for 341.250000000000 (bound 4.088e-12); area 364.000052500 for 364.000000000 (bound 3.640e-7); walls 52.500052500 for 52.500000000 (bound 3.640e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 357.328532487700 for 357.328541323557 (bound 1.597e-8); area 368.589621631 for 368.589598069 (bound 3.686e-7); walls 82.856767498 for 47.123889804 (bound 3.686e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 361.256243128125 for 361.256250000000 (bound 3.887e-12); area 403.051290400 for 403.051250000 (bound 4.031e-7); walls 80.800040400 for 80.800000000 (bound 4.031e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 341.249983125000 for 341.250000000000 (bound 4.088e-12); area 393.250037500 for 393.250000000 (bound 3.933e-7); walls 75.000037500 for 75.000000000 (bound 3.933e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 357.328532487700 for 357.328541323557 (bound 1.597e-8); area 368.589621631 for 368.589598069 (bound 3.686e-7); walls 82.856767498 for 47.123889804 (bound 3.686e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 383.810041650 for 383.810000000 (bound 3.838e-7); walls 62.475041650 for 62.475000000 (bound 3.838e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 383.500045000 for 383.500000000 (bound 3.835e-7); walls 67.500045000 for 67.500000000 (bound 3.835e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 5.548742647926 for 5.548743890453 (bound 3.732e-10); area 22.024431395 for 22.024422559 (bound 2.202e-8); walls 6.647936283 for 2.208932335 (bound 2.202e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 5.548742647926 for 5.548743890453 (bound 3.732e-10); area 22.024431395 for 22.024422559 (bound 2.202e-8); walls 6.647936283 for 2.208932335 (bound 2.202e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 5.644628476758 for 5.644628906250 (bound 6.074e-14); area 25.190713225 for 25.190703125 (bound 2.519e-8); walls 5.050010100 for 5.050000000 (bound 2.519e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 5.332030195312 for 5.332031250000 (bound 6.387e-14); area 24.578134375 for 24.578125000 (bound 2.458e-8); walls 4.687509375 for 4.687500000 (bound 2.458e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 5.644628476758 for 5.644628906250 (bound 6.074e-14); area 25.190713225 for 25.190703125 (bound 2.519e-8); walls 5.050010100 for 5.050000000 (bound 2.519e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 5.332030195312 for 5.332031250000 (bound 6.387e-14); area 24.578134375 for 24.578125000 (bound 2.458e-8); walls 4.687509375 for 4.687500000 (bound 2.458e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: volume 5.583257905945 for 5.583258458181 (bound 2.495e-10); area 23.036855770 for 23.036849879 (bound 2.304e-8); walls 5.178552387 for 2.945243113 (bound 2.304e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 5.583257905945 for 5.583258458181 (bound 2.495e-10); area 23.036855770 for 23.036849879 (bound 2.304e-8); walls 5.178552387 for 2.945243113 (bound 2.304e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: volume 5.583257905945 for 5.583258458181 (bound 2.495e-10); area 23.036855770 for 23.036849879 (bound 2.304e-8); walls 5.178552387 for 2.945243113 (bound 2.304e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 23.988135412 for 23.988125000 (bound 2.399e-8); walls 3.904697912 for 3.904687500 (bound 2.399e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 23.968761250 for 23.968750000 (bound 2.397e-8); walls 4.218761250 for 4.218750000 (bound 2.397e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 23.988135412 for 23.988125000 (bound 2.399e-8); walls 3.904697912 for 3.904687500 (bound 2.399e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 23.968761250 for 23.968750000 (bound 2.397e-8); walls 4.218761250 for 4.218750000 (bound 2.397e-8); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 374.374063374992 for 374.374081698724 (bound 4.603e-8); area 385.129343659 for 385.129265359 (bound 3.851e-7); walls 78.300078300 for 78.300000000 (bound 3.851e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 347.699036699992 for 347.699081698724 (bound 4.443e-8); area 356.159325359 for 356.159265359 (bound 3.562e-7); walls 60.000060000 for 60.000000000 (bound 3.562e-7); the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 5.000e-6 mm past the part
+FAIL size 5 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 5.000e-6 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 2890.049890050000 for 2890.050000000000 (bound 3.110e-11); area 1517.910239900 for 1517.910000000 (bound 1.518e-6); walls 239.900239900 for 239.900000000 (bound 1.518e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 2729.999730000000 for 2730.000000000000 (bound 3.270e-11); area 1456.000210000 for 1456.000000000 (bound 1.456e-6); walls 210.000210000 for 210.000000000 (bound 1.456e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 2890.049945025000 for 2890.050000000000 (bound 3.110e-11); area 1612.205161600 for 1612.205000000 (bound 1.612e-6); walls 323.200161600 for 323.200000000 (bound 1.612e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 2729.999865000000 for 2730.000000000000 (bound 3.270e-11); area 1573.000150000 for 1573.000000000 (bound 1.573e-6); walls 300.000150000 for 300.000000000 (bound 1.573e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 1535.240166600 for 1535.240000000 (bound 1.535e-6); walls 249.900166600 for 249.900000000 (bound 1.535e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 1534.000180000 for 1534.000000000 (bound 1.534e-6); walls 270.000180000 for 270.000000000 (bound 1.534e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 45.157027814062 for 45.157031250000 (bound 4.859e-13); area 100.762852900 for 100.762812500 (bound 1.008e-7); walls 20.200040400 for 20.200000000 (bound 1.008e-7); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 42.656241562500 for 42.656250000000 (bound 5.109e-13); area 98.312537500 for 98.312500000 (bound 9.831e-8); walls 18.750037500 for 18.750000000 (bound 9.831e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 45.157027814062 for 45.157031250000 (bound 4.859e-13); area 100.762852900 for 100.762812500 (bound 1.008e-7); walls 20.200040400 for 20.200000000 (bound 1.008e-7); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 42.656241562500 for 42.656250000000 (bound 5.109e-13); area 98.312537500 for 98.312500000 (bound 9.831e-8); walls 18.750037500 for 18.750000000 (bound 9.831e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 95.952541650 for 95.952500000 (bound 9.595e-8); walls 15.618791650 for 15.618750000 (bound 9.595e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 95.875045000 for 95.875000000 (bound 9.588e-8); walls 16.875045000 for 16.875000000 (bound 9.588e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 95.952541650 for 95.952500000 (bound 9.595e-8); walls 15.618791650 for 15.618750000 (bound 9.595e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 95.875045000 for 95.875000000 (bound 9.588e-8); walls 16.875045000 for 16.875000000 (bound 9.588e-8); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 2994.992506999933 for 2994.992653589793 (bound 3.683e-7); area 1540.517374637 for 1540.517061436 (bound 1.541e-6); walls 313.200313200 for 313.200000000 (bound 1.541e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 2781.592293599932 for 2781.592653589793 (bound 3.555e-7); area 1424.637301437 for 1424.637061436 (bound 1.425e-6); walls 240.000240000 for 240.000000000 (bound 1.425e-6); the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.000e-5 mm past the part
+FAIL size 10 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.000e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 9753.918378918748 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 9753.918378918752 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 9753.918378918748 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 9753.918378918748 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 9753.918378918748 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 9753.918378918748 for 9753.918750000001 (bound 1.050e-10); area 3415.298039775 for 3415.297500000 (bound 3.415e-6); walls 539.775539775 for 539.775000000 (bound 3.415e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 9213.749088749999 for 9213.750000000000 (bound 1.104e-10); area 3276.000472500 for 3276.000000000 (bound 3.276e-6); walls 472.500472500 for 472.500000000 (bound 3.276e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 9213.749544375001 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 9213.749544374999 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 9213.749544375001 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 9753.918564459374 for 9753.918750000001 (bound 1.050e-10); area 3627.461613600 for 3627.461250000 (bound 3.627e-6); walls 727.200363600 for 727.200000000 (bound 3.627e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 9213.749544374999 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 9213.749544374999 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 9213.749544374999 for 9213.750000000000 (bound 1.104e-10); area 3539.250337500 for 3539.250000000 (bound 3.539e-6); walls 675.000337500 for 675.000000000 (bound 3.539e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 3454.290374850 for 3454.290000000 (bound 3.454e-6); walls 562.275374850 for 562.275000000 (bound 3.454e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 3451.500405000 for 3451.500000000 (bound 3.452e-6); walls 607.500405000 for 607.500000000 (bound 3.452e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 152.404968872461 for 152.404980468750 (bound 1.640e-12); area 226.716419025 for 226.716328125 (bound 2.267e-7); walls 45.450090900 for 45.450000000 (bound 2.267e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 143.964815273438 for 143.964843750000 (bound 1.724e-12); area 221.203209375 for 221.203125000 (bound 2.212e-7); walls 42.187584375 for 42.187500000 (bound 2.212e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 152.404968872461 for 152.404980468750 (bound 1.640e-12); area 226.716419025 for 226.716328125 (bound 2.267e-7); walls 45.450090900 for 45.450000000 (bound 2.267e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 143.964815273438 for 143.964843750000 (bound 1.724e-12); area 221.203209375 for 221.203125000 (bound 2.212e-7); walls 42.187584375 for 42.187500000 (bound 2.212e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 215.893218712 for 215.893125000 (bound 2.159e-7); walls 35.142281213 for 35.142187500 (bound 2.159e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 215.718851250 for 215.718750000 (bound 2.157e-7); walls 37.968851250 for 37.968750000 (bound 2.157e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, 1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 215.893218712 for 215.893125000 (bound 2.159e-7); walls 35.142281213 for 35.142187500 (bound 2.159e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 215.718851250 for 215.718750000 (bound 2.157e-7); walls 37.968851250 for 37.968750000 (bound 2.157e-7); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Away | Circle | from [0.0, 0.0, -1.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 10108.099711124773 for 10108.100205865552 (bound 1.243e-6); area 3466.164092932 for 3466.163388231 (bound 3.466e-6); walls 704.700704700 for 704.700000000 (bound 3.466e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAll: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Rect | from [0.0, -1.0, 0.0] | UpToNext: volume 9387.873990899772 for 9387.875205865552 (bound 1.200e-6); area 3205.433928232 for 3205.433388231 (bound 3.205e-6); walls 540.000540000 for 540.000000000 (bound 3.205e-6); the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 1.500e-5 mm past the part
+FAIL size 15 | Cylinder | Circle | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 1.500e-5 mm past the part
+LIST size 20 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAll: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Centred | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 23120.399120399998 for 23120.400000000001 (bound 2.488e-10); area 6071.640959600 for 6071.640000000 (bound 6.072e-6); walls 959.600959600 for 959.600000000 (bound 6.072e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Slot | from [0.0, 1.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 20 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 21839.997840000000 for 21840.000000000000 (bound 2.616e-10); area 5824.000840000 for 5824.000000000 (bound 5.824e-6); walls 840.000840000 for 840.000000000 (bound 5.824e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 21839.997840000000 for 21840.000000000000 (bound 2.616e-10); area 5824.000840000 for 5824.000000000 (bound 5.824e-6); walls 840.000840000 for 840.000000000 (bound 5.824e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 21839.997840000000 for 21840.000000000000 (bound 2.616e-10); area 5824.000840000 for 5824.000000000 (bound 5.824e-6); walls 840.000840000 for 840.000000000 (bound 5.824e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAll: volume 22727.654541507189 for 22727.654975296133 (bound 1.529e-6); area 5638.252334219 for 5638.252175176 (bound 5.638e-6); walls 565.486836690 for 565.486677646 (bound 5.638e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 22727.654541507189 for 22727.654975296133 (bound 1.529e-6); area 5638.252334219 for 5638.252175176 (bound 5.638e-6); walls 565.486836690 for 565.486677646 (bound 5.638e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 1.0, 0.0] | UpToNext: volume 22727.654541507189 for 22727.654975296133 (bound 1.529e-6); area 5638.252334219 for 5638.252175176 (bound 5.638e-6); walls 565.486836690 for 565.486677646 (bound 5.638e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+LIST size 20 | Centred | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+LIST size 20 | Centred | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAll: volume 23120.399560200000 for 23120.400000000001 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 23120.399560200000 for 23120.400000000001 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [1.0, 0.0, 0.0] | UpToNext: volume 23120.399560200000 for 23120.400000000001 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAll: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [1.0, 0.0, 0.0] | UpToNext: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Centred | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 22869.026220584452 for 22869.026644707676 (bound 1.022e-6); area 5897.433851841 for 5897.433569097 (bound 5.897e-6); walls 753.982519606 for 753.982236862 (bound 5.897e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Circle | from [1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 20 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: volume 23120.399560200000 for 23120.399999999998 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 23120.399560200000 for 23120.399999999998 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [-1.0, 0.0, 0.0] | UpToNext: volume 23120.399560200000 for 23120.399999999998 (bound 2.488e-10); area 6448.820646400 for 6448.820000000 (bound 6.449e-6); walls 1292.800646400 for 1292.800000000 (bound 6.449e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [-1.0, 0.0, 0.0] | UpToNext: volume 21839.998919999998 for 21840.000000000000 (bound 2.616e-10); area 6292.000600000 for 6292.000000000 (bound 6.292e-6); walls 1200.000600000 for 1200.000000000 (bound 6.292e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: volume 22869.026519412317 for 22869.026644707672 (bound 1.022e-6); area 5897.433675125 for 5897.433569097 (bound 5.897e-6); walls 753.982342890 for 753.982236862 (bound 5.897e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 22869.026220584448 for 22869.026644707672 (bound 1.022e-6); area 5897.433851841 for 5897.433569097 (bound 5.897e-6); walls 753.982519606 for 753.982236862 (bound 5.897e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [-1.0, 0.0, 0.0] | UpToNext: volume 22869.026519412317 for 22869.026644707672 (bound 1.022e-6); area 5897.433675125 for 5897.433569097 (bound 5.897e-6); walls 753.982342890 for 753.982236862 (bound 5.897e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAll: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Centred | Slot | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 6140.960666400 for 6140.960000000 (bound 6.141e-6); walls 999.600666400 for 999.600000000 (bound 6.141e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Slot | from [0.0, 0.0, 1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAll: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, 1.0] | UpToNext: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAll: area 5708.938292626 for 5708.938009882 (bound 5.709e-6); walls 565.486960391 for 565.486677646 (bound 5.709e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 0.0, 1.0] | ThroughAllBoth: area 5708.938292626 for 5708.938009882 (bound 5.709e-6); walls 565.486960391 for 565.486677646 (bound 5.709e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Circle | from [0.0, 0.0, 1.0] | UpToNext: area 5708.938292626 for 5708.938009882 (bound 5.709e-6); walls 565.486960391 for 565.486677646 (bound 5.709e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 6140.960259900 for 6140.960000000 (bound 6.141e-6); walls 999.600259900 for 999.600000000 (bound 6.141e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 6140.960259900 for 6140.960000000 (bound 6.141e-6); walls 999.600259900 for 999.600000000 (bound 6.141e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 6140.960259900 for 6140.960000000 (bound 6.141e-6); walls 999.600259900 for 999.600000000 (bound 6.141e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Centred | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 6136.000720000 for 6136.000000000 (bound 6.136e-6); walls 1080.000720000 for 1080.000000000 (bound 6.136e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAll: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Centred | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 5708.938292626 for 5708.938009882 (bound 5.709e-6); walls 565.486960391 for 565.486677646 (bound 5.709e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Centred | Circle | from [0.0, 0.0, -1.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+LIST size 20 | Away | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, -1.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAll: volume 355.119581877402 for 355.119608989002 (bound 2.389e-8); area 352.390800709 for 352.390760948 (bound 3.524e-7); walls 35.342957114 for 35.342917353 (bound 3.524e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 355.119581877402 for 355.119608989002 (bound 2.389e-8); area 352.390800709 for 352.390760948 (bound 3.524e-7); walls 35.342957114 for 35.342917353 (bound 3.524e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [0.0, -1.0, 0.0] | UpToNext: volume 355.119581877402 for 355.119608989002 (bound 2.389e-8); area 352.390800709 for 352.390760948 (bound 3.524e-7); walls 35.342957114 for 35.342917353 (bound 3.524e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 361.256222512500 for 361.256250000000 (bound 3.887e-12); area 403.051411600 for 403.051250000 (bound 4.031e-7); walls 80.800161600 for 80.800000000 (bound 4.031e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [1.0, 0.0, 0.0] | ThroughAllBoth: volume 341.249932500000 for 341.250000000000 (bound 4.088e-12); area 393.250150000 for 393.250000000 (bound 3.933e-7); walls 75.000150000 for 75.000000000 (bound 3.933e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAll: volume 357.328534305381 for 357.328541323557 (bound 1.597e-8); area 368.589620145 for 368.589598069 (bound 3.686e-7); walls 47.123911880 for 47.123889804 (bound 3.686e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Circle | from [1.0, 0.0, 0.0] | UpToNext: volume 357.328534305381 for 357.328541323557 (bound 1.597e-8); area 368.589620145 for 368.589598069 (bound 3.686e-7); walls 47.123911880 for 47.123889804 (bound 3.686e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 361.256222512500 for 361.256250000000 (bound 3.887e-12); area 403.051411600 for 403.051250000 (bound 4.031e-7); walls 80.800161600 for 80.800000000 (bound 4.031e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [-1.0, 0.0, 0.0] | ThroughAllBoth: volume 341.249932500000 for 341.250000000000 (bound 4.088e-12); area 393.250150000 for 393.250000000 (bound 3.933e-7); walls 75.000150000 for 75.000000000 (bound 3.933e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [-1.0, 0.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+LIST size 20 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAll: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Away | Circle | from [-1.0, 0.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-5 mm past the part
+LIST size 20 | Away | Circle | from [-1.0, 0.0, 0.0] | UpToNext: failed: The exact build could not verify the Up to Next cut.
+FAIL size 20 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAll: area 383.810054975 for 383.810000000 (bound 3.838e-7); walls 62.475054975 for 62.475000000 (bound 3.838e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 383.810064975 for 383.810000000 (bound 3.838e-7); walls 62.475064975 for 62.475000000 (bound 3.838e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Slot | from [0.0, 0.0, -1.0] | UpToNext: area 383.810054975 for 383.810000000 (bound 3.838e-7); walls 62.475054975 for 62.475000000 (bound 3.838e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAll: area 383.500022500 for 383.500000000 (bound 3.835e-7); walls 67.500022500 for 67.500000000 (bound 3.835e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, 0.0, -1.0] | ThroughAllBoth: area 383.500082500 for 383.500000000 (bound 3.835e-7); walls 67.500082500 for 67.500000000 (bound 3.835e-7); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Away | Rect | from [0.0, 0.0, -1.0] | UpToNext: area 383.500022500 for 383.500000000 (bound 3.835e-7); walls 67.500022500 for 67.500000000 (bound 3.835e-7); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Away | Circle | from [0.0, 0.0, -1.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+FAIL size 20 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAll: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Slot | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Slot | from [0.0, 1.0, 0.0] | UpToNext: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAll: volume 22252.738348799467 for 22252.741228718347 (bound 2.844e-6); area 5698.549205746 for 5698.548245744 (bound 5.699e-6); walls 960.000960000 for 960.000000000 (bound 5.699e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Rect | from [0.0, 1.0, 0.0] | ThroughAllBoth: volume 22252.738348799467 for 22252.741228718347 (bound 2.844e-6); area 5698.549205746 for 5698.548245744 (bound 5.699e-6); walls 960.000960000 for 960.000000000 (bound 5.699e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Rect | from [0.0, 1.0, 0.0] | UpToNext: volume 22252.738348799467 for 22252.741228718347 (bound 2.844e-6); area 5698.549205746 for 5698.548245744 (bound 5.699e-6); walls 960.000960000 for 960.000000000 (bound 5.699e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAll: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Circle | from [0.0, 1.0, 0.0] | ThroughAllBoth: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Circle | from [0.0, 1.0, 0.0] | UpToNext: the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAll: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Slot | from [0.0, -1.0, 0.0] | ThroughAllBoth: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+FAIL size 20 | Cylinder | Slot | from [0.0, -1.0, 0.0] | UpToNext: volume 23959.940642399466 for 23959.941228718348 (bound 2.946e-6); area 6162.068725546 for 6162.068245744 (bound 6.162e-6); walls 1252.800479800 for 1252.800000000 (bound 6.162e-6); the body reaches 2.000e-5 mm past the part
+LIST size 20 | Cylinder | Rect | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+LIST size 20 | Cylinder | Circle | from [0.0, -1.0, 0.0] | ThroughAllBoth: not exact: Some("the exact kernel could not verify this shape")
+LIST size 5000 | Cylinder | Circle | from [1.0, 0.0, 0.0] | HoleRound: not exact: Some("the exact surface failed its triangle check")
+through ends: 2871 cells, 710 failing, 233 listed (not exact)
+failing by size: {"     1": 96, "     2": 96, "     5": 126, "    10": 126, "    15": 126, "    20": 80, "   0.5": 60}
+failing by end: {ThroughAll: 235, ThroughAllBoth: 240, UpToNext: 235}
+
+thread 'a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end' (55823822) panicked at crates/model/tests/through_ends.rs:477:5:
+assertion `left == right` failed: 710 of 2871 cells failed (listed above)
+  left: 710
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- the_designers_box_and_the_cylinder_read_their_hand_figures stdout ----
+
+thread 'the_designers_box_and_the_cylinder_read_their_hand_figures' (55879214) panicked at crates/model/tests/through_ends.rs:504:9:
+box-throughall-23119.999.solid: 23119.999120000000 for 23120.000000000000
+
+
+failures:
+    a_cut_that_goes_through_ends_clear_of_the_part_at_every_size_part_outline_face_and_end
+    the_designers_box_and_the_cylinder_read_their_hand_figures
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 429.21s
+
+      429.69 real       309.91 user         8.15 sys
+           530333696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               76582  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   6  voluntary context switches
+             1120331  involuntary context switches
+       3259889432984  instructions retired
+        759172088283  cycles elapsed
+           335267208  peak memory footprint
+exit 101
+Sun Dec  6 03:46:02 PST 2026
