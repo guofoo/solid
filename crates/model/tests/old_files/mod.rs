@@ -13,6 +13,9 @@ pub fn is_old(path: &str) -> bool {
     path.starts_with("docs/notes/") || path.starts_with("crates/model/tests/fixtures/by-hand-5/")
         // fillet2's lever with a hair 1e-8 mm across, kept as main wrote it (recorded at f8f9954b).
         || path == "crates/model/tests/lever_fillet/hair-across-1e-8.solid"
+        // trim2's record of how main opens its cells: the cells as main (v0.34.1) wrote them, held
+        // to their own text, which is main's save (opens_as_main's corpus.txt: "same_bytes true").
+        || path.starts_with("crates/model/tests/fixtures/opens-as-main/")
 }
 
 fn num(v: &Value) -> Option<f64> {

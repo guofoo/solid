@@ -1093,13 +1093,16 @@ fn solve_using(
     }
     adapter.verify_pose(sketch, &rows)?;
     // One pose (N-119): what the relations make one is stored as one, solved on to the floor.
-    // The floor with the solve's holds kept still (an edit's anchors, a dragged point); where they
-    // make it unreachable, the floor without them, which moves nothing by more than the tolerance:
-    // an edit settles to a pose that opening it again leaves as it is.
+    // The floor with the solve's holds kept still (an edit's anchors, a dragged point); then, or
+    // where they make it unreachable, the floor without them, which moves nothing by more than
+    // the tolerance: an edit settles to a pose that opening it again leaves as it is. (With the
+    // holds kept still, a row that reads only held places is not asked to reach the floor; opening
+    // asks it. trim2's Arc+Arc cell with a typed diameter moved by 3e-12 when reopened.)
     let legacy = matches!(purpose, Purpose::ReadDirectedAngles);
     let still: Vec<PointId> = holds.points.iter().copied().chain(drag_id).collect();
     let (points, radii, settled) = match settle::settle(sketch, legacy, &still, &points, &radii) {
-        held @ (_, _, SettleOutcome::Floor(_)) => held,
+        held @ (_, _, SettleOutcome::Floor(_)) if still.is_empty() => held,
+        (points, radii, SettleOutcome::Floor(_)) => settle::settle(sketch, legacy, &[], &points, &radii),
         _ if !still.is_empty() => settle::settle(sketch, legacy, &[], &points, &radii),
         other => other,
     };
