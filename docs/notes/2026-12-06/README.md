@@ -206,3 +206,26 @@ and by-hand 10, the integration and the release check's output are in that folde
   is now a step in AGENTS.md.
 - **Places:** five engineers (`through1`, `seedoff`, `refreshflake2`, `step2`,
   `exact2a`). Reviewers AC and AB take the places of the first two as they hand back.
+
+## State at 05:56: `refreshflake` merged; the two holders in their last reads
+
+- **`main` is at the merge of `refreshflake`** (`e4eb3361`, with its changelog entry and
+  the two-part case under known problems). Not yet run whole on the merged tree: its
+  program is the branch's (no program change on `main` since the branch's base).
+- **`through1`** handed back at `f272e0cd` (fixtures out of the recorded folder; the
+  listed cells assert; the pocket part put back; `volumes.txt` is 39 lines again):
+  reviewer AC reads the delta (25 minutes from about 05:57).
+- **`seedoff`** handed back at `ba400d1d` (four damaged fixtures deleted; model 807,
+  engine 447): reviewer AB does its own counts with each side out and the rest (50
+  minutes from about 05:49).
+- **Standing still for the tag's runs** (told 05:50: single tests only): the engineers
+  of `refreshflake2` and `step2` (words); `exact2a`'s engineer has handed back
+  "standing still at `8ba5e650`" with its whole runs owed (`exact2a-handback-2.md`).
+- **The merge, when both reads are clean:** `seedoff` (conflict: two `mod` lines in
+  `app/src/refresh/tests.rs`, both kept), `through1` (conflict: CHANGELOG.md, two
+  sections before "Known problems", both kept in the order they land), the changelog's
+  entry for `seedoff` (`S/drafts/changelog-seedoff.md`), the two "Holds the tag"
+  bullets out. Then a short check of the tests that integration can break, and **the
+  release check alone on that tree** (`S/run/gate5.sh`: every demo, the whole suite,
+  the solver comparison, the volumes: it is the merged-tree check too), every other
+  worker told to stand still first.
