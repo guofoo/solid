@@ -67,3 +67,42 @@ demo), one at a time, and hand back with their counts; nothing else changes on t
 Two lines asked beside them: what a designer meets at Export STEP for a part with one of
 the 18 corner cuts, as far as the code says; the words with which slanted boss 15 at R1
 and R2 is refused. Meanwhile I read the kernel's three commits myself (N-085).
+
+## The architect's read of the kernel's commits (N-085; 15:27)
+
+Read whole, by me: `af7d8e57` (the stray `vendor/csg_brep/Cargo.lock` removed, 430
+lines, nothing else), `17d8a7da` (the switch; ten files, 77 lines in, 9 out, all under
+`vendor/csg_brep`), `d53f19a4` (fault 7, an ignored test in the facade's
+`kernel_faults.rs`). `git diff main step3 -- vendor` is thirteen files: the ten of the
+switch (with the measuring step of rounds 1 and 2 in `surface_intersector/p2.rs`), the
+fault, and the table with its recorded volumes.
+
+- **The switch is as ruled (N-141).** `SurfaceIntersector::fit_to_trace_tolerance` is
+  false where the intersector is made (`p1.rs:726`); it is carried by `SrfSrfOptions`,
+  `two_pnts_intersection` and `point_based_surface_intersect`, each of which has one
+  caller; of the five places that make the options four say false, and one says true:
+  `fillet_geom/p5.rs:1137`, inside `calc_fillet_int_side_face_with_context_and_error_info`,
+  which is called from `fillet_geom/p3.rs` (524 and 598) only. With the switch the
+  measuring step holds its spans to 0.9 of the trace's own tolerance; without it, to 0.9
+  of the smaller of that and the kernel's. Nothing else changes.
+- **What the switch does not cover, by my reading of `srf_srf_intersection`
+  (`fillet_geom/p2.rs`):** that function tries three ways in turn (a plane's own
+  intersection when the first surface is a plane; the two-point intersection; the
+  general intersector), and the switch reaches only the second. A corner's cut that goes
+  the first or the third way is still refined to the kernel's tolerance. No test moves
+  (the ball-fit tests pass; the table builds 661 cells as on `main`), so I accept it; it
+  is the first probe of the review (a ball that does not fit before a corner whose cut
+  goes one of the other two ways: the same refusal as on `main`?).
+- **The kernel's tests by name:** `r3-kernel-lib.log` (commit `17d8a7da`): 2589 passed, 0
+  failed; its sorted list of names with results is the same file as the list taken before
+  the branch (`kernel-lib-before.names`); round 2's list differed from it in one line,
+  the ball-fit test that failed then.
+- **The volumes table, `main` against the branch:** three lines, each in the last digit
+  of the volume (21954.234547 to 21954.234546; 22036.265483 to 22036.265482, twice), the
+  same area, faces and edges, in a commit of their own (`5f3ef583`). The run that
+  compared (39 compared, 3 differ) is at `370a831d`, before the table was written; **a
+  compare on the final head is owed** and asked for.
+- The facade's crate at `ee213f8c`: 35 passed, 0 failed, 9 ignored. Engine and model at
+  `ee213f8c`: 1262 passed, 0 failed, 4 ignored (totals of the logs' result lines).
+- Owed before a review can start: the app's whole crate, every demo, the volumes compared
+  on the head. Then a fresh reviewer for the rest (review AH).
