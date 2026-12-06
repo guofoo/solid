@@ -900,3 +900,37 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   the document, the edited relation is named first, the added solves are counted),
   to be reviewed, held or split off by itself. Rulings A and C are done
   (`6a29c233`, `fef27c18`).
+
+## State at 20:39: reviewer R's fifth read of `holes6` is Clean; its merge is staged and its check runs
+
+- **`holes6`: Clean** at `66fa1411`, the delta to `ff15c1f4` read and not run
+  (`review-r-replay5.md`; 35 parts under `.solid-holes6` and the probes in
+  `review-r-replay5-work/`). Finding 1 gone (10 of 12, exact 62682.333; the
+  reviewer's own 62682.31 was an error of its numerical integration); findings 2
+  and 3 gone; finding 4 was the probe's cut. The new measure is exact in method; ten
+  parts of the reviewer's own match hand figures in count, holes named and volume
+  to 0.001; with the repair out 17 of 121 cells fail. "4% short when two drills
+  touch" is a looseness of `main`'s facet bound, not a figure the window writes. All
+  44 Circular Pattern files save to the same bytes on both builds; reviewer X2's
+  probes hold; the fillet's files are identical on both builds. Runs on
+  `66fa1411`: engine 444, model 753, app 926, 0 failed; volumes 39; demos 34.
+  Small, for later: a row pressed while an opened file is still building loses the
+  reason it failed (`main` has it, 4 of 4); outside the new measure's reach (a
+  recess, a stock that is not exact, a slanted or round wall, copies that are not
+  parallel) the old Boolean fallback still decides (no failing case found); the
+  timing table checks no width figure.
+- **A breach of the rules by the reviewer, reported by it**: at 20:12 it typed
+  `patch -R` for a put-back. In this shell `patch` is an alias (the owner's
+  profile) for `npx patch-package`: npx fetched `patch-package@8.0.1` from the npm
+  registry into `~/.npm/_npx/1a782c0cdc01f9d4/` (4.9 MB) and ran it; it failed ("no
+  package.json found") and changed nothing. A network request and an install, both
+  against rules 8 and 10's spirit; nothing of the project went into the request
+  beyond npm's own client headers. Verified by the architect (the alias, the folder,
+  its time). The cached package is left where it is: it is in the owner's home and
+  theirs to remove. Every running agent was told at 20:40 not to type `patch`
+  (`git apply`, or `/usr/bin/patch` by its path); briefs say so from now on.
+- **The merge of `holes6` (`ff15c1f4`) is staged and its merged-tree check runs
+  since 20:39.** Nothing under `vendor/` differs from `main`.
+- Places at 20:39, five of five, all Claude: the architect's check of `holes6`;
+  `exact2`'s second round; reviewer Y (`trim2`); `delete4`'s merge of `holes6`;
+  `step2`.
