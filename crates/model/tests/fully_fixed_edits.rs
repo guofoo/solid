@@ -67,3 +67,47 @@ fn fully_fixed_edits_match_review_j_baseline() {
     assert_eq!(refused, 262);
     assert_eq!(kept, KEPT_FAULTS.len(), "every kept fault is a row of the table");
 }
+
+/// The judge of a conflict's sentence (G5): the named relations, with the edited value, cannot all
+/// hold on their own; with any one of them left out, the rest can. Unnamed rows (the datums, the
+/// part's held edges) stay in.
+fn minimal(doc: &Document, sketch: u64, driver: u32, scale: f64, names: &[&str]) -> bool {
+    use solid_engine::Constraint::*;
+    let solid_model::Kind::Sketch(s) = &doc.item(sketch).unwrap().kind else { panic!("not a sketch") };
+    let mut g = s.geometry();
+    s.hold_part(&mut g);
+    for (id, c) in &mut g.constraints {
+        if *id == driver {
+            match c {
+                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | Radius(_, v) | Diameter(_, v) | Angle(_, _, v) => *v *= scale,
+                _ => panic!("not a dimension"),
+            }
+        }
+    }
+    let named: Vec<(u32, String)> = g.constraints.iter().filter_map(|(id, _)| doc.sketch_constraint_name(sketch, *id).map(|n| (*id, n))).collect();
+    let ids: Vec<u32> = names.iter().map(|n| named.iter()
+        .find(|(_, m)| m == n || m.starts_with(&format!("{n} =")) || m.starts_with(&format!("{n}:")))
+        .unwrap_or_else(|| panic!("no {n}")).0).collect();
+    let holds = |keep: &[u32]| {
+        let mut h = g.clone();
+        h.constraints.retain(|(id, _)| keep.contains(id) || !named.iter().any(|(k, _)| k == id));
+        h.solve_in_place(None).is_ok()
+    };
+    !holds(&ids) && (0..ids.len()).all(|i| holds(&ids.iter().enumerate().filter(|(j, _)| *j != i).map(|(_, &k)| k).collect::<Vec<_>>()))
+}
+
+/// The six rows of the channel's Angle 5 (relation 12) that differ from main's (G5), judged: at
+/// +10% the present sentence is true and main's was not (Angles 2, 6 and 8 play no part); at -10%
+/// the present sentence is false (Length 7 plays no part: KEPT_FAULTS) and main's is true.
+#[test]
+fn the_channels_angle_5_sentences_are_judged() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let parallel = "Parallel: Line 5, Line 1";
+    for (file, _, _) in KEPT_FAULTS {
+        let doc = Document::from_json(&std::fs::read_to_string(root.join(file)).unwrap()).unwrap();
+        assert!(minimal(&doc, 1, 12, 1.1, &["Angle 1", "Angle 5", parallel]), "{file} 12+: the present sentence");
+        assert!(!minimal(&doc, 1, 12, 1.1, &["Angle 1", "Angle 2", "Angle 5", "Angle 6", "Angle 8", parallel]), "{file} 12+: main's");
+        assert!(!minimal(&doc, 1, 12, 0.9, &["Angle 1", "Angle 5", "Length 7", parallel]), "{file} 12-: the present sentence");
+        assert!(minimal(&doc, 1, 12, 0.9, &["Angle 1", "Angle 5", parallel]), "{file} 12-: main's");
+    }
+}

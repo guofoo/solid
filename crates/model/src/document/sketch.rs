@@ -501,18 +501,20 @@ impl Sketch {
     /// Settle the pose of an edit that is taken (N-119; G1): once, after every check of the edit
     /// has passed, so a refused edit, a trial, a drag's tick and an inspection settle nothing.
     /// `still`: the points the taken solve held. A settled pose whose outlines would not validate
-    /// is not taken (the solved pose is stored as it is).
-    pub(super) fn settle(&mut self, still: &[PointId]) {
+    /// is not taken (the solved pose is stored as it is); the caller checks the rest again.
+    /// The settled pose's profile when the settle moved the pose, None when it left it as it was.
+    pub(super) fn settle(&mut self, still: &[PointId]) -> Option<Profile> {
         let mut g = self.geometry();
         let held = self.hold_part(&mut g);
         g.settle_to_store(still);
         held.restore(&mut g);
-        if g.points == self.points && g.curves == self.curves { return; }
-        let Ok(profile) = self.try_profile(&g) else { return };
-        if self.outlines.iter().zip(&profile.outlines).any(|(_, o)| o.validate().is_err()) { return; }
+        if g.points == self.points && g.curves == self.curves { return None; }
+        let profile = self.try_profile(&g).ok()?;
+        if self.outlines.iter().zip(&profile.outlines).any(|(_, o)| o.validate().is_err()) { return None; }
         self.keep_arc_through(&g);
         self.points = g.points;
         self.curves = g.curves;
+        Some(profile)
     }
 
     pub(super) fn axis_points(&self, id: CurveId) -> Result<[P2; 2], String> {
@@ -795,23 +797,32 @@ impl Document {
         let dimension_edit = matches!(preference, Some(SketchEdit::Dimension(_)));
         let explicit = matches!(preference, Some(SketchEdit::Relations(_)));
         let (profile, still) = sketch.solve(preference, first)?;
-        if explicit {
-            let added: Vec<_> = sketch.constraints.iter()
-                .map(|&(id, _)| id).filter(|&id| u64::from(id) >= first[2]).collect();
-            let mut geometry = sketch.geometry();
-            sketch.hold_part(&mut geometry);
-            geometry.check_added_constraints(&added).map_err(|e| e.message)?;
-        }
-        if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
-            sketch.check_axis(&profile, *axis)?;
-        }
-        if let Some(parent) = parent {
-            if sketch.has_closed_profile() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
-                sketch.check_section_input(id, &parent.kind)?;
+        // What the edit must pass, at the pose it is checked at.
+        let checks = |sketch: &Sketch, profile: &Profile| -> Result<(), String> {
+            if explicit {
+                let added: Vec<_> = sketch.constraints.iter()
+                    .map(|&(id, _)| id).filter(|&id| u64::from(id) >= first[2]).collect();
+                let mut geometry = sketch.geometry();
+                sketch.hold_part(&mut geometry);
+                geometry.check_added_constraints(&added).map_err(|e| e.message)?;
             }
+            if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
+                sketch.check_axis(profile, *axis)?;
+            }
+            if let Some(parent) = parent {
+                if sketch.has_closed_profile() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
+                    sketch.check_section_input(id, &parent.kind)?;
+                }
+            }
+            Ok(())
+        };
+        checks(&sketch, &profile)?;
+        // Every check has passed: the edit is taken, and its pose is settled to be stored. A settled
+        // pose that would not pass the same checks is not taken: the solved pose is stored as it is.
+        let solved = sketch.clone();
+        if let Some(settled) = sketch.settle(&still) {
+            if checks(&sketch, &settled).is_err() { sketch = solved; }
         }
-        // Every check has passed: the edit is taken, and its pose is settled to be stored.
-        sketch.settle(&still);
         // Removed curves lose their source names in the same undo step.
         let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();
         for &i in removed.iter().rev() {
