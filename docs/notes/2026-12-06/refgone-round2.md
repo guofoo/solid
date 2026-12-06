@@ -47,3 +47,26 @@ Ruled (N-143): point 2 (a row's references resolved as a group) is not built. Am
 candidates the ends leave standing, the one on which the pick's stored click lies is the
 edge, when it lies on exactly one (within the tolerance by which a click is on an edge,
 measured to the candidate's curve); on none or on two, "has split". Points 1 and 3 stand.
+
+## Addition at 13:25: N-143 is withdrawn (decision N-146)
+
+The engineer measured before fixing a tolerance: the stored click is snapped onto the
+drawn edge at the pick (`edge_pick_point`), stored in the feature's frame and never
+written again. On the link, Fillet 1's "Arc 1 / top" click is (14.72, 4.0, -13.54), radius
+20.0 at y = 4; the rim today is r 25 at y = 3 (the link was resized after the pick): 5.10
+mm from the piece the saved ends find and 17.02 mm from the other, before and after the
+redraw. Over every Fillet and Chamfer that builds today: 717 named picks found in 364
+rows; 324 within 0.05 mm of their edge; 393 over (2 at 0.50, 1 at 1.00, 36 at 1 to 5 mm,
+354 over 5 mm), each on a part changed after the pick. Its choices: (a) N-143 as ruled,
+case 1 stays "has split"; (b) rewrite the click at each build that finds the edge (a model
+change: a saved file changes on Open); (c) the nearest piece.
+
+Ruled (N-146): none of the three is built. The click rule is withdrawn; case 1's Fillet 1
+stays "has split", N-135's own known case, and its cells assert that and the replacement
+of the pick. Points 1 and 3 of N-142 stand.
+
+Also reported, on point 1: with the whole rim found, Sketch 4's projected arc hit "no
+longer projects to the same kind of sketch curve"; the engineer keeps the arc on the
+circle (the rim's centre, its ends put radially onto the rim). No change under `vendor/`
+was needed (the face's kind comes from `properties.faces[i].kind` and the cylinders map).
+Accepted, with what it must assert (in the reply).
