@@ -632,3 +632,24 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   worktree set and its note on neighbouring work brought up to date). It does not hold
   the tag of v0.34.1: what is not reviewed clean when `holes6` and `fillet2` have
   merged goes to the next point release.
+
+## State at 15:20: `trim2`'s fourth round handed back "Yes" and is with a reviewer who wrote none of it
+
+- **`trim2`, the fresh engineer's hand-back at 15:18: "Can this be merged: Yes"**, head
+  `2511f9cd` (`trim2-handback-4.md`, with the architect's reading). A Tangent at a
+  point gives its own point-on equations (30 pairings regular; 447 cells, 420 saved
+  true and 27 refused with the old bytes); the hook, the conversion and the reader's
+  repair pass are gone; Trim hands nothing on and welds nothing (the invariant over
+  611 trims); the point under the pointer is the thing clicked; Trim and Tangent in a
+  generated exit table of 240 cells; the last review's seven findings each answered;
+  537 files and 288 cells as `main` opens them; the lever's four figures asserted.
+  Left: 86 exit cells of other tools, not repaired, to be confirmed as `main`'s own.
+- **Review Y started at 15:20** (a new Claude reviewer, `a1200f5a02a499d6f`,
+  `.worktrees/reviewB` at `2511f9cd`, `review-y-brief.md`, scratch `reviewY`): the
+  seven findings, files against `main`, every route to a Tangent across a gap, whether
+  each refusal is honest, the relations before and after a trim by id. Its verdict
+  decides whether Trim's repair is in v0.34.1 (N-118).
+- `trim2` merges into `main` without conflict today; it meets `exact2` in
+  `crates/engine/src/sketch/solver.rs`, which is `exact2`'s to resolve.
+- Places at 15:20, five of five, all Claude: `holes6`; `exact2`; reviewer U on
+  `fillet2`; `delete4`; reviewer Y on `trim2`.
