@@ -140,7 +140,6 @@ impl App {
         if self.s.confirm_discard == Some(Discard::Reload) && edited {
             self.s.confirm_discard = None;
         }
-        if edited { self.s.wait_summary = None; }
         // A row that came back into view beside a row of its name was given a number: say so
         // once, after what the edit itself said (review I3, finding 12).
         let notes = self.s.doc.take_name_notes();
@@ -334,6 +333,8 @@ impl App {
 
     pub(crate) fn refresh_panels(&mut self, cx: &mut Cx) {
         let _timer = solid_engine::sketch_trace::span("panel");
+        #[cfg(test)]
+        combine::TREES.with(|n| n.set(n.get() + 1));
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
         self.refresh_selection_panels(cx);
         self.refresh_title(cx);
