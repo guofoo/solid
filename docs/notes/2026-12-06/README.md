@@ -265,3 +265,33 @@ and by-hand 10, the integration and the release check's output are in that folde
 - **After a pass:** the changelog's paragraph on the hold and the check
   (`S/drafts/changelog-tag-0341.md`), the eighth grade, the header, the README's status
   line, the roadmap's row, the decision's row, the tag `v0.34.1`.
+
+## State at 06:51: the release check is running; what is ready for after it
+
+- **The release check** (`S/gate/v0.34.1-tag.out`, on `081a57b0`) started at 06:35,
+  alone; due about 08:10. Nothing else builds or runs.
+- **Ready to apply on a pass:** `S/run/tag-0341-words.py` (the changelog's header, the
+  paragraph on the hold from `S/drafts/changelog-tag-0341.md`, the eighth grade from
+  `S/drafts/changelog-grade-0341.md`: 75 of 100 as drafted (19, 20, 13, 16, 7), the
+  README's status, the roadmap's rows, decision N-133 from `S/drafts/n133.txt`), each
+  replacement checked to match once. Then `opens_as_main` and `sketch_file_roundtrip`
+  once more, the tag, a frozen copy of the tag's binaries, "go on" to the three
+  engineers.
+- **Briefs drafted, with places still to fill (`@...@`), saved here as drafts:**
+  `by-hand-11-brief.md` (a designer on the tag: the three repairs on the window, two
+  new parts; its folder `S/tester11` is set up), `refgone-triage-brief.md` (why a
+  sketch calls an edge "gone" that is on the screen: by-hand 10's worst finding,
+  diagnosis only), `step3-brief.md` (the kernel's fitted edges; waits for a place).
+- **Two read-only surveys back** (they ran nothing): `merge-result-survey.md` (how
+  Extrude chooses between a new part and joining one: for v0.35) and
+  `step3-kernel-survey.md` (a fillet's side cut is fitted to 4e-5 mm, a boolean's to
+  5e-6, the STEP file states 1e-5).
+- **My reading of `refreshflake2`'s program change** (`git diff 1163069b d5f4a9bd`):
+  the direction is right (the failing parts' sentences are made from the state, by
+  part, in the tree's order); still done on strings: `part_sentences` splits each
+  sentence on ". " and drops or joins one that another part has said,
+  `refresh_part_sentences` replaces text inside the status label, the rows are put in
+  order by their addresses, and a hash of the state decides whether to make the
+  sentences again. Each is a probe for its reviewer (a name or a message that holds
+  ". "; two parts with the same sentence and nothing before it; the old text twice in
+  the label; a state the hash leaves out).
