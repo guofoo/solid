@@ -929,15 +929,6 @@ pub fn create_uv_curve(
 
 // ---- vertex calculators -----------------------------------------------------------------
 
-/// Not upstream (step3): the tolerance a fillet's cut by a side face is fitted to, from the
-/// solver's `solver_tol`: the kernel's approximation tolerance (`Tolerances::approx_tol_3d`,
-/// half the zone tolerance), or the solver's when that is tighter. The cut becomes an edge of
-/// the body and of a STEP file, whose curve must lie on both its faces within the tolerance the
-/// file states (the zone tolerance).
-pub(super) fn side_cut_tol(k: &Kernel, solver_tol: f64) -> f64 {
-    k.tolerances.approx_tol_3d.min(solver_tol)
-}
-
 /// Not upstream (kernel2, the designer's lever): an edge where a fillet meets the extended
 /// surface of a side face ([`FilletBrep::calc_rail_int_extended_edgeuse`]) runs across the
 /// fillet from the rail at its known vertex to the opposite rail, and its other vertex is
@@ -1582,11 +1573,6 @@ impl FilletBrep {
         // locals surface/surface intersection
         let approx_tol = fil_solver()?.approx_tol_3d;
         let ang_tol = fil_solver()?.ang_tol_rad;
-        // Not upstream (step3): the side face's cut is an edge of the body, fitted to the
-        // kernel's approximation tolerance, as a boolean fits its curves; upstream fits it to
-        // the solver's (`TOL_FACTOR` times the edge's, 4e-5 mm), and it lay 2.3e-5 mm off the
-        // fillet in a file that states 1e-5 mm.
-        let fit_tol = side_cut_tol(k, approx_tol);
         let fillet_surface = self
             .geom(fillet_geom)?
             .fillet_surface(None)?
@@ -1601,7 +1587,7 @@ impl FilletBrep {
             None,
             fillet_surface,
             surface2,
-            fit_tol,
+            approx_tol,
             ang_tol,
             false,
             None,
