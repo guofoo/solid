@@ -327,3 +327,34 @@ fn three_lines_crossing_at_the_cut_stay_three_free_lines() {
     d.sketch_move_point(s, a, [0., 7.]).unwrap();
     assert!((xy(&d, s, b)[0] - far[0]).hypot(xy(&d, s, b)[1] - far[1]) < 1e-9);
 }
+
+/// Review Y, finding 6: a relation the receipt lists as removed is not in the sketch after the
+/// cut. A T drawn with its end on the line (Point on), the line cut between the T and a
+/// crossing and then again right of the T: the Point on that ties the right piece to the left
+/// is the person's relation written again, under its own id, and is not listed as removed.
+#[test]
+fn a_relation_the_receipt_lists_as_removed_is_gone() {
+    let (mut d, s) = part();
+    let l = line(&mut d, s, [-20., 0.], [20., 0.]);
+    d.sketch_add_path(s, [5., 0.], &[Segment::Line { to: [5., 15.] }], &[DrawRelation::PointOn(0, l)]).unwrap();
+    line(&mut d, s, [-5., -10.], [-5., 10.]);
+    let mut receipts = Vec::new();
+    for at in [[0., 0.], [15., 0.]] {
+        // The curve under the click: Line 1 first, then the piece right of the T.
+        let k = geometry(&d, s).curves.iter().find(|&&(_, c)| match c {
+            Curve::Line { a, b } => {
+                let (p, q) = (xy(&d, s, a), xy(&d, s, b));
+                p[1].abs() < 1e-9 && q[1].abs() < 1e-9 && p[0].min(q[0]) < at[0] && at[0] < p[0].max(q[0])
+            }
+            _ => false,
+        }).unwrap().0;
+        let receipt = checked_trim(&mut d, s, k, at).unwrap();
+        let removed = receipt.split_once("Removed ").map(|r| r.1.to_owned()).unwrap_or_default();
+        for (k, _) in geometry(&d, s).constraints {
+            let name = d.sketch_constraint_name(s, k).unwrap();
+            assert!(!removed.contains(&format!("{name} (")) && !removed.contains(&format!("{name};")), "{name} is listed as removed and is there: {receipt}");
+        }
+        receipts.push(receipt);
+    }
+    eprintln!("finding 6 receipts: {receipts:?}");
+}
