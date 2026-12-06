@@ -11,61 +11,24 @@ impl Drawing {
             .then(|| self.finish_path(None))
     }
 
+    /// Return with a length (and an angle) in the Size field: commits the segment the cue showed
+    /// for it, `next_line` (N-144). `free` is Alt with the Return.
     pub(super) fn typed_line(&mut self, text: &str, free: bool) -> Effect {
         if self.arc_armed() { return Effect::Say("Finish the arc before entering a line length".into()); }
-        let text = text.trim();
-        let hint = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45";
-        // A tight signed second value is a heading (20 -45). Spaced operators
-        // keep their usual meaning in a single length expression (20 - 5).
-        let signed_second = text.split_whitespace().skip(1)
-            .any(|word| word.starts_with(['-', '+']) && word.len() > 1);
-        let scalar = read_value(text, Quantity::Length);
-        let pair = || crate::field_number::read_pair(text, Quantity::Length, Quantity::Angle, hint);
-        let size = if scalar.is_err() || text.contains(',') || signed_second {
-            pair().map(|[l, a]| (l, Some(a.rem_euclid(360.))))
-                .or_else(|why| scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || why)))
-        } else {
-            scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || hint.into()))
+        let line = match self.next_line(text, free || self.pointer_free) {
+            Some(next::Next::Line(line)) if line.length.is_some() => line,
+            Some(next::Next::Say(why)) => return Effect::Say(why),
+            // A blank text is read as Return reads it: no length.
+            _ => return Effect::Say(next::read_line_size(text).err().unwrap_or_default()),
         };
-        let (length, angle) = match size {
-            Ok((l, a)) if l > 0. => (l, a),
-            Ok(_) => return Effect::Say(hint.into()),
-            Err(why) => return Effect::Say(why),
-        };
-        let from = *self.corners.last().unwrap();
-        let pointer = self.pointer.unwrap_or(from);
-        let heading = angle.map(f64::to_radians).unwrap_or_else(|| (pointer[1] - from[1]).atan2(pointer[0] - from[0]));
-        // The pointer shows the direction. Where it shows the sketch's horizontal or vertical,
-        // within the snap's reach or two degrees, the segment is drawn exactly so (sketch9).
-        let square = if angle.is_none() { self.square_by(from, pointer, free || self.pointer_free, true) } else { None };
-        let (sin, cos) = match (angle, square) {
-            (Some(0.), _) => (0., 1.),
-            (Some(90.), _) => (1., 0.),
-            (Some(180.), _) => (0., -1.),
-            (Some(270.), _) => (-1., 0.),
-            (None, Some(relations::Axis::Horizontal)) => (0., (pointer[0] - from[0]).signum()),
-            (None, Some(relations::Axis::Vertical)) => ((pointer[1] - from[1]).signum(), 0.),
-            _ => heading.sin_cos(),
-        };
-        let square = square.is_some();
-        let mut to = [from[0] + length * cos, from[1] + length * sin];
-        // An exact return to the first corner shares it even after trigonometric rounding.
-        if distance(to, self.corners[0]) <= length * 8. * f64::EPSILON { to = self.corners[0]; }
-        if let Err(why) = solid_engine::check_coordinate(to) { return Effect::Say(why); }
-        if to == from { return Effect::Say("Choose a length that gives two different ends".into()); }
+        let to = line.to;
         if to == self.corners[0] {
-            if matches!(self.segments.as_slice(), [Segment::Line { .. }]) {
-                return Effect::Say("An outline needs at least three corners. Choose another endpoint or press Escape to keep the path.".into());
-            }
             let effect = self.finish_path(Some(Segment::Line { to }));
             let draft = self.completed.as_mut().unwrap();
-            draft.line_sizes.push((draft.segments.len(), length, angle, square));
+            draft.made.push((draft.segments.len(), line));
             return effect;
         }
-        if self.corners.contains(&to) {
-            return Effect::Say("That corner is already in this chain. Choose a different length or angle.".into());
-        }
-        self.line_sizes.push((self.segments.len(), length, angle, square));
+        self.made.push((self.segments.len(), line));
         self.segments.push(Segment::Line { to });
         self.corners.push(to);
         self.placements.push((to, Placement { point: None, free: true }));

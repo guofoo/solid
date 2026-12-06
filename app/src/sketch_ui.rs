@@ -208,6 +208,7 @@ impl App {
             return;
         }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+        if let Some(e) = &mut self.s.editor { e.drawing.set_field(""); }
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
@@ -391,15 +392,23 @@ impl App {
         e.drawing.hover(point);
         self.show_drawing_cue(cx);
     }
-    /// The status and the preview of the gesture in progress. They say what the next act would
-    /// make (N-140): with a length in the Size field that is its Return, otherwise a click.
+    /// Alt went down or up: a typed segment's cue follows it at once, as Return with Alt then
+    /// makes it (N-144).
+    pub(super) fn sketch_alt(&mut self, cx: &mut Cx, down: bool) {
+        let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else { return };
+        e.drawing.set_free(down);
+        self.show_drawing_cue(cx);
+    }
+    /// The status and the preview of the gesture in progress: the segment the next act makes,
+    /// said and drawn (N-140, N-144): with a text in the Size field that act is its Return,
+    /// otherwise a click.
     pub(super) fn show_drawing_cue(&mut self, cx: &mut Cx) {
         let held = self.input_is_held();
-        let typed = self.ui.text_input(cx, ids!(sketch_size)).text().contains(|c: char| c.is_ascii_digit());
+        let field = self.ui.text_input(cx, ids!(sketch_size)).text();
         let Some(e) = self.s.editor.as_mut().filter(|e| e.drawing.in_progress()) else {
             return;
         };
-        e.drawing.set_length_typed(typed && e.drawing.takes_line_size());
+        e.drawing.set_field(&field);
         let status = e.drawing.status();
         let status = self.on_curve_status(status);
         if !held { self.status(cx, &status); }
@@ -591,7 +600,7 @@ impl App {
             let cleared = matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview);
             if cleared {
                 input.set_text(cx, "");
-                e.drawing.set_length_typed(false);
+                e.drawing.set_field("");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             self.drawing_effect(cx, effect);
@@ -601,8 +610,10 @@ impl App {
         } else if input.escaped(actions) {
             e.pending_copy = None;
             input.set_text(cx, "");
+            e.drawing.set_field("");
             self.sync_pattern_fields(cx);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            self.show_drawing_cue(cx);
         }
     }
 }

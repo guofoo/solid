@@ -55,19 +55,19 @@ pub struct Drawing {
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
-    /// Each typed segment: its index, length, typed angle, and whether the pointer showed it
-    /// square to the sketch's axes (`relations::square`), drawn so and related as a click is.
-    line_sizes: Vec<(usize, f64, Option<f64>, bool)>,
+    /// Each straight segment a click or a typed length made, by its index: the value the cue
+    /// showed for it (`next::NextLine`), whose relation and sizes it is given (N-144).
+    made: Vec<(usize, next::NextLine)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
     /// The Line tool's snap reach at the pointer, in the sketch's millimetres: the 8 pixels the
     /// view snaps to a point within (`SNAP_RADIUS`), reported with each hover.
     reach: f64,
-    /// The pointer was placed free (Alt held over the sketch).
+    /// The pointer was placed free, or Alt is held (the window is told of the key).
     pointer_free: bool,
-    /// The Size field holds a length, so the next act is its Return, not a click (N-140).
-    length_typed: bool,
+    /// The Size field's text: with a text in it the next act is its Return, not a click (N-140).
+    field: String,
 }
 
 fn distance(a: P2, b: P2) -> f64 {
@@ -203,30 +203,9 @@ impl Drawing {
         self.reach = reach;
         self.pointer_free = free;
     }
-    /// Whether the Size field holds a length: the cue then follows its Return (N-140).
-    pub fn set_length_typed(&mut self, typed: bool) {
-        self.length_typed = typed;
-    }
-    /// The axis the next straight segment is made along from `from` towards the pointer `p`, by
-    /// the act that makes it (sketch9, rule 1; N-140): the one function for the cue and for the
-    /// segment. A click ends where it is clicked, so it is square within 2 degrees; a length typed
-    /// in a Line leaves only the direction to the pointer, which gets the snap's reach as well.
-    /// Alt makes none.
-    pub(crate) fn square_by(&self, from: P2, p: P2, free: bool, typed: bool) -> Option<relations::Axis> {
-        if free { return None; }
-        relations::square_within(from, p, if typed && self.tool == SketchTool::Line { self.reach } else { 0. })
-    }
-    /// The axis the cue shows: by the act that comes next.
-    pub(crate) fn shown_square(&self, from: P2, p: P2, free: bool) -> Option<relations::Axis> {
-        self.square_by(from, p, free, self.length_typed)
-    }
-    /// Where the pointer shows the next straight segment's end: on the axis while it is in reach.
-    fn shown_end(&self, from: P2, p: P2) -> P2 {
-        match self.shown_square(from, p, self.pointer_free) {
-            Some(relations::Axis::Horizontal) => [p[0], from[1]],
-            Some(relations::Axis::Vertical) => [from[0], p[1]],
-            None => p,
-        }
+    /// Alt went down or up: the cue follows it at once (N-144).
+    pub fn set_free(&mut self, free: bool) {
+        self.pointer_free = free;
     }
     pub(super) fn recoverable_path(&self) -> Option<(P2, &[Segment])> {
         if !matches!(self.tool, SketchTool::Path | SketchTool::Line) || self.segments.is_empty() { return None; }
@@ -275,7 +254,7 @@ impl Drawing {
                 None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
                 _ => ArcStage::Straight,
             };
-            self.line_sizes.retain(|(i, ..)| *i < self.segments.len());
+            self.made.retain(|(i, _)| *i < self.segments.len());
         }
         Effect::Preview
     }
@@ -418,22 +397,12 @@ impl Drawing {
                 format!("Rectangle {} x {} mm", n((p[0] - a[0]).abs()), n((p[1] - a[1]).abs()))
             }
             SketchTool::Circle => format!("Circle diameter {} mm", n(2.*distance(a, p))),
-            SketchTool::Line | SketchTool::Path => {
-                let count = self.corners.len();
-                let noun = if count == 1 { "corner" } else { "corners" };
-                let from = *self.corners.last().unwrap();
-                let to = self.shown_end(from, p);
-                let length = n(distance(from, to));
-                match self.shown_square(from, p, self.pointer_free) {
-                    Some(relations::Axis::Horizontal) => format!("Segment {length} mm, horizontal, {count} {noun}"),
-                    Some(relations::Axis::Vertical) => format!("Segment {length} mm, vertical, {count} {noun}"),
-                    None if to == from => format!("Segment 0 mm, {count} {noun}"),
-                    None => {
-                        let angle = (to[1] - from[1]).atan2(to[0] - from[0]).to_degrees();
-                        format!("Segment {length} mm at {} degrees, {count} {noun}", n(angle))
-                    }
-                }
-            }
+            // The segment the next act makes, said (N-144).
+            SketchTool::Line | SketchTool::Path => match self.shown_next() {
+                Some(next::Next::Line(line)) => next::words(&line, self.corners.len()),
+                Some(next::Next::Say(words)) => words,
+                None => unreachable!(),
+            },
             SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
             SketchTool::Slot => match self.corners.get(1) {
                 Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
@@ -446,11 +415,15 @@ impl Drawing {
         let mut profile = Profile::default();
         if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
             if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
+                // The segment the next act makes, drawn (N-144); none where Return makes none.
                 let next = match self.arc_stage {
-                    ArcStage::Through(to) => Segment::Arc { through: p, to },
-                    _ => Segment::Line { to: self.shown_end(*self.corners.last().unwrap(), p) },
+                    ArcStage::Through(to) => Some(Segment::Arc { through: p, to }),
+                    _ => match self.shown_next() {
+                        Some(next::Next::Line(line)) => Some(Segment::Line { to: line.to }),
+                        _ => None,
+                    },
                 };
-                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain([&next])) {
+                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain(next.as_ref())) {
                     preview_segment(&mut profile, from, segment);
                 }
             } else if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
@@ -891,6 +864,11 @@ mod demo_tests;
 mod square_tests;
 #[cfg(test)]
 mod held_tests;
+pub(crate) mod next;
+#[cfg(test)]
+mod next_tests;
+#[cfg(test)]
+mod trial_tests;
 
 #[cfg(test)]
 mod key_order_tests {

@@ -1,0 +1,149 @@
+//! The segment the Line tool's next act would make (N-144, rule 1): one value, from the last
+//! corner, the pointer, the text of the Size field and Alt. The status says it, the preview draws
+//! it, and the act commits it (a typed length by Return, `Drawing::typed_line`; a click,
+//! `Drawing::place_untied`). Nothing else works out a Line's next segment, its relation or its
+//! words.
+use super::*;
+use relations::Axis;
+
+/// A straight segment the next act makes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct NextLine {
+    pub from: P2,
+    /// Where it ends: a typed segment's end; a click's end where its relation brings it (on the
+    /// axis through `from` when square).
+    pub to: P2,
+    /// The Horizontal or Vertical it gets, or none.
+    pub axis: Option<Axis>,
+    /// The typed length (a Length dimension, unless the segment closes the chain); none for a
+    /// click.
+    pub length: Option<f64>,
+    /// The typed angle from the horizontal axis, in [0, 360): 0, 90, 180 and 270 are made as
+    /// the `axis`, any other as an angle dimension.
+    pub angle: Option<f64>,
+}
+
+/// What the next act does.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Next {
+    Line(NextLine),
+    /// Return makes nothing and says this, in the tool's own words.
+    Say(String),
+}
+
+impl Drawing {
+    /// The text of the Size field, for the cue: with a text in it the next act is its Return
+    /// (N-140); with none, a click.
+    pub fn set_field(&mut self, text: &str) {
+        self.field = text.to_owned();
+    }
+
+    /// The straight segment the next act makes from the last corner: a click at the pointer when
+    /// `text` is blank, else Return with `text` (a length; a length and an angle; or something
+    /// that cannot be read, which Return refuses with these words). `free` is Alt. `None` when
+    /// no straight segment is next (no corner yet, an arc armed, another tool).
+    pub(crate) fn next_line(&self, text: &str, free: bool) -> Option<Next> {
+        if !matches!(self.tool, SketchTool::Line | SketchTool::Path) || !matches!(self.arc_stage, ArcStage::Straight) {
+            return None;
+        }
+        let from = *self.corners.last()?;
+        let pointer = self.pointer.unwrap_or(from);
+        let text = text.trim();
+        if text.is_empty() || self.tool != SketchTool::Line {
+            // A click lands at the pointer; within 2 degrees of an axis it gets that direction,
+            // which brings its end onto the axis through the corner.
+            let axis = if free { None } else { relations::square(from, pointer) };
+            return Some(Next::Line(NextLine { from, to: on_axis(from, pointer, axis), axis, length: None, angle: None }));
+        }
+        let (length, angle) = match read_line_size(text) {
+            Ok(size) => size,
+            Err(why) => return Some(Next::Say(why)),
+        };
+        // The pointer shows the direction. Where it shows the sketch's horizontal or vertical,
+        // within the snap's reach or two degrees, the segment is drawn exactly so (sketch9). A
+        // typed angle is the direction, whatever the pointer shows.
+        let axis = match angle {
+            Some(a) if a == 0. || a == 180. => Some(Axis::Horizontal),
+            Some(a) if a == 90. || a == 270. => Some(Axis::Vertical),
+            Some(_) => None,
+            None if free => None,
+            None => relations::square_within(from, pointer, self.reach),
+        };
+        let (sin, cos) = match (angle, axis) {
+            (Some(0.), _) => (0., 1.),
+            (Some(90.), _) => (1., 0.),
+            (Some(180.), _) => (0., -1.),
+            (Some(270.), _) => (-1., 0.),
+            (Some(a), _) => a.to_radians().sin_cos(),
+            (None, Some(Axis::Horizontal)) => (0., (pointer[0] - from[0]).signum()),
+            (None, Some(Axis::Vertical)) => ((pointer[1] - from[1]).signum(), 0.),
+            (None, None) => (pointer[1] - from[1]).atan2(pointer[0] - from[0]).sin_cos(),
+        };
+        let mut to = [from[0] + length * cos, from[1] + length * sin];
+        // An exact return to the first corner shares it even after trigonometric rounding.
+        if distance(to, self.corners[0]) <= length * 8. * f64::EPSILON { to = self.corners[0]; }
+        if let Err(why) = solid_engine::check_coordinate(to) { return Some(Next::Say(why)); }
+        if to == from { return Some(Next::Say("Choose a length that gives two different ends".into())); }
+        if to == self.corners[0] {
+            if matches!(self.segments.as_slice(), [Segment::Line { .. }]) {
+                return Some(Next::Say("An outline needs at least three corners. Choose another endpoint or press Escape to keep the path.".into()));
+            }
+        } else if self.corners.contains(&to) {
+            return Some(Next::Say("That corner is already in this chain. Choose a different length or angle.".into()));
+        }
+        Some(Next::Line(NextLine { from, to, axis, length: Some(length), angle }))
+    }
+
+    /// The next segment as the cue shows it: by the field's text and Alt as they are now.
+    pub(crate) fn shown_next(&self) -> Option<Next> {
+        self.next_line(if self.takes_line_size() { &self.field } else { "" }, self.pointer_free)
+    }
+}
+
+/// Where a segment from `from` towards `p` ends once its direction holds.
+fn on_axis(from: P2, p: P2, axis: Option<Axis>) -> P2 {
+    match axis {
+        Some(Axis::Horizontal) => [p[0], from[1]],
+        Some(Axis::Vertical) => [from[0], p[1]],
+        None => p,
+    }
+}
+
+/// A Line's Size field read as Return reads it: a positive length, and an angle if one is given.
+pub(crate) fn read_line_size(text: &str) -> Result<(f64, Option<f64>), String> {
+    let text = text.trim();
+    let hint = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45";
+    // A tight signed second value is a heading (20 -45). Spaced operators
+    // keep their usual meaning in a single length expression (20 - 5).
+    let signed_second = text.split_whitespace().skip(1)
+        .any(|word| word.starts_with(['-', '+']) && word.len() > 1);
+    let scalar = read_value(text, Quantity::Length);
+    let pair = || crate::field_number::read_pair(text, Quantity::Length, Quantity::Angle, hint);
+    let size = if scalar.is_err() || text.contains(',') || signed_second {
+        pair().map(|[l, a]| (l, Some(a.rem_euclid(360.))))
+            .or_else(|why| scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || why)))
+    } else {
+        scalar.map(|l| (l, None)).map_err(|e| e.explain(text, || hint.into()))
+    };
+    match size {
+        Ok((l, a)) if l > 0. => Ok((l, a)),
+        Ok(_) => Err(hint.into()),
+        Err(why) => Err(why),
+    }
+}
+
+/// The words for a segment: what the status says of the next one.
+pub(crate) fn words(line: &NextLine, corners: usize) -> String {
+    let n = super::super::show_number;
+    let noun = if corners == 1 { "corner" } else { "corners" };
+    let length = n(distance(line.from, line.to));
+    match line.axis {
+        Some(Axis::Horizontal) => format!("Segment {length} mm, horizontal, {corners} {noun}"),
+        Some(Axis::Vertical) => format!("Segment {length} mm, vertical, {corners} {noun}"),
+        None if line.to == line.from => format!("Segment 0 mm, {corners} {noun}"),
+        None => {
+            let angle = (line.to[1] - line.from[1]).atan2(line.to[0] - line.from[0]).to_degrees();
+            format!("Segment {length} mm at {} degrees, {corners} {noun}", n(angle))
+        }
+    }
+}

@@ -109,12 +109,14 @@ fn finish(d: &mut Drawing, end: End, start: P2, existing: Option<u32>) -> Effect
 
 /// What a cell built: the receipt, the direction relations on the drawn segments, the freedom
 /// left and the freedom before.
-struct Built {
-    receipt: String,
-    relations: Vec<Constraint>,
-    freedom: usize,
-    before: usize,
-    first_curve: u32,
+pub(super) struct Built {
+    pub(super) receipt: String,
+    pub(super) relations: Vec<Constraint>,
+    pub(super) freedom: usize,
+    pub(super) before: usize,
+    pub(super) first_curve: u32,
+    /// Every relation of the sketch, for the tables run both ways (N-145).
+    pub(super) all: Vec<Constraint>,
 }
 
 fn build(start: Start, draw: impl FnOnce(&mut Drawing, P2, Option<u32>) -> Effect) -> Built {
@@ -139,6 +141,7 @@ fn build_at(start: Start, reach: f64, draw: impl FnOnce(&mut Drawing, P2, Option
         freedom: state.freedom,
         before,
         first_curve: doc.sketch_geometry(id).unwrap().curves[curves].0,
+        all: doc.sketch_geometry(id).unwrap().constraints.into_iter().map(|(_, c)| c).collect(),
     }
 }
 
@@ -335,7 +338,7 @@ fn cue_and_made(reach: f64, pointer: P2, act: Act, length: f64) -> (String, P2, 
     let mut d = Drawing::default();
     d.set_reach(reach, false);
     first_click(&mut d, [0., 0.], None);
-    d.set_length_typed(act == Act::Return);
+    d.set_field(&if act == Act::Return { length.to_string() } else { String::new() });
     d.hover(pointer);
     let status = d.status();
     let Outline::Path { segments, .. } = &d.preview().outlines[0] else { panic!() };
@@ -366,23 +369,26 @@ fn the_cue_shows_what_the_next_act_makes_within_its_reach() {
                         let square = if act == Act::Click { CLICK_IN_REACH[s][a] } else { typed_in_reach[s][a] };
                         let (status, shown, end, relations) = cue_and_made(reach, pointer, act, 20.);
                         let distance = pointer[0].hypot(pointer[1]);
+                        // The segment said: a click's to where it lands, a typed one 20 long (N-144).
+                        let said = if act == Act::Click { distance } else { 20. };
                         let want_status = if square {
-                            format!("Segment {} mm, {axis}, 1 corner", n(along))
+                            format!("Segment {} mm, {axis}, 1 corner", n(if act == Act::Click { along } else { 20. }))
                         } else {
-                            format!("Segment {} mm at {} degrees, 1 corner", n(distance), n(pointer[1].atan2(pointer[0]).to_degrees()))
+                            format!("Segment {} mm at {} degrees, 1 corner", n(said), n(pointer[1].atan2(pointer[0]).to_degrees()))
                         };
-                        // The preview's end: on the axis in reach, else at the pointer.
-                        let want_shown = if square { [unit[0] * along, unit[1] * along] } else { pointer };
+                        // Where the pointer shows the end: on the axis in reach, else at the pointer.
+                        let towards = if square { [unit[0] * along, unit[1] * along] } else { pointer };
                         // What is made: a click's end where the cue showed it (the relation brings
                         // a click within 2 degrees onto the axis); a typed length along the shown
-                        // direction.
+                        // direction. The preview is the segment made (N-144).
                         let want_end = match act {
-                            Act::Click => want_shown,
+                            Act::Click => towards,
                             Act::Return => {
-                                let l = want_shown[0].hypot(want_shown[1]);
-                                [20. * want_shown[0] / l, 20. * want_shown[1] / l]
+                                let l = towards[0].hypot(towards[1]);
+                                [20. * towards[0] / l, 20. * towards[1] / l]
                             }
                         };
+                        let want_shown = want_end;
                         let near = |p: P2, q: P2| (p[0] - q[0]).abs() < 1e-6 && (p[1] - q[1]).abs() < 1e-6;
                         if status != want_status || !near(shown, want_shown) || !near(end, want_end) || relations != usize::from(square) {
                             failures.push(format!("{act:?} at {px_per_mm} px/mm, {steps} off at {along} mm, {axis}: status {status:?} (want {want_status:?}), shown {shown:?} (want {want_shown:?}), made {end:?} (want {want_end:?}) with {relations} directions (want {})",
@@ -406,7 +412,7 @@ fn a_pointer_5_px_off_at_100_px_is_a_slope_to_a_click_and_level_to_a_typed_lengt
     assert_eq!(status, "Segment 30.433 mm at 2.862 degrees, 1 corner");
     assert_eq!((end, relations), (pointer, 0));
     let (status, _, end, relations) = cue_and_made(reach, pointer, Act::Return, 50.);
-    assert_eq!(status, "Segment 30.395 mm, horizontal, 1 corner");
+    assert_eq!(status, "Segment 50 mm, horizontal, 1 corner");
     assert_eq!((end, relations), ([50., 0.], 1));
 }
 
@@ -425,8 +431,8 @@ fn a_slope_of_2_mm_in_50_is_made_by_two_clicks_as_clicked() {
 fn a_pointer_6_px_from_the_start_shows_its_angle_with_a_length_typed() {
     let reach = 8. / 3.29;
     let r = 6. / 3.29;
-    for (pointer, want) in [([r / 2f64.sqrt(), r / 2f64.sqrt()], "Segment 1.824 mm at 45 degrees, 1 corner"),
-                            ([1.4, 1.1], "Segment 1.78 mm at 38.157 degrees, 1 corner")] {
+    for (pointer, want) in [([r / 2f64.sqrt(), r / 2f64.sqrt()], "Segment 50 mm at 45 degrees, 1 corner"),
+                            ([1.4, 1.1], "Segment 50 mm at 38.157 degrees, 1 corner")] {
         let (status, _, end, relations) = cue_and_made(reach, pointer, Act::Return, 50.);
         assert_eq!(status, want);
         let l = pointer[0].hypot(pointer[1]);
@@ -463,9 +469,9 @@ fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
             let (sin, cos) = f64::to_radians(degrees).sin_cos();
             // 18 mm along the step and `off` grid steps across it, as the hand put the pointer.
             // The length is in the Size field before Return: the cue follows the typed reach.
-            d.set_length_typed(true);
+            d.set_field(&length.to_string());
             d.hover([corner[0] + 18. * cos + off, corner[1] + 18. * sin]);
-            if off > 0. { assert_eq!(d.status(), format!("Segment 18 mm, vertical, {} corners", d.corners.len())); }
+            if off > 0. { assert_eq!(d.status(), format!("Segment {length} mm, vertical, {} corners", d.corners.len())); }
             assert_eq!(d.typed(&length.to_string()), Effect::Preview);
             corner = *d.corners.last().unwrap();
         }
@@ -475,4 +481,83 @@ fn the_reviewers_run_one_grid_step_off_ends_fully_constrained_with_area_1200() {
     });
     assert_eq!(built.receipt, "Outline added: 3 horizontal, 4 vertical, 7 length dimension, 1 coincident with the origin");
     assert_eq!(built.freedom, 0);
+}
+
+/// N-144's second rule as N-145 says it: a direction is tried only where it can be redundant. Run
+/// with the rule, and with the test-only switch that tries every direction as before: each cell of
+/// the 216, the 15 and the named ones gives the same receipt, the same relations and the same
+/// freedoms both ways.
+pub(super) fn both_ways(cell: &str, build: impl Fn() -> Built) -> Result<(), String> {
+    use super::relations::TRY_EVERY_DIRECTION;
+    let rule = build();
+    TRY_EVERY_DIRECTION.with(|c| c.set(true));
+    let every = std::panic::catch_unwind(std::panic::AssertUnwindSafe(&build));
+    TRY_EVERY_DIRECTION.with(|c| c.set(false));
+    let every = every.map_err(|_| format!("{cell}: every direction tried panicked"))?;
+    if (&rule.receipt, &rule.all, rule.freedom) != (&every.receipt, &every.all, every.freedom) {
+        return Err(format!("{cell}: with the rule {:?} {:?} freedom {}; every direction tried {:?} {:?} freedom {}",
+            rule.receipt, rule.all, rule.freedom, every.receipt, every.all, every.freedom));
+    }
+    Ok(())
+}
+
+#[test]
+fn the_tables_give_the_same_both_ways() {
+    let mut cells = 0;
+    let mut failures = Vec::new();
+    for way in WAYS {
+        for (degrees, _) in DIRECTIONS {
+            for start in STARTS {
+                for end in [End::Open, End::Return, End::FirstPoint] {
+                    cells += 1;
+                    let cell = format!("216: {way:?}, {degrees} degrees, from {start:?}, {end:?}");
+                    failures.extend(both_ways(&cell, || build(start, |d, at, existing| {
+                        let to = segment(d, way, at, degrees, 20.);
+                        assert_eq!(d.click([to[0] - 7., to[1] + 11.], 0.1), Effect::Preview);
+                        finish(d, end, at, existing)
+                    })).err());
+                }
+            }
+        }
+    }
+    for way in WAYS {
+        for start in [Start::Origin, Start::Free, Start::LineEnd] {
+            let ends: &[End] = if way == Way::Typed { &[End::Return, End::FirstPoint, End::TypedBack] } else { &[End::Return, End::FirstPoint] };
+            for &end in ends {
+                cells += 1;
+                let cell = format!("15: {way:?} from {start:?}, {end:?}");
+                failures.extend(both_ways(&cell, || build(start, |d, at, existing| {
+                    let mut corner = at;
+                    for (degrees, length) in [(0., 20.), (90., 10.), (180., 20.)] {
+                        corner = segment(d, way, corner, degrees, length);
+                    }
+                    match end {
+                        End::TypedBack => {
+                            d.hover([corner[0], corner[1] - 6.]);
+                            d.typed("10")
+                        }
+                        _ => finish(d, end, at, existing),
+                    }
+                })).err());
+            }
+        }
+    }
+    let steps = [(90., 10., 0.), (0., 30., 0.), (90., 5., 0.), (0., 40., 0.), (270., 3., 1.), (0., 25., 0.), (270., 12., 1.)];
+    for (name, reach, steps) in [("the designer's profile", 0., steps.map(|(d, l, _)| (d, l, 0.))), ("the reviewer's run one grid step off", 8. / 3.29, steps)] {
+        cells += 1;
+        failures.extend(both_ways(name, || build_at(Start::Origin, reach, |d, at, _| {
+            let mut corner = at;
+            for (degrees, length, off) in steps {
+                let (sin, cos) = f64::to_radians(degrees).sin_cos();
+                d.set_field(&length.to_string());
+                d.hover([corner[0] + 18. * cos + off, corner[1] + 18. * sin]);
+                assert_eq!(d.typed(&length.to_string()), Effect::Preview);
+                corner = *d.corners.last().unwrap();
+            }
+            d.hover([corner[0] - 6., corner[1]]);
+            d.close()
+        })).err());
+    }
+    assert_eq!(cells, 216 + 15 + 2);
+    assert!(failures.is_empty(), "{} of {cells} cells:\n{}", failures.len(), failures.join("\n"));
 }

@@ -66,60 +66,75 @@ fn two_lines_on_the_axis(cx: &mut Cx, app: &mut App) {
 /// hold nothing (the freedoms stayed at 4 with it).
 #[test]
 fn a_line_between_two_ends_held_on_the_axis_gets_no_horizontal() {
-    let (mut cx, mut app, id) = open(SketchTool::Line);
-    two_lines_on_the_axis(&mut cx, &mut app);
-    // By hand: four ends, each with its height held, and the two lines' Horizontals: 4 left.
-    assert_eq!(freedom(&app, id), 4);
-    assert_eq!(directions(&app, id), 2);
-    click(&mut cx, &mut app, [40., 0.]);
-    click(&mut cx, &mut app, [50., 0.]);
-    key(&mut cx, &mut app, KeyCode::Escape);
-    // Three lines and the axis they lie on; four ends and the axis's two.
-    let g = app.s.doc.sketch_geometry(id).unwrap();
-    assert_eq!(g.curves.len(), 4, "{}", status(&cx, &app));
-    assert_eq!(g.points.len(), 6, "the third line is on the two ends");
-    assert_eq!(directions(&app, id), 2, "{:?}", g.constraints);
-    assert_eq!(freedom(&app, id), 4);
+    // Both ways (N-145): with the rule, and with every direction tried; the same in each.
+    for every in [false, true] {
+        super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(every));
+        let (mut cx, mut app, id) = open(SketchTool::Line);
+        two_lines_on_the_axis(&mut cx, &mut app);
+        // By hand: four ends, each with its height held, and the two lines' Horizontals: 4 left.
+        assert_eq!(freedom(&app, id), 4);
+        assert_eq!(directions(&app, id), 2);
+        click(&mut cx, &mut app, [40., 0.]);
+        click(&mut cx, &mut app, [50., 0.]);
+        key(&mut cx, &mut app, KeyCode::Escape);
+        // Three lines and the axis they lie on; four ends and the axis's two.
+        let g = app.s.doc.sketch_geometry(id).unwrap();
+        assert_eq!(g.curves.len(), 4, "{}", status(&cx, &app));
+        assert_eq!(g.points.len(), 6, "the third line is on the two ends");
+        assert_eq!(directions(&app, id), 2, "{:?}", g.constraints);
+        assert_eq!(freedom(&app, id), 4);
+    }
+    super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(false));
 }
 
 /// A chain between two partly held ends (heights held by the axis, places along it free): up,
 /// across and down by clicks. Every direction holds something and is added.
 #[test]
 fn a_chain_between_two_partly_held_ends_gets_each_direction_that_holds_something() {
-    let (mut cx, mut app, id) = open(SketchTool::Line);
-    two_lines_on_the_axis(&mut cx, &mut app);
-    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
-    for at in [[40., 0.], [40., 10.], [50., 10.], [50., 0.]] { click(&mut cx, &mut app, at); }
-    key(&mut cx, &mut app, KeyCode::ReturnKey);
-    assert_eq!(status(&cx, &app), "Path added: 1 horizontal, 2 vertical, 2 coincident");
-    // By hand: 4 before, two new corners (4), three directions: 5 left (the chain's height and
-    // width, and the two ends along the axis).
-    assert_eq!(directions(&app, id), 5);
-    assert_eq!(freedom(&app, id), 5);
+    // Both ways (N-145): with the rule, and with every direction tried; the same in each.
+    for every in [false, true] {
+        super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(every));
+        let (mut cx, mut app, id) = open(SketchTool::Line);
+        two_lines_on_the_axis(&mut cx, &mut app);
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
+        for at in [[40., 0.], [40., 10.], [50., 10.], [50., 0.]] { click(&mut cx, &mut app, at); }
+        key(&mut cx, &mut app, KeyCode::ReturnKey);
+        assert_eq!(status(&cx, &app), "Path added: 1 horizontal, 2 vertical, 2 coincident");
+        // By hand: 4 before, two new corners (4), three directions: 5 left (the chain's height and
+        // width, and the two ends along the axis).
+        assert_eq!(directions(&app, id), 5);
+        assert_eq!(freedom(&app, id), 5);
+    }
+    super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(false));
 }
 
 /// Review AF's named cell: two partly held ends 0.2 mm off level. The Horizontal the segment
 /// would get is refused on trial, so it is not added and nothing is said; the joints stay.
 #[test]
 fn a_segment_between_two_partly_held_ends_off_level_keeps_its_joints_and_says_nothing() {
-    let (mut cx, mut app, id) = open(SketchTool::Line);
-    click(&mut cx, &mut app, [10., 0.]);
-    click(&mut cx, &mut app, [40., 0.]);
-    key(&mut cx, &mut app, KeyCode::Escape);
-    // A level line 0.2 mm higher, its far end fixed: its near end's height is held, not its place.
-    app.s.doc.sketch_add_path(id, [50., 0.2], &[solid_engine::Segment::Line { to: [80., 0.2] }], &[solid_model::DrawRelation::Horizontal(0)]).unwrap();
-    let far = app.s.doc.sketch_geometry(id).unwrap().points.iter().find(|(_, p)| *p == [80., 0.2]).unwrap().0;
-    app.s.doc.sketch_constrain(id, Constraint::Fix(far)).unwrap();
-    let before = app.s.doc.sketch_geometry(id).unwrap();
-    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
-    click(&mut cx, &mut app, [40., 0.]);
-    click(&mut cx, &mut app, [50., 0.2]);
-    key(&mut cx, &mut app, KeyCode::ReturnKey);
-    assert_eq!(status(&cx, &app), "Path added: 2 coincident");
-    let g = app.s.doc.sketch_geometry(id).unwrap();
-    assert_eq!(g.points.len(), before.points.len(), "the segment is on the two ends");
-    assert_eq!(app.s.doc.sketch_paths(id).len(), 1, "one chain through the three lines");
-    assert_eq!(directions(&app, id), 2);
+    // Both ways (N-145): with the rule, and with every direction tried; the same in each.
+    for every in [false, true] {
+        super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(every));
+        let (mut cx, mut app, id) = open(SketchTool::Line);
+        click(&mut cx, &mut app, [10., 0.]);
+        click(&mut cx, &mut app, [40., 0.]);
+        key(&mut cx, &mut app, KeyCode::Escape);
+        // A level line 0.2 mm higher, its far end fixed: its near end's height is held, not its place.
+        app.s.doc.sketch_add_path(id, [50., 0.2], &[solid_engine::Segment::Line { to: [80., 0.2] }], &[solid_model::DrawRelation::Horizontal(0)]).unwrap();
+        let far = app.s.doc.sketch_geometry(id).unwrap().points.iter().find(|(_, p)| *p == [80., 0.2]).unwrap().0;
+        app.s.doc.sketch_constrain(id, Constraint::Fix(far)).unwrap();
+        let before = app.s.doc.sketch_geometry(id).unwrap();
+        assert!(app.command(&mut cx, Command::Sketch(SketchCommand::Tool(SketchTool::Path))));
+        click(&mut cx, &mut app, [40., 0.]);
+        click(&mut cx, &mut app, [50., 0.2]);
+        key(&mut cx, &mut app, KeyCode::ReturnKey);
+        assert_eq!(status(&cx, &app), "Path added: 2 coincident");
+        let g = app.s.doc.sketch_geometry(id).unwrap();
+        assert_eq!(g.points.len(), before.points.len(), "the segment is on the two ends");
+        assert_eq!(app.s.doc.sketch_paths(id).len(), 1, "one chain through the three lines");
+        assert_eq!(directions(&app, id), 2);
+    }
+    super::relations::TRY_EVERY_DIRECTION.with(|c| c.set(false));
 }
 
 /// Text in the Size field, as typing it does: the field changes, and Return sends it.
@@ -151,8 +166,8 @@ fn the_cue_through_the_window_follows_the_next_act() {
         assert_eq!(hover(&mut cx, &mut app, [18., 4.], Snap::Grid), "Segment 18.439 mm at 12.529 degrees, 1 corner");
         assert_eq!(hover(&mut cx, &mut app, [18., 1.], Snap::Grid), "Segment 18.028 mm at 3.18 degrees, 1 corner");
         if typed {
-            assert_eq!(field(&mut cx, &mut app, "5", false), "Segment 18 mm, horizontal, 1 corner");
-            assert_eq!(field(&mut cx, &mut app, "50", false), "Segment 18 mm, horizontal, 1 corner");
+            assert_eq!(field(&mut cx, &mut app, "5", false), "Segment 5 mm, horizontal, 1 corner");
+            assert_eq!(field(&mut cx, &mut app, "50", false), "Segment 50 mm, horizontal, 1 corner");
             assert_eq!(field(&mut cx, &mut app, "", false), "Segment 18.028 mm at 3.18 degrees, 1 corner");
             field(&mut cx, &mut app, "50", false);
             field(&mut cx, &mut app, "50", true);

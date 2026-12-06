@@ -20,7 +20,7 @@ pub enum Axis {
 /// of the sketch's horizontal or vertical, or within `reach` (in the sketch's millimetres) of the
 /// axis through `a`, whichever is wider. A clicked segment has no reach (its end is where it was
 /// clicked); a typed one has the Line tool's snap reach for the pointer that shows its direction
-/// (`Drawing::square_by`). Within the reach of both axes, the pointer is too near the start to
+/// (`Drawing::next_line`). Within the reach of both axes, the pointer is too near the start to
 /// tell an axis from a slope by the reach, and only the two degrees count.
 pub fn square_within(a: P2, b: P2, reach: f64) -> Option<Axis> {
     let (dx, dy) = ((b[0] - a[0]).abs(), (b[1] - a[1]).abs());
@@ -39,11 +39,15 @@ pub fn square(a: P2, b: P2) -> Option<Axis> {
     square_within(a, b, 0.)
 }
 
-fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
-    square(a, b).map(|axis| match axis {
+fn relation(i: usize, axis: Axis) -> DrawRelation {
+    match axis {
         Axis::Horizontal => DrawRelation::Horizontal(i),
         Axis::Vertical => DrawRelation::Vertical(i),
-    })
+    }
+}
+
+fn direction(i: usize, a: P2, b: P2) -> Option<DrawRelation> {
+    square(a, b).map(|axis| relation(i, axis))
 }
 
 /// A chain, whose directions are asked of the sketch before they are added (rule 2).
@@ -51,6 +55,50 @@ struct Chain {
     /// Segments whose direction was typed as an angle: kept as typed, not asked (the document
     /// then leaves out a length it implies).
     typed: Vec<usize>,
+    /// The corner each segment ends at, by segment: the next corner, or the first for the side
+    /// that closes the chain.
+    far_corners: Vec<usize>,
+}
+
+impl Chain {
+    /// Whether segment `i` brings nothing but its join to the one before, its length and its
+    /// direction (N-145): its far end is a new point tied to nothing (no point, origin, curve,
+    /// axis or part edge it lands on, and not the chain's own first corner), and the tool infers
+    /// nothing else of the segment. What the Line tool infers of a segment beside its join, its
+    /// Length and its Horizontal or Vertical: a Tangent at either joint, a typed angle (Heading,
+    /// or CornerAngle with the segment before or after). Its far end's two freedoms are then
+    /// taken by its length (or left free) and its direction only, so the direction cannot be
+    /// redundant: it is kept without a trial.
+    fn brings_only_its_direction(&self, i: usize, inferred: &[DrawRelation]) -> bool {
+        let Some(&end) = self.far_corners.get(i) else { return false };
+        if end == 0 { return false; }
+        !inferred.iter().any(|r| match *r {
+            DrawRelation::Fix(k) | DrawRelation::Coincident(k, _) | DrawRelation::Origin(k)
+            | DrawRelation::PointOn(k, _) | DrawRelation::OnAxis(k, _) | DrawRelation::Shared(k, _) => k == end,
+            DrawRelation::Tangent(a, b) | DrawRelation::CornerAngle(a, b) => a == i || b == i,
+            DrawRelation::Heading(k, _) => k == i,
+            DrawRelation::Horizontal(_) | DrawRelation::Vertical(_) | DrawRelation::Length(..) | DrawRelation::Diameter(..) => false,
+        })
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Tests only: every direction of a chain is tried, as before N-144's second rule, so that
+    /// the tables can be run both ways and compared.
+    pub(crate) static TRY_EVERY_DIRECTION: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// Tests only: the inspections of a copy of the document the trial has asked.
+    pub(crate) static INSPECTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+fn try_every_direction() -> bool {
+    TRY_EVERY_DIRECTION.with(|c| c.get())
+}
+
+#[cfg(not(test))]
+fn try_every_direction() -> bool {
+    false
 }
 
 fn rectangle_corners(outline: &Outline) -> [P2; 4] {
@@ -97,16 +145,26 @@ impl Relations {
     /// left with these relations and the points' ties to curves and axes kept, or none if they
     /// are refused. A direction for which the document leaves out a tie it implies (a line drawn
     /// on an axis) holds what that tie held, and is kept, as before. The chain is asked once
-    /// with none of these directions and once more for each, in the order drawn (the closing side
-    /// last): k + 1 solves for k directions. A direction typed as an angle is kept, not asked. If
-    /// the trial with none is refused, nothing is left out here: the document's own answer and
-    /// the fallback that keeps the snapped joints stand.
+    /// with none of the directions it tries and once more for each, in the order drawn (the
+    /// closing side last): k + 1 inspections for k directions tried. A direction typed as an
+    /// angle is kept, not asked; so is the direction of a segment that brings nothing but its
+    /// join, its length and its direction (N-145, `Chain::brings_only_its_direction`), which
+    /// cannot be redundant. A chain typed by lengths alone tries only its closing side: at most
+    /// two inspections, whatever its length. If the trial with none is refused, nothing is left
+    /// out here: the document's own answer and the fallback that keeps the snapped joints stand.
     fn add_only_what_holds(&mut self, trial_of: impl Fn(&Relations) -> Option<(usize, usize)>) {
         let Some(chain) = &self.chain else { return };
+        let every = try_every_direction();
         let asked: Vec<usize> = (0..self.inferred.len()).filter(|&k| match self.inferred[k] {
-            DrawRelation::Horizontal(i) | DrawRelation::Vertical(i) => !chain.typed.contains(&i),
+            DrawRelation::Horizontal(i) | DrawRelation::Vertical(i) =>
+                !chain.typed.contains(&i) && (every || !chain.brings_only_its_direction(i, &self.inferred)),
             _ => false,
         }).collect();
+        let trial_of = |trial: &Relations| {
+            #[cfg(test)]
+            INSPECTIONS.with(|c| c.set(c.get() + 1));
+            trial_of(trial)
+        };
         if asked.is_empty() { return; }
         let mut trial = Relations { rectangle: self.rectangle, slot: self.slot, ..Relations::default() };
         trial.inferred = (0..self.inferred.len()).filter(|k| !asked.contains(k)).map(|k| self.inferred[k]).collect();
@@ -233,7 +291,20 @@ impl Drawing {
         self.placements.push((p, at));
         let arc_end = matches!(self.arc_stage, ArcStage::Through(_))
             .then(|| self.placements.iter().rev().nth(1).copied()).flatten();
+        // The straight segment a click here makes, as the cue showed it (N-144): kept with the
+        // segment, whose direction it gives.
+        let index = self.segments.len();
+        let pointer = self.pointer.replace(p);
+        let clicked = if self.in_progress() { self.next_line("", at.free) } else { None };
+        self.pointer = pointer;
         let mut effect = self.click_at(p, reach);
+        if let Some(super::next::Next::Line(line)) = clicked {
+            if let Some(draft) = self.completed.as_mut().filter(|_| matches!(effect, Effect::Add(_) | Effect::Path { .. })) {
+                draft.made.push((index, line));
+            } else if self.segments.len() > index {
+                self.made.push((index, line));
+            }
+        }
         let end = arc_end.map_or(at, |(_, at)| at);
         if self.tool == SketchTool::Line && end.point.is_some() && !end.free
             && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
@@ -301,7 +372,9 @@ impl Drawing {
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
                     let mut at = mark(click);
-                    if let Some(&(_, length, angle, square)) = self.line_sizes.iter().find(|(index, ..)| *index == i) {
+                    // The value the act committed for this segment, as its cue showed it (N-144).
+                    let made = self.made.iter().find(|(index, _)| *index == i).map(|(_, line)| *line);
+                    if let Some(line @ super::next::NextLine { length: Some(length), angle, .. }) = made {
                         // The typed direction wins over a nearby automatic snap.
                         at.free = true;
                         let closing = closed && i + 1 == edges.len();
@@ -309,17 +382,15 @@ impl Drawing {
                             plan.inferred.push(DrawRelation::Length(i, crate::fields::without_noise(length)));
                         }
                         if angle.is_some() { typed.push(i); }
-                        match angle {
-                            // Drawn square by the pointer: the relation a clicked segment gets.
-                            None if square => plan.inferred.extend(direction(i, from, to)),
-                            Some(0. | 180.) => plan.inferred.push(DrawRelation::Horizontal(i)),
-                            Some(90. | 270.) => plan.inferred.push(DrawRelation::Vertical(i)),
-                            Some(_) if closing => {}
-                            Some(_) if i > 0 => {
+                        match (line.axis, angle) {
+                            // Drawn square by the pointer or typed along an axis.
+                            (Some(axis), _) => plan.inferred.push(relation(i, axis)),
+                            (None, Some(_)) if closing => {}
+                            (None, Some(_)) if i > 0 => {
                                 plan.inferred.push(DrawRelation::CornerAngle(i - 1, i));
                             }
-                            Some(a) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
-                            None => {}
+                            (None, Some(a)) => plan.inferred.push(DrawRelation::Heading(i, crate::fields::without_noise(a))),
+                            (None, None) => {}
                         }
                     }
                     plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click), self.tie(click));
@@ -327,7 +398,12 @@ impl Drawing {
                     let data = match *edge {
                         Segment::Line { .. } => {
                             if !at.free {
-                                plan.inferred.extend(direction(i, from, to));
+                                // A clicked segment: the direction its cue showed; the closing side
+                                // Return draws has no cue and takes the same rule from its ends.
+                                match made {
+                                    Some(line) => plan.inferred.extend(line.axis.map(|axis| relation(i, axis))),
+                                    None => plan.inferred.extend(direction(i, from, to)),
+                                }
                             }
                             let v = [to[0] - from[0], to[1] - from[1]];
                             SegmentDirections { start: v, end: v, curved: false, free: at.free }
@@ -357,7 +433,8 @@ impl Drawing {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
-                plan.chain = Some(Chain { typed });
+                let far_corners = (0..edges.len()).map(|i| if closed && i + 1 == edges.len() { 0 } else { i + 1 }).collect();
+                plan.chain = Some(Chain { typed, far_corners });
             }
             _ => unreachable!(),
         }
@@ -379,7 +456,7 @@ impl Drawing {
         *self = draft;
         self.free_return = false;
         self.typed_size = false;
-        self.line_sizes.retain(|(i, ..)| *i < self.segments.len());
+        self.made.retain(|(i, _)| *i < self.segments.len());
         if by_click {
             self.placements.pop();
         }
