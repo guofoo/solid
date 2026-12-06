@@ -1,0 +1,306 @@
+{
+ "format": "solid-document",
+ "version": 28,
+ "units": "mm",
+ "next_id": 6,
+ "items": [
+  {
+   "id": 1,
+   "name": "Sketch 0",
+   "sketch": {
+    "plane": "xz",
+    "next_ids": [
+     2,
+     2,
+     1
+    ],
+    "points": [
+     {
+      "id": 1,
+      "at": [
+       0.0,
+       0.0
+      ]
+     }
+    ],
+    "curves": [
+     {
+      "id": 1,
+      "number": 1,
+      "type": "circle",
+      "center": 1,
+      "radius": 15.0
+     }
+    ],
+    "constraints": [],
+    "outlines": [
+     {
+      "id": 1,
+      "curves": [
+       1
+      ]
+     }
+    ]
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "color": [
+    204,
+    176,
+    136
+   ],
+   "visible": true
+  },
+  {
+   "id": 2,
+   "name": "Extrude 0",
+   "extrude": {
+    "sketch": 1,
+    "height": 20.0,
+    "both": false,
+    "draft": 0.0
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "color": [
+    150,
+    178,
+    146
+   ],
+   "visible": true
+  },
+  {
+   "id": 3,
+   "name": "Sketch 1",
+   "pick_names": [
+    {
+     "faces": [
+      {
+       "item": 2,
+       "role": "top",
+       "parents": [
+        {
+         "item": 2,
+         "role": "outline 1",
+         "arity": 0
+        }
+       ]
+      }
+     ],
+     "description": "the top of Extrude 0",
+     "curve_labels": [
+      null
+     ]
+    }
+   ],
+   "sketch": {
+    "plane": "xz",
+    "support": {
+     "body": 2,
+     "origin": [
+      0.0,
+      10.0,
+      0.0
+     ],
+     "u": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "separate": false
+    },
+    "next_ids": [
+     5,
+     5,
+     5
+    ],
+    "points": [
+     {
+      "id": 1,
+      "at": [
+       -1.0,
+       -11.0
+      ]
+     },
+     {
+      "id": 2,
+      "at": [
+       1.0,
+       -11.0
+      ]
+     },
+     {
+      "id": 3,
+      "at": [
+       1.0,
+       11.0
+      ]
+     },
+     {
+      "id": 4,
+      "at": [
+       -1.0,
+       11.0
+      ]
+     }
+    ],
+    "curves": [
+     {
+      "id": 1,
+      "number": 1,
+      "type": "line",
+      "a": 1,
+      "b": 2
+     },
+     {
+      "id": 2,
+      "number": 2,
+      "type": "line",
+      "a": 2,
+      "b": 3
+     },
+     {
+      "id": 3,
+      "number": 3,
+      "type": "line",
+      "a": 3,
+      "b": 4
+     },
+     {
+      "id": 4,
+      "number": 4,
+      "type": "line",
+      "a": 4,
+      "b": 1
+     }
+    ],
+    "constraints": [
+     {
+      "id": 1,
+      "type": "horizontal",
+      "curve": 1
+     },
+     {
+      "id": 2,
+      "type": "vertical",
+      "curve": 2
+     },
+     {
+      "id": 3,
+      "type": "horizontal",
+      "curve": 3
+     },
+     {
+      "id": 4,
+      "type": "vertical",
+      "curve": 4
+     }
+    ],
+    "outlines": [
+     {
+      "id": 1,
+      "curves": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "rectangle": true
+     }
+    ]
+   },
+   "position": [
+    0.0,
+    19.999999999999986,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "color": [
+    204,
+    176,
+    136
+   ],
+   "visible": true
+  },
+  {
+   "id": 4,
+   "name": "Extrude 1",
+   "extrude": {
+    "sketch": 3,
+    "height": -5.0,
+    "both": false,
+    "draft": 0.0
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": [
+    150,
+    178,
+    146
+   ],
+   "visible": true
+  },
+  {
+   "id": 5,
+   "name": "Cut 1",
+   "combine": {
+    "mode": "cut",
+    "inputs": [
+     2,
+     4
+    ],
+    "end": "through_all",
+    "negative_default": true
+   },
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": [
+    138,
+    160,
+    186
+   ],
+   "visible": true
+  }
+ ]
+}

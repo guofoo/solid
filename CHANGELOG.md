@@ -660,6 +660,33 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   and Line 3. Line 2 is no longer fully placed by them"). A circle met at one place only is
   not cut.
 
+**A cut that goes through ends clear of the part** (through1, from by-hand session 10;
+decision N-128)
+
+- A cut made Through All reads its true volume on a part of any size. It went past the face
+  it leaves by 1e-6 of the part's largest coordinate: 0.00002 mm on a 20 mm part, inside the
+  geometry kernel's tolerance for two faces being one. Since this release builds a cut going
+  into the part as an exact half turn ("The digits a body can bear", above), the kernel took
+  the cut's end for the part's face and left the cut's walls ending 0.00002 mm below it. The
+  designer's 40 x 20 x 30 box with a 2 x 22 slot read 23119.999 mm3 for 23120, and a
+  cylinder of radius 15 and height 20 with the same slot 13257.166 for 13257.167; both now
+  read their hand figures. Every end the program is free to place (Through All, Through All
+  both ways, an Up to Next that leaves by the part's last face, and an Up to Face on a slanted
+  face before it is trimmed to that face) now goes 0.01 mm past, a thousand times the
+  kernel's tolerance, or 1e-6 of the part's size where that is more.
+- Held by a table of 2871 cells built through the document's commands
+  (`crates/model/tests/through_ends.rs`): the part's size from 0.5 to 5000 mm; a box about the
+  origin, a box away from it, a cylinder from a sketch and a box with a pocket in the face the
+  cut leaves by; a slot, a rectangle and a circle; from each of the six faces; Through All,
+  both ways, Blind to the far face, Up to Next, and a Hole Through All from a flat and from a
+  round face. Each cell checks on the display worker's final answer that the body is exact,
+  its volume, area and walls are the hand figures within the body's own bound, and its box
+  does not reach past the part. The candidate before this repair failed 710 of them: 60 at
+  0.5 mm, 96 at 1, 96 at 2, 126 at 5, 126 at 10, 126 at 15, 80 at 20 and none from 25 up;
+  235 Through All, 240 both ways, 235 Up to Next, none Blind or Hole. 216 cells the kernel
+  does not build exact are listed by the test and not passed: parts of 2 mm and less with
+  details of hundredths of a millimetre, and the Hole across the cylinder at 0.5 and 5000 mm.
+
 **Known problems**
 
 - **Holds the tag (decisions N-125, N-127): with a Hole switched off, a repeat that stands
@@ -671,13 +698,12 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   session's enclosure (Hole 1, Mirror 1 of it, Mirror 2 of Mirror 1) with Hole 1 suppressed
   reads "Mirror 2 (2 of 2 cut)" and 78150.489 mm3 for 78209.394: the extra cut is the floor's
   5 mm hole mirrored. Until it is repaired, suppress the repeats with the Hole.
-- **Holds the tag (decision N-128): Through All cuts 0.00002 mm past a small part.** On a
-  part whose largest coordinate is 20 mm or less, a cut made Through All leaves its walls
-  ending a hair below the far face: a 40 x 20 x 30 box with a 2 x 22 slot reads 23119.999
-  mm3 for 23120, a cylinder 13257.166 for 13257.167 (the tenth by-hand session). This
-  release brought it (the half turn of "The digits a body can bear") and v0.34 reads these
-  right, so the tag waits for the repair. A Blind cut to the far face reads right.
 - **Found before the tag and not repaired in it** (each leads the next point release):
+  - *A Blind cut typed to within 0.00002 mm past the far face keeps its walls to that depth*
+    (kernel fault 6, kept in `vendor/csg_brep_model/tests/kernel_faults.rs`): on the
+    designer's 40 x 20 x 30 box, a slot Blind 20.00002 deep reads 23119.99912 for 23120
+    and its box reaches 0.00002 below the part; 20.00003 reads right. Type the far face's
+    depth exactly, or use Through All.
   - *The Edges panel adds up one piece of a rim.* Where the kernel holds a round rim in two
     pieces (a clamp ring's rim, split by its slit), "Picked: 2 edges, 60.829 mm in all" is
     said of two rims that are 121.66 mm, and one rim reads 14.706 mm. The Fillet or
