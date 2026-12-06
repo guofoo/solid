@@ -55,3 +55,28 @@ Commits on `seedoff`: c948998d, 6623af28, d1ec3a1d, 5028f2be, 0f903fcb, d87e5bde
 - **Left for the reviewer**: the window (bare names, the status after Suppress and
   Unsuppress, the saved bytes back); `cpaxis`'s 44 Circular Pattern files (same volumes,
   same bytes); the model's whole crate.
+
+## The product side of the diff, read (03:58)
+
+- **Engine** (`crates/engine/src/repeat.rs`, 25 lines): `Repeat` gains `seed: Option<u64>`;
+  `owns` answers whether the first tag under a placement is that seed's; the `Placed` arm
+  of `feature` and `take_attached_pose` (the picked-axis route) descend only when it
+  does. A whole-body repeat names no seed and is untouched. An untagged placed input is
+  now passed through, which is why the model asserts that a repeat about a picked line is
+  always built in a tagged recipe (an `assert!` in `recipe_using`: a panic on the worker
+  if it were ever false; the reviewer is asked for a recipe that trips it).
+- **Model** (`document.rs`, `document/patterns.rs`, `document/planes.rs`): a set
+  `made_nothing` in `recipe_using`; `feature_seed` walks from the input down to the first
+  row that is not a feature repeat; `repeats_nothing` for the tree's words. The three
+  public wrappers `repeated_solid`, `repeated_solid_on_edge` and the four-argument
+  `repeated_by` are gone (one function now, with the seed).
+- **One thing wider than the brief**: `made_nothing` takes a row *left out after a
+  failure* as well as a row switched off. So in the build that shows what is left when a
+  feature fails, a repeat over the failed seed now makes nothing. The engineer says the
+  failed-seed route is right on both builds; reviewer AB is asked to show it on both
+  (its `*-seedfail` files), with the status sentence.
+- **Trial merges, in memory** (`git merge-tree --write-tree`, nothing written to a
+  checkout): `main` with each of `through1`, `seedoff`, `refreshflake`, `exact2a`,
+  `step2`: no conflict; the branches pairwise: one conflict only, `seedoff` with
+  `refreshflake` in `app/src/refresh/tests.rs`, where each adds a `mod` line at the end
+  (`mod seed_off;`, `mod orders;`): both are kept.
