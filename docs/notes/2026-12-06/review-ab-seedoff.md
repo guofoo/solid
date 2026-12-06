@@ -276,3 +276,104 @@ running.
   does. Not run: a seed from a sketch on the part, a Rib seed, a turned seed (by the
   review; the table has Rib and sketch seeds), a frame of the preview while a failed
   seed is checked.
+
+---
+
+# The reviewer's second read (appended to its report at about 06:25; its first line now reads: "Clean (second read, ba400d1d: the round-trip test passes; no wrong part, number or loss of work found)")
+
+## Second read, ba400d1d (05:49 to 06:39 by `date`)
+
+The worktree was checked out at ba400d1d and rebuilt. The `solid` binary is byte-identical to
+the d87e5bde build, which is expected because no program file changed. It is copied to
+`reviewAB/bin-seedoff2/`. Every log starts with its binary, or its tree and commit.
+
+### 1. The delta
+
+`git diff d87e5bde ba400d1d --stat` outside `docs/` and CHANGELOG.md touches three things:
+- the four deletions: `review_ab/Rface-on`, `Rface-seedsup`, `Rplane-on` and `Rplane-seedsup`;
+- four comment lines in `crates/model/tests/seed_off.rs`, on the M3 / Hole 2 coincidence;
+- AGENTS.md, from the merge of `main`: the N-130 sentence on "what it touched".
+
+No program file is changed. `every_tracked_part_round_trips`, run alone on ba400d1d, passes:
+the round-trip test file gives 6 passed, 0 failed (`runs/s2-roundtrip.log`).
+
+Finding 1 above is repaired, and finding 2 is now stated in the test.
+
+### 2. Each side out, my counts
+
+Private copy: `git archive ba400d1d` into `reviewAB/mut/src`, with its own target
+`reviewAB/mut/target` and `mut/mp` linked to the platform. I edited only the copy. I ran
+`--test seed_off` (model) and `--test repeat_seed` (engine), and nothing else. The full logs
+are `mut/base.log`, `a.log`, `b.log` and `c.log`.
+
+| Variant | The engineer | Mine |
+| --- | --- | --- |
+| none (as committed) | all pass | 13 of 13 and 1 of 1 pass |
+| a: model side out (`made_nothing` arm made `false &&`), engine check in | 116 cells, all a middle row off, no seed-off cell | **116** = 9+9+9+11+36+11+11+11+9 over the 9 routes. Off sets: [1] 2 deep 9, [1] 3 deep 89, [1,2] 9, [1,3] 9; none has the seed off. The engine test passes. |
+| b: engine check out (`owns` returns true), model side in | every model cell passes; 4 of 6 engine cases fail | **13 of 13 model tests pass; 4 of 6 engine cases fail** ("another row's tag", "another row's tag, a Pattern", "no tag", "no seed named": 47874.336 for 47937.168) |
+| c: both out | 498 cells, the enclosure, 7 of your files | **498** = 47+45+44+51+51+49+55+111+45. The enclosure test fails; review AB: 11 lines over **7 files** (MM, LL, ML, LM, CM, RPxy, D6-seedsup); the engine 4 of 6. |
+
+Three failing cells of a, for the record:
+- "HoleFace on CircularAxis under Plain, 3 deep, off [1]: 958849.204 for 958924.602"
+- the same "under Hole": 958707.832 for 958783.230
+- the same "under Cut": 958698.407 for 958773.805
+
+**Every count agrees with the engineer's.** The table puts back each half of the repair and
+fails on it.
+
+**A side finding, small** (test strength, CONFIRMED by reading and by variant c; not a fault
+of the build). `review_ab_files_hold_their_figures` checks the counts of rows 9 and 10 only. In
+RP-seedsup the reference-plane Mirror is row 31, so the candidate's false count there
+("Mirror 1 (1 of 2 cut)", found in the first part) is not caught by this test with both sides
+out. RPxy-seedsup is caught by its volume alone. The generated table's MirrorReference route
+holds this class (36 cells in a, 111 in c), so nothing is unguarded. It does not hold the merge.
+
+### 3. What cpaxis needed (hidden window, `runs/bush-*.txt`)
+
+**The part.** The by-hand-9 bushing with Hole 1 turned (29°, 17°, 0). "Pair" is a Circular
+Pattern of 2 at 60° about a picked axis. Over it is either a Mirror 1 on YZ or a Linear 1 on X
+(4 × 2).
+
+**The picked axis is the bore**, as in review X2's `nested.py`, not the slanted rim. I had no
+pick name of the slanted rim at hand: not run on the rim itself.
+
+| File | Candidate | Branch | Rule |
+| --- | --- | --- | --- |
+| Mirror, all on | 42255.8, "Pair (2 of 2 cut)", "Mirror 1 (4 of 4 cut)" | the same | — |
+| Linear, all on | 42941.087, "(2 of 2)", "(4 of 4)" | the same | — |
+| Mirror, seed off | **43815.91** | 43872.089, bare names | 43872.089 (all off) |
+| Linear, seed off | **43681.624** | 43872.089, bare names | 43872.089 (all off) |
+
+With all rows on, the body is the same on both builds. With the seed off, the branch gives the
+rule's body and the candidate is wrong: the same class, now found on a turned seed about a
+picked axis too.
+
+### 4. `tools/gate/volumes.sh` on ba400d1d
+
+"volumes: 39 bodies compared, 0 not compared, all as recorded", exit 0
+(`runs/s2-volumes.log`).
+
+### 3b. Circular Pattern files 22 to 42 (`probes/cp2.py`, `runs/cp42b-*.txt`)
+
+Each file was opened, settled, saved (title checked) and quit, on the branch and then on the
+candidate, file by file.
+
+**Result:** all 21 have the same volume and the same saved bytes on both builds. That makes 42
+of 42 with files 1 to 21 from the first read.
+
+- **File 22**, the bushing-cp-axisY, did not stall this time: 42752.6 on both.
+- **File 39**, rebuilding-before, did not settle within my probe's 120 s on either build. Its
+  status line was left as my probe's TIMEOUT mark. Both builds then saved the same bytes at
+  85877.942. The two builds behave the same; this is not a finding.
+
+### Not run (second read)
+
+- The Circular Pattern about the slanted rim itself: I used the bore.
+- The app's `refresh/tests/seed_off.rs` under the three variants: I ran only the model's
+  table and the engine's test, as asked.
+- The model's and the engine's whole crates on ba400d1d: the engineer's counts, 807 and 447,
+  are not re-run by me. Only the round-trip test was run, alone.
+
+The worktree is left detached at ba400d1d, built, `git status` clean. No app of mine is running.
+
+**The architect (06:26):** clean, with the reviewer's own counts for each side of the repair taken out equal to the engineer's (116; 4 of 6; 498 with the enclosure and 7 files). Merged into `main` at `416a3408` (the conflict of two `mod` lines resolved by keeping both), with its changelog entry; the tag's holder is out of the known problems. Small, listed: the files' test checks counts on two rows only (the generated table holds the case); the slanted rim itself was not used (the bore was).
