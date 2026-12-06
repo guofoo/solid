@@ -1,0 +1,29 @@
+# binary bin-head/solid (cand)
+cand A-1 | 1199481.637 | Hole 2|Hole 1|R1 (suppressed)|R2|R3 (2 of 2 cut)|
+cand A-12 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+cand A-13 | 1199623.009 | Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+cand A-2 | 1199481.637 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+cand A-23 | 1199481.637 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+cand A-3 | 1199198.894 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+cand A-none | 1198633.407 | Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+cand B-1 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (2 of 2 cut)|
+cand B-12 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+cand B-13 | 1199623.009 | Plane 1|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+cand B-2 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+cand B-23 | 1199481.637 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+cand B-3 | 1199198.894 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+cand B-none | 1198633.407 | Plane 1|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+cand C-1 | 1199198.894 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2 (2 of 2 cut)|R3 (4 of 4 cut)|
+cand C-12 | 1199623.009 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3|
+cand C-13 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1 (suppressed)|R2 (2 of 2 cut)|R3 (suppressed)|
+cand C-2 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+cand C-23 | 1199481.637 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+cand C-3 | 1199198.894 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+cand C-none | 1198633.407 | Plane 2|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|
+cand D-1 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (2 of 2 cut)|
+cand D-12 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2 (suppressed)|R3 (2 of 2 cut)|
+cand D-13 | 1199623.009 | Plane 3|Hole 2|Hole 1|R1 (suppressed)|R2|R3 (suppressed)|
+cand D-2 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3|
+cand D-23 | 1199481.637 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (suppressed)|R3 (suppressed)|
+cand D-3 | 1199198.894 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (suppressed)|
+cand D-none | 1198633.407 | Plane 3|Hole 2|Hole 1|R1 (2 of 2 cut)|R2 (4 of 4 cut)|R3 (8 of 8 cut)|

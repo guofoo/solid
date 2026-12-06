@@ -1,0 +1,22 @@
+# binary bin-seedoff/solid commit d87e5bde (bin-head = fbd91829, bin-v034 = ae3904c6)
+so LM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3|
+so LM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+so M-m1sup | 78750.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Cut 3 (failed)|
+so M-on | 78691.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Cut 3 (failed)|
+so M-seedfail | 78809.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3 (failed)|
+so M-seedsup | 78809.394 | Hole 1 (suppressed)|Mirror 1|Cut 3 (failed)|
+so ML-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3|
+so ML-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (1 of 2 cut)|Mirror 2 (2 of 4 cut)|Cut 3|
+so ML-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3|
+so ML-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+so MM-m1sup | 78150.489 | Hole 1 (M3 tapped)|Mirror 1 (suppressed)|Mirror 2|Cut 3|
+so MM-on | 77973.774 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (4 of 4 cut)|Cut 3|
+so MM-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Mirror 2 (failed)|Cut 3|
+so MM-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2|Cut 3|
+so RP-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+so RP-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+so RPxy-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1|Cut 3|
+so RPxy-seedfail | 78209.394 | Hole 1 (failed)|Mirror 1 (failed)|Cut 3|
+so RPxy-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Cut 3|
+so Y-on | 78091.584 | Hole 1 (M3 tapped)|Mirror 1 (2 of 2 cut)|Mirror 2 (suppressed)|Cut 3|
+so Y-seedsup | 78209.394 | Hole 1 (suppressed)|Mirror 1|Mirror 2 (suppressed)|Cut 3|
