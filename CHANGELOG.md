@@ -36,6 +36,57 @@ engineer who did not write it before it merged (decision N-101).
   built again only approximately. An encoding error still names the part's last feature
   ("Could not export Chamfer 1: ...").
 
+**Every part that fails in an edit is said, whichever answer comes first** (refreshflake2, from review AD)
+
+- Repairs v0.34.1's known problem *When two parts fail in one edit, the status can name only
+  one of them*. Each failing part keeps its own sentence for the revision: what its history
+  says, or its raw failure until the history has answered. What the status says after the
+  receipt is made from those sentences each time the window takes answers: one sentence for
+  each part, in the tree's order of parts. Before, it was replaced by the last batch of
+  answers. Two parts that fail in one edit are both named, and two parts that fail alike are
+  each said.
+- The count of rows that wait belongs to its own part: "Extrude 1 failed. 12 features wait
+  for it. Extrude 4 failed. 11 features wait for it". A row that waits, answered after the
+  histories, no longer brings another part's count with it. Before, when two parts failed at
+  their first feature, the status could say "Extrude 4 failed. 11 features wait for it" while
+  twelve rows waited for Extrude 1, which it never named.
+- A count that changes is said again only while the status the build wrote still stands.
+  The receipt keeps its own words even when they hold the part's sentence. A name with a
+  full stop in it ("Boss. Left") is said whole.
+- Held by tables that take each round's answers in every order of their kinds, whole and one
+  message at a time, and every cut of the histories into takes
+  (`app/src/refresh/tests/orders.rs`). There are 20 rounds: one, two and three parts; a
+  first solid beside another failing part; a part not shown; a part with two causes; names
+  with full stops; a receipt that holds the part's words. The "edges open" round of v0.34.1
+  is taken out, because a person cannot reach that state on the window: pressing a row
+  closes Edges. The rolled-back round still covers its case.
+- "Showing X" names the row whose body is on the screen: the last row of the part that built,
+  read from the same history as the body. It no longer names a row that failed. The
+  eleventh by-hand session found three cases that are now repaired:
+  - "Fillet 1 and Hole 1 failed. Showing Fillet 1" now reads "Showing Box 1".
+  - A hinge rolled back with its tool drafted said "Showing Union 1". It now reads "Showing
+    Extrude 1".
+  - The link redrawn said "Showing Fillet 1". It now reads "Showing Hole 3".
+  The order tables hold all three rounds, and every round checks that the row shown is one
+  the tree does not mark failed, waiting, suppressed or rolled back.
+- Still open, found by the review of this piece and on v0.34.1 too (they go to one piece
+  that makes what the status says of failures a function of the document's state after
+  every edit, `status1`, decision N-137):
+  - *A part that was already failing, and that an edit does not rebuild, is not named
+    after that edit.* With Fillet 1 of Part 1 failed, typing Box 2's height gives "Height
+    20 mm" and nothing of Part 1; the tree marks "Fillet 1 (failed)". So "every failing
+    part is said" holds on opening a file and for the parts an edit rebuilds, not after
+    every edit.
+  - *"Hole 1 suppressed. Fillet 1 failed and is left out. Every other feature of Part 1
+    is built"*, while Hole 1 is suppressed and so is not built.
+  - A sentence about a failure can stand after an edit that clears the failure and
+    writes no status of its own (seen in a test only; seven edits tried on the window
+    each wrote a true status).
+  - A Hole's notice ("Hole 1: 4 of 4 holes cut") can follow an unrelated status in some
+    orders and not in others.
+  - The table of two parts that fail alike cannot see a sentence folded into another: it
+    passes with the old folding put back.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
