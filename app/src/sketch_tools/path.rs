@@ -11,7 +11,7 @@ impl Drawing {
             .then(|| self.finish_path(None))
     }
 
-    pub(super) fn typed_line(&mut self, text: &str) -> Effect {
+    pub(super) fn typed_line(&mut self, text: &str, free: bool) -> Effect {
         if self.arc_armed() { return Effect::Say("Finish the arc before entering a line length".into()); }
         let text = text.trim();
         let hint = "Enter a positive length, or a length and angle from the horizontal axis, such as 20 45";
@@ -33,17 +33,21 @@ impl Drawing {
             Err(why) => return Effect::Say(why),
         };
         let from = *self.corners.last().unwrap();
-        let heading = angle.map(f64::to_radians).unwrap_or_else(|| {
-            let p = self.pointer.unwrap_or(from);
-            (p[1] - from[1]).atan2(p[0] - from[0])
-        });
-        let (sin, cos) = match angle {
-            Some(0.) => (0., 1.),
-            Some(90.) => (1., 0.),
-            Some(180.) => (0., -1.),
-            Some(270.) => (-1., 0.),
+        let pointer = self.pointer.unwrap_or(from);
+        let heading = angle.map(f64::to_radians).unwrap_or_else(|| (pointer[1] - from[1]).atan2(pointer[0] - from[0]));
+        // The pointer shows the direction. Where it shows the sketch's horizontal or vertical by
+        // the rule a clicked segment is held to, the segment is drawn exactly so (sketch9).
+        let square = if angle.is_none() && !free { relations::square(from, pointer) } else { None };
+        let (sin, cos) = match (angle, square) {
+            (Some(0.), _) => (0., 1.),
+            (Some(90.), _) => (1., 0.),
+            (Some(180.), _) => (0., -1.),
+            (Some(270.), _) => (-1., 0.),
+            (None, Some(relations::Axis::Horizontal)) => (0., (pointer[0] - from[0]).signum()),
+            (None, Some(relations::Axis::Vertical)) => ((pointer[1] - from[1]).signum(), 0.),
             _ => heading.sin_cos(),
         };
+        let square = square.is_some();
         let mut to = [from[0] + length * cos, from[1] + length * sin];
         // An exact return to the first corner shares it even after trigonometric rounding.
         if distance(to, self.corners[0]) <= length * 8. * f64::EPSILON { to = self.corners[0]; }
@@ -55,13 +59,13 @@ impl Drawing {
             }
             let effect = self.finish_path(Some(Segment::Line { to }));
             let draft = self.completed.as_mut().unwrap();
-            draft.line_sizes.push((draft.segments.len(), length, angle));
+            draft.line_sizes.push((draft.segments.len(), length, angle, square));
             return effect;
         }
         if self.corners.contains(&to) {
             return Effect::Say("That corner is already in this chain. Choose a different length or angle.".into());
         }
-        self.line_sizes.push((self.segments.len(), length, angle));
+        self.line_sizes.push((self.segments.len(), length, angle, square));
         self.segments.push(Segment::Line { to });
         self.corners.push(to);
         self.placements.push((to, Placement { point: None, free: true }));

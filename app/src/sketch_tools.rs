@@ -55,7 +55,9 @@ pub struct Drawing {
     completed_by_click: bool,
     free_return: bool,
     typed_size: bool,
-    line_sizes: Vec<(usize, f64, Option<f64>)>,
+    /// Each typed segment: its index, length, typed angle, and whether the pointer showed it
+    /// square to the sketch's axes (`relations::square`), drawn so and related as a click is.
+    line_sizes: Vec<(usize, f64, Option<f64>, bool)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
@@ -236,7 +238,7 @@ impl Drawing {
                 None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
                 _ => ArcStage::Straight,
             };
-            self.line_sizes.retain(|(i, _, _)| *i < self.segments.len());
+            self.line_sizes.retain(|(i, ..)| *i < self.segments.len());
         }
         Effect::Preview
     }
@@ -284,11 +286,17 @@ impl Drawing {
         self.finish_gesture();
         Effect::Slot(a, b, width)
     }
+    #[cfg(test)]
     pub fn typed(&mut self, text: &str) -> Effect {
+        self.typed_with(text, false)
+    }
+    /// A typed size; `free` (Alt held) draws a typed line where the pointer shows, square or not,
+    /// with no direction relation, as an Alt click does.
+    pub fn typed_with(&mut self, text: &str, free: bool) -> Effect {
         let Some(&a) = self.corners.first() else {
             return Effect::Say("Click the first point before entering a size".into());
         };
-        if self.tool == SketchTool::Line { return self.typed_line(text); }
+        if self.tool == SketchTool::Line { return self.typed_line(text, free); }
         if self.tool == SketchTool::Slot {
             let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
             return match read_value(text, Quantity::Length) {
@@ -832,6 +840,8 @@ pub mod on_curve;
 mod habit_tests;
 #[cfg(test)]
 mod demo_tests;
+#[cfg(test)]
+mod square_tests;
 
 #[cfg(test)]
 mod key_order_tests {

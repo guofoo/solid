@@ -575,7 +575,7 @@ impl App {
                 self.sketch_command(cx, SketchCommand::Copy(tool));
                 return;
             }
-            let effect = e.drawing.typed(&text);
+            let effect = e.drawing.typed_with(&text, modifiers.alt);
             e.drawing.record_return(modifiers.alt);
             if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. } | Effect::Preview) {
                 input.set_text(cx, "");

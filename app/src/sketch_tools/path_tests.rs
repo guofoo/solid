@@ -135,7 +135,7 @@ fn a_path_shares_snapped_joints_and_infers_only_adjacent_tangencies_unless_alt_i
 }
 
 #[test]
-fn a_conflicting_level_inference_keeps_the_snapped_path_connected_to_both_existing_ends() {
+fn a_level_inference_between_two_fixed_ends_is_left_out_and_the_path_keeps_both_ends() {
     let (mut doc, id, mut d) = setup();
     doc.sketch_add_path(id, [-5., 0.], &[Segment::Line { to: [0., 0.] }], &[])
         .unwrap();
@@ -163,7 +163,12 @@ fn a_conflicting_level_inference_keeps_the_snapped_path_connected_to_both_existi
     );
     let done = d.close();
     let message = d.commit(&mut doc, id, done);
-    assert!(message.contains("without automatic"), "{message}");
+    // Both ends are held, so the segment's direction is held too: no Horizontal is offered, none
+    // conflicts, and the joints are kept without a word about it (sketch9, rule 2). Before, the
+    // Horizontal conflicted and the path was added "without automatic directions".
+    assert_eq!(message, "Path added: 2 coincident");
+    assert!(!doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| matches!(c, Constraint::Horizontal(_))));
+    assert!(doc.sketch_state(id).unwrap().redundant.is_empty());
     assert_eq!(doc.sketch_paths(id), [vec![1, 3, 2]]);
     assert!(doc.undo());
     assert_eq!(doc.sketch_geometry(id), before);
