@@ -420,3 +420,52 @@ fn trimming_a_line_that_merely_starts_at_the_joint_keeps_the_named_tangent() {
     assert!(d.sketch_state(1).unwrap().redundant.is_empty());
     saved_true(&d, 1).unwrap();
 }
+
+/// Review Y, finding 3: a one-step drag of a Tangent's own point, for every pairing and hold,
+/// with the round's size kept and with the other hold deleted. The pose exists (move the whole
+/// figure by the drag); the drag solver's first move from the press could stop short of it at a
+/// contact of two rounds, depending on the order of the point's two point-on rows, so a drag at
+/// such a contact retries through the midpoint, as one across a straight angle already did.
+#[test]
+fn a_one_step_drag_of_the_tangents_point_goes_wherever_a_pose_exists() {
+    let holds = [Hold::Nothing, Hold::End, Hold::PointOn, Hold::Coincident, Hold::ZeroDistance, Hold::Midpoint];
+    let (mut went, mut refused) = (0, Vec::new());
+    for pair in PAIRS {
+        for h0 in holds {
+            for h1 in holds {
+                if !possible(pair.0, h0) || !possible(pair.1, h1) {
+                    continue;
+                }
+                let Ok(b) = build(pair, [h0, h1]) else { continue };
+                let s = b.s;
+                for other_deleted in [false, true] {
+                    let mut d = Document::from_json(&b.d.to_json()).unwrap();
+                    if other_deleted {
+                        let Some(k) = b.hold_relations[0].or(b.hold_relations[1]) else { continue };
+                        d.sketch_unconstrain(s, k);
+                    }
+                    for step in [[3., 4.], [4., 3.], [-4., 3.], [1., 0.], [0., 5.]] {
+                        let mut d = Document::from_json(&d.to_json()).unwrap();
+                        let at = xy(&d, s, b.point);
+                        let to = [at[0] + step[0], at[1] + step[1]];
+                        let tag = format!("{pair:?} {h0:?}/{h1:?} other deleted {other_deleted} by {step:?}");
+                        match d.sketch_move_point(s, b.point, to) {
+                            Ok(()) => {
+                                went += 1;
+                                let now = xy(&d, s, b.point);
+                                if (now[0] - to[0]).hypot(now[1] - to[1]) > 1e-6 {
+                                    refused.push(format!("{tag}: the point stopped at {now:?}"));
+                                }
+                                tangents_true(&Document::from_json(&d.to_json()).unwrap(), s).map_err(|e| format!("{tag}: {e}")).unwrap();
+                            }
+                            Err(e) => refused.push(format!("{tag}: {e}")),
+                        }
+                    }
+                }
+            }
+        }
+    }
+    eprintln!("drags of the point: {went} went, {} refused", refused.len());
+    assert!(went >= 400, "{went}");
+    assert!(refused.is_empty(), "{} refused:\n{}", refused.len(), refused.join("\n"));
+}
