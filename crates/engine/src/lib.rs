@@ -62,6 +62,8 @@ mod face_plane;
 mod part_reference;
 mod mesh_pick;
 mod edge_set;
+mod edge_match;
+pub use edge_match::Makers;
 pub use mesh_pick::{MeshHit, MeshPart, PartDetails, PartGeometry};
 pub use part_reference::{RoundDistance, RoundDistanceFrom, RoundMeasure, ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external, hold_external_with_origin};
 pub use face_plane::{FaceGrid, OnFace, OnPlane, ProjectionFrame, ProjectionStock, SketchPlaneUse, SketchSource};
@@ -343,6 +345,8 @@ pub struct Mesh {
     pub(crate) referenced_revolves: Vec<(u64, bool)>,
     pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
+    /// What this body's exact recipe still makes, for finding an edge again (N-135).
+    pub(crate) makers: Option<std::sync::Arc<edge_match::Makers>>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,

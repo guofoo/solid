@@ -83,7 +83,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let mut mesh = Mesh {
         exact,
         item_frames: Default::default(),
-        approximation: Default::default(), named_root:None, sketch_frame:None, face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], straight_edges: vec![], straight_segments: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
+        approximation: Default::default(), named_root:None, sketch_frame:None, face_names: vec![], edge_names: vec![], sketch_face_fill: Default::default(), incomplete_reference_faces: Default::default(), sketch_error: None, sketch_edges: Default::default(), sketch_geometry: None, edge_pattern_axes: vec![], referenced_revolves: vec![], measure_trims: Default::default(), part_edges: vec![], makers: None, straight_edges: vec![], straight_segments: vec![], round_edges: vec![], surface_axes: Default::default(), round_faces: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
         exact_bounds: None, facet_bounds: [[0.; 3]; 2],
         face_boundaries: Vec::new(),
         cylinder_frames: Vec::new(),

@@ -1,0 +1,211 @@
+//! How an edge's lasting name is found again on a body (decision N-135). This is the one rule:
+//! a sketch's references to the part (`part_reference`), a Fillet's or a Chamfer's edges, a
+//! pattern's direction or axis and a Hole's two edge distances (`bindings`) all ask here.
+//!
+//! 1. The candidates are the edges between the same two faces. None: the edge is gone.
+//! 2. A face named at a stored end, that its own feature still makes (see [`Makers`]), must stand
+//!    at an end of a candidate; an end that names no face, or only faces that can no longer be
+//!    made, says nothing.
+//! 3. One candidate left: it is the edge.
+//! 4. Several left: the one whose ends are the stored ends exactly. That is the rule until
+//!    N-135, so a name found before is found on the same edge, and found first, at no cost.
+//! 5. Still several: an edge another reference of the same row finds by its own ends is not a
+//!    candidate; then, where the caller knows where the edge last was, the nearest piece;
+//!    else the edge has split.
+//! 6. Candidates there and every one spoken against: the edge has changed its ends.
+use crate::names::NodeTag;
+use crate::{PickName, SurfaceName};
+use std::collections::HashSet;
+
+/// What the recipe of a body still makes: each tagged item, and each sketch curve an item is
+/// made from. A face's feature still makes it when its item is in the recipe (not deleted, not
+/// switched off) and, for a face named by a sketch curve, that curve is still in the item's
+/// profile (not deleted or replaced). Read from the recipe's tags as the exact build lowers it:
+/// no document type, no build of its own.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Makers(HashSet<(u64, Option<u32>)>);
+
+impl Makers {
+    pub(crate) fn from_tags(tags: &[NodeTag]) -> Self {
+        let mut made = HashSet::new();
+        for tag in tags {
+            made.insert((tag.item, None));
+            for (curve, _) in tag.curves.iter().chain(tag.loops.iter().flatten()) {
+                made.insert((tag.item, Some(*curve)));
+            }
+        }
+        Self(made)
+    }
+
+    /// Whether the feature that named this face still makes it.
+    pub fn makes(&self, face: &SurfaceName) -> bool {
+        self.0.contains(&(face.item, face.curve))
+    }
+}
+
+/// The answer for one stored name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EdgeMatch {
+    Found(usize),
+    Gone,
+    Split,
+    /// Edges stand between the two faces, and the faces at their ends speak against each.
+    Changed,
+}
+
+impl EdgeMatch {
+    /// The words of a refusal, before the caller's help: "<edge> is gone.", "<edge> has split."
+    /// or "<edge> has changed its ends."
+    pub(crate) fn words(self, description: &str) -> Option<String> {
+        match self {
+            Self::Found(_) => None,
+            Self::Gone => Some(format!("{description} is gone.")),
+            Self::Split => Some(format!("{description} has split.")),
+            Self::Changed => Some(format!("{description} has changed its ends.")),
+        }
+    }
+}
+
+/// What a caller knows beside the edges and the name.
+pub(crate) struct Context<'a> {
+    /// Equality of two lists of face names. The sketch's projection onto a free plane passes
+    /// over an explicit "instance 0" of a whole-part repeat.
+    pub same: &'a dyn Fn(&[SurfaceName], &[SurfaceName]) -> bool,
+    /// What the body's recipe still makes. None (a body without an exact recipe): every
+    /// stored end speaks, the rule until N-135.
+    pub makers: Option<&'a Makers>,
+    /// Whether a face stands at an end of candidate `i`, read from the body's vertices (the
+    /// faces met at each end point), not from the candidate's name, whose ends a unique
+    /// straight edge does not keep.
+    pub at_end: &'a dyn Fn(usize, &SurfaceName) -> bool,
+    /// The row's other stored references (step 5).
+    pub others: &'a [&'a PickName],
+    /// Where the edge last was: a distance for a candidate, smaller is nearer (step 5).
+    pub near: Option<&'a dyn Fn(usize) -> Option<f64>>,
+}
+
+
+/// The ends are the stored ends exactly (a name stored without ends takes any).
+fn same_ends(cx: &Context, stored: &PickName, now: &PickName) -> bool {
+    stored.ends.is_empty() || stored.ends.len() == now.ends.len()
+        && stored.ends.iter().zip(&now.ends).all(|(a, b)| (cx.same)(a, b))
+}
+
+/// Two pieces apart by less than this are not told apart by where the edge last was.
+const NEAR_TIE: f64 = 1e-6;
+
+/// Find `name` among `edges` (index and name), by N-135. A corner of a sketch is not asked
+/// here: its one end is what it is.
+pub(crate) fn find<'n>(edges: impl Iterator<Item = (usize, &'n PickName)> + Clone, name: &PickName, cx: &Context) -> EdgeMatch {
+    let pair: Vec<_> = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &name.faces)).collect();
+    if pair.is_empty() {
+        return EdgeMatch::Gone;
+    }
+    let literal: Vec<_> = pair.iter().filter(|(_, p)| same_ends(cx, name, p)).copied().collect();
+    if let [(i, _)] = literal.as_slice() {
+        return EdgeMatch::Found(*i);
+    }
+    let Some(makers) = cx.makers else {
+        return if literal.is_empty() { EdgeMatch::Gone } else { EdgeMatch::Split };
+    };
+    let telling: Vec<&SurfaceName> = name.ends.iter().flatten()
+        .filter(|f| !name.faces.contains(f) && makers.makes(f)).collect();
+    let kept: Vec<_> = pair.iter().filter(|(i, _)| telling.iter().all(|f| (cx.at_end)(*i, f))).copied().collect();
+    match kept.as_slice() {
+        [] => return EdgeMatch::Changed,
+        [(i, _)] => return EdgeMatch::Found(*i),
+        _ => {}
+    }
+    let pool = if literal.is_empty() { kept } else { literal };
+    // An edge another reference of this row finds by its own ends is that reference's.
+    let taken: HashSet<usize> = cx.others.iter().filter(|o| ***o != *name)
+        .filter_map(|o| {
+            let mut own = edges.clone().filter(|(_, p)| (cx.same)(&p.faces, &o.faces) && same_ends(cx, o, p));
+            match (own.next(), own.next()) { (Some((i, _)), None) => Some(i), _ => None }
+        }).collect();
+    let free: Vec<_> = pool.iter().filter(|(i, _)| !taken.contains(i)).copied().collect();
+    let pool = match free.as_slice() {
+        [(i, _)] => return EdgeMatch::Found(*i),
+        [] => pool,
+        _ => free,
+    };
+    if let Some(near) = cx.near {
+        let mut by: Vec<(f64, usize)> = pool.iter().filter_map(|(i, _)| Some((near(*i)?, *i))).collect();
+        by.sort_by(|a, b| a.0.total_cmp(&b.0));
+        if by.len() == pool.len() {
+            if let [(d, i), (e, _), ..] = by.as_slice() {
+                if e - d > NEAR_TIE { return EdgeMatch::Found(*i); }
+            }
+        }
+    }
+    EdgeMatch::Split
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn face(item: u64, role: &str, curve: Option<u32>) -> SurfaceName {
+        SurfaceName { item, role: role.into(), curve, parents: vec![] }
+    }
+    fn edge(ends: [Vec<SurfaceName>; 2]) -> PickName {
+        let mut n = PickName::new(vec![face(2, "side", Some(1)), face(2, "top", None)], "Extrude 1 edge (Arc 1 / top)".into());
+        n.ends = ends.into();
+        n.ends.sort();
+        n
+    }
+    fn makers(curves: &[u32]) -> Makers {
+        let mut m = Makers::default();
+        m.0.insert((2, None));
+        for c in curves { m.0.insert((2, Some(*c))); }
+        m
+    }
+    fn run(edges: &[PickName], name: &PickName, made: Option<&Makers>, others: &[&PickName]) -> EdgeMatch {
+        let same = |a: &[SurfaceName], b: &[SurfaceName]| a == b;
+        let at_end = |i: usize, f: &SurfaceName| edges[i].ends.iter().flatten().any(|g| g == f);
+        find(edges.iter().enumerate(), name, &Context { same: &same, makers: made, at_end: &at_end, others, near: None })
+    }
+
+    #[test]
+    fn a_neighbour_redrawn_says_nothing_and_the_one_edge_is_found() {
+        let stored = edge([vec![face(2, "side", Some(4))], vec![face(2, "side", Some(5))]]);
+        let now = edge([vec![face(2, "side", Some(5))], vec![face(2, "side", Some(7))]]);
+        assert_eq!(run(&[now.clone()], &stored, Some(&makers(&[1, 2, 5, 7])), &[]), EdgeMatch::Found(0));
+        // Before N-135, and wherever the recipe is not known, it was gone.
+        assert_eq!(run(&[now], &stored, None, &[]), EdgeMatch::Gone);
+    }
+
+    #[test]
+    fn a_seam_that_went_says_nothing_and_a_face_still_made_and_absent_speaks() {
+        let half = edge([vec![], vec![face(2, "side", Some(4))]]);
+        let whole = edge([vec![face(2, "side", Some(4))], vec![face(2, "side", Some(5))]]);
+        assert_eq!(run(&[whole], &half, Some(&makers(&[1, 4, 5])), &[]), EdgeMatch::Found(0));
+        // The piece cut away with its end face, which its feature still makes: the other piece
+        // is spoken against.
+        let left = edge([vec![face(2, "side", Some(9))], vec![face(7, "wall", None)]]);
+        let right = edge([vec![face(7, "wall", None)], vec![face(2, "side", Some(5))]]);
+        let mut m = makers(&[1, 5, 9]);
+        m.0.insert((7, None));
+        assert_eq!(run(&[right], &left, Some(&m), &[]), EdgeMatch::Changed);
+    }
+
+    #[test]
+    fn a_name_found_today_is_found_on_the_same_edge_first() {
+        let a = edge([vec![], vec![face(2, "side", Some(4))]]);
+        let b = edge([vec![], vec![face(2, "side", Some(5))]]);
+        for (i, n) in [&a, &b].into_iter().enumerate() {
+            assert_eq!(run(&[a.clone(), b.clone()], n, Some(&makers(&[1, 4, 5])), &[]), EdgeMatch::Found(i));
+        }
+    }
+
+    #[test]
+    fn of_two_pieces_the_one_another_reference_of_the_row_holds_is_not_taken() {
+        let mut stored = edge([vec![], vec![]]);
+        stored.ends.clear();
+        let a = edge([vec![], vec![face(2, "side", Some(4))]]);
+        let b = edge([vec![], vec![face(2, "side", Some(5))]]);
+        let edges = [a.clone(), b.clone()];
+        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[]), EdgeMatch::Split);
+        assert_eq!(run(&edges, &stored, Some(&makers(&[1, 4, 5])), &[&stored, &a]), EdgeMatch::Found(1));
+    }
+}

@@ -59,13 +59,15 @@ pub fn same_edge_name(a: Option<&PickName>, b: Option<&PickName>) -> bool {
 impl Mesh {
     /// The one answer to "is this named edge found on this body" (see [`NamedEdge`]).
     pub fn named_edge(&self, name: &PickName, label: &str) -> NamedEdge {
-        self.named_edge_with(name, label, "The saved pick needs a replacement.")
+        self.named_edge_with(name, label, "The saved pick needs a replacement.", &[])
     }
 
     /// [`Mesh::named_edge`], with the help a refusal gives for this use.
-    pub(crate) fn named_edge_with(&self, name: &PickName, label: &str, help: &str) -> NamedEdge {
+    /// `others` are the row's other stored edges: an edge one of them finds by its own ends is
+    /// not taken for this one (N-135, step 5).
+    pub(crate) fn named_edge_with(&self, name: &PickName, label: &str, help: &str, others: &[&PickName]) -> NamedEdge {
         if !self.exact { return NamedEdge::Unchecked; }
-        match crate::bindings::index_of_edge(self, name, label, help) {
+        match crate::bindings::index_of_edge(self, name, label, help, others) {
             Ok(i) => NamedEdge::Found(i),
             Err(e) => NamedEdge::Lost(e),
         }
@@ -73,8 +75,8 @@ impl Mesh {
 
     /// If a formerly point-picked split junction changes its incident faces, its
     /// original point is still an independent witness on this exact body.
-    pub(crate) fn finish_edge_index(&self, name: &PickName, point: P3, label: &str) -> NamedEdge {
-        let named = self.named_edge(name, label);
+    pub(crate) fn finish_edge_index(&self, name: &PickName, point: P3, label: &str, others: &[&PickName]) -> NamedEdge {
+        let named = self.named_edge_with(name, label, "The saved pick needs a replacement.", others);
         if name.split_junction && matches!(named, NamedEdge::Lost(_)) {
             if let Some(i) = self.edge_at(point) {
                 return NamedEdge::Found(i as usize);
@@ -83,15 +85,15 @@ impl Mesh {
         named
     }
 
-    pub(crate) fn require_finish_edge(&self, name: &PickName, point: P3, label: &str) -> Result<usize, BuildError> {
-        self.finish_edge_index(name, point, label).require(name, label)
+    pub(crate) fn require_finish_edge(&self, name: &PickName, point: P3, label: &str, others: &[&PickName]) -> Result<usize, BuildError> {
+        self.finish_edge_index(name, point, label, others).require(name, label)
     }
 
     /// The edge a build binds a stored name to, or why it cannot: every build that resolves
     /// an edge's name (a Fillet's or a Chamfer's edges, a pattern's direction or axis) asks
     /// here, and a body that is not exact cannot answer.
     pub(crate) fn build_edge_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-        self.named_edge_with(name, label, help).require(name, label)
+        self.named_edge_with(name, label, help, &[]).require(name, label)
     }
 
     /// For each stored edge of a finishing feature, where it is on this drawing. `points` are
@@ -102,10 +104,11 @@ impl Mesh {
     pub fn stored_edges(&self, points: &[P3], names: &[Option<PickName>], input: (P3, P3)) -> Vec<StoredEdge> {
         let to_mesh = inverse_placement_matrix(placement_matrix(input.0, input.1));
         let at_point = |p: P3| self.edge_at(p).and_then(|e| Some((e, self.edge_pick_point(e as usize, p)?)));
+        let others: Vec<&PickName> = names.iter().flatten().collect();
         points.iter().enumerate().map(|(slot, &stored)| {
             let p = apply(to_mesh, stored);
             if !self.exact { return StoredEdge::Unchecked; }
-            match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge")) {
+            match names.get(slot).and_then(Option::as_ref).map(|name| self.finish_edge_index(name, p, "Edge", &others)) {
                 Some(NamedEdge::Found(e)) => self.edge_pick_point(e, p).map_or(StoredEdge::Lost, |at| StoredEdge::Found(e as u32, at)),
                 Some(NamedEdge::Lost(_)) => StoredEdge::Lost,
                 Some(NamedEdge::Unchecked) => StoredEdge::Unchecked,

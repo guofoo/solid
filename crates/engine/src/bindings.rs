@@ -80,11 +80,18 @@ fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
 }
 
 /// An edge of `mesh` by its stored name: the lookup behind [`Mesh::named_edge`] alone.
-pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-    index(mesh.edge_candidates(), name, label, help)
+pub(crate) fn index_of_edge(mesh: &Mesh, name: &PickName, label: &str, help: &str, others: &[&PickName]) -> Result<usize, BuildError> {
+    // The faces met at each end of a display edge, from the part edge it shows.
+    let at_end = |i: usize, f: &crate::SurfaceName| mesh.part_edges.iter().find(|p| p.display_edge == Some(i))
+        .is_some_and(|p| p.corner_faces.iter().flatten().any(|g| g == f));
+    index(mesh.edge_candidates(), name, label, help, Some((mesh.makers.as_deref(), &at_end, others)))
 }
 
-fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str) -> Result<usize, BuildError> {
+/// A face (`edge` None) or an edge by its stored name. An edge that its literal name and the
+/// older fallbacks do not find is asked of the one rule, N-135 (`edge_match`), with what the
+/// body's recipe still makes and the row's other stored edges.
+fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str,
+    edge: Option<(Option<&crate::Makers>, &dyn Fn(usize, &crate::SurfaceName) -> bool, &[&PickName])>) -> Result<usize, BuildError> {
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
     let hits = (literal.next(),literal.next());
@@ -143,6 +150,17 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
                 "{} is gone: a cut or a change of size removed all of it. {split_help}", name.description,
             )).with_feature(label));
         }
+    }
+    if let Some((makers, at_end, others)) = edge.filter(|_| name.faces.len() == 2 && name.corner_first().is_none()) {
+        use crate::edge_match::{find, Context, EdgeMatch};
+        let same = |a: &[crate::SurfaceName], b: &[crate::SurfaceName]| a == b;
+        let found = find(names.clone(), name, &Context { same: &same, makers, at_end, others, near: None });
+        let words = match found {
+            EdgeMatch::Found(i) => return Ok(i),
+            EdgeMatch::Split => return Err(BuildError::new(format!("{} {split_help}", found.words(&name.description).unwrap_or_default())).with_feature(label)),
+            other => other.words(&name.description).unwrap_or_default(),
+        };
+        return Err(BuildError::missing_pick(format!("{words} {split_help}")).with_feature(label));
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
         BuildError::new(format!("{} has split. {split_help}", name.description))
@@ -269,12 +287,12 @@ impl Mesh {
 
     pub(crate) fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
         let help = "The saved pick needs a replacement.";
-        if edge { index(self.edge_candidates(),name,label,help) }
+        if edge { index_of_edge(self, name, label, help, &[]) }
         else { self.face_index(name, label, help) }
     }
 
     pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
-        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help)
+        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help, None)
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
@@ -956,7 +974,8 @@ impl Bindings {
                 if let Some(n) = &mut name {
                     // An edge's name is resolved by the one answer Edges also shows (review I3).
                     let id = if edge {
-                        mesh.require_finish_edge(n, click.point, &tag.label)?
+                        let others: Vec<&PickName> = tag.picks.iter().flatten().collect();
+                        mesh.require_finish_edge(n, click.point, &tag.label, &others)?
                     } else {
                         mesh.pick_index(n, edge, &tag.label)?
                     };
