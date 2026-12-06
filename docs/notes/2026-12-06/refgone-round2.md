@@ -70,3 +70,33 @@ longer projects to the same kind of sketch curve"; the engineer keeps the arc on
 circle (the rim's centre, its ends put radially onto the rim). No change under `vendor/`
 was needed (the face's kind comes from `properties.faces[i].kind` and the cylinders map).
 Accepted, with what it must assert (in the reply).
+
+## Progress word from the engineer (its clock 14:07; read at 14:06): the code is done, the runs go on to about 16:20
+
+Commit `737e129f`, then `main` merged in with no conflicts.
+- The click rule is out entirely.
+- N-142 (1) is built: the whole rim is found; Sketch 4's arc keeps its extent (centre and
+  radius the rim's; its ends keep their angle about the arc's own stored centre); a
+  second build and a save and reopen give the same place. Nothing in Sketch 4 uses the
+  arc's ends (its only use of the arc is the centre).
+- Case 3: Sketch 4, Extrude 4 and Cut 1 build; Fillet 1 fails for its own reason ("1 mm
+  wide beside this edge"). There and back puts the ends at the corners again.
+- A plane and a torus: refused, as a real document, asserted on the body. A cross hole's
+  rims carry no name a pick can store and a keyway's walls are not kept as their ends,
+  so that document cannot be built; asserted instead that cylinder against cylinder is
+  never a whole rim and that the shaft's own end rims are.
+- Case 1: exactly one row fails, Fillet 1 "has split", at 57777.949, equal to the part
+  with Fillet 1 suppressed; `link-redraw-broken` likewise, 58001.535.
+- Counts: 803 found, 3 lost while there (all Fillet 1, "has split"), 21 rightly gone, 76
+  waiting (round 1: 801, 5, 21, 76).
+- The bar against the build over 106 cells, after: 8 cells where the bar names a row
+  that builds (all CylinderEnd, Hole 1 re-measured); 2 where a row fails that the bar
+  did not name (Cut 2 "its tool Fillet 1 failed"; a Chamfer whose edge is gone). The
+  counts before are still to run.
+- Owed: the delete table with the old bar (13 min), the refgone file with point 1 out
+  (8), the window cases (20), the whole model crate (75), engine and volumes (5), the 19
+  demos (25).
+
+Answered: go on to the end and hand back when everything has run; the whole model crate
+before the window cases, so that a red test shows early; the bar's 8 and 2 beside the
+counts before, into the changelog's known list, not repaired in this round.
