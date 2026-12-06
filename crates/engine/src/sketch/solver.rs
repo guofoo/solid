@@ -814,6 +814,7 @@ fn solve_using(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, fast: bool,
 ) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
+    let drag_id = drag.map(|(id, _)| id);
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
             let point = adapter.point(id)?;
@@ -974,8 +975,16 @@ fn solve_using(
     }
     adapter.verify_pose(sketch, implicit)?;
     // One pose (N-119): what the relations make one is stored as one, solved on to the floor.
-    let (points, radii, settled) =
-        settle::settle(sketch, matches!(purpose, Purpose::ReadDirectedAngles), &points, &radii);
+    // The floor with the solve's holds kept still (an edit's anchors, a dragged point); where they
+    // make it unreachable, the floor without them, which moves nothing by more than the tolerance:
+    // an edit settles to a pose that opening it again leaves as it is.
+    let legacy = matches!(purpose, Purpose::ReadDirectedAngles);
+    let still: Vec<PointId> = holds.points.iter().copied().chain(drag_id).collect();
+    let (points, radii, settled) = match settle::settle(sketch, legacy, &still, &points, &radii) {
+        held @ (_, _, SettleOutcome::Floor(_)) => held,
+        _ if !still.is_empty() => settle::settle(sketch, legacy, &[], &points, &radii),
+        other => other,
+    };
     Ok(Solved {
         settled,
         kept: kept && drag.is_none(),

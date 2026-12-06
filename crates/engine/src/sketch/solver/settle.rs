@@ -131,11 +131,10 @@ fn row_points(system: &cad::System, c: cad::Constraint) -> Vec<cad::PointId> {
 }
 
 /// The pose the adapter's stop left (`points`, `radii`: circles and arcs, as `Solved` holds
-/// them) made one where the relations make it one, then solved on to the floor. A solve's
-/// temporary holds (anchors, a dragged point) are not held here: the floor moves nothing by more
-/// than the tolerance, and an edit must settle to the pose that opening it again settles to.
+/// them) made one where the relations make it one, then solved on to the floor. `held` are the
+/// points this solve keeps where they are (anchors, a dragged point), besides the Fix rows.
 pub(super) fn settle(
-    sketch: &SketchGeometry, legacy_angles: bool,
+    sketch: &SketchGeometry, legacy_angles: bool, held: &[PointId],
     points: &[(PointId, P2)], radii: &[(CurveId, f64)],
 ) -> (Vec<(PointId, P2)>, Vec<(CurveId, f64)>, SettleOutcome) {
     let first = (points.to_vec(), radii.to_vec());
@@ -147,7 +146,8 @@ pub(super) fn settle(
         }
     }
     // Fixed points, in the order their numbers win: the sketch's origin, then its own Fix (the
-    // lowest relation id), then a held reference from the part (the lowest point id).
+    // lowest relation id), then a point this solve holds still, then a held reference from the
+    // part (the lowest point id).
     let mut fixed: HashMap<PointId, (u8, u32)> = HashMap::new();
     let mut rank = |p: PointId, key: (u8, u32)| {
         let entry = fixed.entry(p).or_insert(key);
@@ -158,6 +158,7 @@ pub(super) fn settle(
             rank(p, if id > HELD_IDS { (3, p) } else if sketch.origin == Some(p) { (0, 0) } else { (1, id) });
         }
     }
+    for &p in held { rank(p, (2, p)); }
     let at = |g: &SketchGeometry, id: PointId| g.points.iter().find(|r| r.0 == id).map(|r| r.1);
     let classes = classes(&g);
     let mut merge = Merge::default();
@@ -233,6 +234,11 @@ pub(super) fn settle(
             }
         }
     };
+    for &p in held {
+        if let (Some(&q), Some(there)) = (m.points.get(&p), at(&g, p)) {
+            m.system.constrain(cad::Constraint::Fix(q, there));
+        }
+    }
     // Rows that read only places no solve can move are the part's (a held reference's own
     // figures, which a stale reading can leave inconsistent): no step can change them.
     let system = m.system.clone();
