@@ -34,6 +34,16 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   Arc 1, Arc 2."). A designer who wants a dimension of a piece that went on its neighbour
   puts it there again. Trim joins nothing it did not cut: three lines that merely start at
   one place stay three free lines when one is trimmed away (finding 4; main welds them).
+  A new end is tied once, to one curve: where several curves pass through the place it was
+  cut, to the one drawn first, and the receipt says so ("Its new end where Line 2 and Line 3
+  and Line 4 meet is held on Line 2 only"); the others keep the freedoms they had (review Y,
+  finding 2: three crossing lines were made concurrent). A relation the cut did not make is
+  written back field for field, whatever else the Trim does: a Tangent at a point the person
+  made at the joint of a line and an arc stays one when an unrelated line is trimmed
+  (review Y, finding 1: it was saved as a plain Tangent). A relation the cut writes again,
+  such as a T's Point on once the line under it is cut, keeps its id and is not listed as
+  removed (finding 6). A one-step drag of a Tangent's own point at two circles goes wherever
+  the figure can follow (finding 3: the drag solver's first move could stop short).
   The lever, a slot and a belt round two unequal circles keep all four tangents through a
   change of size and distance, with their areas as worked by hand.
 - A cut at a touch is saved as a Tangent at a point, file version 45 (43 was this branch's own
@@ -71,6 +81,15 @@ still true** (trim2, from by-hand session 9's first finding; rounds after review
   (finding 11).
 - **A long receipt is cut off at the right edge of the status line** at the usual window
   width; the whole text is in the window's accessibility tree (finding 13).
+- **Replace Reference names a dimension, not the Tangent, when a Tangent at a point stops
+  it** (review Y, finding 5): the refusal is right, but it reads "while holding Diameter 1 =
+  6 mm"; the words are main's, which lists the dimensions only.
+- **A one-step drag at a plain Tangent of two circles held by two Point on can stop short**
+  where the figure could follow (main's too; the window's drag comes in small steps and
+  goes). The Tangent at a point retries in smaller steps; the plain Tangent does not yet.
+- **Files saved by trim2 while it was developed apart** (file version 43, before main took
+  44) are refused: "This version of Solid does not read file version 43" (review Y,
+  finding 4). No released build wrote them.
 
 ## v0.34.1: repairs only (2026-12-03; in work, not tagged)
 
