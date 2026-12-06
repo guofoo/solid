@@ -292,3 +292,5 @@ fn check_corner(body: Result<Arc<Mesh>, String>, radius: f64, stock: f64, distan
 mod compatibility;
 #[path = "lever_fillet/widths.rs"]
 mod widths;
+#[path = "lever_fillet/words.rs"]
+mod words;
