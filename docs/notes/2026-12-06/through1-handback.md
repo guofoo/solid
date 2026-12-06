@@ -78,3 +78,41 @@ This is listed in the changelog as a known problem.
   the suite); the model's whole crate, which the engineer did not run.
 - The engineer's process was noted as still having background work when it handed back;
   the branch head is `5cae727f` and the review is of that commit.
+
+## Second hand-back, at `f272e0cd` (received 05:54), after review AC and the red test
+
+through1 after review AC: Can this be merged: Yes
+
+**Commits on `through1`:**
+- 45c353c3: this round's work.
+- f272e0cd: merge of `main` at 4d3d2aeb. No CHANGELOG conflict.
+- Unchanged: c72dd0ed, 5cae727f. No change to `extrusion_end.rs` or anything under `vendor/`.
+
+**Fixtures:** moved to `crates/model/tests/through_ends/`, and `volumes.txt` is main's again. Other folder walkers: `worker_snapshots` walks all of `crates/model/tests` (2 passed); `named_files` and `src/tests.rs` walk only folders they are given.
+
+**Listed cells:**
+- 168 approximate bodies: volume within the body's own stated bound; triangles inside the part's box, in f32 as drawn.
+- 48 Up to Next refusals: held to "The exact build could not verify the Up to Next cut."
+- Both counts are asserted.
+
+**Pocket part: put back.** A pocket beside the cut failed 6 cells with the repair in. All are size 0.5, Up to Next, from +y and −y, every outline. Part 1×0.5×0.75; pocket 0.45×0.675×0.1 from 0.01 past the middle. Words: "Up to Next would change the side of Extrude 1 along Line 4 beyond the first wall. Choose Blind or Up to Face." All its other cells passed. That version is kept at `/private/tmp/claude-501/s/283008210176/scratchpad/triage10/probes/through_ends.pocket-beside.rs`.
+
+**Changelog:**
+- The reach as it is: 0.01 mm up to 500 mm, 0.1 mm up to 50000, 1 mm up to 5000000.
+- 168 approximate within their bounds, 48 refused in words.
+- The pocketed part never meets the fault.
+
+**Runs:**
+- Table, repair in: 2871 cells, 0 failing, 168 and 48.
+- Table, repair out: 710 failing, 180 approximate, 53 refused; the designer's test fails too.
+- `opens_as_main`: 3 passed.
+- Whole model crate: run before the merge, because it was already running when your message came. 795 passed, 1 failed, 4 ignored. The one failure was `every_tracked_part_round_trips` on main's four damaged notes files. After the merge it passes alone (6 passed).
+- `volumes.sh`: 39 bodies, all as recorded. It is 39, not 41, because my two lines left with the fixtures.
+
+**Not run:** the engine and app suites (nothing they build changed), the demos, and the whole crate again after the merge.
+
+**The architect:** the volumes table is 39 lines again (the two parts are held by the
+table's own tests instead of by the gate's list: accepted). The six cells of the pocket
+beside the cut (0.5 mm part, Up to Next, refused with words about a side "beyond the
+first wall") are a refusal in words on a part half a millimetre across: listed for the
+next batch with the kept test. To reviewer AC for the delta at 05:54.
