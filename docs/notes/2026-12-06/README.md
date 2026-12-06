@@ -520,3 +520,38 @@ are clean.
 - Done and idle: `sketch9`'s first engineer (`a6154529684dc7a35`), reviewer AF
   (`a5d80eb556306b0e9`, `.worktrees/v017`; it reads `sketch9b`'s delta when it comes),
   `exact2a`'s engineer (`aab6fa6ab45807002`). Decisions run to N-144.
+
+## State at 13:36: `exact2a` clean at its head, red on the trial merge by one fixture; N-145, N-146
+
+- **`exact2a`**: review Z's third read (`review-z3-exact2a.md`): the head `3fbb9351` is
+  clean. The tree trial-merged with today's `main` fails `every_tracked_part_round_trips`
+  on `step2`'s fixture `crates/model/tests/step_seams/lever-firstround.solid` (saved by a
+  build without the settle; its save moves 14 numbers by at most 7.50e-11 mm). Back to
+  its engineer at 13:36: merge `main`, hold that file like the 12 moving cells, the
+  model's, engine's and app's whole crates, volumes and the 30 sketch demos on the
+  merged head. I read the delta (a merge and one entry) myself; then it merges.
+- **`sketch9b`**: its engineer made the case against N-144's second rule before building
+  (a line leaving a held arc tangent has a redundant direction though its far end is
+  free). **Decision N-145**: untried only where the segment brings nothing but its
+  join, its length and its direction. In work since 13:01.
+- **`refgone`**: its engineer measured the stored clicks before fixing a tolerance: 393
+  of 717 are stale (the part was resized after the pick). **Decision N-146**: N-143's
+  click rule is withdrawn; case 1's Fillet 1 stays "has split" (one row, true, one
+  re-pick); `redraw1` (a redrawn curve keeps its name) is listed in the roadmap as
+  waiting for its design. N-142's points 1 and 3 go on.
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| `refgone`, round 2 (N-142 points 1 and 3, N-146) | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `step3`, round 3 (N-141) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+| `status1` (N-137, N-139; since 11:33) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `sketch9b` (N-144, N-145; since 13:01) | engineer `af9029c57537ab25d` | `.worktrees/tester`, branch `sketch9` |
+| `exact2a`, the merge of `main` and its runs | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `exact2a` |
+
+- Idle: reviewers Z (`ac89de48a37c80db8`, `.worktrees/reviewB`) and AF
+  (`a5d80eb556306b0e9`, `.worktrees/v017`); AF reads `sketch9b`'s delta. Decisions run
+  to N-146.
+- **For the integration (N-069):** once `exact2a` is in, a `.solid` fixture saved by a
+  build without the settle and added under a folder the model's corpus tests read fails
+  the bytes check. `step3`, `refgone` and `status1` each add fixtures.
