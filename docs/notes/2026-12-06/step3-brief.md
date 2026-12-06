@@ -106,14 +106,19 @@ Never cut a run's output with `head`: write it whole to a log and grep the log.
 
 ## Where
 
-- Worktree: @WORKTREE@ , on a new branch `step3` cut from the tag `v0.34.1` (it is made
-  and checked out for you if `git branch --show-current` says `step3`).
-- Scratch: /private/tmp/claude-501/s/283008210176/scratchpad/step3 (make it).
-- The branch `step2` (not merged; another engineer's) changes the kernel's handling of a
-  seam when a STEP file is read (`vendor/csg_brep`, the reader's trims) and the export's
-  words. You do not touch the reader or the export's words. It merges before you: `git
-  merge main` when the architect says, and a conflict under `vendor/` is described to
-  the architect, not resolved by guess.
+- Worktree: /Users/edwardtan/git/solid-new/.worktrees/v019 , on the new branch `step3`
+  cut from `main` at `5309ecaf` (it is made and checked out for you: `git branch
+  --show-current` says `step3`). Its `target/` holds a release build of that tree.
+- Scratch: /private/tmp/claude-501/s/283008210176/scratchpad/step3 (it exists).
+- `main` already holds `step2` (merged at `5309ecaf`): the kernel's handling of a seam
+  when a STEP file is read (`vendor/csg_brep/src/topology/edgeuse/p3.rs`, the facade's
+  `kernel_seam_trims.rs`) and the export's words. You do not touch the reader, the seam's
+  trims or the export's words. With `step2` the export of the link now says "Left out
+  Part 1: it would not read back from STEP (...). Nothing of it was written": the
+  refusal is the same, the words are newer than the reviews quoted above.
+- A frozen build of `main` at that commit, if you want the fault before your change
+  without rebuilding: /private/tmp/claude-501/s/283008210176/scratchpad/main-bin-5309ecaf
+  (`solid`, `solid-remote`).
 
 ## Rules that are not negotiable
 
