@@ -889,3 +889,14 @@ Codex reviewer, the tenth by-hand session, the tag and the eighth grade.
   `trim2` and `step2`.
 - Places at 20:08, five of five, all Claude: reviewer R (`holes6`); `exact2`'s second
   round; reviewer Y (`trim2`); `delete4`'s merge of `holes6`; `step2`.
+- **20:21, the refusals counted** (`exact2`'s engineer, the same audit on a build of
+  `main` and on the branch, over `fully-fixed-edits.tsv`): of 162 "the constraints
+  cannot all hold" refusals every named list is a conflict on its own, and **157
+  are not minimal on `main` and 157 on the branch** (the channel's 12+ and 12- rows
+  trade places). So review Z's finding 2 does not hold `exact2` by itself, and the
+  fault is `main`'s and wide: 97 of 100 such refusals name a relation that could be
+  left out. The round's order changed: A, C, D, E and the runs give one head; the
+  deletion filter goes on top in commits of its own (the named set depends only on
+  the document, the edited relation is named first, the added solves are counted),
+  to be reviewed, held or split off by itself. Rulings A and C are done
+  (`6a29c233`, `fef27c18`).
