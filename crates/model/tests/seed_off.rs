@@ -468,8 +468,11 @@ fn run(chains: &[Chain]) -> Vec<String> {
     let mut wrong = Vec::new();
     for (i, cell) in cells.iter_mut().enumerate() {
         let name = cell.name();
-        let mesh = built[&(2 * i as u64)].as_ref().unwrap_or_else(|e| panic!("{name}: failed: {e}"));
-        assert!(mesh.exact, "{name}: not exact: {:?}", mesh.approximation_reason());
+        let mesh = match &built[&(2 * i as u64)] {
+            Ok(mesh) if mesh.exact => mesh,
+            Ok(mesh) => { wrong.push(format!("{name}: not exact: {:?}", mesh.approximation_reason())); continue; }
+            Err(e) => { wrong.push(format!("{name}: failed: {e}")); continue; }
+        };
         if (mesh.volume - cell.hand()).abs() > 1e-3 {
             wrong.push(format!("{name}: {:.3} for {:.3}", mesh.volume, cell.hand()));
             continue;
@@ -480,7 +483,9 @@ fn run(chains: &[Chain]) -> Vec<String> {
             let counted: Vec<_> = mesh.hole_counts.iter().filter(|c| c.owner == row).collect();
             let left = mesh.left_out.iter().filter(|c| c.owner == row).count();
             if place >= first {
-                assert!(counted.is_empty() && left == 0, "{name}: row {place} is counted: {counted:?}, {left} left out");
+                if !counted.is_empty() || left > 0 {
+                    wrong.push(format!("{name}: right volume, but row {place} is counted: {counted:?}, {left} left out"));
+                }
                 assert!(cell.doc.item(row).unwrap().suppressed || cell.doc.repeats_nothing(row), "{name}: row {place} says it repeats");
             } else {
                 assert!(!cell.doc.repeats_nothing(row), "{name}: row {place} says it repeats nothing");
@@ -511,8 +516,8 @@ fn table(route: Route) {
     for seed in SEEDS.into_iter().filter(|&s| s != Seed::HoleFace) { all.extend(chains(seed, Under::Hole, route)); }
     let wrong = run(&all);
     let cells: usize = all.iter().map(|c| switches(c.rows.len()).len()).sum();
-    println!("seedoff {route:?}: {cells} cells, {} build a wrong part", wrong.len());
-    assert!(wrong.is_empty(), "{route:?}: {} of {cells} cells build a wrong part:\n{}", wrong.len(), wrong.join("\n"));
+    println!("seedoff {route:?}: {cells} cells, {} wrong", wrong.len());
+    assert!(wrong.is_empty(), "{route:?}: {} of {cells} cells build a wrong part or count a row that made nothing:\n{}", wrong.len(), wrong.join("\n"));
 }
 
 #[test] fn mirror_on_a_principal_plane() { table(Route::MirrorPlane) }
@@ -561,5 +566,45 @@ fn the_reviewers_enclosure_with_hole_1_off_is_the_enclosure_without_it() {
         let mut counts = counts; counts.sort();
         assert_eq!(counts, want, "off {off:?}");
         assert_eq!(docs[i].repeats_nothing(second), off.contains(&hole) || off.contains(&first), "off {off:?}");
+    }
+}
+
+/// The other ways a seed hands on nothing, found in the code (`build_history`): it fails with a
+/// reason (a Rib open on its side), or it is a Hole that meets no material (moved over the
+/// window, "The hole axis no longer meets the body"). Each passes its stock on, and every repeat
+/// above it fails with "... failed, so there is no feature to repeat" and passes its stock on:
+/// the part is the plate with what lies under the seed. `main` does the same (run with the
+/// repair out). Ruled out: rolled back, because rolling back at a row rolls back every row above
+/// it, so no repeat stands above a seed that is rolled back (asserted here too).
+#[test]
+fn a_seed_that_fails_or_meets_no_material_hands_on_nothing_through_every_route() {
+    for route in ROUTES {
+        for how in ["a Rib open on its side", "a Hole over the window"] {
+            let mut doc = Document::new();
+            let body = plate(&mut doc, route.round_end());
+            let stock = if route.round_end() { 400. * 10. * 240. + 12.5 * PI * 240. } else { PLATE } + Under::Hole.volume();
+            let body = under(&mut doc, body, Under::Hole);
+            let first = seed(&mut doc, body, if how.contains("Rib") { Seed::Rib } else { Seed::HoleFace }, route.seed_at());
+            let mut rows = vec![first];
+            for level in 1..=2 { let id = repeat(&mut doc, *rows.last().unwrap(), route, level); rows.push(id); }
+            if how.contains("Rib") {
+                assert!(doc.set_rib(first, 2., true));
+            } else {
+                let over = if route.round_end() { [210., 10., 0.] } else { [0., 10., 0.] };
+                assert!(doc.set_hole_pick(first, FacePick { point: over, normal: [0., 1., 0.] }));
+            }
+            let id = root(&doc);
+            let name = format!("{how} under {route:?}");
+            let history = doc.build_history(id, &mut MeshEngine::new(), &|| false).unwrap();
+            for (place, row) in rows.iter().enumerate() {
+                assert!(history.omitted.contains(row), "{name}: row {place} is not passed over");
+                let reason = history.rows[row].reason().unwrap_or_else(|| panic!("{name}: row {place} has no reason"));
+                if place > 0 { assert!(reason.ends_with("failed, so there is no feature to repeat"), "{name}: row {place}: {reason}"); }
+            }
+            let part = history.rows[&id].mesh.as_ref().unwrap_or_else(|| panic!("{name}: no part"));
+            assert!(part.exact && (part.volume - stock).abs() < 1e-3, "{name}: {} for {stock}", part.volume);
+            let rolled = doc.rolled_back_rows(first);
+            assert!(rows.iter().all(|r| rolled.contains(r)), "{name}: a repeat stands above the bar");
+        }
     }
 }
