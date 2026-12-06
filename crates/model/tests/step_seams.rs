@@ -82,15 +82,29 @@ const PLACES: [(&str, [f64; 3], [f64; 3]); 4] = [
     ("turned 13, 27, -38 degrees", [41., -7., 13.], [13., 27., -38.]),
 ];
 
-/// Cells still refused with the repair in, each with why (step2's hand-back lists them): noise
-/// of 1e-7 mm on every coordinate, a hundred times the reader's working edge tolerance (1e-9
-/// mm), puts a circle so far off its cylinder that the kernel's drop finds no curve at all and
-/// its fallback trim runs the circle from the seam to itself. Not the seam fault repaired here;
-/// the table holds that they stay exactly these, so a change either way is seen.
-const STILL_REFUSED: [&str; 3] = [
-    "plane face with three holes | at 80 mm | 1e-7",
-    "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7",
-    "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7",
+/// Cells still refused with the repair in, each with the reader's words as they are. Each is
+/// a refusal in words, not a body read wrong, and each has noise of 1e-7 mm on every
+/// coordinate, a hundred times the reader's working edge tolerance (1e-9 mm). The words are of
+/// two kinds: the plane with three holes reads back with another area; the lever loses
+/// boundary edges in tessellation. Why the kernel builds these bodies so has not been shown
+/// (review AE, finding 2). The table holds them to exactly these cells and words, so that a
+/// cell that starts to be read, or to be refused with other words, fails.
+const STILL_REFUSED: [(&str, &str); 3] = [
+    (
+        "plane face with three holes | at 80 mm | 1e-7",
+        "refused: Solid 1 'plane face with three holes' was left out: the file has 4183.274306508 mm² \
+         of surface but the built solid measures 4195.840674089 mm²",
+    ),
+    (
+        "the first-round lever without Fillet 1 (the diagnosis) | at 80 mm | 1e-7",
+        "refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: \
+         tessellating face 4: 127 of 382 boundary edges did not survive triangulation",
+    ),
+    (
+        "the first-round lever without Fillet 1 (the diagnosis) | at 1000 mm | 1e-7",
+        "refused: Solid 1 'the first-round lever without Fillet 1 (the diagnosis)' was left out: \
+         tessellating face 8: 3 of 255 boundary edges did not survive triangulation",
+    ),
 ];
 
 const NOISE: [(&str, f64); 4] = [("as written", 0.), ("1e-11", 1e-11), ("1e-9", 1e-9), ("1e-7", 1e-7)];
@@ -200,7 +214,7 @@ fn every_face_that_bounds_a_hole_or_a_ring_reads_back_wherever_it_sits_and_whate
     }
     println!("not made by the modeller: {not_made:?}");
     println!("{} of {cells} cells failed", failed.len());
-    let named: Vec<&str> = failed.iter().map(|(cell, _)| cell.as_str()).collect();
+    let named: Vec<(&str, &str)> = failed.iter().map(|(cell, e)| (cell.as_str(), e.as_str())).collect();
     let words: Vec<String> = failed.iter().map(|(cell, e)| format!("{cell}: {e}")).collect();
     assert_eq!(named, STILL_REFUSED, "{} of {cells} cells failed:\n{}", failed.len(), words.join("\n"));
     assert!(cells >= 8 * PLACES.len() * NOISE.len(), "{cells} cells; not made: {not_made:?}");
