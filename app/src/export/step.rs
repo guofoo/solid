@@ -8,8 +8,28 @@ pub(super) enum StepRoot {
     Unavailable(StepOmission),
     Partial {
         omitted: HashSet<ItemId>,
-        features: Vec<String>,
+        /// Each failed feature left out, with its own reason.
+        features: Vec<(String, String)>,
     },
+}
+
+/// The failed features of a part in tree order, each with the reason it failed.
+fn failed_features(doc: &Document, history: &HistoryBuild) -> Vec<(String, String)> {
+    history
+        .failed_items(doc)
+        .map(|item| {
+            let why = history.rows.get(&item.id).and_then(|row| row.failure.as_ref()).map_or_else(
+                || "it failed".to_owned(),
+                |error| error.feature_detail(&item.name).unwrap_or(&error.message).to_owned(),
+            );
+            (item.name.clone(), why)
+        })
+        .collect()
+}
+
+/// "Fillet 1 (failed: why)", each feature a file leaves out with its reason.
+fn without(features: &[(String, String)]) -> Vec<String> {
+    features.iter().map(|(name, why)| format!("{name} (failed: {why})")).collect()
 }
 
 impl StepRoot {
@@ -18,13 +38,13 @@ impl StepRoot {
             return None;
         }
         let mesh = history.rows.get(&root)?.mesh.as_ref()?;
-        let features: Vec<_> = history.failed_items(doc).map(|i| i.name.clone()).collect();
+        let features = failed_features(doc, history);
         if !mesh.exact {
             let reason = mesh
                 .approximation_reason()
                 .unwrap_or("only approximate geometry is available");
             return Some(Self::Unavailable(StepOmission::Approximate(format!(
-                "{reason}, without {} (failed)", features.join(", ")
+                "{reason}, without {}", without(&features).join("; ")
             ))));
         }
         Some(Self::Partial {
@@ -80,7 +100,16 @@ pub(super) fn encode_step(
     roots: &HashMap<ItemId, StepRoot>,
     document: Option<&std::path::Path>,
 ) -> Result<EncodedExport, String> {
-    let mut file = solid_engine::StepFile::default();
+    encode_step_into(solid_engine::StepFile::default(), doc, roots, document)
+}
+
+/// [`encode_step`] into `file`: a test gives it a writer made wrong on purpose.
+pub(super) fn encode_step_into(
+    mut file: solid_engine::StepFile,
+    doc: &Document,
+    roots: &HashMap<ItemId, StepRoot>,
+    document: Option<&std::path::Path>,
+) -> Result<EncodedExport, String> {
     let mut fallback = Vec::new();
     let mut omitted = Vec::new();
     let mut names = Vec::new();
@@ -168,8 +197,27 @@ fn add_root(
     match plan {
         StepRoot::Unavailable(reason) => Err(StepError::Omitted(reason.clone())),
         StepRoot::Partial { omitted, features } => {
-            let measures = add(doc.history_recipe(root.id, true, omitted))?;
-            absent.extend(features.iter().cloned());
+            // Both are said, each with its own reason: the features that failed, and why the
+            // part without them could not be written either (step2).
+            let measures = add(doc.history_recipe(root.id, true, omitted)).map_err(|error| match error {
+                StepError::Omitted(why) => {
+                    let alone = matches!(&features[..], [(feature, _)] if *feature == root.name);
+                    let failed: Vec<String> = features
+                        .iter()
+                        .map(|(feature, reason)| {
+                            let reason = reason.trim_end_matches('.');
+                            if alone { reason.to_owned() } else { format!("{feature} failed: {reason}") }
+                        })
+                        .collect();
+                    let them = if alone { "it".to_owned() } else { features.iter().map(|(f, _)| f.as_str()).collect::<Vec<_>>().join(", ") };
+                    StepError::Omitted(StepOmission::Failed(BuildError::about_feature(
+                        &root.name,
+                        format!("{}. The part without {them} could not be written either: {why}", failed.join("; ")),
+                    )))
+                }
+                other => other,
+            })?;
+            absent.extend(without(features));
             Ok(measures)
         }
     }
@@ -385,7 +433,7 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
         assert_eq!(written.bodies, 1);
         assert!(written
             .success(Path::new("part.step"))
-            .contains("without Hole 1 (failed)"));
+            .contains("without Hole 1 (failed: The hole axis no longer meets the body.)"));
         assert_eq!(records(&written), records(&explicit));
     }
     let item = state.doc.item(root).unwrap();
@@ -432,7 +480,95 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
     let window = state.prepare_step().unwrap().recv().unwrap().unwrap().err().unwrap();
     assert_eq!(cli, window);
     assert!(
-        cli.contains("Shell 1: approximate:") && cli.contains("without Mirror 1 (failed)"),
+        cli.contains("Shell 1: approximate:") && cli.contains("without Mirror 1 (failed: makes nothing:"),
         "{cli}"
     );
+}
+
+/// step2, piece 5: the ways a part can be left out of a STEP file or cut short in it, each alone
+/// and beside a part that writes, through the command line's own path (`--export-step`): the
+/// words, the exit status and the solids in the file. A failed feature is named with its own
+/// reason, and a part that is not written says why, after the reason of the feature it lost.
+#[cfg(test)]
+pub(super) mod left_out {
+    use solid_engine::{FacePick, Outline, Plane, Plane3, Segment, StepFile};
+    use solid_model::{Document, ShapeKind};
+
+    /// The ways (rows): a failed last feature; a failed feature in the middle; an approximate
+    /// body; a body that reads back as another, from a writer made wrong on purpose; a failed
+    /// last feature whose part without it reads back as another.
+    pub const WAYS: [&str; 5] = [
+        "a failed last feature",
+        "a failed feature in the middle",
+        "an approximate body",
+        "a body that does not read back",
+        "a failed last feature, and the part without it does not read back",
+    ];
+
+    /// Every point of a body's records moved out by 1%: a closed solid 3% larger, which the
+    /// reader takes. A sphere's records are left alone, so the second part still writes.
+    fn grown(rows: &mut [String]) {
+        if rows.iter().any(|row| row.contains("SPHERICAL_SURFACE(")) {
+            return;
+        }
+        for row in rows.iter_mut() {
+            let Some(rest) = row.strip_prefix("CARTESIAN_POINT('',(") else { continue };
+            let moved: Vec<String> = rest.trim_end_matches("))").split(',').map(|n| format!("{:.12}", n.parse::<f64>().unwrap() * 1.01)).collect();
+            *row = format!("CARTESIAN_POINT('',({}))", moved.join(","));
+        }
+    }
+
+    fn failed_hole(doc: &mut Document) -> solid_model::ItemId {
+        let stock = doc.add(ShapeKind::Box);
+        doc.set_position(stock, [0.; 3]);
+        doc.hole(stock, 4., None, FacePick { point: [70., 10., 0.], normal: [0., 1., 0.] }).unwrap()
+    }
+
+    /// The document of a way, and whether its writer is the wrong one.
+    pub fn way(name: &str) -> (Document, bool) {
+        let mut doc = Document::new();
+        match name {
+            "a failed last feature" | "a failed last feature, and the part without it does not read back" => {
+                failed_hole(&mut doc);
+            }
+            "a failed feature in the middle" => {
+                let hole = failed_hole(&mut doc);
+                doc.fillet(hole, 1., vec![[20., 0., 15.]]).unwrap();
+            }
+            "an approximate body" => {
+                // two chambers joined by a 2 mm neck, shelled: built only approximately
+                let outline = [[20., 0.], [20., 9.], [30., 9.], [30., 0.], [50., 0.], [50., 20.], [30., 20.], [30., 11.], [20., 11.], [20., 20.], [0., 20.]];
+                let sketch = doc.add_sketch(Plane::Xy);
+                doc.sketch_add(sketch, Outline::Path { start: [0., 0.], segments: outline.into_iter().map(|to| Segment::Line { to }).collect() }).unwrap();
+                let stock = doc.extrude(sketch, 10.).unwrap();
+                let entry = |x, y| FacePick { point: [x, y, 10.], normal: [0., 0., 1.] };
+                let seed = doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
+                let mirror = doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
+                doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
+            }
+            _ => {
+                let block = doc.add(ShapeKind::Box);
+                doc.set_position(block, [0.; 3]);
+            }
+        }
+        (doc, name.contains("does not read back"))
+    }
+
+    pub fn writer(wrong: bool) -> StepFile {
+        if wrong { StepFile::deliberately_wrong(grown) } else { StepFile::default() }
+    }
+
+    /// The second part, which writes: a ball well clear of the first.
+    pub fn beside(doc: &mut Document) {
+        let ball = doc.add(ShapeKind::Sphere);
+        doc.set_position(ball, [200., 0., 0.]);
+    }
+
+    /// The solids a STEP file names.
+    pub fn solids(text: &str) -> Vec<String> {
+        text.lines()
+            .filter_map(|l| l.split_once("=MANIFOLD_SOLID_BREP('").or_else(|| l.split_once("=BREP_WITH_VOIDS('")))
+            .map(|(_, rest)| rest.split('\'').next().unwrap().to_owned())
+            .collect()
+    }
 }

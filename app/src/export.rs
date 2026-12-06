@@ -5,7 +5,6 @@ mod step;
 mod revision_tests;
 
 use super::State;
-use step::encode_step;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use solid_engine::{Engine, Mesh, MeshEngine};
 use solid_model::{CheckedOutput, Document, Item, WriteMode};
@@ -117,7 +116,8 @@ impl EncodedExport {
     pub(super) fn success(&self, path: &Path) -> String {
         if self.format == Format::Stl { return format!("Exported {} to {}", self.source_description(), path.display()); }
         let mut message = format!("Exported {} to {}", self.body_count(), path.display());
-        if !self.omitted.is_empty() { message.push_str(&format!(", without {} (failed)", self.omitted.join(", "))); }
+        // a STEP export names each feature it leaves out with its reason: "Fillet 1 (failed: why)"
+        if !self.omitted.is_empty() { message.push_str(&format!(", without {}", self.omitted.join("; "))); }
         if !self.fallback.is_empty() { message.push_str(&format!(". Left out {}",self.fallback.join("; "))); }
         message
     }
@@ -312,31 +312,80 @@ pub(super) fn command_line() -> Option<i32> {
         std::thread::Builder::new().stack_size(32 * 1024 * 1024)
             .spawn(move || match format {
                 Format::Stl => export_file((output,document)),
-                Format::Step => {
-                    let checked = checked_output(&output, Some(&document), format, WriteMode::Replace)?;
-                    let encoded = encode_step(&crate::import::cli_document(&document)?, &Default::default(), Some(&document))?;
-                    encoded.publish(&checked)?;
-                    Ok(encoded.success(&output))
-                }
+                Format::Step => export_step(&output, &document, solid_engine::StepFile::default()),
             }).map_err(|e| e.to_string())?
             .join().map_err(|_| format!("{} export stopped before it finished", format.label()))?
     });
-    Some(match result {
-        Ok(message) => {
-            println!("{message}");
-            0
-        }
-        Err(error) => {
-            eprintln!("{}", error.replace(['\r', '\n'], " "));
-            1
-        }
-    })
+    match &result {
+        Ok(message) => println!("{message}"),
+        Err(error) => eprintln!("{}", error.replace(['\r', '\n'], " ")),
+    }
+    Some(exit_status(&result))
+}
+
+/// `--export-step`: the document's parts into `output`, written by `file`'s writer.
+fn export_step(output: &Path, document: &Path, file: solid_engine::StepFile) -> Result<String, String> {
+    let checked = checked_output(output, Some(document), Format::Step, WriteMode::Replace)?;
+    let encoded = step::encode_step_into(file, &crate::import::cli_document(document)?, &Default::default(), Some(document))?;
+    encoded.publish(&checked)?;
+    Ok(encoded.success(output))
+}
+
+/// The command line's exit status for an export's outcome.
+fn exit_status(result: &Result<String, String>) -> i32 {
+    if result.is_ok() { 0 } else { 1 }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use solid_model::{CombineMode, Shape, ShapeKind};
+
+    /// step2, piece 5: each way a part is left out or cut short (`step::left_out::WAYS`) x one
+    /// part and two, through `--export-step`'s own path: the words, the exit status, the file.
+    #[test]
+    fn a_step_export_names_what_it_left_out_and_why_one_part_or_two() {
+        use step::left_out::{beside, solids, way, writer, WAYS};
+        let place = crate::tests::temp_place::TempPlace::new("step-left-out");
+        std::fs::create_dir_all(&place).unwrap();
+        let mut seen = Vec::new();
+        for (row, name) in WAYS.iter().enumerate() {
+            for parts in [1, 2] {
+                let (mut doc, wrong) = way(name);
+                if parts == 2 {
+                    beside(&mut doc);
+                }
+                let document = place.join(format!("way{row}-{parts}.solid"));
+                doc.save(&document).unwrap();
+                let output = place.join(format!("way{row}-{parts}.step"));
+                let result = export_step(&output, &document, writer(wrong));
+                let words = match &result { Ok(w) | Err(w) => w.replace(&place.display().to_string(), "<place>") };
+                let file = std::fs::read_to_string(&output).ok().map(|t| solids(&t));
+                println!("{name} | {parts} | {} | {words} | {file:?}", exit_status(&result));
+                seen.push((name.to_string(), parts, exit_status(&result), words, file));
+            }
+        }
+        // What each cell is held to: the exit status, the words, the solids in the file.
+        const HOLE: &str = "Hole 1 (failed: The hole axis no longer meets the body.)";
+        const SHELL: &str = "Shell 1: approximate: the exact kernel could not offset the shell walls inward by 2 mm, without Mirror 1 (failed: makes nothing: its copy, Hole copy 2, lands off the part and removes nothing: check the pattern's spacing, count or plane)";
+        const GROWN: &str = "it read back from STEP as another body (24727.224000 mm³ where the body measures 24000.000000 mm³). Nothing of it was written";
+        for (row, (name, parts, status, words, file)) in seen.iter().enumerate() {
+            let stem = format!("way{}-{parts}", row / 2);
+            let to = format!("<place>/{stem}.step");
+            let solids = |n: usize| Some(vec![stem.clone(); n]);
+            let left_out = |why: String| match parts {
+                1 => (1, format!("No exact bodies to export. Left out {why}"), None),
+                _ => (0, format!("Exported 1 body to {to}. Left out {why}"), solids(1)),
+            };
+            let expected = match row / 2 {
+                0 | 1 => (0, format!("Exported {} to {to}, without {HOLE}", if *parts == 1 { "1 body" } else { "2 bodies" }), solids(*parts)),
+                2 => left_out(SHELL.to_owned()),
+                3 => left_out(format!("Box 1: {GROWN}")),
+                _ => left_out(format!("Hole 1: The hole axis no longer meets the body. The part without it could not be written either: {GROWN}")),
+            };
+            assert_eq!((*status, words.clone(), file.clone()), expected, "{name}, {parts} part(s)");
+        }
+    }
 
     #[test]
     fn export_preserves_source_aliases_and_other_solid_documents() {
