@@ -804,3 +804,22 @@ tree) count for `6a63bd06`.
   switches, then `a6ef9e53`); the engineers of `status1` (runs on `a6ef9e53`),
   `refgone` (its chain, then the runs on `6a63bd06`) and `close1` (N-177).
   **Waiting for a place:** the engineer of `smalls1` (N-178). Decisions run to N-178.
+
+## State at 12:52 by the clock: the 14:00 check cannot start at 14:00 (decision N-179)
+
+- `refgone`'s old chain ended at 12:48 at the app's crate (1029 passed, 1 failed: the
+  one test built with rule-out C in the tree); it ran no volumes and no demos. The
+  engineer then started the runs on the clean `6a63bd06` **as a detached script
+  again** (its words: "My slip"), in the order model, app, volumes, build, demos. By
+  that script's own log the last model crate took 114 minutes and the app's 34: it
+  ends at about 16:00.
+- **Decision N-179**: a release check runs alone, the chain cannot be stopped, so the
+  check starts at 14:00 or at the chain's end, whichever is later, and v0.34.2 is
+  `main` as it stands then. No branch is waited for. The workers go on until then.
+  A run of more than a minute is a task its owner can stop: into every brief.
+- v0.34.2 as `main` holds it now: sketch9, sketch9d, exact2a, step2, step3,
+  refreshflake2, solver1, sketch10. Out: `status1` (its runs and review AI's read of
+  `a6ef9e53`), `refgone` (review AG's fifth read, the chain), `close1` (fifth round
+  since 12:43), `smalls1` (N-178, waiting for a place and for `status1`).
+- **Asked of the owner, not blocking:** whether a detached test script that starts no
+  app may be ended by killing its process group.
