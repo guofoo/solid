@@ -457,9 +457,10 @@ fn oracle(receipt: &str, status: &str, tree: &[Part]) -> Vec<String> {
                 }
             }
         }
+        // Nothing of the part is shown only when its last row (the body the part shows) did not build.
         if !whole(health, &format!("Nothing of {} is shown", part.name)).is_empty()
-            && part.rows.iter().any(|r| r.depth == 1 && r.shown == Shown::Plain && !r.name.starts_with("Sketch")) {
-            faults.push(format!("nothing of {} is said to be shown, and a row of it built: {status}", part.name));
+            && part.rows.iter().rev().find(|r| r.depth == 1).is_some_and(|r| r.shown == Shown::Plain) {
+            faults.push(format!("nothing of {} is said to be shown, and its last row built: {status}", part.name));
         }
         for row in &part.rows {
             for at in whole(health, &format!("Showing {}", row.name)) {
