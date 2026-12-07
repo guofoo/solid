@@ -856,3 +856,31 @@ are clean.
 - **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
   (Z); reviewer AG's delta of `refgone`. Idle with context: engineer `sketch9c`
   (`aecaea091ffab9bcf`). Decisions run to N-156.
+
+## State at 20:22: `sketch9d` is in `main`; a by-hand session on sketching started; five places
+
+- **`sketch9d` merged** (`0a7ac851`): reviewer AF's seventh read Clean at `d81ef4f2`
+  (`review-af-sketch9-7.md`); the two tests it asked for (the leave at a second zoom and
+  in a turned view; step 10 of `demos/v0.3.sh`, which holds the draw's hover) read by me
+  (`sketch9d-handback.md`). `main` now holds `exact2a`, `sketch9`, `sketch9d`.
+- **The twelfth by-hand session** (`by-hand-12-brief.md`): a designer draws on a frozen
+  build of `main` (`main-bin-9e8ca03a/` in the scratchpad, built in `.worktrees/gate`;
+  work folder `tester12/`): four profiles with typed sizes and clicks, hard changes, the
+  morning's parts opened on this build, the heavy sketch's close, the claims of the
+  sketching section. Started 20:22, about ninety minutes. Why now and not after the tag:
+  the sketch's drawing changed more today than in any version, it is merged, a place was
+  free, and nothing else ready could take it (`smalls1` touches the status and the
+  advice texts that `status1` and `refgone` are changing, so it waits for them).
+- **Running, five places:**
+
+| What | Who | Where |
+| --- | --- | --- |
+| By-hand 12, sketching (since 20:22) | tester `a093c4b09f5c8f566` | `tester12/` in the scratchpad; the frozen build |
+| `refgone`, N-151 built, F2 to F4, the runs | engineer `a22e52ff0dbc17ed4` | `.worktrees/fixhist`, branch `refgone` |
+| `solver1` (N-156) | engineer `aab6fa6ab45807002` | `.worktrees/v015`, branch `solver1` |
+| `status1`, its evidence on a head that holds `main` (since 17:20) | engineer `a349875a26b274747` | `.worktrees/v018`, branch `status1` |
+| `step3`, review AH's items, fault 8, the runs (since 18:08) | engineer `a16659858ed7c886b` | `.worktrees/v019`, branch `step3` |
+
+- **Waiting for a place:** review AI of `status1`; `redraw1`; a reviewer for `solver1`
+  (Z); reviewer AG's delta of `refgone`; `smalls1` (after `status1`). Idle with context:
+  engineer `sketch9c` (`aecaea091ffab9bcf`), reviewer AF. Decisions run to N-156.
