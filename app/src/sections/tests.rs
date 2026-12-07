@@ -586,3 +586,26 @@ fn section_commands_refuse_planes_in_either_slot_without_changing_selection() {
         assert_eq!(s.inputs().rows(), [a]);
     }
 }
+
+/// smalls1 item 10c: a centreline is said as a centreline, not as a path ("5 closed outlines
+/// and 1 path" for the designer's plate, whose one open chain was its centreline).
+#[test]
+fn finishing_a_sketch_says_a_centreline_as_a_centreline() {
+    for (path, centrelines, words) in [
+        (false, 1, "Sketch 1: 1 closed outline and 1 centreline. Extrude makes a body from it"),
+        (false, 2, "Sketch 1: 1 closed outline and 2 centrelines. Extrude makes a body from it"),
+        (true, 1, "Sketch 1: 1 closed outline, 1 path and 1 centreline. Extrude makes a body from it"),
+    ] {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.inputs().rows()[0];
+        s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+        if path { lines(&mut s, id, [9., 0.], &[[12., 0.]]); }
+        for i in 0..centrelines {
+            let y = 20. + 10. * f64::from(i);
+            s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
+                a: solid_model::SketchPoint::At([-20., y]), b: solid_model::SketchPoint::At([20., y]) }).unwrap();
+        }
+        assert_eq!(s.finish_sketch(), words);
+    }
+}

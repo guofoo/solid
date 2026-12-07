@@ -421,3 +421,19 @@ fn every_length_and_angle_field_shows_the_stored_number() {
     assert!(wrong.is_empty(), "{} of {cells} fields wrong:\n{}", wrong.len(), wrong.join("\n"));
     println!("{cells} fields, kinds {kinds:?}; refused by the shape: {refused:?}");
 }
+
+/// smalls1 item 10a: a picked outline's Corners field writes each corner as every length field
+/// does: the designer's clicked L read "60,0.000000000000000024000478382742..." for (60, 0).
+#[test]
+fn a_picked_paths_corners_are_written_as_lengths_are() {
+    use solid_engine::{Outline, Segment};
+    let item = solid_model::Item { kind: solid_model::Kind::Sketch(solid_model::Sketch::new(solid_engine::Plane::Xy)),
+        ..Document::from_json(include_str!("../../../crates/model/tests/seed_off/review_ab/C-on.solid")).unwrap().items()[0].clone() };
+    let path = Outline::Path { start: [0., 0.], segments: vec![
+        Segment::Line { to: [60., 2.4000478382742e-17] }, Segment::Line { to: [60., 8.5] },
+        Segment::Line { to: [20.00002, 35.999996605] }, Segment::Line { to: [0., 41.] }] };
+    let fields = crate::sketch_ui::params(&item, Some(&path));
+    assert_eq!(fields, [("Corners", "0,0; 60,0; 60,8.5; 20.00002,35.999997; 0,41".to_owned())]);
+    // What the field shows reads back as the corners it names.
+    assert!(crate::sketch_tools::parse_path(&fields[0].1).is_ok());
+}

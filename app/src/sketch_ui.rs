@@ -736,6 +736,20 @@ pub(super) fn body_params(state: &State, item: &solid_model::Item) -> Vec<(&'sta
     fields
 }
 
+/// A picked path's Corners field: each coordinate written as every length field writes it
+/// ([`crate::fields::field_number`]; smalls1 item 10a: "60,0.000000000000000024000478382742..."
+/// where the corner is at (60, 0)). The corners are taken to the field's digits, then written
+/// and read back by the sketch tools' own `path_text` and `parse_path`.
+fn corners_text(o: &Outline) -> String {
+    let shown = |v: f64| crate::fields::field_number(v).parse::<f64>().unwrap_or(v);
+    let pair = |[u, v]: solid_engine::P2| [shown(u), shown(v)];
+    let Outline::Path { start, segments } = o else { return sketch_tools::path_text(o) };
+    sketch_tools::path_text(&Outline::Path { start: pair(*start), segments: segments.iter().map(|s| match *s {
+        solid_engine::Segment::Line { to } => solid_engine::Segment::Line { to: pair(to) },
+        solid_engine::Segment::Arc { through, to } => solid_engine::Segment::Arc { through: pair(through), to: pair(to) },
+    }).collect() })
+}
+
 pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<(&'static str, String)> {
     use solid_model::Kind;
     if let Some(o) = picked {
@@ -751,7 +765,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
                 ("Centre v", crate::fields::field_number(center[1])),
                 ("Diameter", crate::fields::field_number(*radius * 2.)),
             ],
-            Outline::Path { .. } => vec![("Corners", sketch_tools::path_text(o))],
+            Outline::Path { .. } => vec![("Corners", corners_text(o))],
         };
     }
     match &item.kind {
