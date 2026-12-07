@@ -918,3 +918,17 @@ tree) count for `6a63bd06`.
   `refgone`'s chain (84 minutes into the model's crate). **Waiting for a place:**
   review AK (`close1`), review AG (`refgone2`, when its hash comes), the engineer
   of `smalls1`.
+
+## State at 14:18 by the clock: `status1`'s engineer handed back (`status1-handback-3.md`); review AK's third read of `close1` started
+
+- **`status1`**: the hand-back on `a6ef9e53` came at 14:16: can be merged; the app's
+  crate 1057 + 2 + 5, none failed; 34 demos; file tests 3 and 7; each of the four
+  rules out fails its cells; the four window sessions as the bar should read. Not
+  run: a pattern whose exact body is still being built when its receipt comes. **It
+  merges on review AI's word on `a6ef9e53`**, which is still out (the switch runs).
+- **Review AK's third read of `close1`** (Fable 5.2) started at 14:17 at
+  `e2c44c40`, in the place `status1`'s engineer left.
+- **At work, five:** review AK (`close1`); review AI (`status1`); the engineers of
+  `close1` (whole runs on `e2c44c40`) and `refgone2`; `refgone`'s chain.
+  **Waiting for a place:** review AG (`refgone2`, when its hash comes); the engineer
+  of `smalls1` (N-178; `status1` on `main` first).
