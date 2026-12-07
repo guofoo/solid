@@ -485,12 +485,25 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   has only lengths and directions; "The closing side is already held, its last corner tied to
   Line 1, and was given no direction" where its last corner is on a line or an axis; otherwise
   only that it is already held.
-- A close within 2 degrees of an axis that is not square already (to the model's smallest
-  length, 0.000001 mm) is squared only by moving its last corner alone and a little (N-168):
-  along the side before it, which must be a clicked line (no typed length), not parallel to the
-  closing axis, keeping its direction and a length, the last corner tied to nothing, and the
-  move no more than a click squared at the band's edge would make, the closing side's length x
-  tan 2 degrees (1.4 mm on 40). Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
+- A close within 2 degrees of an axis is answered by one function for the cue, the click and
+  Return (N-168, N-169, N-170), in every tool that closes a chain on its first corner (the Line,
+  by a click, by Return or by a typed length that lands there, and the Path, by its click; the
+  Path's Return keeps the path open), whatever the number of sides, an arc among them or not.
+  In this order: (a) a last corner on the closing axis to the model's smallest length, 0.000001
+  mm, is square already; (b) where the last corner can be moved alone and a little, it is
+  moved, however little, so that the solver has nothing to move: along the side before it,
+  which must be a clicked line (no typed length), not parallel to the closing axis, keeping its
+  direction and a length, the last corner tied to nothing, and the move no more than a click
+  squared at the band's edge would make, the closing side's length x tan 2 degrees (1.4 mm on
+  40); (c) where it cannot be so moved, the close is square already if the closing side's angle
+  off its axis, or the last corner's distance from the axis, reads as nothing at the digits
+  the cue and the receipt use (0.000 degrees, 0.000 mm), and otherwise not squared. Square
+  already, the direction is kept and ruling 1 answers: where typed lengths hold the side, the
+  long one running back gives way, named with the value typed, and takes up the hair. On a
+  long closing side the hair can show in the third decimal (0.009 mm on a metre, under 0.0005
+  degrees); it is taken up by the length the receipt names. No sentence says a difference that
+  reads as nothing: a move that reads 0 mm is made and not said, and the cue then says only
+  the axis. Review AF's (-70,-30), (-40,-30), (-40,10), (-71,10) closed on
   the first corner is saved with the last corner at (-70, 10) and every other where it was
   clicked (before, the first and the last both went to x = -70.5), and from the origin, (30,0),
   (30,40), (-1,40) puts the last corner at (0, 40). The closing click's cue says it: "Segment
@@ -509,25 +522,55 @@ rulings 1 and 1b; the twelfth by-hand session's finding 1)
   40) moved the last corner 20 mm to (0, 60) and said so; it is now left as clicked, at -91.432
   degrees. A typed length is the designer's word: an inference does not change it or move a
   corner to keep it. Where the last corner is tied to something, or the side before it is an
-  arc, the close is not squared either, as before.
+  arc (one arc and its closing side, a D, included), the close is not squared either, by a
+  click and by Return alike. Review Z's seventh read: the D, (-70, -30), an arc to (-69, 10)
+  through (-64, -10), and Return, read "Outline added: 1 vertical" and moved the first corner
+  0.59 mm; it now reads "Added closed outline. The closing side is 1.432 degrees off vertical
+  and was not squared" and saves (-70, -30) and (-69, 10), as its click does (cue "Segment
+  40.012 mm at -91.432 degrees, 2 corners. A click here closes the outline"). The Path tool's
+  (-70, -30) (-40, -30) (-40, 10) (-71, 10) and a click on the first corner said "Segment 40
+  mm, vertical, 4 corners" and saved the first and the last corner at x = -70.5; it now says
+  "... A click here closes the path and moves the last corner 1 mm to (-70, 10)", reads "Path
+  added: 2 horizontal, 2 vertical" and saves the last corner at (-70, 10), every other as
+  clicked. Typed 20, 10 and 20.00001 back read "The closing side is 0 degrees off vertical and
+  was not squared" (by a click, "at -90 degrees"), held no Vertical, and Length 1 at 22 tilted
+  the side 11.3 degrees; by Return and by a click (cue "Segment 10 mm, vertical, 4 corners. A
+  click here closes the outline") it now reads "Outline added: 2 horizontal, 2 vertical, 2
+  length dimension, 1 coincident with the origin. The length of Line 3, 20.00001 mm, follows
+  from the close and was not added", saves (0, 0) (20, 0) (20, 10) (0, 10), and Length 1 at 22
+  saves (0, 0) (22, 0) (22, 10) (0, 10); 20.0001 the same ("Line 3, 20.0001 mm"). 20.001 is
+  outside the band: "... 2 horizontal, 1 vertical, 3 length dimension, 1 coincident with the
+  origin. The closing side is 0.006 degrees off vertical and was not squared", saved at (-0.001,
+  10), and at 22 at (1.999, 10), as typed. "1 degree" is said so.
 - Held by a table of 236 cells on the saved file: the shaft, the L, a U, a staircase of 20 and a
   chain with a typed angle, by the close (Return, a click on the first corner, a typed length
   that lands on it), by the closing side's axis (as drawn and turned a quarter), as closed and
   with each kept length changed by 2 mm: every corner where the hand puts it, fully
   constrained, and the Revolve's and the Extrude's built volume the hand figure. With the
   trade's length picked as before (the last one not parallel), it gives 42 failure lines, all
-  of the L and the U (the length named, the corners after an edit), and the L's 8160 fails. A table of 88 clicked
-  closes, by the side before the last corner (clicked square; clicked at 45, 20, 10 and 3
-  degrees to the closing axis; a 0.5 mm one at 45 that the move would pass; typed; parallel; an
-  arc; the corner tied; square already within 0.000001 mm) by the close (a click, Return) by
-  the axis by the start (free, the origin): the saved corners the cue's, every corner but the
-  last where it was, the closing side's direction the one the cue named, and Return's
-  sentence. Each condition out fails cells of it: typed 8, a line 8, tied 8, keeps its
-  direction and a length 8, the bound 24, square already to the smallest length 4; not
-  parallel fails none, as the bound and the kept direction each hold that case too. 12 cells
-  through the window's click (review AF's two cases and review Z's typed, typed from the
-  origin, parallel and 3-degree chains, as drawn and turned) hold the cue's words, its drawing
-  and the saved file: typed out fails 4, the bound out 2.
+  of the L and the U (the length named, the corners after an edit), and the L's 8160 fails. A table of 188 clicked
+  closes, by the tool (each tool that closes a chain on its first corner, read from the code
+  and checked against what each tool's click makes: the Line, and the Path by its click), by
+  the side before the last corner (clicked square; clicked at 45, 20, 10 and 3 degrees to the
+  closing axis; a 0.5 mm one at 45 that the move would pass; typed, the Line only; parallel; an
+  arc; one arc alone, a D; the corner tied; square already within 0.000001 mm; a clicked
+  square side whose last corner is 0.0003 mm and 0.001 mm off the axis, on a closing side of 40
+  and of 100) by the close (a click, and Return where it closes) by the axis by the start
+  (free, the origin): the saved corners the cue's, every corner but the last where it was, the
+  closing side's direction the one the cue named, and Return's sentence. Each condition out
+  fails cells of it: typed 8, a line 8, tied 8, keeps its direction and a length 8, the bound
+  24, square already to the smallest length 4 (counted at N-168); the D's close let past the
+  one answer 4 (the D by Return); a move that reads 0 mm said 8, or left to the solver 20.
+  Not parallel fails none, as the bound and the kept direction each hold that case too. 18
+  cells through the window's click (review AF's two cases; review Z's typed, typed from the
+  origin, parallel and 3-degree chains; the Path tool's AF chain; a last corner 0.001 mm and
+  0.0003 mm off over 100; as drawn and turned) hold the cue's words, its drawing and the saved
+  file: typed out fails 4, the bound out 2, the Path's close outside the one answer 2 (and the
+  table of 188 stops at its first Path cell), the Path off the list 2 (and the table stops at
+  its check of the list), a move of 0 mm said 2, or not made 2. Ten cells of the band's edge
+  (typed 20, 10 and 20.00001, 20.0001 and 20.001 back; the shaft with 12.0001 and 12.001; by
+  Return and by a click; as closed and with the first length +2, by the saved file): the band
+  out fails 6, the band by the angle alone 2.
 - Changed receipts: the typed square chain of sketch9's 15 ("2 horizontal, 1 vertical, 3 length
   dimension" is now "2 horizontal, 2 vertical, 2 length dimension. The length of Line 3, 20 mm,
   follows from the close and was not added", Line 4 where a line was drawn before; 9 cells),
