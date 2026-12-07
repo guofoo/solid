@@ -263,8 +263,8 @@ engineer who did not write it before it merged (decision N-101).
   1 mm for the move. Each fails with its repair taken out.
 - Known (sketch10): within 2 pixels of the last corner, a typed size goes at 0 degrees: the
   pointer shows no way there. A close on the first corner within two degrees of an axis is
-  squared only where its last corner can be moved alone and a little, as its cue says, and is
-  otherwise left as drawn (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
+  squared only where its last corner can be moved alone and a little, as its cue says, kept
+  square where it reads square already, and otherwise left as drawn (`close1`, below). Two ends made Coincident where they lie at one place (a typed end on another
   outline's open end) leave the outline open: closing it needs the sketch to merge the two
   points into one, every curve and relation taking the one kept (review AF's F3). A double click
   whose first click joins a point at the last corner begins a new chain with its second, as one
