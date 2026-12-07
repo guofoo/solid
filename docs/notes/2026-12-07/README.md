@@ -450,3 +450,20 @@ in after midnight is kept here.
   AG, AI and AJ. The box of v0.34.2 is 14:00 (N-167). Decisions run to N-168.
 
 - At 07:44: the four parts of review Z's sixth read are committed as `review-z6-parts/` (staged, then the model's file tests on `main`: `opens_as_main` 3 passed, `sketch_file_roundtrip` 7 passed).
+
+## State at 08:17 by the clock: `close1`'s N-168 code settled; review Z's seventh read started
+
+- `close1`: the N-168 code is `a24327c1` (08:16), read by me: one function,
+  `close_square`, for the cue, the click and Return (square already to the engine's
+  smallest length; else moved alone along a clicked line within the closing side's
+  length x tan 2 degrees; else not squared, with Return's sentence "The closing side
+  is N degrees off vertical and was not squared"); the pick is the longest typed
+  length that runs back, named by its line. Its changelog commit and its whole runs
+  are to come.
+- **Review Z's seventh read** started at 08:17 (`review-z7-brief.md`,
+  `.worktrees/reviewB` at `a24327c1`): its own F1 and F2 chains; the bound at its
+  edge; "square already" at its edge (a typed chain a hair off: does the tilt come
+  back there); the pick on chains built to fool it; each condition out.
+- **Running, five places:** review Z (`close1`); `close1`'s engineer (runs, the
+  changelog); `refgone` (N-162, runs since 05:42); `status1` (N-165, runs since
+  07:27); `smalls1` (N-166, runs since 07:32).
