@@ -68,6 +68,7 @@ pub use face_plane::{FaceGrid, OnFace, OnPlane, ProjectionFrame, ProjectionStock
 mod shell;
 mod sketch;
 pub mod sketch_trace;
+pub mod solver_work;
 mod stl;
 mod topology;
 mod worker;

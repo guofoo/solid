@@ -4,6 +4,7 @@ use solid_engine::{Constraint::*, Curve, SketchGeometry};
 #[test]
 fn an_offset_radius_has_no_extra_freedom_and_rejects_a_different_centre() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [10., 20.]), (2, [0., 0.])],
         curves: vec![
             (1, Curve::Circle { center: 1, radius: 10. }),
@@ -31,6 +32,7 @@ fn retained_arc_contacts_check_both_sides_of_the_angular_seam() {
         let sign = if clockwise { -1. } else { 1. };
         for p in [[3., 4. * sign], [5., 0.], [3., -4. * sign], [-5., 0.]] {
             let g = SketchGeometry {
+                origin: None,
                 points: vec![(1, [0., 0.]), (2, [3., -4. * sign]), (3, [3., 4. * sign]), (4, p)],
                 curves: vec![(
                     1,

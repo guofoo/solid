@@ -12,6 +12,7 @@ fn line(a: u32, b: u32) -> Curve {
 }
 fn rectangle() -> SketchGeometry {
     SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [59., 0.4]), (2, [61., 39.]), (3, [-0.5, 41.])],
         curves: vec![(10, line(0, 1)), (11, line(1, 2)), (12, line(2, 3)), (13, line(3, 0))],
         constraints: vec![
@@ -133,6 +134,7 @@ fn a_refused_repeat_names_the_dimension_it_repeats_and_not_itself() {
 #[test]
 fn equal_length_and_perpendicular_follow_a_directed_angle_in_degrees() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [20., 0.]), (2, [14., 6.])],
         curves: vec![(0, line(0, 1)), (1, line(0, 2))],
         constraints: vec![(0, Fix(0)), (1, Fix(1)), (2, Angle(0, 1, 30.))],
@@ -260,6 +262,7 @@ fn a_slot_in_either_direction_has_the_same_area_as_its_through_point_extrusion()
     for clockwise in [true, false] {
         let y = if clockwise { 2. } else { -2. };
         let g = SketchGeometry {
+            origin: None,
             points: vec![(0, [0., y]), (1, [10., y]), (2, [10., -y]), (3, [0., -y]), (4, [10., 0.]), (5, [0., 0.])],
             curves: vec![
                 (0, line(0, 1)),
@@ -297,6 +300,7 @@ fn a_slot_in_either_direction_has_the_same_area_as_its_through_point_extrusion()
 #[test]
 fn a_fix_that_still_removes_one_direction_is_not_redundant() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [3., 0.])],
         curves: vec![(0, line(0, 1))],
         constraints: vec![(0, Fix(0)), (1, Horizontal(0)), (2, Fix(1))],
@@ -309,6 +313,7 @@ fn a_fix_that_still_removes_one_direction_is_not_redundant() {
 #[test]
 fn a_zero_point_distance_holds_both_coordinates_together() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [5., 2.])],
         curves: vec![],
         constraints: vec![(0, Fix(0)), (1, Distance(0, 1, 0.))],
@@ -321,6 +326,7 @@ fn point_on_an_arc_is_on_its_circle_as_point_on_a_line_is_on_the_line_extended()
     // Review I, finding 3 (N-095): the relation a click on an arc promises holds. Like a
     // point on a line (on the line extended), a point on an arc is on its whole circle.
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [1., 0.]), (2, [0., 1.]), (3, [-1., 0.])],
         curves: vec![(0, Curve::Arc { center: 0, start: 1, end: 2, clockwise: false })],
         constraints: vec![(7, PointOn(3, 0))],
@@ -334,6 +340,7 @@ fn point_on_an_arc_is_on_its_circle_as_point_on_a_line_is_on_the_line_extended()
 #[test]
 fn a_semicircle_closed_by_its_diameter_extrudes_with_two_distinct_endpoints() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [5., 0.]), (2, [-5., 0.])],
         curves: vec![(0, Curve::Arc { center: 0, start: 1, end: 2, clockwise: false }), (1, line(2, 1))],
         constraints: vec![],
@@ -357,6 +364,7 @@ fn rounded_geometry_solved_again_preserves_every_coordinate_and_fixed_anchors() 
 #[test]
 fn a_point_on_a_circle_and_two_tangent_equal_rounds_follow_a_radius_edit() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [10., 0.]), (3, [0., 5.])],
         curves: vec![
             (1, Curve::Circle { center: 1, radius: 5. }),
@@ -382,6 +390,7 @@ fn a_point_on_a_circle_and_two_tangent_equal_rounds_follow_a_radius_edit() {
 #[test]
 fn committing_a_solution_by_id_tolerates_a_reordered_view_of_the_same_geometry() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (4, [12., 0.])],
         curves: vec![(2, Curve::Circle { center: 1, radius: 4. }), (7, Curve::Circle { center: 4, radius: 6. })],
         constraints: vec![(1, Radius(2, 3.)), (2, Radius(7, 7.))],
@@ -399,6 +408,7 @@ fn an_arc_solution_can_be_reconstructed_from_its_points_without_a_second_edit() 
     for i in 1..80 {
         let v = f64::from(i);
         let mut g = SketchGeometry {
+            origin: None,
             points: vec![(1, [0., 0.]), (2, [2.3 + v / 2., 3.8]), (3, [0.5, 2.1 + v])],
             curves: vec![(1, Curve::Arc { center: 1, start: 2, end: 3, clockwise: false })],
             constraints: vec![(1, Fix(1)), (2, Radius(1, 1.1 + v))],
@@ -414,6 +424,7 @@ fn an_arc_solution_can_be_reconstructed_from_its_points_without_a_second_edit() 
 #[test]
 fn drawn_arcs_hit_their_shared_vertices_and_circles_close_exactly() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [0., 3.]), (2, [-3., 0.])],
         curves: vec![
             (0, Curve::Arc { center: 0, start: 1, end: 2, clockwise: true }),
@@ -431,6 +442,7 @@ fn drawn_arcs_hit_their_shared_vertices_and_circles_close_exactly() {
 #[test]
 fn finite_coordinates_whose_extent_overflows_cannot_report_a_converged_length() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [-1e308, 0.]), (1, [1e308, 0.])],
         curves: vec![(5, line(0, 1))],
         constraints: vec![(1, Fix(0)), (2, Fix(1)), (3, Length(5, 5.))],
@@ -441,6 +453,7 @@ fn finite_coordinates_whose_extent_overflows_cannot_report_a_converged_length() 
 #[test]
 fn dragging_the_end_of_a_loose_curve_cannot_commit_geometry_that_fails_to_reopen() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [1., 0.])],
         curves: vec![(0, line(0, 1))],
         constraints: vec![(0, Fix(0))],
@@ -476,6 +489,7 @@ fn committing_geometry_solves_the_whole_edit_or_keeps_every_seed_on_conflict() {
 fn a_distant_point_cannot_certify_an_unsatisfied_local_length() {
     for far in [1e7, 1e12] {
         let g = SketchGeometry {
+            origin: None,
             points: vec![(1, [0., 0.]), (2, [10., 0.]), (3, [far, 0.])],
             curves: vec![(1, line(1, 2))],
             constraints: vec![(1, Length(1, 20.0))],
@@ -487,6 +501,7 @@ fn a_distant_point_cannot_certify_an_unsatisfied_local_length() {
         }
     }
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [1., 0.]), (2, [1e8, 0.])],
         curves: vec![(0, line(0, 1))],
         constraints: vec![(0, Length(0, 1.0001))],
@@ -504,6 +519,7 @@ fn a_shared_corner_angle_uses_outgoing_rays_for_every_line_direction() {
         for right in [line(0, 2), line(2, 0)] {
             for sign in [-1., 1.] {
                 let g = SketchGeometry {
+                    origin: None,
                     points: vec![(0, [0., 0.]), (1, [2., 0.]), (2, [r.cos(), sign * r.sin()])],
                     curves: vec![(1, left), (2, right)],
                     constraints: vec![(1, Fix(0)), (2, Fix(1)), (3, Fix(2)), (4, Angle(1, 2, 29.))],
@@ -516,6 +532,7 @@ fn a_shared_corner_angle_uses_outgoing_rays_for_every_line_direction() {
 #[test]
 fn free_radii_distinguish_fixed_centres_from_fixed_rounds() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [2., 0.]), (3, [0., 2.])],
         curves: vec![
             (7, Curve::Circle { center: 1, radius: 5. }),
@@ -531,6 +548,7 @@ fn free_radii_distinguish_fixed_centres_from_fixed_rounds() {
 #[test]
 fn the_angle_tool_measures_an_interior_corner_or_a_directed_turn_between_separate_lines() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(1, [1., 0.]), (2, [0., 0.]), (3, [1., 1.]), (4, [4., 5.]), (5, [4., 6.])],
         curves: vec![(1, line(1, 2)), (2, line(2, 3)), (3, line(4, 5))],
         constraints: vec![],
@@ -547,6 +565,7 @@ fn the_angle_tool_measures_an_interior_corner_or_a_directed_turn_between_separat
 fn a_short_level_or_upright_line_meets_the_angular_tolerance_even_in_a_large_sketch() {
     for (end, rel) in [([0.0001, 0.0000001], Horizontal(1)), ([0.0000001, 0.0001], Vertical(1))] {
         let g = SketchGeometry {
+            origin: None,
             points: vec![(1, [0., 0.]), (2, end), (3, [1e8, 0.])],
             curves: vec![(1, line(1, 2))],
             constraints: vec![(1, rel)],
@@ -563,6 +582,7 @@ fn a_short_level_or_upright_line_meets_the_angular_tolerance_even_in_a_large_ske
 #[test]
 fn a_small_length_edit_next_to_a_distant_point_reaches_the_requested_size() {
     let g = SketchGeometry {
+        origin: None,
         points: vec![(0, [0., 0.]), (1, [10., 0.]), (2, [1e8, 0.])],
         curves: vec![(1, line(0, 1))],
         constraints: vec![(1, Fix(0)), (2, Horizontal(1)), (3, Length(1, 10.001))],
@@ -574,6 +594,7 @@ fn a_small_length_edit_next_to_a_distant_point_reaches_the_requested_size() {
 #[test]
 fn antipodal_distance_constrains_real_circular_motion() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [-5., 0.]), (3, [5., 0.])],
         curves: vec![(1, Curve::Circle { center: 1, radius: 5. })],
         constraints: vec![(1, Fix(1)), (2, Radius(1, 5.)), (3, Fix(2)), (4, PointOn(3, 1))],
@@ -590,6 +611,7 @@ fn antipodal_distance_constrains_real_circular_motion() {
 #[test]
 fn tangent_extremum_of_a_distance_to_a_line_still_constrains_motion() {
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![(1, [0., 0.]), (2, [-5., -5.]), (3, [5., -5.]), (4, [0., 5.])],
         curves: vec![(1, Curve::Circle { center: 1, radius: 5. }), (2, line(2, 3))],
         constraints: vec![(1, Fix(1)), (2, Fix(2)), (3, Fix(3)), (4, Radius(1, 5.)),

@@ -201,6 +201,84 @@ engineer who did not write it before it merged (decision N-101).
   built again only approximately. An encoding error still names the part's last feature
   ("Could not export Chamfer 1: ...").
 
+**Every part that fails in an edit is said, whichever answer comes first** (refreshflake2, from review AD)
+
+- Repairs v0.34.1's known problem *When two parts fail in one edit, the status can name only
+  one of them*. Each failing part keeps its own sentence for the revision: what its history
+  says, or its raw failure until the history has answered. What the status says after the
+  receipt is made from those sentences each time the window takes answers: one sentence for
+  each part, in the tree's order of parts. Before, it was replaced by the last batch of
+  answers. Two parts that fail in one edit are both named, and two parts that fail alike are
+  each said.
+- The count of rows that wait belongs to its own part: "Extrude 1 failed. 12 features wait
+  for it. Extrude 4 failed. 11 features wait for it". A row that waits, answered after the
+  histories, no longer brings another part's count with it. Before, when two parts failed at
+  their first feature, the status could say "Extrude 4 failed. 11 features wait for it" while
+  twelve rows waited for Extrude 1, which it never named.
+- A count that changes is said again only while the status the build wrote still stands.
+  The receipt keeps its own words even when they hold the part's sentence. A name with a
+  full stop in it ("Boss. Left") is said whole.
+- Held by tables that take each round's answers in every order of their kinds, whole and one
+  message at a time, and every cut of the histories into takes
+  (`app/src/refresh/tests/orders.rs`). There are 20 rounds: one, two and three parts; a
+  first solid beside another failing part; a part not shown; a part with two causes; names
+  with full stops; a receipt that holds the part's words. The "edges open" round of v0.34.1
+  is taken out, because a person cannot reach that state on the window: pressing a row
+  closes Edges. The rolled-back round still covers its case.
+- "Showing X" names the row whose body is on the screen: the last row of the part that built,
+  read from the same history as the body. It no longer names a row that failed. The
+  eleventh by-hand session found three cases that are now repaired:
+  - "Fillet 1 and Hole 1 failed. Showing Fillet 1" now reads "Showing Box 1".
+  - A hinge rolled back with its tool drafted said "Showing Union 1". It now reads "Showing
+    Extrude 1".
+  - The link redrawn said "Showing Fillet 1". It now reads "Showing Hole 3".
+  The order tables hold all three rounds, and every round checks that the row shown is one
+  the tree does not mark failed, waiting, suppressed or rolled back.
+- Still open, found by the review of this piece and on v0.34.1 too (they go to one piece
+  that makes what the status says of failures a function of the document's state after
+  every edit, `status1`, decision N-137):
+  - *A part that was already failing, and that an edit does not rebuild, is not named
+    after that edit.* With Fillet 1 of Part 1 failed, typing Box 2's height gives "Height
+    20 mm" and nothing of Part 1; the tree marks "Fillet 1 (failed)". So "every failing
+    part is said" holds on opening a file and for the parts an edit rebuilds, not after
+    every edit.
+  - *"Hole 1 suppressed. Fillet 1 failed and is left out. Every other feature of Part 1
+    is built"*, while Hole 1 is suppressed and so is not built.
+  - A sentence about a failure can stand after an edit that clears the failure and
+    writes no status of its own (seen in a test only; seven edits tried on the window
+    each wrote a true status).
+  - A Hole's notice ("Hole 1: 4 of 4 holes cut") can follow an unrelated status in some
+    orders and not in others.
+  - The table of two parts that fail alike cannot see a sentence folded into another: it
+    passes with the old folding put back.
+
+**What the relations make one is stored as one** (`exact2a`; decisions N-117, N-119, N-132)
+
+- Points that a Coincident ties together are now stored with the same numbers, and so are circles
+  that an Equal ties together. A typed diameter is stored as typed. Where a sketch's origin, a Fix
+  or a held edge of the part are tied to one place, that place takes the numbers of the first of
+  them, in that order. The pose is then solved on to the floor of the arithmetic. A body built
+  from such a sketch no longer has two places a hair apart where it should have one: the
+  pillows' split edges are whole (74 edges where there were 76), and seven volumes in the table
+  move in the sixth decimal.
+- Opening a file settles its sketches the same way. No number moves by as much as 0.000001 mm,
+  and a file whose pose already met its tolerance opens unmarked, with no note. Fixed points tied
+  together but farther apart than the tolerance are refused in the words v0.34 uses.
+- The settle runs only for a pose that is kept: an edit that is taken, the end of a drag,
+  opening, and the pose that follows the part. A drag's moves, an inspection, a trial and a
+  refused edit do the solver work they did in v0.34. That is counted, never timed, on the
+  channel, the bracket, the bushing and a trimmed cell (`settle_cost`, beside a counted build
+  of v0.34.1's `main`). A settle that cannot reach the floor stops once a round of 10 iterations
+  no longer halves what is left.
+- Held by `one_pose`, `fixed_places`, `opening_quietly`, `settle_cost`, trim2's tables, and the
+  record of how v0.34.1 opens every tracked file (`opens_as_main`, with each movement listed).
+  Of the 288 cells that trim2 records, the 12 whose save moves a number (by at most 9.04e-10 mm)
+  are held to their own text, and the other 276 keep their byte check.
+- Known problem, kept as a named fault in `fully_fixed_edits`: on the channel, Angle 5 set 10%
+  lower is refused with a sentence that also names "Length 7 = 3 mm", which plays no part in the
+  conflict. v0.34 names only Angle 1, Angle 5 and the Parallel. The test fails when the
+  sentence goes back to v0.34's, so the list gets emptied rather than forgotten.
+
 ## v0.34.1: repairs only (2026-12-06)
 
 The repairs for what the eighth and ninth by-hand sessions and the reviews of the whole
@@ -1286,9 +1364,11 @@ the next: an Extrude that joins the part it stands on (decision N-133).
     Showing Fillet 1"; "Extrude 2 and 2 other features failed. Showing Union 1" with
     Union 1 failed. The tree is right; the sentence is not.
   - *A chain of lines drawn by typed lengths gets no Horizontal or Vertical relations*
-    on steps drawn square (a clicked line does). Adding them by hand is slow: a click on
-    a line that lies on an axis or under a dimension's label does nothing and says
-    nothing.
+    on steps drawn square (a clicked line does). The session also reported that a click
+    on a line that lies on an axis or under a dimension's label does nothing and says
+    nothing; an engineer and a reviewer could not make that happen again in 56 tries on
+    the same build (the session drove the window by scripted clicks), so it is not
+    confirmed. A Dimension click on nothing did say nothing.
   - *Chamfer pressed while a new Box is still selected chamfers every edge at 1 mm at
     once* (the twin of Fillet with a part selected, above). Undo restores it.
   - *A sketch point cannot be made Coincident with an edge of the part*: the edge has to

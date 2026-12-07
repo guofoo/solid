@@ -81,11 +81,7 @@ impl Support {
         if let Some(solved) = solved {
             let changed = self.last.as_ref().is_none_or(|old| old.solved != *solved);
             self.last = Some(SketchPose {
-                authored: Arc::new(SketchGeometry {
-                    points: sketch.points.clone(),
-                    curves: sketch.curves.clone(),
-                    constraints: sketch.constraints.clone(),
-                }),
+                authored: Arc::new(sketch.geometry()),
                 names: names.into(),
                 solved: solved.clone(),
             });

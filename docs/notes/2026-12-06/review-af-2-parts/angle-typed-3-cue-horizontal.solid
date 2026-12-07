@@ -1,0 +1,17 @@
+{
+  "format": "solid-document",
+  "version": 26,
+  "units": "mm",
+  "next_id": 2,
+  "items": [
+    {
+      "id": 1,
+      "name": "Sketch 1",
+      "sketch": {"plane": "xy", "datums": [33, 15, null], "next_ids": [36, 16, 39], "points": [{"id": 31, "at": [0.0, 0.0]}, {"id": 32, "at": [19.972590695091476, 1.0467191248588767]}, {"id": 33, "at": [0.0, 0.0]}, {"id": 34, "at": [-1.0, 0.0]}, {"id": 35, "at": [1.0, 0.0]}], "curves": [{"id": 14, "number": 1, "type": "line", "a": 31, "b": 32, "drawing": true}, {"id": 15, "number": 2, "type": "line", "a": 34, "b": 35, "construction": true, "guide": true}], "coincident_corner_angles": true, "constraints": [{"id": 33, "type": "fix", "point": 33}, {"id": 34, "type": "coincident", "a": 31, "b": 33}, {"id": 35, "number": 1, "type": "length", "curve": 14, "value": 20.0}, {"id": 36, "type": "fix", "point": 34}, {"id": 37, "type": "fix", "point": 35}, {"id": 38, "number": 1, "type": "angle", "a": 15, "b": 14, "value": 3.0}], "outlines": []},
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    }
+  ]
+}

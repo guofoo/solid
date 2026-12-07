@@ -450,6 +450,7 @@ fn preview_segment(profile: &mut Profile, from: P2, segment: &Segment) {
                 return line(from, to);
             };
             let geometry = solid_engine::SketchGeometry {
+                origin: None,
                 points: vec![(1, from), (2, center), (3, to)],
                 curves: vec![(1, solid_engine::Curve::Arc { center: 2, start: 1, end: 3, clockwise })],
                 constraints: vec![],

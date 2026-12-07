@@ -99,6 +99,7 @@ fn editing_at_a_converted_edge_keeps_both_of_its_given_endpoints() {
     use crate::{hold_external, Constraint as C, Curve, SketchGeometry};
 
     let mut g = SketchGeometry {
+        origin: None,
         points: vec![
             (1, [0., 0.]),
             (2, [15., 0.]),
